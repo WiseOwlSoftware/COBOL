@@ -24,13 +24,45 @@ ISO [§2023:14.9.42.3](../../../standard/2023/clause-14-9-42/#14-9-42-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The STATUS phrase of a STOP RUN statement (or of a GOBACK statement) gives a status operand that the standard does not
+allow. [§2023:14.9.42.3 SR2](../../../standard/2023/clause-14-9-42/#14-9-42-3-sr2): "Identifier-1 shall reference an
+integer data item or a data item with usage display or usage national."; SR3: "If literal-1 is numeric, it shall be an
+integer."; SR4: "Literal-1 shall not be a zero-length literal." GOBACK's
+[§2023:14.9.18.3 SR6](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr6) to SR8 are the same three rules. A status
+such as `1.5` or a non-integer binary item draws the code.
+
+COBOL-85 has no STATUS phrase. Its STOP literal statement has its own integer rule, reported as
+[COBOL6817](../cobol6817/).
+
+To fix it, write an integer literal, an integer data item, or a data item of usage display or national.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends with a status literal that has a fractional part:
+
+```cobol edition=2002 format=fixed expect=COBOL1704
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FAILED"
+           STOP RUN WITH ERROR STATUS 1.5.
+```
+
+The corrected program ends with the integer status 0:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN WITH NORMAL STATUS 0.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

@@ -24,13 +24,54 @@ A SYMBOLIC CHARACTERS clause violates one of ISO [§2023:12.3.7.3 SR16](../../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SYMBOLIC CHARACTERS clause breaks one of its rules. In COBOL-85, "the same symbolic-character-1 must appear only once
+in a SYMBOLIC CHARACTERS clause" ([§1985:VI.4.5.3 SR7](../../../standard/1985/section-vi-4/#vi-4-5-3-sr7)); the names and integers pair by position, and "there must
+be a one-to-one correspondence between occurrences of symbolic-characters-1 and occurrences of integer-1" (SR8, SR9);
+and the ordinal position each integer gives must exist in the native character set, or in the alphabet named by the IN
+phrase (SR10). COBOL-2023 states the same rules in [§2023:12.3.7.3 SR16](../../../standard/2023/clause-12/#12-3-7-3-sr16) and applies the first across all the
+SYMBOLIC CHARACTERS clauses of the paragraph. The message names the rule.
+
+To fix it, give each symbolic character one name and one ordinal position, and keep each position inside the
+character set. Ordinal positions count from 1, so in the ASCII native character set of WiseOwl COBOL the character with
+code 42, `*`, is position 43.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines `STAR` twice:
+
+```cobol edition=85 format=fixed expect=COBOL1670
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYMCHAR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+                               STAR IS 44.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STAR
+           STOP RUN.
+```
+
+The corrected program gives the second character its own name:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYMCHAR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+                               PLUS-SIGN IS 44.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STAR PLUS-SIGN
+           STOP RUN.
+```
+
+```text
+*+
+```
 <!-- /hand:example -->

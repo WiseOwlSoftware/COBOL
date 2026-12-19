@@ -24,13 +24,71 @@ A READ statement specifies both the IGNORING LOCK phrase and the LOCK phrase: "T
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A READ statement writes both IGNORING LOCK and WITH LOCK. IGNORING LOCK reads a record whatever lock another
+connector holds on it; WITH LOCK asks for a lock on the record read. The two contradict each other.
+[§2023:14.9.30.3 SR3](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr3): "The LOCK phrase shall not be specified
+in the same READ statement as the IGNORING LOCK phrase." WITH NO LOCK is a different phrase, and IGNORING LOCK WITH
+NO LOCK is legal.
+
+To fix it, keep the phrase you mean: IGNORING LOCK to read past other connectors' locks, or WITH LOCK to lock the
+record. The record-locking phrases are COBOL-2002; COBOL-85 has none.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes both phrases on one READ:
+
+```cobol edition=2002 format=fixed expect=COBOL1818
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READLOCK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT ITEM-FILE
+           READ ITEM-FILE IGNORING LOCK WITH LOCK
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+The corrected program keeps IGNORING LOCK. It writes one record and reads it back:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READNOLK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ITEM-FILE
+           MOVE "WIDGET" TO ITEM-RECORD
+           WRITE ITEM-RECORD
+           CLOSE ITEM-FILE
+           OPEN INPUT ITEM-FILE
+           READ ITEM-FILE IGNORING LOCK
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY ITEM-RECORD
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+```text
+WIDGET
+```
 <!-- /hand:example -->

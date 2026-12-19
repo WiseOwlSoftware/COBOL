@@ -24,13 +24,51 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes the table form of the VALUE clause, `VALUE literal ... FROM (subscript ...)`, but the
+entry is not a table element: neither it nor any entry above it has an OCCURS clause. The FROM phrase names the
+occurrence where the values start, and an item that does not repeat has no occurrences.
+[§2023:13.18.63.3 SR18](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr18): "A data description entry that contains the VALUE
+clause shall contain an OCCURS clause or be subordinate to a data description entry that contains an OCCURS clause."
+
+To fix it, add the OCCURS clause the entry was meant to have, or, for a single item, write the format 1 VALUE clause,
+`VALUE literal-1`, with no FROM phrase. The table form begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program seeds three values into an item that has no OCCURS clause:
+
+```cobol edition=2002 format=fixed expect=COBOL1944
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATES.
+           05  RATE        PIC 99 VALUE 10 20 30 FROM (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATES
+           STOP RUN.
+```
+
+The corrected program makes `RATE` a table of three elements, so the values fill occurrences 1 to 3:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATES.
+           05  RATE        PIC 99 OCCURS 3 TIMES
+                           VALUE 10 20 30 FROM (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+```text
+10 20 30
+```
 <!-- /hand:example -->

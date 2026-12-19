@@ -24,13 +24,50 @@ A GROUP-USAGE clause violates one of its syntax rules: it is specified on an ent
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GROUP-USAGE clause breaks one of its syntax rules. [§2023:13.18.29.3 SR1](../../../standard/2023/clause-13-18-29/#13-18-29-3-sr1) says: "The GROUP-USAGE clause may be
+specified only if the subject of the entry is a group item that is not strongly typed and not a variable-length
+group." The clause also may not stand beside a USAGE clause on the same entry, and every group under it takes the same
+group usage. Under `GROUP-USAGE NATIONAL`, a signed numeric item needs `SIGN IS SEPARATE`. The message names the rule.
+
+To fix it, put GROUP-USAGE on a group item and describe its subordinate items with the usage it implies. An elementary
+national item needs no GROUP-USAGE: `PIC N` already makes it national.
+
+GROUP-USAGE is COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes GROUP-USAGE NATIONAL on an elementary item:
+
+```cobol edition=2023 format=fixed expect=COBOL1653
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPUSAGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC N(6) GROUP-USAGE NATIONAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the clause on the group that holds the national item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPUSAGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ADDRESS-LINE    GROUP-USAGE NATIONAL.
+           05  CITY        PIC N(6) VALUE N"BOSTON".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY
+           STOP RUN.
+```
+
+```text
+BOSTON
+```
 <!-- /hand:example -->

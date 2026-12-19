@@ -24,13 +24,73 @@ A CALL … USING literal argument is passed BY VALUE but is not a numeric litera
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes a literal BY VALUE, and the literal is not numeric. The BY VALUE phrase may be written on the
+argument, or come from the called program's formal parameter.
+[§2023:14.9.4.3 SR23](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr23): "If literal-2 or its corresponding formal
+parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal." The figurative constant ZERO
+counts as numeric here ([§2023:8.3.3.6.3 SR1a](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr1)), and a constant-name
+is judged by the literal it stands for.
+
+BY VALUE starts with COBOL-2002 and belongs to the program-prototype CALL, the one with the AS phrase.
+
+To fix it, pass a numeric literal: `12`, not `"12"`. To pass characters, declare them in a data item and pass the item
+BY REFERENCE or BY CONTENT.
+
+The called program's formal parameter here is numeric and BY VALUE, so the alphanumeric argument also fails the
+parameter conformance rules of [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2), reported as
+[COBOL1688](../cobol1688/). Every BY VALUE formal parameter is numeric, a pointer, an object reference or a message tag,
+so a non-numeric literal passed BY VALUE to a known program draws both codes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes the alphanumeric literal `"12"` BY VALUE:
+
+```cobol edition=2023 format=fixed expect=COBOL1762,COBOL1688
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWQTY" AS NESTED USING BY VALUE "12"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWQTY.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  QTY                 PIC S9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE QTY.
+       SHOW-PARAGRAPH.
+           DISPLAY QTY
+           GOBACK.
+       END PROGRAM SHOWQTY.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program passes the numeric literal `12`. The called program displays its signed binary parameter with
+its sign and four digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWQTY" AS NESTED USING BY VALUE 12
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWQTY.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  QTY                 PIC S9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE QTY.
+       SHOW-PARAGRAPH.
+           DISPLAY QTY
+           GOBACK.
+       END PROGRAM SHOWQTY.
+       END PROGRAM MAINPROG.
+```
+
+```text
++0012
+```
 <!-- /hand:example -->

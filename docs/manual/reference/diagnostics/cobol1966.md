@@ -24,13 +24,71 @@ The ISO [§2023:14.9.37.3](../../../standard/2023/clause-14-9-37/#14-9-37-3) syn
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The value a SEARCH ALL statement compares a key against is itself a key of the table, or is subscripted by the table's
+first index-name. That value must stay fixed while the search moves the index; an operand that moves with the index,
+or that is a key, changes from probe to probe, and the binary search has nothing to converge on.
+[§1985:VI.6.22.3 SR4](../../../standard/1985/section-vi-6/#vi-6-22-3-sr4): "Identifier-3, identifier-4, or identifiers specified in
+arithmetic-expression-1, arithmetic-expression-2 must not be referenced in the KEY IS phrase in the OCCURS clause
+referenced by identifier-1 or be subscripted by the first index-name associated with identifier-1." The 2023 text keeps
+the rule as [§2023:14.9.37.3 SR10](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr10), and adds that a variable-length group
+(SR12) and a zero-length literal (SR13) may not be the compared value.
+
+To fix it, compare the key against a data item outside the table, or a literal, that holds the value you are looking
+for. To compare two items of the same entry, use the serial SEARCH (without ALL).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program compares each entry's key against the same entry's value:
+
+```cobol edition=85 format=fixed expect=COBOL1966
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYSELF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "AXBYCZ".
+           05  CODE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS CODE-KEY
+                           INDEXED BY C-IDX.
+               10  CODE-KEY    PIC X.
+               10  CODE-VALUE  PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-KEY (C-IDX) = CODE-VALUE (C-IDX)
+                   DISPLAY "MATCH"
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected program compares the key against `WANTED-KEY`, a data item outside the table. The entry with key `C`
+holds `Z`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYARG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "AXBYCZ".
+           05  CODE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS CODE-KEY
+                           INDEXED BY C-IDX.
+               10  CODE-KEY    PIC X.
+               10  CODE-VALUE  PIC X.
+       01  WANTED-KEY      PIC X VALUE "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-KEY (C-IDX) = WANTED-KEY
+                   DISPLAY CODE-VALUE (C-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+Z
+```
 <!-- /hand:example -->

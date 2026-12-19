@@ -24,13 +24,89 @@ ISO [§2023:14.9.30.3](../../../standard/2023/clause-14-9-30/#14-9-30-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A READ or RETURN statement has an INTO phrase, the file's description has more than one record description, and the
+receiving item or one of the records is not alphanumeric. The INTO phrase moves the record area to the receiving
+item, and when several record descriptions share the area, the area has no single category to move from.
+[§1985:VII.4.4.4 GR7](../../../standard/1985/section-vii/#vii-4-4-4-gr7) allows the phrase in two cases only: "If only one record
+description is subordinate to the file description entry, or" "If all record-names associated with file-name-1 and the
+data item referenced by identifier-1 describe a group item or an elementary alphanumeric item." The same rule governs
+relative, indexed and sort-merge files, and the 2023 text keeps it as
+[§2023:14.9.30.3 SR1](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr1) for READ and
+[§2023:14.9.34.3 SR2](../../../standard/2023/clause-14-9-34/#14-9-34-3-sr2) for RETURN, where an item of category national also
+qualifies.
+
+To fix it, read without the INTO phrase and move from the record-name you mean, or describe the file with one record
+description, or make the receiving item and every record description a group or an alphanumeric item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a file with two record descriptions, one numeric, into a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL1994
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READINTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TOTALS-FILE ASSIGN TO "TOTALS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TOTALS-FILE.
+       01  TOTAL-AMOUNT    PIC 9(6).
+       01  TOTAL-LABEL     PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WS-AMOUNT       PIC 9(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TOTALS-FILE
+           MOVE 1250 TO TOTAL-AMOUNT
+           WRITE TOTAL-AMOUNT
+           CLOSE TOTALS-FILE
+           OPEN INPUT TOTALS-FILE
+           READ TOTALS-FILE INTO WS-AMOUNT
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY WS-AMOUNT
+           CLOSE TOTALS-FILE
+           STOP RUN.
+```
+
+The corrected program reads the record and moves `TOTAL-AMOUNT`, the record description it means, to the receiving
+item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READINTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TOTALS-FILE ASSIGN TO "TOTALS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TOTALS-FILE.
+       01  TOTAL-AMOUNT    PIC 9(6).
+       01  TOTAL-LABEL     PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WS-AMOUNT       PIC 9(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TOTALS-FILE
+           MOVE 1250 TO TOTAL-AMOUNT
+           WRITE TOTAL-AMOUNT
+           CLOSE TOTALS-FILE
+           OPEN INPUT TOTALS-FILE
+           READ TOTALS-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           MOVE TOTAL-AMOUNT TO WS-AMOUNT
+           DISPLAY WS-AMOUNT
+           CLOSE TOTALS-FILE
+           STOP RUN.
+```
+
+```text
+001250
+```
 <!-- /hand:example -->

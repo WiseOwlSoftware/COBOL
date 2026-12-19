@@ -24,13 +24,59 @@ ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause uses two extended editing sign control symbols, and its EDITING phrases are not in the order of the
+symbols in the character-string. An extended symbol is a character-1 whose EDITING phrase has the FOR form, such as
+`EDITING L FOR NEGATIVE IS "("`. With two of them, the first phrase must describe the leftmost symbol and the second
+the rightmost. [§2023:13.18.40.3 SR25](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr25): "When extended editing sign control
+symbols are used and two are specified, the first occurrence of the EDITING phrase shall be for the leftmost symbol in
+character-string-1 and the second occurrence shall be for the rightmost symbol in character-string-1."
+
+To fix it, write the EDITING phrase for the leftmost symbol first. For `PIC L999.99F`, write the phrase for `L` before
+the phrase for `F`. The EDITING phrase begins in COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the phrase for `F`, the rightmost symbol, first:
+
+```cobol edition=2023 format=fixed expect=COBOL1984
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-OUT     PIC L999.99F
+                           EDITING F FOR NEGATIVE IS ")"
+                           EDITING L FOR NEGATIVE IS "(".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -1.5 TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+The corrected program writes the phrase for `L` first. A negative value is shown between parentheses; a positive
+value has no POSITIVE literal, so each sign position shows a space:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-OUT     PIC L999.99F
+                           EDITING L FOR NEGATIVE IS "("
+                           EDITING F FOR NEGATIVE IS ")".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -1.5 TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           MOVE 1.5 TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+(001.50)
+ 001.50
+```
 <!-- /hand:example -->

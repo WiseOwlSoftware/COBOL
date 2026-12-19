@@ -24,13 +24,82 @@ A file description clause states an ordered integer pair whose upper bound is no
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description clause gives a range whose upper bound is not greater than its lower bound. Equal bounds draw it as
+well as inverted ones: a record of one fixed size is written with `RECORD CONTAINS integer CHARACTERS`, not as a range.
+[§1985:VII.3.8.3 SR3](../../../standard/1985/section-vii/#vii-3-8-3-sr3) says of `RECORD IS VARYING IN SIZE FROM integer-2 TO
+integer-3`: "Integer-3 must be greater than integer-2." From COBOL-2002 the same is required of
+`RECORD CONTAINS integer-4 TO integer-5` ([§2023:13.18.43.3 SR9](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr9)) and of
+`BLOCK CONTAINS integer-1 TO integer-2`
+([§2023:13.18.10.3 SR1](../../../standard/2023/clause-13-18-10/#13-18-10-3-sr1)); the RECORD VARYING rule is
+[§2023:13.18.43.3 SR5](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr5).
+
+To fix it, write the smaller number first and make the two different. For records of one size, write the fixed form,
+`RECORD CONTAINS integer CHARACTERS`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the variable-size record a range of 12 to 12:
+
+```cobol edition=85 format=fixed expect=COBOL2009
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECSIZE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD IS VARYING IN SIZE FROM 12 TO 12 CHARACTERS.
+       01  NOTE-RECORD     PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "PAID" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program gives a range of 4 to 12 characters. The record written is the whole 12-character record, so it
+reads back as written:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECSIZE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD IS VARYING IN SIZE FROM 4 TO 12 CHARACTERS.
+       01  NOTE-RECORD     PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "PAID" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+PAID
+```
 <!-- /hand:example -->

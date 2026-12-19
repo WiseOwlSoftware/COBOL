@@ -24,13 +24,51 @@ ISO [§2023:13.18.5.3](../../../standard/2023/clause-13-18-5/#13-18-5-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The BASED clause is written on a data item described with USAGE OBJECT REFERENCE.
+[§2023:13.18.5.3 SR1](../../../standard/2023/clause-13-18-5/#13-18-5-3-sr1): "The subject of the entry shall not be of
+class object." A based pointer (class pointer) is allowed; only class object is barred.
+
+Object references start with COBOL-2002.
+
+To fix it, remove the BASED clause and declare the object reference as an ordinary item in working storage, local
+storage or the linkage section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a based object reference:
+
+```cobol edition=2023 format=fixed expect=COBOL1797
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASEDOBJ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURRENT-OBJECT      USAGE OBJECT REFERENCE BASED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program declares an ordinary object reference, sets it to NULL and tests it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASEDOBJ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURRENT-OBJECT      USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CURRENT-OBJECT TO NULL
+           IF CURRENT-OBJECT = NULL
+               DISPLAY "NO OBJECT"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO OBJECT
+```
 <!-- /hand:example -->

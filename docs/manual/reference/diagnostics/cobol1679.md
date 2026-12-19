@@ -24,13 +24,73 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement of format 1 (one without AS) passes BY REFERENCE an item that is a strongly-typed group, an object
+reference or a pointer. BY REFERENCE is the default, so `CALL "X" USING item` does this too.
+[§2023:14.9.4.3 SR10](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr10) says: "If the BY REFERENCE phrase is
+specified or implied for an identifier-2, that identifier shall be neither a strongly-typed group item nor a data item
+of class object or pointer." A format 1 call has no prototype, so nothing checks that the called program describes the
+item with the same type.
+
+To fix it, pass the item BY CONTENT or BY VALUE. To pass it by reference, call through a program prototype or AS NESTED
+(format 2), where the conformance rules of [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2) check the types.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a pointer by reference, by default:
+
+```cobol edition=2002 format=fixed expect=COBOL1679
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-PTR      USAGE POINTER.
+       PROCEDURE DIVISION.
+           CALL "CHECKPTR" USING BUFFER-PTR
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHECKPTR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  PTR-IN          USAGE POINTER.
+       PROCEDURE DIVISION USING PTR-IN.
+           IF PTR-IN = NULL
+               DISPLAY "NULL POINTER"
+           END-IF
+           GOBACK.
+       END PROGRAM CHECKPTR.
+       END PROGRAM PTRCALL.
+```
+
+The corrected program sets the pointer to NULL and passes it BY CONTENT. The called program receives a copy that holds
+NULL:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-PTR      USAGE POINTER.
+       PROCEDURE DIVISION.
+           SET BUFFER-PTR TO NULL
+           CALL "CHECKPTR" USING BY CONTENT BUFFER-PTR
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHECKPTR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  PTR-IN          USAGE POINTER.
+       PROCEDURE DIVISION USING PTR-IN.
+           IF PTR-IN = NULL
+               DISPLAY "NULL POINTER"
+           END-IF
+           GOBACK.
+       END PROGRAM CHECKPTR.
+       END PROGRAM PTRCALL.
+```
+
+```text
+NULL POINTER
+```
 <!-- /hand:example -->

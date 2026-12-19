@@ -24,13 +24,62 @@ A clause operand (a file description or file control clause, or an OCCURS clause
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A clause whose general format names a data-name is given something else: a subscripted or reference-modified item, or
+a special register such as LINAGE-COUNTER. The clauses this covers are the file control and file description clauses,
+the DEPENDING, KEY and CAPACITY phrases of the OCCURS clause, the KEY phrases of the SORT and MERGE statements, the
+REDEFINES clause and the data-names of a SEARCH ALL WHEN phrase. Where a general format prints data-name-n, the operand
+is a data-name, qualified if need be ([§2023:8.4.2.2.2](../../../standard/2023/clause-8-4/#8-4-2-2-2)). A subscript
+([§2023:8.4.2.3](../../../standard/2023/clause-8-4/#8-4-2-3)) or a reference modifier
+([§2023:8.4.3.3.3](../../../standard/2023/clause-8-4/#8-4-3-3-3)) turns the name into an identifier, which the clause
+does not take. The special registers LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER may be referenced only in the
+Procedure Division ([§2023:8.4.3.14.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-14-3-sr1)).
+
+To fix it, name a data item that needs no subscript. For an OCCURS DEPENDING ON phrase, keep the count in an elementary
+item of its own, outside any table, and name that item. Write IN or OF qualifiers where the name is not unique.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the count of a variable-length table from the first element of another table:
+
+```cobol edition=85 format=fixed expect=COBOL2024
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTS.
+           05  CNT         PIC 9 OCCURS 2 TIMES.
+       01  ORDER-LIST.
+           05  ITEM-NAME   PIC X(4) OCCURS 1 TO 5 TIMES
+                               DEPENDING ON CNT (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+```
+
+The corrected program keeps the count in its own item. With a count of 2, the group `ORDER-LIST` holds two elements,
+so it displays eight characters:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9 VALUE 2.
+       01  ORDER-LIST.
+           05  ITEM-NAME   PIC X(4) OCCURS 1 TO 5 TIMES
+                               DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "PENS" TO ITEM-NAME (1)
+           MOVE "INKS" TO ITEM-NAME (2)
+           DISPLAY ORDER-LIST
+           STOP RUN.
+```
+
+```text
+PENSINKS
+```
 <!-- /hand:example -->

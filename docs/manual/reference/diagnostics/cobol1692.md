@@ -24,13 +24,77 @@ An input-output statement names a sort-merge (SD) file. ISO [§2023:13.4.6.3 SR3
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN, CLOSE, READ, WRITE, REWRITE, START, DELETE or UNLOCK statement names a sort or merge file, one described by an
+SD entry. A sort or merge file is a work area of the SORT and MERGE statements, and only they, RELEASE and RETURN may
+name it. At COBOL-85, [§1985:XI.3.2.3 SR3](../../../standard/1985/section-xi/#xi-3-2-3-sr3) says that "no input-output
+statements may be executed for this sort or merge file". From COBOL-2002 the rule is
+[§2023:13.4.6.3 SR3](../../../standard/2023/clause-13-4/#13-4-6-3-sr3): "File-name-1 shall not be specified in an
+input-output statement."
+
+To fix it, give the records to the sort with RELEASE in an input procedure and take them back with RETURN in an output
+procedure, or name ordinary files (FD entries) in the USING and GIVING phrases of the SORT. If the program needs a file
+it opens and reads, describe that file with an FD entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a sort file:
+
+```cobol edition=85 format=fixed expect=COBOL1692
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDOPEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-WORK ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-WORK.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT SORT-WORK
+           STOP RUN.
+```
+
+The corrected program releases two records to the sort and returns them in ascending order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDSORT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-WORK ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-WORK.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-WORK ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS SHOW-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "BAKER" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "ADAMS" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       SHOW-NAMES.
+           PERFORM UNTIL END-FLAG = "Y"
+               RETURN SORT-WORK
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY SORT-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+ADAMS
+BAKER
+```
 <!-- /hand:example -->

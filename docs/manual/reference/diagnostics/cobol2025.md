@@ -24,13 +24,73 @@ A LINAGE clause operand breaks one of the clause's syntax rules (ISO [§2023:13.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of the LINAGE clause breaks one of the clause's syntax rules. The data-names of the clause must reference
+elementary unsigned numeric integer items that no OCCURS clause applies to, and the FOOTING value must not exceed the
+page body. [§1985:VII.3.7.3 SR3](../../../standard/1985/section-vii/#vii-3-7-3-sr3): "Integer-2 must not be greater
+than integer-1." Integer-1 is the number of lines in the page body and integer-2 the line where the footing area
+starts, so a footing past the last line of the body puts the footing area outside the page. The message names the rule
+that the clause breaks; the COBOL-2023 rules are [§2023:13.18.34.3](../../../standard/2023/clause-13-18-34/#13-18-34-3)
+SR1 to SR3.
+
+To fix it, write a FOOTING value no greater than the LINAGE value. When the clause names data items, describe each one
+as an unsigned integer, `PIC 9(n)`, outside any table.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for a footing area that starts at line 12 of a 10-line page body:
+
+```cobol edition=85 format=fixed expect=COBOL2025
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINFOOT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "LINFOOT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES
+               WITH FOOTING AT 12.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "LINE 1" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program starts the footing area at line 8. OPEN OUTPUT sets LINAGE-COUNTER to one and a WRITE with no
+ADVANCING phrase adds one to it ([§1985:VII.3.7.4 GR9](../../../standard/1985/section-vii/#vii-3-7-4-gr9)), so after
+one line the counter is 2:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINGOOD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "LINGOOD.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES
+               WITH FOOTING AT 8.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "LINE 1" TO REPORT-LINE
+           WRITE REPORT-LINE
+           DISPLAY "LINAGE-COUNTER: " LINAGE-COUNTER
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+LINAGE-COUNTER: 02
+```
 <!-- /hand:example -->

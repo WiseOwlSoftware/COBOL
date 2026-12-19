@@ -24,13 +24,54 @@ ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `SET CONTENT OF ... TO FLOAT-INFINITY`, `TO FLOAT-NOT-A-NUMBER` or `TO FLOAT-NOT-A-NUMBER-SIGNALING` statement names
+an item that does not have a standard floating-point usage.
+[§2023:14.9.39.3 SR32](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr32): "If FLOAT-INFINITY,
+FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING is specified, identifier-14 shall reference a data item described
+with a standard floating-point usage." The standard floating-point usages are FLOAT-BINARY-32, FLOAT-BINARY-64,
+FLOAT-BINARY-128, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 ([§2023:3.166](../../../standard/2023/clause-3/#3-166),
+[§2023:3.167](../../../standard/2023/clause-3/#3-167)). FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED are floating-point,
+but their representation is the implementor's, so they have no defined infinity or NaN.
+
+To fix it, declare the item with a standard floating-point usage, such as FLOAT-BINARY-64 in place of FLOAT-LONG.
+SET CONTENT is COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a FLOAT-LONG item to infinity:
+
+```cobol edition=2014 format=fixed expect=COBOL1940
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETINF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  READING         USAGE FLOAT-LONG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF READING TO FLOAT-INFINITY
+           STOP RUN.
+```
+
+The corrected program declares the item FLOAT-BINARY-64, sets it to infinity and tests it with the class condition:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETINF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  READING         USAGE FLOAT-BINARY-64.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF READING TO FLOAT-INFINITY
+           IF READING IS FLOAT-INFINITY
+               DISPLAY "READING IS INFINITE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+READING IS INFINITE
+```
 <!-- /hand:example -->

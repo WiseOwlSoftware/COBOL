@@ -24,13 +24,59 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause is written on a group item that is strongly typed (a group declared with the TYPE clause of a type
+declared `TYPEDEF STRONG`) or on a variable-length group (a group with a dynamic-length elementary item or a
+dynamic-capacity table under it). [§2023:13.18.63.3 SR1](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr1): "The
+subject of the entry shall not be a strongly-typed group item or a variable-length group." A group VALUE fills the
+group as one string of characters, which would ignore the types of a strongly-typed group's members and the changing
+size of a variable-length group.
+
+Neither kind of group exists in COBOL-85, so the rule applies from `--std 2002`.
+
+To fix it, give the initial values on the elementary items. For a strongly-typed group, write them in the type
+declaration, so that every group declared with the type starts with them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a group VALUE to `PRICE`, which is declared with a strong type:
+
+```cobol edition=2002 format=fixed expect=COBOL1703
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T             TYPEDEF STRONG.
+           05  CURRENCY-CODE   PIC X(3).
+           05  AMOUNT          PIC 9(5).
+       01  PRICE               TYPE MONEY-T VALUE "USD00125".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CURRENCY-CODE OF PRICE
+           STOP RUN.
+```
+
+The corrected program writes the initial values in the type declaration, and `PRICE` takes them:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T             TYPEDEF STRONG.
+           05  CURRENCY-CODE   PIC X(3) VALUE "USD".
+           05  AMOUNT          PIC 9(5) VALUE 125.
+       01  PRICE               TYPE MONEY-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CURRENCY-CODE OF PRICE
+           DISPLAY AMOUNT OF PRICE
+           STOP RUN.
+```
+
+```text
+USD
+00125
+```
 <!-- /hand:example -->

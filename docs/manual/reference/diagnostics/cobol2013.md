@@ -24,13 +24,106 @@ A SOURCE clause with more than one operand requires the entry to be a repeating 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A report group description entry writes a SOURCE clause with more than one identifier, and the entry does not repeat.
+Each identifier of such a SOURCE clause supplies one repetition of the entry, so the entry must be a repeating entry:
+one with several column numbers in its COLUMN clause, several line numbers in its LINE clause, or an OCCURS clause
+([§2023:13.15.4 GR3](../../../standard/2023/clause-13-15/#13-15-4-gr3)), or an entry under one.
+[§2023:13.18.53.3 SR6](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr6): "If the SOURCE clause has more than one operand, the
+entry shall be a repeating entry or shall be subordinate to a repeating entry", and the number of operands must equal
+the number of repetitions, multiplied by the repetitions of any repeating entries above it.
+
+To fix it, make the entry repeat as many times as it has identifiers, for example by giving its COLUMN clause one
+column number per identifier. Or write one entry per identifier. At COBOL-85 a SOURCE clause names one identifier; the
+multiple-operand form begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives two identifiers to an entry printed at one column:
+
+```cobol edition=2023 format=fixed expect=COBOL2013
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPT.TXT".
+           SELECT CHECK-FILE ASSIGN TO "RPT.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  CHECK-FILE.
+       01  CHECK-LINE      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  REGION-NAMES.
+           05  NORTH-NAME  PIC X(5) VALUE "NORTH".
+           05  SOUTH-NAME  PIC X(5) VALUE "SOUTH".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE      TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) SOURCE NORTH-NAME SOUTH-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT CHECK-FILE
+           READ CHECK-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CHECK-LINE
+           CLOSE CHECK-FILE
+           STOP RUN.
+```
+
+The corrected program gives the entry two column numbers, 1 and 7. The program reads the printed line back and displays
+it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPT.TXT".
+           SELECT CHECK-FILE ASSIGN TO "RPT.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  CHECK-FILE.
+       01  CHECK-LINE      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  REGION-NAMES.
+           05  NORTH-NAME  PIC X(5) VALUE "NORTH".
+           05  SOUTH-NAME  PIC X(5) VALUE "SOUTH".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE      TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 7  PIC X(5) SOURCE NORTH-NAME SOUTH-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT CHECK-FILE
+           READ CHECK-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CHECK-LINE
+           CLOSE CHECK-FILE
+           STOP RUN.
+```
+
+```text
+NORTH SOUTH
+```
 <!-- /hand:example -->

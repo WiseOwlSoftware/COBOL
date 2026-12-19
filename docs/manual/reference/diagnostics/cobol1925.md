@@ -24,13 +24,69 @@ The USAGE OBJECT REFERENCE general format (ISO [§2023:13.18.60.2](../../../stan
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `USAGE OBJECT REFERENCE` clause writes FACTORY OF or ONLY with an interface name. In the general format of the
+clause ([§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2)) FACTORY OF and ONLY belong to the
+class-name alternative, and the interface-name alternative is written alone. An interface names a set of methods,
+not a class with a factory object.
+[§2023:13.18.60.4 GR22c](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr22): "If interface-name-1 is specified,
+the object referenced by this data item shall implement interface-1."
+
+To fix it, write the interface name alone: `USAGE OBJECT REFERENCE interface-name`. To refer to a factory object,
+name its class instead: `USAGE OBJECT REFERENCE FACTORY OF class-name`. Object orientation is COBOL-2002; at
+`--std 85` the edition gate refuses the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This source file defines an interface and then a program that writes FACTORY OF with the interface's name:
+
+```cobol edition=2002 format=fixed expect=COBOL1925
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. PRINTABLE.
+       END INTERFACE PRINTABLE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IFACTRY.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE PRINTABLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DOCUMENT-REF    USAGE OBJECT REFERENCE FACTORY OF PRINTABLE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM IFACTRY.
+```
+
+The corrected program writes the interface name alone. It sets the reference to NULL and tests it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. PRINTABLE.
+       END INTERFACE PRINTABLE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IFACE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE PRINTABLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DOCUMENT-REF    USAGE OBJECT REFERENCE PRINTABLE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET DOCUMENT-REF TO NULL
+           IF DOCUMENT-REF = NULL
+               DISPLAY "NO DOCUMENT"
+           END-IF
+           STOP RUN.
+       END PROGRAM IFACE.
+```
+
+```text
+NO DOCUMENT
+```
 <!-- /hand:example -->

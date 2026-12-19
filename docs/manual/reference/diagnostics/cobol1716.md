@@ -24,13 +24,56 @@ ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) gene
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause writes the HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT phrase after a usage that does not take it. The
+[§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general format prints the endianness phrase only
+after the standard floating-point usages FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 and
+FLOAT-DECIMAL-34, and [§2023:13.18.60.4 GR19c](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr19) and d give it a
+meaning for those usages alone. The implementor-defined floating-point usages (COMP-1, COMP-2, FLOAT-SHORT,
+FLOAT-LONG, FLOAT-EXTENDED) have a byte order the implementor fixes, so the phrase has no meaning after them.
+
+To fix it, remove the phrase, or use the standard floating-point usage of the same size: FLOAT-BINARY-32 in place of
+FLOAT-SHORT, FLOAT-BINARY-64 in place of FLOAT-LONG.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes HIGH-ORDER-LEFT after FLOAT-SHORT:
+
+```cobol edition=2023 format=fixed expect=COBOL1716
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDIAN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-SHORT HIGH-ORDER-LEFT.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+The corrected program uses FLOAT-BINARY-32, which takes the phrase. The value 1.25 is exact in binary floating point,
+so the edited item shows it unchanged:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDIAN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-BINARY-32 HIGH-ORDER-LEFT.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+```text
+1.25
+```
 <!-- /hand:example -->

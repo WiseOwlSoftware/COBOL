@@ -24,13 +24,68 @@ FUNCTION NUMVAL-C or TEST-NUMVAL-C is written without argument-2 (and without LO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program calls FUNCTION NUMVAL-C or TEST-NUMVAL-C with one argument, and its SPECIAL-NAMES paragraph declares two
+or more currency strings. Without argument-2 the function does not know which currency string to look for.
+[§2023:15.68.3 AR3](../../../standard/2023/clause-15/#15-68-3-ar3) says: "If neither argument-2 nor the LOCALE keyword is specified, there shall be only one
+currency string for the compilation unit, either the default currency sign or a currency string specified in the
+SPECIAL-NAMES paragraph." TEST-NUMVAL-C follows the same rule ([§2023:15.94.3](../../../standard/2023/clause-15/#15-94-3) rule 1).
+
+To fix it, name the currency string as argument-2, such as `FUNCTION NUMVAL-C(PRICE-TEXT "$")`. Or write the LOCALE
+phrase to take the currency from a locale.
+
+A COBOL-85 program has only one currency sign, so the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares two currency strings and calls NUMVAL-C without saying which one its argument holds:
+
+```cobol edition=2023 format=fixed expect=COBOL1644
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMVALC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U"
+           CURRENCY SIGN IS "$".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(4)V99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE AMOUNT = FUNCTION NUMVAL-C("$12.50")
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program names the currency string in each call:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMVALC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U"
+           CURRENCY SIGN IS "$".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(4)V99.
+       01  AMOUNT-OUT      PIC Z(3)9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE AMOUNT = FUNCTION NUMVAL-C("$12.50" "$")
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           COMPUTE AMOUNT = FUNCTION NUMVAL-C("EUR7.25" "EUR")
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+```text
+  12.50
+   7.25
+```
 <!-- /hand:example -->

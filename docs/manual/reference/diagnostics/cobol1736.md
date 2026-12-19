@@ -24,13 +24,100 @@ A Format-2 CALL's RETURNING item does not conform to the activated program's. IS
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement that names its program through the AS phrase gives a RETURNING item that does not match the called
+program's returning item. With `AS NESTED` or a program prototype, the compiler knows the called program's procedure
+division header, so it applies the conformance rules at compile time.
+[§2023:14.9.4.3 SR25](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr25) applies the rules of
+[§2023:14.8.3](../../../standard/2023/clause-14-8/#14-8-3). They require a RETURNING phrase on the CALL if and only if
+the called program's header has one ([§2023:14.8.3.1](../../../standard/2023/clause-14-8/#14-8-3-1)), and two returning
+items that are described alike: the same length for groups, and for elementary items the same description
+([§2023:14.8.3.3](../../../standard/2023/clause-14-8/#14-8-3-3)). Two cases draw the code:
+
+- the CALL has RETURNING and the called program returns nothing, or the reverse;
+- the two items differ, such as `PIC 9(4)` in the caller and `PIC 9(6)` in the called program.
+
+To fix it, describe the caller's RETURNING item exactly as the called program describes its returning item, or remove
+the RETURNING phrase from whichever side should not have it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program receives into a four-digit item a value the called program returns in a six-digit item:
+
+```cobol edition=2023 format=fixed expect=COBOL1736
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL               PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" AS NESTED RETURNING TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GETTOTAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT              PIC 9(6).
+       PROCEDURE DIVISION RETURNING RESULT.
+       GET-PARAGRAPH.
+           MOVE 250 TO RESULT
+           GOBACK.
+       END PROGRAM GETTOTAL.
+       END PROGRAM MAINPROG.
+```
+
+This one asks for a returning item from a program that returns none:
+
+```cobol edition=2023 format=fixed expect=COBOL1736
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL               PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" AS NESTED RETURNING TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GETTOTAL.
+       PROCEDURE DIVISION.
+       GET-PARAGRAPH.
+           GOBACK.
+       END PROGRAM GETTOTAL.
+       END PROGRAM MAINPROG.
+```
+
+In the corrected program both items are `PIC 9(4)`. The called program returns 250:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL               PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" AS NESTED RETURNING TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GETTOTAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT              PIC 9(4).
+       PROCEDURE DIVISION RETURNING RESULT.
+       GET-PARAGRAPH.
+           MOVE 250 TO RESULT
+           GOBACK.
+       END PROGRAM GETTOTAL.
+       END PROGRAM MAINPROG.
+```
+
+```text
+0250
+```
 <!-- /hand:example -->

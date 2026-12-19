@@ -24,13 +24,51 @@ ISO [§2023:13.18.44.3](../../../standard/2023/clause-13-18-44/#13-18-44-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES clause redefines, or is written on, an item of class object, message-tag or pointer, or a strongly-typed
+group. [§2023:13.18.44.3 SR12](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr12) says: "The REDEFINES clause shall
+not be specified for a data item of class object, message-tag, or pointer or a strongly-typed group item", and
+[§2023:13.18.44.3 SR14](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr14) forbids the same classes, and items
+subordinate to a strongly-typed group, as the redefined item. A redefinition reads the same bytes another way, and these
+items have no byte form that a program may read or change directly.
+
+To fix it, remove the REDEFINES. Change a pointer with the SET statement (`SET ptr TO NULL`, `SET ptr TO ADDRESS OF
+item`), and compare it in a relation condition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines a pointer as eight characters:
+
+```cobol edition=2002 format=fixed expect=COBOL1697
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRREDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-PTR      USAGE POINTER.
+       01  BUFFER-BYTES    REDEFINES BUFFER-PTR PIC X(8).
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program drops the redefinition and works with the pointer through SET and a relation condition:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRREDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-PTR      USAGE POINTER.
+       PROCEDURE DIVISION.
+           SET BUFFER-PTR TO NULL
+           IF BUFFER-PTR = NULL
+               DISPLAY "NULL POINTER"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NULL POINTER
+```
 <!-- /hand:example -->

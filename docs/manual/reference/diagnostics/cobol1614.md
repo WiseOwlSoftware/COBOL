@@ -24,13 +24,59 @@ An INITIALIZE statement that names more than one identifier-1 is specified in im
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement that names two or more receiving items is written in the body (imperative-statement-1) of an
+exception-checking PERFORM. [§2023:14.9.20.3 SR2](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr2): "Identifier-1 shall be specified
+only once if the INITIALIZE statement is specified in imperative-statement-1 of an exception-checking PERFORM
+statement."
+
+To fix it, write one INITIALIZE statement per item. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program initializes two items with one statement in the body of an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1614
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITMULTI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       01  BALANCE         PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               INITIALIZE CUSTOMER-NAME BALANCE
+           WHEN EC-ALL
+               DISPLAY "INITIALIZE FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program initializes each item with its own statement. INITIALIZE sets the alphanumeric item to spaces
+and the numeric item to zero:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITONE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       01  BALANCE         PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               INITIALIZE CUSTOMER-NAME
+               INITIALIZE BALANCE
+           WHEN EC-ALL
+               DISPLAY "INITIALIZE FAILED"
+           END-PERFORM
+           DISPLAY "[" CUSTOMER-NAME "] " BALANCE
+           STOP RUN.
+```
+
+```text
+[          ] 00000
+```
 <!-- /hand:example -->

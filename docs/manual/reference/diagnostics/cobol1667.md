@@ -24,13 +24,50 @@ SET LOCALE USER-DEFAULT TO USER-DEFAULT / SYSTEM-DEFAULT: if USER-DEFAULT is spe
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+SET LOCALE USER-DEFAULT sets the user default locale from USER-DEFAULT or SYSTEM-DEFAULT. The user default can be set
+only from a declared locale or a saved one. [§2023:14.9.39.3 SR25](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr25) says: "If USER-DEFAULT is specified as the first
+operand, identifier-10 or locale-name-1 shall be specified in the TO phrase." The user default then takes that locale
+([§2023:14.9.39.4 GR22](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr22)).
+
+To fix it, name a locale declared by a LOCALE clause of SPECIAL-NAMES, or a pointer item holding a locale saved with
+`SET identifier TO LOCALE`. To make the program use the system default, set the categories instead:
+`SET LOCALE LC_ALL TO SYSTEM-DEFAULT`.
+
+Locales are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets the user default from the system default:
+
+```cobol edition=2023 format=fixed expect=COBOL1667
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCUSER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE USER-DEFAULT TO SYSTEM-DEFAULT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program sets the user default from a declared locale:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCUSER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE US-LOCALE IS "en_US".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE USER-DEFAULT TO US-LOCALE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

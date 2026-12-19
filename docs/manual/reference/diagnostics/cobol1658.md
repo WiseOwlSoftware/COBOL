@@ -24,13 +24,52 @@ A floating-point numeric-edited PICTURE (a significand and an exponent separated
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A floating-point numeric-edited PICTURE, a significand and an exponent joined by the symbol `E`, is not of the form the
+standard defines. [§2023:13.18.40.4 GR13](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr13) b says that the exponent "shall be '+9', '+99', '+999', '+9999', or
+'+9(n)' where n = 1, 2, 3, or 4", and that the significand admits neither floating insertion nor zero suppression.
+The symbols `E` and the decimal point appear once each, and the significand holds 1 to 36 digit positions
+([§2023:13.18.40.3 SR15](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr15)). The message names the part that is wrong.
+
+To fix it, write the exponent as a plus sign followed by one to four nines, and keep the significand to the symbols 9,
+B, 0, /, the comma, the decimal point and one leading sign.
+
+Floating-point editing is COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the exponent without its sign:
+
+```cobol edition=2023 format=fixed expect=COBOL1658
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MEASUREMENT     PIC +9.99E99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MEASUREMENT
+           STOP RUN.
+```
+
+The corrected program writes `E+99`. Moving 1234.5 to the item adjusts the significand so that its first digit is not
+zero, truncates it to two decimal places and shows the exponent with its sign:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MEASUREMENT     PIC +9.99E+99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234.5 TO MEASUREMENT
+           DISPLAY MEASUREMENT
+           STOP RUN.
+```
+
+```text
++1.23E+03
+```
 <!-- /hand:example -->

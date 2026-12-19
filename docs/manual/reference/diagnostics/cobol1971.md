@@ -24,13 +24,63 @@ A paragraph header here is not one of the paragraphs the enclosing ISO general f
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A paragraph header is not one of the paragraphs its division or section allows. The configuration section allows
+exactly the SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY paragraphs
+([§2023:12.3.2](../../../standard/2023/clause-12/#12-3-2)), and the identification division allows the PROGRAM-ID paragraph
+or another source-unit paragraph and the OPTIONS paragraph ([§2023:11.2.1](../../../standard/2023/clause-11/#11-2-1)); below
+COBOL-2002 it also allows the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY paragraphs. These lists
+are closed. A misspelled header (`SPECIAL-NAME` for `SPECIAL-NAMES`) or a paragraph written in the wrong division draws
+the code, at every edition ([§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)). At `--std 85` the list is
+[§1985:VI.4.2](../../../standard/1985/section-vi-4/#vi-4-2) for the configuration section.
+
+To fix it, spell the header as the standard does, or move the paragraph to the division and section it belongs to.
+The text of a comment-entry, under AUTHOR and the other removed paragraphs, is free text and is not checked.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells the SPECIAL-NAMES header:
+
+```cobol edition=2002 format=fixed expect=COBOL1971
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADPARA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3)V99 VALUE 12.5.
+       01  AMOUNT-OUT      PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+The corrected program spells the header as the standard does, and its DECIMAL-POINT IS COMMA clause takes effect: the
+edited item shows a comma as the decimal point, and the value 12.50 with its leading zero suppressed:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODPARA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3)V99 VALUE 12,5.
+       01  AMOUNT-OUT      PIC ZZ9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+```text
+ 12,50
+```
 <!-- /hand:example -->

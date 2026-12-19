@@ -24,13 +24,57 @@ An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand. I
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The two operands of a range in a WHEN phrase, `WHEN a THROUGH b`, are of different classes, or of a class that has no
+order. [§1985:VI.6.13.3 SR4](../../../standard/1985/section-vi-6/#vi-6-13-3-sr4): "Two operands connected by a THROUGH
+phrase must be of the same class." COBOL-2023 adds that neither operand may be of class boolean, message-tag, object or
+pointer, and that neither may be a variable-length group
+([§2023:14.9.13.3 SR4](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr4) and SR9). Class is not category: an
+alphabetic item and an alphanumeric item are of two classes.
+
+To fix it, write both ends of the range in the class of the subject, or test the values with separate WHEN phrases or a
+condition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a range from a number to a letter:
+
+```cobol edition=85 format=fixed expect=COBOL2107
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVRANGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 9(3) VALUE 85.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE SCORE
+               WHEN 0 THROUGH "Z"
+                   DISPLAY "IN RANGE"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program writes two numeric ranges. `SCORE` is 85, inside the second:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVRGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 9(3) VALUE 85.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE SCORE
+               WHEN 0 THROUGH 59
+                   DISPLAY "FAIL"
+               WHEN 60 THROUGH 100
+                   DISPLAY "PASS"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+PASS
+```
 <!-- /hand:example -->

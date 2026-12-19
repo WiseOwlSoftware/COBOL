@@ -24,13 +24,58 @@ ISO [§2023:8.4.2.3.3](../../../standard/2023/clause-8-4/#8-4-2-3-3) syntax rule
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A table element is subscripted by an index-name that belongs to a different table. An index-name is declared in the
+INDEXED BY phrase of one OCCURS clause, and it holds an occurrence number of that table alone.
+[§1985:IV.4.3.8.2.3 SR3](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr3): "Index-name-1 must correspond to a data description entry
+in the hierarchy of the table being referenced which contains an INDEXED BY phrase specifying that index-name." The
+2023 text keeps the rule as [§2023:8.4.2.3.3 SR4](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr4).
+
+To fix it, subscript the element with an index-name from its own table's INDEXED BY phrase, setting it as you need, or
+with an integer data item or literal. To walk two tables in step, give each its own index-name and set both.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program subscripts `PRICE` with `N-IDX`, the index-name of the `ITEM-NAME` table:
+
+```cobol edition=85 format=fixed expect=COBOL1961
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRONGIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICES.
+           05  PRICE       PIC 999 OCCURS 3 TIMES INDEXED BY P-IDX.
+       01  NAMES.
+           05  ITEM-NAME   PIC X(5) OCCURS 3 TIMES INDEXED BY N-IDX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE (1)
+           SET N-IDX TO 1
+           DISPLAY PRICE (N-IDX)
+           STOP RUN.
+```
+
+The corrected program sets and uses `P-IDX`, the index-name of `PRICE`'s own table:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRONGIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICES.
+           05  PRICE       PIC 999 OCCURS 3 TIMES INDEXED BY P-IDX.
+       01  NAMES.
+           05  ITEM-NAME   PIC X(5) OCCURS 3 TIMES INDEXED BY N-IDX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE (1)
+           SET P-IDX TO 1
+           DISPLAY PRICE (P-IDX)
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

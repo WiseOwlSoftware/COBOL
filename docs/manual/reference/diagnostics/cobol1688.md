@@ -24,13 +24,70 @@ A BY REFERENCE argument does not conform to its corresponding formal parameter. 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes an item BY REFERENCE to a formal parameter described differently, and the compiler knows the
+called program's header: the call is written AS NESTED, or through a program prototype. Passing by reference shares one
+item between the two programs, so both descriptions must agree. For an elementary item,
+[§2023:14.8.2.3.2](../../../standard/2023/clause-14-8/#14-8-2-3-2) requires that the two definitions "shall have the
+same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses". For a group,
+[§2023:14.8.2.2](../../../standard/2023/clause-14-8/#14-8-2-2) admits an alphanumeric group or an elementary
+alphanumeric parameter of the same or a smaller size, and requires two strongly-typed groups to be of the same type. An
+ordinary CALL of a separately compiled program meets the same rules only at run time, as the EC-PROGRAM-ARG-MISMATCH
+exception condition. The message names the clause that differs.
+
+To fix it, describe the argument and the formal parameter alike. To pass a value of another size or usage, MOVE it into
+an item described like the parameter and pass that item, or pass it BY CONTENT to a parameter of matching description.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a `PIC 9(4)` item to a `PIC 9(5)` parameter:
+
+```cobol edition=2002 format=fixed expect=COBOL1688
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLCONF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) VALUE 12.
+       PROCEDURE DIVISION.
+           CALL "SHOWCNT" AS NESTED USING ORDER-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-IN        PIC 9(5).
+       PROCEDURE DIVISION USING COUNT-IN.
+           DISPLAY "COUNT " COUNT-IN
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLCONF.
+```
+
+The corrected program describes the parameter with the same PICTURE as the argument:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLCONF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) VALUE 12.
+       PROCEDURE DIVISION.
+           CALL "SHOWCNT" AS NESTED USING ORDER-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-IN        PIC 9(4).
+       PROCEDURE DIVISION USING COUNT-IN.
+           DISPLAY "COUNT " COUNT-IN
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLCONF.
+```
+
+```text
+COUNT 0012
+```
 <!-- /hand:example -->

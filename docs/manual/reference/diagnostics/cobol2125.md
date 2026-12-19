@@ -24,13 +24,55 @@ A subscript is written on the CAPACITY register of a dynamic-capacity table. ISO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference writes a subscript on the capacity register of a dynamic-capacity table, the data-name of the CAPACITY IN
+phrase. [§2023:13.18.38.3 SR31](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr31): "Data-name-3 shall not be
+subscripted." The register is one numeric item that holds the table's current capacity
+([§2023:13.18.38.4 GR15](../../../standard/2023/clause-13-18-38/#13-18-38-4-gr15)); it is not an element of the table,
+even though the table's entry declares it.
+
+To fix it, write the register's name with no subscript, qualified if need be, and subscript the table's elements
+instead. Dynamic-capacity tables are not in COBOL-85.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program subscripts the capacity register:
+
+```cobol edition=2023 format=fixed expect=COBOL2125
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-LIST.
+           05  NAME-ENTRY  PIC X(5) OCCURS DYNAMIC
+                               CAPACITY IN NAME-CAP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-CAP (1)
+           STOP RUN.
+```
+
+The corrected program reads the register without a subscript. The table's minimum capacity is 2, and a dynamic-capacity
+table starts at its minimum capacity:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPREAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-LIST.
+           05  NAME-ENTRY  PIC X(5) OCCURS DYNAMIC
+                               CAPACITY IN NAME-CAP FROM 2.
+       01  CAP-OUT         PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE NAME-CAP TO CAP-OUT
+           DISPLAY CAP-OUT
+           STOP RUN.
+```
+
+```text
+02
+```
 <!-- /hand:example -->

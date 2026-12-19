@@ -24,13 +24,55 @@ A floating-point numeric literal shall have a significand of 1 to 36 digits with
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A floating-point literal (a significand, the letter `E` and an exponent) is not of the form the standard defines, or its
+value is out of range. [§2023:8.3.3.3.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-3-3-sr2) requires a significand of 1 to 36 digits with a decimal point;
+[§2023:8.3.3.3.3 SR3](../../../standard/2023/clause-8-3/#8-3-3-3-3-sr3) says the exponent "may be signed and shall have a maximum of four digits and no decimal point";
+SR4 requires a zero exponent, and no minus sign, when the significand is zero. SR3 also leaves the range of the
+exponent to the implementor: WiseOwl COBOL takes the range of the IEEE binary64 type (about 4.9E-324 to 1.8E+308) for a
+literal in an arithmetic expression or a FLOAT-LONG item, and of binary32 for a FLOAT-SHORT item.
+
+To fix it, write the significand with a decimal point and the exponent with at most four digits, and keep the value in
+the range of the item it reaches.
+
+Floating-point literals are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a five-digit exponent:
+
+```cobol edition=2023 format=fixed expect=COBOL1661
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DISTANCE        USAGE FLOAT-LONG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE DISTANCE = 1.5E+12345
+           DISPLAY DISTANCE
+           STOP RUN.
+```
+
+The corrected program writes 1.5E+3, which is 1500:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DISTANCE        USAGE FLOAT-LONG.
+       01  DISTANCE-OUT    PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE DISTANCE = 1.5E+3
+           MOVE DISTANCE TO DISTANCE-OUT
+           DISPLAY DISTANCE-OUT
+           STOP RUN.
+```
+
+```text
+01500
+```
 <!-- /hand:example -->

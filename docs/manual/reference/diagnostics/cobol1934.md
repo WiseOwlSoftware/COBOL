@@ -24,13 +24,59 @@ A Format-1 PICTURE character-string breaks one of ISO [§2023:13.18.40.3](../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string breaks one of the rules on which symbols it may hold and how often. The message names the
+rule. Common cases:
+
+- a symbol that may appear once appears twice, such as two `V`s or two `S`s;
+  [§1985:VI.5.9.4 GR7](../../../standard/1985/section-vi-5/#vi-5-9-4-gr7): "Note that the following symbols may appear
+  only once in a given PICTURE: 'S', 'V', '.', 'CR', and 'DB'."
+- `S` is not the first symbol, or `P` is not at the leftmost or rightmost digit positions;
+- two symbols that exclude each other appear together, such as `Z` and `*`, `+` and `CR`, or `V` and `.`;
+- the string has no symbol that gives it a size, such as `9`, `X`, `A` or `Z`.
+
+From COBOL-2002 the rules are [§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) to
+SR29.
+
+To fix it, write the PICTURE the item needs with each symbol where its rule allows. An implied decimal point is one
+`V` at the position of the point. A string whose symbols are each allowed but stand in the wrong order is
+[COBOL1935](../cobol1935/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes two implied decimal points in one PICTURE:
+
+```cobol edition=85 format=fixed expect=COBOL1934
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICTWOV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE            PIC 9V9V9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE
+           STOP RUN.
+```
+
+The corrected program writes one `V`, so the item holds one integer digit and two decimal places. The edited item
+shows the value with its point:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICONEV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE            PIC 9V99 VALUE 1.25.
+       01  RATE-OUT        PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+```text
+1.25
+```
 <!-- /hand:example -->

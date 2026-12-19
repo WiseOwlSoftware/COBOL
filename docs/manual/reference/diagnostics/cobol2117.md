@@ -24,13 +24,56 @@ An inline PERFORM statement specifies more than one loop-control phrase. The ISO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An in-line PERFORM statement writes more than one of the TIMES, UNTIL and VARYING phrases. COBOL-85 prints each in a
+format of its own ([§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2)), and COBOL-2023 puts the three in
+one bracket of alternatives ([§2023:14.9.28.2 Format 2](../../../standard/2023/clause-14-9-28/#14-9-28-2)): either way
+a PERFORM takes at most one. A VARYING phrase already has its own UNTIL condition.
+
+To fix it, keep one loop-control phrase and test the other condition inside the loop, or nest one in-line PERFORM inside
+another.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for five passes that stop early once the total passes 10:
+
+```cobol edition=85 format=fixed expect=COBOL2117
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFTWO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM 5 TIMES UNTIL TOTAL > 10
+               ADD 3 TO TOTAL
+           END-PERFORM
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program makes five passes and adds only while the total is 10 or less. The total reaches 3, 6, 9 and 12,
+and the fifth pass adds nothing:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFONE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM 5 TIMES
+               IF TOTAL NOT > 10
+                   ADD 3 TO TOTAL
+               END-IF
+           END-PERFORM
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+012
+```
 <!-- /hand:example -->

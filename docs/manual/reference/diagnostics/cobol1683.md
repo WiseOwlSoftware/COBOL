@@ -24,13 +24,79 @@ A bit data item passed BY REFERENCE (ISO [§2023:14.9.4.3](../../../standard/202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes BY REFERENCE, or receives as its RETURNING item, a bit data item (USAGE BIT) that does not
+start on a byte boundary. [§2023:14.9.4.3 SR6](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr6) (for an argument)
+and SR8 (for the RETURNING item) require that the item be aligned on a byte boundary, and that its subscripts and the
+leftmost position of any reference modification be fixed-point literals or arithmetic expressions of literals without
+exponentiation. A reference passes an address, and an address points to a byte; a bit item packed after other bits in
+the same byte ([§2023:8.5.1.6.3](../../../standard/2023/clause-8-5/#8-5-1-6-3)) has no address of its own.
+
+To fix it, pass a bit item that starts a byte, such as the first item of a group. Or pass the item BY CONTENT, or pass
+the group that holds it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `FLAG-B`, which starts at the second bit of its group:
+
+```cobol edition=2002 format=fixed expect=COBOL1683
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BITCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS.
+           05  FLAG-A          PIC 1 USAGE BIT VALUE B"1".
+           05  FLAG-B          PIC 1 USAGE BIT VALUE B"0".
+       PROCEDURE DIVISION.
+           CALL "SHOWFLAG" USING FLAG-B
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWFLAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  FLAG-IN         PIC 1 USAGE BIT.
+       PROCEDURE DIVISION USING FLAG-IN.
+           IF FLAG-IN = B"1"
+               DISPLAY "FLAG SET"
+           ELSE
+               DISPLAY "FLAG CLEAR"
+           END-IF
+           GOBACK.
+       END PROGRAM SHOWFLAG.
+       END PROGRAM BITCALL.
+```
+
+The corrected program passes `FLAG-A`, which starts the group's first byte. Its value is 1:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BITCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS.
+           05  FLAG-A          PIC 1 USAGE BIT VALUE B"1".
+           05  FLAG-B          PIC 1 USAGE BIT VALUE B"0".
+       PROCEDURE DIVISION.
+           CALL "SHOWFLAG" USING FLAG-A
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWFLAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  FLAG-IN         PIC 1 USAGE BIT.
+       PROCEDURE DIVISION USING FLAG-IN.
+           IF FLAG-IN = B"1"
+               DISPLAY "FLAG SET"
+           ELSE
+               DISPLAY "FLAG CLEAR"
+           END-IF
+           GOBACK.
+       END PROGRAM SHOWFLAG.
+       END PROGRAM BITCALL.
+```
+
+```text
+FLAG SET
+```
 <!-- /hand:example -->

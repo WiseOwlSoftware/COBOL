@@ -24,13 +24,72 @@ A VALUE clause operand is not a literal. Every general format of the VALUE claus
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause writes something other than a literal as its operand: a qualified, subscripted or reference-modified
+data-name, a function-identifier, or an arithmetic expression. Every format of the VALUE clause writes literal-n in
+each operand position ([§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2),
+[§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2)), so the initial value is fixed when the
+program is compiled. A figurative constant such as ZERO or SPACE, a symbolic-character and, from COBOL-2002, a
+constant-name stand where a literal stands. A bare data-name in a VALUE clause is read as one of those words, and when
+nothing of that name is one it draws [COBOL1639](../cobol1639/).
+
+To fix it, write the value as a literal. To start one item with the value of another, give both the same literal, or
+MOVE the value in the Procedure Division. From COBOL-2002 a constant entry (`01 name CONSTANT AS literal`) can name a
+value once for several VALUE clauses.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets an initial value from a qualified data-name:
+
+```cobol edition=85 format=fixed expect=COBOL1902
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALQUAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DEFAULTS.
+           05  DEFAULT-RATE PIC 99 VALUE 15.
+       01  TAX-RATE        PIC 99 VALUE DEFAULT-RATE OF DEFAULTS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TAX-RATE
+           STOP RUN.
+```
+
+At `--std 2002` a function-identifier is not a literal either:
+
+```cobol edition=2002 format=fixed expect=COBOL1902
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALFUNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE            PIC 9V9(4) VALUE FUNCTION PI.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE
+           STOP RUN.
+```
+
+The corrected program writes the literal in the VALUE clause and copies the other item with MOVE:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DEFAULT-RATE    PIC 99 VALUE 15.
+       01  TAX-RATE        PIC 99 VALUE 15.
+       01  SALES-RATE      PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE DEFAULT-RATE TO SALES-RATE
+           DISPLAY TAX-RATE
+           DISPLAY SALES-RATE
+           STOP RUN.
+```
+
+```text
+15
+15
+```
 <!-- /hand:example -->

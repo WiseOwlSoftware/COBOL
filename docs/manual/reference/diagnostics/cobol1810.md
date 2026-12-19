@@ -24,13 +24,73 @@ ISO [§2023:12.4.5.2](../../../standard/2023/clause-12/#12-4-5-2) syntax rule 7,
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The USING phrase of an ASSIGN clause names a data item that is not alphanumeric, such as a numeric or national item.
+The content of that item names the physical file at each OPEN, SORT or MERGE, so it has to be character data.
+[§2023:12.4.5.2 SR7](../../../standard/2023/clause-12/#12-4-5-2-sr7): "Data-name-1 shall reference an alphanumeric
+data item and shall not be subordinate to the file description entry for file-name-1." An alphanumeric group item
+also qualifies. The second half of the rule is [COBOL1811](../cobol1811/).
+
+To fix it, declare the item `PIC X(n)` with room for the longest file name, and move the name into it before the OPEN.
+ASSIGN USING is not in COBOL-85; compile at `--std 2002` or later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its file by a numeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL1810
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASGNNUM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN USING FILE-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  FILE-NUMBER     PIC 9(4) VALUE 1810.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+The corrected program holds the file name in an alphanumeric item. It writes one record to the file it names and
+reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASGNNAME.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN USING FILE-NAME.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  FILE-NAME       PIC X(20) VALUE "OUT1810.DAT".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "HELLO" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

@@ -24,13 +24,63 @@ ISO [§2023:14.9.13.3](../../../standard/2023/clause-14-9-13/#14-9-13-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A THROUGH range of numbers ends with `IN alphabet-name`. An alphabet orders characters, and a range of numeric values
+is ordered by value, so a collating sequence has no part in it.
+[§2023:14.9.13.3 SR3](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr3): "Alphabet-name-1 may be specified only when the literals
+or identifiers specified in the THROUGH phrase are of class alphabetic, alphanumeric, or national." For a numeric range,
+[§2023:14.7.8 GR1](../../../standard/2023/clause-14-7/#14-7-8-gr1) says that "the range of values includes literal-1, literal-2, and
+all algebraic values between". The VALUE clause of a condition-name has the same rule,
+[§2023:13.18.63.3 SR31](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31).
+
+To fix it, remove the IN phrase from the numeric range. The IN phrase begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names an alphabet for a range of numbers:
+
+```cobol edition=2002 format=fixed expect=COBOL1998
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGNUM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET DICTIONARY-ORDER IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 99 VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE SCORE
+               WHEN 0 THROUGH 49 IN DICTIONARY-ORDER
+                   DISPLAY "BELOW HALF"
+               WHEN OTHER
+                   DISPLAY "HALF OR MORE"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program drops the IN phrase. 42 lies in the range 0 through 49:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 99 VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE SCORE
+               WHEN 0 THROUGH 49
+                   DISPLAY "BELOW HALF"
+               WHEN OTHER
+                   DISPLAY "HALF OR MORE"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+BELOW HALF
+```
 <!-- /hand:example -->

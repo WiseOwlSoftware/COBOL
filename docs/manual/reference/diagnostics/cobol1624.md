@@ -24,13 +24,86 @@ A data item a clause of an external file connector's entry names is not itself a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file is external (its file description entry has the EXTERNAL clause), and a clause of its entries names a data item
+that is not external. Every program that shares an external file shares its file connector, so the items the
+connector uses must be shared too.
+[§1985:VIII.2.4.4 GR8](../../../standard/1985/section-viii/#viii-2-4-4-gr8): "If the associated file connector is an
+external file connector, every file control entry in the run unit which is associated with that file connector must
+specify the same access mode. In addition, data-name-1 must reference an external data item". Data-name-1 is the
+RELATIVE KEY item. The same holds since COBOL-85 for the PADDING CHARACTER item (§1985:VII.2.7.4 GR6) and the LINAGE
+items (§1985:VII.3.7.4 GR11c), and from COBOL-2023 for the FILE STATUS item
+([§2023:14.8.4.2](../../../standard/2023/clause-14-8/#14-8-4-2)).
+
+To fix it, give the named item the EXTERNAL clause, as a level-01 entry in the working-storage section. Or, if no other
+program shares the file, remove the EXTERNAL clause from the file description.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes an external relative file whose relative key is an ordinary working-storage item:
+
+```cobol edition=85 format=fixed expect=COBOL1624
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTREL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTEXT.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM
+               RELATIVE KEY IS CUSTOMER-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE IS EXTERNAL.
+       01  CUSTOMER-RECORD PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NUMBER PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+The corrected program makes the relative key external too. It writes record 3 and reads it back by its key:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTREL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTEXT.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM
+               RELATIVE KEY IS CUSTOMER-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE IS EXTERNAL.
+       01  CUSTOMER-RECORD PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NUMBER PIC 9 IS EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           MOVE 3 TO CUSTOMER-NUMBER
+           MOVE "CARTER" TO CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE CUSTOMER-FILE
+           OPEN INPUT CUSTOMER-FILE
+           MOVE SPACES TO CUSTOMER-RECORD
+           READ CUSTOMER-FILE
+               INVALID KEY DISPLAY "READ FAILED"
+           END-READ
+           DISPLAY "RECORD " CUSTOMER-NUMBER ": " CUSTOMER-RECORD
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+```text
+RECORD 3: CARTER
+```
 <!-- /hand:example -->

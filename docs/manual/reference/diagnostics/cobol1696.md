@@ -24,13 +24,67 @@ ISO [§2023:14.9.5.3](../../../standard/2023/clause-14-9-5/#14-9-5-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CANCEL statement names the program to cancel through a data item that cannot hold a program-name. At COBOL-85,
+[§1985:X.5.3.3 SR2](../../../standard/1985/section-x/#x-5-3-3-sr2) says: "Identifier-1 must reference an alphanumeric
+data item." From COBOL-2002, [§2023:14.9.5.3 SR1](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr1) says:
+"Identifier-1 shall be defined as an alphanumeric or national data item." The rule is narrower than the CALL statement's
+([COBOL1681](../cobol1681/)): CANCEL does not take a program-pointer. A numeric item or a strongly-typed group is refused
+whatever its value.
+
+To fix it, hold the program-name in an alphanumeric item, or write the name as a literal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program cancels through a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL1696
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CANCNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROGRAM-NUMBER  PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CANCEL PROGRAM-NUMBER
+           STOP RUN.
+```
+
+The corrected program names the program in an alphanumeric item. `COUNTER` keeps its count between calls; after the
+CANCEL, the next call finds it in its initial state, so the count starts again at 1
+([§1985:X.5.3.4 GR2](../../../standard/1985/section-x/#x-5-3-4-gr2)):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CANCNAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROGRAM-NAME    PIC X(8) VALUE "COUNTER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL PROGRAM-NAME
+           CALL PROGRAM-NAME
+           CANCEL PROGRAM-NAME
+           CALL PROGRAM-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CALL-COUNT      PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO CALL-COUNT
+           DISPLAY CALL-COUNT
+           EXIT PROGRAM.
+       END PROGRAM COUNTER.
+       END PROGRAM CANCNAME.
+```
+
+```text
+1
+2
+1
+```
 <!-- /hand:example -->

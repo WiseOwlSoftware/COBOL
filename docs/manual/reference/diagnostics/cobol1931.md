@@ -24,13 +24,52 @@ ISO [§2023:14.9.25.3](../../../standard/2023/clause-14-9-25/#14-9-25-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MOVE statement moves to or from a variable-length group, a group that contains a DYNAMIC LENGTH item or an OCCURS
+DYNAMIC table, and the other operand is not a compatible group. Such a group has no fixed layout, so a move works only
+between two groups whose variable-length parts line up.
+[§2023:14.9.25.3 SR9](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr9): "If identifier-1 or identifier-2
+references a variable-length group then these groups shall be compatible groups as specified in 8.5.1.12,
+Variable-length groups." A literal, a figurative constant, a function result, a reference-modified operand or an
+elementary item is never a compatible group, and two groups are not compatible when their variable-length items do not
+match by position and description ([§2023:8.5.1.12](../../../standard/2023/clause-8-5/#8-5-1-12)).
+
+To fix it, move to or from the elementary dynamic-length item itself, or between two compatible groups. To fill a
+variable-length group, use INITIALIZE. Dynamic-length items are COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves a literal to a group that holds a dynamic-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL1931
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VLMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-AREA.
+           05  MESSAGE-TEXT PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+           MOVE "HELLO" TO MESSAGE-AREA
+           STOP RUN.
+```
+
+The corrected program moves the literal to the dynamic-length item, which takes the length of the value moved:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VLMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-AREA.
+           05  MESSAGE-TEXT PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+           MOVE "HELLO" TO MESSAGE-TEXT
+           DISPLAY "[" MESSAGE-TEXT "]"
+           STOP RUN.
+```
+
+```text
+[HELLO]
+```
 <!-- /hand:example -->

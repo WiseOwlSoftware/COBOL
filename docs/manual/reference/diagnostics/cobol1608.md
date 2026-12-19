@@ -24,13 +24,73 @@ A GO TO statement is specified in a WHEN phrase of an exception-checking PERFORM
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GO TO statement is written in a WHEN phrase of an exception-checking PERFORM.
+[§2023:14.9.17.3 SR3](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr3): "A GO TO statement shall not be specified in a WHEN phrase
+of an exception-checking PERFORM statement." Control leaves a WHEN phrase in the ways the PERFORM statement defines:
+it returns to the PERFORM, or a RESUME NEXT STATEMENT continues after the statement that raised the exception.
+
+To fix it, record the outcome in a data item inside the WHEN phrase, and branch after the END-PERFORM. The exception
+in the example, EC-SIZE-ZERO-DIVIDE, is fatal, so the WHEN phrase must also end with RESUME NEXT STATEMENT: after a
+fatal exception, "execution continues as specified in 14.6.13.1.3, Fatal exception conditions"
+([§2023:14.9.28.4 GR20](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)), which ends the run unit. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program jumps out of the WHEN phrase to a paragraph that reports the error:
+
+```cobol edition=2023 format=fixed expect=COBOL1608
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOWHEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               COMPUTE RESULT = 100 / DIVISOR
+           WHEN EC-SIZE-ZERO-DIVIDE
+               GO TO DIVIDE-FAILED
+           END-PERFORM
+           DISPLAY RESULT
+           STOP RUN.
+       DIVIDE-FAILED.
+           DISPLAY "DIVIDE BY ZERO"
+           STOP RUN.
+```
+
+The corrected program sets a flag in the WHEN phrase, resumes after the COMPUTE statement and branches once the PERFORM
+has ended:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOWHEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       01  FAILED          PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               COMPUTE RESULT = 100 / DIVISOR
+           WHEN EC-SIZE-ZERO-DIVIDE
+               MOVE "Y" TO FAILED
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           IF FAILED = "Y"
+               GO TO DIVIDE-FAILED
+           END-IF
+           DISPLAY RESULT
+           STOP RUN.
+       DIVIDE-FAILED.
+           DISPLAY "DIVIDE BY ZERO"
+           STOP RUN.
+```
+
+```text
+DIVIDE BY ZERO
+```
 <!-- /hand:example -->

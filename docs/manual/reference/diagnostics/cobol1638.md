@@ -24,13 +24,48 @@ An intrinsic-function argument position holds a reserved phrase word (LEADING, T
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument of an intrinsic function is a reserved word such as `LEADING`, `TRAILING`, `FIRST`, `LAST` or `ANY`, or a
+literal of a form the argument position does not take. Those phrase words belong to the few functions whose general
+format prints them, such as TRIM and FIND-STRING; every other argument is a value.
+[§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1) says: "Argument-1 must be an identifier, a literal, or an arithmetic expression." The usual
+causes are a phrase copied from another function, or a data-name that was mistyped as a reserved word.
+
+To fix it, pass the data item or literal the function works on. If you meant a phrase, use the function whose general
+format has it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes the word `LEADING` to UPPER-CASE, whose only argument is a value:
+
+```cobol edition=85 format=fixed expect=COBOL1638
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARGWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "adams".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(LEADING)
+           STOP RUN.
+```
+
+The corrected program passes the data item. UPPER-CASE returns its value in upper case:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARGWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "adams".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(CUSTOMER-NAME)
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->
