@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.25](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The STRING statement joins the contents of one or more data items and literals, in whole or in part, into one
+receiving data item. Each sending operand is copied either whole (DELIMITED BY SIZE) or up to the first occurrence
+of a delimiter that you name.
+
+A program uses STRING to build a line or a key from parts, such as a name from its first and last names. The POINTER
+phrase lets successive STRING statements append to the same receiving item, and the ON OVERFLOW phrase reports when
+the receiving item runs out of room.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔       ╭╭identifier-1╮                   ╭ identifier-2 ╮ ╮   ╗
 ║       │┤            ├                   │              │ │   ║
@@ -40,40 +39,59 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                                                              ║
 ╚   [<u>END-STRING</u>]                                               ╝
 </pre>
+
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.25.2](../../../../standard/1985/section-vi-6/#vi-6-25-2)). Identifier-1 or literal-1 is a
+sending item and identifier-3 is the receiving item ([§1985:VI.6.25.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr1)). Every literal must be a
+nonnumeric literal, and every identifier except the pointer, identifier-4, must have usage DISPLAY
+([§1985:VI.6.25.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr2)). A numeric elementary identifier-1 or identifier-2 must be an integer whose picture
+has no symbol P ([§1985:VI.6.25.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr6)). Literal-1 and literal-2 must not be a figurative constant that
+begins with ALL ([§1985:VI.6.25.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr1)); any other figurative constant stands for a one-character DISPLAY
+item ([§1985:VI.6.25.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr3)).
 
-**General format**
+The receiving item must not be reference modified ([§1985:VI.6.25.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr3)), must not be an edited item, and
+must not have the JUSTIFIED clause ([§1985:VI.6.25.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr4)). The pointer must be an elementary numeric integer
+item, without the symbol P, large enough to hold 1 plus the size of the receiving item
+([§1985:VI.6.25.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr5)).
 
-- `1985-FMT-VI.6.25.2` [§1985:VI.6.25.2](../../../../standard/1985/section-vi-6/#vi-6-25-2): the general format (see Syntax)
+**Delimiters.** Literal-2 or the content of identifier-2 is the delimiter, one or more characters long. DELIMITED BY
+SIZE sends the whole of each sending item. A figurative constant used as a delimiter is a one-character nonnumeric
+literal ([§1985:VI.6.25.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr2)).
 
-**Syntax rules**
+**The transfer.** The sending items are processed in the order written ([§1985:VI.6.25.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr4)). Each
+transfer follows the rules of an alphanumeric to alphanumeric move, except that the receiving item is not filled
+with spaces. With a delimiter, the characters of a sending item are sent from the left until the item ends, the
+receiving item is full, or the delimiter is found; the delimiter itself is not sent. With SIZE, all of the sending
+item is sent, unless the receiving item fills first.
 
-- `1985-SR-VI.6.25.3-1` [§1985:VI.6.25.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr1): Literal-1 or literal-2 must not be a figurative constant that begins with the word ALL.
-- `1985-SR-VI.6.25.3-2` [§1985:VI.6.25.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr2): All literals must be described as nonnumeric literals, and all identifiers, except identifier-4, must be described implicitly or explicitly as USAGE IS DISPLAY.
-- `1985-SR-VI.6.25.3-3` [§1985:VI.6.25.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr3): Identifier-3 must not be reference modified.
-- `1985-SR-VI.6.25.3-4` [§1985:VI.6.25.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr4): Identifier-3 must not represent an edited data item and must not be described with the JUSTIFIED clause.
-- `1985-SR-VI.6.25.3-5` [§1985:VI.6.25.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr5): Identifier-4 must be described as an elementary numeric integer data item of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-3. The symbol 'P' may not be used in the PICTURE character-string of identifier-4.
-- `1985-SR-VI.6.25.3-6` [§1985:VI.6.25.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-25-3-sr6): Where identifier-1 or identifier-2 is an elementary numeric data item, it must be described as an integer without the symbol 'P' in its PICTURE character-string.
+**The pointer.** If you write the POINTER phrase, give identifier-4 a value greater than zero before the statement
+runs ([§1985:VI.6.25.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr5)). Without the phrase, the statement behaves as if a pointer started at 1
+([§1985:VI.6.25.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr6)). Each character goes into the position of identifier-3 that the pointer names, and the
+pointer then goes up by one. Nothing else changes the pointer during the statement
+([§1985:VI.6.25.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr7)). When the statement ends, only the positions it wrote have changed; the rest of the
+receiving item keeps what it held ([§1985:VI.6.25.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr8)). After the statement the pointer is one more than
+the position of the last character written, so a later STRING with the same pointer appends.
 
-**General rules**
+**Overflow.** Before each character is moved, the statement checks the pointer. If it is less than one or greater
+than the size of the receiving item, no further data is sent and the overflow condition exists: control goes to
+imperative-statement-1 if ON OVERFLOW is written, or else to the end of the statement, and NOT ON OVERFLOW is ignored
+([§1985:VI.6.25.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr9)). An overflow is found only when a character is still waiting to be sent, so a
+receiving item filled exactly by the last character does not overflow. If the statement completes without overflow,
+control goes to imperative-statement-2 if NOT ON OVERFLOW is written, or else to the end of the statement
+([§1985:VI.6.25.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr10)). In both cases a statement in the imperative statement that transfers control
+explicitly takes control where it sends it.
 
-- `1985-GR-VI.6.25.4-1` [§1985:VI.6.25.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr1): Identifier-1 or literal-1 represents the sending item. Identifier-3 represents the receiving item.
-- `1985-GR-VI.6.25.4-2` [§1985:VI.6.25.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr2): Literal-2 or the content of the data item referenced by identifier-2 indicates the character(s) delimiting the move. If the SIZE phrase is used, the content of the complete data item defined by identifier-1 or literal-1 is moved. When a figurative constant is used as the delimiter, it is a single character nonnumeric literal.
-- `1985-GR-VI.6.25.4-3` [§1985:VI.6.25.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr3): When a figurative constant is specified as literal-1 or literal-2, it refers to an implicit one character data item whose usage is DISPLAY.
-- `1985-GR-VI.6.25.4-4` [§1985:VI.6.25.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr4): When the STRING statement is executed, the transfer of data is governed by the following rules: a. Those characters from literal-1 or from the content of the data item referenced by identifier-1 are transferred to the data item referenced by identifier-3 in accordance with the rules for alphanumeric to alphanumeric moves, except that no space filling will be provided. (See general rule 4a of the MOVE statement on page VI-104.) b. If the DELIMITED phrase is specified without the SIZE phrase, the content of the data item referenced by identifier-1, or the value of literal-1, is transferred to the receiving data item in the sequence specified in the STRING statement beginning with the leftmost character and continuing from left to right until the end of the sending data item is reached or the end of the receiving data item is reached or until the character(s) specified by literal-2, or by the content of the data item referenced by identifier-2, are encountered. The character(s) specified by literal-2 or by the data item referenced by identifier-2 are not transferred. c. If the DELIMITED phrase is specified with the SIZE phrase, the entire content of literal-1, or the content of the data item referenced by identifier-1, is transferred, in the sequence specified in the STRING statement, to the data item referenced by identifier-3 until all data has been transferred or the end of the data item referenced by identifier-3 has been reached. This behavior is repeated until all occurrences of literal-1 or data items referenced by identifier-1 have been processed.
-- `1985-GR-VI.6.25.4-5` [§1985:VI.6.25.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr5): If the POINTER phrase is specified, the data item referenced by identifier-4 must be set to an initial value greater than zero prior to the execution of the STRING statement.
-- `1985-GR-VI.6.25.4-6` [§1985:VI.6.25.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr6): If the POINTER phrase is not specified, the following general rules apply as if the user had specified identifier-4 referencing a data item with an initial value of 1.
-- `1985-GR-VI.6.25.4-7` [§1985:VI.6.25.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr7): When characters are transferred to the data item referenced by identifier-3, the moves behave as though the characters were moved one at a time from the source into the character positions of the data item referenced by identifier-3 designated by the value of the data item referenced by identifier-4 (provided the value of the data item referenced by identifier-4 does not exceed the length of the data item referenced by identifier-3), and then the data item referenced by identifier-4 was increased by one prior to the move of the next character or prior to the end of execution of the STRING statement. The value of the data item referenced by identifier-4 is changed during execution of the STRING statement only by the behavior specified above.
-- `1985-GR-VI.6.25.4-8` [§1985:VI.6.25.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr8): At the end of execution of the STRING statement, only the portion of the data item referenced by identifier-3 that was referenced during the execution of the STRING statement is changed. All other portions of the data item referenced by identifier-3 will contain data that was present before this execution of the STRING statement.
-- `1985-GR-VI.6.25.4-9` [§1985:VI.6.25.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr9): Before each move of a character to the data item referenced by identifier-3, if the value associated with the data item referenced by identifier-4 is either less than one or exceeds the number of character positions in the data item referenced by identifier-3, no (further) data is transferred to the data item referenced by identifier-3, and the NOT ON OVERFLOW phrase, if specified, is ignored and control is transferred to the end of the STRING statement or, if the ON OVERFLOW phrase is specified, to imperative-statement-1. If control is transferred to imperative-statement-1, execution continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the STRING statement.
-- `1985-GR-VI.6.25.4-10` [§1985:VI.6.25.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr10): If, at the time of execution of a STRING statement with the NOT ON OVERFLOW phrase, the conditions described in general rule 9 are not encountered, after completion of the transfer of data according to the other general rules, the ON OVERFLOW phrase, if specified, is ignored and control is transferred to the end of the STRING statement or, if the NOT ON OVERFLOW phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the STRING statement.
-- `1985-GR-VI.6.25.4-11` [§1985:VI.6.25.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr11): The END-STRING phrase delimits the scope of the STRING statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.25.4-12` [§1985:VI.6.25.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr12): If identifier-1, or identifier-2, occupies the same storage area as identifier-3, or identifier-4, or if identifier-3 and identifier-4 occupy the same storage area, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)
+**Scope.** END-STRING ends the scope of the statement ([§1985:VI.6.25.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr11)), so it can be nested in
+another conditional statement (see [statements and sentences](../statements-and-sentences/)).
+
+**Overlap.** If a sending item or delimiter shares storage with the receiving item or the pointer, or the receiving
+item shares storage with the pointer, the result is undefined ([§1985:VI.6.25.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr12)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -100,7 +118,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**DRV-1985-GR-VI.6.25.4-12.** When operands share storage the standard leaves the result undefined; WiseOwl COBOL gives
+no guarantee for such a statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -119,8 +138,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first STRING sends LAST-NAME up to its first space, the two characters of ", " whole, and FIRST-NAME up to its
+first space ([§1985:VI.6.25.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr4)). Eleven characters go into positions 1 to 11, and the pointer ends at 12
+([§1985:VI.6.25.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr7)). Positions 12 to 20 keep their asterisks, because STRING does not fill with spaces
+([§1985:VI.6.25.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr8)). The second STRING fills SHORT-ITEM with ABCD; before it moves E the pointer is 5,
+which exceeds the four positions, so the overflow condition exists and ON OVERFLOW runs
+([§1985:VI.6.25.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME  PIC X(10) VALUE "JOHN".
+       01  LAST-NAME   PIC X(10) VALUE "SMITH".
+       01  FULL-NAME   PIC X(20) VALUE ALL "*".
+       01  PTR         PIC 99.
+       01  SHORT-ITEM  PIC X(4).
+       PROCEDURE DIVISION.
+       SHOW-STRING.
+           MOVE 1 TO PTR.
+           STRING LAST-NAME DELIMITED BY SPACE
+                  ", " DELIMITED BY SIZE
+                  FIRST-NAME DELIMITED BY SPACE
+               INTO FULL-NAME WITH POINTER PTR.
+           DISPLAY FULL-NAME.
+           DISPLAY PTR.
+           STRING "ABCDEF" DELIMITED BY SIZE INTO SHORT-ITEM
+               ON OVERFLOW DISPLAY "OVERFLOW"
+               NOT ON OVERFLOW DISPLAY "FITS"
+           END-STRING.
+           DISPLAY SHORT-ITEM.
+           STOP RUN.
+```
+
+```text
+SMITH, JOHN*********
+12
+OVERFLOW
+ABCD
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
