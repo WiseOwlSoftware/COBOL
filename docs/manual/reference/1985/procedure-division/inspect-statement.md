@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.18](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The INSPECT statement examines a data item character by character. It counts occurrences of characters or groups of
+characters (TALLYING), replaces them (REPLACING), does both in one statement, or translates characters one for one
+through a pair of character sets (CONVERTING). BEFORE and AFTER phrases limit the work to the part of the item before
+or after a given string.
+
+A program uses INSPECT to count the commas in a line, to replace leading spaces by zeros, to change one character to
+another throughout a field, or to translate lowercase letters to uppercase.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -82,54 +81,135 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║    │ ┤        ├ INITIAL ┤              ├ │ …                          ║
 ╚    └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                            ╝
 </pre>
+
+The parts in boxes, the ellipses marked ║ … ║ and the whole of format 4, belong to the standard's high level
+([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.18.2](../../../../standard/1985/section-vi-6/#vi-6-18-2)).
 
-**General format**
+### Operands (all formats)
 
-- `1985-FMT-VI.6.18.2` [§1985:VI.6.18.2](../../../../standard/1985/section-vi-6/#vi-6-18-2): the general format (see Syntax)
+Identifier-1 must be a group item or an elementary item of any category with usage DISPLAY
+([§1985:VI.6.18.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr1)). Identifier-3 and every later
+identifier must be an elementary item with usage DISPLAY
+([§1985:VI.6.18.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr2)). Every literal must be a nonnumeric
+literal, and none may be a figurative constant that begins with ALL. A figurative constant written as literal-1,
+literal-2 or literal-4 stands for a one-character item
+([§1985:VI.6.18.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr3)). In what follows, a rule that names
+literal-1 to literal-5 applies equally to the content of identifier-3 to identifier-7 written in its place
+([§1985:VI.6.18.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr4)).
 
-**Syntax rules**
+Each ALL, LEADING, CHARACTERS, FIRST or CONVERTING phrase takes at most one BEFORE phrase and one AFTER phrase
+([§1985:VI.6.18.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr4)). Level 1 of the Nucleus limits
+literal-1, literal-2, literal-3, identifier-3, identifier-4 and identifier-5 to one character; level 2 lifts the limit
+except where a rule says otherwise ([§1985:VI.6.18.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr5)).
 
-- `1985-SR-VI.6.18.3-1` [§1985:VI.6.18.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr1): Identifier-1 must reference either a group item or any category of elementary item described, implicitly or explicitly, as USAGE IS DISPLAY.
-- `1985-SR-VI.6.18.3-2` [§1985:VI.6.18.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr2): Identifier-3, ... , identifier-n must reference an elementary item described, implicitly or explicitly, as USAGE IS DISPLAY.
-- `1985-SR-VI.6.18.3-3` [§1985:VI.6.18.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr3): Each literal must be a nonnumeric literal and must not be a figurative constant that begins with the word ALL. If literal-1, literal-2, or literal-4 is a figurative constant, it refers to an implicit one character data item.
-- `1985-SR-VI.6.18.3-4` [§1985:VI.6.18.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr4): No more than one BEFORE phrase and one AFTER phrase can be specified for any one ALL, LEADING, CHARACTERS, FIRST, or CONVERTING phrase.
-- `1985-SR-VI.6.18.3-5` [§1985:VI.6.18.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr5): In level 1, literal-1, literal-2, and literal-3, and the data items referenced by identifier-3, identifier-4, and identifier-5 must be one character in length. Except as specifically noted in syntax and general rules, this restriction on length does not apply to level 2. &lt;u&gt;FORMATS 1 AND 3&lt;/u&gt;:
-- `1985-SR-VI.6.18.3-6` [§1985:VI.6.18.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr6): Identifier-2 must reference an elementary numeric data item. &lt;u&gt;FORMATS 2 AND 3&lt;/u&gt;:
-- `1985-SR-VI.6.18.3-7` [§1985:VI.6.18.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr7): The size of literal-3 or the data item referenced by identifier-5 must be equal to the size of literal-1 or the data item referenced by identifier-3. When a figurative constant is used as literal-3, the size of the figurative constant is equal to the size of literal-1 or the size of the data item referenced by identifier-3.
-- `1985-SR-VI.6.18.3-8` [§1985:VI.6.18.3 SR8](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr8): When the CHARACTERS phrase is used, literal-3 or the size of the data item referenced by identifier-5 must be one character in length. &lt;u&gt;FORMAT 4&lt;/u&gt;:
-- `1985-SR-VI.6.18.3-9` [§1985:VI.6.18.3 SR9](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr9): The size of literal-5 or the data item referenced by identifier-7 must be equal to the size of literal-4 or the data item referenced by identifier-6. When a figurative constant is used as literal-5, the size of the figurative constant is equal to the size of literal-4 or the size of the data item referenced by identifier-6.
-- `1985-SR-VI.6.18.3-10` [§1985:VI.6.18.3 SR10](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr10): The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6.
+**How the data is seen.** The length of identifier-1 is found as for a sending item
+([§1985:VI.6.18.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr1)). INSPECT treats an alphabetic or
+alphanumeric operand as a character-string. It inspects an alphanumeric edited, numeric edited or unsigned numeric
+operand as if it were redefined as alphanumeric. It inspects a signed numeric operand as if it were first moved to an
+unsigned numeric item of the same length without any separate sign; a signed identifier-1 keeps its original sign
+([§1985:VI.6.18.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr3)). Subscripts and function-identifiers
+are evaluated once, as the first operation of the statement
+([§1985:VI.6.18.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr5)).
 
-**General rules**
+### The comparison cycle (formats 1 and 2)
 
-- `1985-GR-VI.6.18.4-1` [§1985:VI.6.18.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr1): For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).
-- `1985-GR-VI.6.18.4-2` [§1985:VI.6.18.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr2): Inspection (which includes the comparison cycle, the establishment of boundaries for the BEFORE or AFTER phrase, and the mechanism for tallying and/or replacing) begins at the leftmost character position of the data item referenced by identifier-1, regardless of its class, and proceeds from left to right to the rightmost character position as described in general rules 6 through 8.
-- `1985-GR-VI.6.18.4-3` [§1985:VI.6.18.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr3): For use in the INSPECT statement, the content of the data item referenced by identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 will be treated as follows: a. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference an alphabetic or alphanumeric data item, the INSPECT statement treats the contents of each such identifier as a character-string. b. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference alphanumeric edited, numeric edited, or unsigned numeric data items, the data item is inspected as though it had been redefined as alphanumeric (see general rule 3a) and the INSPECT statement had been written to reference the redefined data item. c. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference a signed numeric data item, the data item is inspected as though it had been moved to an unsigned numeric data item with length equal to the length of the signed item excluding any separate sign position, and then the rules in general rule 3b had been applied. (See page VI-103, The MOVE Statement.) If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement.
-- `1985-GR-VI.6.18.4-4` [§1985:VI.6.18.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr4): in general rules 6 through 19, all references to literal-1, literal-2, literal-3, literal-4, or literal-5 apply equally to the content of the data item referenced by identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 respectively.
-- `1985-GR-VI.6.18.4-5` [§1985:VI.6.18.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr5): If any identifier is subscripted or is a function-identifier, the subscript or function-identifier is evaluated only once as the first operation in the execution of the INSPECT statement. &lt;u&gt;FORMATS 1 AND 2&lt;/u&gt;:
-- `1985-GR-VI.6.18.4-6` [§1985:VI.6.18.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr6): During inspection of the content of the data item referenced by identifier-1, each properly matched occurrence of literal-1 is tallied (format 1) or replaced by literal-3 (format 2).
-- `1985-GR-VI.6.18.4-7` [§1985:VI.6.18.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr7): The comparison operation to determine the occurrence of literal-1 to be tallied or to be replaced, occurs as follows: a. The operands of the TALLYING or REPLACING phrase are considered in the order they are specified in the INSPECT statement from left to right. The first literal-1 is compared to an equal number of contiguous characters, starting with the leftmost character position in the data item referenced by identifier-1. Literal-1 matches that portion of the content of the data item referenced by identifier-1 if they are equal, character for character and: 1\) If neither LEADING nor FIRST is specified; or 2\) If the LEADING adjective applies to literal-1 and literal-1 is a leading occurrence as defined in general rules 12 and 15; or 3\) If the FIRST adjective applies to literal-1 and literal-1 is the first occurrence as defined in general rule 15. b. If no match occurs in the comparison of the first literal-1, the comparison is repeated with each successive literal-1, if any, until either a match is found or there is no next successive literal-1. When there is no next successive literal-1, the character position in the data item referenced by identifier-1 immediately to the right of the leftmost character position considered in the last comparison cycle is considered as the leftmost character position, and the comparison cycle begins again with the first literal-1. c. Whenever a match occurs, tallying or replacing takes place as described in general rules 12 and 15. The character position in the data item referenced by identifier-1 immediately to the right of the rightmost character position that participated in the match is now considered to be the leftmost character position of the data item referenced by identifier-1, and the comparison cycle starts again with the first literal-1. d. The comparison operation continues until the rightmost character position of the data item referenced by identifier-1 has participated in a match or has been considered as the leftmost character position. When this occurs, inspection is terminated. e. If the CHARACTERS phrase is specified, an implied one character operand participates in the cycle described in general rules 7a through 7d above as if it had been specified by literal-1, except that no comparison to the content of the data item referenced by identifier-1 takes place. This implied character is considered always to match the leftmost character of the content of the data item referenced by identifier-1 participating in the current comparison cycle.
-- `1985-GR-VI.6.18.4-8` [§1985:VI.6.18.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr8): The comparison operation defined in general rule 7 is restricted by the BEFORE and AFTER phrase as follows: a. If neither the BEFORE nor AFTER phrase is specified, literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as described in general rule 7. Literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching at the leftmost character position of identifier-1. b. If the BEFORE phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from its leftmost character position up to, but not including, the first occurrence of literal-2 within the content of the data item referenced by identifier-1. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as though the BEFORE phrase had not been specified. c. If the AFTER phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from the character position immediately to the right of the rightmost character position of the first occurrence of literal-2 within the content of the data item referenced by identifier-1 to the rightmost character position of the data item referenced by identifier-1. This is the character position at which literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase is never eligible to participate in the comparison operation. &lt;u&gt;FORMAT 1&lt;/u&gt;:
-- `1985-GR-VI.6.18.4-9` [§1985:VI.6.18.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr9): Identifier-1 is a sending data item.
-- `1985-GR-VI.6.18.4-10` [§1985:VI.6.18.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr10): The required words ALL and LEADING are adjectives that apply to each succeeding literal-1 until the next adjective appears.
-- `1985-GR-VI.6.18.4-11` [§1985:VI.6.18.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr11): The content of the data item referenced by identifier-2 is not initialized by the execution of the INSPECT statement.
-- `1985-GR-VI.6.18.4-12` [§1985:VI.6.18.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr12): The rules for tallying are as follows: a. If the ALL phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each occurrence of literal-1 matched within the content of the data item referenced by identifier-1. b. If the LEADING phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for the first and each subsequent contiguous occurrence of literal-1 matched within the content of the data item referenced by identifier-1, provided that the leftmost such occurrence is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate. c. If the CHARACTERS phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each character matched, in the sense of general rule 7e, within the content of the data item referenced by identifier-1.
-- `1985-GR-VI.6.18.4-13` [§1985:VI.6.18.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr13): If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.) &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-GR-VI.6.18.4-14` [§1985:VI.6.18.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr14): The required words ALL, LEADING, and FIRST are adjectives that apply to each succeeding BY phrase until the next adjective appears.
-- `1985-GR-VI.6.18.4-15` [§1985:VI.6.18.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr15): The rules for replacement are as follows: a. When the CHARACTERS phrase is specified, each character matched, in the sense of general rule 7e, in the content of the data item referenced by identifier-1 is replaced by literal-3. b. When the adjective ALL is specified, each occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3. c. When the adjective LEADING is specified, the first and each successive contiguous occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3, provided that the leftmost occurrence is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate. d. When the adjective FIRST is specified, the leftmost occurrence of literal-1 matched within the content of the data item referenced by identifier-1 is replaced by literal-3. This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1.
-- `1985-GR-VI.6.18.4-16` [§1985:VI.6.18.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr16): If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.) &lt;u&gt;FORMAT 3&lt;/u&gt;:
-- `1985-GR-VI.6.18.4-17` [§1985:VI.6.18.4 GR17](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr17): A format 3 INSPECT statement is interpreted and executed as though two successive INSPECT statements specifying the same identifier-1 had been written with one statement being a format 1 statement with TALLYING phrases identical to those specified in the format 3 statement, and the other statement being a format 2 statement with REPLACING phrases identical to those specified in the format 3 statement. The general rules given for matching and counting apply to the format 1 statement and the general rules given for matching and replacing apply to the format 2 statement. Subscripting associated with any identifier in the format 2 statement is evaluated only once before executing the format 1 statement. &lt;u&gt;FORMAT 4&lt;/u&gt;:
-- `1985-GR-VI.6.18.4-18` [§1985:VI.6.18.4 GR18](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr18): A format 4 INSPECT statement is interpreted and executed as though a format 2 INSPECT statement specifying the same identifier-1 had been written with a series of ALL phrases, one for each character of literal-4. The effect is as if each of these ALL phrases referenced, as literal-1, a single character of literal-4 and referenced, as literal-3, the corresponding single character of literal-5. Correspondence between the characters of literal-4 and the characters of literal-5 is by ordinal position within the data item.
-- `1985-GR-VI.6.18.4-19` [§1985:VI.6.18.4 GR19](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr19): If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)
-- `1985-GR-VI.6.18.5-p1` [§1985:VI.6.18.5 p1](../../../../standard/1985/section-vi-6/#vi-6-18-5-p1): In each of the following examples of the INSPECT statement, COUNT-n is assumed to be zero immediately prior to execution of the statement. The results shown for each example, except the last, are the result of executing the two successive INSPECT statements shown above them.
-- `1985-GR-VI.6.18.5-T4.1` [§1985:VI.6.18.5 Table 4 row 1](../../../../standard/1985/section-vi-6/#vi-6-18-5-table-4-row-1): ABABABABC \| 1 \| ABABXYABC
-- `1985-GR-VI.6.18.5-p7` [§1985:VI.6.18.5 p7](../../../../standard/1985/section-vi-6/#vi-6-18-5-p7): The above INSPECT is equivalent to the following INSPECT:
+Inspection starts at the leftmost character of identifier-1, whatever its class, and moves right to the last
+character ([§1985:VI.6.18.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr2)). Each properly matched
+occurrence of literal-1 is tallied (format 1) or replaced by literal-3 (format 2)
+([§1985:VI.6.18.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr6)). A match is found this way
+([§1985:VI.6.18.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr7)):
+
+1. The operands of the TALLYING or REPLACING phrase are tried in the order written. The first literal-1 is compared
+   with as many characters as it has, starting at the current position. It matches if the characters are equal and it
+   is not under LEADING or FIRST, or it is a leading occurrence (LEADING), or it is the first occurrence (FIRST).
+2. If it does not match, each following literal-1 is tried in turn. If none matches, the current position moves one
+   character right and the cycle starts again with the first literal-1.
+3. On a match, the tally or replacement takes place, the current position moves to the character after the match,
+   and the cycle starts again with the first literal-1. So no character takes part in two matches.
+4. Inspection ends when the last character has taken part in a match or has been the current position.
+5. CHARACTERS acts as a one-character operand that always matches the character at the current position.
+
+**BEFORE and AFTER.** These phrases limit where an operand may match
+([§1985:VI.6.18.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr8)). The statement finds the first
+occurrence of literal-2 in identifier-1 before the first cycle begins. With BEFORE, the operand takes part only in
+cycles to the left of that occurrence; if literal-2 does not occur, the operand acts as if BEFORE were not written.
+With AFTER, the operand first becomes eligible at the character to the right of that occurrence; if literal-2 does not
+occur, the operand never takes part. An operand that is not eligible in a cycle counts as not matching. Without either
+phrase, the operand is eligible from the leftmost character.
+
+### Tallying (format 1)
+
+Identifier-1 is a sending item ([§1985:VI.6.18.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr9)).
+Identifier-2 must be an elementary numeric item
+([§1985:VI.6.18.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr6)). INSPECT adds to identifier-2 and never
+sets it to zero first, so the program must initialize it
+([§1985:VI.6.18.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr11)). ALL and LEADING apply to each
+literal-1 that follows until the next adjective ([§1985:VI.6.18.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr10)).
+The count goes up by one ([§1985:VI.6.18.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr12)):
+
+- for ALL, for each occurrence of literal-1 matched;
+- for LEADING, for each contiguous occurrence of literal-1 matched, provided the leftmost one is where comparison began
+  in the first cycle in which literal-1 was eligible;
+- for CHARACTERS, for each character matched.
+
+If identifier-1, identifier-3 or identifier-4 shares storage with identifier-2, the result is undefined
+([§1985:VI.6.18.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr13)).
+
+### Replacing (format 2)
+
+Literal-3 must be the same size as literal-1; a figurative constant used as literal-3 takes the size of literal-1
+([§1985:VI.6.18.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr7)). With CHARACTERS, literal-3 must be one
+character long ([§1985:VI.6.18.3 SR8](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr8)). ALL, LEADING and FIRST
+apply to each BY phrase that follows until the next adjective
+([§1985:VI.6.18.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr14)). Replacement works this way
+([§1985:VI.6.18.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr15)):
+
+- CHARACTERS replaces each character matched by literal-3;
+- ALL replaces each occurrence of literal-1 matched;
+- LEADING replaces each contiguous occurrence of literal-1 matched, provided the leftmost one is where comparison
+  began in the first cycle in which literal-1 was eligible;
+- FIRST replaces the leftmost occurrence of literal-1 matched. Each FIRST phrase acts on its own, even when two have
+  the same literal-1.
+
+If identifier-3, identifier-4 or identifier-5 shares storage with identifier-1, the result is undefined
+([§1985:VI.6.18.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr16)).
+
+### Tallying and replacing (format 3)
+
+Identifier-2 must be an elementary numeric item, and the size rules of format 2 apply
+([§1985:VI.6.18.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr6),
+[§1985:VI.6.18.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr7)). A format 3 statement runs as a format 1
+statement with its TALLYING phrases, followed by a format 2 statement with its REPLACING phrases, on the same
+identifier-1. Subscripts of the replacing half are evaluated once, before the tallying half runs
+([§1985:VI.6.18.4 GR17](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr17)).
+
+### Converting (format 4)
+
+Literal-5 must be the same size as literal-4; a figurative constant used as literal-5 takes the size of literal-4
+([§1985:VI.6.18.3 SR9](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr9)). No character may appear twice in
+literal-4 ([§1985:VI.6.18.3 SR10](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr10)). The statement runs as a
+format 2 statement with one ALL phrase for each character of literal-4, replacing it by the character in the same
+position of literal-5, each with the same BEFORE and AFTER phrases
+([§1985:VI.6.18.4 GR18](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr18)). If identifier-4, identifier-6 or
+identifier-7 shares storage with identifier-1, the result is undefined
+([§1985:VI.6.18.4 GR19](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr19)).
+
+### The standard's examples
+
+The standard closes the statement with five worked examples. In each, the counters start at zero, and each result
+except the last comes from a TALLYING statement followed by a REPLACING statement on the same item
+([§1985:VI.6.18.5 p1](../../../../standard/1985/section-vi-6/#vi-6-18-5-p1)). Example 4 shows AFTER and BEFORE
+together: in ABABABABC, only the AB after the first BA and before the first BC is counted and replaced, giving a count
+of 1 and ABABXYABC ([§1985:VI.6.18.5 Table 4 row 1](../../../../standard/1985/section-vi-6/#vi-6-18-5-table-4-row-1)).
+Example 5 states that a CONVERTING statement is equivalent to the REPLACING statement with one ALL phrase per
+character ([§1985:VI.6.18.5 p7](../../../../standard/1985/section-vi-6/#vi-6-18-5-p7)). The Examples section below runs
+examples 1, 4 and 5.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -151,7 +231,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The standard's worked examples are informative (the conformance statement's entry **DRV-1985-GR-VI.6.18.5-p1**);
+the general rules decide the results, and WiseOwl COBOL gives the results the examples print. Where operands share
+storage, the standard leaves the result undefined, and WiseOwl COBOL gives no guarantee.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -185,8 +267,87 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first program is the first row of the standard's Example 1, whose results the standard prints
+([§1985:VI.6.18.5 p1](../../../../standard/1985/section-vi-6/#vi-6-18-5-p1)). In the tallying statement, ALL "AB" and
+ALL "D" share COUNT-0 and find AB twice and D once; BC is found once; EF is a leading occurrence, so COUNT-2 is 1; B is
+never at the point where comparison began, so COUNT-3 stays 0; and CHARACTERS counts the five characters no earlier
+operand matched ([§1985:VI.6.18.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr7),
+[§1985:VI.6.18.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr12)). The replacing statement makes the
+same matches, and the two FIRST "G" phrases replace the first G each finds: the first G by R, the second by P
+([§1985:VI.6.18.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr15)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPECT1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM        PIC X(14) VALUE "EFABDBCGABEFGG".
+       01  COUNT-0     PIC 9 VALUE 0.
+       01  COUNT-1     PIC 9 VALUE 0.
+       01  COUNT-2     PIC 9 VALUE 0.
+       01  COUNT-3     PIC 9 VALUE 0.
+       01  COUNT-4     PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       SHOW-INSPECT.
+           INSPECT ITEM TALLYING
+               COUNT-0 FOR ALL "AB", ALL "D"
+               COUNT-1 FOR ALL "BC"
+               COUNT-2 FOR LEADING "EF"
+               COUNT-3 FOR LEADING "B"
+               COUNT-4 FOR CHARACTERS.
+           INSPECT ITEM REPLACING
+               ALL "AB" BY "XY", "D" BY "X"
+               ALL "BC" BY "VW"
+               LEADING "EF" BY "TU"
+               LEADING "B" BY "S"
+               FIRST "G" BY "R"
+               FIRST "G" BY "P"
+               CHARACTERS BY "Z".
+           DISPLAY COUNT-0 " " COUNT-1 " " COUNT-2 " " COUNT-3 " "
+               COUNT-4.
+           DISPLAY ITEM.
+           STOP RUN.
+```
+
+```text
+3 1 1 0 5
+TUXYXVWRXYZZPZ
+```
+
+The second program runs the standard's Examples 4 and 5. AFTER "BA" makes "AB" eligible from position 4, and BEFORE "BC"
+stops it before position 8, so only the AB at positions 5 and 6 is counted and replaced
+([§1985:VI.6.18.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr8),
+[§1985:VI.6.18.5 Table 4 row 1](../../../../standard/1985/section-vi-6/#vi-6-18-5-table-4-row-1)). The CONVERTING
+statement changes A, B, C and D to X, Y, Z and X, but only between the first quotation mark and the first #
+([§1985:VI.6.18.4 GR18](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr18),
+[§1985:VI.6.18.5 p7](../../../../standard/1985/section-vi-6/#vi-6-18-5-p7)). A quotation mark inside a nonnumeric
+literal is written as two.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPECT2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-A      PIC X(9)  VALUE "ABABABABC".
+       01  COUNT-0     PIC 9 VALUE 0.
+       01  ITEM-B      PIC X(16) VALUE "AC""AEBDFBCD#AB""D".
+       PROCEDURE DIVISION.
+       SHOW-INSPECT.
+           INSPECT ITEM-A TALLYING
+               COUNT-0 FOR ALL "AB" AFTER "BA" BEFORE "BC".
+           INSPECT ITEM-A REPLACING
+               ALL "AB" BY "XY" AFTER "BA" BEFORE "BC".
+           DISPLAY COUNT-0 " " ITEM-A.
+           INSPECT ITEM-B CONVERTING
+               "ABCD" TO "XYZX" AFTER QUOTE BEFORE "#".
+           DISPLAY ITEM-B.
+           STOP RUN.
+```
+
+```text
+1 ABABXYABC
+AC"XEYXFYZX#AB"D
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

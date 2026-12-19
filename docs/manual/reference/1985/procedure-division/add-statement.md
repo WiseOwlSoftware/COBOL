@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.6](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ADD statement sums two or more numeric operands and stores the result. Format 1 adds the sum of the operands
+before TO to each receiving item in turn. Format 2 stores the sum of all its operands in each item after GIVING, which
+may be a numeric edited item. Format 3, ADD CORRESPONDING, adds each numeric item of one group to the item of the same
+name in another group.
+
+The ROUNDED phrase rounds a result instead of truncating it, and the SIZE ERROR phrases let the program act when a
+result does not fit its receiving item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -60,31 +59,44 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                   ║
 ╚ [ <u>END-ADD</u> ]                                                    ╝
 </pre>
+
+In format 2 the word TO is not underlined: it is optional, so `ADD A B GIVING C` is also format 2. Format 3 is boxed:
+it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high
+level, so ADD CORRESPONDING is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.6.2](../../../../standard/1985/section-vi-6/#vi-6-6-2)). In formats 1 and 2 every identifier
+refers to an elementary numeric item, except that an identifier after GIVING may also be an elementary numeric edited
+item. In format 3 both identifiers refer to group items ([§1985:VI.6.6.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr1)). Every literal is a numeric literal
+([§1985:VI.6.6.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr2)). CORR is an abbreviation for CORRESPONDING ([§1985:VI.6.6.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr4)).
 
-**General format**
+**The 18-digit limit.** The composite of operands may hold no more than 18 digits ([§1985:VI.6.6.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr3)). The
+composite is the item you get by lining up the operands on their decimal points, as
+[the arithmetic statements](../common-phrases/) describe ([§1985:VI.6.4.4 SR2](../../../../standard/1985/section-vi-6/#vi-6-4-4-sr2)).
+Format 1 counts every operand of the statement. Format 2 counts every operand except the items after GIVING. Format 3
+counts each pair of corresponding items on its own.
 
-- `1985-FMT-VI.6.6.2` [§1985:VI.6.6.2](../../../../standard/1985/section-vi-6/#vi-6-6-2): the general format (see Syntax)
+**What each format computes.**
 
-**Syntax rules**
+- Format 1 adds the operands before TO and keeps the sum in a temporary item. It then adds that sum to the first
+  identifier-2 and stores the result there, and repeats this for each identifier-2 from left to right
+  ([§1985:VI.6.6.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr1)).
+- Format 2 adds the operands before GIVING and stores the sum as the new content of each identifier-3
+  ([§1985:VI.6.6.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr2)). The receivers' old values take no part in the sum.
+- Format 3 adds each data item in identifier-1 to the corresponding data item in identifier-2 and stores the result
+  there ([§1985:VI.6.6.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr3)). The [CORRESPONDING phrase](../common-phrases/) selects the pairs: for ADD both items
+  of a pair must be elementary numeric items.
 
-- `1985-SR-VI.6.6.3-1` [§1985:VI.6.6.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr1): In formats 1 and 2, each identifier must refer to an elementary numeric item, except that in format 2 each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item. In format 3, each identifier must refer to a group item.
-- `1985-SR-VI.6.6.3-2` [§1985:VI.6.6.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr2): Each literal must be a numeric literal.
-- `1985-SR-VI.6.6.3-3` [§1985:VI.6.6.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr3): The composite of operands must not contain more than 18 digits (see page VI-69, The Arithmetic Statements). a. In format 1 the composite of operands is determined by using all of the operands in a given statement. b. In format 2 the composite of operands is determined by using all of the operands in a given statement excluding the data items that follow the word GIVING. c. In format 3 the composite of operands is determined separately for each pair of corresponding data items.
-- `1985-SR-VI.6.6.3-4` [§1985:VI.6.6.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-6-3-sr4): CORR is an abbreviation for CORRESPONDING.
+The compiler carries enough digits that no significant digit is lost while the statement runs
+([§1985:VI.6.6.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr4)). A result is shortened only when it is stored in a receiving item.
 
-**General rules**
-
-- `1985-GR-VI.6.6.4-1` [§1985:VI.6.6.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr1): If format 1 is used, the values of the operands preceding the word TO are added together and the sum is stored in a temporary data item. The value in this temporary data item is added to the value of the data item referenced by identifier-2, storing the result into the data item referenced by identifier-2, and repeating this process for each successive occurrence of identifier-2 in the left-to-right order in which identifier-2 is specified.
-- `1985-GR-VI.6.6.4-2` [§1985:VI.6.6.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr2): If format 2 is used, the values of the operands preceding the word GIVING are added together, then the sum is stored as the new content of each data item referenced by identifier-3.
-- `1985-GR-VI.6.6.4-3` [§1985:VI.6.6.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr3): If format 3 is used, data items in identifier-1 are added to and stored in corresponding data items in identifier-2.
-- `1985-GR-VI.6.6.4-4` [§1985:VI.6.6.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr4): The compiler insures that enough places are carried so as not to lose any significant digits during execution.
-- `1985-GR-VI.6.6.4-5` [§1985:VI.6.6.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr5): Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements; page VI-68, The CORRESPONDING Phrase.)
+**Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, CORRESPONDING, overlapping
+operands, multiple results and the scope of END-ADD are described once for all statements ([§1985:VI.6.6.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr5)).
+See [Common phrases and rules for statements](../common-phrases/) and
+[Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -101,7 +113,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
+- **D-CORR85**: ADD CORRESPONDING evaluates the subscripts of its group operands once, at the start of the statement,
+  as the 1989 amendment of the identifier rules requires. MOVE CORRESPONDING evaluates them again for each pair.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -120,8 +135,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Format 1 adds A and B, 42, to each receiver in turn ([§1985:VI.6.6.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr1)).
+C becomes 142. D would become 137, which does not fit its two digits, so a size error condition exists for D
+([§1985:VI.6.4.2 GR3](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr3)). Because ON SIZE ERROR is written, D
+keeps its old value, C keeps its new one, and the imperative statement runs
+([§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2)). Format 2 stores 12 + 30 + 5 in the
+numeric edited item TOTAL, which suppresses the leading zero
+([§1985:VI.6.6.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-6-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A           PIC 99 VALUE 12.
+       01  B           PIC 99 VALUE 30.
+       01  C           PIC 999 VALUE 100.
+       01  D           PIC 99 VALUE 95.
+       01  TOTAL       PIC ZZ9.
+       PROCEDURE DIVISION.
+       SHOW-ADD.
+           ADD A B TO C D
+               ON SIZE ERROR DISPLAY "SIZE ERROR"
+           END-ADD.
+           DISPLAY "C=" C " D=" D.
+           ADD A B 5 GIVING TOTAL.
+           DISPLAY "TOTAL=" TOTAL.
+           STOP RUN.
+```
+
+```text
+SIZE ERROR
+C=142 D=95
+TOTAL= 47
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

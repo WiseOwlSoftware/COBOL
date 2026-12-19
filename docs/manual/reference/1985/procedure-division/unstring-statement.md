@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.27](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The UNSTRING statement splits the contents of one sending item into several receiving items. Each field ends at a
+delimiter you name, such as a comma or a run of spaces, or, without delimiters, when its receiving item is full.
+
+A program uses UNSTRING to take apart a line of delimited text, such as a comma-separated record or a name and
+address typed on one line. Optional phrases report the delimiter that ended each field, the length of each field, how
+many receiving items were filled, and where the statement stopped in the sending item, so that the next UNSTRING can
+resume there.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔<u>UNSTRING</u> identifier-1                                                              ╗
 ║                                                                                   ║
@@ -43,50 +42,113 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                                                                                   ║
 ╚   [ <u>END-UNSTRING</u> ]                                                                ╝
 </pre>
+
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.27.2](../../../../standard/1985/section-vi-6/#vi-6-27-2)). What the
+rules say of identifier-2 and literal-1 applies equally to identifier-3 and literal-2 and to every repetition of them
+([§1985:VI.6.27.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr1)).
 
-**General format**
+### Operands
 
-- `1985-FMT-VI.6.27.2` [§1985:VI.6.27.2](../../../../standard/1985/section-vi-6/#vi-6-27-2): the general format (see Syntax)
+Identifier-1 is the sending area ([§1985:VI.6.27.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr2)) and must
+not be reference modified ([§1985:VI.6.27.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr7)). Each
+identifier-4 is a receiving area for data, and identifier-5 receives the delimiter that ended its field
+([§1985:VI.6.27.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr3)).
 
-**Syntax rules**
+- Identifier-1, identifier-2, identifier-3 and identifier-5 must be of category alphanumeric
+  ([§1985:VI.6.27.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr2)).
+- Identifier-4 may be alphabetic, alphanumeric or numeric, with usage DISPLAY and no symbol P in its picture
+  ([§1985:VI.6.27.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr3)).
+- Identifier-6 (the count) and identifier-8 (the tally) must be integer items without the symbol P
+  ([§1985:VI.6.27.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr4)).
+- Identifier-7 (the pointer) must be an elementary numeric integer item, without the symbol P, large enough to hold 1
+  plus the size of identifier-1 ([§1985:VI.6.27.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr5)).
+- DELIMITER IN and COUNT IN may be written only with DELIMITED BY
+  ([§1985:VI.6.27.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr6)).
 
-- `1985-SR-VI.6.27.3-1` [§1985:VI.6.27.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr1): Literal-1 and literal-2 must be nonnumeric literals and neither can be a figurative constant that begins with the word ALL.
-- `1985-SR-VI.6.27.3-2` [§1985:VI.6.27.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr2): Identifier-1, identifier-2, identifier-3, and identifier-5 must reference data items described, implicitly or explicitly, as category alphanumeric.
-- `1985-SR-VI.6.27.3-3` [§1985:VI.6.27.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr3): Identifier-4 may be described as either the category alphabetic, alphanumeric, or numeric (except that the symbol 'P' may not be used in the PICTURE character-string), and must be described implicitly or explicitly, as USAGE IS DISPLAY.
-- `1985-SR-VI.6.27.3-4` [§1985:VI.6.27.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr4): Identifier-6 and identifier-8 must reference integer data items (except that the symbol 'P' may not be used in the PICTURE character-string).
-- `1985-SR-VI.6.27.3-5` [§1985:VI.6.27.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr5): Identifier-7 must be described as an elementary numeric integer data item of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-1. The symbol 'P' may not be used in the PICTURE character-string of identifier-7.
-- `1985-SR-VI.6.27.3-6` [§1985:VI.6.27.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr6): The DELIMITER IN phrase and the COUNT IN phrase may be specified only if the DELIMITED BY phrase is specified.
-- `1985-SR-VI.6.27.3-7` [§1985:VI.6.27.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr7): Identifier-1 must not be reference modified.
+### Delimiters
 
-**General rules**
+Literal-1 or the content of identifier-2 is a delimiter
+([§1985:VI.6.27.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr4)). A literal delimiter must be a
+nonnumeric literal, and it must not be a figurative constant that begins with ALL
+([§1985:VI.6.27.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-27-3-sr1)). Any other figurative constant stands for
+a one-character nonnumeric literal. With the ALL phrase, one occurrence of the delimiter or several contiguous
+occurrences count as one, and one occurrence is what DELIMITER IN receives
+([§1985:VI.6.27.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr8)). A delimiter may contain any character of
+the computer's character set ([§1985:VI.6.27.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr10)).
 
-- `1985-GR-VI.6.27.4-1` [§1985:VI.6.27.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr1): All references to identifier-2 and literal-1 apply equally to identifier-3 and literal-2, respectively, and all recursions thereof.
-- `1985-GR-VI.6.27.4-2` [§1985:VI.6.27.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr2): The data item referenced by identifier-1 represents the sending area.
-- `1985-GR-VI.6.27.4-3` [§1985:VI.6.27.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr3): The data item referenced by identifier-4 represents the data receiving area. The data item referenced by identifier-5 represents the receiving area for delimiters.
-- `1985-GR-VI.6.27.4-4` [§1985:VI.6.27.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr4): Literal-1 or the data item referenced by identifier-2 specifies a delimiter.
-- `1985-GR-VI.6.27.4-5` [§1985:VI.6.27.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr5): The data item referenced by identifier-6 represents the count of the number of characters within the data item referenced by identifier-1 isolated by the delimiters for the move to the data item referenced by identifier-4. This value does not include a count of the delimiter character(s).
-- `1985-GR-VI.6.27.4-6` [§1985:VI.6.27.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr6): The data item referenced by identifier-7 contains a value that indicates a relative character position within the area referenced by identifier-1.
-- `1985-GR-VI.6.27.4-7` [§1985:VI.6.27.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr7): The data item referenced by identifier-8 is a counter which is incremented by 1 for each occurrence of the data item referenced by identifier-4 accessed during the UNSTRING operation.
-- `1985-GR-VI.6.27.4-8` [§1985:VI.6.27.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr8): When a figurative constant is used as the delimiter, it stands for a single character nonnumeric literal. When the ALL phrase is specified, one occurrence or two or more contiguous occurrences of literal-1 (figurative constant or not) or the content of the data item referenced by identifier-2 are treated as if they were only one occurrence, and one occurrence of literal-1 or the data item referenced by identifier-2 is moved to the receiving data item according to the rules in general rule 13d.
-- `1985-GR-VI.6.27.4-9` [§1985:VI.6.27.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr9): When any examination encounters two contiguous delimiters, the current receiving area is space filled if it is described as alphabetic or alphanumeric, or zero filled if it is described as numeric.
-- `1985-GR-VI.6.27.4-10` [§1985:VI.6.27.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr10): Literal-1 or the content of the data item referenced by identifier-2 can contain any character in the computer's character set.
-- `1985-GR-VI.6.27.4-11` [§1985:VI.6.27.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr11): Each literal-1 or the data item referenced by identifier-2 represents one delimiter. When a delimiter contains two or more characters, all of the characters must be present in contiguous positions of the sending item, and in the order given, to be recognized as a delimiter.
-- `1985-GR-VI.6.27.4-12` [§1985:VI.6.27.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr12): When two or more delimiters are specified in the DELIMITED BY phrase, an OR condition exists between them. Each delimiter is compared to the sending field. If a match occurs, the character(s) in the sending field is considered to be a single delimiter. No character(s) in the sending field can be considered a part of more than one delimiter. Each delimiter is applied to the sending field in the sequence specified in the UNSTRING statement.
-- `1985-GR-VI.6.27.4-13` [§1985:VI.6.27.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr13): When the UNSTRING statement is initiated, the current receiving area is the data item referenced by identifier-4. Data is transferred from the data item referenced by identifier-1 to the data item referenced by identifier-4 according to the following rules: a. If the POINTER phrase is specified, the string of characters referenced by identifier-1 is examined beginning with the relative character position indicated by the content of the data item referenced by identifier-7. If the POINTER phrase is not specified, the string of characters is examined beginning with the leftmost character position. b. If the DELIMITED BY phrase is specified, the examination proceeds left to right until either a delimiter specified by literal-1 or the value of the data item referenced by identifier-2 is encountered. (See general rule 11.) If the DELIMITED BY phrase is not specified, the number of characters examined is equal to the size of the current receiving area. However, if the sign of the receiving item is defined as occupying a separate character position, the number of characters examined is one less than the size of the current receiving area. If the end of the data item referenced by identifier-1 is encountered before the delimiting condition is met, the examination terminates with the last character examined. c. The characters thus examined (excluding the delimiting character(s), if any) are treated as an elementary alphanumeric data item, and are moved into the current receiving area according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.) d. If the DELIMITER IN phrase is specified the delimiting character(s) are treated as an elementary alphanumeric data item and are moved into the data item referenced by identifier-5 according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.) If the delimiting condition is the end of the data item referenced by identifier-1, then the data item referenced by identifier-5 is space filled. e. If the COUNT IN phrase is specified, a value equal to the number of characters thus examined (excluding the delimiter character(s), if any) is moved into the area referenced by identifier-6 according to the rules for an elementary move. f. If the DELIMITED BY phrase is specified the string of characters is further examined beginning with the first character to the right of the delimiter. If the DELIMITED BY phrase is not specified the string of characters is further examined beginning with the character to the right of the last character transferred. g. After data is transferred to the data item referenced by identifier-4, the current receiving area is the data item referenced by the next recurrence of identifier-4. The behavior described in paragraphs 13b through 13f is repeated until either all the characters are exhausted in the data item referenced by identifier-1, or until there are no more receiving areas.
-- `1985-GR-VI.6.27.4-14` [§1985:VI.6.27.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr14): The initialization of the contents of the data items associated with the POINTER phrase or the TALLYING phrase is the responsibility of the user.
-- `1985-GR-VI.6.27.4-15` [§1985:VI.6.27.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr15): The content of the data item referenced by identifier-7 will be incremented by one for each character examined in the data item referenced by identifier-1. When the execution of an UNSTRING statement with a POINTER phrase is completed, the content of the data item referenced by identifier-7 will contain a value equal to the initial value plus the number of characters examined in the data item referenced by identifier-1.
-- `1985-GR-VI.6.27.4-16` [§1985:VI.6.27.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr16): When the execution of an UNSTRING statement with a TALLYING phrase is completed, the content of the data item referenced by identifier-8 contains a value equal to its value at the beginning of the execution of the statement plus a value equal to the number of identifier-4 receiving data items accessed during execution of the statement.
-- `1985-GR-VI.6.27.4-17` [§1985:VI.6.27.4 GR17](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr17): Either of the following situations causes an overflow condition: a. An UNSTRING is initiated, and the value in the data item referenced by identifier-7 is less than 1 or greater than the size of the data item referenced by identifier-1. b. If, during execution of an UNSTRING statement, all receiving areas have been acted upon, and the data item referenced by identifier-1 contains characters that have not been examined.
-- `1985-GR-VI.6.27.4-18` [§1985:VI.6.27.4 GR18](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr18): When an overflow condition exists, the UNSTRING operation is terminated, the NOT ON OVERFLOW phrase, if specified, is ignored and control is transferred to the end of the UNSTRING statement or, if the ON OVERFLOW phrase is specified, to imperative-statement-1. If control is transferred to imperative-statement-1, execution continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the UNSTRING statement.
-- `1985-GR-VI.6.27.4-19` [§1985:VI.6.27.4 GR19](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr19): The END-UNSTRING phrase delimits the scope of the UNSTRING statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.27.4-20` [§1985:VI.6.27.4 GR20](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr20): If, at the time of execution of an UNSTRING statement, the conditions described in general rule 17 are not encountered, after completion of the transfer of data according to the other general rules, the ON OVERFLOW phrase, if specified, is ignored and control is transferred to the end of the UNSTRING statement or, if the NOT ON OVERFLOW phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the UNSTRING statement.
-- `1985-GR-VI.6.27.4-21` [§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr21): If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4, identifier-5, identifier-6, identifier-7, or identifier-8, or if identifier-4, identifier-5, or identifier-6, occupies the same storage area as identifier-7 or identifier-8, or if identifier-7 and identifier-8 occupy the same storage area, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)
+Each literal-1 or identifier-2 is one delimiter. A delimiter of two or more characters is recognized only when all of
+its characters stand in contiguous positions of the sending item, in the order given
+([§1985:VI.6.27.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr11)). Delimiters joined by OR are
+alternatives. They are tried in the order written, a match counts as one delimiter, and no character of the sending
+item is part of more than one delimiter
+([§1985:VI.6.27.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr12)).
+
+### The transfer
+
+The statement fills the receiving areas in turn, starting with the first identifier-4
+([§1985:VI.6.27.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr13)):
+
+1. Examination starts at the position the pointer gives, or at the leftmost character without a POINTER phrase.
+2. With DELIMITED BY, the statement examines characters left to right up to a delimiter. Without it, it examines as
+   many characters as the receiving area holds (one fewer if the area has a separate sign). The end of identifier-1
+   also ends the examination.
+3. The characters examined, without the delimiter, are moved to the receiving area as an elementary alphanumeric item,
+   by the rules of the MOVE statement.
+4. DELIMITER IN receives the delimiter by the same rules, or spaces if the end of identifier-1 ended the field.
+5. COUNT IN receives the number of characters examined, without the delimiter.
+6. Examination resumes at the character after the delimiter, or after the last character transferred.
+7. The next identifier-4 becomes the receiving area. The steps repeat until identifier-1 is used up or no receiving
+   area is left.
+
+When two delimiters are contiguous, the field between them is empty: the receiving area is filled with spaces if it is
+alphabetic or alphanumeric, or with zeros if it is numeric
+([§1985:VI.6.27.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr9)). The count is the number of characters
+of identifier-1 isolated for that receiving area, without the delimiter
+([§1985:VI.6.27.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr5)).
+
+### Pointer and tally
+
+The pointer holds a relative character position in identifier-1
+([§1985:VI.6.27.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr6)). It goes up by one for each character
+examined, so at the end it equals its starting value plus the number of characters examined
+([§1985:VI.6.27.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr15)). The tally goes up by one for each
+receiving area acted on ([§1985:VI.6.27.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr7)), so at the end it
+equals its starting value plus the number of receiving areas used
+([§1985:VI.6.27.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr16)). The statement does not set the
+starting value of either: the program must
+([§1985:VI.6.27.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr14)).
+
+### Overflow
+
+The overflow condition exists in either of two cases
+([§1985:VI.6.27.4 GR17](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr17)):
+
+- the statement starts with a pointer less than 1 or greater than the size of identifier-1;
+- every receiving area has been acted on and identifier-1 still holds characters not examined.
+
+On overflow the statement stops, NOT ON OVERFLOW is ignored, and control goes to imperative-statement-1 if ON OVERFLOW
+is written, or else to the end of the statement
+([§1985:VI.6.27.4 GR18](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr18)). Without overflow, the statement
+completes the transfer, ON OVERFLOW is ignored, and control goes to imperative-statement-2 if NOT ON OVERFLOW is
+written, or else to the end of the statement
+([§1985:VI.6.27.4 GR20](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr20)). In both cases a statement in the
+imperative statement that transfers control explicitly takes control where it sends it.
+
+### Scope and overlap
+
+END-UNSTRING ends the scope of the statement
+([§1985:VI.6.27.4 GR19](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr19)), so it can be nested in another
+conditional statement (see [statements and sentences](../statements-and-sentences/)). If the sending item or a
+delimiter shares storage with a receiving item, the pointer or the tally, or a receiving item, count or delimiter
+receiver shares storage with the pointer or the tally, or the pointer and the tally share storage, the result is
+undefined ([§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr21)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -115,7 +177,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**DRV-1985-GR-VI.6.27.4-21.** When operands share storage the standard leaves the result undefined; WiseOwl COBOL
+gives no guarantee for such a statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -139,8 +202,59 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The comma ends FIELD-1 after two characters, so COUNT-1 is 2, and the comma that ends FIELD-2 goes to DELIM-2
+([§1985:VI.6.27.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr13)). The two contiguous commas leave
+FIELD-3 empty, so it is filled with spaces
+([§1985:VI.6.27.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr9)). FIELD-4 receives FGHIJ by the rules of
+MOVE, which truncates it to FGHI. ALL SPACE treats the three trailing spaces as one delimiter
+([§1985:VI.6.27.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr8)), so all sixteen characters are examined
+and no overflow occurs ([§1985:VI.6.27.4 GR17](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr17)). The pointer ends
+at 1 + 16 = 17 and the tally at 4
+([§1985:VI.6.27.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr15),
+[§1985:VI.6.27.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr16)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNSDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IN-LINE     PIC X(16) VALUE "AB,CDE,,FGHIJ".
+       01  FIELD-1     PIC X(4).
+       01  FIELD-2     PIC X(4).
+       01  FIELD-3     PIC X(4).
+       01  FIELD-4     PIC X(4).
+       01  DELIM-2     PIC X.
+       01  COUNT-1     PIC 9.
+       01  PTR         PIC 99 VALUE 1.
+       01  FIELDS-USED PIC 9  VALUE 0.
+       PROCEDURE DIVISION.
+       SHOW-UNSTRING.
+           UNSTRING IN-LINE DELIMITED BY "," OR ALL SPACE
+               INTO FIELD-1 COUNT IN COUNT-1
+                    FIELD-2 DELIMITER IN DELIM-2
+                    FIELD-3
+                    FIELD-4
+               WITH POINTER PTR
+               TALLYING IN FIELDS-USED
+               ON OVERFLOW DISPLAY "OVERFLOW"
+               NOT ON OVERFLOW DISPLAY "NO OVERFLOW"
+           END-UNSTRING.
+           DISPLAY "[" FIELD-1 "] " COUNT-1.
+           DISPLAY "[" FIELD-2 "] [" DELIM-2 "]".
+           DISPLAY "[" FIELD-3 "]".
+           DISPLAY "[" FIELD-4 "]".
+           DISPLAY PTR " " FIELDS-USED.
+           STOP RUN.
+```
+
+```text
+NO OVERFLOW
+[AB  ] 2
+[CDE ] [,]
+[    ]
+[FGHI]
+17 4
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

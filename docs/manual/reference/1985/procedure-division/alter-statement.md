@@ -11,46 +11,45 @@ Defined in Nucleus module ([§1985:VI.6.7](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ALTER statement changes the target of a format 1 GO TO statement while the program runs. After an ALTER, the
+named GO TO transfers control to the procedure the ALTER gives, in place of the one it had before.
+
+ALTER is an obsolete element in COBOL-85, to be deleted from the next revision of the standard; ISO 2002 deleted it.
+It makes the flow of control depend on statements a reader cannot see at the GO TO. Use a format 2
+[GO TO](../go-to-statement/) with DEPENDING ON, or an [EVALUATE](../evaluate-statement/) statement, in new code.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>ALTER</u> { procedure-name-1 <u>TO</u> [ <u>PROCEED</u> <u>TO</u> ] procedure-name-2 } ║ … ║
 </pre>
+
+The boxed part (║) is the standard's high level ([notation](../../concepts/notation/)): here, the ellipsis that lets
+one ALTER statement change several GO TO statements. WiseOwl COBOL implements the high level, so the boxed part is
+available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Function and format.** The ALTER statement modifies a predetermined sequence of operations, and it is an obsolete
+element in COBOL-85 ([§1985:VI.6.7.1 p1](../../../../standard/1985/section-vi-6/#vi-6-7-1-p1)). Its general format is shown under Syntax
+([§1985:VI.6.7.2](../../../../standard/1985/section-vi-6/#vi-6-7-2)).
 
-**General rules**
+**Operands.** Procedure-name-1 names a paragraph that holds a single sentence: a GO TO statement without the DEPENDING
+phrase ([§1985:VI.6.7.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-7-3-sr1)). Procedure-name-2 names a paragraph or a section of the Procedure Division
+([§1985:VI.6.7.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-7-3-sr2)).
 
-- `1985-GR-VI.6.7.1-p1` [§1985:VI.6.7.1 p1](../../../../standard/1985/section-vi-6/#vi-6-7-1-p1): The ALTER statement modifies a predetermined sequence of operations. The ALTER statement is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**Effect.** Executing the ALTER statement modifies the GO TO statement in the paragraph procedure-name-1, so that each
+later execution of that GO TO transfers control to procedure-name-2 ([§1985:VI.6.7.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr1)). A modified GO TO in
+an independent segment may, in some circumstances, return to its initial state (see
+[segmentation](../../concepts/segmentation/)).
 
-**General format**
-
-- `1985-FMT-VI.6.7.2` [§1985:VI.6.7.2](../../../../standard/1985/section-vi-6/#vi-6-7-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.7.3-1` [§1985:VI.6.7.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-7-3-sr1): Procedure-name-1 is the name of a paragraph that contains a single sentence consisting of a GO TO statement without the DEPENDING phrase.
-- `1985-SR-VI.6.7.3-2` [§1985:VI.6.7.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-7-3-sr2): Procedure-name-2 is the name of a paragraph or section in the Procedure Division.
-
-**General rules**
-
-- `1985-GR-VI.6.7.4-1` [§1985:VI.6.7.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr1): Execution of the ALTER statement modifies the GO TO statement in the paragraph named procedure-name-1 so that subsequent executions of the modified GO TO statement cause transfer of control to procedure-name-2. Modified GO TO statements in independent segments may, under some circumstances, be returned to their initial states (see page XVI-2, Independent Segments).
-- `1985-GR-VI.6.7.4-2` [§1985:VI.6.7.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr2): A GO TO statement in a section whose segment-number is greater than or equal to 50 must not be referred to by an ALTER statement in a section with a different segment-number. All other uses of the ALTER statement are valid and are performed even if procedure-name-1 is in an overlayable fixed segment. (See page XVI-1, Segmentation Module.)
+**Segments.** A GO TO statement in a section whose segment-number is 50 or more must not be the object of an ALTER
+statement in a section with a different segment-number. Every other use of ALTER is valid, and it takes effect even
+when procedure-name-1 is in an overlayable fixed segment ([§1985:VI.6.7.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -60,7 +59,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` WiseOwl COBOL accepts the ALTER statement and reports warning COBOL0903, because it is an obsolete
+element. At later editions, where ISO 2002 deleted it, the statement is refused.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -81,8 +81,34 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The paragraph SWITCH holds only a GO TO statement. The first PERFORM runs it as written, so control reaches FIRST-PATH.
+The ALTER statement then sets the GO TO to SECOND-PATH ([§1985:VI.6.7.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr1)), so the second PERFORM reaches
+SECOND-PATH. The compiler reports warning COBOL0903 for the ALTER statement, and the program runs.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALTERDEMO.
+       PROCEDURE DIVISION.
+       BEGIN.
+           PERFORM SWITCH THRU DONE.
+           ALTER SWITCH TO PROCEED TO SECOND-PATH.
+           PERFORM SWITCH THRU DONE.
+           STOP RUN.
+       SWITCH.
+           GO TO FIRST-PATH.
+       FIRST-PATH.
+           DISPLAY "FIRST PATH".
+           GO TO DONE.
+       SECOND-PATH.
+           DISPLAY "SECOND PATH".
+       DONE.
+           EXIT.
+```
+
+```text
+FIRST PATH
+SECOND PATH
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

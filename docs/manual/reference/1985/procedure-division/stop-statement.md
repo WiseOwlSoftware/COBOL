@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.6.24](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The STOP statement suspends the run unit. STOP RUN ends it for good and returns control to the operating system.
+STOP literal-1 shows the literal to the operator and pauses; the run continues when the operator restarts it.
+
+A program writes STOP RUN where the run unit is finished, usually at the end of the main program's logic. STOP
+literal-1 is an obsolete element in COBOL-85, to be deleted from the next revision of the standard; ISO 2002 deleted
+it.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>STOP</u> ╭ <u>RUN</u>       ╮
      ┤           ├
@@ -34,28 +32,25 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Function and format.** The STOP statement suspends the execution of the run unit, permanently or for a time; the
+literal form is an obsolete element ([§1985:VI.6.24.1 p1](../../../../standard/1985/section-vi-6/#vi-6-24-1-p1)). The general format is shown under Syntax
+([§1985:VI.6.24.2](../../../../standard/1985/section-vi-6/#vi-6-24-2)).
 
-**General rules**
+**STOP RUN.** With the RUN phrase, the run unit ends and control goes to the operating system
+([§1985:VI.6.24.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr1)). While STOP RUN executes, every file of the run unit that is still open is closed as
+if by a CLOSE statement with no optional phrases, and no USE procedure of those files runs
+([§1985:VI.6.24.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr2)). If the run unit has been receiving messages, the message control system removes
+from its queue any message the run unit received only in part, and any part of a message the run unit sent with a SEND
+statement but did not end with an EMI or EGI is purged ([§1985:VI.6.24.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr3)).
 
-- `1985-GR-VI.6.24.1-p1` [§1985:VI.6.24.1 p1](../../../../standard/1985/section-vi-6/#vi-6-24-1-p1): The STOP statement causes a permanent or temporary suspension of the execution of the run unit. The literal variation of the STOP statement is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**Where STOP RUN may appear.** If STOP RUN stands in a run of imperative statements within a sentence, it must be the
+last statement of that run ([§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2)).
 
-**General format**
-
-- `1985-FMT-VI.6.24.2` [§1985:VI.6.24.2](../../../../standard/1985/section-vi-6/#vi-6-24-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.24.3-1` [§1985:VI.6.24.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr1): Literal-1 must not be a figurative constant that begins with the word ALL.
-- `1985-SR-VI.6.24.3-2` [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2): If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence.
-- `1985-SR-VI.6.24.3-3` [§1985:VI.6.24.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr3): If literal-1 is numeric, then it must be an unsigned integer.
-
-**General rules**
-
-- `1985-GR-VI.6.24.4-1` [§1985:VI.6.24.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr1): If the RUN phrase is specified, execution of the run unit ceases and control is transferred to the operating system.
-- `1985-GR-VI.6.24.4-2` [§1985:VI.6.24.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr2): During the execution of a STOP RUN statement, an implicit CLOSE statement without any optional phrases is executed for each file that is in the open mode in the run unit. Any USE procedures associated with any of these files are not executed.
-- `1985-GR-VI.6.24.4-3` [§1985:VI.6.24.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr3): If the run unit has been accessing messages, the STOP RUN statement causes the message control system (MCS) to eliminate from the queue any message partially received by that run unit. Any portion of a message transferred from the run unit via a SEND statement, but not terminated by an EMI or EGI, is purged from the system.
-- `1985-GR-VI.6.24.4-4` [§1985:VI.6.24.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr4): If STOP literal-1 is specified, the execution of the run unit is suspended and literal-1 is communicated to the operator. Continuation of the execution of the run unit begins with the next executable statement when the implementor-defined procedure governing run unit reinitiation is instituted.
+**STOP literal-1.** The run unit is suspended and literal-1 is communicated to the operator. Execution resumes with the
+next executable statement when the implementor-defined procedure for restarting the run unit is carried out
+([§1985:VI.6.24.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr4)). Literal-1 must not be a figurative constant that begins with ALL
+([§1985:VI.6.24.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr1)), and a numeric literal-1 must be an unsigned integer
+([§1985:VI.6.24.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -68,7 +63,15 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL enforces the placement rule of [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2)
+at compile time, as entry **D-SEQ** describes: a statement written after STOP RUN in the same run of imperative
+statements is an error, and a conditional statement ends the run. STOP literal-1 is not governed by that rule,
+because execution continues after it.
 
+For STOP literal-1, WiseOwl COBOL writes the literal as one line to the standard error stream, which stands for the
+operator, and then continues with the next statement at once: the run does not wait for a reply. At `--std 85` the
+statement draws warning COBOL0903, because it is an obsolete element; later editions refuse it.
+[Run units](../../../../user-guide/run-units/) describes how STOP RUN ends a run unit under a .NET host.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -93,8 +96,45 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+STOP RUN ends the run unit where it stands ([§1985:VI.6.24.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr1)). Here it runs inside a performed
+paragraph, so control never returns to the statement after the PERFORM.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPDEMO.
+       PROCEDURE DIVISION.
+       BEGIN.
+           PERFORM FINISH.
+           DISPLAY "NOT REACHED".
+       FINISH.
+           DISPLAY "ENDING THE RUN".
+           STOP RUN.
+```
+
+```text
+ENDING THE RUN
+```
+
+STOP literal-1 communicates the literal to the operator, and execution continues with the next statement
+([§1985:VI.6.24.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr4)). WiseOwl COBOL writes the literal to standard error, so the standard output below
+holds only the two DISPLAY lines; PAUSED appears on standard error between them. The compiler reports warning
+COBOL0903 for the obsolete statement.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLIT.
+       PROCEDURE DIVISION.
+       BEGIN.
+           DISPLAY "BEFORE".
+           STOP "PAUSED".
+           DISPLAY "AFTER".
+           STOP RUN.
+```
+
+```text
+BEFORE
+AFTER
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

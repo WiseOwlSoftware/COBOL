@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.26](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SUBTRACT statement subtracts one numeric operand, or the sum of several, from one or more items and stores the
+results. Format 1 subtracts from each receiving item in turn. Format 2 subtracts from a minuend and stores the
+difference in each item after GIVING, which may be a numeric edited item. Format 3, SUBTRACT CORRESPONDING, subtracts
+each numeric item of one group from the item of the same name in another group.
+
+The ROUNDED phrase rounds a result instead of truncating it, and the SIZE ERROR phrases let the program act when a
+result does not fit its receiving item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -49,44 +48,54 @@ This general format is the transcription's. A writer has not yet checked it agai
 [ <u>END-SUBTRACT</u> ]
 </pre>
 
+║<u>Format 3</u>:║
+
 <pre style="line-height:1">
-╔<u>Format</u> <u>3</u>:                                                             ╗
-║                                                                      ║
-║         ╭ <u>CORRESPONDING</u> ╮                                            ║
-║<u>SUBTRACT</u> ┤               ├ identifier-1 <u>FROM</u> identifier-2 [ <u>ROUNDED</u> ] ║
-║         ╰ <u>CORR</u>          ╯                                            ║
-║                                                                      ║
-║   [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                           ║
-║                                                                      ║
-║   [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                       ║
-║                                                                      ║
-╚   [ <u>END-SUBTRACT</u> ]                                                   ╝
+╔          ╭ <u>CORRESPONDING</u> ╮                                            ╗
+║ <u>SUBTRACT</u> ┤               ├ identifier-1 <u>FROM</u> identifier-2 [ <u>ROUNDED</u> ] ║
+║          ╰ <u>CORR</u>          ╯                                            ║
+║                                                                       ║
+║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                ║
+║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                            ║
+╚ [ <u>END-SUBTRACT</u> ]                                                     ╝
 </pre>
+
+Format 3 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+implements the high level, so SUBTRACT CORRESPONDING is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.26.2](../../../../standard/1985/section-vi-6/#vi-6-26-2)). Every identifier refers to an elementary
+numeric item, with two exceptions: in format 2 an identifier after GIVING may also be an elementary numeric edited
+item, and in format 3 both identifiers refer to group items ([§1985:VI.6.26.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr1)). Every literal is a numeric
+literal ([§1985:VI.6.26.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr2)). CORR is an abbreviation for CORRESPONDING ([§1985:VI.6.26.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr4)).
 
-**General format**
+**The 18-digit limit.** The composite of operands may hold no more than 18 digits ([§1985:VI.6.26.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr3)). The
+composite is the item you get by lining up the operands on their decimal points
+([§1985:VI.6.4.4 SR2](../../../../standard/1985/section-vi-6/#vi-6-4-4-sr2)). Format 1 counts every operand of the
+statement. Format 2 counts every operand except the items after GIVING. Format 3 counts each pair of corresponding
+items on its own.
 
-- `1985-FMT-VI.6.26.2` [§1985:VI.6.26.2](../../../../standard/1985/section-vi-6/#vi-6-26-2): the general format (see Syntax)
+**What each format computes.**
 
-**Syntax rules**
+- Format 1 adds the operands before FROM and keeps the sum in a temporary item. It subtracts that sum from the first
+  identifier-2 and stores the result there, and repeats this for each identifier-2 from left to right
+  ([§1985:VI.6.26.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr1)).
+- Format 2 adds the operands before FROM, subtracts the sum from literal-2 or identifier-2, and stores the difference
+  as the new content of each identifier-3 ([§1985:VI.6.26.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr2)). Identifier-2 itself does not change.
+- Format 3 subtracts each data item in identifier-1 from the corresponding data item in identifier-2 and stores the
+  result there ([§1985:VI.6.26.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr3)). The [CORRESPONDING phrase](../common-phrases/) selects the pairs: for
+  SUBTRACT both items of a pair must be elementary numeric items.
 
-- `1985-SR-VI.6.26.3-1` [§1985:VI.6.26.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr1): Each identifier must refer to a numeric elementary item except that: a. In format 2, each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item. b. In format 3, each identifier must refer to a group item.
-- `1985-SR-VI.6.26.3-2` [§1985:VI.6.26.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr2): Each literal must be a numeric literal.
-- `1985-SR-VI.6.26.3-3` [§1985:VI.6.26.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr3): The composite of operands must not contain more than 18 digits. (See page VI-69, The Arithmetic Statements.) a. In format 1 the composite of operands is determined by using all of the operands in a given statement. b. In format 2 the composite of operands is determined by using all of the operands in a given statement excluding the data items that follow the word GIVING. c. In format 3 the composite of operands is determined separately for each pair of corresponding data items.
-- `1985-SR-VI.6.26.3-4` [§1985:VI.6.26.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-26-3-sr4): CORR is an abbreviation for CORRESPONDING.
+The compiler carries enough digits that no significant digit is lost while the statement runs
+([§1985:VI.6.26.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr4)). A result is shortened only when it is stored in a receiving item.
 
-**General rules**
-
-- `1985-GR-VI.6.26.4-1` [§1985:VI.6.26.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr1): When format 1 is used, the values of the operands preceding the word FROM are added together and the sum is stored in a temporary data item. The value in this temporary data item is subtracted from the value of the data item referenced by identifier-2, storing the result into the data item referenced by identifier-2, and repeating this process for each successive occurrence of identifier-2 in the left-to-right order in which identifier-2 is specified.
-- `1985-GR-VI.6.26.4-2` [§1985:VI.6.26.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr2): In format 2, all literals and the values of the data items referenced by the identifiers preceding the word FROM are added together, the sum is subtracted from literal-2 or the value of the data item referenced by identifier-2 and the result of the subtraction is stored as the new content of each data item referenced by identifier-3.
-- `1985-GR-VI.6.26.4-3` [§1985:VI.6.26.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr3): If format 3 is used, data items in identifier-1 are subtracted from and stored into corresponding data items in identifier-2.
-- `1985-GR-VI.6.26.4-4` [§1985:VI.6.26.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr4): The compiler insures enough places are carried so as not to lose significant digits during execution.
-- `1985-GR-VI.6.26.4-5` [§1985:VI.6.26.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr5): Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements; page VI-68, The CORRESPONDING Phrase.) &lt;pre style="line-height:1"&gt; Nucleus - UNSTRING &lt;/pre&gt;
+**Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, CORRESPONDING, overlapping
+operands, multiple results and the scope of END-SUBTRACT are described once for all statements
+([§1985:VI.6.26.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr5)). See [Common phrases and rules for statements](../common-phrases/) and
+[Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -99,7 +108,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
+- **D-CORR85**: SUBTRACT CORRESPONDING evaluates the subscripts of its group operands once, at the start of the
+  statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -119,8 +131,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Format 2 adds DISCOUNT and FEE, 14.75, subtracts the sum from PRICE and stores 85.25 in the numeric edited item NET;
+PRICE keeps its value ([§1985:VI.6.26.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr2)). Format 1 then
+subtracts PRICE from the signed item BALANCE, which becomes −50.00
+([§1985:VI.6.26.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-26-4-gr1)). The MOVE to a picture with a floating
+minus sign shows the sign.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE       PIC 9(3)V99 VALUE 100.00.
+       01  DISCOUNT    PIC 99V99 VALUE 12.50.
+       01  FEE         PIC 9V99 VALUE 2.25.
+       01  NET         PIC ZZ9.99.
+       01  BALANCE     PIC S9(3)V99 VALUE 50.
+       01  SHOWN       PIC --9.99.
+       PROCEDURE DIVISION.
+       SHOW-SUBTRACT.
+           SUBTRACT DISCOUNT FEE FROM PRICE GIVING NET.
+           DISPLAY "NET=" NET.
+           SUBTRACT PRICE FROM BALANCE.
+           MOVE BALANCE TO SHOWN.
+           DISPLAY "BALANCE=" SHOWN.
+           STOP RUN.
+```
+
+```text
+NET= 85.25
+BALANCE=-50.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
