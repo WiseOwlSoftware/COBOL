@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.28](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MOD function returns the remainder of dividing one integer by another, reduced so that it has the sign of the
+divisor: argument-1 modulo argument-2. It is an integer function, so a program uses it in an arithmetic expression,
+such as the expression of a COMPUTE statement, wherever an integer is allowed. Use it for wrap-around arithmetic, such
+as a day of the week or a position in a circular table, where a negative value must still yield a remainder in the
+range of the divisor. The [REM function](../rem/) returns the remainder with the sign of the dividend instead.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>MOD</u> ( argument-1 argument-2 )
 </pre>
@@ -32,25 +29,27 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+MOD returns an integer value that is argument-1 modulo argument-2, and the type of the function is integer
+([§1989:A.2.28.1 p1](../../../../standard/1985/amendment-1/#a-2-28-1-p1)). The general format ([§1989:A.2.28.2](../../../../standard/1985/amendment-1/#a-2-28-2)) takes exactly two
+arguments.
 
-**General rules**
+**Arguments.** Both arguments must be integers ([§1989:A.2.28.3 AR1](../../../../standard/1985/amendment-1/#a-2-28-3-ar1)): each is an arithmetic
+expression that always yields an integer value ([§1989:A.2.2 AR4](../../../../standard/1985/amendment-1/#a-2-2-ar4)). The value of argument-2 must not
+be zero ([§1989:A.2.28.3 AR2](../../../../standard/1985/amendment-1/#a-2-28-3-ar2)); when it is, the argument is outside the permissible range and the
+result is undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.28.1-p1` [§1989:A.2.28.1 p1](../../../../standard/1985/amendment-1/#a-2-28-1-p1): The MOD function returns an integer value that is argument-1 modulo argument-2. The type of this function is integer.
+**Returned value.** The standard defines the result as
+`argument-1 - (argument-2 * FUNCTION INTEGER (argument-1 / argument-2))`
+([§1989:A.2.28.4 RV1](../../../../standard/1985/amendment-1/#a-2-28-4-rv1)). The [INTEGER function](../integer/) rounds down, toward negative infinity,
+so a nonzero result always has the sign of argument-2. The standard illustrates this with four cases
+([§1989:A.2.28.4 RV2](../../../../standard/1985/amendment-1/#a-2-28-4-rv2)):
 
-**General format**
-
-- `1989-FMT-A.2.28.2` [§1989:A.2.28.2](../../../../standard/1985/amendment-1/#a-2-28-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.28.3-1` [§1989:A.2.28.3 AR1](../../../../standard/1985/amendment-1/#a-2-28-3-ar1): Argument-1 and argument-2 must be integers.
-- `1989-AR-A.2.28.3-2` [§1989:A.2.28.3 AR2](../../../../standard/1985/amendment-1/#a-2-28-3-ar2): The value of argument-2 must not be zero.
-
-**Returned values**
-
-- `1989-RV-A.2.28.4-1` [§1989:A.2.28.4 RV1](../../../../standard/1985/amendment-1/#a-2-28-4-rv1): The returned value is argument-1 modulo argument-2. The returned value is defined as: argument-1 - (argument-2 \\* FUNCTION INTEGER (argument-1 / argument-2))
-- `1989-RV-A.2.28.4-2` [§1989:A.2.28.4 RV2](../../../../standard/1985/amendment-1/#a-2-28-4-rv2): The following illustrates the expected results for some values of argument-1 and argument-2. \| &lt;u&gt;Argument-1&lt;/u&gt; \| &lt;u&gt;Argument-2&lt;/u&gt; \| &lt;u&gt;Return&lt;/u&gt; \| \|---\|---\|---\| \| 11 \| 5 \| 1 \| \| -11 \| 5 \| 4 \| \| 11 \| -5 \| -4 \| \| -11 \| -5 \| -1 \|
+| Argument-1 | Argument-2 | Returned value |
+|---:|---:|---:|
+| 11 | 5 | 1 |
+| -11 | 5 | 4 |
+| 11 | -5 | -4 |
+| -11 | -5 | -1 |
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +72,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program computes the four cases of the standard's table ([§1989:A.2.28.4 RV2](../../../../standard/1985/amendment-1/#a-2-28-4-rv2)). MOD is an
+integer function, so it appears in the arithmetic expression of a COMPUTE statement
+([§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4)). The receiving item is numeric
+edited with a leading minus sign, so a positive value displays with a space in the sign position and a negative value
+with a minus sign.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MODDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION MOD (11 5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MOD (-11 5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MOD (11 -5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MOD (-11 -5)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 1
+ 4
+-4
+-1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
