@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -51,9 +52,40 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         yield return Declare(DispatchState.DebugInSectionField, Bool);
     }
 
-    /// <summary>The debug trigger runner <c>__RunDebug</c> of the program class, by its declared signature (<see cref="Runner"/>), its section bounds optional.</summary>
+    /// <summary>The debug trigger runner <c>__RunDebug(string __nm, int __subjLine, int __ds, int __de, int __ss = 0, int __se = -1)</c> of the program class, its section bounds
+    /// optional: the one statement of its signature, which <see cref="Runner"/> declares it by and the dispatcher calls it by at each debug subject.</summary>
     public static MethodRef RunDebug(ModuleType self) =>
         new(self, "__RunDebug", [Str, Int, Int, Int, Int, Int], Void, false, 0, MethodRole.Ordinary, [new(4, "__ss", 0), new(5, "__se", -1)], false);
+
+    /// <summary>The reference trigger runner <c>__RunDebugRef(int __line, string __nm, string __contents, int __ds, int __de, params long[] __occ)</c> of the program class: the one
+    /// statement of its signature, which <see cref="Runner"/> declares it by and every data-name, file-name and cd-name trigger calls it by (<c>DebugTriggerEmitter</c>).</summary>
+    public static MethodRef RunDebugRef(ModuleType self) =>
+        new(self, "__RunDebugRef", [Int, Str, Str, Int, Int, new ArrayType(new PrimitiveType(Primitive.Int64))], Void, false, 0, MethodRole.Ordinary, [], true);
+
+    /// <summary>The getter of the program class's <c>bool __DebugReady</c> property, the object-time switch a trigger reads before it evaluates its DEBUG-CONTENTS operand: the one
+    /// statement of the property's name and type, which <see cref="Runner"/> declares it by and every trigger calls it by (<c>DebugTriggerEmitter</c>).</summary>
+    public static MethodRef DebugReady(ModuleType self) =>
+        new(self, "get_" + DebugReadyProperty, [], Bool, false, 0, MethodRole.Getter, [], false);
+
+    private const string DebugReadyProperty = "__DebugReady";
+
+    /// <summary>The private instance method <paramref name="method"/> of the program class, declared by its reference: each parameter of <paramref name="names"/> takes its type, its
+    /// default and its <c>params</c> mark from the reference, so the declaration and every call agree by construction.</summary>
+    private static MethodDecl Declare(EmitBuilder b, MethodRef method, ImmutableArray<string> names, Block body)
+    {
+        if (names.Length != method.ParameterTypes.Length)
+            throw new InvalidOperationException($"internal: {method.Name} declares {names.Length} parameter names for {method.ParameterTypes.Length} parameters");
+        var parameters = ImmutableArray.CreateBuilder<ParameterDecl>(names.Length);
+        for (int i = 0; i < names.Length; i++)
+        {
+            var type = method.ParameterTypes[i];
+            var optional = method.Defaults.SingleOrDefault(d => d.Position == i);
+            if (optional is not null && optional.Name != names[i])
+                throw new InvalidOperationException($"internal: {method.Name}'s parameter {i} is {names[i]}, and its reference names the default {optional.Name}");
+            parameters.Add(Param(b, names[i], type, optional is null ? null : b.Constant(type, optional.Value), isParams: method.IsParams && i == names.Length - 1));
+        }
+        return b.Stamp(new MethodDecl(method.Name, parameters.MoveToImmutable(), method.ReturnType, Nullability.Oblivious, method.IsStatic, Visibility.Private, body, []));
+    }
 
     /// <summary>Emit the X3.23-1985 debug trigger runner (VCR Table 7 row 7.17): space-fill DEBUG-ITEM, set
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
@@ -115,18 +147,17 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
             (DispatchState.DebugInSectionField, Bool, "", b.Constant(Bool, false)));
         runDebug.AddRange(saves);
         runDebug.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(2, "__ds", Int), P(3, "__de", Int))), [], b.Block([.. restores])));
-        yield return b.Stamp(new MethodDecl("__RunDebug",
-            [Param(b, "__nm", Str), Param(b, "__subjLine", Int), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__ss", Int, b.Constant(Int, 0)), Param(b, "__se", Int, b.Constant(Int, -1))],
-            Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runDebug]), []));
+        yield return Declare(b, RunDebug(self), ["__nm", "__subjLine", "__ds", "__de", "__ss", "__se"], b.Block([.. runDebug]));
 
         // The data-name, ALL REFERENCES OF and cd-name triggers (docs/CONTROL_FLOW_DESIGN.md D20), named __DebugReady so a fire evaluates its
         // DEBUG-CONTENTS operand only when the section will run. The planner gives a statement of a debugging section no fire (§1985:XV.3.2.4 GR1),
         // so no run-time guard stands in for it: a statement of a USE procedure the section PERFORMs does run the section that monitors what it changes.
-        yield return b.Stamp(new PropertyDecl("__DebugReady", Bool, Nullability.Oblivious, false, Visibility.Private,
+        yield return b.Stamp(new PropertyDecl(DebugReadyProperty, DebugReady(self).ReturnType, Nullability.Oblivious, false, Visibility.Private,
             b.Block(b.Commented(b.Return(DebugMode()), "the object-time switch"))));
 
         // __RunDebugRef(int __line, string __nm, string __contents, int __ds, int __de, params long[] __occ)
-        var occurrences = new ArrayType(new PrimitiveType(Primitive.Int64));
+        var runDebugRef = RunDebugRef(self);
+        var occurrences = runDebugRef.ParameterTypes[5];
         var runRef = new List<EmitStmt>
         {
             b.Do(b.Call(RuntimeRefs.DebugItem.PopulateReference, b.Load(F(DebugItemField, RuntimeRefs.Types.DebugItem)),
@@ -139,8 +170,6 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         // the restores in the text's order: the cause, the line, the source pc, the raised-in-section mark, then the in-section mark
         runRef.AddRange(saves);
         runRef.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(3, "__ds", Int), P(4, "__de", Int))), [], b.Block(restores[0], restores[1], restores[2], restores[4], restores[3])));
-        yield return b.Stamp(new MethodDecl("__RunDebugRef",
-            [Param(b, "__line", Int), Param(b, "__nm", Str), Param(b, "__contents", Str), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__occ", occurrences, isParams: true)],
-            Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runRef]), []));
+        yield return Declare(b, runDebugRef, ["__line", "__nm", "__contents", "__ds", "__de", "__occ"], b.Block([.. runRef]));
     }
 }
