@@ -76,6 +76,8 @@ public sealed class EditionFlagDriftTests
             {
                 var context = new EditionContext(year) { FlagExtensions = true };
                 context.Extension(row, "the use");
+                // A row an edition's text defines (NonstandardExtension.StandardFrom) is no extension there and draws no flag.
+                if (!row.IsExtensionAt(year)) { Assert.Empty(context.Records); continue; }
                 var record = Assert.Single(context.Records);
                 Assert.Equal(new EditionFlag(EditionFlagKind.Extension, row.Id, row.Display, year), record.Flag);
                 var quiet = new EditionContext(year);

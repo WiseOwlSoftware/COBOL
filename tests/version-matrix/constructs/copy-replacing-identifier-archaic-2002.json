@@ -1,0 +1,16 @@
+{
+ "id": "copy-replacing-identifier-archaic-2002",
+ "description": "An identifier that is not a single word (qualified, subscripted, reference-modified or a function-identifier) as a COPY REPLACING operand - the COBOL-85 identifier-1 / identifier-2 (§1985:XII.2.3 SR6 and its general format), which COBOL-2002 calls text-1 / text-2 and makes ARCHAIC: 'Text-1 and text-2 are archaic features and their use should be avoided' (§2002:7.1.2.2 SR9; §2002:G.1 item 5 and §2014:F.1 item 5, 'Identifier-n (text-n) in a COPY statement'), so the warning COBOL0903 at 2002 and 2014 (kb/Work PB7315's sweep). A single word is never this row's: it satisfies word-1's rule, 'Word-1 or word-2 may be any single COBOL word' (§2002:7.1.2.2 SR10), so only the syntactically distinguishable identifier forms are flagged. COBOL-2023 removes every non-pseudo-text operand (Annex E.2 item 1 bullet 4), which row copy-replacing-non-pseudo-text-removed-2023 reports, so this row's removal edge is that row's report and is not made twice. Emit site: CopyProcessor.OnIdentifierOperand, told by ReplacingOperandReader.ParseReplacingOperands.",
+ "display": "an identifier COPY REPLACING operand (text-1 / text-2)",
+ "diagnosticCode": "COBOL0902",
+ "citation": "archaic 2002 and 2014 (§2002:7.1.2.2 SR9; §2002:G.1 item 5; §2014:F.1 item 5); removed 2023 with every non-pseudo-text operand (Annex E.2 item 1 bullet 4); §1985:XII.2.3 SR6",
+ "introducedIn": 85,
+ "removedIn": 2023,
+ "obsoleteIn": 2002,
+ "expectDiagnostic": "COBOL0902",
+ "vcr": "VCR row 4 (E.2 item 1 bullet 4); kb/Work PB7315",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMCRI1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY VMCRI1BK REPLACING KWRD OF KGRP BY KNEW OF KGRP.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY KWRD.\n    STOP RUN.\n",
+ "copybooks": {
+  "VMCRI1BK.cpy": "01 KGRP.\n    05 KWRD PIC X VALUE \"K\".\n"
+ }
+}

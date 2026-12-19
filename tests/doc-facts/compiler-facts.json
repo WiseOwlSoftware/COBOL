@@ -496,6 +496,7 @@
     }
   ],
   "nonstandardExtensionIds": [
+    "comment-line-before-identification-header",
     "goback-returning",
     "set-program-pointer-to-entry",
     "source-format-auto",

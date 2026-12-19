@@ -7,8 +7,11 @@ sidebar:
 
 COBOL 1985 and COBOL 2002 define a communication facility: a `COMMUNICATION SECTION` with CD entries, and the statements
 `ACCEPT cd-name MESSAGE COUNT`, `ENABLE`, `DISABLE`, `PURGE`, `RECEIVE` and `SEND`. WiseOwl COBOL compiles them at `--std 85` and
-`--std 2002`, where each draws the obsolete-element warning COBOL0903. COBOL 2014 removed the facility, so from `--std 2014` each is
-COBOL0902 (a warning under `--permissive`, and the program still runs). The `RECEIVE` and `SEND` of COBOL 2023 are a different facility, the asynchronous messaging facility, described in the last section of this page.
+`--std 2002`. COBOL-85 makes only the `KEY` phrase of `ENABLE` and `DISABLE` obsolete (Appendix C, paragraph 1, items 11 and
+12), so at `--std 85` that phrase alone draws the obsolete-element warning COBOL0903 and the rest of the facility compiles with
+no warning. COBOL 2002 makes the whole facility obsolete (Annex G.2, item 1), so at `--std 2002` each element draws COBOL0903.
+COBOL 2014 removed the facility, so from `--std 2014` each is COBOL0902 (a warning under `--permissive`, and the program still
+runs). The `RECEIVE` and `SEND` of COBOL 2023 are a different facility, the asynchronous messaging facility, described in the last section of this page.
 
 ## The message control system
 

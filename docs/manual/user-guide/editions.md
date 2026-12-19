@@ -45,25 +45,31 @@ migration mode: it lets a program that uses deleted constructs build under a cur
 
 ## An archaic or obsolete construct
 
-Archaic elements are those Annex F.1 of ISO/IEC 1989:2023 lists, and obsolete elements are those in Annex F.2 (clauses
-4.2.12 and 4.2.13). They should not be used in new programs, and an obsolete element will normally be removed from the
-next edition. The compiler supports them in the editions that have them. Where it flags one, the flag is warning
-COBOL0903, which does not change the program. For example, at `--std 2023`, `NEXT SENTENCE` is archaic (Annex F.1):
+Each edition lists its archaic and obsolete elements: ISO/IEC 1989:2023 in Annex F.1 and F.2 (clauses 4.2.12 and 4.2.13),
+COBOL 2014 in its Annex F, COBOL 2002 in its Annex G, and COBOL-85 its obsolete elements in Appendix C (the next section).
+They should not be used in new programs, and an obsolete element will normally be removed from the next edition. The
+compiler supports them in the editions that have them, and flags each use with warning COBOL0903, which does not change
+the program. For example, `NEXT SENTENCE` is archaic from COBOL 2002 (Annex G.1 item 3) on:
 
 ```text
-  hello.cob(8,16): warning COBOL0903: the NEXT SENTENCE phrase is obsolete as of COBOL-2023 — ...
+  hello.cob(8,16): warning COBOL0903: the NEXT SENTENCE phrase is obsolete as of COBOL-2002 — ...
 ```
 
-The same use compiles silently with `--std 2002`, where the standard does not yet list it. A construct that the chosen
-edition has removed is the previous section's error.
+The same use compiles silently with `--std 85`, whose list does not name it. The archaic elements of COBOL 2002 and 2014
+are the continuation of a COBOL word across fixed-form lines, the `MOVE` of an alphanumeric figurative constant (`HIGH-VALUE`,
+`LOW-VALUE`, `QUOTE`, an `ALL` literal) to a numeric item, `NEXT SENTENCE`, the `ON OVERFLOW` phrase of `CALL`, and an
+identifier as a `COPY REPLACING` operand; their obsolete elements are, for 2002, the communication facility, debugging lines
+with the `DEBUGGING MODE` clause, and the `PADDING CHARACTER` clause, and for 2014, the `FLAG-85` and
+`FLAG-NATIVE-ARITHMETIC` directives, `ARITHMETIC IS STANDARD`, and the `MOVE` of `QUOTE` to a numeric item. A construct
+that the chosen edition has removed is the previous section's error.
 
 ## The obsolete elements of COBOL-85
 
 ANSI X3.23-1985 requires the documentation to identify the obsolete language elements an implementation has and a
 warning mechanism for their use (paragraph 1.5.2.3), and lists them in Appendix C, paragraph 1, items 1 to 18. At
 `--std 85` a use of any of them draws warning COBOL0903, which does not change the program: the element compiles and
-runs as written. From `--std 2002` each is a removed construct (the debugging clause and line, from `--std 2014`), the previous
-sections' error or, with `--permissive`, its warning.
+runs as written. From `--std 2002` each is a removed construct, the previous sections' error or, with `--permissive`, its
+warning.
 
 | Item | Obsolete element | Construct row |
 |---|---|---|
@@ -83,7 +89,7 @@ sections' error or, with `--permissive`, its warning.
 | 15 | REVERSED phrase of OPEN | `open-reversed-removed-2002` |
 | 16 | STOP literal | `stop-literal-removed-2002` |
 | 17 | The Segmentation module: SEGMENT-LIMIT and a section's segment-number | `segment-limit-removed-2002`, `segment-numbers-removed-2002` |
-| 18 | The Debug module: USE FOR DEBUGGING, WITH DEBUGGING MODE and the debugging line | `use-for-debugging-removed-2002`, `debugging-mode-removed-2014`, `debugging-line-removed-2014` |
+| 18 | The Debug module: USE FOR DEBUGGING and its debugging sections. Debugging lines and the WITH DEBUGGING MODE clause that compiles them are the Nucleus module's (paragraph VI.7.1), not obsolete at `--std 85` and drawing no warning there; they are obsolete in COBOL 2002 and removed in COBOL 2014 | `use-for-debugging-removed-2002` |
 
 ## Nonstandard extensions
 
