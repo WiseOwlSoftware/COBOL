@@ -1922,9 +1922,11 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // the optional argument-2 is the one-character substitution string (§2023:15.26.3 AR2 / §2023:15.66.3 AR2).
             "DISPLAY-OF" or "NATIONAL-OF" =>
                 Body(sig.Name is "DISPLAY-OF" ? IntrinsicBody.DisplayOf : IntrinsicBody.NationalOf, StrArgList(ic)),
-            "BASECONVERT" =>                                                   // §2023:15.12 — unsigned-integer base conversion (2023);
-                Body(IntrinsicBody.BaseConvert,                  //   r1 admits an unsigned integer LITERAL argument-1 below
-                    StrNum(ic.Args[0]), ArgInt(ic.Args[1]), ArgInt(ic.Args[2])),   // base 11; args 2/3 stay integers
+            // BASECONVERT (§2023:15.12) — argument-1 crosses the numeric-admitting string entry (§2023:15.12.3 AR1 requires an
+            // unsigned integer item or literal below base 11), and carries whether it is one for the run time's below-11 screen.
+            "BASECONVERT" =>
+                Body(IntrinsicBody.BaseConvert,
+                    StrNum(ic.Args[0]), ArgInt(ic.Args[1]), ArgInt(ic.Args[2]), Flg(ic.BaseConvertIntegerSource)),
             "TRIM" =>                                                          // §2023:15.96 — delete leading/trailing/both of the char set (default: space)
                 ic.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })   //   a table(ALL) argument-2 list enumerates
                     ? LeadThenTail(ic, IntrinsicBody.Trim, [], NumNodes.Str, Str, mid: [Int(ic.TrimMode)])
