@@ -7,14 +7,19 @@
       *>---
       *> §2002:9.1.14 p3 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> How do job control or other-language file sharing facilities
-      *> interact with COBOL SHARING modes and record locks? The 2002
-      *> text leaves this wholly to the implementor, so no observable
-      *> outcome follows. Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.1.14
+      *> p3: 'Other facilities may specify some degree of file sharing,
+      *> however, their interaction with COBOL file sharing is defined
+      *> by the implementor.'; what the text leaves to the implementor,
+      *> which this test does not show: 9.1.14 p3: 'their interaction
+      *> with COBOL file sharing is defined by the implementor'. How a
+      *> job control language or another language interacts with COBOL
+      *> file sharing is left open; no COBOL program can show it. The
+      *> SHARING clause/phrase is processor-dependent (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-24); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHARE1.
        ENVIRONMENT DIVISION.
@@ -22,7 +27,6 @@
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "SHRTST"
                ORGANIZATION IS SEQUENTIAL
-               SHARING WITH READ ONLY
                FILE STATUS IS WS-FS.
        DATA DIVISION.
        FILE SECTION.
@@ -35,11 +39,10 @@
            MOVE "SHARED-REC" TO F1-REC
            WRITE F1-REC
            CLOSE F1
-           OPEN SHARING WITH ALL OTHER INPUT F1
+           OPEN INPUT F1
            READ F1
                AT END DISPLAY "EOF"
            END-READ
            DISPLAY F1-REC
-           DISPLAY WS-FS
            CLOSE F1
            STOP RUN.

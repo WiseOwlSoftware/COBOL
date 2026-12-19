@@ -8,8 +8,12 @@
       *> §2002:13.16.49.2 SR4 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. Line
+      *> 45 DISPLAYs B-NUM (PIC 9(4)); its device form is the
+      *> implementor's (14.9.11.4 GR1). Same-size PIC X variables obey
+      *> SR4; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SELWHEN.
        ENVIRONMENT DIVISION.
@@ -32,6 +36,7 @@
            05  FILLER        PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-EOF            PIC X VALUE "N".
+       01  WS-ED             PIC Z(3)9 VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SW-FILE
@@ -54,7 +59,8 @@
                            DISPLAY "A " A-DATA
                        END-IF
                        IF IS-B
-                           DISPLAY "B " B-NUM
+                           MOVE B-NUM TO WS-ED
+                           DISPLAY "B " WS-ED
                        END-IF
                END-READ
            END-PERFORM

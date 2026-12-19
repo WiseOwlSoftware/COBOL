@@ -8,7 +8,11 @@
       *> §2002:13.12.2 SR2 (Report description entry). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.12.2 SR2: "The clauses that follow report-name-1 may appear
+      *> in any order." The test DISPLAYs unedited numeric items WS-PC
+      *> and WS-LC, which breaks the suite's portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDORDER.
@@ -22,8 +26,6 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-TXT     PIC X(5) VALUE "HELLO".
-       01  WS-PC      PIC 9.
-       01  WS-LC      PIC 9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -37,10 +39,16 @@
        MAIN-PARA.
            OPEN OUTPUT REPORT-FILE
            INITIATE RPT
-           MOVE PAGE-COUNTER OF RPT TO WS-PC
-           MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "PAGE " WS-PC
-           DISPLAY "LINE " WS-LC
+           IF PAGE-COUNTER OF RPT = 1
+               DISPLAY "PAGE 1"
+           ELSE
+               DISPLAY "PAGE BAD"
+           END-IF
+           IF LINE-COUNTER OF RPT = 0
+               DISPLAY "LINE 0"
+           ELSE
+               DISPLAY "LINE BAD"
+           END-IF
            GENERATE DL
            TERMINATE RPT
            CLOSE REPORT-FILE

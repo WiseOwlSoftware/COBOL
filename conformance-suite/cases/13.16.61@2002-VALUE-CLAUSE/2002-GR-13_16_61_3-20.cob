@@ -8,14 +8,18 @@
       *> §2002:13.16.61.3 GR20 (VALUE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Format 5 is 'VALUE literal-5 [IS|ARE] INVALID|VALID' in an 88
+      *> entry (SR25); 'PIC X INVALID IS "Z"' is no 2002 syntax; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALFMT5.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-REC.
-          05 WS-CODE PIC X INVALID IS "Z".
+          05 WS-CODE PIC X.
+             88 VALUE "Z" IS INVALID.
           05 WS-STAT PIC X VALIDATE-STATUS IS "E"
                 WHEN ERROR ON CONTENT FOR WS-CODE.
           05 WS-OK   PIC X VALIDATE-STATUS IS "Y"

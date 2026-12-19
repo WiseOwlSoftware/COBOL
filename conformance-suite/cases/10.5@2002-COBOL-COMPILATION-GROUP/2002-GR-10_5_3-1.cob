@@ -7,13 +7,13 @@
       *>---
       *> §2002:10.5.3 GR1 (COBOL compilation group). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Can a program accepted and run under the 2002 standard
-      *> ever produce output that depends on repository information
-      *> generated from a prototype rather than from the definition
-      *> itself? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program DISPLAYs W-OUT, an unedited numeric item (PIC 9(3));
+      *> its device form is the implementor's (14.8.10 GR). Move it to
+      *> an alphanumeric item before DISPLAY; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DOUBLER IS PROTOTYPE.
        DATA DIVISION.
@@ -41,9 +41,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-IN  PIC 9(3) VALUE 21.
-       01 W-OUT PIC 9(3).
+       01 W-OUT PIC 9(3) VALUE ZERO.
+       01 W-TXT PIC X(3) VALUE SPACES.
        PROCEDURE DIVISION.
            MOVE DOUBLER(W-IN) TO W-OUT
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-TXT
+           DISPLAY W-TXT
            STOP RUN.
        END PROGRAM MAINPROG.

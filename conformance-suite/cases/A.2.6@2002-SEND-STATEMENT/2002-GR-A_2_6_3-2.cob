@@ -7,35 +7,38 @@
       *>---
       *> §2002:A.2.6.3 GR2 (SEND statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Can any program the 2002 standard defines observe where SEND
-      *> places a message on a variable-length device, so that this rule
-      *> decides some DISPLAYed output, given the device and MCS are
-      *> implementor-defined? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR2: each message or segment 'will begin on the next available
+      *> character position of the communication device'. That is MCS
+      *> behaviour on a device, and DISPLAY never shows it; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> The rule acts only through SEND, the MCS and a device 'oriented
+      *> to handle variable-length messages'. The communication facility
+      *> of Annex A is optional, and device orientation is the
+      *> processor's. The STRING model shows no SEND, and DISPLAY
+      *> NEXT-POS shows an unedited numeric; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDVAR.
-      * The SEND statement and its communication devices cannot
-      * be run portably, so this program models the rule: in a
-      * variable-length device buffer, each message segment
-      * begins on the next available character position.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  DEVICE-BUF      PIC X(30) VALUE SPACES.
-       01  NEXT-POS        PIC 99    VALUE 1.
+       01  RUN-FLAG        PIC 9     VALUE 0.
        01  SEG-1           PIC X(5)  VALUE "HELLO".
-       01  SEG-2           PIC X(6)  VALUE "WORLD!".
+       COMMUNICATION SECTION.
+       CD  OUT-CD FOR OUTPUT.
+       01  OUT-REC.
+           05  OUT-DEST-COUNT  PIC 9(4).
+           05  OUT-TEXT-LEN    PIC 9(4).
+           05  OUT-STATUS      PIC XX.
+           05  OUT-ERR-KEY     PIC X.
+           05  OUT-SYM-DEST    PIC X(12).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           STRING SEG-1 DELIMITED BY SIZE
-               INTO DEVICE-BUF WITH POINTER NEXT-POS
-           END-STRING
-           DISPLAY NEXT-POS
-           STRING SEG-2 DELIMITED BY SIZE
-               INTO DEVICE-BUF WITH POINTER NEXT-POS
-           END-STRING
-           DISPLAY NEXT-POS
-           DISPLAY DEVICE-BUF(1:NEXT-POS - 1)
+           IF RUN-FLAG = 1
+               SEND OUT-CD FROM SEG-1 WITH ESI
+               SEND OUT-CD FROM SEG-1 WITH EMI
+           END-IF
+           DISPLAY "SEND ACCEPTED"
            STOP RUN.

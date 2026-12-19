@@ -8,7 +8,11 @@
       *> §2002:14.8.36.3 GR11 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR11: all the records in the file(s) referenced by file-name-2
+      *> are transferred to file-name-1; the test DISPLAYs unedited
+      *> numeric WS-COUNT and group SRT-REC holding numeric SRT-KEY; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SORTUSE.
@@ -29,6 +33,7 @@
        WORKING-STORAGE SECTION.
        01 WS-EOF PIC X VALUE "N".
        01 WS-COUNT PIC 9 VALUE 0.
+       01 WS-COUNT-ED PIC 9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN-FILE
@@ -42,7 +47,8 @@
            SORT SRT-FILE ON ASCENDING KEY SRT-KEY
                USING IN-FILE
                OUTPUT PROCEDURE IS OUT-PROC
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-ED
+           DISPLAY "COUNT " WS-COUNT-ED
            OPEN INPUT IN-FILE
            READ IN-FILE
                AT END DISPLAY "EMPTY"
@@ -56,6 +62,6 @@
                    AT END MOVE "Y" TO WS-EOF
                    NOT AT END
                        ADD 1 TO WS-COUNT
-                       DISPLAY SRT-REC
+                       DISPLAY SRT-DATA
                END-RETURN
            END-PERFORM.

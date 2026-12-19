@@ -8,8 +8,12 @@
       *> §2002:8.5.3 GR1 (Data description and representation). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WEAK: GR1 decides type equivalence: currency symbols match
+      *> if and only if the currency strings are the same. The test
+      *> declares no TYPEDEF or TYPE, so no type match is ever judged;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURMATCH.
        ENVIRONMENT DIVISION.
@@ -18,10 +22,27 @@
            CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 AMT PIC UUU9.
+       01 MONEY-T TYPEDEF STRONG.
+          05 M-AMT PIC U999.
+       01 W TYPE MONEY-T.
        PROCEDURE DIVISION.
-           MOVE 5 TO AMT
-           DISPLAY "[" AMT "]"
-           MOVE 123 TO AMT
-           DISPLAY "[" AMT "]"
+           CALL "CURSUB" USING W
+           DISPLAY "[" M-AMT OF W "]"
            STOP RUN.
+       END PROGRAM CURMATCH.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSUB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 MONEY-T TYPEDEF STRONG.
+          05 M-AMT PIC U999.
+       LINKAGE SECTION.
+       01 P TYPE MONEY-T.
+       PROCEDURE DIVISION USING P.
+           MOVE 42 TO M-AMT OF P
+           GOBACK.
+       END PROGRAM CURSUB.

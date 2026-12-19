@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.55.2 SR8 (TYPE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program DISPLAYs the unedited numeric items PX, PY and WS-LEN;
+      *> the suite's portability rules forbid this because 14.9.11.4 GR1
+      *> leaves their device form to the implementor; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPEFS.
        ENVIRONMENT DIVISION.
@@ -25,7 +29,8 @@
        01  POINT-T TYPEDEF.
            05  PX PIC 9(3).
            05  PY PIC 9(3).
-       01  WS-LEN PIC 9.
+       01  WS-A PIC X(3) VALUE SPACES.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PFILE
@@ -37,9 +42,11 @@
            READ PFILE
                AT END DISPLAY "EOF"
            END-READ
-           DISPLAY PX OF PREC
-           DISPLAY PY OF PREC
-           MOVE FUNCTION LENGTH (PREC) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE PX OF PREC TO WS-A
+           DISPLAY WS-A
+           MOVE PY OF PREC TO WS-A
+           DISPLAY WS-A
+           MOVE FUNCTION LENGTH (PREC) TO WS-LEN-E
+           DISPLAY WS-LEN-E
            CLOSE PFILE
            STOP RUN.

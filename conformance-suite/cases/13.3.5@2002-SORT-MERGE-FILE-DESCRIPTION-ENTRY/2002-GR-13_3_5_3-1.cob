@@ -8,11 +8,20 @@
       *> §2002:13.3.5.3 GR1 (Sort-merge file description entry). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: SORT on the alphanumeric key SRT-KEY with no
+      *> PROGRAM COLLATING SEQUENCE: the order of AAA and CCC reads the
+      *> native sequence, which breaks the suite's portability rule; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SDREC.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SRT-FILE ASSIGN TO "SRTWK".

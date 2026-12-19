@@ -8,7 +8,11 @@
       *> §2002:14.8.15.3 GR3 (GENERATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR3:
+      *> each GENERATE saves and compares control items; the break at
+      *> the 3rd GENERATE prints CF (WS-N=3), TERMINATE prints the final
+      *> CF (WS-N=5). DISPLAY of numeric WS-N is not portable; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GENCTL.
@@ -23,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC X VALUE SPACE.
        01  WS-N   PIC 9 VALUE 0.
+       01  WS-NE  PIC Z VALUE ZERO.
        REPORT SECTION.
        RD  RPT
            CONTROL IS WS-KEY
@@ -38,7 +43,8 @@
        CF-USE SECTION.
            USE BEFORE REPORTING CTL-FOOT.
        CF-PARA.
-           DISPLAY "CF AFTER " WS-N.
+           MOVE WS-N TO WS-NE
+           DISPLAY "CF AFTER " WS-NE.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

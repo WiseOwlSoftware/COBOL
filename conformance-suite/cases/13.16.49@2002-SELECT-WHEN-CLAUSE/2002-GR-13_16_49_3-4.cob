@@ -8,11 +8,25 @@
       *> §2002:13.16.49.3 GR4 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR1: SELECT WHEN clauses evaluated for READ ...
+      *> when a CODE-SET clause or FORMAT clause is specified for the
+      *> file. SELECT WHEN clauses in the file section have no effect
+      *> for other statements; what the text leaves to the implementor,
+      *> which this test does not show: GR5: 'The implementor shall
+      *> specify whether a SELECT WHEN clause takes effect for READ,
+      *> REWRITE, and WRITE statements under circumstances other than
+      *> the processing of the CODE-SET and FORMAT clauses.' IN-FILE has
+      *> neither clause (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.1-139); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWTEST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT OUT-FILE ASSIGN TO "SWTEST.DAT"
@@ -23,9 +37,11 @@
                FILE STATUS IS IN-STAT.
        DATA DIVISION.
        FILE SECTION.
-       FD  OUT-FILE.
+       FD  OUT-FILE
+           CODE-SET IS STD1.
        01  OUT-REC PIC X(10).
-       FD  IN-FILE.
+       FD  IN-FILE
+           CODE-SET IS STD1.
        01  REC-A SELECT WHEN IS-A.
            05  REC-TYPE PIC X.
                88  IS-A VALUE "A".

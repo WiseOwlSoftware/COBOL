@@ -7,13 +7,21 @@
       *>---
       *> §2002:8.3.1.1.1 p15 (COBOL words). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> the naming convention and mapping to be used for the
+      *> method-name is determined by the entry convention of the class
+      *> or interface that contains the method; what the text leaves to
+      *> the implementor, which this test does not show: Entry
+      *> conventions are system-names (8.3.1.1.2:
+      *> 'entry-convention-name'), and p9 says 'the implementor defines
+      *> the mapping' of externalized names. Which conventions exist and
+      *> how each maps method-names is left open, so only acceptance of
+      *> both INVOKE forms is portable; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Greeter INHERITS Base.
-       OPTIONS.
-           ENTRY-CONVENTION IS COBOL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

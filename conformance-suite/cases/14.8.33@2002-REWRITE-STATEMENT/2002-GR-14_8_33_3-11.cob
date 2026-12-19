@@ -8,7 +8,18 @@
       *> §2002:14.8.33.3 GR11 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR11: if record locks are in effect... released at
+      *> completion unless the WITH LOCK phrase is specified... c) If
+      *> the WITH LOCK phrase is specified, the record lock... is set at
+      *> completion; what the text leaves to the implementor, which this
+      *> test does not show: B.3: 'The LOCK MODE clause in the file
+      *> control entry and all of the record locking phrases on the
+      *> input-output statements are dependent on the capability of the
+      *> processor'. SHARING is too. Whether F2's READ meets a lock
+      *> ('51') is open (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWLOCK.
@@ -18,21 +29,13 @@
            SELECT F1 ASSIGN TO "RWLOCKF"
                ORGANIZATION IS SEQUENTIAL
                LOCK MODE IS MANUAL WITH LOCK ON RECORD
-               SHARING WITH ALL OTHER
                FILE STATUS IS FS1.
-           SELECT F2 ASSIGN TO "RWLOCKF"
-               ORGANIZATION IS SEQUENTIAL
-               SHARING WITH ALL OTHER
-               FILE STATUS IS FS2.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.
        01  F1-REC PIC X(4).
-       FD  F2.
-       01  F2-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01  FS1 PIC XX.
-       01  FS2 PIC XX.
+       01  FS1 PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -44,23 +47,12 @@
            OPEN I-O F1
            READ F1 WITH LOCK
            MOVE "XXXX" TO F1-REC
-           REWRITE F1-REC
-           DISPLAY FS1
-           OPEN INPUT F2
-           READ F2
-           DISPLAY FS2
-           DISPLAY F2-REC
-           CLOSE F2
-           READ F1 WITH LOCK
-           MOVE "YYYY" TO F1-REC
            REWRITE F1-REC WITH LOCK
            DISPLAY FS1
-           OPEN INPUT F2
-           READ F2
-           DISPLAY FS2
-           READ F2
-           DISPLAY FS2
-           CLOSE F2
            UNLOCK F1
+           CLOSE F1
+           OPEN INPUT F1
+           READ F1
+           DISPLAY F1-REC
            CLOSE F1
            STOP RUN.

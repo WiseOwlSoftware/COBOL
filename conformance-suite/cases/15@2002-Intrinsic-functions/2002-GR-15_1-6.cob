@@ -8,34 +8,29 @@
       *> §2002:15.1 GR6 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: 15.1
+      *> GR6 'Index functions. These are of the class and category
+      *> index' governs intrinsic functions (MAX/MIN with index args:
+      *> 'Index | Index'); the test calls a user-defined function; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. PICK-IDX.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LTBL.
-          05 LELT PIC X OCCURS 5 TIMES INDEXED BY LIX.
-       01 RESULT USAGE INDEX.
-       PROCEDURE DIVISION USING LTBL RETURNING RESULT.
-           SET LIX TO 3
-           SET RESULT TO LIX
-           GOBACK.
-       END FUNCTION PICK-IDX.
-       IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION PICK-IDX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 TBL.
+       01 TBL VALUE "ABCDE".
           05 ELT PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01 W1 USAGE INDEX.
+       01 W2 USAGE INDEX.
        PROCEDURE DIVISION.
-           MOVE "ABCDE" TO TBL
+           SET IX TO 2
+           SET W1 TO IX
+           SET IX TO 4
+           SET W2 TO IX
            SET IX TO 1
-           SET IX TO FUNCTION PICK-IDX(TBL)
+           SET IX TO FUNCTION MAX(W1 W2)
+           DISPLAY ELT(IX)
+           SET IX TO FUNCTION MIN(W1 W2)
            DISPLAY ELT(IX)
            STOP RUN.
        END PROGRAM MAINP.

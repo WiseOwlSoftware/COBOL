@@ -8,8 +8,12 @@
       *> §2002:13.16.60.2 SR1 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Literal-1 ... shall be valid as a sending operand for a MOVE
+      *> ... ERROR and NO ERROR phrases take effect by executing an
+      *> implicit MOVE statement; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSTAT1.
        DATA DIVISION.
@@ -21,12 +25,14 @@
              VALIDATE-STATUS IS "E" WHEN ERROR FOR AMT.
           05 AMT-NUM  PIC 9
              VALIDATE-STATUS IS 7 WHEN ERROR FOR AMT.
+       01 NUM-ED      PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABC" TO IN-REC
            MOVE SPACE TO AMT-STAT
            MOVE 0 TO AMT-NUM
            VALIDATE IN-REC
+           MOVE AMT-NUM TO NUM-ED
            DISPLAY "STAT=" AMT-STAT
-           DISPLAY "NUM=" AMT-NUM
+           DISPLAY "NUM=" NUM-ED
            STOP RUN.

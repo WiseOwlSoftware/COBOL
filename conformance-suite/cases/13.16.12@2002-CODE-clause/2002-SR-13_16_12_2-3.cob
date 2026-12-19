@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.12.2 SR3 (CODE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR3:
+      *> CODE "shall be specified for each report associated with the
+      *> same report file"; both RPT-A and RPT-B have CODE. But WS-PAGE
+      *> PIC 9 is an unedited numeric item and is DISPLAYed; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODERPT.
        ENVIRONMENT DIVISION.
@@ -22,7 +26,7 @@
            REPORTS ARE RPT-A RPT-B.
        WORKING-STORAGE SECTION.
        01  WS-TEXT     PIC X(5) VALUE "HELLO".
-       01  WS-PAGE     PIC 9.
+       01  WS-PAGE     PIC Z.
        REPORT SECTION.
        RD  RPT-A
            CODE "AA"

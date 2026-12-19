@@ -7,10 +7,19 @@
       *>---
       *> §2002:9.1.12 Table 1 row 7 (Files). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>TURN EC-I-O CHECKING ON
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> Table 1 row 7: EC-I-O-IMP | '9'. 9.1.12 GR9: a 9x status
+      *> results from 'a condition that is specified by the
+      *> implementor'; what the text leaves to the implementor, which
+      *> this test does not show: GR9 'a condition that is specified by
+      *> the implementor' and p3 'any that begin with the digit 9 that
+      *> the implementor defines as fatal' leave every 9x status to the
+      *> implementor, so no portable program can produce one or show
+      *> EC-I-O-IMP being raised; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       >>TURN EC-I-O-IMP CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOIMP.
        ENVIRONMENT DIVISION.
@@ -28,14 +37,12 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F
-           DISPLAY FS
            MOVE "ABCD" TO R
            WRITE R
            CLOSE F
            OPEN INPUT F
            MOVE SPACES TO R
            READ F
-           DISPLAY FS
            DISPLAY R
            CLOSE F
            IF FS(1:1) NOT = "9"

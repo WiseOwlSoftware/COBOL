@@ -8,8 +8,12 @@
       *> §2002:13.16.32.2 SR3 (LINAGE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Integer-3, integer-4 may be zero. LINAGE-COUNTER is set to one
+      *> at OPEN OUTPUT and incremented by the ADVANCING integer, so it
+      *> is 1, then 3; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LINZERO.
        ENVIRONMENT DIVISION.
@@ -26,7 +30,7 @@
            LINES AT BOTTOM 0.
        01  PRT-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01  WS-LC PIC 9.
+       01  WS-LC PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE.

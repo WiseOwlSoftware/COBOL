@@ -8,13 +8,24 @@
       *> §2002:13.16.36.2 SR14 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SR14: screen entry with OCCURS and LINE shall use
+      *> LINE PLUS/MINUS unless COLUMN has PLUS/MINUS; both entries
+      *> comply, so accepting them is all output shows; what the text
+      *> leaves to the implementor, which this test does not show: B.3
+      *> item 1: 'the screen section ... are dependent on the
+      *> functionality of the processor' leaves screen support open.
+      *> Also DISPLAY of numeric WS-COUNT has an implementor-defined
+      *> device form (WiseOwl COBOL's determination: docs/CONFORMANCE.md
+      *> row 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCSCR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01 WS-EDIT  PIC 9.
        SCREEN SECTION.
        01 SCR.
           05 SCR-ROW OCCURS 3 TIMES LINE PLUS 1 COLUMN 5
@@ -24,6 +35,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 3 TO WS-COUNT.
+           MOVE WS-COUNT TO WS-EDIT.
            DISPLAY "OCCURS LINE PLUS ACCEPTED".
-           DISPLAY "COUNT " WS-COUNT.
+           DISPLAY "COUNT " WS-EDIT.
            STOP RUN.

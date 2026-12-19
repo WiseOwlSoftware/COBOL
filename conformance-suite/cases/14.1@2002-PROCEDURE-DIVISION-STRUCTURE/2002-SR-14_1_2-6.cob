@@ -8,7 +8,11 @@
       *> §2002:14.1.2 SR6 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability rules forbid DISPLAY of an unedited
+      *> numeric item; WS-OUT and WS-IN are PIC 9(4), so their displayed
+      *> form is the implementor's choice; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -16,10 +20,13 @@
        WORKING-STORAGE SECTION.
        01 WS-IN PIC 9(4) VALUE 21.
        01 WS-OUT PIC 9(4) VALUE 0.
+       01 WS-ED PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "DOUBLER" USING WS-IN RETURNING WS-OUT
-           DISPLAY WS-OUT
-           DISPLAY WS-IN
+           MOVE WS-OUT TO WS-ED
+           DISPLAY WS-ED
+           MOVE WS-IN TO WS-ED
+           DISPLAY WS-ED
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DOUBLER.

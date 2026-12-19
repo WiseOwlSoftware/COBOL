@@ -8,7 +8,11 @@
       *> §2002:8.3.1.1.1.22 p1 (User-defined words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: A
+      *> property-name identifies a means of getting information out of
+      *> and passing information back into an object. The test DISPLAYs
+      *> W, an unedited numeric item, which the suite forbids; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS FROM Base.
@@ -34,7 +38,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Counter.
-       01 W PIC 9(3).
+       01 W PIC X(3) VALUE SPACES.
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING OBJ
            MOVE CNT OF OBJ TO W

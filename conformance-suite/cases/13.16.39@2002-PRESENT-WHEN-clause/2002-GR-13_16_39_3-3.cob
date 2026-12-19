@@ -8,8 +8,11 @@
       *> §2002:13.16.39.3 GR3 (PRESENT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR3
+      *> g: If an entry with a SUM clause is associated with an absent
+      *> data item, the sum counter is not printed and is not reset to
+      *> zero; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PWSUM.
        ENVIRONMENT DIVISION.
@@ -23,7 +26,7 @@
        01  WS-DEPT PIC X VALUE SPACE.
        01  WS-AMT  PIC 99 VALUE 0.
        01  WS-FLAG PIC X VALUE "Y".
-       01  WS-OUT  PIC 999 VALUE 0.
+       01  WS-OUT  PIC ZZ9 VALUE 0.
        REPORT SECTION.
        RD  SALES-RPT CONTROL IS WS-DEPT.
        01  DET-LINE TYPE IS DETAIL.

@@ -8,20 +8,21 @@
       *> §2002:8.2 Table 1 row 2 (Language fundamentals). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: LC_CTYPE | Character classification and case
+      *> conversion; a locale "has effect only for compilation units
+      *> using language features that reference a locale."; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> "The implementor shall specify the manner in which the user
+      *> default locale is defined". What LC_CTYPE holds is left open,
+      *> so a locale's classification or case conversion cannot be shown
+      *> portably. The test names no locale, so LC_CTYPE never governs
+      *> it; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCCTYPE2.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-TEXT  PIC X(5) VALUE "abcDE".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY FUNCTION UPPER-CASE (WS-TEXT)
-           DISPLAY FUNCTION LOWER-CASE (WS-TEXT)
-           IF WS-TEXT IS ALPHABETIC
-               DISPLAY "ALPHA"
-           ELSE
-               DISPLAY "NOT ALPHA"
-           END-IF
+           SET LOCALE LC_CTYPE TO USER-DEFAULT
+           DISPLAY "LC_CTYPE SET"
            STOP RUN.

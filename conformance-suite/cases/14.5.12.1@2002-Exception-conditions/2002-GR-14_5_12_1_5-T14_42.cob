@@ -8,11 +8,22 @@
       *> §2002:14.5.12.1.5 Table 14 row 42 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: Table 14 row 42: EC-LOCALE-MISSING | Fatal |
+      *> The specified locale is not available; what the text leaves to
+      *> the implementor, which this test does not show: "The specified
+      *> locale is not available": which locales exist, the system
+      *> default included, is left to the implementation and its
+      *> environment. No portable program can make a locale surely
+      *> missing, or surely present; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCMISS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-FLAG PIC X VALUE "N".
        PROCEDURE DIVISION.
        DECLARATIVES.
        LOC-ERR SECTION.
@@ -22,11 +33,8 @@
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
-           SET LOCALE LC_ALL TO SYSTEM-DEFAULT
-           IF FUNCTION EXCEPTION-STATUS = SPACES
-               DISPLAY "NO EXCEPTION"
-           ELSE
-               DISPLAY "EXCEPTION"
+           IF WS-FLAG = "Y"
+               SET LOCALE LC_ALL TO SYSTEM-DEFAULT
            END-IF
            DISPLAY "DONE"
            STOP RUN.

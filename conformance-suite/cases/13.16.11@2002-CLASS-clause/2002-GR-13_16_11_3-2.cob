@@ -8,15 +8,20 @@
       *> §2002:13.16.11.3 GR2 (CLASS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR2:
+      *> CLASS takes effect only if the indicator is still valid on
+      *> format. F3 is invalid on format, so no content error. The THRU
+      *> ranges, though, depend on the native set; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSVAL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CLASS DIGS IS "0" THRU "9"
-           CLASS LETAM IS "A" THRU "M".
+           CLASS DIGS IS "0" "1" "2" "3" "4" "5" "6" "7" "8" "9"
+           CLASS LETAM IS "A" "B" "C" "D" "E" "F" "G" "H" "I"
+                          "J" "K" "L" "M".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  REC1.

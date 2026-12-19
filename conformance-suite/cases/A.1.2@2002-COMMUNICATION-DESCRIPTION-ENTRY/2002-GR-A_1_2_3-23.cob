@@ -8,17 +8,23 @@
       *> §2002:A.1.2.3 GR23 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: Since the MCS is implementor-defined,
-      *> what program-observable outcome, if any, distinguishes CD
-      *> information supplied by the MCS from message text sent by the
-      *> terminal? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: GR23: input-output CD information is the
+      *> communication between the MCS and the program and does not come
+      *> from the terminal; only the 33-position record layout is
+      *> observable; what the text leaves to the implementor, which this
+      *> test does not show: The communication facility is in Annex A,
+      *> an optional element an implementation may omit, and with no MCS
+      *> nothing of GR23's MCS-versus-terminal split can be shown. Also
+      *> DISPLAY CD-TEXT-LEN shows an unedited numeric item; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDIOTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  MSG-AREA         PIC X(11).
+       01  LEN-ED           PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  COMM-IO FOR I-O.
        01  COMM-REC.
@@ -33,7 +39,8 @@
            MOVE "TERMINAL-001" TO CD-TERM
            MOVE 11 TO CD-TEXT-LEN
            MOVE "HELLO WORLD" TO MSG-AREA
+           MOVE CD-TEXT-LEN TO LEN-ED
            DISPLAY CD-TERM
-           DISPLAY CD-TEXT-LEN
+           DISPLAY LEN-ED
            DISPLAY MSG-AREA
            STOP RUN.

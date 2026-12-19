@@ -8,14 +8,18 @@
       *> §2002:8.5.2.2 GR2 (Class and category of data items and
       *> literals). An output test: the program must translate and run
       *> at 2002 and DISPLAY exactly the lines its .out holds, the
-      *> outcome the rule requires. Placed from the audit's draft,
-      *> confirmed by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> outcome the rule requires. Placed from written and run by the
+      *> review pass of the suite-2002 stage 1 (kb/Work PB7257), its
+      *> verdict on the earlier test WRONG: 8.5.2.2 GR2 makes WS-A
+      *> alphanumeric, but line 11 DISPLAYs WS-LEN, an unedited numeric
+      *> item (PIC 99), which the suite's portability rules forbid; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. GR2NOPIC.
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01 WS-A VALUE "HELLO".
-000600 01 WS-LEN PIC 99.
+000600 01 WS-LEN PIC Z9.
 000700 PROCEDURE DIVISION.
 000800 MAIN-PARA.
 000900     DISPLAY "[" WS-A "]"

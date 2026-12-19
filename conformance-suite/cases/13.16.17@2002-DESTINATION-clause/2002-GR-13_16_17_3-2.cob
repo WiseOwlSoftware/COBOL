@@ -8,7 +8,11 @@
       *> §2002:13.16.17.3 GR2 (DESTINATION clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR2:
+      *> if no default value is assigned, the actual content of the item
+      *> is moved to identifier-1. Test DISPLAYs unedited numeric
+      *> WS-NUM, which breaks the portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DESTGR2.
@@ -16,6 +20,7 @@
        WORKING-STORAGE SECTION.
        01 WS-OUT PIC X(3) VALUE "ZZZ".
        01 WS-NUM PIC 9(2) VALUE 0.
+       01 WS-ED  PIC Z9.
        01 WS-IN.
           05 IN-CODE PIC X(3) DESTINATION IS WS-OUT.
           05 IN-NUM  PIC 9(2) DESTINATION IS WS-NUM.
@@ -25,5 +30,6 @@
            MOVE 42 TO IN-NUM
            VALIDATE WS-IN
            DISPLAY WS-OUT
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-ED
+           DISPLAY WS-ED
            STOP RUN.

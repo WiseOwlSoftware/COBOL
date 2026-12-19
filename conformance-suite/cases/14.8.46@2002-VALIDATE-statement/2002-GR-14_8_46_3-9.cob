@@ -8,18 +8,25 @@
       *> §2002:14.8.46.3 GR9 (VALIDATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR9
+      *> forbids identifier-1 to contain or overlap a DESTINATION item.
+      *> OUT-NUM lies outside IN-REC, so the form is permitted, but the
+      *> test DISPLAYs unedited numeric OUT-NUM; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALDEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 OUT-NUM PIC 9(5) VALUE ZERO.
+       01 OUT-ED PIC Z(4)9.
        01 IN-REC.
           05 IN-NUM PIC 9(3) DESTINATION OUT-NUM.
-       01 OUT-NUM PIC 9(5) VALUE ZERO.
        PROCEDURE DIVISION.
            MOVE "042" TO IN-REC
-           DISPLAY OUT-NUM
+           MOVE OUT-NUM TO OUT-ED
+           DISPLAY OUT-ED
            VALIDATE IN-REC
-           DISPLAY OUT-NUM
+           MOVE OUT-NUM TO OUT-ED
+           DISPLAY OUT-ED
            STOP RUN.

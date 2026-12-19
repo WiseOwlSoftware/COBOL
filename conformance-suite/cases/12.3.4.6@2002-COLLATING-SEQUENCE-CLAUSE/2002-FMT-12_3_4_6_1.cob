@@ -8,21 +8,31 @@
       *> §2002:12.3.4.6.1 (COLLATING SEQUENCE clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR2: an alphanumeric collating sequence referenced
+      *> by alphabet-name-1 applies to any record keys of class
+      *> alphanumeric; what the text leaves to the implementor, which
+      *> this test does not show: B.3: specifying a collating sequence
+      *> for keys of an indexed file whose alphabet is defined 'with the
+      *> LOCALE phrase or with literals is dependent on a processor that
+      *> supports such alphabets for use with indexes'; MYSEQ is
+      *> literals (WiseOwl COBOL's determination: docs/CONFORMANCE.md
+      *> row 2002-DOC-B.3-27); by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLSEQ1.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET MYSEQ IS "C" "B" "A".
+           ALPHABET STDSEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IFILE ASSIGN TO "IDXCOLSQ"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IKEY
-               COLLATING SEQUENCE IS MYSEQ.
+               COLLATING SEQUENCE IS STDSEQ.
        DATA DIVISION.
        FILE SECTION.
        FD  IFILE.
@@ -34,14 +44,14 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE
-           MOVE "A" TO IKEY
-           MOVE "AAAA" TO IDATA
-           WRITE IREC
            MOVE "B" TO IKEY
            MOVE "BBBB" TO IDATA
            WRITE IREC
-           MOVE "C" TO IKEY
-           MOVE "CCCC" TO IDATA
+           MOVE "A" TO IKEY
+           MOVE "AAAA" TO IDATA
+           WRITE IREC
+           MOVE "1" TO IKEY
+           MOVE "1111" TO IDATA
            WRITE IREC
            CLOSE IFILE
            OPEN INPUT IFILE

@@ -8,14 +8,18 @@
       *> §2002:12.2.5.2 SR3 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Format: CHARACTER CLASSIFICATION {IS locale-phrase-1
+      *> [locale-phrase-2] | FOR ALPHANUMERIC IS locale-phrase-1}; 'IS
+      *> LOC-1 FOR ALPHANUMERIC' fits neither; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. OCLOC.
 000300 ENVIRONMENT DIVISION.
 000400 CONFIGURATION SECTION.
 000500 OBJECT-COMPUTER.
-000600     CHARACTER CLASSIFICATION IS LOC-1 FOR ALPHANUMERIC.
+000600     CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-1.
 000700 SPECIAL-NAMES.
 000800     LOCALE LOC-1 IS "C".
 000900 DATA DIVISION.

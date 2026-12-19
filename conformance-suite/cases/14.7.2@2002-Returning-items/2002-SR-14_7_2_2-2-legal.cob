@@ -8,7 +8,11 @@
       *> §2002:14.7.2.2 SR2 (Returning items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite portability rule: never DISPLAY an unedited numeric item.
+      *> N PIC 99 is DISPLAYed directly, so its device form is the
+      *> implementor's (14.9.11.4 GR1). Route it through PIC Z9; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. C INHERITS FROM BASE.
@@ -20,7 +24,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. MAKE.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 W PIC 99 VALUE 42.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE ACTIVE-CLASS.
@@ -62,10 +66,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE C.
-       01 N PIC 99.
+       01 N PIC 99 VALUE 0.
+       01 E PIC Z9.
        PROCEDURE DIVISION.
            INVOKE C "MAKE" RETURNING O
            INVOKE O "GETV" RETURNING N
-           DISPLAY N
+           MOVE N TO E
+           DISPLAY E
            STOP RUN.
        END PROGRAM MAIN.

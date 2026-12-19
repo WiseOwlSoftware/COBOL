@@ -8,14 +8,18 @@
       *> §2002:13.14.3 GR4 (Data description entry). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Format 4 is '88 [condition-name-2] value-clause'
+      *> (content-validation-entry format); the condition-name 'has the
+      *> same meaning as in Format 3 and may be used in the same way';
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. VALFMT4.
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01  WS-CODE PIC X VALUE SPACE.
-000600     88  CODE-OK VALID WHEN VALUE "A" THRU "C".
+000600     88  CODE-OK VALUES ARE "A" "B" "C" IS VALID.
 000700 PROCEDURE DIVISION.
 000800 MAIN-PARA.
 000900     MOVE "B" TO WS-CODE

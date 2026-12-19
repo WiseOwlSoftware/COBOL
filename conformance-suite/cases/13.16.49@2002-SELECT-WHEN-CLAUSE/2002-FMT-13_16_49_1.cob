@@ -8,7 +8,11 @@
       *> §2002:13.16.49.1 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> format admits SELECT WHEN condition-name-1 and SELECT WHEN
+      *> OTHER (SR6: OTHER only in the last record); the test DISPLAYs
+      *> A-NUM, an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SELWHEN.
@@ -29,6 +33,7 @@
            05  B-TEXT        PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-EOF            PIC X VALUE "N".
+       01  WS-NUM            PIC Z(4)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT DATA-FILE
@@ -46,7 +51,8 @@
                        MOVE "Y" TO WS-EOF
                    NOT AT END
                        IF IS-A
-                           DISPLAY TYPE-A " " A-NUM
+                           MOVE A-NUM TO WS-NUM
+                           DISPLAY TYPE-A " " WS-NUM
                        ELSE
                            DISPLAY TYPE-B " " B-TEXT
                        END-IF

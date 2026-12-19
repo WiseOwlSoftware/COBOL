@@ -8,7 +8,17 @@
       *> §2002:12.3.4.12.1 (RECORD KEY clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: RECORD KEY IS record-key-name-1 SOURCE IS
+      *> {data-name-2}...; GR2: record key is the concatenation of all
+      *> occurrences of data-name-2 in the order specified; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> B.3 item 26: "The capability of specifying the SOURCE phrase of
+      *> the RECORD KEY clause is dependent on an operating environment
+      *> that supports this capability." Whether the SOURCE form is
+      *> supported at all is left open (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-26); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SPLITKY.
@@ -26,8 +36,6 @@
            05 REC-A      PIC X(3).
            05 REC-B      PIC X(3).
            05 REC-D      PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  WS-EOF        PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IDXF
@@ -35,24 +43,32 @@
            MOVE "BBB" TO REC-B
            MOVE "SECOND" TO REC-D
            WRITE IDX-REC
+               INVALID KEY DISPLAY "BAD WRITE 1"
+           END-WRITE
            MOVE "ZZZ" TO REC-A
            MOVE "AAA" TO REC-B
            MOVE "FIRST" TO REC-D
            WRITE IDX-REC
-           MOVE "MMM" TO REC-A
-           MOVE "AAB" TO REC-B
-           MOVE "MIDDLE" TO REC-D
+               INVALID KEY DISPLAY "BAD WRITE 2"
+           END-WRITE
+           MOVE "AAA" TO REC-A
+           MOVE "BBB" TO REC-B
+           MOVE "DUP" TO REC-D
            WRITE IDX-REC
+               INVALID KEY DISPLAY "DUPLICATE"
+               NOT INVALID KEY DISPLAY "NO DUPLICATE"
+           END-WRITE
            CLOSE IDXF
            OPEN INPUT IDXF
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IDXF NEXT RECORD
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY REC-D
-               END-READ
-           END-PERFORM
            MOVE "BBB" TO REC-B
            MOVE "AAA" TO REC-A
+           MOVE SPACES TO REC-D
+           READ IDXF KEY IS FULLKEY
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY REC-D
+           END-READ
+           MOVE "AAA" TO REC-B
+           MOVE "ZZZ" TO REC-A
            MOVE SPACES TO REC-D
            READ IDXF KEY IS FULLKEY
                INVALID KEY DISPLAY "NOT FOUND"

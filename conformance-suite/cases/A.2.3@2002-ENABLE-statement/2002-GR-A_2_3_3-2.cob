@@ -7,14 +7,18 @@
       *>---
       *> §2002:A.2.3.3 GR2 (ENABLE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: With the optional communication module and no defined
-      *> MCS queue setup, what program-visible outcome does 'the logical
-      *> paths ... are activated' produce that a compiler implementing
-      *> it wrongly would change? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: A.2.3.1 format is ENABLE {INPUT [TERMINAL] | I-O
+      *> TERMINAL | OUTPUT} cd-name-1, with no WITH KEY phrase; the
+      *> test's ENABLE ... WITH KEY "PASSWORD" is not 2002 syntax; what
+      *> the text leaves to the implementor, which this test does not
+      *> show: Annex A is 'optional, obsolete': an implementation may
+      *> omit the communication facility. What ENABLE activates depends
+      *> on an MCS outside the program. So a portable test can show only
+      *> that ENABLE INPUT cd-name is accepted; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENBLIN.
        DATA DIVISION.
@@ -41,7 +45,7 @@
            MOVE "SUBQ2" TO CD-SUB-Q2
            MOVE "SUBQ3" TO CD-SUB-Q3
            IF WS-FLAG = "Y"
-               ENABLE INPUT CD-IN WITH KEY "PASSWORD"
+               ENABLE INPUT CD-IN
            END-IF
            DISPLAY CD-SYM-QUEUE
            DISPLAY CD-SUB-Q1

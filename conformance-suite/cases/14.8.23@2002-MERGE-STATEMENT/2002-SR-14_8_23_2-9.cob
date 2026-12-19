@@ -8,7 +8,11 @@
       *> §2002:14.8.23.2 SR9 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> SR9 form is valid, but MERGE ON ASCENDING KEY SW-KEY (PIC X(4))
+      *> orders by the native collating sequence, which the program
+      *> never settles (no STANDARD-1 PROGRAM COLLATING SEQUENCE); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGSR9.
@@ -32,7 +36,8 @@
        01 OUT1-REC PIC X(4).
        SD SW.
        01 SW-REC.
-           05 SW-KEY PIC X(4).
+           05 SW-TAG PIC X.
+           05 SW-KEY PIC 9(3).
        WORKING-STORAGE SECTION.
        01 WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.

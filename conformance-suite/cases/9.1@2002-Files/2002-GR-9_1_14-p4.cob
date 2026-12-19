@@ -7,13 +7,20 @@
       *>---
       *> §2002:9.1.14 p4 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Which devices does the implementor specify as allowing
-      *> concurrent access? And what must happen when a file opened with
-      *> SHARING WITH ALL OTHER is assigned to a device that does not
-      *> allow it? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: A shared
+      *> physical file shall reside on a device that allows concurrent
+      *> access to the file. The implementor shall specify which devices
+      *> allow concurrent access to a physical file; what the text
+      *> leaves to the implementor, which this test does not show: 'The
+      *> implementor shall specify which devices allow concurrent
+      *> access' leaves open which devices can hold a shared file; B.3
+      *> makes the SHARING clause itself depend on 'the capabilities of
+      *> the processor'. No output portably shows the rule (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-24); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHRDEV.
        ENVIRONMENT DIVISION.
@@ -21,7 +28,6 @@
        FILE-CONTROL.
            SELECT SF ASSIGN TO "SHRDEV.DAT"
                ORGANIZATION IS SEQUENTIAL
-               SHARING WITH ALL OTHER
                FILE STATUS IS WS-FS.
        DATA DIVISION.
        FILE SECTION.

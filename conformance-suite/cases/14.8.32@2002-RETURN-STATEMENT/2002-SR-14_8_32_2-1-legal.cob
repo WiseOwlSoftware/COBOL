@@ -8,7 +8,11 @@
       *> §2002:14.8.32.2 SR1 (RETURN statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR1
+      *> is witnessed by INTO a distinct WS item, but SORT on
+      *> alphanumeric SORT-KEY X(3) with no STANDARD-1 PROGRAM COLLATING
+      *> SEQUENCE reads the native collating sequence; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETINTO.
@@ -20,7 +24,7 @@
        FILE SECTION.
        SD  SORT-FILE.
        01  SORT-REC.
-           05 SORT-KEY PIC X(3).
+           05 SORT-KEY PIC 9(3).
        WORKING-STORAGE SECTION.
        01  WS-REC PIC X(3).
        01  WS-EOF PIC X VALUE "N".
@@ -31,11 +35,11 @@
                OUTPUT PROCEDURE IS OUT-PROC
            STOP RUN.
        IN-PROC.
-           MOVE "CCC" TO SORT-REC
+           MOVE "300" TO SORT-REC
            RELEASE SORT-REC
-           MOVE "AAA" TO SORT-REC
+           MOVE "100" TO SORT-REC
            RELEASE SORT-REC
-           MOVE "BBB" TO SORT-REC
+           MOVE "200" TO SORT-REC
            RELEASE SORT-REC.
        OUT-PROC.
            PERFORM UNTIL WS-EOF = "Y"

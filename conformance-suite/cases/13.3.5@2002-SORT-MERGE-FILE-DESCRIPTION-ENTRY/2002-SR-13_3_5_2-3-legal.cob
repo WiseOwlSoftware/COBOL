@@ -8,11 +8,21 @@
       *> §2002:13.3.5.2 SR3 (Sort-merge file description entry). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: SR3: "File-name-1 shall not be specified in an
+      *> input-output statement"; SORT/RELEASE/RETURN are not I-O
+      *> statements, but the nonnumeric SORT key reads the native
+      *> collating order; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTTEST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD1.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

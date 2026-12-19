@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.1.1 p4 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: The suite's
+      *> portability rules forbid DISPLAY of an unedited numeric item;
+      *> WS-N is PIC 9. 14.9.11.4 GR1 leaves its displayed form to the
+      *> implementor; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PHYSREC2.
        ENVIRONMENT DIVISION.
@@ -28,6 +32,7 @@
        01  WS-FS  PIC XX.
        01  WS-I   PIC 9 VALUE 0.
        01  WS-N   PIC 9 VALUE 0.
+       01  WS-NE  PIC Z9.
        01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -49,5 +54,6 @@
                END-READ
            END-PERFORM
            CLOSE F1
-           DISPLAY "COUNT " WS-N
+           MOVE WS-N TO WS-NE
+           DISPLAY "COUNT" WS-NE
            STOP RUN.

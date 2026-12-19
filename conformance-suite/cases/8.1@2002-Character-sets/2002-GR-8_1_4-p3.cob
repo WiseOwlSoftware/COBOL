@@ -7,35 +7,35 @@
       *>---
       *> §2002:8.1.4 p3 (Character sets). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Which locale's collating order is in effect at run time when
-      *> ALPHABET ... IS LOCALE names none, so that a comparison of
-      *> distinct characters gives a determinable result? Placed from
-      *> the audit's draft, its confirmation UNDECIDED by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> 8.1.4 p3: "When a locale is specified, the associated ordering
+      *> is determined at runtime." Equal values compare equal under any
+      *> ordering, so only acceptance of the form is portable; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> 8.1.4 p2: "The default ordering ... is defined by the
+      *> implementor"; p3: with a locale the ordering "is determined at
+      *> runtime". The locale's content, and so its ordering of
+      *> different values, is left to the runtime environment; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCORD.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. GENERIC-COMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS LOC-ALPHA.
        SPECIAL-NAMES.
            ALPHABET LOC-ALPHA FOR ALPHANUMERIC IS LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-A PIC X(5) VALUE "APPLE".
-       01 W-B PIC X(5).
+       01 W-B PIC X(5) VALUE SPACES.
        PROCEDURE DIVISION.
            MOVE "APPLE" TO W-B
            IF W-A = W-B
                DISPLAY "EQUAL"
            ELSE
                DISPLAY "NOT EQUAL"
-           END-IF
-           IF W-A < W-B OR W-A > W-B
-               DISPLAY "ORDERED"
-           ELSE
-               DISPLAY "SAME POSITION"
            END-IF
            STOP RUN.

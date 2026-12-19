@@ -8,13 +8,17 @@
       *> §2002:12.2.5.2 SR1 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Computer-name MY-COMPUTER is implementor-formed (8.3.1.1.2);
+      *> the suite requires SUITE-COMPUTER. Expected lines are right:
+      *> MY-ALPHA orders Z,Y,X first; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLSEQ.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. MY-COMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS MY-ALPHA.
        SPECIAL-NAMES.
            ALPHABET MY-ALPHA FOR ALPHANUMERIC IS "Z" "Y" "X".

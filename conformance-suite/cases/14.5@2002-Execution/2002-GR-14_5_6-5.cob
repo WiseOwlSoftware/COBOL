@@ -7,14 +7,24 @@
       *>---
       *> §2002:14.5.6 GR5 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: SORT
+      *> naming an alphabet associated with a locale uses "category
+      *> LC_COLLATE in the associated locale"; the relation check uses
+      *> the same LOC-ALPHA via PROGRAM COLLATING SEQUENCE; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> 14.5.6 GR1: "the user default locale becomes the current
+      *> locale". ALPHABET IS LOCALE names no locale, so the LC_COLLATE
+      *> ordering of bB/Aa/zz/aA/B1 is the environment's and not
+      *> portable. Only consistency with the same alphabet and the
+      *> record count are portable; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTLOC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS LOC-ALPHA.
        SPECIAL-NAMES.
            ALPHABET LOC-ALPHA FOR ALPHANUMERIC IS LOCALE.
@@ -30,8 +40,9 @@
        01  WS-EOF   PIC X VALUE "N".
        01  WS-FIRST PIC X VALUE "Y".
        01  WS-OK    PIC X VALUE "Y".
-       01  WS-PREV  PIC X(2).
+       01  WS-PREV  PIC X(2) VALUE SPACES.
        01  WS-CNT   PIC 9 VALUE 0.
+       01  WS-CNT-E PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY SR-KEY
@@ -43,7 +54,8 @@
            ELSE
                DISPLAY "NOT ORDERED"
            END-IF
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.
        IN-PROC.
            MOVE "bB" TO SORT-REC

@@ -8,7 +8,11 @@
       *> §2002:15.46.3 RV1 (LOWEST-ALGEBRAIC function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> values follow RV1: S999 gives -999, 99V9(3) gives 0,
+      *> $**,**9.99BCR gives -99999.99 and $**,**9.99 gives 0. But R1
+      *> and R2 are unedited numeric items that the program DISPLAYs; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. LOWALG.
@@ -18,8 +22,8 @@
 000600 01 A2 PIC 99V9(3) VALUE 1.
 000700 01 A3 PIC $**,**9.99BCR.
 000800 01 A4 PIC $**,**9.99.
-000900 01 R1 PIC S9(5) SIGN LEADING SEPARATE.
-001000 01 R2 PIC S9(5)V99 SIGN LEADING SEPARATE.
+000900 01 R1 PIC -(5)9.
+001000 01 R2 PIC -(6)9.99.
 001100 PROCEDURE DIVISION.
 001200 MAIN-PARA.
 001300     MOVE FUNCTION LOWEST-ALGEBRAIC(A1) TO R1

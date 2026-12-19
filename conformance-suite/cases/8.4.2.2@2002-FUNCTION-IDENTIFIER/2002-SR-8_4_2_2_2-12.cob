@@ -8,8 +8,12 @@
       *> §2002:8.4.2.2.2 SR12 (Function-identifier). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite portability rule: never DISPLAY an unedited numeric item.
+      *> W is PIC 9 and is DISPLAYed directly. The SR12 usage itself
+      *> (subscript 1 + 1 of literals, byte-aligned bit item) is valid;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TESTBIT.
        DATA DIVISION.
@@ -35,13 +39,16 @@
        01 TBL.
           05 ELEM PIC 1(8) USAGE BIT OCCURS 3 TIMES.
        01 W PIC 9.
+       01 WX PIC X.
        PROCEDURE DIVISION.
            MOVE B"00000000" TO ELEM(1)
            MOVE B"00000001" TO ELEM(2)
            MOVE B"00000000" TO ELEM(3)
            COMPUTE W = FUNCTION TESTBIT(ELEM(1 + 1))
-           DISPLAY "RESULT " W
+           MOVE W TO WX
+           DISPLAY "RESULT " WX
            COMPUTE W = FUNCTION TESTBIT(ELEM(3))
-           DISPLAY "RESULT " W
+           MOVE W TO WX
+           DISPLAY "RESULT " WX
            STOP RUN.
        END PROGRAM MAINPROG.

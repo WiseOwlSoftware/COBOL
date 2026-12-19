@@ -8,7 +8,11 @@
       *> §2002:15.26.2 RV2 (EXCEPTION-LOCATION-N function). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: RV2 a) no exception raised: one national space; b)
+      *> name, semicolon and space, paragraph ' OF ' section, semicolon
+      *> and space. Line 27 DISPLAYs an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-SIZE CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
@@ -16,7 +20,6 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X    PIC 9 VALUE 9.
-       01 WS-LEN  PIC 9.
        01 WS-LOC  PIC N(200).
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -34,9 +37,11 @@
        END DECLARATIVES.
        MAIN-SEC SECTION.
        START-PARA.
-           MOVE FUNCTION LENGTH (FUNCTION EXCEPTION-LOCATION-N)
-             TO WS-LEN
-           DISPLAY WS-LEN.
+           IF FUNCTION LENGTH (FUNCTION EXCEPTION-LOCATION-N) = 1
+               DISPLAY "LEN-OK"
+           ELSE
+               DISPLAY "LEN-BAD"
+           END-IF.
        DO-ADD.
            ADD 1 TO WS-X.
            DISPLAY "NOT REACHED".

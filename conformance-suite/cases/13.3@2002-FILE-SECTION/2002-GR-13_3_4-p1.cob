@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.3.4 p1 (File section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability: DISPLAY OUT-B shows an unedited numeric item (PIC
+      *> 9(3)); it must be MOVEd to a numeric-edited item and that item
+      *> DISPLAYed instead; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FDTEST.
        ENVIRONMENT DIVISION.
@@ -25,6 +29,7 @@
            05 OUT-B PIC 9(3).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-B   PIC ZZ9 VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
@@ -38,6 +43,7 @@
            END-READ
            DISPLAY WS-EOF
            DISPLAY OUT-A
-           DISPLAY OUT-B
+           MOVE OUT-B TO WS-B
+           DISPLAY WS-B
            CLOSE OUT-FILE
            STOP RUN.

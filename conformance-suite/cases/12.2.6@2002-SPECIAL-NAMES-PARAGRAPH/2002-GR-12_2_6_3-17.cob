@@ -7,13 +7,18 @@
       *>---
       *> §2002:12.2.6.3 GR17 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires.
-      *> UNDECIDED: the confirmation pass asked whether the text decides
-      *> the outcome: What content of literal-9 must every conforming
-      *> 2002 compiler accept as identifying an ISO/IEC 14651:2001
-      *> ordering table, and through which observable use of
-      *> ordering-name-1 does the table take effect? Placed from the
-      *> audit's draft, its confirmation UNDECIDED by
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR17: ordering-name-1 references an ordering table
+      *> constructed in accordance with ISO/IEC 14651:2001 and
+      *> identified by literal-9; what the text leaves to the
+      *> implementor, which this test does not show: GR17: 'The
+      *> implementor specifies the allowable content of literal-9.'
+      *> Whether "ISO14651_2001_TABLE1" names a table is open. B.3 item
+      *> 8 leaves ORDER TABLE support to the processor; only the syntax
+      *> must be accepted (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-8); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDTAB.
@@ -21,15 +26,6 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            ORDER TABLE ISO-ORDER IS "ISO14651_2001_TABLE1".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-A PIC X(3) VALUE "ABC".
-       01 WS-B PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
-           IF WS-A = WS-B
-               DISPLAY "EQUAL"
-           ELSE
-               DISPLAY "NOT EQUAL"
-           END-IF
            DISPLAY "ORDER TABLE DECLARED"
            STOP RUN.

@@ -7,25 +7,29 @@
       *>---
       *> §2002:8.1.1 p2 (Character sets). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Must a 2002 compiler accept characters outside the COBOL
-      *> character repertoire such as @ # % { } ~ in alphanumeric
-      *> literals, or may the implementor exclude them, and must DISPLAY
-      *> reproduce them when the compile and run character sets differ?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> Literals may contain any characters in the computer's coded
+      *> character set used for writing source code, consistent with the
+      *> characters the implementor allows for the class of the literal;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: "consistent with the characters the implementor
+      *> allows for the class of the literal" leaves open whether @ # %
+      *> { } ~ (outside the COBOL character repertoire) may appear in an
+      *> alphanumeric literal, and how they map at runtime; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARSET1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-TEXT PIC X(12) VALUE "Mixed@#%case".
+       01 WS-TEXT PIC X(12) VALUE "Mixed&:_case".
        PROCEDURE DIVISION.
            DISPLAY WS-TEXT
-           IF WS-TEXT = "Mixed@#%case"
+           IF WS-TEXT = "Mixed&:_case"
               DISPLAY "EQUAL"
            ELSE
               DISPLAY "NOT EQUAL"
            END-IF
-           DISPLAY "a{b}c~d"
+           DISPLAY "a(b)c;d=e+f"
            STOP RUN.

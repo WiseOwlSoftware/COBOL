@@ -8,7 +8,11 @@
       *> §2002:8.2 p13 (Language fundamentals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: 8.10
+      *> lists context-sensitive words LC_NUMERIC and LC_MESSAGES
+      *> (underscore) for the SET statement. LC-NUMERIC with a hyphen is
+      *> no 2002 word, so the SET LOCALE statements are invalid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. LOCNUM.
@@ -19,14 +23,14 @@
 000700 01 WS-SUM  PIC 9(4)V99.
 000800 PROCEDURE DIVISION.
 000900 MAIN-PARA.
-001000     SET LOCALE LC-NUMERIC TO USER-DEFAULT
-001100     SET LOCALE LC-MESSAGES TO USER-DEFAULT
+001000     SET LOCALE LC_NUMERIC TO USER-DEFAULT
+001100     SET LOCALE LC_MESSAGES TO USER-DEFAULT
 001200     MOVE WS-NUM TO WS-ED
 001300     DISPLAY WS-ED
 001400     COMPUTE WS-SUM = WS-NUM + 0.25
 001500     MOVE WS-SUM TO WS-ED
 001600     DISPLAY WS-ED
-001700     SET LOCALE LC-NUMERIC TO SYSTEM-DEFAULT
+001700     SET LOCALE LC_NUMERIC TO SYSTEM-DEFAULT
 001800     MOVE WS-NUM TO WS-ED
 001900     DISPLAY WS-ED
 002000     STOP RUN.

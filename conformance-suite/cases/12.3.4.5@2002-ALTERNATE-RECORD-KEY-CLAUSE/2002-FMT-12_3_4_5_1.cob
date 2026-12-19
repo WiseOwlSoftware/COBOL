@@ -8,8 +8,12 @@
       *> §2002:12.3.4.5.1 (ALTERNATE RECORD KEY clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. Line
+      *> 35 DISPLAYs WS-OK PIC 9, whose device form is the implementor's
+      *> per 14.9.11.4 GR1; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTKEY.
        ENVIRONMENT DIVISION.
@@ -31,6 +35,7 @@
        WORKING-STORAGE SECTION.
        01  WS-FS PIC XX.
        01  WS-OK PIC 9 VALUE 0.
+       01  WS-OK-E PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IXF
@@ -44,7 +49,8 @@
            WRITE IX-REC
            IF WS-FS(1:1) = "0" ADD 1 TO WS-OK END-IF
            CLOSE IXF
-           DISPLAY "WRITES OK " WS-OK
+           MOVE WS-OK TO WS-OK-E
+           DISPLAY "WRITES OK " WS-OK-E
            OPEN INPUT IXF
            MOVE "Y" TO IX-ALT
            READ IXF KEY IS IX-ALT

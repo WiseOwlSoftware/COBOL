@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.37.2 SR6 (PAGE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR6:
+      *> integer-6 (8) and integer-7 (8) may be equal. Details on lines
+      *> 3-8 put 20 details on 4 pages, but WS-PG PIC 9 is an unedited
+      *> numeric item that is DISPLAYed; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PAGECL.
        ENVIRONMENT DIVISION.
@@ -22,7 +26,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N    PIC 9(3) VALUE 0.
-       01  WS-PG   PIC 9.
+       01  WS-PG   PIC Z.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 10 LINES

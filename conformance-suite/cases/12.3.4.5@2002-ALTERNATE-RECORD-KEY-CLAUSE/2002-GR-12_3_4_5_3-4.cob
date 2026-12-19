@@ -8,7 +8,11 @@
       *> §2002:12.3.4.5.3 GR4 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: GR4: DUPLICATES lets AK1 repeat, and without it AK2
+      *> shall not repeat (status 22). But DISPLAY CNT shows an unedited
+      *> numeric item, which the portability rules forbid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTDUP.
@@ -32,6 +36,7 @@
        WORKING-STORAGE SECTION.
        01  FS  PIC XX.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-X PIC X VALUE SPACE.
        01  EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -60,6 +65,7 @@
                        END-IF
                END-READ
            END-PERFORM
-           DISPLAY "COUNT " CNT
+           MOVE CNT TO CNT-X
+           DISPLAY "COUNT " CNT-X
            CLOSE IXF
            STOP RUN.

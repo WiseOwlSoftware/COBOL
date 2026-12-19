@@ -7,8 +7,17 @@
       *>---
       *> §2002:9.1.15 p4 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: A locked
+      *> record may be re-accessed by the same file connector that holds
+      *> the lock; what the text leaves to the implementor, which this
+      *> test does not show: B.3: 'The LOCK MODE clause ... and all of
+      *> the record locking phrases on the input-output statements are
+      *> dependent on the capability of the processor.' Also 9.1.14:
+      *> with no SHARING given 'the implementor defines the sharing
+      *> mode'; status values may vary (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCKRE.
@@ -41,17 +50,16 @@
            OPEN I-O RELF
            MOVE 1 TO WS-KEY
            READ RELF WITH LOCK
-           DISPLAY "LOCKED " WS-ST " " R-REC
+           DISPLAY "LOCKED " R-REC
            MOVE SPACES TO R-REC
            MOVE 1 TO WS-KEY
            READ RELF WITH LOCK
-           DISPLAY "REREAD " WS-ST " " R-REC
+           DISPLAY "REREAD " R-REC
            MOVE "OMEGA" TO R-REC
            REWRITE R-REC
-           DISPLAY "REWRITE " WS-ST
            MOVE SPACES TO R-REC
            MOVE 1 TO WS-KEY
            READ RELF
-           DISPLAY "AFTER " WS-ST " " R-REC
+           DISPLAY "AFTER " R-REC
            CLOSE RELF
            STOP RUN.

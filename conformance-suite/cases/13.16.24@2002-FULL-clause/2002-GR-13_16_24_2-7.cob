@@ -7,15 +7,26 @@
       *>---
       *> §2002:13.16.24.2 GR7 (FULL clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR7: The FULL clause is ignored for a field that is not an
+      *> input field. Its effect shows only in ACCEPT screen; the test
+      *> DISPLAYs unedited numeric WS-B; what the text leaves to the
+      *> implementor, which this test does not show: B.3 item 1: 'the
+      *> screen section, the screen format of the ACCEPT statement, and
+      *> the screen format of the DISPLAY statement are dependent on the
+      *> functionality of the processor.' What a screen does with FULL
+      *> is left open (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FULLOUT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5) VALUE "HELLO".
        01 WS-B PIC 9(3) VALUE 42.
+       01 WS-E PIC 9(3).
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) FROM WS-A FULL.
@@ -24,7 +35,8 @@
        MAIN-PARA.
            MOVE "WORLD" TO WS-A
            ADD 1 TO WS-B
+           MOVE WS-B TO WS-E
            DISPLAY WS-A
-           DISPLAY WS-B
+           DISPLAY WS-E
            DISPLAY "FULL IGNORED"
            STOP RUN.

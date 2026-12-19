@@ -8,14 +8,17 @@
       *> §2002:8.3.1.2.4.3 GR3 (National literals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Runtime value is the national characters converted from
+      *> character-1, so N"ABC" holds A,B,C, but the test DISPLAYs
+      *> WS-LEN, an unedited numeric item the suite forbids; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATLIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC N(3).
-       01 WS-LEN PIC 9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE N"ABC" TO WS-N
@@ -30,6 +33,9 @@
            ELSE
                DISPLAY "NOT EQUAL"
            END-IF
-           MOVE FUNCTION LENGTH(N"ABC") TO WS-LEN
-           DISPLAY WS-LEN
+           IF FUNCTION LENGTH(N"ABC") = 3
+               DISPLAY "LENGTH 3"
+           ELSE
+               DISPLAY "LENGTH BAD"
+           END-IF
            STOP RUN.

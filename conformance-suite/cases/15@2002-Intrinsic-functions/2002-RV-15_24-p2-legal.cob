@@ -8,15 +8,19 @@
       *> §2002:15.24 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK:
+      *> §15.24 p2: "The type of the function is national." This governs
+      *> EXCEPTION-FILE-N, which the test never references; it uses only
+      *> NATIONAL-OF and DISPLAY-OF; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATFN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-X PIC X(4).
+       01 WS-X PIC X(40) VALUE SPACES.
        PROCEDURE DIVISION.
-           MOVE FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("AB"))
+           MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N)
              TO WS-X
-           DISPLAY "[" WS-X "]"
+           DISPLAY "OK"
            STOP RUN.

@@ -8,7 +8,11 @@
       *> §2002:14.8.37.3 GR11 (START statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> FIRST: "the file position indicator is set to the relative
+      *> record number of the first existing logical record" - record 3,
+      *> though 5 was written first and WS-KEY held 9; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STFIRST.
@@ -55,7 +59,11 @@
            READ REL-F NEXT RECORD
                AT END DISPLAY "AT END"
                NOT AT END DISPLAY REL-REC
-                          DISPLAY WS-KEY
+                          IF WS-KEY = 3
+                              DISPLAY "KEY 3"
+                          ELSE
+                              DISPLAY "KEY NOT 3"
+                          END-IF
            END-READ
            CLOSE REL-F
            OPEN OUTPUT EMP-F

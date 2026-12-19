@@ -8,7 +8,11 @@
       *> §2002:8.4.1.1 SR3 (Uniqueness of reference). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: SR3:
+      *> a name is unique 'within the context of a VARYING clause'. The
+      *> test declares no other K, so SR1 ('No other name has the
+      *> identical spelling') already makes K unique; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARYWIT.
@@ -23,6 +27,9 @@
            REPORT IS R1.
        FD IN-FILE.
        01 IN-REC PIC X(5).
+       WORKING-STORAGE SECTION.
+       01 W-GRP.
+          05 K PIC 9 VALUE 7.
        REPORT SECTION.
        RD R1.
        01 DET TYPE DETAIL LINE PLUS 1.

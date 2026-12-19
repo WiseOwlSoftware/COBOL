@@ -7,14 +7,19 @@
       *>---
       *> §2002:13.16.4.3 GR4 (BACKGROUND-COLOR clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires.
-      *> UNDECIDED: the confirmation pass asked whether the text decides
-      *> the outcome: Does the 2002 text require a compiler to accept a
-      *> BACKGROUND-COLOR value outside 0 to 7, giving a decidable
-      *> outcome, or is the only effect an implementor-defined screen
-      *> color that a program cannot observe? Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR4: When a BACKGROUND-COLOR clause is not
+      *> specified or the value is not in the range 0 to 7, the
+      *> background color is implementor-defined; what the text leaves
+      *> to the implementor, which this test does not show: GR4 'the
+      *> background color is implementor-defined' leaves the color for
+      *> an out-of-range value to the implementor. B.3 item 2 leaves its
+      *> rendition to the terminal. Only acceptance of the form is
+      *> portable; DISPLAY WS-COLOR breaks the suite rules (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-2);
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BGCOLOR.
        DATA DIVISION.
@@ -26,7 +31,6 @@
           05 LINE 2 COLUMN 1 VALUE "B" BACKGROUND-COLOR WS-COLOR.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "COLOR " WS-COLOR
            IF WS-COLOR > 7
               DISPLAY "OUT OF RANGE ACCEPTED"
            ELSE

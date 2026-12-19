@@ -8,7 +8,11 @@
       *> §2002:15.69.3 RV2 (STANDARD-COMPARE function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Format: STANDARD-COMPARE ( argument-1 argument-2 [
+      *> ordering-name-1 ] [ argument-4 ] ); ordering-name-1 shall be
+      *> associated with an ORDER TABLE; DEFAULT is reserved; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
        IDENTIFICATION DIVISION.
@@ -29,7 +33,7 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
-           MOVE FUNCTION STANDARD-COMPARE("A" "B" DEFAULT 999)
+           MOVE FUNCTION STANDARD-COMPARE("A" "B" 999)
              TO WS-RES
            DISPLAY "FLAG=" WS-FLAG
            DISPLAY "NAME=" WS-NAME

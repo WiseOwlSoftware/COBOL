@@ -8,7 +8,11 @@
       *> §2002:13.16.60.3 GR3 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR6:
+      *> when neither ERROR nor NO ERROR takes effect and identifier-2
+      *> is in the VALIDATE operand, the item is initialized by an
+      *> implicit INITIALIZE, so S-N becomes a space; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSNOERR.
@@ -33,5 +37,5 @@
            DISPLAY "S-A=" S-A
            DISPLAY "S-B=" S-B
            DISPLAY "S-E=" S-E
-           DISPLAY "S-N=" S-N
+           DISPLAY "S-N=[" S-N "]"
            STOP RUN.

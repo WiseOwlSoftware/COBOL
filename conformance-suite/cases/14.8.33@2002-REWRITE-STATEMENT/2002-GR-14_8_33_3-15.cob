@@ -7,12 +7,17 @@
       *>---
       *> §2002:14.8.33.3 GR15 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Since GR15 leaves bytes beyond record-name-1
-      *> undefined, what output, if any, could show this rule applied
-      *> rather than one ignoring it, e.g. space-padding? Placed from
-      *> the audit's draft, its confirmation UNDECIDED by
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR15: when the bytes to be written exceed the
+      *> bytes in record-name-1, the bytes beyond its end are undefined;
+      *> GR16 can also make this REWRITE fail with '44'; what the text
+      *> leaves to the implementor, which this test does not show: GR15
+      *> leaves REC-LONG(6:5) undefined. GR16 sets '44' when
+      *> record-name-1's bytes differ from the replaced record's, so
+      *> whether this REWRITE succeeds (ABCDE vs 01234) is open. DISPLAY
+      *> WS-LEN is unedited numeric (undefined: §2002:B.2 item 48); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. RWGR15.
@@ -30,8 +35,8 @@
 001400 01  REC-LONG  PIC X(10).
 001500 01  REC-SHORT PIC X(5).
 001600 WORKING-STORAGE SECTION.
-001700 01  WS-LEN    PIC 99.
-001800 01  FS        PIC XX.
+001700 01  WS-LEN    PIC 99 VALUE 10.
+001800 01  FS        PIC XX VALUE SPACES.
 001900 PROCEDURE DIVISION.
 002000 MAIN-PARA.
 002100     OPEN OUTPUT F
@@ -44,10 +49,6 @@
 002800     MOVE "ABCDE" TO REC-SHORT
 002900     MOVE 10 TO WS-LEN
 003000     REWRITE REC-SHORT
-003100     CLOSE F
-003200     OPEN INPUT F
-003300     READ F
-003400     DISPLAY REC-LONG(1:5)
-003500     DISPLAY WS-LEN
-003600     CLOSE F
-003700     STOP RUN.
+003100     DISPLAY "REWRITE EXECUTED"
+003200     CLOSE F
+003300     STOP RUN.

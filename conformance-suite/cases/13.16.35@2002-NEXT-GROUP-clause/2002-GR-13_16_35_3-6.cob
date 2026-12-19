@@ -8,7 +8,11 @@
       *> §2002:13.16.35.3 GR6 (NEXT GROUP clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite rule: never DISPLAY an unedited numeric item. WS-PC PIC 9
+      *> is DISPLAYed four times. GR6: "PAGE-COUNTER ... is set to 1 ...
+      *> immediately after the page feed"; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NGRESET.
@@ -21,7 +25,7 @@
        FD  REPORT-FILE
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-PC PIC 9.
+       01  WS-PC PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT 20 LINES

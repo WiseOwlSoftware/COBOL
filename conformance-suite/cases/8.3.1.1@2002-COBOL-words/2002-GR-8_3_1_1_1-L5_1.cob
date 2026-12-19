@@ -8,8 +8,12 @@
       *> §2002:8.3.1.1.1 GRL5.1 (COBOL words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Prototype SUBPROTO AS "SUBPROG": CALL SUBPROTO maps via called
+      *> program's entry convention. But the test DISPLAYs unedited
+      *> numeric WS-NUM; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROTO AS "SUBPROG" IS PROTOTYPE.
        DATA DIVISION.
@@ -18,7 +22,7 @@
        PROCEDURE DIVISION USING LK-NUM.
        END PROGRAM SUBPROTO.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPROG.
+       PROGRAM-ID. SUBPGM AS "SUBPROG".
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-NUM PIC 9(3).
@@ -26,7 +30,7 @@
            ADD 1 TO LK-NUM
            DISPLAY "IN SUBPROG"
            GOBACK.
-       END PROGRAM SUBPROG.
+       END PROGRAM SUBPGM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        ENVIRONMENT DIVISION.
@@ -36,8 +40,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(3) VALUE 41.
+       01 WS-ED PIC ZZ9.
        PROCEDURE DIVISION.
            CALL SUBPROTO USING WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-ED
+           DISPLAY WS-ED
            STOP RUN.
        END PROGRAM MAINPROG.

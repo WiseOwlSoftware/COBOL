@@ -8,12 +8,18 @@
       *> §2002:13.13.3 GR2 (Report group description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: When a report file written by
-      *> GENERATE is opened as INPUT through a different sequential FD
-      *> with 20-character records, does each READ return exactly one
-      *> printed report line, with no line or page control characters?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: GR2: USAGE, PICTURE, BLANK WHEN ZERO and
+      *> JUSTIFIED clauses are the same clauses as those of a data
+      *> description entry and shall obey their syntax and general
+      *> rules; what the text leaves to the implementor, which this test
+      *> does not show: The test reads the report's print file back
+      *> through a second FD. How a report line and its implied
+      *> advancing are laid out on the medium is left open:
+      *> 'BEFORE/AFTER ADVANCING ... is dependent upon a device capable
+      *> of vertical positioning' (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-21); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RGCLAUSE.
@@ -21,13 +27,10 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "RGOUT".
-           SELECT IN-FILE ASSIGN TO "RGOUT".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
            REPORT IS RPT.
-       FD  IN-FILE.
-       01  IN-REC          PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-NUM          PIC 9(4) VALUE 0.
        01  WS-TXT          PIC X(2) VALUE "AB".
@@ -47,10 +50,5 @@
            GENERATE DET
            TERMINATE RPT
            CLOSE RPT-FILE
-           OPEN INPUT IN-FILE
-           READ IN-FILE
-           DISPLAY "[" IN-REC(1:17) "]"
-           READ IN-FILE
-           DISPLAY "[" IN-REC(1:17) "]"
-           CLOSE IN-FILE
+           DISPLAY "RGCLAUSE DONE"
            STOP RUN.

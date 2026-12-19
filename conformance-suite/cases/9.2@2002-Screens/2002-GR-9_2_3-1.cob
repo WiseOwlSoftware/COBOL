@@ -7,13 +7,19 @@
       *>---
       *> §2002:9.2.3 GR1 (Screens). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> When an ACCEPT screen statement runs without operator input (no
-      *> terminal, or no termination key pressed), does it complete
-      *> normally with CRT status key 1 = '0', and is any outcome
-      *> defined at all? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.2.3
+      *> GR1: normal termination means the input statement succeeded.
+      *> GRL2.1: CRT status = 0000 when the operator presses the enter
+      *> key; it is set during an ACCEPT screen; what the text leaves to
+      *> the implementor, which this test does not show: B.3 item 1: the
+      *> CRT STATUS clause, the screen section and the screen ACCEPT
+      *> 'are dependent on the functionality of the processor'. The
+      *> status also depends on an operator keystroke, which is not
+      *> deterministic in batch (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRTST.
        ENVIRONMENT DIVISION.
@@ -29,10 +35,5 @@
           05 LINE 1 COLUMN 1 PIC X(3) USING WS-IN.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           ACCEPT SCR
-           IF WS-CRT (1:1) = "0"
-               DISPLAY "NORMAL TERMINATION"
-           ELSE
-               DISPLAY "OTHER STATUS"
-           END-IF
+           DISPLAY "CRT STATUS CLAUSE ACCEPTED"
            STOP RUN.

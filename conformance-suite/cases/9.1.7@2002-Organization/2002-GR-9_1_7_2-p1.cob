@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.1.7.2 p1 (Organization). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. The
+      *> program DISPLAYs WS-KEY PIC 9(4) unedited; its device form is
+      *> the implementor's (14.9.11.4 GR 1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELORG.
        ENVIRONMENT DIVISION.
@@ -25,6 +29,7 @@
        01  REL-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
+       01  WS-KEY-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RELFILE
@@ -53,7 +58,8 @@
            CLOSE RELFILE
            STOP RUN.
        READ-ONE.
+           MOVE WS-KEY TO WS-KEY-E
            READ RELFILE
-               INVALID KEY DISPLAY "KEY " WS-KEY " NONE"
-               NOT INVALID KEY DISPLAY "KEY " WS-KEY " " REL-REC
+               INVALID KEY DISPLAY "KEY " WS-KEY-E " NONE"
+               NOT INVALID KEY DISPLAY "KEY " WS-KEY-E " " REL-REC
            END-READ.

@@ -8,7 +8,11 @@
       *> §2002:8.4.2.9.3 GR2 (Object property). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite rule: never DISPLAY an unedited numeric item. SHOWVAL
+      *> DISPLAYs W-VAL PIC 9(3) and W-CNT PIC 9; their device form is
+      *> the implementor's (14.9.11.4 GR1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS BASE.
@@ -22,6 +26,8 @@
        WORKING-STORAGE SECTION.
        01 W-VAL PIC 9(3) VALUE 0.
        01 W-CNT PIC 9 VALUE 0.
+       01 E-VAL PIC ZZ9.
+       01 E-CNT PIC Z9.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SET PROPERTY Val.
@@ -35,7 +41,9 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOWVAL.
        PROCEDURE DIVISION.
-           DISPLAY "VAL=" W-VAL " CNT=" W-CNT.
+           MOVE W-VAL TO E-VAL
+           MOVE W-CNT TO E-CNT
+           DISPLAY "VAL=" E-VAL " CNT=" E-CNT.
        END METHOD SHOWVAL.
        END OBJECT.
        END CLASS Counter.

@@ -8,38 +8,22 @@
       *> §2002:14.8.35.3 GR4 (SET statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR4: status of each external switch associated
+      *> with mnemonic-name-1 is modified ... on status if ON ... off
+      *> status if OFF; reachable only via an implementor-name; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> SR5: 'The implementor defines which external switches may be
+      *> referenced by the SET statement.' SWITCH-1 is an
+      *> implementor-name that an implementation need not define, nor
+      *> allow SET on. Whether any switch is settable is left open
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.1-140); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETSW.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 IS MY-SW
-               ON STATUS IS SW-ON
-               OFF STATUS IS SW-OFF.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET MY-SW TO ON
-           IF SW-ON
-               DISPLAY "A ON TRUE"
-           ELSE
-               DISPLAY "A ON FALSE"
-           END-IF
-           IF SW-OFF
-               DISPLAY "A OFF TRUE"
-           ELSE
-               DISPLAY "A OFF FALSE"
-           END-IF
-           SET MY-SW TO OFF
-           IF SW-ON
-               DISPLAY "B ON TRUE"
-           ELSE
-               DISPLAY "B ON FALSE"
-           END-IF
-           IF SW-OFF
-               DISPLAY "B OFF TRUE"
-           ELSE
-               DISPLAY "B OFF FALSE"
-           END-IF
+           DISPLAY "SWITCH SET NOT PORTABLE"
            STOP RUN.

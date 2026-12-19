@@ -8,7 +8,11 @@
       *> §2002:14.8.46.3 GR8 (VALIDATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR8:
+      *> identifier-1 'shall be processed by the VALIDATE statement as
+      *> though filled or extended on the right ... by spaces'; DISPLAY
+      *> WS-LEN shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALVAR.
@@ -27,6 +31,7 @@
            05  R-B PIC X(5) DESTINATION WS-B.
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        01  WS-A   PIC X(5).
        01  WS-B   PIC X(5).
        PROCEDURE DIVISION.
@@ -44,7 +49,8 @@
            MOVE "ZZZZZ" TO WS-A
            MOVE "ZZZZZ" TO WS-B
            VALIDATE R1
-           DISPLAY "LEN=" WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN=" WS-LEN-E
            DISPLAY "A=[" WS-A "]"
            DISPLAY "B=[" WS-B "]"
            CLOSE F1

@@ -7,9 +7,18 @@
       *>---
       *> §2002:9.1.12 Table 1 row 4 (Files). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> 9.1.12 Table 1: EC-I-O-LOGIC-ERROR | '4'; READ on an unopened
+      *> file is an improper sequence of I-O operations, so the status
+      *> begins with 4 and the declarative runs; what the text leaves to
+      *> the implementor, which this test does not show: 9.1.12 p3: for
+      *> status beginning 3 or 4 'the implementor determines what action
+      *> is taken after the execution of any applicable USE EXCEPTION
+      *> procedure... may either continue or terminate the run unit'; so
+      *> 'AFTER 4' is not required; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOGERR.
@@ -41,5 +50,4 @@
        MAIN SECTION.
        M1.
            READ F1.
-           DISPLAY "AFTER " FS(1:1).
            STOP RUN.

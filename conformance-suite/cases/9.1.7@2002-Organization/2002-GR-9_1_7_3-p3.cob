@@ -7,8 +7,12 @@
       *>---
       *> §2002:9.1.7.3 p3 (Organization). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Records 002 and 003 share alternate key B, legal by "the value
+      *> of a particular alternate record key need not be unique"; but
+      *> DISPLAY WS-CNT shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTDUP.
@@ -31,6 +35,7 @@
        01  WS-FS  PIC XX.
        01  WS-OK  PIC X VALUE "Y".
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-ED PIC Z9.
        01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -70,7 +75,8 @@
                END-READ
            END-PERFORM
            CLOSE F
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-ED
+           DISPLAY "COUNT " WS-CNT-ED
            STOP RUN.
        WRITE-PARA.
            WRITE F-REC

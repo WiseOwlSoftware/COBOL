@@ -8,8 +8,12 @@
       *> §2002:15.75 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> §15.75 (TEST-NUMVAL) p2: "The type of this function is
+      *> integer." The test never uses TEST-NUMVAL, and line 11 runs
+      *> past column 72; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INTFTYP2.
        DATA DIVISION.
@@ -18,8 +22,7 @@
            05  TBL-ENT PIC X OCCURS 10 TIMES.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY TBL-ENT(FUNCTION TEST-DATE-YYYYMMDD(20020229) + 1)
-           DISPLAY TBL-ENT(FUNCTION TEST-DAY-YYYYDDD(2001366) + 1)
-           DISPLAY TBL-AREA(FUNCTION YEAR-TO-YYYY(2, 50, 2002) - 2000 : 1)
-           DISPLAY TBL-AREA(1 : FUNCTION TEST-DATE-YYYYMMDD(20020229))
+           DISPLAY TBL-ENT(FUNCTION TEST-NUMVAL("12A4") + 1)
+           DISPLAY TBL-ENT(FUNCTION TEST-NUMVAL(" 12.5 ") + 1)
+           DISPLAY TBL-AREA(1 : FUNCTION TEST-NUMVAL("12A4"))
            STOP RUN.

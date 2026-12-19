@@ -8,7 +8,11 @@
       *> §2002:13.16.32.3 GR1 (LINAGE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> output must DISPLAY no unedited numeric item, but WS-EOP and
+      *> WS-OK are PIC 9(2). GR1: without FOOTING, no end-of-page
+      *> independent of the page overflow condition exists; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LINAGET.
@@ -19,7 +23,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  PRT-FILE
-           LINAGE IS 10 LINES
+           LINAGE IS 5 LINES
            LINES AT TOP 2
            LINES AT BOTTOM 2.
        01  PRT-REC PIC X(20).
@@ -27,6 +31,7 @@
        01  WS-EOP PIC 9(2) VALUE 0.
        01  WS-OK  PIC 9(2) VALUE 0.
        01  WS-I   PIC 9(2) VALUE 0.
+       01  WS-OUT PIC X(2) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
@@ -40,6 +45,8 @@
                END-WRITE
            END-PERFORM
            CLOSE PRT-FILE
-           DISPLAY "EOP COUNT " WS-EOP
-           DISPLAY "OK COUNT " WS-OK
+           MOVE WS-EOP TO WS-OUT
+           DISPLAY "EOP COUNT " WS-OUT
+           MOVE WS-OK TO WS-OUT
+           DISPLAY "OK COUNT " WS-OUT
            STOP RUN.

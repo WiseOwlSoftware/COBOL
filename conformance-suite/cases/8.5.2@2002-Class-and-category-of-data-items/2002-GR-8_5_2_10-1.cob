@@ -8,9 +8,13 @@
       *> §2002:8.5.2.10 GR1 (Class and category of data items and
       *> literals). An output test: the program must translate and run
       *> at 2002 and DISPLAY exactly the lines its .out holds, the
-      *> outcome the rule requires. Placed from the confirmation pass's
-      *> redraft (WEAK original) by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> outcome the rule requires. Placed from written and run by the
+      *> review pass of the suite-2002 stage 1 (kb/Work PB7257), its
+      *> verdict on the earlier test WRONG: Portability rule: the
+      *> program must never DISPLAY an unedited numeric item. Line 16
+      *> DISPLAYs WS-INT, PIC 9(4); 14.9.11.4 GR1 leaves its device form
+      *> to the implementor; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMED.
        DATA DIVISION.
@@ -18,6 +22,7 @@
        01 WS-ED   PIC ZZZ9.99.
        01 WS-X    PIC X(7).
        01 WS-INT  PIC 9(4) VALUE ZERO.
+       01 WS-OUT  PIC -(5)9.99.
        PROCEDURE DIVISION.
            MOVE 123.45 TO WS-ED
            DISPLAY "[" WS-ED "]"
@@ -26,5 +31,6 @@
            MOVE 7 TO WS-ED
            DISPLAY "[" WS-ED "]"
            MOVE WS-ED TO WS-INT
-           DISPLAY "[" WS-INT "]"
+           MOVE WS-INT TO WS-OUT
+           DISPLAY "[" WS-OUT "]"
            STOP RUN.

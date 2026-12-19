@@ -8,7 +8,11 @@
       *> §2002:12.2.7.2 SR16 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. W PIC
+      *> 9(3) is DISPLAYed twice. SR16 is met: CNT is a property of
+      *> class CTR, declared in this REPOSITORY; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CTR INHERITS BASE.
@@ -33,7 +37,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CTR.
-       01 W PIC 9(3).
+       01 W PIC X(3).
        PROCEDURE DIVISION.
            INVOKE CTR "NEW" RETURNING OBJ
            MOVE CNT OF OBJ TO W

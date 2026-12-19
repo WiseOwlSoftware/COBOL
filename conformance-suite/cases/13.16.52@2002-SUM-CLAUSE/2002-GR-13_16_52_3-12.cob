@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.52.3 GR12 (SUM clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item.
+      *> WS-OUT PIC 99999 is DISPLAYed twice. GR12 permits MOVE/ADD to a
+      *> sum counter, so the logic stands; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUMALT.
        ENVIRONMENT DIVISION.
@@ -22,7 +26,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-AMT  PIC 999 VALUE 5.
-       01  WS-OUT  PIC 99999.
+       01  WS-OUT  PIC ZZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.

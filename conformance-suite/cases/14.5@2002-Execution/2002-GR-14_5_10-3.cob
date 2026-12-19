@@ -7,12 +7,12 @@
       *>---
       *> §2002:14.5.10 GR3 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Does the 2002 text give any observable effect of releasing
-      *> unfreed ALLOCATE storage at run-unit termination by which a
-      *> conforming program could witness this rule? Placed from the
-      *> audit's draft, its confirmation UNDECIDED by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WEAK: 14.5.10 GR3:
+      *> "Any storage obtained with an ALLOCATE statement and not yet
+      *> released by a FREE statement is released" at run unit
+      *> termination, after the program's last DISPLAY; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOCT.
@@ -20,11 +20,19 @@
        WORKING-STORAGE SECTION.
        01 BX PIC X(5) BASED.
        01 P USAGE POINTER.
+       01 Q USAGE POINTER.
        PROCEDURE DIVISION.
            ALLOCATE BX RETURNING P
            MOVE "HELLO" TO BX
            DISPLAY BX
-           IF P NOT = NULL
-               DISPLAY "ALLOCATED"
+           ALLOCATE BX RETURNING Q
+           MOVE "WORLD" TO BX
+           DISPLAY BX
+           SET ADDRESS OF BX TO P
+           DISPLAY BX
+           FREE P
+           IF P = NULL
+               DISPLAY "FREED ONE"
            END-IF
+           DISPLAY "END"
            STOP RUN.

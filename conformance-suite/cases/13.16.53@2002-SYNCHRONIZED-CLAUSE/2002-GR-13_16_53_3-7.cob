@@ -8,7 +8,11 @@
       *> §2002:13.16.53.3 GR7 (SYNCHRONIZED clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR7:
+      *> SYNCHRONIZED applies to each occurrence and implicit FILLER is
+      *> generated for each occurrence, so table length = 3 x entry
+      *> length. Test DISPLAYs unedited numeric OUT-NUM; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCOCC.
@@ -20,7 +24,7 @@
                 15 WS-CHR PIC X.
                 15 WS-NUM PIC S9(4) COMP SYNCHRONIZED.
        01 WS-IX  PIC 9 VALUE 0.
-       01 OUT-NUM PIC 9(4).
+       01 OUT-NUM PIC Z(3)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "A" TO WS-CHR (1)

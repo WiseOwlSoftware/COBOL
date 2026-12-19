@@ -8,58 +8,43 @@
       *> §2002:14.5.12.1.5 Table 14 row 34 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>TURN EC-I-O CHECKING ON
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: Table 14 row 34: EC-I-O-RECORD-OPERATION | NF
+      *> | I-O status "5x"; the test can only reach a 5x status through
+      *> a record-lock conflict between two connectors; what the text
+      *> leaves to the implementor, which this test does not show: B.3
+      *> item 28: "The LOCK MODE clause ... and all of the record
+      *> locking phrases ... are dependent on the capability of the
+      *> processor"; item 24 makes SHARING the same. Whether READ F2
+      *> meets a lock (status 5x) is open (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-I-O-RECORD-OPERATION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECREC5X.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "LOCKT.DAT"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS K1
-               LOCK MODE IS MANUAL
-               SHARING WITH ALL OTHER
+               ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS S1.
-           SELECT F2 ASSIGN TO "LOCKT.DAT"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS K2
-               LOCK MODE IS MANUAL
-               SHARING WITH ALL OTHER
-               FILE STATUS IS S2.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.
        01  R1 PIC X(10).
-       FD  F2.
-       01  R2 PIC X(10).
        WORKING-STORAGE SECTION.
-       01  K1 PIC 9(4).
-       01  K2 PIC 9(4).
-       01  S1 PIC XX.
-       01  S2 PIC XX.
+       01  S1 PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
-           MOVE 1 TO K1
            MOVE "RECORD-ONE" TO R1
            WRITE R1
            CLOSE F1
-           OPEN I-O F1
-           OPEN I-O F2
-           MOVE 1 TO K1
-           READ F1 WITH LOCK
+           OPEN INPUT F1
+           READ F1
            DISPLAY "S1=" S1
-           MOVE 1 TO K2
-           READ F2
-           IF FUNCTION EXCEPTION-STATUS = "EC-I-O-RECORD-OPERATION"
-               DISPLAY "RECORD-OPERATION"
-           END-IF
-           DISPLAY "S2 CLASS=" S2(1:1)
-           DISPLAY "CONTINUED"
-           CLOSE F2
+           DISPLAY "R1=" R1
            CLOSE F1
+           DISPLAY "CONTINUED"
            STOP RUN.

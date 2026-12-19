@@ -8,13 +8,18 @@
       *> §2002:8.8.4.1.1.6.1 GR1 (Comparison of alphanumeric operands).
       *> An output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability: the program names its own
+      *> computer-name MYCOMPUTER in OBJECT-COMPUTER; a portable test
+      *> writes SUITE-COMPUTER. Expected lines are right under
+      *> STANDARD-1; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CMPALN.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. MYCOMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ASCII-SEQ.
        SPECIAL-NAMES.
            ALPHABET ASCII-SEQ IS STANDARD-1.

@@ -8,8 +8,12 @@
       *> §2002:8.3.1.1.1.25 p1 (User-defined words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite portability rule: never DISPLAY an unedited numeric item.
+      *> WS-LC is PIC 9 and is DISPLAYed directly; it must be MOVEd to a
+      *> numeric-edited item first; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTNAME.
        ENVIRONMENT DIVISION.
@@ -24,7 +28,7 @@
        FD  F2
            REPORT IS R-TWO.
        WORKING-STORAGE SECTION.
-       01  WS-LC  PIC 9.
+       01  WS-LC  PIC Z9.
        REPORT SECTION.
        RD  R-ONE.
        01  D-ONE TYPE IS DETAIL LINE NUMBER IS PLUS 1.

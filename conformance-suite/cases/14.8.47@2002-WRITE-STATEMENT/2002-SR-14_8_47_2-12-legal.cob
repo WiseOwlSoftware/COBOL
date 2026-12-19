@@ -8,11 +8,20 @@
       *> §2002:14.8.47.2 SR12 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Sorting on the nonnumeric key SRT-REC under the native
+      *> collating sequence: whether ALPHA precedes BETA is the native
+      *> sequence's choice. Fix: STANDARD-1 as PROGRAM COLLATING
+      *> SEQUENCE; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRT12.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SRT-FILE ASSIGN TO "WRT12SRT".

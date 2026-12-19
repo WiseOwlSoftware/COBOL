@@ -8,8 +8,13 @@
       *> §2002:14.5.12.1.5 Table 14 row 17 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: DISPLAY WS-CNT shows an unedited numeric item,
+      *> which the portability rules forbid. The program also never runs
+      *> EXIT PROGRAM inside the global declarative, the only thing this
+      *> rule governs; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        >>TURN EC-FLOW-GLOBAL-EXIT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
@@ -25,26 +30,26 @@
        01  F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-FS  PIC XX IS GLOBAL.
-       01  WS-CNT PIC 9 VALUE 0 IS GLOBAL.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
            USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON F1.
        D1-P.
-           ADD 1 TO WS-CNT
-           DISPLAY "DECL " WS-FS.
+           DISPLAY "DECL " WS-FS
+           EXIT PROGRAM.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
            CALL "INNERP"
-           DISPLAY "BACK " WS-CNT
+           DISPLAY "BACK"
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.
        PROCEDURE DIVISION.
        P1.
+           DISPLAY "INNER"
            READ F1
-           DISPLAY "AFTER READ " WS-CNT
+           DISPLAY "AFTER READ"
            EXIT PROGRAM.
        END PROGRAM INNERP.
        END PROGRAM OUTERP.

@@ -7,12 +7,22 @@
       *>---
       *> §2002:12.3.6.2 SR10 (SAME clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR10
+      *> is met: F1 and F2 of SAME AREA also appear in SAME SORT AREA.
+      *> But the SORT on the PIC X key reads the native collating
+      *> sequence, which the program never sets to STANDARD-1; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMESR10.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD1.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "SAMEF1"

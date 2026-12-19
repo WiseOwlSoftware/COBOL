@@ -8,8 +8,13 @@
       *> §2002:14.8.31.2 SR2 (RESUME statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program DISPLAYs CNT, an unedited numeric item, which the
+      *> portability rules forbid. The non-GLOBAL USE declarative
+      *> holding RESUME is the form SR2 permits; the expected lines are
+      *> otherwise right; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        >>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RESUMET.
@@ -18,6 +23,7 @@
        01 D PIC 9 VALUE 0.
        01 Q PIC 99 VALUE 0.
        01 CNT PIC 9 VALUE 0.
+       01 CNT-E PIC -9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ZD-HANDLER SECTION.
@@ -32,5 +38,6 @@
            MOVE 0 TO D
            DIVIDE 10 BY D GIVING Q
            DISPLAY "AFTER"
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

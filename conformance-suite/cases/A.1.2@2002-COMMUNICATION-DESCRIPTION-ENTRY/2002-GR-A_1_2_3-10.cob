@@ -8,14 +8,20 @@
       *> §2002:A.1.2.3 GR10 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: GR10: MCS provides in data-name-7 the
+      *> symbolic name of the source terminal; 'if the symbolic name ...
+      *> is not known to the MCS, ... data-name-7 will contain spaces.';
+      *> what the text leaves to the implementor, which this test does
+      *> not show: The communication facility of Annex A is optional.
+      *> GR4: queue names 'shall have been previously defined to the
+      *> message control system', so whether QUEUE1 exists and what
+      *> source a message carries rest with the MCS; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDSRC.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 MSG-AREA PIC X(80).
-       01 FIRST-CH PIC X.
        COMMUNICATION SECTION.
        CD CD-IN FOR INPUT
            SYMBOLIC QUEUE IS CD-QUEUE
@@ -23,20 +29,10 @@
            STATUS KEY IS CD-STATUS.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "QUEUE1" TO CD-QUEUE
            MOVE SPACES TO CD-SOURCE
-           RECEIVE CD-IN MESSAGE INTO MSG-AREA
-               NO DATA CONTINUE
-           END-RECEIVE
-           MOVE CD-SOURCE (1:1) TO FIRST-CH
            IF CD-SOURCE = SPACES
-               DISPLAY "VALID"
+               DISPLAY "CD SOURCE ACCEPTED"
            ELSE
-               IF FIRST-CH NOT = SPACE AND
-                  (FIRST-CH IS ALPHABETIC OR FIRST-CH IS NUMERIC)
-                   DISPLAY "VALID"
-               ELSE
-                   DISPLAY "INVALID"
-               END-IF
+               DISPLAY "CD SOURCE WRONG"
            END-IF
            STOP RUN.

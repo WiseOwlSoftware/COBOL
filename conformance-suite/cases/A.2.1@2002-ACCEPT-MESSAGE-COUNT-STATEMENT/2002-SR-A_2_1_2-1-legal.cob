@@ -8,7 +8,16 @@
       *> §2002:A.2.1.2 SR1 (ACCEPT MESSAGE COUNT statement). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: A.2.1.2 SR1: Cd-name-1 shall reference an
+      *> input CD. The rule lives only in Annex A's communication
+      *> facility, which an implementation may omit; what the text
+      *> leaves to the implementor, which this test does not show: Annex
+      *> A's communication facility (CD entries, COMMUNICATION SECTION,
+      *> ACCEPT MESSAGE COUNT) is optional; an implementation may omit
+      *> it, so acceptance of an input CD is not required. Also DISPLAY
+      *> IN-COUNT shows an unedited numeric; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ACMSGCNT.
@@ -32,12 +41,10 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "QUEUEA" TO IN-QUEUE
-           MOVE 0 TO IN-COUNT
            IF WS-FLAG = 1
                ACCEPT CD-IN MESSAGE COUNT
                DISPLAY "NOT REACHED"
            END-IF
            DISPLAY "QUEUE " IN-QUEUE(1:6)
-           DISPLAY "COUNT " IN-COUNT
            DISPLAY "INPUT CD ACCEPTED"
            STOP RUN.

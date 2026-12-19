@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.3.9 p2 (Objects). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: Each factory
+      *> object has its own copy of inherited data, distinct from the
+      *> copy belonging to a factory object of an inherited class;
+      *> initialized when the factory of the subclass is created; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CLS-A INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -30,7 +34,7 @@
        METHOD-ID. GETCNT.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 R PIC 9.
+       01 R PIC X.
        PROCEDURE DIVISION RETURNING R.
            MOVE CNT TO R.
        END METHOD GETCNT.
@@ -52,7 +56,7 @@
            CLASS CLS-B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-R PIC 9.
+       01 WS-R PIC X VALUE SPACE.
        PROCEDURE DIVISION.
            INVOKE CLS-A "INCR"
            INVOKE CLS-B "INCR"

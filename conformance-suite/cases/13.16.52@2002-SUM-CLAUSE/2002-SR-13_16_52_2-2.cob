@@ -7,9 +7,12 @@
       *>---
       *> §2002:13.16.52.2 SR2 (SUM clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR2:
+      *> subject category must be a valid MOVE receiver for numeric; ZZ9
+      *> qualifies. GR3/GR7c: GENERATEs add 5 and 7, so the sum counter
+      *> holds 12; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUMCAT.
        ENVIRONMENT DIVISION.
@@ -22,7 +25,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-VAL    PIC 999.
-       01  WS-OUT    PIC 999.
+       01  WS-OUT    PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROLS ARE FINAL.

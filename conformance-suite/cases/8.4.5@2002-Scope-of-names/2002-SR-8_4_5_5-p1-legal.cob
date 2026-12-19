@@ -7,9 +7,13 @@
       *>---
       *> §2002:8.4.5.5 p1 (Scope of names). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Function-prototype-names referenced within a source element
+      *> shall be ... a function-prototype-name declared in the
+      *> REPOSITORY paragraph; DISPLAY WS-R shows an unedited numeric
+      *> item; by scripts/spec/place_witnesses.py (kb/Work PB4995).
       * DOUBLER: user-defined function returning twice its argument
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DOUBLER.
@@ -21,7 +25,7 @@
            COMPUTE RES = ARG1 * 2
            GOBACK.
        END FUNCTION DOUBLER.
-      * MAINPROG: function-prototype-name DOUBLER is declared in the REPOSITORY
+      * MAINPROG: DOUBLER declared in the REPOSITORY
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        ENVIRONMENT DIVISION.
@@ -31,9 +35,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
-       01 WS-R PIC 9(4).
+       01 WS-R PIC 9(4) VALUE 0.
+       01 WS-E PIC Z(3)9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER (WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-E
+           DISPLAY WS-E
            STOP RUN.
        END PROGRAM MAINPROG.

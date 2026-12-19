@@ -7,12 +7,12 @@
       *>---
       *> §2002:14.5.10 GR1 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> With no error ever raised, what observable outcome inside the
-      *> run unit shows the implicit CLOSE ran or USE declaratives were
-      *> suppressed? Whether a close error occurs is left open. Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WEAK: 14.5.10 GR1: an
+      *> implicit CLOSE is executed for each file in open mode and
+      *> declaratives are not executed; the 2002 text puts this at run
+      *> unit end, after the last DISPLAY; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IMPLCLS.
@@ -33,7 +33,7 @@
        OUT-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON OUT-FILE.
        OUT-ERR-PARA.
-           DISPLAY "DECLARATIVE EXECUTED".
+           DISPLAY "DECLARATIVE EXECUTED " WS-STAT.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -41,6 +41,7 @@
            IF WS-STAT = "00"
                DISPLAY "OPEN OK"
            END-IF
+           READ OUT-FILE
            MOVE "RECORD-ONE" TO OUT-REC
            WRITE OUT-REC
            IF WS-STAT = "00"

@@ -7,19 +7,18 @@
       *>---
       *> §2002:8.3.1.1.2.2 p1 (System-names). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Which code-names must an implementation accept (e.g.
-      *> in the ALPHABET clause), and what code set and collating
-      *> sequence does each identify, so that a portable program could
-      *> observe the effect? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program names its own computer-name X in OBJECT-COMPUTER, which
+      *> the portability rule forbids; it must write SUITE-COMPUTER.
+      *> STANDARD-1 is ISO 646, so the expected lines hold; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODENAME.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ASC.
        SPECIAL-NAMES.
            ALPHABET ASC IS STANDARD-1.

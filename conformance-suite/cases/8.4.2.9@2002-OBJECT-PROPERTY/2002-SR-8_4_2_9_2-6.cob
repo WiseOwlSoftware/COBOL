@@ -8,7 +8,11 @@
       *> §2002:8.4.2.9.2 SR6 (Object property). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite rule: never DISPLAY an unedited numeric item. W-OUT is
+      *> PIC 9(3), so its displayed form is the implementor's choice.
+      *> SR6 still decides the values: 345 and 7; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS Base.
@@ -50,14 +54,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Counter.
-       01 W-OUT PIC 9(3).
+       01 W-ED PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING OBJ
            MOVE 12345 TO Val OF OBJ
-           MOVE Val OF OBJ TO W-OUT
-           DISPLAY W-OUT
+           MOVE Val OF OBJ TO W-ED
+           DISPLAY W-ED
            MOVE -7 TO Val OF OBJ
-           MOVE Val OF OBJ TO W-OUT
-           DISPLAY W-OUT
+           MOVE Val OF OBJ TO W-ED
+           DISPLAY W-ED
            STOP RUN.
        END PROGRAM Main.

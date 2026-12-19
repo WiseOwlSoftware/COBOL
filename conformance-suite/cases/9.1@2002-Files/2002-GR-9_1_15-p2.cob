@@ -7,9 +7,19 @@
       *>---
       *> §2002:9.1.15 p2 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.1.15
+      *> p2: for automatic multiple-record locking the runtime system
+      *> sets locks and the application releases them by an explicit
+      *> UNLOCK statement; what the text leaves to the implementor,
+      *> which this test does not show: B.3 item 28: 'The LOCK MODE
+      *> clause ... and all of the record locking phrases ... are
+      *> dependent on the capability of the processor'; item 24 says the
+      *> same of SHARING. Whether FB sees status 51 or 00 is left open
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-28); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCKMR.
        ENVIRONMENT DIVISION.
@@ -21,25 +31,14 @@
                RELATIVE KEY IS WS-KA
                LOCK MODE IS AUTOMATIC
                    WITH LOCK ON MULTIPLE RECORDS
-               SHARING WITH ALL OTHER
                FILE STATUS IS WS-FA.
-           SELECT FB ASSIGN TO "LCKF"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS WS-KB
-               SHARING WITH ALL OTHER
-               FILE STATUS IS WS-FB.
        DATA DIVISION.
        FILE SECTION.
        FD  FA.
        01  FA-REC PIC X(10).
-       FD  FB.
-       01  FB-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-FA PIC XX.
-       01  WS-FB PIC XX.
        01  WS-KA PIC 9(4).
-       01  WS-KB PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FA
@@ -51,15 +50,13 @@
            WRITE FA-REC
            CLOSE FA
            OPEN I-O FA
-           OPEN INPUT FB
            READ FA NEXT RECORD
+           DISPLAY FA-REC
            READ FA NEXT RECORD
-           MOVE 1 TO WS-KB
-           READ FB
-           DISPLAY "LOCKED " WS-FB
+           DISPLAY FA-REC
            UNLOCK FA
-           READ FB
-           DISPLAY "FREED " WS-FB
-           CLOSE FB
+           MOVE 1 TO WS-KA
+           READ FA
+           DISPLAY FA-REC
            CLOSE FA
            STOP RUN.

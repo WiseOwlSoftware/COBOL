@@ -8,7 +8,11 @@
       *> §2002:14.8.47.3 GR23 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Write 3 leaves LINAGE-COUNTER 4, the footing start, so EOP
+      *> occurs: control goes to imperative-statement-1 and NOT
+      *> END-OF-PAGE is ignored. Output DISPLAYs unedited numerics; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EOPTEST.
@@ -27,6 +31,7 @@
        01  EOP-CNT          PIC 99 VALUE 0.
        01  NOT-CNT          PIC 99 VALUE 0.
        01  AFTER-CNT        PIC 99 VALUE 0.
+       01  D-OUT            PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
@@ -43,8 +48,12 @@
                ADD 1 TO AFTER-CNT
            END-PERFORM
            CLOSE PRT-FILE
-           DISPLAY "EOP AT WRITE " EOP-AT
-           DISPLAY "EOP COUNT " EOP-CNT
-           DISPLAY "NOT EOP COUNT " NOT-CNT
-           DISPLAY "AFTER WRITE COUNT " AFTER-CNT
+           MOVE EOP-AT TO D-OUT
+           DISPLAY "EOP AT WRITE " D-OUT
+           MOVE EOP-CNT TO D-OUT
+           DISPLAY "EOP COUNT " D-OUT
+           MOVE NOT-CNT TO D-OUT
+           DISPLAY "NOT EOP COUNT " D-OUT
+           MOVE AFTER-CNT TO D-OUT
+           DISPLAY "AFTER WRITE COUNT " D-OUT
            STOP RUN.

@@ -7,12 +7,16 @@
       *>---
       *> §2002:6.2 p5 (Reference format). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> At which character position does margin R lie, so that a
-      *> program could observably place text at or beyond it, e.g.
-      *> column 73 and later in fixed form? Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> Margin R is immediately to the right of the rightmost character
+      *> position of the program-text area; what the text leaves to the
+      *> implementor, which this test does not show: "The rightmost
+      *> character position of the program-text area is a fixed position
+      *> defined by the implementor." This leaves open where margin R
+      *> falls, so only text kept within columns 8-72 is portable. The
+      *> test also DISPLAYs unedited numeric WS-NUM; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. MARGINR.
@@ -20,8 +24,10 @@
 000400 WORKING-STORAGE SECTION.
 000500 01  WS-TEXT PIC X(11) VALUE "MARGIN R OK".
 000600 01  WS-NUM  PIC 9(3) VALUE 123.
-000700 PROCEDURE DIVISION.
-000800     DISPLAY WS-TEXT.
-000900     DISPLAY WS-NUM.
-001000     DISPLAY "AREA B TEXT".
-001100     STOP RUN.
+000700 01  WS-ED   PIC ZZ9.
+000800 PROCEDURE DIVISION.
+000900     DISPLAY WS-TEXT.
+001000     MOVE WS-NUM TO WS-ED.
+001100     DISPLAY WS-ED.
+001200     DISPLAY "AREA B TEXT".
+001300     STOP RUN.

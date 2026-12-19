@@ -8,7 +8,11 @@
       *> §2002:14.8.23.2 SR2 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR2:
+      *> 'File-name-1 shall be described in a sort-merge file
+      *> description entry'. SW is an SD, so the MERGE is valid, but
+      *> DISPLAY SW-KEY shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTST.
@@ -31,6 +35,7 @@
            05  SW-KEY PIC 9(3).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-ED PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1
@@ -54,6 +59,8 @@
            PERFORM UNTIL WS-EOF = "Y"
                RETURN SW
                    AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY SW-KEY
+                   NOT AT END
+                       MOVE SW-KEY TO WS-ED
+                       DISPLAY WS-ED
                END-RETURN
            END-PERFORM.

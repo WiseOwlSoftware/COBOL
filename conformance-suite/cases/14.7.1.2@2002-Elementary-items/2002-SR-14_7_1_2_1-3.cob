@@ -8,7 +8,11 @@
       *> §2002:14.7.1.2.1 SR3 (Elementary items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Formal P and argument OBJ are both OBJECT REFERENCE CNT, the
+      *> same class-name, which SR3 permits. But DISPLAY R shows an
+      *> unedited numeric item, which breaks the portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CNT INHERITS BASE.
@@ -68,11 +72,13 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CNT.
        01 R PIC 9.
+       01 RE PIC Z.
        PROCEDURE DIVISION.
            INVOKE CNT "NEW" RETURNING OBJ
            INVOKE OBJ "BUMP"
            INVOKE HLP "DOIT" USING OBJ
            INVOKE OBJ "GETN" RETURNING R
-           DISPLAY R
-           GOBACK.
+           MOVE R TO RE
+           DISPLAY RE
+           STOP RUN.
        END PROGRAM MAINP.

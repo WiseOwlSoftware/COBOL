@@ -7,34 +7,30 @@
       *>---
       *> §2002:13.16.12.3 GR1 (CODE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> When a report file (lines spaced by LINE PLUS, no PAGE clause)
-      *> is reread through a separate sequential FD, must each READ
-      *> return exactly one printed line? Or are the records, including
-      *> spacing, implementor-defined? Placed from the audit's draft,
-      *> its confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR1: literal-1 or identifier-1 is automatically placed in the
+      *> first characters of each logical record written to the report
+      *> file for this report; what the text leaves to the implementor,
+      *> which this test does not show: Report lines go out by WRITE
+      *> with ADVANCING. The 2002 text does not define how vertical
+      *> positioning is stored in a sequential file, so reading the
+      *> report file back through a second FD yields implementor-chosen
+      *> records; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODETST.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "CODEOUT".
-           SELECT IN-FILE ASSIGN TO "CODEOUT".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
            RECORD CONTAINS 7 CHARACTERS
            REPORT IS RPT.
-       FD  IN-FILE
-           RECORD CONTAINS 7 CHARACTERS.
-       01  IN-REC.
-           05 IN-CODE PIC XX.
-           05 IN-DATA PIC X(5).
        WORKING-STORAGE SECTION.
-       01  WS-NAME PIC X(5).
-       01  WS-EOF  PIC X VALUE "N".
+       01  WS-NAME PIC X(5) VALUE "HELLO".
        REPORT SECTION.
        RD  RPT
            CODE "AB".
@@ -44,18 +40,8 @@
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
-           MOVE "HELLO" TO WS-NAME
-           GENERATE DTL
-           MOVE "WORLD" TO WS-NAME
            GENERATE DTL
            TERMINATE RPT
            CLOSE RPT-FILE
-           OPEN INPUT IN-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IN-FILE
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY IN-CODE "|" IN-DATA
-               END-READ
-           END-PERFORM
-           CLOSE IN-FILE
+           DISPLAY "CODE ACCEPTED"
            STOP RUN.

@@ -8,8 +8,12 @@
       *> §2002:14.5.12.1.5 Table 14 row 120 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Table 14 row 120: EC-VALIDATE-CONTENT | NF.
+      *> 14.5.12.1.3 GR2: declarative is executed; if it completes
+      *> normally, execution continues as for normal execution; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-VALIDATE-CONTENT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALCONT.
@@ -18,13 +22,17 @@
        01  WS-REC.
            05  WS-CODE         PIC X.
                88  CODE-OK     VALUE "A" "B".
-       01  WS-STEP             PIC 9 VALUE 0.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       VAL-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE-CONTENT.
+       VAL-ERR-PARA.
+           DISPLAY "DECLARATIVE ENTERED".
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
        MAIN-PARA.
            MOVE "Z" TO WS-CODE
-           MOVE 1 TO WS-STEP
            VALIDATE WS-REC
-           MOVE 2 TO WS-STEP
-           DISPLAY "AFTER VALIDATE STEP " WS-STEP
+           DISPLAY "AFTER VALIDATE"
            DISPLAY "CODE " WS-CODE
            STOP RUN.

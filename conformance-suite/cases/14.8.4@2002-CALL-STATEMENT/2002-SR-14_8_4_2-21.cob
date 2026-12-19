@@ -8,7 +8,11 @@
       *> §2002:14.8.4.2 SR21 (CALL statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> OMITTED appears only in Format 3 (program-prototype), which
+      *> needs AS NESTED or AS program-prototype-name; Formats 1 and 2
+      *> allow USING { identifier-2 } … only; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -17,8 +21,10 @@
        01 WS-A PIC X(3) VALUE "ABC".
        01 WS-B PIC X(3) VALUE "XYZ".
        PROCEDURE DIVISION.
-           CALL "SUBP" USING OMITTED WS-B
-           CALL "SUBP" USING WS-A WS-B
+           CALL "SUBP" AS NESTED USING OMITTED WS-B
+           END-CALL
+           CALL "SUBP" AS NESTED USING WS-A WS-B
+           END-CALL
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

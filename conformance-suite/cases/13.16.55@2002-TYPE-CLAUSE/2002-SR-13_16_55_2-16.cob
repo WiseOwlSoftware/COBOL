@@ -8,7 +8,11 @@
       *> §2002:13.16.55.2 SR16 (TYPE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> SR16: no GENERATE data-name, so no DETAIL is needed. FINAL
+      *> footing prints only at TERMINATE (GR6e2). But the test DISPLAYs
+      *> WS-COUNT, an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NODETAIL.
@@ -22,6 +26,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-EDIT  PIC Z9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL
@@ -42,8 +47,10 @@
            INITIATE RPT
            GENERATE RPT
            GENERATE RPT
-           DISPLAY "COUNT BEFORE " WS-COUNT
+           MOVE WS-COUNT TO WS-EDIT
+           DISPLAY "COUNT BEFORE" WS-EDIT
            TERMINATE RPT
-           DISPLAY "COUNT AFTER " WS-COUNT
+           MOVE WS-COUNT TO WS-EDIT
+           DISPLAY "COUNT AFTER" WS-EDIT
            CLOSE RPT-FILE
            STOP RUN.

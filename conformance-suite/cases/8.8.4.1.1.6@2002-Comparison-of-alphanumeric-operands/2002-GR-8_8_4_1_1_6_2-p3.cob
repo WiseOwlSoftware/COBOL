@@ -8,13 +8,17 @@
       *> §2002:8.8.4.1.1.6.2 p3 (Comparison of alphanumeric operands).
       *> An output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Two zero-length operands are equal. The program
+      *> names its own computer-name MY-COMPUTER, which breaks the
+      *> portability rule; it must write SUITE-COMPUTER; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCZERO.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. MY-COMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS LOC-ALPHA.
        SPECIAL-NAMES.
            ALPHABET LOC-ALPHA FOR ALPHANUMERIC IS LOCALE.

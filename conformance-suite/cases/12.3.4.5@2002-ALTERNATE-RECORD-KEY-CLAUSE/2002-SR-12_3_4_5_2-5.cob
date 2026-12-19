@@ -8,7 +8,11 @@
       *> §2002:12.3.4.5.2 SR5 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Each data-name-1 shall be contained within the
+      *> first x bytes of the record; REC-ALT (bytes 6-10) is within 20.
+      *> The test DISPLAYs WS-LEN, an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTKEY.
@@ -32,6 +36,7 @@
            05 REC-EXTRA PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE
@@ -58,13 +63,15 @@
            READ IFILE KEY IS REC-ALT
                INVALID KEY DISPLAY "NOT FOUND AAAAA"
                NOT INVALID KEY
-                   DISPLAY REC-KEY " " REC-FIX " " WS-LEN
+                   MOVE WS-LEN TO WS-LEN-E
+                   DISPLAY REC-KEY " " REC-FIX " " WS-LEN-E
            END-READ
            MOVE "BBBBB" TO REC-ALT
            READ IFILE KEY IS REC-ALT
                INVALID KEY DISPLAY "NOT FOUND BBBBB"
                NOT INVALID KEY
-                   DISPLAY REC-KEY " " REC-FIX " " WS-LEN
+                   MOVE WS-LEN TO WS-LEN-E
+                   DISPLAY REC-KEY " " REC-FIX " " WS-LEN-E
            END-READ
            CLOSE IFILE
            STOP RUN.

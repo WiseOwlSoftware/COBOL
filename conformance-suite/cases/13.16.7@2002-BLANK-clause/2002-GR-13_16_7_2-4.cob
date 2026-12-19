@@ -7,12 +7,18 @@
       *>---
       *> §2002:13.16.7.2 GR4 (BLANK clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> How can a conforming program observe the foreground colour that
-      *> BLANK SCREEN with FOREGROUND-COLOR sets for later screens, when
-      *> colour rendering is not output the program can DISPLAY or test?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR4: BLANK SCREEN with FOREGROUND-COLOR 'establishes the
+      *> default foreground color'; this shows only on a terminal
+      *> screen, never in DISPLAY output; what the text leaves to the
+      *> implementor, which this test does not show: B.3: 'the screen
+      *> section... are dependent on the functionality of the
+      *> processor'; the 'rendition of... FOREGROUND-COLOR... is
+      *> dependent upon a terminal device capable of supporting them'.
+      *> The colour shown is open (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-2); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BLNKFG.
@@ -28,5 +34,4 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "BLANK SCREEN FOREGROUND-COLOR ACCEPTED"
-           DISPLAY WS-FG
            STOP RUN.

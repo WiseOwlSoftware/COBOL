@@ -7,26 +7,28 @@
       *>---
       *> §2002:15.69.3 RV5 (STANDARD-COMPARE function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires.
-      *> UNDECIDED: the confirmation pass asked whether the text decides
-      *> the outcome: Without argument-3 and argument-4, which ISO/IEC
-      *> 14651 ordering table and level does STANDARD-COMPARE use? Must
-      *> "a" vs "B" give "<", or may a tailored table give ">"? Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: RV5: compared in accordance with the ordering
+      *> table and ordering level being used, as specified in ISO/IEC
+      *> 14651:2001; what the text leaves to the implementor, which this
+      *> test does not show: B.3 item 8: STANDARD-COMPARE is dependent
+      *> upon an implementation of ISO/IEC 14651:2001; when support is
+      *> not provided EC-ORDER-NOT-SUPPORTED is set (RV2) and the
+      *> returned value is not defined, so '=' is not portable (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-8);
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STDCMP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-A        PIC X(5) VALUE "HELLO".
        01  WS-B        PIC X(5) VALUE "HELLO".
-       01  WS-R        PIC X.
+       01  WS-R        PIC X VALUE SPACE.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION STANDARD-COMPARE (WS-A WS-B) TO WS-R
-           DISPLAY "R1=" WS-R
-           MOVE FUNCTION STANDARD-COMPARE (WS-B WS-A) TO WS-R
-           DISPLAY "R2=" WS-R
            MOVE FUNCTION STANDARD-COMPARE (WS-A "HELLO") TO WS-R
-           DISPLAY "R3=" WS-R
+           DISPLAY "ACCEPTED"
            STOP RUN.

@@ -8,8 +8,12 @@
       *> §2002:8.5.1.5.5 p2 (Alignment of data items in storage). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: "alignment of the group shall be coincident with
+      *> the first item when that item is a ... data item of class ...
+      *> pointer" — the test DISPLAYs unedited numeric PT-NUM; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALIGNT.
        DATA DIVISION.
@@ -18,9 +22,10 @@
           05 PT-PTR USAGE POINTER.
           05 PT-NUM PIC 9(4).
        01 PT-REC TYPE PT-TYPE.
-       01 P1 USAGE POINTER TO PT-TYPE.
+       01 P1 USAGE POINTER.
        01 P2 USAGE POINTER.
        01 P3 USAGE POINTER.
+       01 ED-NUM PIC Z(3)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET P1 TO ADDRESS OF PT-REC
@@ -38,5 +43,6 @@
            ELSE
                DISPLAY "PTR BAD"
            END-IF
-           DISPLAY PT-NUM OF PT-REC
+           MOVE PT-NUM OF PT-REC TO ED-NUM
+           DISPLAY ED-NUM
            STOP RUN.

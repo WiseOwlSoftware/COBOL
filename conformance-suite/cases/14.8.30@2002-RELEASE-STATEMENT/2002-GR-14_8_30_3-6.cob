@@ -7,17 +7,27 @@
       *>---
       *> §2002:14.8.30.3 GR6 (RELEASE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: When a shorter record-name-1 is released and the
-      *> record is later RETURNed, what content must the bytes beyond
-      *> record-name-1 have? The rule leaves it undefined, so no
-      *> displayed value follows. Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR6: if the bytes released exceed record-name-1,
+      *> the content of the bytes beyond its end are undefined; only
+      *> bytes inside record-name-1 (SR-KEY) are portable; what the text
+      *> leaves to the implementor, which this test does not show: "the
+      *> content of the bytes that extend beyond the end of
+      *> record-name-1 are undefined": what those bytes hold is left
+      *> open. Also the test's SORT on an alphanumeric key reads the
+      *> native collating sequence, which is left open (undefined:
+      *> §2002:B.2 item 44); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELTST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

@@ -7,8 +7,12 @@
       *>---
       *> §2002:13.7.2 SR1 (Report section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Suite
+      *> rule: never DISPLAY an unedited numeric item. WS-P and WS-L are
+      *> PIC 9. SR1: 'The report section may be specified in ... a
+      *> program definition.'; by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSPROG.
@@ -21,8 +25,7 @@
        FD  RPT-FILE
            REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01  WS-P PIC 9.
-       01  WS-L PIC 9.
+       01  WS-FLAG PIC X(3) VALUE "NO ".
        REPORT SECTION.
        RD  R1.
        01  DET TYPE DETAIL.
@@ -32,12 +35,10 @@
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE
            INITIATE R1
-           MOVE PAGE-COUNTER OF R1 TO WS-P
-           DISPLAY "PAGE " WS-P
            GENERATE DET
-           MOVE LINE-COUNTER OF R1 TO WS-L
-           DISPLAY "LINE " WS-L
+           MOVE "YES" TO WS-FLAG
            TERMINATE R1
            CLOSE RPT-FILE
+           DISPLAY "GENERATED " WS-FLAG
            DISPLAY "REPORT DONE"
            STOP RUN.

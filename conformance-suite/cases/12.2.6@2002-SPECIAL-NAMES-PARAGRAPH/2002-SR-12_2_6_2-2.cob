@@ -8,9 +8,19 @@
       *> §2002:12.2.6.2 SR2 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SR2: in a factory definition or instance
+      *> definition, the only clauses that may be specified are the
+      *> CURSOR and CRT STATUS clauses; what the text leaves to the
+      *> implementor, which this test does not show: B.3: 'The CURSOR
+      *> and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the
+      *> screen section... are dependent on the functionality of the
+      *> processor.' Whether CRT STATUS is accepted at all is therefore
+      *> left to the processor (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * CLASS WITH SPECIAL-NAMES IN INSTANCE DEFINITION
+      * CLASS WITH EMPTY SPECIAL-NAMES IN INSTANCE DEFINITION
        IDENTIFICATION DIVISION.
        CLASS-ID. CRTCLS INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -22,15 +32,11 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CRT STATUS IS WS-CRT.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-CRT PIC X(4) VALUE "0000".
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOWIT.
        PROCEDURE DIVISION.
-           DISPLAY "CRT STATUS " WS-CRT
+           DISPLAY "SHOWIT"
            EXIT METHOD.
        END METHOD SHOWIT.
        END OBJECT.

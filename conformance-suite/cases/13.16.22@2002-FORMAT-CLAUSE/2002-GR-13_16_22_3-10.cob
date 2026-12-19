@@ -7,13 +7,21 @@
       *>---
       *> §2002:13.16.22.3 GR10 (FORMAT clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: What representation, including any control
-      *> information, does the implementor specify for records produced
-      *> under a FORMAT clause? Can any portable program observe it?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR10: The implementor shall specify the
+      *> representation produced as a result of processing the FORMAT
+      *> clause. The test has no FORMAT clause, so its output does not
+      *> show this rule; what the text leaves to the implementor, which
+      *> this test does not show: GR10: 'The implementor shall specify
+      *> the representation produced as a result of processing the
+      *> FORMAT clause ... may be the same as internal representation.'
+      *> This leaves the file's external bytes open. GR11 round-trip is
+      *> 'except for exclusions specified by the implementor' (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.1-64); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTCLS.
        ENVIRONMENT DIVISION.
@@ -23,25 +31,16 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  OUT-FILE.
+       FD  OUT-FILE
+           FORMAT CHARACTER DATA.
        01  OUT-REC              PIC X(10).
        WORKING-STORAGE SECTION.
-       01  WS-REC               PIC X(10).
-       01  WS-EOF               PIC X VALUE "N".
+       01  WS-REC               PIC X(10) VALUE "ABC 123".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
-           MOVE "ABC 123" TO OUT-REC
-           WRITE OUT-REC
-           MOVE "XYZ" TO OUT-REC
-           WRITE OUT-REC
+           WRITE OUT-REC FROM WS-REC
            CLOSE OUT-FILE
-           OPEN INPUT OUT-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ OUT-FILE INTO WS-REC
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY "[" WS-REC "]"
-               END-READ
-           END-PERFORM
-           CLOSE OUT-FILE
+           DISPLAY "FORMAT ACCEPTED"
+           DISPLAY "[" WS-REC "]"
            STOP RUN.

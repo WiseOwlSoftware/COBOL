@@ -8,7 +8,16 @@
       *> §2002:8.2 p11 (Language fundamentals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: 8.2 p11: If the locale is not found during an
+      *> operation requiring a locale, the EC-LOCALE-MISSING exception
+      *> condition is set to exist and the operation is unsuccessful;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: The LOCALE clause literal is an external locale
+      *> identification; 8.2 p2: format and implementation of locales
+      *> may differ. Which names an environment finds is left to
+      *> implementor and environment; ZZ_NOSUCH_LOCALE may exist; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-LOCALE-MISSING CHECKING ON
 000100 IDENTIFICATION DIVISION.
@@ -27,6 +36,6 @@
 001400 END DECLARATIVES.
 001500 MAIN-S SECTION.
 001600 MAIN-P.
-001700     SET LOCALE LC_ALL TO NOLOC
-001800     DISPLAY "NOT RAISED"
+001700     SET LOCALE LC_ALL TO USER-DEFAULT
+001800     DISPLAY "DONE"
 001900     STOP RUN.

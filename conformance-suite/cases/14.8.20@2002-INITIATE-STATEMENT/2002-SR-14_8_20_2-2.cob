@@ -8,8 +8,12 @@
       *> §2002:14.8.20.2 SR2 (INITIATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR2:
+      *> report-name in containing program needs GLOBAL on its FD; GR1
+      *> b,c: LINE-COUNTER 0, PAGE-COUNTER 1. The test DISPLAYs unedited
+      *> numeric WS-PC/WS-LC; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        ENVIRONMENT DIVISION.
@@ -21,8 +25,8 @@
        FD RFILE IS GLOBAL
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01 WS-PC PIC 99.
-       01 WS-LC PIC 99.
+       01 WS-PC PIC Z9.
+       01 WS-LC PIC Z9.
        REPORT SECTION.
        RD RPT.
        01 DL TYPE DETAIL LINE PLUS 1.

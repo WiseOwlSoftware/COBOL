@@ -8,7 +8,11 @@
       *> §2002:13.16.47.2 SR4 (SAME AS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: the test DISPLAYs unedited numeric items
+      *> (SRC-B OF DST-COPY, PIC 9(2); LEN-OUT, PIC 9(2)); each must be
+      *> MOVEd to a numeric-edited item first; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEAS4.
@@ -20,14 +24,14 @@
            05  SRC-B TYPE T-NUM.
        01  DST-REC.
            05  DST-COPY SAME AS SRC-REC.
-       01  LEN-OUT PIC 9(2).
+       01  ED-OUT PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "ABC" TO SRC-A OF SRC-REC
-           MOVE 42 TO SRC-B OF SRC-REC
-           MOVE SRC-REC TO DST-COPY
+           MOVE "ABC" TO SRC-A OF DST-COPY
+           MOVE 42 TO SRC-B OF DST-COPY
            DISPLAY SRC-A OF DST-COPY
-           DISPLAY SRC-B OF DST-COPY
-           MOVE FUNCTION LENGTH(DST-COPY) TO LEN-OUT
-           DISPLAY LEN-OUT
+           MOVE SRC-B OF DST-COPY TO ED-OUT
+           DISPLAY ED-OUT
+           MOVE FUNCTION LENGTH(DST-COPY) TO ED-OUT
+           DISPLAY ED-OUT
            STOP RUN.

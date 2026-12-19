@@ -7,8 +7,12 @@
       *>---
       *> §2002:13.16.40.1 (PROPERTY clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. VAL
+      *> OF OBJ and CNT OF OBJ return PIC 9(3) numeric items, so their
+      *> device form is the implementor's; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. PROPCLS INHERITS FROM BASE.
@@ -35,10 +39,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PROPCLS.
+       01 EDT PIC -(5)9.
        PROCEDURE DIVISION.
            INVOKE PROPCLS "New" RETURNING OBJ
            MOVE 7 TO VAL OF OBJ
-           DISPLAY VAL OF OBJ
-           DISPLAY CNT OF OBJ
+           MOVE VAL OF OBJ TO EDT
+           DISPLAY EDT
+           MOVE CNT OF OBJ TO EDT
+           DISPLAY EDT
            STOP RUN.
        END PROGRAM PROPTEST.

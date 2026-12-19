@@ -7,8 +7,12 @@
       *>---
       *> §2002:13.16.55.2 SR1 (TYPE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Valid
+      *> SAME AS inside T-REC (refs WS-CODE, not MY-REC). But DISPLAY
+      *> WS-LEN shows an unedited numeric item (PIC 9), which the
+      *> portability rules forbid; by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPESAME.
@@ -19,7 +23,7 @@
            05  T-A        PIC X(2).
            05  T-B        SAME AS WS-CODE.
        01  MY-REC         TYPE T-REC.
-       01  WS-LEN         PIC 9.
+       01  WS-LEN         PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AB" TO T-A OF MY-REC

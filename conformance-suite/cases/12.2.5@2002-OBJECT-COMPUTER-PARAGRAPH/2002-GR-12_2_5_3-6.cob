@@ -8,13 +8,17 @@
       *> §2002:12.2.5.3 GR6 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR6:
+      *> without CHARACTER CLASSIFICATION, classification is that of the
+      *> runtime coded character set; 'xyz' is ALPHABETIC-LOWER,
+      *> UPPER-CASE gives XYZ; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. CLSDEF2.
 000300 ENVIRONMENT DIVISION.
 000400 CONFIGURATION SECTION.
-000500 OBJECT-COMPUTER. MY-COMPUTER.
+000500 OBJECT-COMPUTER. SUITE-COMPUTER.
 000600 DATA DIVISION.
 000700 WORKING-STORAGE SECTION.
 000800 01 WS-L PIC X(3) VALUE "xyz".

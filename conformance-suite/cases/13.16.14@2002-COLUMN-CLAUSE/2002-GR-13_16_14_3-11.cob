@@ -7,35 +7,37 @@
       *>---
       *> §2002:13.16.14.3 GR11 (COLUMN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Does 2002 define the stored form of report lines
-      *> written with vertical positioning, so that re-reading the file
-      *> as RECORD CONTAINS 10 sequential records gives exactly three
-      *> 10-character records? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR11: an entry with a LINE clause and no
+      *> subordinate printable item gives a blank report line; the test
+      *> reads that back through the physical form of report output;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: Report lines are written with vertical positioning,
+      *> as WRITE ADVANCING does. How the spacing and trailing spaces
+      *> look when the file is read back as 10-character records is left
+      *> to the processor (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-21); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWBLANK.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "RWBLANK.TXT".
-           SELECT IN-FILE ASSIGN TO "RWBLANK.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
            RECORD CONTAINS 10 CHARACTERS
            REPORT IS RPT.
-       FD  IN-FILE
-           RECORD CONTAINS 10 CHARACTERS.
-       01  IN-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01  WS-EOF PIC X VALUE "N".
+       01  WS-LC PIC Z(4)9.
        REPORT SECTION.
-       RD  RPT.
+       RD  RPT
+           PAGE LIMIT IS 20 LINES.
        01  DET TYPE DETAIL.
-           05 LINE PLUS 1.
+           05 LINE 2.
               10 COLUMN 1 PIC X(3) VALUE "AAA".
            05 LINE PLUS 1.
            05 LINE PLUS 1.
@@ -45,14 +47,8 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            GENERATE DET
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "LC=" WS-LC
            TERMINATE RPT
            CLOSE RPT-FILE
-           OPEN INPUT IN-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-              READ IN-FILE
-                 AT END MOVE "Y" TO WS-EOF
-                 NOT AT END DISPLAY "<" IN-REC ">"
-              END-READ
-           END-PERFORM
-           CLOSE IN-FILE
            STOP RUN.

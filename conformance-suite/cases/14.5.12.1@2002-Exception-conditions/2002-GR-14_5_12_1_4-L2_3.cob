@@ -8,42 +8,79 @@
       *> §2002:14.5.12.1.4 GRL2.3 (Exception conditions). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WEAK: GRL2.3 governs an exception object raised by
+      *> EXIT/GOBACK RAISING. The test raises only EC-SIZE via ADD; its
+      *> propagation is decided by 14.5.12.1.2 GR3, not by this rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-FLAG PIC X(6).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       EXC-HANDLER SECTION.
-           USE AFTER EXCEPTION CONDITION EC-ALL.
-       EXC-PARA.
-           DISPLAY "PROPAGATED"
-           RESUME AT NEXT STATEMENT.
+       OBJ-HANDLER SECTION.
+           USE AFTER EXCEPTION OBJECT MYEXC.
+       OBJ-PARA.
+           DISPLAY "OBJECT PROPAGATED"
+           STOP RUN.
+       OO-HANDLER SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
+       OO-PARA.
+           DISPLAY "EC-OO-EXCEPTION"
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
-           MOVE "NONE" TO WS-FLAG
-           CALL "SUBPROG" USING WS-FLAG
-           DISPLAY "FLAG " WS-FLAG
+           CALL "MIDPROG"
+           DISPLAY "TOP CONTINUED"
            STOP RUN.
        END PROGRAM MAINPROG.
        >>TURN EC-ALL CHECKING ON
        >>PROPAGATE ON
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPROG.
+       PROGRAM-ID. MIDPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC.
+       PROCEDURE DIVISION RAISING FACTORY OF MYEXC.
+       MID-PARA.
+           CALL "LOWPROG"
+           DISPLAY "MIDDLE CONTINUED"
+           GOBACK.
+       END PROGRAM MIDPROG.
+       >>TURN EC-ALL CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOWPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-NUM PIC 9 VALUE 9.
+       01 WS-REF USAGE OBJECT REFERENCE FACTORY OF MYEXC.
+       PROCEDURE DIVISION RAISING FACTORY OF MYEXC.
+       LOW-PARA.
+           INVOKE MYEXC "GETSELF" RETURNING WS-REF
+           GOBACK RAISING WS-REF.
+       END PROGRAM LOWPROG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. MYEXC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GETSELF.
+       DATA DIVISION.
        LINKAGE SECTION.
-       01 LK-FLAG PIC X(6).
-       PROCEDURE DIVISION USING LK-FLAG.
-       SUB-PARA.
-           MOVE "BEFORE" TO LK-FLAG
-           ADD 1 TO WS-NUM
-           MOVE "AFTER" TO LK-FLAG
+       01 LS-REF USAGE OBJECT REFERENCE FACTORY OF MYEXC.
+       PROCEDURE DIVISION RETURNING LS-REF.
+           SET LS-REF TO SELF
            GOBACK.
-       END PROGRAM SUBPROG.
+       END METHOD GETSELF.
+       END FACTORY.
+       END CLASS MYEXC.

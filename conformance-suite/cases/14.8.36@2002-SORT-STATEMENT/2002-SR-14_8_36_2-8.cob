@@ -8,7 +8,11 @@
       *> §2002:14.8.36.2 SR8 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR8:
+      *> file-name-2 and file-name-3 shall be described in a file
+      *> description entry that is not for a report file and is not a
+      *> sort-merge file description entry; FD files permitted; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SORTPRG.
@@ -31,6 +35,7 @@
            05  WORK-KEY PIC 9(3).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-ED PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN-FILE
@@ -50,7 +55,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY OUT-REC
+                       MOVE OUT-REC TO WS-ED
+                       DISPLAY WS-ED
                END-READ
            END-PERFORM
            CLOSE OUT-FILE

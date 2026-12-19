@@ -8,14 +8,14 @@
       *> §2002:8.4.2.4.3 GR1 (Inline method invocation). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rules forbid DISPLAYing an unedited numeric item;
+      *> the test DISPLAYs Y (PIC 9(4)) twice, whose device form
+      *> 14.9.11.4 GR1 leaves to the implementor; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CALC.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS CALC.
        FACTORY.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
@@ -39,13 +39,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 21.
-       01 Y PIC 9(4).
+       01 Y PIC 9(4) VALUE 0.
+       01 E PIC Z(3)9.
        01 A PIC X(6).
        PROCEDURE DIVISION.
            MOVE CALC :: "TWICE" (X) TO Y
-           DISPLAY Y
+           MOVE Y TO E
+           DISPLAY E
            COMPUTE Y = CALC :: "TWICE" (X) + 1
-           DISPLAY Y
+           MOVE Y TO E
+           DISPLAY E
            MOVE CALC :: "TWICE" (X) TO A
            DISPLAY "[" A "]"
            STOP RUN.

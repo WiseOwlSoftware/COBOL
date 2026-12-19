@@ -8,7 +8,11 @@
       *> §2002:13.16.41.3 GR8 (RECORD clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: Sum
+      *> of elementary items excluding redefinitions; max table elements
+      *> gives the maximum (1+4+12=17), min gives the minimum (1+4+3=8);
+      *> the test DISPLAYs unedited numeric REC-LEN; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECSZ.
@@ -30,6 +34,7 @@
                       DEPENDING ON CNT.
        WORKING-STORAGE SECTION.
        01  REC-LEN    PIC 99.
+       01  RL-E       PIC Z9.
        01  FS         PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -53,9 +58,11 @@
            OPEN INPUT F
            MOVE 0 TO REC-LEN
            READ F
-           DISPLAY "R1 " FS " " REC-LEN " " REC(1:REC-LEN)
+           MOVE REC-LEN TO RL-E
+           DISPLAY "R1 " FS " " RL-E " " REC(1:REC-LEN)
            MOVE 0 TO REC-LEN
            READ F
-           DISPLAY "R2 " FS " " REC-LEN " " REC(1:REC-LEN)
+           MOVE REC-LEN TO RL-E
+           DISPLAY "R2 " FS " " RL-E " " REC(1:REC-LEN)
            CLOSE F
            STOP RUN.

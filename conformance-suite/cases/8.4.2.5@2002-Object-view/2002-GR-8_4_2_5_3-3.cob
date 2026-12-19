@@ -7,15 +7,15 @@
       *>---
       *> §2002:8.4.2.5.3 GR3 (Object-view). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.4.2.5.1 format is: identifier-1 AS [FACTORY OF] class-name-1
+      *> [ONLY]. The test writes REF AS C FACTORY, which is not that
+      *> format; it also DISPLAYs the unedited numeric N; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       CLASS-ID. C INHERITS BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
+       CLASS-ID. C.
        IDENTIFICATION DIVISION.
        FACTORY.
        PROCEDURE DIVISION.
@@ -32,9 +32,9 @@
        METHOD-ID. GETV.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 V PIC 9.
+       01 V PIC X.
        PROCEDURE DIVISION RETURNING V.
-           MOVE 1 TO V
+           MOVE "1" TO V
            GOBACK.
        END METHOD GETV.
        END FACTORY.
@@ -52,9 +52,9 @@
        METHOD-ID. GETV OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 V PIC 9.
+       01 V PIC X.
        PROCEDURE DIVISION RETURNING V.
-           MOVE 2 TO V
+           MOVE "2" TO V
            GOBACK.
        END METHOD GETV.
        END FACTORY.
@@ -69,13 +69,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 REF USAGE OBJECT REFERENCE.
-       01 N PIC 9.
+       01 N PIC X.
        PROCEDURE DIVISION.
            INVOKE C "GETSELF" RETURNING REF
-           INVOKE REF AS C FACTORY "GETV" RETURNING N
+           INVOKE REF AS FACTORY OF C "GETV" RETURNING N
            DISPLAY "C " N
            INVOKE D "GETSELF" RETURNING REF
-           INVOKE REF AS C FACTORY "GETV" RETURNING N
+           INVOKE REF AS FACTORY OF C "GETV" RETURNING N
            DISPLAY "D " N
            STOP RUN.
        END PROGRAM MAINP.

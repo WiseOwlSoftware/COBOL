@@ -8,23 +8,32 @@
       *> §2002:14.5.12.1.5 Table 14 row 23 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WEAK: Table 14 row 23: EC-FLOW-USE Fatal 'A USE statement
+      *> caused another to be executed'. Here no exception occurs;
+      *> SZ-ERR is only PERFORMed, so no USE triggers another; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLOWUSE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 Y PIC 9 VALUE 5.
+       01 Z PIC 9 VALUE 0.
+       01 X PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SZ-ERR SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE.
        SZ-PARA.
            DISPLAY "IN USE".
+           COMPUTE X = Y / Z.
+           DISPLAY "END USE".
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
            DISPLAY "BEFORE".
-           PERFORM SZ-ERR.
+           COMPUTE X = Y / Z.
            DISPLAY "AFTER".
            STOP RUN.

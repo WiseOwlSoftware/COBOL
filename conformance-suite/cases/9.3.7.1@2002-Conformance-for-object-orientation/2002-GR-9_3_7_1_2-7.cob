@@ -9,8 +9,12 @@
       *> §2002:9.3.7.1.2 GR7 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: GR7: strongly-typed group parameters in interface-1
+      *> and interface-2 must be of the same type. The test DISPLAYs
+      *> unedited numeric N, against the portability rules; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IGREET.
        PROCEDURE DIVISION.
@@ -31,16 +35,20 @@
            CLASS BASE
            INTERFACE IGREET.
        IDENTIFICATION DIVISION.
-       OBJECT IMPLEMENTS IGREET.
+       OBJECT.
+           IMPLEMENTS IGREET.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 E-N PIC Z9.
        LINKAGE SECTION.
        COPY TREC.
        01 LS-REC TYPE T-REC.
        PROCEDURE DIVISION USING LS-REC.
-           DISPLAY A OF LS-REC " " N OF LS-REC
+           MOVE N OF LS-REC TO E-N
+           DISPLAY A OF LS-REC " " E-N
            MOVE 42 TO N OF LS-REC
            EXIT METHOD.
        END METHOD SHOW.
@@ -58,11 +66,13 @@
        COPY TREC.
        01 OBJ USAGE OBJECT REFERENCE IGREET.
        01 WS-REC TYPE T-REC.
+       01 E-N PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO A OF WS-REC
-           MOVE 7 TO N OF WS-REC
+           MOVE 17 TO N OF WS-REC
            INVOKE GREETER "NEW" RETURNING OBJ
            INVOKE OBJ "SHOW" USING WS-REC
-           DISPLAY N OF WS-REC
+           MOVE N OF WS-REC TO E-N
+           DISPLAY E-N
            STOP RUN.
        END PROGRAM MAINPROG.

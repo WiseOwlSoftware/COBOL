@@ -8,19 +8,27 @@
       *> §2002:13.16.36.2 SR10 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SR10: An OCCURS clause specified in a screen
+      *> description entry shall be a format 1 OCCURS clause without any
+      *> optional phrases. S-ROW OCCURS 3 TIMES is that form; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> B.3 item 1: 'the screen section ... dependent on the
+      *> functionality of the processor' leaves open whether a processor
+      *> supports screen entries at all. Also DISPLAY WS-COUNT shows an
+      *> unedited numeric item, whose form the implementor picks
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SCROCC.
 000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 WS-COUNT PIC 9 VALUE 3.
-000600 SCREEN SECTION.
-000700 01 S1.
-000800    05 S-ROW OCCURS 3 TIMES.
-000900       10 LINE PLUS 1 COLUMN 1 VALUE "ROW".
-001000 PROCEDURE DIVISION.
-001100 MAIN-PARA.
-001200     DISPLAY "SCREEN OCCURS OK"
-001300     DISPLAY WS-COUNT
-001400     STOP RUN.
+000400 SCREEN SECTION.
+000500 01 S1.
+000600    05 S-ROW OCCURS 3 TIMES.
+000700       10 LINE PLUS 1 COLUMN 1 VALUE "ROW".
+000800 PROCEDURE DIVISION.
+000900 MAIN-PARA.
+001000     DISPLAY "SCREEN OCCURS OK"
+001100     STOP RUN.

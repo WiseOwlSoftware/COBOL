@@ -8,8 +8,19 @@
       *> §2002:12.3.4.3 GR6 (File control entry). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR6: if no COLLATING SEQUENCE clause is specified,
+      *> the collating sequence for alphanumeric record keys is the
+      *> native alphanumeric collating sequence; what the text leaves to
+      *> the implementor, which this test does not show: GR6 puts record
+      *> keys in the native alphanumeric collating sequence, whose order
+      *> the implementor defines. The sequential READ NEXT order AAA,
+      *> BBB, CCC is that native order, which the 2002 text leaves open.
+      *> A STANDARD-1 program sequence cannot fix it, since GR6 ignores
+      *> it (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.1-52); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CSEQ.
        ENVIRONMENT DIVISION.
@@ -33,7 +44,6 @@
            05 IDATA PIC X(5).
        WORKING-STORAGE SECTION.
        01  FS       PIC XX.
-       01  EOF-FLAG PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE
@@ -48,11 +58,15 @@
            WRITE IREC INVALID KEY DISPLAY "WRITE ERROR" END-WRITE
            CLOSE IFILE
            OPEN INPUT IFILE
-           PERFORM UNTIL EOF-FLAG = "Y"
-               READ IFILE NEXT RECORD
-                   AT END MOVE "Y" TO EOF-FLAG
-                   NOT AT END DISPLAY IKEY " " IDATA
-               END-READ
-           END-PERFORM
+           MOVE "BBB" TO IKEY
+           READ IFILE KEY IS IKEY
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY IKEY " " IDATA
+           END-READ
+           MOVE "AAA" TO IKEY
+           READ IFILE KEY IS IKEY
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY IKEY " " IDATA
+           END-READ
            CLOSE IFILE
            STOP RUN.

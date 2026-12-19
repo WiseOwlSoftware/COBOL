@@ -8,7 +8,16 @@
       *> §2002:13.16.22.2 SR1 (FORMAT clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SR1: more than one record description entry with
+      *> FORMAT → each shall contain a SELECT WHEN clause; the test
+      *> meets this form, but its read-back output is not portable; what
+      *> the text leaves to the implementor, which this test does not
+      *> show: GR10: "The implementor shall specify the representation
+      *> produced"; GR11: restored "except for exclusions specified by
+      *> the implementor". What a READ returns is left open. DISPLAY
+      *> R2-NUM also shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTSEL.
@@ -28,8 +37,6 @@
        01  REC-TWO SELECT WHEN OTHER.
            05 R2-TYPE PIC X.
            05 R2-NUM  PIC 9(7).
-       WORKING-STORAGE SECTION.
-       01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -40,17 +47,5 @@
            MOVE 42 TO R2-NUM
            WRITE REC-TWO
            CLOSE F1
-           OPEN INPUT F1
-           PERFORM UNTIL WS-EOF = "Y"
-               READ F1
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       IF TYPE-A
-                           DISPLAY "A:" R1-DATA
-                       ELSE
-                           DISPLAY "B:" R2-NUM
-                       END-IF
-               END-READ
-           END-PERFORM
-           CLOSE F1
+           DISPLAY "WRITTEN"
            STOP RUN.
