@@ -89,7 +89,7 @@ public sealed class ReportedRuleTests
                    STOP RUN.
         """;
 
-    /// <summary>kb/Work PB7384 — the class condition that tests an alphabet-name is COBOL-2002 (ISO/IEC 1989:2002 Annex F.2
+    /// <summary>kb/Work PB7384 — the class condition that tests an alphabet-name is COBOL-2002 (§2002:F.2
     /// item 16; §1985:VI.6.3.1.2 prints NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name only), so at
     /// COBOL-85 its edition gate (COBOL0900) is the one report and §2023:8.8.4.4.3 SR3's usage rule is not asked; from 2002 the
     /// binary operand breaks SR3 (COBOL2202), alone.</summary>
