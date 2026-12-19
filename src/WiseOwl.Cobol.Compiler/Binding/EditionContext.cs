@@ -549,7 +549,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             throw new InvalidOperationException(
                 $"nonstandard extension '{row.Id}' is not an accepted, syntactically distinguishable construct, so "
                 + "no binder site may flag it (ISO §2023:4.2.10: the warning mechanism flags only those)");
-        if (!FlagExtensions) return;
+        // A construct the targeted edition's text defines is no extension there (NonstandardExtension.StandardFrom).
+        if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10")}). Standard form: {row.Standard} "

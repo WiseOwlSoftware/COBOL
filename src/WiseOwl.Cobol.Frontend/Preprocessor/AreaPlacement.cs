@@ -117,6 +117,13 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
         return openings;
     }
 
+    /// <summary>What the §2023:6.5 logical conversion recorded of physical line <paramref name="line"/> (1-based) of
+    /// <paramref name="file"/> (<see cref="ReferenceFormatMap.KindAt"/>), or null when the pass read no such text or line. The
+    /// COBOL-85 placement of comment lines (§1985:IV.7.2.4 p1) reads it: a comment line is no token, so only the
+    /// conversion's record knows where one stands.</summary>
+    public PhysicalLineKind? KindAt(string file, int line) =>
+        formats.TryGetValue(file, out var map) && line >= 1 && line <= map.PhysicalText.Count ? map.KindAt(line) : null;
+
     /// <inheritdoc cref="IMarginRCutLocator.MarginRCutAt"/>
     /// <remarks>The line's cut is its <see cref="ReferenceFormatMap.CutAt"/>; a line a text stage omitted
     /// (<see cref="SourceLineMap.IsOmitted"/>) has none: the compiler never read what it holds.</remarks>

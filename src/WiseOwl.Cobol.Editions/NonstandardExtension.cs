@@ -8,7 +8,8 @@ namespace WiseOwl.Cobol.Editions;
 public enum ExtensionSupport
 {
     /// <summary>ACCEPTED at every edition: the construct compiles and runs, and the §2023:4.2.10 warning mechanism
-    /// (<c>--flag-extensions</c>, COBOL2894) names each use. This is a CLAIMED extension — the one
+    /// (<c>--flag-extensions</c>, COBOL2894) names each use at every edition whose text does not define it
+    /// (<see cref="NonstandardExtension.StandardFrom"/>). This is a CLAIMED extension — the one
     /// <c>docs/CONFORMANCE.md</c> §3.2 must identify.</summary>
     Accepted,
 
@@ -52,9 +53,17 @@ public enum ExtensionSupport
 /// every row that is not a usage.</param>
 /// <param name="ReservedWords">The words this implementation reserves at every edition on this row's account
 /// (§2023:4.2.10: "reserved words added for nonstandard extensions").</param>
+/// <param name="StandardFrom">The first edition whose text defines the construct, from which it is standard and no
+/// extension: a comment line before the IDENTIFICATION DIVISION header breaks §1985:IV.7.2.4 alone, and COBOL-2002 allows a
+/// comment line as any line of a compilation group (§2002:6.2.6.1 p1). Null for a construct no edition defines.</param>
 public sealed record NonstandardExtension(
     string Id, string Display, ExtensionSupport Support, string Origin, string Standard, bool Distinguishable,
-    IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords);
+    IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords, int? StandardFrom = null)
+{
+    /// <summary>Whether the construct is an extension at <paramref name="edition"/>: always, unless the edition's text defines
+    /// it (<see cref="StandardFrom"/>).</summary>
+    public bool IsExtensionAt(int edition) => StandardFrom is not { } from || edition < from;
+}
 
 /// <summary>The id of every <see cref="NonstandardExtension"/> row, as a constant a use site can name — so a call is
 /// a compile-checked reference and the drift test can find every one by text.</summary>
@@ -69,6 +78,7 @@ public static class ExtensionIds
     public const string SetProgramPointerToEntry = "set-program-pointer-to-entry";
     public const string SourceFormatAuto = "source-format-auto";
     public const string VendorStatementWords = "vendor-statement-words";
+    public const string CommentLineBeforeIdentificationHeader = "comment-line-before-identification-header";
 }
 
 /// <summary>
@@ -116,6 +126,12 @@ public static class NonstandardExtensionRegister
             ExtensionSupport.Accepted, "this implementation",
             "state the format: --source-format fixed or free, or a >>SOURCE FORMAT directive (ISO §2023:7.3.24.3)",
             Distinguishable: false, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.CommentLineBeforeIdentificationHeader,
+            "a comment line before the IDENTIFICATION DIVISION header (COBOL-85, where a comment line follows that header)",
+            ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "write the comment line after the IDENTIFICATION DIVISION header (§1985:IV.7.2.4 p1); from COBOL-2002 a comment line "
+            + "may be written as any line of a compilation group (§2002:6.2.6.1 p1)",
+            Distinguishable: true, Spellings: [], ReservedWords: [], StandardFrom: 2002),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",
