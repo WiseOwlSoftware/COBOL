@@ -5602,9 +5602,12 @@ public static class DiagnosticCatalog
         + "break the rule as surely as inverted ones — the standard says "
         + "GREATER, not \"greater than or equal\", and a fixed-size file is written in Format 1. Until "
         + "kb/Work PB721 an inverted RECORD range compiled clean and the program learned about it only as an I-O "
-        + "status '44' from §2023:13.18.43.4 GR14 a) at run time, on the first WRITE.",
+        + "status '44' from §2023:13.18.43.4 GR14 a) at run time, on the first WRITE. At --std 85 only the RECORD IS VARYING "
+        + "pair is ordered by a syntax rule (§1985:VII.3.8.3 SR3); the BLOCK CONTAINS pair and the format 3 RECORD CONTAINS pair "
+        + "are the minimum and the maximum by their general rules (§1985:VII.3.3.3 GR4, §1985:VII.3.8.4 GR14), so there an equal "
+        + "pair is legal and an inverted one is refused (kb/Work PB7375).",
         "ISO §2023:13.18.43.3 SR5 / SR9; §2023:13.18.10.3 SR1",
-        Rule1985: "§1985:VII.3.3.1 / §1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3");
+        Rule1985: "§1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3 / §1985:VII.3.8.4 GR14");
 
     /// <summary>COBOL2010 — a record description entry of the file describes a record whose size falls outside
     /// the range the FD's RECORD clause states: ISO §2023:13.18.43.3 SR3 (Format 1) and SR4 (Format 2, whose single
@@ -7082,8 +7085,9 @@ public static class DiagnosticCatalog
         "ISO §2023:8.8.4.4.3 SR3",
         No1985Rule: "The alphabet-name-1 and BOOLEAN phrases of the class condition are not in ANSI X3.23-1985, whose class condition "
             + "names NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 only (§1985:VI.6.3.1.2); the 1985 "
-            + "usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule), so the 2002 phrases "
-            + "that reach this code at COBOL-85 are edition gates and cite the edition where they begin, kb/Work PB4950.");
+            + "usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule). At COBOL-85 the "
+            + "alphabet-name-1 test is refused by its edition gate alone (COBOL0900; kb/Work PB7384), and BOOLEAN is a user-defined "
+            + "word there, so no 2002 phrase reaches this code at COBOL-85.");
     // COBOL2205 ("mcs-message-tag-set-unsupported") is RETIRED, NEVER REALLOCATE IT: SET Format 17 (message-tag)
     // binds (SetPointerBinder.BindMessageTagSet).
 

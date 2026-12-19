@@ -664,9 +664,12 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// (§2023:14.9.43.3 SR7; UNSTRING identifier-7 against identifier-1, §2023:14.9.48.3 SR6; §1985:VI.6.25.3 SR5 and
     /// §1985:VI.6.27.3 SR5 say the same). True when the size of <paramref name="sized"/> is a COMPILE-TIME quantity and the
     /// pointer cannot hold 1 plus it; the size of an ANY LENGTH / DYNAMIC LENGTH item or of a run-time slice is a run-time
-    /// value, so the rule is not decidable here and nothing is refused.</summary>
+    /// value, so the rule is not decidable here and nothing is refused. Nor is it where either item's description was refused
+    /// (<see cref="DataItem.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
+    /// (kb/Work PB7383).</summary>
     private static bool PointerTooSmall(Place pointer, Place sized)
     {
+        if (DataItem.HasRefusedDescription(pointer.Item) || DataItem.HasRefusedDescription(sized.Item)) return false;
         int? size = sized is RefModPlace slice
             ? slice.StaticLength(slice.StaticInnerPositions)
             : sized.Item is { IsAnyLength: false, IsDynamicLength: false } fixedItem ? RefModPlace.PositionCount(fixedItem) : null;
