@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The clearing tool on planted case folders (DESIGN-conformance-suite.md section 8, Stage 2; kb/Work PB6562): which tests
-are candidates, the mark's removal, the restore of each test the check refuses (its own, or through a library text), the
+are candidates at an edition, the second compiler's record that holds a test back, the mark's removal, the restore of each test the check refuses (its own, or through a library text), the
 loud failure on a refusal it cannot place, and the report files."""
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import selftest_cases
 from scratch_repo import scratch_dir
@@ -23,22 +25,52 @@ def _suite(files):
     return root
 
 
-def case_00_the_candidates_are_the_marked_tests_accepted_at_85(expect):
-    root = _suite({
-        "cases/F/a.cob": HEAD.format(id="a", accept="[85, 2002]") + "body\n",
-        "cases/F/b.cob": FIXED_HEAD.format(id="b", accept="[85]") + "body\n",
-        "cases/F/c.cob": HEAD.format(id="c", accept="[2002]") + "body\n",
-        "cases/F/d.cob": HEAD.format(id="d", accept="[85]").replace("*> portable: unverified\n", "") + "body\n",
-        "cases/F/e.cob": HEAD.format(id="e", accept="{from: 85}") + "body\n",
-        "cases/F/f.cob": HEAD.format(id="f", accept="{from: 2002}") + "body\n",
-    })
-    got = [p.name for p in T.candidates(root / "cases", ["F"])]
-    expect.equal("a marked test accepted at 85 is a candidate, in either column layout and either spelling of its editions "
-                 "([85, ...] or {from: 85}, design section 3.5); the others are not",
-                 got, ["a.cob", "b.cob", "e.cob"])
+def _case(id, accept, portable=False, tree="cases", folder="F"):
+    return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, folder=folder,
+                           path=f"{tree}/{folder}/{id}.cob")
+
+
+def case_00_the_candidates_are_the_marked_tests_accepted_at_the_edition(expect):
+    cases = [_case("a", ["85", "2002"]), _case("b", ["85"]), _case("c", ["2002"]), _case("d", ["85"], portable=True),
+             _case("e", ["85", "2002", "2014", "2023"]), _case("f", ["2002", "2014", "2023"]),
+             _case("g", ["2002"], tree="wiseowl"), _case("h", ["2002"], folder="_unassigned"), _case("i", ["2002"], folder="G")]
+    expect.equal("at 85: a marked test of cases/ accepted at 85 (the Case's editions, as generate.py expands the header)",
+                 [c.test_id for c in T.candidates(cases, "85")], ["a", "b", "e"])
+    expect.equal("at 2002 the same rule: a wiseowl/ test, an unassigned test and a portable test are no candidates",
+                 [c.test_id for c in T.candidates(cases, "2002")], ["a", "c", "e", "f", "i"])
+    expect.equal("named folders narrow the candidates", [c.test_id for c in T.candidates(cases, "2002", ["G"])], ["i"])
     expect.equal("the mark's removal takes its one line and nothing else",
                  T.strip_mark(HEAD.format(id="a", accept="[85]") + "body\n"),
                  HEAD.format(id="a", accept="[85]").replace("*> portable: unverified\n", "") + "body\n")
+
+
+def case_00b_a_second_compilers_record_holds_back_what_it_does_not_carry(expect):
+    def body(verdicts, failures, complete=True):
+        return {"verdicts": verdicts, "failures": failures, **({"complete": True} if complete else {})}
+    nc = {"bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§2002:8.1 SR1"}
+    measured = {
+        "gnucobol": ({"version": "3.2.0", "editions": {
+            "85": body({"both": "PASS"}, {}),
+            "2002": body({"pass": "PASS", "na": "NOT APPLICABLE", "nc": "FAIL", "nv": "NO VERDICT", "un": "FAIL",
+                          "np": "FAIL", "xd": "FAIL", "both": "FAIL"},
+                         {"nc": nc, "nv": dict(nc, bucket="abend: the compiler crashed"),
+                          "un": {"bucket": "output: F", "cause": "unclassified"},
+                          "np": {"bucket": "output: F", "cause": "non-portable-test"},
+                          "xd": {"bucket": "output: F", "cause": "wiseowl-expectation-defect"},
+                          "both": {"bucket": "output: F", "cause": "unclassified"}})}}, []),
+        "wiseowl": ({"editions": {"2002": body({"pass": "FAIL"}, {"pass": {"bucket": "output-differs: F",
+                                                                           "cause": "unclassified"}}, False)}}, []),
+    }
+    ids = ["pass", "na", "nc", "nv", "un", "np", "xd", "missing", "outside", "both"]
+    cases = [_case(i, ["2002"]) for i in ids[:-1]] + [_case("both", ["85", "2002"])]
+    populations = {"85": {"both"}, "2002": set(ids) - {"outside"}}
+    held = T.held_back(cases, measured, populations)
+    expect.equal("a PASS, NOT APPLICABLE or an adjudicated nonconformance (FAIL or NO VERDICT) carries the test; "
+                 "unclassified, non-portable, an expectation defect and a missing verdict of the population hold it "
+                 "back; a test outside the population owes no verdict; WiseOwl's own record is no second compiler",
+                 sorted(Path(p).stem for p in held), ["both", "missing", "np", "un", "xd"])
+    expect.equal("a test accepted at two editions is held by the edition whose record does not carry it, with the reason",
+                 held["cases/F/both.cob"], "gnucobol at 2002: FAIL recorded `unclassified`")
 
 
 def case_01_a_refused_test_is_restored_and_the_others_stay_cleared(expect):
@@ -46,7 +78,7 @@ def case_01_a_refused_test_is_restored_and_the_others_stay_cleared(expect):
         "cases/F/ok.cob": HEAD.format(id="ok", accept="[85]") + "ok\n",
         "cases/F/bad.cob": HEAD.format(id="bad", accept="[85]") + "bad\n",
     })
-    files = T.candidates(root / "cases", ["F"])
+    files = sorted((root / "cases/F").glob("*.cob"))
     bad = root / "cases/F/bad.cob"
     before = bad.read_bytes()
 
@@ -69,7 +101,7 @@ def case_02_a_refusal_in_a_library_text_restores_the_tests_that_name_it(expect):
         "cases/F/other.cob": HEAD.format(id="other", accept="[85]") + "nothing\n",
         "cases/F/LIB1.cpy": "01 X PIC 9.\n",
     })
-    files = T.candidates(root / "cases", ["F"])
+    files = sorted((root / "cases/F").glob("*.cob"))
     uses = root / "cases/F/uses.cob"
 
     def check():
@@ -83,17 +115,22 @@ def case_02_a_refusal_in_a_library_text_restores_the_tests_that_name_it(expect):
 
 def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
     root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[85]") + "a\n"})
-    files = T.candidates(root / "cases", ["F"])
+    files = sorted((root / "cases/F").glob("*.cob"))
     try:
         T.clear(files, root, lambda: "REFUSED conformance-suite/cases/G/zzz.cob:3: anything")
         expect("a refusal naming no cleared test is an error", False)
     except RuntimeError as e:
         expect("a refusal naming no cleared test is an error that shows the generator's text", "zzz.cob" in str(e))
+    try:
+        T.clear(files, root, lambda: "  REFUSED measurements/gnucobol/2002/a.json:1: 2002 a: the failure is recorded")
+        expect("a refusal outside cases/ (a record the run made stale) is an error", False)
+    except RuntimeError as e:
+        expect("a refusal outside cases/ is an error that names it, never a half-reported GREEN", "a.json" in str(e))
 
 
 def case_04_the_refusal_lines_of_the_generator_are_read_with_either_slash(expect):
     out = ("noise\nREFUSED conformance-suite\\cases\\F\\a.cob:12: first\n"
-           "REFUSED cases/F/LIB.cpy:3: second: with a colon\n")
+           "  REFUSED cases/F/LIB.cpy:3: second: with a colon\n")
     expect.equal("path, line and reason of each refusal", T.refusals(out),
                  [("cases/F/a.cob", 12, "first"), ("cases/F/LIB.cpy", 3, "second: with a colon")])
 

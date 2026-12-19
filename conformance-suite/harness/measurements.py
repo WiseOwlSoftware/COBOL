@@ -387,6 +387,35 @@ def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple
     return out
 
 
+#: The causes of a second compiler's failure that leave a test's expectation standing: the failure is the compiler's,
+#: adjudicated against the edition's own text with a citation. Every other cause holds the test back from clearing:
+#: `unclassified` is a failure nobody has read, `non-portable-test` withdraws the test (`cleared_non_portable`), and
+#: `wiseowl-expectation-defect` says the expected output is wrong.
+CLEARING_CAUSES = frozenset({"gnucobol-nonconformance"})
+
+
+def clearing_holds(measured: Measured, case: Any, populations: dict[str, set[str]]) -> list[str]:
+    """Why a second compiler's record keeps `case` out of the suites (§8 Stage 2), one reason per edition and compiler, empty
+    when it does not: at every edition the test accepts whose population holds it, each second compiler (every compiler not
+    in `FAILURES_ONLY`) has a recorded verdict, and a FAIL or NO VERDICT among them has a cause of `CLEARING_CAUSES`. A PASS
+    corroborates the expected output; NOT APPLICABLE is a recorded verdict of a compiler that lacks what the test needs
+    (run.py). One rule for every edition: the evidence a 1985 test clears on is the evidence a 2002 test clears on."""
+    holds: list[str] = []
+    for compiler, (raw, _) in sorted(measured.items()):
+        if compiler in FAILURES_ONLY:
+            continue
+        for edition in case.accept:
+            body = ((raw or {}).get("editions") or {}).get(edition)
+            if body is None or case.test_id not in populations.get(edition, ()):
+                continue
+            verdict = body["verdicts"].get(case.test_id)
+            if verdict is None:
+                holds.append(f"{compiler} at {edition}: no recorded verdict")
+            elif verdict in FAILED and (cause := body["failures"][case.test_id]["cause"]) not in CLEARING_CAUSES:
+                holds.append(f"{compiler} at {edition}: {verdict} recorded `{cause}`")
+    return holds
+
+
 def withdraw(measured: Measured, cases: Iterable[Any]) -> None:
     """A failures-only compiler's record withdraws a test at the edition it is recorded at (`Case.withdrawn_at`): a test is cleared
     at an edition when WiseOwl passes it there (§8 Stage 2), so the record of a failure is the one withdrawal a test accepted at
