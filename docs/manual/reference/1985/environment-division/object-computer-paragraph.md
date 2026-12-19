@@ -11,18 +11,17 @@ Defined in Nucleus module ([§1985:VI.4.4](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The OBJECT-COMPUTER paragraph describes the computer on which the compiled program runs. Its effective clause is
+PROGRAM COLLATING SEQUENCE, which names the alphabet whose order the program uses to compare nonnumeric values and to
+sequence nonnumeric sort and merge keys. In a segmented program the paragraph also holds the SEGMENT-LIMIT clause.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VI-11 and XVI-4). The Segmentation module's version adds the SEGMENT-LIMIT
+clause; the standard prints that whole format in a box, as a high-level specification ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here
+between double bars.
 
 ### Nucleus module ([§1985:VI.4.4.2](../../../../standard/1985/section-vi-4/#vi-4-4-2))
 
@@ -57,48 +56,35 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The paragraph describes the computer on which the program is to be executed. The MEMORY SIZE clause is an obsolete
+element ([§1985:VI.4.4.1 p1](../../../../standard/1985/section-vi-4/#vi-4-4-1-p1)). The general formats are shown under Syntax ([§1985:VI.4.4.2](../../../../standard/1985/section-vi-4/#vi-4-4-2),
+[§1985:XVI.2.2.2](../../../../standard/1985/section-xvi/#xvi-2-2-2)). Computer-name is a system-name ([§1985:VI.4.4.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-4-3-sr1), [§1985:XVI.2.2.3 SR1](../../../../standard/1985/section-xvi/#xvi-2-2-3-sr1)).
 
-### Nucleus module ([§1985:VI.4.4](../../../../standard/1985/section-vi-4/#vi-4-4))
+**The object computer**
 
-**General rules**
+The computer-name may identify an equipment configuration, which each implementor specifies, including its memory
+size. The implementor defines what happens when the configuration the program names is smaller than the program needs
+([§1985:VI.4.4.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr1)). The clauses of the paragraph apply to the program that specifies them, explicitly or
+implicitly, and to every program contained within it ([§1985:VI.4.4.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr2), [§1985:XVI.2.2.4 GR1](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr1)). When neither
+the program nor a program that contains it has an OBJECT-COMPUTER paragraph, the implementor defines the object
+computer ([§1985:VI.4.4.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr3)); the same holds when the paragraph has no object-computer-entry
+([§1985:VI.4.4.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr4)).
 
-- `1985-GR-VI.4.4.1-p1` [§1985:VI.4.4.1 p1](../../../../standard/1985/section-vi-4/#vi-4-4-1-p1): The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the program is to be executed. The MEMORY SIZE clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**The program collating sequence**
 
-**General format**
+With the PROGRAM COLLATING SEQUENCE clause, the program collating sequence is the one associated with alphabet-name-1
+([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5)); without it, the program collating sequence is the native collating sequence
+([§1985:VI.4.4.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr6)). The program collating sequence decides the truth value of nonnumeric comparisons written in
+relation conditions and condition-name conditions, and of those implied by a CONTROL clause of a report description
+entry ([§1985:VI.4.4.4 GR7](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr7)). It also applies to nonnumeric sort and merge keys, unless the SORT or MERGE statement
+has its own COLLATING SEQUENCE phrase ([§1985:VI.4.4.4 GR8](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr8)). Alphabet-name-1 is defined by an ALPHABET clause of the
+SPECIAL-NAMES paragraph ([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)).
 
-- `1985-FMT-VI.4.4.2` [§1985:VI.4.4.2](../../../../standard/1985/section-vi-4/#vi-4-4-2): the general format (see Syntax)
+**The Segmentation module**
 
-**Syntax rules**
-
-- `1985-SR-VI.4.4.3-1` [§1985:VI.4.4.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-4-3-sr1): Computer-name is a system-name.
-
-**General rules**
-
-- `1985-GR-VI.4.4.4-1` [§1985:VI.4.4.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr1): The computer-name may provide a means for identifying equipment configuration, in which case the computer-name and its implied configuration are specified by each implementor. The configuration definition contains specific information concerning the memory size. The implementor defines what is to be done if the subset specified by the user is less than the minimum configuration required for running the object program.
-- `1985-GR-VI.4.4.4-2` [§1985:VI.4.4.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr2): All clauses of the OBJECT-COMPUTER paragraph apply to the program in which they are explicitly or implicitly specified and to any program contained within that program.
-- `1985-GR-VI.4.4.4-3` [§1985:VI.4.4.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr3): When the OBJECT-COMPUTER paragraph is not specified and the program is not contained within a program including an OBJECT-COMPUTER paragraph, the object computer is defined by the implementor.
-- `1985-GR-VI.4.4.4-4` [§1985:VI.4.4.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr4): When the OBJECT-COMPUTER paragraph is specified, but the object-computer-entry is not specified, the object computer is defined by the implementor.
-- `1985-GR-VI.4.4.4-5` [§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5): If the PROGRAM COLLATING SEQUENCE clause is specified, the program collating sequence is the collating sequence associated with alphabet-name-1 specified in that clause.
-- `1985-GR-VI.4.4.4-6` [§1985:VI.4.4.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr6): If the PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence.
-- `1985-GR-VI.4.4.4-7` [§1985:VI.4.4.4 GR7](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr7): The program collating sequence established in the OBJECT-COMPUTER paragraph is used to determine the truth value of any nonnumeric comparisons that are: a. Explicitly specified in relation conditions. (See page VI-54, Relation Condition.) b. Explicitly specified in condition-name conditions. (See page VI-58, Condition-Name Condition (Conditional Variable).) c. Implicitly specified by the presence of a CONTROL clause in a report description entry. (See page XIII-15, The CONTROL Clause.)
-- `1985-GR-VI.4.4.4-8` [§1985:VI.4.4.4 GR8](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr8): The program collating sequence established in the OBJECT-COMPUTER paragraph is applied to any nonnumeric merge or sort keys unless the COLLATING SEQUENCE phrase is specified in the respective SORT or MERGE statement. (See page XI-8, The MERGE Statement, and page XI-16, The SORT Statement.)
-
-### Segmentation module ([§1985:XVI.2.2](../../../../standard/1985/section-xvi/#xvi-2-2))
-
-**General format**
-
-- `1985-FMT-XVI.2.2.2` [§1985:XVI.2.2.2](../../../../standard/1985/section-xvi/#xvi-2-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XVI.2.2.3-1` [§1985:XVI.2.2.3 SR1](../../../../standard/1985/section-xvi/#xvi-2-2-3-sr1): Computer-name is a system-name.
-
-**General rules**
-
-- `1985-GR-XVI.2.2.4-1` [§1985:XVI.2.2.4 GR1](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr1): All clauses of the OBJECT-COMPUTER paragraph apply to the program in which they are explicitly or implicitly specified and to any program contained within that program.
-- `1985-GR-XVI.2.2.4-2` [§1985:XVI.2.2.4 GR2](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr2): General rules concerning computer-name, the MEMORY SIZE clause, and the PROGRAM COLLATING SEQUENCE clause are presented in the Nucleus module on page VI-11.
-- `1985-GR-XVI.2.2.4-3` [§1985:XVI.2.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr3): The SEGMENT-LIMIT clause is presented on page XVI-5.
+In the Segmentation module the paragraph's computer-name, MEMORY SIZE and PROGRAM COLLATING SEQUENCE rules are the
+Nucleus rules above ([§1985:XVI.2.2.4 GR2](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr2)), and the SEGMENT-LIMIT clause has a page of its own
+([§1985:XVI.2.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr3), [SEGMENT-LIMIT clause](../segment-limit-clause/)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -112,7 +98,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-126** (the default object computer): there is one object computer, the .NET runtime the program is compiled
+for, on whatever operating system and processor it runs. A program behaves the same whether the paragraph is omitted,
+written without a computer-name, or written with one.
 
+**DOC-A.1-127** (computer-name and configuration): a computer-name is accepted with any spelling that is a system-name
+and identifies no equipment configuration.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -136,8 +127,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The alphabet LETTERS-FIRST puts the letters before the digits; every other character follows them in native order
+([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)). As the program collating sequence, it decides the relation condition
+([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5), [§1985:VI.4.4.4 GR7](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr7)): "Z" is in position 26 and "1" in position 28, so LETTER is less than
+DIGIT. In the native collating sequence the digits come before the letters, and the comparison would go the other way.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WORKSTATION
+           PROGRAM COLLATING SEQUENCE IS LETTERS-FIRST.
+       SPECIAL-NAMES.
+           ALPHABET LETTERS-FIRST IS "A" THRU "Z" "0" THRU "9".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LETTER          PIC X VALUE "Z".
+       01  DIGIT           PIC X VALUE "1".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           IF LETTER < DIGIT
+               DISPLAY "Z COLLATES BEFORE 1"
+           ELSE
+               DISPLAY "1 COLLATES BEFORE Z"
+           END-IF.
+           STOP RUN.
+```
+
+```text
+Z COLLATES BEFORE 1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
