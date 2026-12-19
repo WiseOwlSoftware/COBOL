@@ -1925,8 +1925,10 @@ type built over it, calls the static form.
 the ProgramShell scope `EmitDispatcher` opens, so their origins are unchanged. Its own field names are two, `DebugItemField` (which
 `PlaceTree.DebugRead` reads, no longer a literal of its own) and `DebugStartedField` (which the dispatcher's `__Activate` writes):
 `__dbgRaisedInSection`, which `DispatchEmitter` had spelled a second time, is a name the statement emitters write and stays
-`DispatchState.DebugRaisedInSectionField`. `DebugTriggerEmitter` still states the `__RunDebugRef` and `__DebugReady` references
-itself.
+`DispatchState.DebugRaisedInSectionField`. The three runners' signatures are stated once, as references (`RunDebug`, `RunDebugRef`,
+`DebugReady`): `Runner` declares each method by its reference (every parameter's type, default and `params` mark taken from it),
+and the callers, the dispatcher's subjects and `DebugTriggerEmitter`'s data-name, file-name and cd-name triggers, call by the same
+references.
 
 **(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
 *Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),
