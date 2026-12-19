@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>IntrinsicBinder.ScreenIdentifierPlacement</c>; from 2002 it is a numeric sender (§2002:F.2 item 60). The screen has three
 /// doors: <c>IntrinsicBinder.IntrinsicOperand</c> (every sending operand but the arithmetic verbs'),
 /// <c>ExpressionBinder.BindArithmeticStatementOperand</c> (ADD, SUBTRACT, MULTIPLY, DIVIDE) and
-/// <c>ControlFlowBinder.BindVaryingOperand</c> (PERFORM VARYING). Deleting one door's call left the gate green until each had
+/// <c>PerformVaryingBinder.BindVaryingOperand</c> (PERFORM VARYING). Deleting one door's call left the gate green until each had
 /// a test of its own.
 /// <para>Each row of <see cref="Doors"/> is one statement, refused at 85 and not at 2002, so the call that stops asking fails
 /// ITS row. <see cref="EveryFileThatBindsAFunctionOperand_IsNamedByARowOrAReason"/> reads the compiler's sources for the files
@@ -137,7 +137,7 @@ public sealed class NumericFunctionIdentifierDoorTests
     {
         ["MoveBinder.cs"] = ["MOVE", "INITIALIZE REPLACING"],
         ["ExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
-        ["ControlFlowBinder.PerformVarying.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
+        ["PerformVaryingBinder.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
         ["ControlFlowBinder.cs"] = ["PERFORM TIMES", "GO TO DEPENDING"],
         ["AcceptDisplayBinder.cs"] = ["DISPLAY"],
         ["SequentialIoBinder.cs"] = ["WRITE ADVANCING"],
