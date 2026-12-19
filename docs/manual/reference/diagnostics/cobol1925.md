@@ -1,6 +1,6 @@
 ---
 title: "COBOL1925"
-description: "The USAGE OBJECT REFERENCE general format"
+description: "The USAGE OBJECT REFERENCE general format (ISO §2023:13.18.60.2) gives interface-name-1 its OWN alternative, written bare: FACTORY OF belongs to the…"
 sidebar:
   order: 344
 ---

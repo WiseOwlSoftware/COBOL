@@ -83,7 +83,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1934](../../../../reference/diagnostics/cobol1934/) (error): A Format-1 PICTURE character-string breaks one of
+- [COBOL1934](../../../../reference/diagnostics/cobol1934/) (error): A Format-1 PICTURE character-string breaks one of ISO §2023:13.18.40.3's COMPOSITION syntax rules — the message names…
 - [COBOL2403](../../../../reference/diagnostics/cobol2403/) (error): A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordinate entries.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
 <!-- /generated:diagnostics -->

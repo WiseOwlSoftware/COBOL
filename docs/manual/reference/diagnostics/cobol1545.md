@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.8.3.2 SR2](../../../standard/2023/clause-8-8/#8-8-3-2-sr2)–SR4
 - **At `--std 85`:** The concatenation operator (&amp;) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-The value resulting from concatenation shall be at most 8,191 character positions (alphanumeric, boolean, or national); 160 below COBOL-2014, the bound a literal itself has there (kb/Work PB1615).
+The value resulting from concatenation shall be at most 8,191 character positions (alphanumeric, boolean, or national); 160 below COBOL-2014, the bound a literal itself has there.
 <!-- /generated:summary -->
 
 ## Cause and fix

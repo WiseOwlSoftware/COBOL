@@ -1,6 +1,6 @@
 ---
 title: "COBOL2257"
-description: "A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph"
+description: "A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2) cannot be accepted."
 sidebar:
   order: 465
 ---

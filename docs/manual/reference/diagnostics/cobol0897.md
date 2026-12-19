@@ -1,6 +1,6 @@
 ---
 title: "COBOL0897"
-description: "A declarative section's USE statement breaks a rule of"
+description: "A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 \"A USE statement, when present, shall immediately follow a section header in the…"
 sidebar:
   order: 116
 ---

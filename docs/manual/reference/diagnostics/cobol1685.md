@@ -1,6 +1,6 @@
 ---
 title: "COBOL1685"
-description: "ISO §2023:14.9.4.3 syntax rule 24: \"If the OMITTED phrase is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter in the pro"
+description: "ISO §2023:14.9.4.3 syntax rule 24: \"If the OMITTED phrase is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter in the…"
 sidebar:
   order: 281
 ---

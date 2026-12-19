@@ -1,6 +1,6 @@
 ---
 title: "COBOL1683"
-description: "A bit data item passed BY REFERENCE"
+description: "A bit data item passed BY REFERENCE (ISO §2023:14.9.4.3 syntax rule 6) or used as the CALL RETURNING item (rule 8) shall be aligned on a byte boundary, and its…"
 sidebar:
   order: 279
 ---

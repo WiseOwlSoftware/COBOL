@@ -1,6 +1,6 @@
 ---
 title: "COBOL1760"
-description: "A program-prototype-name shall be declared by a program-specifier in the REPOSITORY paragraph"
+description: "A program-prototype-name shall be declared by a program-specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2: \"PROGRAM program-prototype-name-1 [AS…"
 sidebar:
   order: 317
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `program-prototype-undeclared`
 - **Rule:** ISO [§2023:14.9.4.3 SR16](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr16) / [§2023:14.9.5.3 SR3](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr3) / [§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2) / [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8)
-- **At `--std 85`:** The REPOSITORY paragraph, the program-specifier and the program prototype are not in ANSI X3.23-1985: its CALL names a literal or an identifier and it has no Repository paragraph, so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The REPOSITORY paragraph, the program-specifier and the program prototype are not in ANSI X3.23-1985: its CALL names a literal or an identifier and it has no Repository paragraph, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 A program-prototype-name shall be declared by a program-specifier in the REPOSITORY paragraph (ISO [§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2): "PROGRAM program-prototype-name-1 [AS literal-3]"). [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rule 16: "Program-prototype-name-1 shall be specified in a program-specifier in the REPOSITORY paragraph." [§2023:14.9.5.3](../../../standard/2023/clause-14-9-5/#14-9-5-3) syntax rule 3: "Program-prototype-name-1 shall be a program prototype specified in the REPOSITORY paragraph." [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8) admits one further spelling — the program-name of a CONTAINING program definition — and this check accepts that too.
 <!-- /generated:summary -->

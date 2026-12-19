@@ -1,6 +1,6 @@
 ---
 title: "COBOL2045"
-description: "§2023:13.18.54.3 SR5: \"If the addend is identifier-1, it shall specify a numeric data item not defined in the report section.\" The addend's content is added int"
+description: "§2023:13.18.54.3 SR5: \"If the addend is identifier-1, it shall specify a numeric data item not defined in the report section.\" The addend's content is added…"
 sidebar:
   order: 390
 ---

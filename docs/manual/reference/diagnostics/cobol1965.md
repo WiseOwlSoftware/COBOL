@@ -1,6 +1,6 @@
 ---
 title: "COBOL1965"
-description: "The four"
+description: "The four ISO §2023:14.9.37.3 syntax rules about the KEY side of a Format-2 WHEN phrase."
 sidebar:
   order: 363
 ---

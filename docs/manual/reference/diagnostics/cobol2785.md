@@ -1,6 +1,6 @@
 ---
 title: "COBOL2785"
-description: "ADDRESS OF identifier-1 names a data item whose address a program may not take"
+description: "ADDRESS OF identifier-1 names a data item whose address a program may not take (ISO §2023:8.4.3.11.3): an object reference or an elementary item subordinate to…"
 sidebar:
   order: 614
 ---

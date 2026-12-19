@@ -1,6 +1,6 @@
 ---
 title: "COBOL2576"
-description: "NULL is written where"
+description: "NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it."
 sidebar:
   order: 539
 ---

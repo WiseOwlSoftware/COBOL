@@ -1,6 +1,6 @@
 ---
 title: "COBOL2237"
-description: "ISO §2023:14.9.23.3 syntax rule 18: \"If an OMITTED phrase is specified, an OPTIONAL phrase shall be specified for the corresponding formal parameter in the proc"
+description: "ISO §2023:14.9.23.3 syntax rule 18: \"If an OMITTED phrase is specified, an OPTIONAL phrase shall be specified for the corresponding formal parameter in the…"
 sidebar:
   order: 456
 ---

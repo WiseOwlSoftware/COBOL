@@ -1,6 +1,6 @@
 ---
 title: "COBOL3983"
-description: "ISO §2023:13.4.5.3 syntax rule 3 c): \"When no record description entries are specified: … c) an INTO phrase shall be specified on all READ statements associated"
+description: "ISO §2023:13.4.5.3 syntax rule 3 c): \"When no record description entries are specified: … c) an INTO phrase shall be specified on all READ statements…"
 sidebar:
   order: 667
 ---

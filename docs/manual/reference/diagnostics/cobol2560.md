@@ -1,6 +1,6 @@
 ---
 title: "COBOL2560"
-description: "ISO §2023:13.18.5.3 syntax rule 2: \"The subject of the entry shall not be a dynamic-length elementary item or a variable-length group.\" A variable-length group "
+description: "ISO §2023:13.18.5.3 syntax rule 2: \"The subject of the entry shall not be a dynamic-length elementary item or a variable-length group.\" A variable-length group…"
 sidebar:
   order: 532
 ---

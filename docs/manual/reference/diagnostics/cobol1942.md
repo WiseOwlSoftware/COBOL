@@ -1,6 +1,6 @@
 ---
 title: "COBOL1942"
-description: "ISO §2023:13.18.1.3 syntax rule 1: \"The ALIGNED clause may be specified only for a bit group item or an elementary bit data item.\" A bit group item is a group c"
+description: "ISO §2023:13.18.1.3 syntax rule 1: \"The ALIGNED clause may be specified only for a bit group item or an elementary bit data item.\" A bit group item is a group…"
 sidebar:
   order: 353
 ---

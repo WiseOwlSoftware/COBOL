@@ -1,6 +1,6 @@
 ---
 title: "COBOL0890"
-description: "The literal of a CURRENCY SIGN clause breaks a rule of"
+description: "The literal of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3: SR19 a hexadecimal literal needs the PICTURE SYMBOL phrase; SR22 without it the literal…"
 sidebar:
   order: 110
 ---

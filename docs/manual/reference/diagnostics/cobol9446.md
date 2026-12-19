@@ -1,6 +1,6 @@
 ---
 title: "COBOL9446"
-description: "A CLASS clause or a content-validation entry breaks a rule of its own"
+description: "A CLASS clause or a content-validation entry breaks a rule of its own: §2002:13.16.11.2 SR1 — the subject of the entry shall be of class alphabetic…"
 sidebar:
   order: 820
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL2167"
-description: "§2023:13.18.63.3 SR33: \"Formats 3 and 5 may be specified only when the level-number of the subject of the entry is 88.\" The THROUGH phrase and the IN alphabet-n"
+description: "§2023:13.18.63.3 SR33: \"Formats 3 and 5 may be specified only when the level-number of the subject of the entry is 88.\" The THROUGH phrase and the IN…"
 sidebar:
   order: 433
 ---

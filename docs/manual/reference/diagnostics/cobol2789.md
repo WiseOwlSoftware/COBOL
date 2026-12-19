@@ -1,6 +1,6 @@
 ---
 title: "COBOL2789"
-description: "An OCCURS clause in a data description entry is in none of"
+description: "An OCCURS clause in a data description entry is in none of ISO §2023:13.18.38.2's formats for one: Format 1 `OCCURS integer-2 TIMES`, Format 2 `OCCURS…"
 sidebar:
   order: 618
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1584"
-description: "a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record key of an indexed file"
+description: "a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record key of an indexed file (ISO §2023:12.4.5.7.4 GR3/GR6)…"
 sidebar:
   order: 189
 ---

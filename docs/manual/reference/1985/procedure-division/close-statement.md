@@ -217,7 +217,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1693](../../../../reference/diagnostics/cobol1693/) (error): A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND,…
+- [COBOL1693](../../../../reference/diagnostics/cobol1693/) (error): A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND…
 <!-- /generated:diagnostics -->
 
 ## Proven by

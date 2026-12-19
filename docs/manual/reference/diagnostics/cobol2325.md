@@ -1,6 +1,6 @@
 ---
 title: "COBOL2325"
-description: "The VARYING operand of a serial SEARCH violates"
+description: "The VARYING operand of a serial SEARCH violates ISO §2023:14.9.37.3 SR5: \"Identifier-2 shall reference a data item whose usage is index or a data item that is…"
 sidebar:
   order: 480
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL6863"
-description: "§1985:VI.5.8.3 SR14: \"Index-name-1 must be a unique word within the program.\" Two INDEXED BY phrases (or one phrase twice) declare the same index-name. The rule"
+description: "§1985:VI.5.8.3 SR14: \"Index-name-1 must be a unique word within the program.\" Two INDEXED BY phrases (or one phrase twice) declare the same index-name."
 sidebar:
   order: 766
 ---

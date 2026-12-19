@@ -1,6 +1,6 @@
 ---
 title: "COBOL1577"
-description: "A method data item's REDEFINES target shall be a preceding item in the SAME method scope — a method item may not redefine object or program data"
+description: "A method data item's REDEFINES target shall be a preceding item in the SAME method scope — a method item may not redefine object or program data (ISO…"
 sidebar:
   order: 185
 ---

@@ -77,7 +77,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 ### Changed in 2023
 
-- [§1989:A.2.35.2](../../../../standard/1985/amendment-1/#a-2-35-2): 1985: "FUNCTION RANDOM [ ( argument-1 ) ]"; 2023: "FUNCTION RANDOM [ ( [ argument-1 ] ) ]". The 2023 format makes argument-1 optional inside the parentheses, so FUNCTION RANDOM ( ) with empty parentheses is now accepted. The 1985 format does not allow that form. Now [§2023:15.75.2](../../../../standard/2023/clause-15/#15-75-2).
+- [§1989:A.2.35.2](../../../../standard/1985/amendment-1/#a-2-35-2): 1985: "FUNCTION RANDOM [ ( argument-1 ) ]"; 2023: "FUNCTION RANDOM [ ( [ argument-1 ] ) ]". The 2023 format makes argument-1 optional inside the parentheses, so FUNCTION RANDOM with empty parentheses is now accepted. The 1985 format does not allow that form. Now [§2023:15.75.2](../../../../standard/2023/clause-15/#15-75-2).
 <!-- /generated:editions -->
 
 ## Examples

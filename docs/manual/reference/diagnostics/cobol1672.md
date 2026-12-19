@@ -1,6 +1,6 @@
 ---
 title: "COBOL1672"
-description: "An FD CODE-SET clause violates one of"
+description: "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — alphabet-name-1 / alphabet-name-2 shall…"
 sidebar:
   order: 268
 ---

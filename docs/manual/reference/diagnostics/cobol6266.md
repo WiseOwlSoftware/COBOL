@@ -1,6 +1,6 @@
 ---
 title: "COBOL6266"
-description: "The data description entries of identifier-1 of SEND or RECEIVE, or of any data item subordinate to it, contain a clause the message area shall not contain:…"
+description: "The data description entries of identifier-1 of SEND or RECEIVE, or of any data item subordinate to it, contain a clause the message area shall not contain…"
 sidebar:
   order: 739
 ---

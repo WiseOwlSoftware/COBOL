@@ -69,11 +69,13 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 - **1985-SR-VI.6.12.3-1** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 - **1985-SR-VI.6.12.3-3** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
 
-- [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1) is documented as not supported.
-- [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3) is documented as not supported.
-- [§1985:VI.6.12.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr1) is documented as not supported.
-- [§1985:VI.6.12.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr2) is documented as not supported.
-- [§1985:VI.6.12.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr3) is documented as not supported.
+These rules of the entry are documented as not supported (the traceability inventory records why):
+
+- [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
+- [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
+- [§1985:VI.6.12.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr1)
+- [§1985:VI.6.12.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr2)
+- [§1985:VI.6.12.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr3)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

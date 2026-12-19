@@ -85,7 +85,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
-- [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules
+- [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not…
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1740"
-description: "ISO §2023:13.18.63.3 syntax rule 4: \"Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE "
+description: "ISO §2023:13.18.63.3 syntax rule 4: \"Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE…"
 sidebar:
   order: 312
 ---

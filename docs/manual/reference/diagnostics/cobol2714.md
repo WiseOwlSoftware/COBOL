@@ -1,6 +1,6 @@
 ---
 title: "COBOL2714"
-description: "A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject of a report description entry"
+description: "A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject of a report description entry (ISO…"
 sidebar:
   order: 586
 ---

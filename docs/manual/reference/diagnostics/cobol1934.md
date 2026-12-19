@@ -1,6 +1,6 @@
 ---
 title: "COBOL1934"
-description: "A Format-1 PICTURE character-string breaks one of"
+description: "A Format-1 PICTURE character-string breaks one of ISO §2023:13.18.40.3's COMPOSITION syntax rules — the message names which: SR12 a) — it shall contain at…"
 sidebar:
   order: 347
 ---

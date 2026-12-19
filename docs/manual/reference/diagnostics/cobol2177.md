@@ -1,6 +1,6 @@
 ---
 title: "COBOL2177"
-description: "ISO §2023:13.18.63.2: Format 1 (data-item) prints \"VALUE IS literal-1\" — VALUE underlined, IS not, and neither VALUES nor ARE appears in it; Formats 2 (table), "
+description: "ISO §2023:13.18.63.2: Format 1 (data-item) prints \"VALUE IS literal-1\" — VALUE underlined, IS not, and neither VALUES nor ARE appears in it; Formats 2 (table)…"
 sidebar:
   order: 438
 ---

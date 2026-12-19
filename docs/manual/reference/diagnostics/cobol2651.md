@@ -1,6 +1,6 @@
 ---
 title: "COBOL2651"
-description: "A >>DEFINE directive does not match its general format"
+description: "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 |…"
 sidebar:
   order: 561
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL6826"
-description: "§1985:IX.4.5.3 SR7: \"The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file"
+description: "§1985:IX.4.5.3 SR7: \"The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for…"
 sidebar:
   order: 759
 ---

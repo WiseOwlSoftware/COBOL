@@ -1,6 +1,6 @@
 ---
 title: "COBOL1946"
-description: "ISO §2023:13.18.63.3 syntax rule 23: \"If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO phrase is specified in the same entry o"
+description: "ISO §2023:13.18.63.3 syntax rule 23: \"If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO phrase is specified in the same entry…"
 sidebar:
   order: 356
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `table-value-dynamic-span-levels`
 - **Rule:** ISO [§2023:13.18.63.3 SR23](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr23)
-- **At `--std 85`:** The OCCURS DYNAMIC clause and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The OCCURS DYNAMIC clause and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002).
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 23: "If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO phrase is specified in the same entry or in any superordinate entry, the values of subscript-1 and subscript-2 corresponding to all levels higher than that of the OCCURS clause, if applicable, shall be equal"
 <!-- /generated:summary -->

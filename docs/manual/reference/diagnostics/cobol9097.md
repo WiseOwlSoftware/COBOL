@@ -1,6 +1,6 @@
 ---
 title: "COBOL9097"
-description: "A DEFAULT or DESTINATION clause breaks a syntax rule of its own"
+description: "A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall not be of class index, object, or…"
 sidebar:
   order: 817
 ---

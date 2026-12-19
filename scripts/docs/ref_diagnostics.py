@@ -55,15 +55,29 @@ def page_url(code: str) -> str:
 
 
 def first_sentence(text: str, limit: int = 160) -> str:
-    """The first sentence of a descriptor's title, at most `limit` characters, cut before any citation."""
-    text = re.sub(r"\s+", " ", text).strip()
-    m = re.search(r"(?<=[.!?])\s+(?=[A-Z(\"])", text)
-    out = text[:m.start()] if m else text
-    if "§" in out:
-        out = re.sub(r"[\s(:;,—-]*(?:\(?\bISO)?[\s(:;,—-]*$", "", out[:out.index("§")])
-    if len(out) > limit:
-        out = out[:limit].rsplit(" ", 1)[0] + "…"
-    return out or text[:limit]
+    """The first sentence of a descriptor's title, at most `limit` characters (`ref_standard.clip`)."""
+    text = user_text(text)
+    m = re.search(r"(?<=[.!?])\s+(?=[A-Z(\"§])", text)
+    return ref_standard.clip(text[:m.start()] if m else text, limit)
+
+
+#: A sentence written for the compiler's maintainers: it names a kb/Work note, a compiler type or member
+#: (`ReferenceResolver.Resolve`), or the sites that report the code.
+_MAINTAINER = re.compile(r"kb/Work|\b[A-Z][a-z]+(?:[A-Z][a-z0-9]*)+\.[A-Z]\w*|\b(?:sites?|arms?) (?:that )?reports?\b|\bsites report\b")
+
+
+def user_text(title: str) -> str:
+    """A descriptor's title as the user reads it: its sentences up to the first one written for the maintainers
+    (`_MAINTAINER`), never fewer than the first."""
+    text = re.sub(r"\s+", " ", title).strip()
+    text = ref_pages.drop_note_references(text)
+    sentences = re.split(r"(?<=[.!?\"])\s+(?=[A-Z(§\"])", text)
+    kept = [sentences[0]]
+    for s in sentences[1:]:
+        if _MAINTAINER.search(s):
+            break
+        kept.append(s)
+    return " ".join(kept)
 
 
 def linked(text: str, from_url: str, root: Path = REPO) -> str:
@@ -98,12 +112,12 @@ def summary(facts: dict, root: Path = REPO) -> str:
         if e.get("rule1985"):
             out.append(f"- **At `--std 85`:** {linked(e['rule1985'], here, root)}")
         elif e.get("no1985Rule"):
-            out.append(f"- **At `--std 85`:** {linked(e['no1985Rule'], here, root)}")
+            out.append(f"- **At `--std 85`:** {linked(user_text(e['no1985Rule']), here, root)}")
         out.append("")
-        title = e["title"] if e["title"] != "{0}" else "The parser's message, composed where the syntax error is found."
+        title = user_text(e["title"]) if e["title"] != "{0}" else "The parser's message, composed where the syntax error is found."
         out.append(linked(title, here, root))
         if e.get("title1985"):
-            out += ["", f"At `--std 85` the message reads: {linked(e['title1985'], here, root)}"]
+            out += ["", f"At `--std 85` the message reads: {linked(user_text(e['title1985']), here, root)}"]
         out.append("")
     return "\n".join(out)
 
@@ -180,7 +194,13 @@ def self_test() -> list[str]:
             failures.append(f"{name}: got {got!r}, wanted {want!r}")
 
     arm("a first sentence ends at its full stop", first_sentence("A name is undefined. ISO says more."), "A name is undefined.")
-    arm("a first sentence stops before a citation", first_sentence("A thing (ISO §2023:8.4.2.1) is wrong."), "A thing")
+    arm("the user text stops at a maintainer sentence",
+        user_text("A name is undefined. §2023:8.4.2.1 says so. Two sites report it: ReferenceResolver.Resolve. More."),
+        "A name is undefined. §2023:8.4.2.1 says so.")
+    arm("the user text keeps the first sentence, its note references gone",
+        user_text("Kept (160 below 2014, kb/Work PB1). Also (kb/Work PB2) here."), "Kept (160 below 2014). Also here.")
+    arm("a long first sentence is never cut inside a citation",
+        first_sentence("A thing of many words is wrong at §2023:8.4.2.1 GR1", 40), "A thing of many words is wrong at…")
     facts = {"code": "COBOL9999", "entries": [{"source": "catalog", "id": "planted", "severity": "error",
                                                 "title": "A planted rule is broken.", "rule": "ISO §1985:VI.6.19.4 GR3"}]}
     parts = page_parts(facts, 1)

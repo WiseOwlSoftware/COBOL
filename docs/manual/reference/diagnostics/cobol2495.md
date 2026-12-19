@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `floating-comment-not-separated`
 - **Rule:** ISO [§2023:6.2.3.2 SR2](../../../standard/2023/clause-6/#6-2-3-2-sr2)
-- **At `--std 85`:** The floating comment indicator (*&gt;) is not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950).
+- **At `--std 85`:** The floating comment indicator (*&gt;) is not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002.
 
 A floating comment indicator *&gt; is written directly after another character. ISO [§2023:6.2.3.2 SR2](../../../standard/2023/clause-6/#6-2-3-2-sr2): "The floating comment indicator of an inline comment shall be preceded by a separator space". Write a space before the *&gt;.
 <!-- /generated:summary -->

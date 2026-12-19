@@ -1,6 +1,6 @@
 ---
 title: "COBOL1555"
-description: "A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS may share the entry"
+description: "A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS may share the entry…"
 sidebar:
   order: 166
 ---

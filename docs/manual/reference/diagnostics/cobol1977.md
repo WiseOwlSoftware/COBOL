@@ -1,6 +1,6 @@
 ---
 title: "COBOL1977"
-description: "ISO §2023:13.16.3 syntax rule 24: \"The condition-name entries for a particular conditional variable shall immediately follow the entry describing the item with "
+description: "ISO §2023:13.16.3 syntax rule 24: \"The condition-name entries for a particular conditional variable shall immediately follow the entry describing the item with…"
 sidebar:
   order: 368
 ---

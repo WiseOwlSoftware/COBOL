@@ -111,7 +111,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL2423](../../../../reference/diagnostics/cobol2423/) (error): A clause or phrase is written more than once where its general format admits it once.
 - [COBOL2987](../../../../reference/diagnostics/cobol2987/) (error): A clause or paragraph is written ahead of one its general format prints before it.
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
-- [COBOL7166](../../../../reference/diagnostics/cobol7166/) (error): §1985:III defines a paragraph header as "A reserved word, followed by the separator period", and §1985:IV.2.1.6 says: "T
+- [COBOL7166](../../../../reference/diagnostics/cobol7166/) (error): §1985:III defines a paragraph header as "A reserved word, followed by the separator period", and §1985:IV.2.1.6 says…
 <!-- /generated:diagnostics -->
 
 ## Proven by

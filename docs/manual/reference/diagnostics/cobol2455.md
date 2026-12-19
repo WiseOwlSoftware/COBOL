@@ -1,6 +1,6 @@
 ---
 title: "COBOL2455"
-description: "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules"
+description: "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not be subject to any OCCURS clauses; SR2…"
 sidebar:
   order: 517
 ---

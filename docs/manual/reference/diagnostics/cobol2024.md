@@ -1,6 +1,6 @@
 ---
 title: "COBOL2024"
-description: "A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or CAPACITY phrase in the data or report section"
+description: "A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or CAPACITY phrase in the data or report section…"
 sidebar:
   order: 384
 ---

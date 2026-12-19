@@ -1,6 +1,6 @@
 ---
 title: "COBOL0840"
-description: "An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, names no interface this definition may reference:…"
+description: "An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, names no interface this definition may reference…"
 sidebar:
   order: 64
 ---

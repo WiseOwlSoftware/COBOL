@@ -1,6 +1,6 @@
 ---
 title: "COBOL2258"
-description: "A DYNAMIC LENGTH clause's dynamic-length-structure-name-1 violates a syntax rule of"
+description: "A DYNAMIC LENGTH clause's dynamic-length-structure-name-1 violates a syntax rule of ISO §2023:13.18.19.3."
 sidebar:
   order: 466
 ---

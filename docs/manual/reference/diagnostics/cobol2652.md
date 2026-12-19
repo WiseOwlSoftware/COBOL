@@ -1,6 +1,6 @@
 ---
 title: "COBOL2652"
-description: "A compiler directive is written where its syntax rules forbid it: LEAP-SECOND"
+description: "A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE (§2023:7.3.21.3 SR1) not within a compilation…"
 sidebar:
   order: 562
 ---

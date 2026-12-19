@@ -1,6 +1,6 @@
 ---
 title: "COBOL1679"
-description: "ISO §2023:14.9.4.3 syntax rule 10 (Format 1): \"If the BY REFERENCE phrase is specified or implied for an identifier-2, that identifier shall be neither a strong"
+description: "ISO §2023:14.9.4.3 syntax rule 10 (Format 1): \"If the BY REFERENCE phrase is specified or implied for an identifier-2, that identifier shall be neither a…"
 sidebar:
   order: 275
 ---

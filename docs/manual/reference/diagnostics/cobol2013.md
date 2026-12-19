@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `report-source-operand-count`
 - **Rule:** ISO [§2023:13.18.53.3 SR6](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr6) / [§2023:13.15.4 GR3](../../../standard/2023/clause-13-15/#13-15-4-gr3)
-- **At `--std 85`:** A SOURCE clause with more than one operand is not in ANSI X3.23-1985, whose SOURCE clause names one identifier (SOURCE IS identifier-1, [§1985:XIII.3.18.2](../../../standard/1985/section-xiii/#xiii-3-18-2)), so there is no 1985 rule to cite (the multi-operand SOURCE clause begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** A SOURCE clause with more than one operand is not in ANSI X3.23-1985, whose SOURCE clause names one identifier (SOURCE IS identifier-1, [§1985:XIII.3.18.2](../../../standard/1985/section-xiii/#xiii-3-18-2)), so there is no 1985 rule to cite (the multi-operand SOURCE clause begins in COBOL-2002).
 
 A SOURCE clause with more than one operand requires the entry to be a repeating entry or to be subordinate to a repeating entry, and its operand count shall equal the entry's number of repetitions or that number multiplied by the repetitions of successive higher repeating entries.
 <!-- /generated:summary -->

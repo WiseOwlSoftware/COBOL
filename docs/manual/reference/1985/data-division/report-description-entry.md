@@ -137,7 +137,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-COUNTER-QUAL** (determination): an unqualified LINE-COUNTER or PAGE-COUNTER in the Procedure Division at COBOL-85 (kb/Work PB5800)
+- **D-85-COUNTER-QUAL** (determination): an unqualified LINE-COUNTER or PAGE-COUNTER in the Procedure Division at COBOL-85
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
@@ -185,7 +185,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL2709](../../../../reference/diagnostics/cobol2709/) (error): A PAGE clause writes a HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL or FOOTING phrase but not integer-1.
 - [COBOL2714](../../../../reference/diagnostics/cobol2714/) (error): A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject…
-- [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of
+- [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 <!-- /generated:diagnostics -->
 
 ## Proven by

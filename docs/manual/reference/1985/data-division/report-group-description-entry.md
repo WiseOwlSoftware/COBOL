@@ -201,10 +201,10 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL2198](../../../../reference/diagnostics/cobol2198/) (error): A USAGE clause associated with a report group item specifies neither DISPLAY nor NATIONAL.
 - [COBOL2247](../../../../reference/diagnostics/cobol2247/) (error): A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified only in a…
-- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry
+- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6)…
 - [COBOL2519](../../../../reference/diagnostics/cobol2519/) (error): A GROUP INDICATE clause is specified outside a detail report group description, or in an elementary entry without a…
-- [COBOL2730](../../../../reference/diagnostics/cobol2730/) (error): §2023:13.18.54.3 SR4: "Data-name-1 shall be the name of a numeric data item in the report section. If it is associated w
-- [COBOL2731](../../../../reference/diagnostics/cobol2731/) (error): §2023:13.18.54.3 SR4 f): "If data-name-1 specifies an entry in a report group description other than the current report
+- [COBOL2730](../../../../reference/diagnostics/cobol2730/) (error): §2023:13.18.54.3 SR4: "Data-name-1 shall be the name of a numeric data item in the report section.
+- [COBOL2731](../../../../reference/diagnostics/cobol2731/) (error): §2023:13.18.54.3 SR4 f): "If data-name-1 specifies an entry in a report group description other than the current report…
 - [COBOL2772](../../../../reference/diagnostics/cobol2772/) (error): A report group entry appears before any 01-level entry.
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 <!-- /generated:diagnostics -->

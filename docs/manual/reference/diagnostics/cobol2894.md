@@ -1,6 +1,6 @@
 ---
 title: "COBOL2894"
-description: "The compilation group uses a nonstandard extension"
+description: "The compilation group uses a nonstandard extension (ISO §2023:4.2.10) — a construct this implementation accepts that ISO/IEC 1989 does not define."
 sidebar:
   order: 630
 ---

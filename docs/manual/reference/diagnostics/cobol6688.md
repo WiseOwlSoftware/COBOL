@@ -1,6 +1,6 @@
 ---
 title: "COBOL6688"
-description: "A token on a fixed-form line ends at position 72, margin R, and text follows it at position 73 with no space between"
+description: "A token on a fixed-form line ends at position 72, margin R, and text follows it at position 73 with no space between: ISO §2023:6.3.1 makes margin R the…"
 sidebar:
   order: 747
 ---

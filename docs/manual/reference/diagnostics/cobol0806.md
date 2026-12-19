@@ -1,6 +1,6 @@
 ---
 title: "COBOL0806"
-description: "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A.3 item 2) for which support is not claimed"
+description: "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A.3 item 2) for which support is not claimed (§2023:4.2.6), and it is obsolete…"
 sidebar:
   order: 31
 ---

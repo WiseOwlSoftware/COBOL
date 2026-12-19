@@ -71,7 +71,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85 (kb/Work PB5912)
+- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
 - **NOT-EOP-FOOTING-1985** (documented non-support): 1985: a WRITE carrying only NOT END-OF-PAGE that prints into the footing area does not transfer
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -111,10 +111,10 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY
+- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or…
 - [COBOL1624](../../../../reference/diagnostics/cobol1624/) (error): A data item a clause of an external file connector's entry names is not itself an external data item.
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
-- [COBOL2025](../../../../reference/diagnostics/cobol2025/) (error): A LINAGE clause operand breaks one of the clause's syntax rules
+- [COBOL2025](../../../../reference/diagnostics/cobol2025/) (error): A LINAGE clause operand breaks one of the clause's syntax rules (ISO §2023:13.18.34.3): SR1 — "Data-name-1…
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more…

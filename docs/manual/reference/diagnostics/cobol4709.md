@@ -1,6 +1,6 @@
 ---
 title: "COBOL4709"
-description: "An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules"
+description: "An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO §2023:12.4.6.3.3): a file-name-1 not specified in this source element's FILE-CONTROL…"
 sidebar:
   order: 673
 ---

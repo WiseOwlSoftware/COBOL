@@ -1,6 +1,6 @@
 ---
 title: "COBOL0819"
-description: "A MOVE statement moves between operand shapes that"
+description: "A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: \"For all other cases not described in Syntax rules 8…"
 sidebar:
   order: 44
 ---

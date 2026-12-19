@@ -1,6 +1,6 @@
 ---
 title: "COBOL1810"
-description: "ISO §2023:12.4.5.2 syntax rule 7, first half: \"Data-name-1 shall reference an alphanumeric data item…\" — data-name-1 is the operand of the ASSIGN clause's USING"
+description: "ISO §2023:12.4.5.2 syntax rule 7, first half: \"Data-name-1 shall reference an alphanumeric data item…\" — data-name-1 is the operand of the ASSIGN clause's…"
 sidebar:
   order: 327
 ---

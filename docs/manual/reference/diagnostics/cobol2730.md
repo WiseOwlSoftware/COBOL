@@ -1,6 +1,6 @@
 ---
 title: "COBOL2730"
-description: "§2023:13.18.54.3 SR4: \"Data-name-1 shall be the name of a numeric data item in the report section. If it is associated with an OCCURS clause, it shall be specif"
+description: "§2023:13.18.54.3 SR4: \"Data-name-1 shall be the name of a numeric data item in the report section."
 sidebar:
   order: 591
 ---

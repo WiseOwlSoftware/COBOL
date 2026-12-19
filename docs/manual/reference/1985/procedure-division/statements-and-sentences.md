@@ -139,7 +139,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL2796](../../../../reference/diagnostics/cobol2796/) (error): A conditional statement is written where the general format requires an imperative-statement.
-- [COBOL2797](../../../../reference/diagnostics/cobol2797/) (error): The procedure division body is neither
+- [COBOL2797](../../../../reference/diagnostics/cobol2797/) (error): The procedure division body is neither §2023:14.2.1 Format 1 (with-sections) nor Format 2 (without-sections).
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL5716](../../../../reference/diagnostics/cobol5716/) (error): A paragraph header or section header names its procedure with a qualifier (OF / IN).
 <!-- /generated:diagnostics -->

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1940"
-description: "ISO §2023:14.9.39.3 syntax rule 32: \"If FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING is specified, identifier-14 shall reference a data i"
+description: "ISO §2023:14.9.39.3 syntax rule 32: \"If FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING is specified, identifier-14 shall reference a data…"
 sidebar:
   order: 351
 ---

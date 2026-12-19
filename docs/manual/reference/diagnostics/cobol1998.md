@@ -1,6 +1,6 @@
 ---
 title: "COBOL1998"
-description: "ISO §2023:14.9.13.3 syntax rule 3: \"Alphabet-name-1 may be specified only when the literals or identifiers specified in the THROUGH phrase are of class alphabet"
+description: "ISO §2023:14.9.13.3 syntax rule 3: \"Alphabet-name-1 may be specified only when the literals or identifiers specified in the THROUGH phrase are of class…"
 sidebar:
   order: 377
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `range-alphabet-operand-class`
 - **Rule:** ISO [§2023:14.9.13.3 SR3](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr3) / [§2023:13.18.63.3 SR31](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31)
-- **At `--std 85`:** The IN alphabet-name-1 phrase after the THROUGH phrase of an EVALUATE WHEN range or of a condition-name VALUE range is not in ANSI X3.23-1985, whose THROUGH ranges ([§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2), [§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)) have no alphabet-name phrase, so no 1985 rule says what the phrase may range over (it begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The IN alphabet-name-1 phrase after the THROUGH phrase of an EVALUATE WHEN range or of a condition-name VALUE range is not in ANSI X3.23-1985, whose THROUGH ranges ([§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2), [§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)) have no alphabet-name phrase, so no 1985 rule says what the phrase may range over (it begins in COBOL-2002).
 
 ISO [§2023:14.9.13.3](../../../standard/2023/clause-14-9-13/#14-9-13-3) syntax rule 3: "Alphabet-name-1 may be specified only when the literals or identifiers specified in the THROUGH phrase are of class alphabetic, alphanumeric, or national." (The VALUE clause's twin, [§2023:13.18.63.3 SR31](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31), names class alphanumeric or national.) A NUMERIC range is ordered algebraically by [§2023:14.7.8 GR1](../../../standard/2023/clause-14-7/#14-7-8-gr1) — "the range of values includes literal-1, literal-2, and all algebraic values between" — and a collating sequence has no part in it, so naming one here has no meaning. Remove the IN phrase.
 <!-- /generated:summary -->

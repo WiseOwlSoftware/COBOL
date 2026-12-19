@@ -1,6 +1,6 @@
 ---
 title: "COBOL4268"
-description: "ISO §2023:14.9.23.3 syntax rule 16: \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric lite"
+description: "ISO §2023:14.9.23.3 syntax rule 16: \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric…"
 sidebar:
   order: 671
 ---

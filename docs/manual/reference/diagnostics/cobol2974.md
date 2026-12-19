@@ -1,6 +1,6 @@
 ---
 title: "COBOL2974"
-description: "A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written for such a file: the LOCK MODE clause"
+description: "A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written for such a file: the LOCK MODE clause (ISO…"
 sidebar:
   order: 650
 ---

@@ -66,8 +66,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1702](../../../../reference/diagnostics/cobol1702/) (error): ISO §2023:13.18.63.3 syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that g
-- [COBOL1944](../../../../reference/diagnostics/cobol1944/) (error): ISO §2023:13.18.63.3 syntax rule 18: "A data description entry that contains the VALUE clause shall contain an OCCURS cl
+- [COBOL1702](../../../../reference/diagnostics/cobol1702/) (error): ISO §2023:13.18.63.3 syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that…
+- [COBOL1944](../../../../reference/diagnostics/cobol1944/) (error): ISO §2023:13.18.63.3 syntax rule 18: "A data description entry that contains the VALUE clause shall contain an OCCURS…
 - [COBOL2406](../../../../reference/diagnostics/cobol2406/) (error): A VALUE clause is written in an entry where the standard forbids it.
 <!-- /generated:diagnostics -->
 

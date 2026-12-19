@@ -1,6 +1,6 @@
 ---
 title: "COBOL1966"
-description: "The"
+description: "The ISO §2023:14.9.37.3 syntax rules about the SENDING side of a Format-2 WHEN phrase."
 sidebar:
   order: 364
 ---

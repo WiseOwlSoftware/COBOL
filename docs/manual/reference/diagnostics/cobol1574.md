@@ -1,6 +1,6 @@
 ---
 title: "COBOL1574"
-description: "The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of a file connector specified in an FD statement"
+description: "The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of a file connector specified in an FD statement (ISO §2023:15.28.3 rule 1 /…"
 sidebar:
   order: 183
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1677"
-description: "A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section"
+description: "A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section — ISO §2023:14.9.4.3 syntax rule 3 for an…"
 sidebar:
   order: 273
 ---

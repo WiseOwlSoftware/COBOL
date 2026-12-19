@@ -1,6 +1,6 @@
 ---
 title: "COBOL1659"
-description: "The form of a numeric VALUE literal for a numeric-edited item shall match the item's form"
+description: "The form of a numeric VALUE literal for a numeric-edited item shall match the item's form (ISO §2023:13.18.63.3 SR6): a fixed-point numeric-edited item takes a…"
 sidebar:
   order: 256
 ---

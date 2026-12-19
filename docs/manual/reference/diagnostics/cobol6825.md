@@ -1,6 +1,6 @@
 ---
 title: "COBOL6825"
-description: "§1985:XIII.3.20.3 SR5: in control footing, page heading, page footing and report footing report groups a SOURCE clause or an associated USE statement must not r"
+description: "§1985:XIII.3.20.3 SR5: in control footing, page heading, page footing and report footing report groups a SOURCE clause or an associated USE statement must not…"
 sidebar:
   order: 758
 ---

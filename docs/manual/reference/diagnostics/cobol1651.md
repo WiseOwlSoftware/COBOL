@@ -1,6 +1,6 @@
 ---
 title: "COBOL1651"
-description: "A STRING or UNSTRING operand violates one of the statement's syntax rules: STRING's INTO receiver shall not be reference-modified"
+description: "A STRING or UNSTRING operand violates one of the statement's syntax rules: STRING's INTO receiver shall not be reference-modified (§2023:14.9.43.3 SR4), edited…"
 sidebar:
   order: 249
 ---

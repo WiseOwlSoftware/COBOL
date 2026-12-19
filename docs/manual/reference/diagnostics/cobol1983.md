@@ -1,6 +1,6 @@
 ---
 title: "COBOL1983"
-description: "§2023:14.9.20.3 SR4: \"For each of the categories data-pointer, function-pointer, message-tag, object-reference, and program-pointer specified in the REPLACING p"
+description: "§2023:14.9.20.3 SR4: \"For each of the categories data-pointer, function-pointer, message-tag, object-reference, and program-pointer specified in the REPLACING…"
 sidebar:
   order: 371
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL0881"
-description: "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require"
+description: "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a…"
 sidebar:
   order: 103
 ---

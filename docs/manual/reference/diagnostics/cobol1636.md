@@ -1,6 +1,6 @@
 ---
 title: "COBOL1636"
-description: "A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTION-STATUS returns"
+description: "A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTION-STATUS returns (§2023:15.33.3 r1 fixes the width while COBOL-2023 words run…"
 sidebar:
   order: 235
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1703"
-description: "ISO §2023:13.18.63.3 syntax rule 1: \"The subject of the entry shall not be a strongly-typed group item or a variable-length group.\" (A variable-length group is "
+description: "ISO §2023:13.18.63.3 syntax rule 1: \"The subject of the entry shall not be a strongly-typed group item or a variable-length group.\" (A variable-length group is…"
 sidebar:
   order: 299
 ---

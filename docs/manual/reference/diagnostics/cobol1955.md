@@ -1,6 +1,6 @@
 ---
 title: "COBOL1955"
-description: "ISO §2023:13.18.40.3 SR9, first sentence: \"If USAGE IS NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N', lite"
+description: "ISO §2023:13.18.40.3 SR9, first sentence: \"If USAGE IS NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N'…"
 sidebar:
   order: 357
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1504"
-description: "The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or the keyword phrases (LEADING, TRAILING,…"
+description: "The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or the keyword phrases (LEADING, TRAILING…"
 sidebar:
   order: 126
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1906"
-description: "An ALPHABET clause specified with a literal phrase violates one of"
+description: "An ALPHABET clause specified with a literal phrase violates one of ISO §2023:12.3.7.3 SR14's sub-rules (the message names which): a) a given character shall…"
 sidebar:
   order: 336
 ---

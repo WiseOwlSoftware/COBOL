@@ -153,15 +153,16 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **11** (Annex A.3, processor-dependent): Claimed
 - **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
 - **41-42** (Annex A.3, processor-dependent): Partial
-- **D-85-USE-FILE-NAME-SCOPE** (determination): at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE statements of its own program only (kb/Work PB6753)
+- **D-85-USE-FILE-NAME-SCOPE** (determination): at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE statements of its own program only
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-IO-STATUS-07-OR-05** (determination): I-O status '07' vs '05' on one OPEN ([§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) against [§2023:9.1.13.2 GR4a](../../../../standard/2023/clause-9/#9-1-13-2-gr4)
 - **D-IO-STATUS-37-AUTHORITY** (determination): I-O status '37' insufficient authority on OPEN/DELETE FILE ([§2023:9.1.13.6 GR6b](../../../../standard/2023/clause-9/#9-1-13-6-gr6); E.2 item 18)
-- **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 item 6](../../../../standard/2023/clause-9/#9-1-13-6) a)
+- **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-IO-STATUS-39** (determination): I-O status '39' (fixed-file-attribute conflict, [§2023:9.1.13.6 GR7](../../../../standard/2023/clause-9/#9-1-13-6-gr7); E.3.3 item 35) — TWO DIFFERENT CASES, and only one of them is a gap
+- **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SORT-RELEASE-SIZE-85** (determination): a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
@@ -223,7 +224,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0897](../../../../reference/diagnostics/cobol0897/) (error): A declarative section's USE statement breaks a rule of
+- [COBOL0897](../../../../reference/diagnostics/cobol0897/) (error): A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 "A USE statement, when present, shall…
 - [COBOL2024](../../../../reference/diagnostics/cobol2024/) (error): A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or CAPACITY phrase in…
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 - [COBOL2904](../../../../reference/diagnostics/cobol2904/) (error): LINAGE-COUNTER is referenced in a data division entry.

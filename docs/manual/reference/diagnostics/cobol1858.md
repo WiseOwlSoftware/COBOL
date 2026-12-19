@@ -1,6 +1,6 @@
 ---
 title: "COBOL1858"
-description: "ISO §2023:12.4.5.5.2 syntax rule 2: \"The DYNAMIC and RANDOM phrases shall not be specified for a sequential file.\" The general format says the same structurally"
+description: "ISO §2023:12.4.5.5.2 syntax rule 2: \"The DYNAMIC and RANDOM phrases shall not be specified for a sequential file.\" The general format says the same…"
 sidebar:
   order: 333
 ---

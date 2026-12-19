@@ -1,6 +1,6 @@
 ---
 title: "COBOL0847"
-description: "An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary numeric data item"
+description: "An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary numeric data item (§2023:14.9.22.3 SR5), and…"
 sidebar:
   order: 71
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1684"
-description: "ISO §2023:14.8.2.1: \"The number of arguments in the activating element shall be equal to the number of formal parameters in the activated element, with the exce"
+description: "ISO §2023:14.8.2.1: \"The number of arguments in the activating element shall be equal to the number of formal parameters in the activated element, with the…"
 sidebar:
   order: 280
 ---

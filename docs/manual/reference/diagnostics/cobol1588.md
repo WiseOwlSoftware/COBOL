@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `table-value-without-to-under-dynamic`
 - **Rule:** ISO [§2023:13.18.63.3 SR22](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr22)
-- **At `--std 85`:** The OCCURS DYNAMIC phrase and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, whose VALUE clause has no table format ([§1985:VI.5.15](../../../standard/1985/section-vi-5/#vi-5-15)), so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The OCCURS DYNAMIC phrase and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, whose VALUE clause has no table format ([§1985:VI.5.15](../../../standard/1985/section-vi-5/#vi-5-15)), so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002).
 
 A Format 2 VALUE clause without the TO phrase is specified in, or subordinate to, an OCCURS DYNAMIC entry that has no TO phrase. [§2023:13.18.63.3 SR22](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr22): "A VALUE clause without the TO phrase shall not be specified in the same entry as an OCCURS clause with a DYNAMIC phrase but no TO phrase, or in any entry subordinate to such an OCCURS clause."
 <!-- /generated:summary -->

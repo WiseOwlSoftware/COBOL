@@ -1,6 +1,6 @@
 ---
 title: "COBOL2326"
-description: "A SET … TO statement of Format 1 (index-assignment"
+description: "A SET … TO statement of Format 1 (index-assignment, ISO §2023:14.9.39.2) pairs operands its syntax rules do not admit."
 sidebar:
   order: 481
 ---

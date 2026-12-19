@@ -1,6 +1,6 @@
 ---
 title: "COBOL1671"
-description: "A SPECIAL-NAMES CLASS clause violates one of"
+description: "A SPECIAL-NAMES CLASS clause violates one of ISO §2023:12.3.7.3 SR17's class-dependent sub-rules (the message names which; b applies when the ALPHANUMERIC…"
 sidebar:
   order: 267
 ---

@@ -135,7 +135,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
-- [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not permi
+- [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not…
 <!-- /generated:diagnostics -->
 
 ## Proven by

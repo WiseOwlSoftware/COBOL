@@ -1,6 +1,6 @@
 ---
 title: "COBOL1678"
-description: "ISO §2023:14.9.4.3 syntax rule 3: \"If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the working-storage or file section "
+description: "ISO §2023:14.9.4.3 syntax rule 3: \"If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the working-storage or file section…"
 sidebar:
   order: 274
 ---

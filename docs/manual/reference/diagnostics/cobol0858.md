@@ -1,6 +1,6 @@
 ---
 title: "COBOL0858"
-description: "A name in a RAISING phrase is not what"
+description: "A name in a RAISING phrase is not what §2023:14.2.2 allows."
 sidebar:
   order: 81
 ---

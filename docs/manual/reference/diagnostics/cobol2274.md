@@ -1,6 +1,6 @@
 ---
 title: "COBOL2274"
-description: "A source unit does not follow its"
+description: "A source unit does not follow its §2023:10.6.1 format."
 sidebar:
   order: 471
 ---

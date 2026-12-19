@@ -63,7 +63,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85 (kb/Work PB5824)
+- **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
@@ -104,7 +104,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry
+- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6)…
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1756"
-description: "A statement this compiler has not implemented was accepted and staged to a loud run-time refusal (DESIGN"
+description: "A statement this compiler has not implemented was accepted and staged to a loud run-time refusal (DESIGN §1.4): the compilation succeeds and every other…"
 sidebar:
   order: 315
 ---

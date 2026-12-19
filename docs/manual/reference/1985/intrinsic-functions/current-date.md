@@ -61,7 +61,9 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 - **1989-RV-A.2.11.3-2** (a COBOL-85 rule not supported): [§1989:A.2.11.3 RV2](../../../../standard/1985/amendment-1/#a-2-11-3-rv2)
 - **1989-RV-A.2.11.3-3** (a COBOL-85 rule not supported): [§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3)
 
-- [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1) is documented as not supported: PB5304 confirmed on its decision, contested on one ground
+These rules of the entry are documented as not supported (the traceability inventory records why):
+
+- [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

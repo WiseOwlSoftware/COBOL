@@ -1,6 +1,6 @@
 ---
 title: "COBOL1707"
-description: "A screen-handling STATEMENT or exception-name — ACCEPT format 3"
+description: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2023:14.9.1), DISPLAY format 2 (§2023:14.9.11), SET format 6 ATTRIBUTE (§2023:14.9.39), or an…"
 sidebar:
   order: 301
 ---

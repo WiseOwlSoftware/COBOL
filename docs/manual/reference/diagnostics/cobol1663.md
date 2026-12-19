@@ -1,6 +1,6 @@
 ---
 title: "COBOL1663"
-description: "A FUNCTION STANDARD-COMPARE argument violates"
+description: "A FUNCTION STANDARD-COMPARE argument violates ISO §2023:15.85.3: ordering-name-1 shall be a name associated with a cultural ordering table in the ORDER TABLE…"
 sidebar:
   order: 260
 ---

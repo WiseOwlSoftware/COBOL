@@ -1,6 +1,6 @@
 ---
 title: "COBOL2142"
-description: "§2023:13.18.53.3 SR7: \"If the SOURCE clause has more than one operand of which at least one is an arithmetic-expression, each operand shall be enclosed in paren"
+description: "§2023:13.18.53.3 SR7: \"If the SOURCE clause has more than one operand of which at least one is an arithmetic-expression, each operand shall be enclosed in…"
 sidebar:
   order: 419
 ---

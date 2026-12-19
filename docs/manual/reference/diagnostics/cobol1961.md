@@ -1,6 +1,6 @@
 ---
 title: "COBOL1961"
-description: "ISO §2023:8.4.2.3.3 syntax rule 4: \"Index-name-1 shall correspond to a data description entry in the hierarchy of the table being referenced that contains an IN"
+description: "ISO §2023:8.4.2.3.3 syntax rule 4: \"Index-name-1 shall correspond to a data description entry in the hierarchy of the table being referenced that contains an…"
 sidebar:
   order: 361
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1682"
-description: "ISO §2023:14.9.4.3 syntax rule 13 (Format 2): \"The NESTED phrase may be specified only in a program definition.\" A function, method, or interface definition con"
+description: "ISO §2023:14.9.4.3 syntax rule 13 (Format 2): \"The NESTED phrase may be specified only in a program definition.\" A function, method, or interface definition…"
 sidebar:
   order: 278
 ---

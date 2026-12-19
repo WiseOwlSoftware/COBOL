@@ -134,7 +134,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL2199](../../../../reference/diagnostics/cobol2199/) (error): A LINE clause in a report group description violates one of its syntax rules.
-- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry
+- [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6)…
 <!-- /generated:diagnostics -->
 
 ## Proven by

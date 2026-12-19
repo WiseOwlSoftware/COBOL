@@ -1,6 +1,6 @@
 ---
 title: "COBOL1994"
-description: "ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on exactly two grounds: a) the file description e"
+description: "ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on exactly two grounds: a) the file description…"
 sidebar:
   order: 374
 ---

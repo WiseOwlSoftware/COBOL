@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `user-function-prototype-unresolved`
 - **Rule:** ISO [§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11); [§2023:12.3.8.3 SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10)
-- **At `--std 85`:** User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID definition specified before the source element nor a function prototype for it ([§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11)), so the activation has no signature to bind to.
 <!-- /generated:summary -->

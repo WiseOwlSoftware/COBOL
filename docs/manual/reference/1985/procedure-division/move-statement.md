@@ -126,21 +126,50 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [§1985:VI.6.19.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr3): 1985: "When the CORRESPONDING phrase is used, all identifiers must be group items."; 2023: "Identifier-3 and identifier-4 shall specify group data items and shall not be reference-modified.". Both require group items for MOVE CORRESPONDING. 2023 also forbids reference-modifying the operands, a refusal the 1985 rule text does not state. Now [§2023:14.9.25.3 SR12](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr12).
 - [§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1): 1985 GR1: the results are 'the same as if the user had referred to each pair of corresponding identifiers in separate MOVE statements', so each implied MOVE evaluates its own subscripts. [§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11) keeps that equivalence 'except that if subscripting is specified for identifier-3 or identifier-4, the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement'. A conforming 1985 program can observe it: MOVE CORR A (I OF B) TO B, where B and the table element A each contain an item I, alters the subscript mid-statement; 1985 re-evaluates it for later pairs, 2023 does not. 1985 GR2's once-only rule is format 1's only. [§2023:14.9.25.3 SR13](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr13) states the sending/receiving roles of the corresponding items. Now [§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11), [§2023:14.9.25.3 SR13](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr13).
 - [§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): Amendment 1 (X3.23a-1989) corrected the category list, 'categories: numeric, alphabetic, numeric edited, alphanumeric edited' gaining 'alphanumeric' (a typographical error); the requirement is as it was. [§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): 'All other figurative constants belong to the category alphanumeric' and 'e. All other elementary moves are legal', so MOVE QUOTE, HIGH-VALUE, LOW-VALUE or ALL literal to a numeric or numeric edited item is legal 1985 ([§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 'as if the sending operand were described as an unsigned numeric integer'). [§2023:14.9.25.3 SR5](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr5) refuses it: 'the move of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or ALL symbolic-character) to either a numeric item or a numeric-edited item is prohibited', save ALL digits to an integer item; [§2023:E.2](../../../../standard/2023/annex-e/#e-2) lists the removal. The rest is kept: the elementary move ([§2023:14.9.25.4 GR4](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr4)), literal and figurative-constant categories ([§2023:14.9.25.4 GR7](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr7) with Table 17; ZERO as 'the numeric value', [§2023:8.3.3.6.4 GR4](../../../../standard/2023/clause-8-3/#8-3-3-6-4-gr4)), item categories ([§2023:13.18.40.4 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr3)), ZERO not to alphabetic ([§2023:14.9.25.3 SR6](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr6)) and prohibitions a) to c) in Table 16 ([§2023:14.9.25.3 SR10](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10)). d) is the level 1 limit, and SPACE as 'alphabetic' (Table 17: alphanumeric) allows the same moves. Now [§2023:14.9.25.4 GR4](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr4), [§2023:14.9.25.4 GR7](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr7), [§2023:13.18.40.4 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr3), [§2023:8.3.3.6.4 GR4](../../../../standard/2023/clause-8-3/#8-3-3-6-4-gr4), [§2023:14.9.25.3 SR5](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr5), [§2023:14.9.25.3 SR6](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr6), [§2023:14.9.25.3 SR10](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10).
-- [§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 1985 GR4: conversion 'takes place during legal elementary moves, along with any editing specified for' the receiver, with no exception for a sender and receiver that are the same item, and [§1985:VI.6.4.5](../../../../standard/1985/section-vi-6/#vi-6-4-5) makes overlap undefined only when the items 'are not defined by the same data description entry'. [§2023:14.9.25.4 GR6b](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 1: when the sending and receiving operands reference the same data item, 'If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined'. MOVE X TO X of an alphanumeric-edited X was defined (editing) in 1985 and is undefined in 2023: a result made undefined. The rest (separate sign, 'P', usage conversion, signed/unsigned receivers, alphanumeric sender as an unsigned integer) recurs in GR6 a) and d), except the sign of a signed receiver, which CHANGED in 2014: 1985 GR4b1 places 'the sign of the sending operand' and [§2023:14.9.25.4 GR6d.2.a](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 'the sign of the numeric value', so a negative sender truncated to zero stores a negative zero at 1985 and a positive one at 2023 (kb/Work PB5852; VCR row 7.85); the de-editing provisions in [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5) ('De-editing takes place only when the sending operand is a numeric-edited data item'). The 31-position cap cannot alter an 18-digit 1985 receiver. Now [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5).
+- [§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 1985 GR4: conversion 'takes place during legal elementary moves, along with any editing specified for' the receiver, with no exception for a sender and receiver that are the same item, and [§1985:VI.6.4.5](../../../../standard/1985/section-vi-6/#vi-6-4-5) makes overlap undefined only when the items 'are not defined by the same data description entry'. [§2023:14.9.25.4 GR6b](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 1: when the sending and receiving operands reference the same data item, 'If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined'. MOVE X TO X of an alphanumeric-edited X was defined (editing) in 1985 and is undefined in 2023: a result made undefined. The rest (separate sign, 'P', usage conversion, signed/unsigned receivers, alphanumeric sender as an unsigned integer) recurs in GR6 a) and d), except the sign of a signed receiver, which CHANGED in 2014: 1985 GR4b1 places 'the sign of the sending operand' and [§2023:14.9.25.4 GR6d.2.a](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 'the sign of the numeric value', so a negative sender truncated to zero stores a negative zero at 1985 and a positive one at 2023 (VCR row 7.85); the de-editing provisions in [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5) ('De-editing takes place only when the sending operand is a numeric-edited data item'). The 31-position cap cannot alter an 18-digit 1985 receiver. Now [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5).
 <!-- /generated:editions -->
 
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A numeric value moved to a numeric edited item is aligned by its decimal point and edited by the receiving item's
+picture ([§1985:VI.6.19.4 GR4b](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4),
+[§1985:IV.4.3.6 GR2](../../../../standard/1985/section-iv/#iv-4-3-6-gr2)). The currency sign stays in its place, and
+zero suppression replaces the one leading zero with a space and stops at the first nonzero digit, so the comma after it
+is kept ([§1985:VI.5.9.5 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr6),
+[§1985:VI.5.9.5 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr8)). An alphanumeric value moved to a shorter alphanumeric item
+is aligned at its leftmost character and truncated on the right
+([§1985:VI.6.19.4 GR4a](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4),
+[§1985:IV.4.3.6 GR3](../../../../standard/1985/section-iv/#iv-4-3-6-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MOVEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT      PIC 9(5)V99 VALUE 1234.5.
+       01  SHOWN       PIC $ZZ,ZZ9.99.
+       01  SHORT-NAME  PIC X(5).
+       PROCEDURE DIVISION.
+       SHOW-MOVES.
+           MOVE AMOUNT TO SHOWN.
+           DISPLAY SHOWN.
+           MOVE "ABCDEFGH" TO SHORT-NAME.
+           DISPLAY SHORT-NAME.
+           STOP RUN.
+```
+
+```text
+$ 1,234.50
+ABCDE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
 
 <!-- generated:diagnostics -->
 - [COBOL0809](../../../../reference/diagnostics/cobol0809/) (error): A MOVE operand is of class index, message-tag, object or pointer.
-- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that
+- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other…
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2173](../../../../reference/diagnostics/cobol2173/) (error): A CORRESPONDING phrase follows a MOVE statement's sending operand.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…

@@ -250,14 +250,26 @@ def link(c: citation.Citation | str, from_url: str, repo: Path = REPO, text: str
     return f"[{shown}]({relative(from_url, u)})" if u else shown
 
 
+def clip(text: str, limit: int) -> str:
+    """`text`, cut at a word boundary to at most `limit` characters and marked with an ellipsis, never inside a
+    citation (a cut citation would cite something else, or nothing)."""
+    if len(text) <= limit:
+        return text
+    spans = [(c.start, c.end) for c in citation.scan(text)]
+    cut = max((i for i, ch in enumerate(text[:limit]) if ch == " " and not any(a < i < b for a, b in spans)), default=0)
+    return text[:cut].rstrip(" ,;:(—-") + "…" if cut else text[:limit].rsplit("§", 1)[0].rstrip() + "…"
+
+
 def linked_text(text: str, from_url: str, repo: Path = REPO) -> str:
-    """`text` made safe for Markdown (`ref_pages.md_escape`), each citation in it a link to its anchor from the page at
-    `from_url`; a malformed citation is kept as written."""
+    """`text` made safe for Markdown (`ref_pages.md_escape`), without its register-note references
+    (`ref_pages.drop_note_references`), each citation in it a link to its anchor from the page at `from_url`; a malformed
+    citation is kept as written."""
     def escaped(segment: str) -> str:
         if not segment.strip():
             return " " if segment else ""
         return (" " if segment[0].isspace() else "") + ref_pages.md_escape(segment) + (" " if segment[-1].isspace() else "")
 
+    text = ref_pages.drop_note_references(text)
     out: list[str] = []
     pos = 0
     for c in citation.scan(text):

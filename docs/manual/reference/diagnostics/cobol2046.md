@@ -1,6 +1,6 @@
 ---
 title: "COBOL2046"
-description: "§2023:13.18.54.3 SR7: \"Data-name-2 shall be the name of a detail. It may be qualified only by a report-name.\" The UPON phrase names the GENERATE events that acc"
+description: "§2023:13.18.54.3 SR7: \"Data-name-2 shall be the name of a detail."
 sidebar:
   order: 391
 ---

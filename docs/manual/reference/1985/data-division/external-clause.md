@@ -57,7 +57,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85 (kb/Work PB5912)
+- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
@@ -97,7 +97,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL2159](../../../../reference/diagnostics/cobol2159/) (error): Two entries in one source element externalize the same name.
-- [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or poin
+- [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or…
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL7735](../../../../reference/diagnostics/cobol7735/) (error): Two source elements of the compilation group describe the same external data record, and the descriptions differ in…
 <!-- /generated:diagnostics -->

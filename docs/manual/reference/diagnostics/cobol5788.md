@@ -1,6 +1,6 @@
 ---
 title: "COBOL5788"
-description: "The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was cut"
+description: "The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was cut: ISO §2023:6.3.1 makes margin R the…"
 sidebar:
   order: 689
 ---

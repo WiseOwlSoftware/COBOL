@@ -1,6 +1,6 @@
 ---
 title: "COBOL0846"
-description: "An INSPECT literal is of the wrong size"
+description: "An INSPECT literal is of the wrong size: §2023:14.9.22.3 SR7 \"When the CHARACTERS phrase is specified, literal-3 shall be one character in length\", and SR9…"
 sidebar:
   order: 70
 ---

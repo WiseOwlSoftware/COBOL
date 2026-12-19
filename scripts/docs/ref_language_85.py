@@ -472,11 +472,7 @@ def _title_of(key: str, text: str) -> str:
         title = m.group(1) if m else body
     title = re.sub(r"\s+", " ", title.replace("`", "").replace("**", "")).strip()
     title = re.sub(rf"^(?:{re.escape(key)}|DETERMINATION)\s*[-—:]?\s*", "", title).strip().rstrip(" .,")
-    if len(title) > 200:
-        spans = [(c.start, c.end) for c in citation.scan(title)]
-        cut = max((i for i, ch in enumerate(title[:200]) if ch == " " and not any(a < i < b for a, b in spans)), default=200)
-        title = title[:cut].rstrip(" ,;:(—-") + "…"
-    return title
+    return ref_standard.clip(title, 200)
 
 
 @functools.lru_cache(maxsize=None)
@@ -609,11 +605,9 @@ def specifics_text(page: Page, root: Path) -> str:
     if later:
         out += ["These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` "
                 "only where the entry says so:", "", *listed(later), ""]
-    for r in dns:
-        note = (inv[r["id"]].get("notes") or "").split(". ")[0]
-        note = note[:note.index("§")].rstrip(" (,;:") if "§" in note else note
-        out.append(f"- {ref_standard.link(r['citation'], page.url, root)} is documented as not supported"
-                   + (f": {ref_pages.md_escape(note)}" if note else "."))
+    if dns:
+        out += ["These rules of the entry are documented as not supported (the traceability inventory records why):", ""]
+        out += [f"- {ref_standard.link(r['citation'], page.url, root)}" for r in dns]
     return "\n".join(out).strip()
 
 

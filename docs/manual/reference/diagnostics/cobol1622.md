@@ -1,6 +1,6 @@
 ---
 title: "COBOL1622"
-description: "A >>FLAG-02 / >>FLAG-14 / >>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC directive is malformed — an unknown option word, an option word or ALL written more than once"
+description: "A >>FLAG-02 / >>FLAG-14 / >>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC directive is malformed — an unknown option word, an option word or ALL written more than once…"
 sidebar:
   order: 221
 ---

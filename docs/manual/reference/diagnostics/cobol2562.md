@@ -1,6 +1,6 @@
 ---
 title: "COBOL2562"
-description: "ISO §2023:13.18.45.3 syntax rule 10: \"The area described by data-name-2 THROUGH data-name-3 shall define an integral number of bytes.\" Adjacent same-level USAGE"
+description: "ISO §2023:13.18.45.3 syntax rule 10: \"The area described by data-name-2 THROUGH data-name-3 shall define an integral number of bytes.\" Adjacent same-level…"
 sidebar:
   order: 534
 ---

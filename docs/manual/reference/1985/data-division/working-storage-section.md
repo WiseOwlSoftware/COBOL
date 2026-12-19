@@ -72,7 +72,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else:
+- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else…
 <!-- /generated:diagnostics -->
 
 ## Proven by

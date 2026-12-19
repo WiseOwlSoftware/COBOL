@@ -1,6 +1,6 @@
 ---
 title: "COBOL6764"
-description: "§1985:XIII.3.19.3 SR1: \"If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter.\" The identifier names a SOURCE or VALUE ent"
+description: "§1985:XIII.3.19.3 SR1: \"If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter.\" The identifier names a SOURCE or VALUE…"
 sidebar:
   order: 749
 ---

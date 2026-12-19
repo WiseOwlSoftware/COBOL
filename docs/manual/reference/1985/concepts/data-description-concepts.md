@@ -130,7 +130,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
 
-- [§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5) is documented as not supported: Own verdict from the read lineage-reads-1985/s-04.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-7, witnessed at 85 by the cases test-ref names
+These rules of the entry are documented as not supported (the traceability inventory records why):
+
+- [§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -158,10 +160,10 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else:
+- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else…
 - [COBOL2216](../../../../reference/diagnostics/cobol2216/) (error): A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition references an operand whose category is…
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.
-- [COBOL6000](../../../../reference/diagnostics/cobol6000/) (error): A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean,…
+- [COBOL6000](../../../../reference/diagnostics/cobol6000/) (error): A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean…
 - [COBOL6003](../../../../reference/diagnostics/cobol6003/) (error): A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose category is…
 <!-- /generated:diagnostics -->
 

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1982"
-description: "§2023:14.9.20.3 SR3: \"For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the RE"
+description: "§2023:14.9.20.3 SR3: \"For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the…"
 sidebar:
   order: 370
 ---

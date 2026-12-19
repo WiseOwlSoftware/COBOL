@@ -1,6 +1,6 @@
 ---
 title: "COBOL1564"
-description: "USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, decimal128"
+description: "USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, decimal128; §2023:13.18.60.4 GR16, GR17, GR18) is a…"
 sidebar:
   order: 174
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL2961"
-description: "ISO §2023:13.18.63.3 SR26: \"When the THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value of literal-2 sh"
+description: "ISO §2023:13.18.63.3 SR26: \"When the THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value of literal-2…"
 sidebar:
   order: 643
 ---

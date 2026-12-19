@@ -92,7 +92,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL0807](../../../../reference/diagnostics/cobol0807/) (error): ARITHMETIC IS STANDARD
 - [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
-- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible pa
+- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible…
 - [COBOL2993](../../../../reference/diagnostics/cobol2993/) (error): An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately…
 - [COBOL3318](../../../../reference/diagnostics/cobol3318/) (error): The subject of a class condition is an expression or a literal.
 <!-- /generated:diagnostics -->

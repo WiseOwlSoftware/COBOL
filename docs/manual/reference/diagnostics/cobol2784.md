@@ -1,6 +1,6 @@
 ---
 title: "COBOL2784"
-description: "ISO §2023:8.4.3.11.3 syntax rule 1: \"Identifier-1 shall not be defined in the working-storage or file section of an object or a factory object.\" Object data is "
+description: "ISO §2023:8.4.3.11.3 syntax rule 1: \"Identifier-1 shall not be defined in the working-storage or file section of an object or a factory object.\" Object data is…"
 sidebar:
   order: 613
 ---

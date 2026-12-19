@@ -1,6 +1,6 @@
 ---
 title: "COBOL2027"
-description: "ISO §2023:8.5.1.10.1: \"The maximum size of a dynamic-length elementary item is smallest of: the value declared in the LIMIT phrase; the largest integer that can"
+description: "ISO §2023:8.5.1.10.1: \"The maximum size of a dynamic-length elementary item is smallest of: the value declared in the LIMIT phrase; the largest integer that…"
 sidebar:
   order: 387
 ---

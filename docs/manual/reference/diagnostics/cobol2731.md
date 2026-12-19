@@ -1,6 +1,6 @@
 ---
 title: "COBOL2731"
-description: "§2023:13.18.54.3 SR4 f): \"If data-name-1 specifies an entry in a report group description other than the current report group description, only the following co"
+description: "§2023:13.18.54.3 SR4 f): \"If data-name-1 specifies an entry in a report group description other than the current report group description, only the following…"
 sidebar:
   order: 592
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1778"
-description: "the STANDARD-1 phrase of the RECORD DELIMITER clause"
+description: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2023:12.4.5.11) is a processor-dependent element (§2023:4.2.6; Annex A.3 item 26) whose…"
 sidebar:
   order: 320
 ---

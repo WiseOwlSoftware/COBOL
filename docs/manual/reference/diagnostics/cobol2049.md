@@ -1,6 +1,6 @@
 ---
 title: "COBOL2049"
-description: "ISO §2023:14.9.39.3 syntax rule 7: \"If the FALSE phrase is specified, the FALSE phrase shall be specified in the VALUE clause of the data description entry for "
+description: "ISO §2023:14.9.39.3 syntax rule 7: \"If the FALSE phrase is specified, the FALSE phrase shall be specified in the VALUE clause of the data description entry for…"
 sidebar:
   order: 393
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `set-false-without-false-phrase`
 - **Rule:** ISO [§2023:14.9.39.3 SR7](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr7) / [§2023:14.9.39.4 GR7](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr7) / [§2023:13.18.63.4 GR20](../../../standard/2023/clause-13-18-63/#13-18-63-4-gr20)
-- **At `--std 85`:** SET condition-name TO FALSE and the WHEN SET TO FALSE phrase of the VALUE clause are not in ANSI X3.23-1985, whose SET statement sets a condition-name TO TRUE only, so there is no 1985 rule to cite (the phrase begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** SET condition-name TO FALSE and the WHEN SET TO FALSE phrase of the VALUE clause are not in ANSI X3.23-1985, whose SET statement sets a condition-name TO TRUE only, so there is no 1985 rule to cite (the phrase begins in COBOL-2002).
 
 ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) syntax rule 7: "If the FALSE phrase is specified, the FALSE phrase shall be specified in the VALUE clause of the data description entry for condition-name-1." [§2023:14.9.39.4 GR7](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr7) places "the literal in the FALSE phrase of the VALUE clause associated with condition-name-1" in the conditional variable, and [§2023:13.18.63.4 GR20](../../../standard/2023/clause-13-18-63/#13-18-63-4-gr20) says the same from the VALUE clause's side — with no such phrase there is no value to place, and the standard states no default (NOTE 3 on GR20: "The WHEN SET TO FALSE phrase specifies just one of possibly many false values", so the processor cannot choose one). Add 'WHEN SET TO FALSE IS literal-4' to the condition-name's VALUE clause.
 <!-- /generated:summary -->

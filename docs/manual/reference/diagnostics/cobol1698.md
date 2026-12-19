@@ -1,6 +1,6 @@
 ---
 title: "COBOL1698"
-description: "ISO §2023:13.18.44.3 syntax rule 17: \"Neither data-name-2 nor the subject of the entry shall be a variable-length group or a dynamic-length elementary item.\" A "
+description: "ISO §2023:13.18.44.3 syntax rule 17: \"Neither data-name-2 nor the subject of the entry shall be a variable-length group or a dynamic-length elementary item.\" A…"
 sidebar:
   order: 294
 ---

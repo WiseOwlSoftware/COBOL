@@ -1,6 +1,6 @@
 ---
 title: "COBOL7166"
-description: "§1985:III defines a paragraph header as \"A reserved word, followed by the separator period\", and §1985:IV.2.1.6 says: \"The separator period, when used in the fo"
+description: "§1985:III defines a paragraph header as \"A reserved word, followed by the separator period\", and §1985:IV.2.1.6 says: \"The separator period, when used in the…"
 sidebar:
   order: 783
 ---

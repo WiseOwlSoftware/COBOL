@@ -1,6 +1,6 @@
 ---
 title: "COBOL1924"
-description: "ISO §2023:13.18.60.3 syntax rule 16: \"The ACTIVE-CLASS phrase may be specified only in a factory definition, an instance definition, or the linkage or local-sto"
+description: "ISO §2023:13.18.60.3 syntax rule 16: \"The ACTIVE-CLASS phrase may be specified only in a factory definition, an instance definition, or the linkage or…"
 sidebar:
   order: 343
 ---

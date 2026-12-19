@@ -1,6 +1,6 @@
 ---
 title: "COBOL1702"
-description: "ISO §2023:13.18.63.3 syntax rule 14: \"If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a JUSTI"
+description: "ISO §2023:13.18.63.3 syntax rule 14: \"If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a…"
 sidebar:
   order: 298
 ---

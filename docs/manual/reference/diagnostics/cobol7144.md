@@ -1,6 +1,6 @@
 ---
 title: "COBOL7144"
-description: "§1985:IX.4.5.3 SR5: \"The NEXT phrase must be specified for files in dynamic access mode, when records are to be retrieved sequentially.\" §1985:VIII.4.5.3 SR3 wo"
+description: "§1985:IX.4.5.3 SR5: \"The NEXT phrase must be specified for files in dynamic access mode, when records are to be retrieved sequentially.\" §1985:VIII.4.5.3 SR3…"
 sidebar:
   order: 781
 ---

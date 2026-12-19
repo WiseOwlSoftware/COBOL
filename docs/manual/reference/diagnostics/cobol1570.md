@@ -1,6 +1,6 @@
 ---
 title: "COBOL1570"
-description: "An alphanumeric edited-image literal in the VALUE clause of a numeric-edited item is checked against the PICTURE size, at every edition"
+description: "An alphanumeric edited-image literal in the VALUE clause of a numeric-edited item is checked against the PICTURE size, at every edition (ISO…"
 sidebar:
   order: 179
 ---

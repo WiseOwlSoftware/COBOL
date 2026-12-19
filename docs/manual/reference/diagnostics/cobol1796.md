@@ -1,6 +1,6 @@
 ---
 title: "COBOL1796"
-description: "ISO §2023:13.18.22.3 syntax rule 4: \"The EXTERNAL clause shall not be specified for a data item of class object or pointer.\" (The rule names the ITEM's own clas"
+description: "ISO §2023:13.18.22.3 syntax rule 4: \"The EXTERNAL clause shall not be specified for a data item of class object or pointer.\" (The rule names the ITEM's own…"
 sidebar:
   order: 323
 ---

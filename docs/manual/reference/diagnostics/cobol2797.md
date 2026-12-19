@@ -1,6 +1,6 @@
 ---
 title: "COBOL2797"
-description: "The procedure division body is neither"
+description: "The procedure division body is neither §2023:14.2.1 Format 1 (with-sections) nor Format 2 (without-sections)."
 sidebar:
   order: 623
 ---

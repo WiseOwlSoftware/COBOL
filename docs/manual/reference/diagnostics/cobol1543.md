@@ -1,6 +1,6 @@
 ---
 title: "COBOL1543"
-description: "A function reference breaks a rule of"
+description: "A function reference breaks a rule of §2023:8.4.3.2.3: SR2 the word FUNCTION may be omitted only for an intrinsic or prototype the REPOSITORY paragraph names…"
 sidebar:
   order: 157
 ---

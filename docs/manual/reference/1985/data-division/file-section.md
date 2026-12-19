@@ -66,7 +66,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL3983](../../../../reference/diagnostics/cobol3983/) (error): ISO §2023:13.4.5.3 syntax rule 3 c): "When no record description entries are specified: … c) an INTO phrase shall be spe
+- [COBOL3983](../../../../reference/diagnostics/cobol3983/) (error): ISO §2023:13.4.5.3 syntax rule 3 c): "When no record description entries are specified: … c) an INTO phrase shall be…
 <!-- /generated:diagnostics -->
 
 ## Proven by

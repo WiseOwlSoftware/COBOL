@@ -1,6 +1,6 @@
 ---
 title: "COBOL2119"
-description: "A PERFORM VARYING FROM or BY operand is not one of the alternatives the"
+description: "A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase prints in that slot."
 sidebar:
   order: 408
 ---

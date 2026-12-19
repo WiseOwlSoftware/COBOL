@@ -1,6 +1,6 @@
 ---
 title: "COBOL1999"
-description: "ISO §2023:14.9.13.3 syntax rule 3: \"If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference an alphabet that defines a national colla"
+description: "ISO §2023:14.9.13.3 syntax rule 3: \"If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference an alphabet that defines a national…"
 sidebar:
   order: 378
 ---

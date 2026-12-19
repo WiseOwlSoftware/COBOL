@@ -79,7 +79,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL0801](../../../../reference/diagnostics/cobol0801/) (error): A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.
 - [COBOL0802](../../../../reference/diagnostics/cobol0802/) (error): A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).
-- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible pa
+- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible…
 - [COBOL2155](../../../../reference/diagnostics/cobol2155/) (error): A numeric literal is written with its sign separated from its digits (by a space or a line break), or with more than…
 <!-- /generated:diagnostics -->
 

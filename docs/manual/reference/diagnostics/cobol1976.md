@@ -1,6 +1,6 @@
 ---
 title: "COBOL1976"
-description: "ISO §2023:13.16.3 syntax rule 24: \"A condition-name may be associated with any data description entry that contains a level-number except the following: a) Anot"
+description: "ISO §2023:13.16.3 syntax rule 24: \"A condition-name may be associated with any data description entry that contains a level-number except the following: a)…"
 sidebar:
   order: 367
 ---

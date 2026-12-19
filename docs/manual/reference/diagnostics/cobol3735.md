@@ -1,6 +1,6 @@
 ---
 title: "COBOL3735"
-description: "COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph headers, level indicators, level-numbers,…"
+description: "COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph headers, level indicators, level-numbers…"
 sidebar:
   order: 662
 ---

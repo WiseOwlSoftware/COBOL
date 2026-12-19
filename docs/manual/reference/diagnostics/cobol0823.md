@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-method-name-invalid`
 - **Rule:** ISO [§2023:14.9.23.3 SR2](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr2)
-- **At `--std 85`:** The INVOKE statement, method names and object references are not in ANSI X3.23-1985 (its Procedure Division has no INVOKE and its CALL names a program, not a method), so there is no 1985 rule to cite; the statement begins in COBOL-2002 (kb/Work PB4950).
+- **At `--std 85`:** The INVOKE statement, method names and object references are not in ANSI X3.23-1985 (its Procedure Division has no INVOKE and its CALL names a program, not a method), so there is no 1985 rule to cite; the statement begins in COBOL-2002.
 
 The method name literal of an INVOKE statement is not an alphanumeric or national literal, is zero-length, or the invoked operand is neither a data item nor a class the source element may reference. [§2023:14.9.23.3 SR2](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr2): "Literal-1 shall be of class alphanumeric or national and shall not be a zero-length literal."
 <!-- /generated:summary -->

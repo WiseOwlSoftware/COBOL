@@ -1,6 +1,6 @@
 ---
 title: "COBOL0869"
-description: "A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET statement's pointer formats"
+description: "A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET statement's pointer formats (ISO §2023:14.9.39)…"
 sidebar:
   order: 92
 ---

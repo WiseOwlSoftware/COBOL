@@ -1,6 +1,6 @@
 ---
 title: "COBOL1502"
-description: "An intrinsic function, or a form of one, is used below the edition that introduced it"
+description: "An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E)."
 sidebar:
   order: 124
 ---

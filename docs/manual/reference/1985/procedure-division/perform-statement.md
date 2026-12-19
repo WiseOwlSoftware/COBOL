@@ -192,8 +192,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL2073](../../../../reference/diagnostics/cobol2073/) (error): A WHEN OTHER phrase is repeated or precedes a WHEN phrase.
 - [COBOL2117](../../../../reference/diagnostics/cobol2117/) (error): An inline PERFORM statement specifies more than one loop-control phrase.
 - [COBOL2118](../../../../reference/diagnostics/cobol2118/) (error): An exception-checking PERFORM statement (one with a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase, or a [WITH]…
-- [COBOL2119](../../../../reference/diagnostics/cobol2119/) (error): A PERFORM VARYING FROM or BY operand is not one of the alternatives the
-- [COBOL2120](../../../../reference/diagnostics/cobol2120/) (error): A PERFORM VARYING operand violates one of the
+- [COBOL2119](../../../../reference/diagnostics/cobol2119/) (error): A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase prints in…
+- [COBOL2120](../../../../reference/diagnostics/cobol2120/) (error): A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules.
 - [COBOL2186](../../../../reference/diagnostics/cobol2186/) (error): A PERFORM THRU range crosses the declaratives boundary or two declarative sections.
 - [COBOL5998](../../../../reference/diagnostics/cobol5998/) (error): A WHEN phrase of an exception-checking PERFORM names a file the program does not define.
 <!-- /generated:diagnostics -->

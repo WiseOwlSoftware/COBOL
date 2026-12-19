@@ -1,6 +1,6 @@
 ---
 title: "COBOL1655"
-description: "A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in the same record"
+description: "A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in the same record (ISO §2023:13.18.45.3 SR4…"
 sidebar:
   order: 252
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL0100"
-description: "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY"
+description: "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2)."
 sidebar:
   order: 5
 ---

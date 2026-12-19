@@ -1,6 +1,6 @@
 ---
 title: "COBOL2561"
-description: "ISO §2023:13.18.45.3 syntax rule 8: \"None of the items within the range, including data-name-2 and data-name-3, if specified, shall be of class object, message-"
+description: "ISO §2023:13.18.45.3 syntax rule 8: \"None of the items within the range, including data-name-2 and data-name-3, if specified, shall be of class object…"
 sidebar:
   order: 533
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.45.3 SR8](../../../standard/2023/clause-13-18-45/#13-18-45-3-sr8)
 - **At `--std 85`:** [§1985:VI.5.11.3 SR6](../../../standard/1985/section-vi-5/#vi-5-11-3-sr6)
 
-ISO [§2023:13.18.45.3](../../../standard/2023/clause-13-18-45/#13-18-45-3) syntax rule 8: "None of the items within the range, including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table." This code names the class, variable-length (a dynamic-length elementary item or dynamic-capacity table, [§2023:8.5.1.11.1](../../../standard/2023/clause-8-5/#8-5-1-11-1)) and occurs-depending arms; the strongly-typed arms report COBOL1532.
+ISO [§2023:13.18.45.3](../../../standard/2023/clause-13-18-45/#13-18-45-3) syntax rule 8: "None of the items within the range, including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table."
 <!-- /generated:summary -->
 
 ## Cause and fix

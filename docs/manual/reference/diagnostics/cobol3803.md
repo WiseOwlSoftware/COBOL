@@ -1,6 +1,6 @@
 ---
 title: "COBOL3803"
-description: "A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it raises nothing"
+description: "A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it raises nothing: ISO §2023:14.6.13.1.1…"
 sidebar:
   order: 663
 ---

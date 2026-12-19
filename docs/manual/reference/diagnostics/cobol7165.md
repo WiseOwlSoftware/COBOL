@@ -1,6 +1,6 @@
 ---
 title: "COBOL7165"
-description: "§1985:VI.3.2.1.2 SR1: \"The continuation of the comment-entry by the use of the hyphen in the indicator area is not permitted; however, the comment-entry may be "
+description: "§1985:VI.3.2.1.2 SR1: \"The continuation of the comment-entry by the use of the hyphen in the indicator area is not permitted; however, the comment-entry may be…"
 sidebar:
   order: 782
 ---

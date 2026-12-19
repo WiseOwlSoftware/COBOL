@@ -1,6 +1,6 @@
 ---
 title: "COBOL1699"
-description: "ISO §2023:13.18.16.3 syntax rule 2: \"Data-name-1 shall not be defined in the report section.\"; syntax rule 3: \"Data-name-1 shall not be subject to any OCCURS cl"
+description: "ISO §2023:13.18.16.3 syntax rule 2: \"Data-name-1 shall not be defined in the report section.\"; syntax rule 3: \"Data-name-1 shall not be subject to any OCCURS…"
 sidebar:
   order: 295
 ---

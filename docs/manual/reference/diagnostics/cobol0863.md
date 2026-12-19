@@ -1,6 +1,6 @@
 ---
 title: "COBOL0863"
-description: "A file control entry's key clause — RECORD KEY"
+description: "A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or RELATIVE KEY (§2023:12.4.5.13.3) — is absent…"
 sidebar:
   order: 86
 ---

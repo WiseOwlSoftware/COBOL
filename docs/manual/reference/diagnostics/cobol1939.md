@@ -1,6 +1,6 @@
 ---
 title: "COBOL1939"
-description: "ISO §2023:14.9.39.3 syntax rule 31 a)/b): when identifier-14 describes a SIGNED numeric item whose positive and negative extremes have DIFFERENT absolute values"
+description: "ISO §2023:14.9.39.3 syntax rule 31 a)/b): when identifier-14 describes a SIGNED numeric item whose positive and negative extremes have DIFFERENT absolute…"
 sidebar:
   order: 350
 ---

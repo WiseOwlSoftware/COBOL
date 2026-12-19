@@ -1,6 +1,6 @@
 ---
 title: "COBOL1941"
-description: "A word in a data description entry is not a clause of"
+description: "A word in a data description entry is not a clause of ISO §2023:13.16.2 Format 1, whose general format is a CLOSED list: level-number, entry-name, REDEFINES…"
 sidebar:
   order: 352
 ---

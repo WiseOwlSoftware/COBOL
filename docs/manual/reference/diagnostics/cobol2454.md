@@ -1,6 +1,6 @@
 ---
 title: "COBOL2454"
-description: "ISO §2023:14.9.23.3 syntax rule 17: \"Literal-2 shall not be a zero-length literal.\" It binds every INVOKE argument literal and, through §2023:8.4.3.4.3 SR3, eve"
+description: "ISO §2023:14.9.23.3 syntax rule 17: \"Literal-2 shall not be a zero-length literal.\" It binds every INVOKE argument literal and, through §2023:8.4.3.4.3 SR3…"
 sidebar:
   order: 516
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1811"
-description: "ISO §2023:12.4.5.2 syntax rule 7, second half: \"…and shall not be subordinate to the file description entry for file-name-1.\" The ASSIGN … USING operand names t"
+description: "ISO §2023:12.4.5.2 syntax rule 7, second half: \"…and shall not be subordinate to the file description entry for file-name-1.\" The ASSIGN … USING operand names…"
 sidebar:
   order: 328
 ---

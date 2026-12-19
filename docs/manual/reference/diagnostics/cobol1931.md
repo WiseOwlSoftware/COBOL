@@ -1,6 +1,6 @@
 ---
 title: "COBOL1931"
-description: "ISO §2023:14.9.25.3 syntax rule 9: \"If identifier-1 or identifier-2 references a variable-length group then these groups shall be compatible groups as specified"
+description: "ISO §2023:14.9.25.3 syntax rule 9: \"If identifier-1 or identifier-2 references a variable-length group then these groups shall be compatible groups as…"
 sidebar:
   order: 346
 ---
