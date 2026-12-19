@@ -52,7 +52,7 @@
            SET ADDRESS OF BX TO NULL
            SET ADDRESS OF BX TO SP OF SV
            DISPLAY "SP BX=" BXC
-           SET CQ TO ENTRY "G2UA02S"
+           SET CQ TO ADDRESS OF PROGRAM "G2UA02S"
            CALL CQ
            SET CJ TO NULL
            IF CJ = NULL

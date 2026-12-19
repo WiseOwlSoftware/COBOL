@@ -3,6 +3,7 @@
       *> rules: [2002-AR-15.69.2-1, 2002-AR-15.69.2-2,
       *>    2002-RV-15.69.3-3]
       *> accept: [2002]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

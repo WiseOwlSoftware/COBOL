@@ -1863,7 +1863,7 @@ _NOT_COMPUTER_NAMES_85 = frozenset({"SOURCE-COMPUTER", "OBJECT-COMPUTER", "SPECI
                                     "I-O-CONTROL", "CONFIGURATION"})
 #: ... and in a program of a later edition only: the REPOSITORY paragraph and the clauses that need no computer-name from
 #: 2002.
-_NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
+NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
     "REPOSITORY", "WITH", "DEBUGGING", "MEMORY", "PROGRAM", "SEGMENT-LIMIT", "CHARACTER", "CLASSIFICATION", "SEQUENCE",
     "COLLATING"})
 #: The headers that end a SPECIAL-NAMES paragraph.
@@ -1905,7 +1905,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     def cite(item: int) -> str:
         return f"§1985:C.2 item {item}; {formation}" if at85 else formation
 
-    not_names = _NOT_COMPUTER_NAMES_85 if at85 else _NOT_COMPUTER_NAMES
+    not_names = _NOT_COMPUTER_NAMES_85 if at85 else NOT_COMPUTER_NAMES
     issues: list[PortabilityIssue] = []
     slots: set[int] = set()
     for env in _environment_divisions(tokens):

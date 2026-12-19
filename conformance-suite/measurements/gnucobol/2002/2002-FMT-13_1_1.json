@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: missing file description for FILE RPTF", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: missing file description for FILE RPTF", "cause": "gnucobol-nonconformance", "citation": "§2002:13.7.1"}

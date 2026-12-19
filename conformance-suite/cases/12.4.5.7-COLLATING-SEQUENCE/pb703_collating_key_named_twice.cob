@@ -2,6 +2,7 @@
 *> id: pb703_collating_key_named_twice
 *> rules: [SR-12.4.5.7.3-8, GR-12.4.5.7.4-6, 2002-GR-12.3.4.6.3-6]
 *> accept: [2002]
+*> requires: [A.3-41]
 *> source-format: free
 *> portable: unverified
 *>---

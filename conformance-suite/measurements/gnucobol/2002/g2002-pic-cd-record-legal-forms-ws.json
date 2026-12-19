@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "non-portable-test"}

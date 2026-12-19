@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid MOVE statement", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid MOVE statement", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.5 GR2"}

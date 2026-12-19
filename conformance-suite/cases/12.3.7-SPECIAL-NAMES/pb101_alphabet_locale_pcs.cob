@@ -18,7 +18,7 @@
        PROGRAM-ID. PB101LC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS LOC.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS LOC.
        SPECIAL-NAMES.
            ALPHABET LOC IS LOCALE.
        DATA DIVISION.
@@ -33,6 +33,7 @@
        01 W-O1 PIC 9(6).
        01 W-O2 PIC 9(6).
        01 W-O3 PIC 9(6).
+       01  W-I-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            IF W-A < W-Z DISPLAY "apple < Zebra" ELSE DISPLAY "apple >= Zebra" END-IF.
@@ -46,7 +47,8 @@
            MOVE "Apple" TO W-E(4).
            SORT W-E ASCENDING.
            PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 4
-               DISPLAY "SORT" W-I "=" W-E(W-I)
+               MOVE W-I TO W-I-E
+               DISPLAY "SORT" W-I-E "=" W-E(W-I)
            END-PERFORM.
            MOVE FUNCTION MAX("Zebra" "apple" "zebra") TO W-M.
            DISPLAY "MAX=" W-M.

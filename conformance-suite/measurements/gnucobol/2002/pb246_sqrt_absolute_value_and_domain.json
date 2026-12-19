@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:15.68.3 RV2"}

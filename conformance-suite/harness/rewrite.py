@@ -479,6 +479,43 @@ SECTION_AFTER_WS = r"(LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTI
 SECTION_AFTER_LS = r"(LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION"
 
 
+def suite_computer(lines: list[str], form: Form = FIXED) -> tuple[list[str], bool]:
+    """`lines` with each computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph written as the suite's placeholder
+    (`cobol_source.SUITE_COMPUTER`), and whether any was: the formation of a computer-name is the implementor's (§1985:C.2
+    items 8 and 9; §2002:8.3.1.1.2 p1; `cobol_source.system_name_issues`), so a portable test writes the placeholder,
+    which the harness replaces with each compiler's declared name. The names are read as the lint reads them (the word after the
+    paragraph's period that is no word of the paragraph that follows). A name the program also writes elsewhere, and a
+    line the placeholder would carry past the margin, are SKIPped."""
+    tokens = cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), form.name))
+    names = [tokens[i + 2] for i, t in enumerate(tokens[:-2])
+             if t.kind == cobol_text.WORD and t.upper in ("SOURCE-COMPUTER", "OBJECT-COMPUTER")
+             and tokens[i + 1].kind == cobol_text.PERIOD and tokens[i + 2].kind == cobol_text.WORD
+             and tokens[i + 2].upper not in cobol.NOT_COMPUTER_NAMES and tokens[i + 2].upper != cobol.SUITE_COMPUTER]
+    if not names:
+        return lines, False
+    out = list(lines)
+    for name in names:
+        uses = sum(1 for t in tokens if t.kind == cobol_text.WORD and t.upper == name.upper)
+        if uses != sum(1 for n in names if n.upper == name.upper):
+            raise Skip(f"the computer-name {name.text} is also written outside the computer paragraphs")
+        k = name.line - 1
+        body = form.body(out[k])
+        new = None
+        for at, piece in _outside_literals(out[k], form):
+            m = re.search(r"(?<![A-Za-z0-9_-])" + re.escape(name.text) + r"(?![A-Za-z0-9_-])", piece, re.I)
+            if m:
+                lo = at + m.start()
+                new = body[:lo] + cobol.SUITE_COMPUTER + body[lo + len(name.text):]
+                break
+        if new is None:
+            raise Skip(f"the computer-name {name.text} is not on its token's line")
+        if len(new.rstrip()) > form.margin - len(form.lead):
+            raise Skip(f"the placeholder carries line {k + 1} past column {form.margin}")
+        out[k] = (out[k][:7] + new.rstrip().ljust(65) + out[k][72:]) if form.fixed and len(out[k]) > 72 \
+            else form.rebuild(out[k], new.rstrip() if form.fixed else new)
+    return out, True
+
+
 def rewrite(text: str, suppress: str = "Z") -> str:
     """The rewritten program; raises Skip with the reason when the rewrite does not reach it. Each source unit (a
     PROGRAM-ID, FUNCTION-ID or METHOD-ID paragraph to the next unit paragraph, a contained program a unit of its own) is
@@ -487,13 +524,12 @@ def rewrite(text: str, suppress: str = "Z") -> str:
     a factory's or object's own paragraph hold no statement to rewrite. `suppress` is the character the edited pictures
     suppress with: `Z`, or `*` for the second run that proves each field (`field_suppressed`)."""
     nl = "\r\n" if "\r\n" in text else "\n"
-    lines = text.split(nl)
     form = form_of(text)
+    lines, reached = suite_computer(text.split(nl), form)
     starts = [k for k, x in enumerate(lines) if form.header(x, UNIT)]
     if not starts:
         raise Skip("no PROGRAM-ID paragraph")
     out = lines[:starts[0]]
-    reached = False
     spans = list(zip(starts, starts[1:] + [len(lines)]))
     kinds = [UNIT_KIND.match(form.body(lines[a])).group(1).upper() for a in starts]
     programs = [kind in ("PROGRAM", "FUNCTION") for kind in kinds]
@@ -528,7 +564,7 @@ def rewrite(text: str, suppress: str = "Z") -> str:
         reached = reached or unit is not None
         out += unit if unit is not None else lines[a:b]
     if not reached:
-        raise Skip("no numeric operand found")
+        raise Skip("no numeric operand or computer-name found")
     return nl.join(out)
 
 

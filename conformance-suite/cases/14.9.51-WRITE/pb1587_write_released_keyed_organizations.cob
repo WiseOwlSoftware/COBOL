@@ -2,6 +2,7 @@
 *> id: pb1587_write_released_keyed_organizations
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2, 2002-GR-14.8.47.3-11]
 *> accept: [2002]
+*> requires: [A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

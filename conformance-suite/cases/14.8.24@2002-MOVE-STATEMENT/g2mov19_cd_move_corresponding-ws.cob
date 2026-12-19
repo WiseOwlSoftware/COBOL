@@ -65,13 +65,13 @@
        MAIN.
            MOVE "O" TO F5 OF CG (1) F5 OF CG (2)
            MOVE CORRESPONDING CG TO WG
-           DISPLAY "M1 [" F1 OF WG "] " F2 OF WG " " F3 OF WG " "
-               F5 OF WG " " F6 OF WG " " F7 OF WG
-           DISPLAY "M1S " F1 OF CG F2 OF CG F3 OF CG F7 OF CG
+           DISPLAY "M1 [" F1 OF WG "] " F2 OF WG (1:5) " "
+               F3 OF WG (1:2) " " F5 OF WG " " F6 OF WG " " F7 OF WG
+           DISPLAY "M1S " F1 OF CG F2 OF CG (1:3) F3 OF CG F7 OF CG
            MOVE ALL "=" TO CK
            MOVE CORR WH TO CK
-           DISPLAY "M2 [" F1 OF CK "] " F2 OF CK " " F7 OF CK
+           DISPLAY "M2 [" F1 OF CK "] " F2 OF CK (1:4) " " F7 OF CK
            MOVE ALL "=" TO CK
            MOVE CORR CG TO CK
-           DISPLAY "M3 [" F1 OF CK "] " F2 OF CK " " F7 OF CK
+           DISPLAY "M3 [" F1 OF CK "] " F2 OF CK (1:4) " " F7 OF CK
            STOP RUN.

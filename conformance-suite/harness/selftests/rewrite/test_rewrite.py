@@ -68,9 +68,9 @@ def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
     refmod = T.rewrite(_prog(["01  A PIC 99.", "01  B PIC 99."], ["DISPLAY A (1:1) B."]))
     expect("a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2): left as written, the whole one edited",
            "DISPLAY A (1:1) B-E." in refmod and "A-E" not in refmod, refmod)
-    expect.equal("no numeric operand", _skipped(_prog(["01  A PIC X."], ['DISPLAY "X".'])), "no numeric operand found")
+    expect.equal("no numeric operand", _skipped(_prog(["01  A PIC X."], ['DISPLAY "X".'])), "no numeric operand or computer-name found")
     expect.equal("a numeric-edited item is displayed as it is, so there is no operand",
-                 _skipped(_prog(["01  A PIC 99.9."], ["DISPLAY A."])), "no numeric operand found")
+                 _skipped(_prog(["01  A PIC 99.9."], ["DISPLAY A."])), "no numeric operand or computer-name found")
     expect("an edited name the program already uses", "already used" in (_skipped(_prog(
         ["01  A PIC 99.", "01  A-E PIC X."], ["DISPLAY A."])) or ""))
     try:
@@ -360,7 +360,7 @@ def case_16_an_item_with_blank_when_zero_is_numeric_edited_and_left_alone(expect
     for clause in ("BLANK WHEN ZERO", "BLANK ZERO"):
         for pic in ("9(3)", "9", "99V9"):
             expect.equal(f"PIC {pic} {clause} is not rewritten",
-                         _skipped(_prog([f"01  W PIC {pic} {clause}."], ["DISPLAY W."])), "no numeric operand found")
+                         _skipped(_prog([f"01  W PIC {pic} {clause}."], ["DISPLAY W."])), "no numeric operand or computer-name found")
     got = T.rewrite(_prog(["01  W PIC 9(3) BLANK WHEN ZERO.", "01  N PIC 99."], ["DISPLAY W N."]))
     expect("beside a plain numeric item only the plain item is routed", "DISPLAY W N-E." in got and "W-E" not in got, got)
 
@@ -410,9 +410,9 @@ def case_20_a_computational_item_with_a_picture_shows_its_value(expect):
     expect("binary and packed items are shown through a signed or zero-suppressed edited item", all(s in got for s in (
         "01  B-E PIC +9999.", "01  P-E PIC ZZ9.", "01  Q-E PIC +99.99.")), got)
     floating = _skipped(_prog(["01  F COMP-1.", "01  G COMP-2."], ["DISPLAY F G."]))
-    expect.equal("a floating-point item has no PICTURE to edit and stays", floating, "no numeric operand found")
+    expect.equal("a floating-point item has no PICTURE to edit and stays", floating, "no numeric operand or computer-name found")
     group = _skipped(_prog(["01  G.", "    05 N PIC S9(4) COMP."], ["DISPLAY G."]))
-    expect.equal("a group holding a signed item is not one numeric item and stays", group, "no numeric operand found")
+    expect.equal("a group holding a signed item is not one numeric item and stays", group, "no numeric operand or computer-name found")
     counter = T.rewrite(_prog(["01  C PIC 9(4) COMP."], ["DISPLAY C."]))
     expect("an unsigned binary item is zero-suppressed like a display item", "01  C-E PIC ZZZ9." in counter, counter)
 
@@ -506,6 +506,29 @@ def case_24_a_declared_stdin_reaches_the_run(expect):
     T.verdict(case, root / "work", lambda program, std, beside, stdin: got.append(stdin) or "  7\n")
     expect.equal("the program is run with the test's own input file", got, [case.parent / "t.in"])
 
+
+def case_25_a_computer_name_becomes_the_suite_placeholder(expect):
+    env = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       ENVIRONMENT DIVISION.\n"
+           "       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. MY-BOX.\n       OBJECT-COMPUTER.\n"
+           "           MY-BOX PROGRAM COLLATING SEQUENCE IS NATIVE.\n       DATA DIVISION.\n"
+           "       WORKING-STORAGE SECTION.\n       01  A PIC X.\n       PROCEDURE DIVISION.\n"
+           "           DISPLAY \"MY-BOX\".\n")
+    got = T.rewrite(env)
+    expect("each computer-name, on its paragraph's line or the next, is the placeholder; the literal is kept",
+           "SOURCE-COMPUTER. SUITE-COMPUTER.\n" in got and "           SUITE-COMPUTER PROGRAM COLLATING" in got
+           and 'DISPLAY "MY-BOX".' in got, got)
+    expect("a computer-name alone is enough to rewrite: the numeric pass found nothing", "PIC X." in got, got)
+    clause = env.replace("SOURCE-COMPUTER. MY-BOX.", "SOURCE-COMPUTER. WITH DEBUGGING MODE.")
+    expect("a clause word after the period is no computer-name", "WITH DEBUGGING MODE." in T.rewrite(clause))
+    placeholder = env.replace("MY-BOX", "SUITE-COMPUTER").replace('DISPLAY "SUITE-COMPUTER"', 'DISPLAY "X"')
+    expect.equal("the placeholder already written is left alone", _skipped(placeholder),
+                 "no numeric operand or computer-name found")
+    reused = env.replace("01  A PIC X.", "01  MY-BOX PIC X.")
+    expect("a computer-name the program also writes as another word is skipped",
+           "also written outside the computer paragraphs" in (_skipped(reused) or ""))
+    wide = env.replace("SOURCE-COMPUTER. MY-BOX.", "SOURCE-COMPUTER. MY-BOX" + " " * 22 + "WITH DEBUGGING MODE.")
+    assert max(len(x) for x in wide.split("\n")) == 72
+    expect("a line the placeholder carries past column 72 is skipped", "past column 72" in (_skipped(wide) or ""))
 
 if __name__ == "__main__":
     ensure_utf8()

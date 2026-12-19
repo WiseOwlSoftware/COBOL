@@ -50,6 +50,7 @@
        WORKING-STORAGE SECTION.
        01 W-AL  PIC A(2) VALUE "YY".
        01 W-W   PIC X(2).
+       01 W-B   PIC X(2).
        01 IR.
           05 IG.
              10 FILLER PIC X VALUE "F".
@@ -102,9 +103,12 @@
            MOVE N"QQ" TO GW
            MOVE "R" TO GT (1) GT (2) GT (3).
        SHOW.
+           MOVE "??" TO W-B
+           IF GB = B"11" MOVE "11" TO W-B END-IF
+           IF GB = B"00" MOVE "00" TO W-B END-IF
            MOVE "??" TO W-W
            IF GW = N"QQ" MOVE "QQ" TO W-W END-IF
            IF GW = SPACES MOVE "SP" TO W-W END-IF
-           DISPLAY "[" IG (1:1) "][" GX "][" GN "][" GL "][" GK "]["
-               GE "][" GA "][" GB "][" GT (1) GT (2) GT (3) "] "
-               W-W.
+           DISPLAY "[" IG (1:1) "][" GX "][" GN (1:2) "][" GL
+               "][" GK "][" GE "][" GA "][" W-B "]["
+               GT (1) GT (2) GT (3) "] " W-W.

@@ -2,6 +2,7 @@
       *> id: pb242_delete_lock_release_indexed
       *> rules: [GR-14.9.10.4-7, 2002-GR-14.8.9.3-7]
       *> accept: [2002]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

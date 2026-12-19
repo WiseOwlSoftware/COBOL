@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid RETURNING field", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: invalid RETURNING field", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR3d"}
