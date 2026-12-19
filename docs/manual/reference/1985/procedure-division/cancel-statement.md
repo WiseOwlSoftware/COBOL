@@ -11,52 +11,58 @@ Defined in Inter-Program Communication module ([§1985:X.5.3](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CANCEL statement makes sure that the next CALL of a program finds it in its initial state. A called program
+normally keeps its data between calls; after a CANCEL its Working-Storage items have their initial values again, and
+the files it left open are closed.
+
+A program uses CANCEL to start a called program afresh, or to close the files a called program left open.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔        ╭ identifier-1 ╮   ╗
 ║ <u>CANCEL</u> ┤              ├ … ║
 ╚        ╰ literal-1    ╯   ╝
 </pre>
+
+The whole statement is drawn in a double-line box (║): it belongs to the high level of the Inter-Program Communication module ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so CANCEL is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Naming the program.** The general format is shown under Syntax
+([§1985:X.5.3.2](../../../../standard/1985/section-x/#x-5-3-2)). Literal-1 must be a nonnumeric literal
+([§1985:X.5.3.3 SR1](../../../../standard/1985/section-x/#x-5-3-3-sr1)), and identifier-1 must reference an
+alphanumeric data item ([§1985:X.5.3.3 SR2](../../../../standard/1985/section-x/#x-5-3-3-sr2)). The literal, or the
+content of identifier-1, identifies the program to cancel
+([§1985:X.5.3.4 GR1](../../../../standard/1985/section-x/#x-5-3-4-gr1)). The program must be one that the program
+executing the CANCEL could call, under the scope of names rules of the
+[CALL statement](../call-statement/) ([§1985:X.5.3.4 GR3](../../../../standard/1985/section-x/#x-5-3-4-gr3)).
 
-**General format**
+**What a CANCEL does.** After an explicit or implicit CANCEL, the program has no logical relationship to the run unit.
+If it is called again, it is in its initial state
+([§1985:X.5.3.4 GR2](../../../../standard/1985/section-x/#x-5-3-4-gr2)). Only a later CALL of the program sets up
+the relationship again ([§1985:X.5.3.4 GR6](../../../../standard/1985/section-x/#x-5-3-4-gr6)). Every program
+contained in the cancelled program is cancelled too, as if a CANCEL were executed for each of them in the reverse of
+the order in which they appear in the separately compiled program
+([§1985:X.5.3.4 GR4](../../../../standard/1985/section-x/#x-5-3-4-gr4)). For each file of the program's internal
+file connectors that is open, an implicit CLOSE with no optional phrases is executed, and no USE procedure for those
+files runs ([§1985:X.5.3.4 GR10](../../../../standard/1985/section-x/#x-5-3-4-gr10)). The data items of external
+data records the program describes keep their contents
+([§1985:X.5.3.4 GR9](../../../../standard/1985/section-x/#x-5-3-4-gr9)).
 
-- `1985-FMT-X.5.3.2` [§1985:X.5.3.2](../../../../standard/1985/section-x/#x-5-3-2): the general format (see Syntax)
+**When a program is cancelled.** A called program is cancelled in three ways: it is the operand of a CANCEL
+statement, its run unit ends, or it has the initial attribute and executes EXIT PROGRAM
+([§1985:X.5.3.4 GR7](../../../../standard/1985/section-x/#x-5-3-4-gr7)). A CANCEL that names a program not called in
+this run unit, or one already cancelled, does nothing, and control goes to the next executable statement
+([§1985:X.5.3.4 GR8](../../../../standard/1985/section-x/#x-5-3-4-gr8)).
 
-**Syntax rules**
-
-- `1985-SR-X.5.3.3-1` [§1985:X.5.3.3 SR1](../../../../standard/1985/section-x/#x-5-3-3-sr1): Literal-1 must be a nonnumeric literal.
-- `1985-SR-X.5.3.3-2` [§1985:X.5.3.3 SR2](../../../../standard/1985/section-x/#x-5-3-3-sr2): Identifier-1 must reference an alphanumeric data item.
-
-**General rules**
-
-- `1985-GR-X.5.3.4-1` [§1985:X.5.3.4 GR1](../../../../standard/1985/section-x/#x-5-3-4-gr1): Literal-1 or the content of the data item referenced by identifier-1 identifies the program to be cancelled.
-- `1985-GR-X.5.3.4-2` [§1985:X.5.3.4 GR2](../../../../standard/1985/section-x/#x-5-3-4-gr2): Subsequent to the execution of an explicit or implicit CANCEL statement, the program referred to therein ceases to have any logical relationship to the run unit in which the CANCEL statement appears. If the program referenced by a successfully executed explicit or implicit CANCEL statement in a run unit is subsequently called in that run unit, that program is in its initial state. (See page X-10, Initial State of a Program.)
-- `1985-GR-X.5.3.4-3` [§1985:X.5.3.4 GR3](../../../../standard/1985/section-x/#x-5-3-4-gr3): A program named in a CANCEL statement in another program must be callable by that other program. (See page X-4, Scope of Names, and page X-27, The CALL Statement.)
-- `1985-GR-X.5.3.4-4` [§1985:X.5.3.4 GR4](../../../../standard/1985/section-x/#x-5-3-4-gr4): When an explicit or implicit CANCEL statement is executed, all programs contained within the program referenced by the CANCEL statement are also cancelled. The result is the same as if a valid CANCEL statement were executed for each contained program in the reverse order in which the programs appear in the separately compiled program.
-- `1985-GR-X.5.3.4-5` [§1985:X.5.3.4 GR5](../../../../standard/1985/section-x/#x-5-3-4-gr5): A program named in the CANCEL statement must not refer directly or indirectly to any program that has been called and has not yet executed an EXIT PROGRAM statement.
-- `1985-GR-X.5.3.4-6` [§1985:X.5.3.4 GR6](../../../../standard/1985/section-x/#x-5-3-4-gr6): A logical relationship to a cancelled program is established only by execution of a subsequent CALL statement naming that program.
-- `1985-GR-X.5.3.4-7` [§1985:X.5.3.4 GR7](../../../../standard/1985/section-x/#x-5-3-4-gr7): A called program is cancelled either by being referred to as the operand of a CANCEL statement, by the termination of the run unit of which the program is a member, or by execution of an EXIT PROGRAM statement in a called program that possesses the initial attribute.
-- `1985-GR-X.5.3.4-8` [§1985:X.5.3.4 GR8](../../../../standard/1985/section-x/#x-5-3-4-gr8): No action is taken when an explicit or implicit CANCEL statement is executed naming a program that has not been called in this run unit or has been called and is at present cancelled. Control is transferred to the next executable statement following the explicit CANCEL statement.
-- `1985-GR-X.5.3.4-9` [§1985:X.5.3.4 GR9](../../../../standard/1985/section-x/#x-5-3-4-gr9): The contents of data items in external data records described by a program are not changed when that program is cancelled.
-- `1985-GR-X.5.3.4-10` [§1985:X.5.3.4 GR10](../../../../standard/1985/section-x/#x-5-3-4-gr10): During execution of an explicit or implicit CANCEL statement, an implicit CLOSE statement without any optional phrases is executed for each file in the open mode that is associated with an internal file connector in the program named in the explicit CANCEL statement. Any USE procedures associated with any of these files are not executed.
+**Programs still active.** The program named must not refer, directly or indirectly, to a program that has been
+called and has not yet executed EXIT PROGRAM ([§1985:X.5.3.4 GR5](../../../../standard/1985/section-x/#x-5-3-4-gr5)).
+A program cannot cancel a program that is still running.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -76,7 +82,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the rules leave the result to the implementor, WiseOwl COBOL decides as follows:
 
+- **Cancelling an active program** (DOC-A.1-18): a CANCEL that names a program that has been called and has not yet
+  returned, which GR5 forbids, does not cancel it. The run unit ends abnormally, and the program is never left half
+  cancelled.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -98,8 +108,42 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first CANCEL names COUNTER before it has been called, so it does nothing
+([§1985:X.5.3.4 GR8](../../../../standard/1985/section-x/#x-5-3-4-gr8)). COUNTER keeps TIMES-CALLED between the
+first two calls ([§1985:X.5.2.4 GR5](../../../../standard/1985/section-x/#x-5-2-4-gr5)). The second CANCEL returns it
+to its initial state, so the third call starts again from the VALUE clause's zero
+([§1985:X.5.3.4 GR2](../../../../standard/1985/section-x/#x-5-3-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CANCDEMO.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CANCEL "COUNTER".
+           CALL "COUNTER".
+           CALL "COUNTER".
+           CANCEL "COUNTER".
+           CALL "COUNTER".
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TIMES-CALLED PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       COUNT-PARA.
+           ADD 1 TO TIMES-CALLED.
+           DISPLAY "COUNTER " TIMES-CALLED.
+           EXIT PROGRAM.
+       END PROGRAM COUNTER.
+       END PROGRAM CANCDEMO.
+```
+
+```text
+COUNTER 1
+COUNTER 2
+COUNTER 1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.23](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SET statement has three jobs. It sets and moves the indexes a program uses to reach table elements (formats 1
+and 2). It turns external switches on and off (format 3). It gives a conditional variable the value of one of its
+condition-names (format 4).
+
+A program uses SET to position an index before a SEARCH or a loop, to step an index up or down a table, and to save
+an index's position in an integer item or an index data item. Format 4 lets a program write `SET END-OF-FILE TO TRUE`
+in place of a MOVE of the condition-name's value.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -55,36 +54,65 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 ║ <u>SET</u> { condition-name-1 } … <u>TO</u> <u>TRUE</u> ║
 </pre>
+
+Format 4 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+implements the high level, so the format is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.23.2](../../../../standard/1985/section-vi-6/#vi-6-23-2)). What the rules say of index-name-1, identifier-1
+and index-name-3 applies to every repetition of them in one statement ([§1985:VI.6.23.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr1)).
 
-**General format**
+### Indexes (formats 1 and 2)
 
-- `1985-FMT-VI.6.23.2` [§1985:VI.6.23.2](../../../../standard/1985/section-vi-6/#vi-6-23-2): the general format (see Syntax)
+**Operands.** An index-name belongs to the table whose OCCURS clause names it in its INDEXED BY phrase
+([§1985:VI.6.23.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr1)). Identifier-1 and identifier-2 must each be an index data item or an elementary
+integer item ([§1985:VI.6.23.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr2)), and identifier-3 must be an elementary numeric integer
+([§1985:VI.6.23.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr3)). Integer-1 and integer-2 may be signed, but integer-1 must be positive
+([§1985:VI.6.23.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr4)).
 
-**Syntax rules**
+**Valid values.** After a format 1 SET, index-name-1 must refer to an element of its table. Before the SET,
+index-name-2 must refer to an element of its own table. Index-name-3 must refer to an element of its table both before
+and after a format 2 SET ([§1985:VI.6.23.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr2)). Only a PERFORM or a SEARCH statement may leave an index
+outside the range of its table.
 
-- `1985-SR-VI.6.23.3-1` [§1985:VI.6.23.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr1): All references to index-name-1, identifier-1, and index-name-3 apply equally to all recursions thereof.
-- `1985-SR-VI.6.23.3-2` [§1985:VI.6.23.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr2): Identifier-1 and identifier-2 must each reference an index data item or an elementary item described as an integer.
-- `1985-SR-VI.6.23.3-3` [§1985:VI.6.23.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr3): Identifier-3 must reference an elementary numeric integer.
-- `1985-SR-VI.6.23.3-4` [§1985:VI.6.23.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr4): Integer-1 and integer-2 may be signed. Integer-1 must be positive.
-- `1985-SR-VI.6.23.3-5` [§1985:VI.6.23.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr5): Mnemonic-name-1 must be associated with an external switch, the status of which can be altered. The implementor defines which external switches can be referenced by the SET statement.
-- `1985-SR-VI.6.23.3-6` [§1985:VI.6.23.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr6): Condition-name-1 must be associated with a conditional variable.
+**Format 1: SET ... TO.** The combinations it allows are these ([§1985:VI.6.23.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr5)), each governed by a
+part of [§1985:VI.6.23.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr3):
 
-**General rules**
+| Sending item | To an integer data item | To an index | To an index data item |
+|---|---|---|---|
+| Integer literal | not allowed (3c) | allowed (3a) | not allowed (3b) |
+| Integer data item | not allowed (3c) | allowed (3a) | not allowed (3b) |
+| Index | allowed (3c) | allowed (3a) | allowed, no conversion (3b) |
+| Index data item | not allowed (3c) | allowed, no conversion (3a) | allowed, no conversion (3b) |
 
-- `1985-GR-VI.6.23.4-1` [§1985:VI.6.23.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr1): Index-names are associated with a given table by being specified in the INDEXED BY phrase of the OCCURS clause for that table.
-- `1985-GR-VI.6.23.4-2` [§1985:VI.6.23.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr2): If index-name-1 is specified, the value of the index after the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-1. The value of the index associated with an index-name after the execution of a PERFORM or SEARCH statement may be set to an occurrence number that is outside the range of its associated table. (See page VI-109, The PERFORM Statement, and page VI-122, The SEARCH Statement.) If index-name-2 is specified, the value of the index before the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-2. If index-name-3 is specified, the value of the index both before and after the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-3.
-- `1985-GR-VI.6.23.4-3` [§1985:VI.6.23.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr3): In format 1, the following action occurs: a. Index-name-1 is set to a value causing it to refer to the table element that corresponds in occurrence number to the table element referenced by index-name-2, identifier-2, or integer-1. If identifier-2 references an index data item, or if index-name-2 is related to the same table as index-name-1, no conversion takes place. b. If identifier-1 references an index data item, it may be set equal to either the content of index-name-2 or identifier-2 where identifier-2 also references an index data item; no conversion takes place in either case. c. If identifier-1 does not reference an index data item, it may be set only to an occurrence number that corresponds to the value of index-name-2. Neither identifier-2 nor integer-1 can be used in this case. d. The process is repeated for each recurrence of index-name-1 or identifier-1, if specified. Each time, the value of index-name-2 or the data item referenced by identifier-2 is used as it was at the beginning of the execution of the statement. Any subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed.
-- `1985-GR-VI.6.23.4-4` [§1985:VI.6.23.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr4): In format 2, the content of index-name-3 is incremented (UP BY) or decremented (DOWN BY) by a value that corresponds to the number of occurrences represented by the value of integer-2 or the data item referenced by identifier-3; thereafter, the process is repeated for each recurrence of index-name-3. For each repetition the value of the data item referenced by identifier-3 is used as it was at the beginning of the execution of the statement.
-- `1985-GR-VI.6.23.4-5` [§1985:VI.6.23.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr5): Data in the following table represents the validity of various operand combinations in format 1 of the SET statement. The general rule reference indicates the applicable general rule. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowspan="2"&gt;SENDING ITEM&lt;/th&gt; &lt;th colspan="3"&gt;RECEIVING ITEM&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;INTEGER DATA ITEM&lt;/th&gt; &lt;th&gt;INDEX&lt;/th&gt; &lt;th&gt;INDEX DATA ITEM&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;Integer literal&lt;/td&gt;&lt;td&gt;No/3c&lt;/td&gt;&lt;td&gt;Valid/3a&lt;/td&gt;&lt;td&gt;No/3b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;Integer data item&lt;/td&gt;&lt;td&gt;No/3c&lt;/td&gt;&lt;td&gt;Valid/3a&lt;/td&gt;&lt;td&gt;No/3b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;Index&lt;/td&gt;&lt;td&gt;Valid/3c&lt;/td&gt;&lt;td&gt;Valid/3a&lt;/td&gt;&lt;td&gt;Valid/3b&amp;#42;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;Index data item&lt;/td&gt;&lt;td&gt;No/3c&lt;/td&gt;&lt;td&gt;Valid/3a&amp;#42;&lt;/td&gt;&lt;td&gt;Valid/3b&amp;#42;&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 1: Validity of Operand Combinations in Format 1 SET Statements \\* No conversion takes place &lt;u&gt;FORMAT 3&lt;/u&gt;:
-- `1985-GR-VI.6.23.4-6` [§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6): The status of each external switch associated with the specified mnemonic-name-1 is modified such that the truth value resultant from evaluation of a condition-name associated with that switch will reflect an on status if the ON phrase is specified, or an off status if the OFF phrase is specified. (See page VI-58, Switch-Status Condition.) &lt;u&gt;FORMAT 4&lt;/u&gt;:
-- `1985-GR-VI.6.23.4-7` [§1985:VI.6.23.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr7): The literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable according to the rules of the VALUE clause (see page VI-48, The VALUE Clause). If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the first literal that appears in the VALUE clause.
-- `1985-GR-VI.6.23.4-8` [§1985:VI.6.23.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr8): If multiple condition-names are specified, the results are the same as if a separate SET statement had been written for each condition-name-1 in the same order as specified in the SET statement.
+- An index receiving a value is set to refer to the element whose occurrence number is that of the element
+  index-name-2, identifier-2 or integer-1 refers to. If identifier-2 is an index data item, or index-name-2 belongs to
+  the same table, the value is copied without conversion (3a).
+- An index data item receives the content of an index or of another index data item, without conversion (3b).
+- An integer data item receives only the occurrence number that an index refers to; it cannot be set from
+  identifier-2 or integer-1 (3c).
+- With more than one receiving operand, each receives the value the sending operand had when the statement began.
+  Subscripts of each identifier-1 are evaluated immediately before that item is changed (3d).
+
+**Format 2: SET ... UP BY / DOWN BY.** The statement adds to (UP BY) or subtracts from (DOWN BY) each index-name-3 the
+number of occurrences that integer-2 or identifier-3 gives. Each repetition uses the value identifier-3 had when the
+statement began ([§1985:VI.6.23.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr4)).
+
+### External switches (format 3)
+
+Mnemonic-name-1 must name an external switch whose status can be changed; the implementor defines which switches
+SET may reference ([§1985:VI.6.23.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr5)). SET ... TO ON gives the switch an on status and SET ... TO OFF an
+off status, as the switch-status condition then reports ([§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6)).
+
+### Condition-names (format 4)
+
+Condition-name-1 must belong to a conditional variable ([§1985:VI.6.23.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-23-3-sr6)). SET ... TO TRUE places the
+literal of the condition-name's VALUE clause in the conditional variable, following the rules of the VALUE clause. If
+the VALUE clause has more than one literal, the variable receives the first ([§1985:VI.6.23.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr7)). Several
+condition-names act as separate SET statements, in the order written ([§1985:VI.6.23.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr8)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -98,7 +126,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+An index holds the occurrence number of the element it refers to, as a signed 64-bit value (the conformance
+statement's entry **DOC-A.1-128**), so an index that a PERFORM or SEARCH statement steps past the end of its table
+still holds an exact value.
 
+The external switches that format 3 can reference are `SWITCH-0` through `SWITCH-36` and `UPSI-0` through `UPSI-7`,
+and SET may reference every one of them (entries **DOC-A.1-189** and **DOC-A.1-191**). A switch's initial status comes
+from the environment variable named after it (`COBOL_SWITCH_1` for `SWITCH-1`); a SET then governs for the rest of the
+run unit.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -125,8 +160,51 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+SET LX TO 2 makes the index refer to the second element, and SET LX UP BY 2 moves it on two occurrences, to the fourth
+([§1985:VI.6.23.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr3), [§1985:VI.6.23.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr4)). SET POSITION-NO TO LX stores the occurrence number,
+4, in an integer item (GR3c). SET FINISHED TO TRUE stores "Y", the first literal of the VALUE clause
+([§1985:VI.6.23.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr7)). The last two SET statements turn the switch on and off, and the switch-status
+condition reports each status ([§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SWITCH-1 IS TRACE-SWITCH ON STATUS IS TRACE-ON.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LETTERS     VALUE "ABCDE".
+           05  LETTER  PIC X OCCURS 5 TIMES INDEXED BY LX.
+       01  POSITION-NO PIC 9.
+       01  RUN-STATE   PIC X VALUE "N".
+           88  FINISHED VALUE "Y" "D".
+       PROCEDURE DIVISION.
+       SHOW-SET.
+           SET LX TO 2.
+           DISPLAY LETTER (LX).
+           SET LX UP BY 2.
+           DISPLAY LETTER (LX).
+           SET POSITION-NO TO LX.
+           DISPLAY POSITION-NO.
+           SET FINISHED TO TRUE.
+           DISPLAY RUN-STATE.
+           SET TRACE-SWITCH TO ON.
+           IF TRACE-ON DISPLAY "TRACE ON".
+           SET TRACE-SWITCH TO OFF.
+           IF NOT TRACE-ON DISPLAY "TRACE OFF".
+           STOP RUN.
+```
+
+```text
+B
+D
+4
+Y
+TRACE ON
+TRACE OFF
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

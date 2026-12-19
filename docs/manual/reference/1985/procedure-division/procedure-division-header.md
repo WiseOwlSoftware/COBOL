@@ -11,8 +11,16 @@ Defined in Inter-Program Communication module ([§1985:X.5.1](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Procedure Division header begins the Procedure Division. In a program that another program calls with a USING
+phrase, the header's USING phrase names the Linkage Section items that receive the parameters:
+
+```cobol
+       PROCEDURE DIVISION USING data-name-1 data-name-2.
+```
+
+The USING phrase is needed only when the program is called by a CALL statement that has a USING phrase. The names in
+the header and the operands of the [CALL statement](../call-statement/) correspond by position, not by name. This page
+gives the rules of the Inter-Program Communication module for the header and for the Linkage Section items it names.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,19 +32,32 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The names in the USING phrase.** Each data-name-1 must be a level 01 or level 77 entry of the Linkage Section. A name
+may appear only once in the phrase. Its data description entry must not have a REDEFINES clause, though another
+Linkage Section entry may redefine it ([§1985:X.5.1 p4](../../../../standard/1985/section-x/#x-5-1-p4)). Level 1 must
+allow at least five data-names in the USING phrase of the header and in the USING phrase of the CALL statement
+([§1985:X.5.1 p6](../../../../standard/1985/section-x/#x-5-1-p6)).
 
-**Syntax rules**
+**How a parameter arrives.** When the CALL statement passes the parameter by content, its value is moved, when the CALL
+is executed, into a storage item the system provides with the attributes the Linkage Section gives data-name-1. The
+data description of a BY CONTENT parameter in the CALL must be the same as that of the corresponding data-name-1,
+with no conversion, extension or truncation
+([§1985:X.5.1 GR1](../../../../standard/1985/section-x/#x-5-1-gr1)). When the CALL passes the parameter by
+reference, the called program behaves as if data-name-1 occupies the same storage as the caller's item, and the two
+descriptions must describe the same number of character positions
+([§1985:X.5.1 GR2](../../../../standard/1985/section-x/#x-5-1-gr2)). In both cases the called program always reads
+data-name-1 by its own Linkage Section description
+([§1985:X.5.1 GR3](../../../../standard/1985/section-x/#x-5-1-gr3)).
 
-- `1985-SR-X.5.1-p4` [§1985:X.5.1 p4](../../../../standard/1985/section-x/#x-5-1-p4): Data-name-1 must be defined as a level 01 entry or a level 77 entry in the Linkage Section. A particular user-defined word may not appear more than once as data-name-1. The data description entry for data-name-1 must not contain a REDEFINES clause. Data-name-1 may, however, be the object of a REDEFINES clause elsewhere in the Linkage Section.
-- `1985-SR-X.5.1-p6` [§1985:X.5.1 p6](../../../../standard/1985/section-x/#x-5-1-p6): In level 1 at least five data-names must be permitted in the USING phrase of the Procedure Division header and in the USING phrase of the CALL statement.
+**Which Linkage Section items a program can use.** The Procedure Division may refer to a Linkage Section item only if
+([§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4)):
 
-**General rules**
+- it is an operand of the header's USING phrase, or subordinate to one;
+- it is defined by a REDEFINES or RENAMES clause whose object is such an item, or it is subordinate to an item so
+  defined; or
+- it is a condition-name or index-name associated with one of those items.
 
-- `1985-GR-X.5.1-1` [§1985:X.5.1 GR1](../../../../standard/1985/section-x/#x-5-1-gr1): If the reference to the corresponding data item in the CALL statement declares the parameter to be passed by content, the value of the item is moved when the CALL statement is executed and placed into a system-defined storage item possessing the attributes declared in the Linkage Section for data-name-1. The data description of each parameter in the BY CONTENT phrase of the CALL statement must be the same, meaning no conversion or extension or truncation, as the data description of the corresponding parameter in the USING phrase of the Procedure Division header. (See page X-27, The CALL Statement.)
-- `1985-GR-X.5.1-2` [§1985:X.5.1 GR2](../../../../standard/1985/section-x/#x-5-1-gr2): If the reference to the corresponding data item in the CALL statement declares the parameter to be passed by reference, the object program operates as if the data item in the called program occupies the same storage area as the data item in the calling program. The description of the data item in the called program must describe the same number of character positions as described by the description of the corresponding data item in the calling program.
-- `1985-GR-X.5.1-3` [§1985:X.5.1 GR3](../../../../standard/1985/section-x/#x-5-1-gr3): At all times in the called program, references to data-name-1 are resolved in accordance with the description of the item given in the Linkage Section of the called program.
-- `1985-GR-X.5.1-4` [§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4): Data items defined in the Linkage Section of the called program may be referenced within the Procedure Division of that program if, and only if, they satisfy one of the following conditions: a. They are operands of the USING phrase of the Procedure Division header. b. They are subordinate to operands of the USING phrase of the Procedure Division header. c. They are defined with a REDEFINES or RENAMES clause, the object of which satisfies the above conditions. d. They are items subordinate to any item which satisfies the condition in rule 4c. e. They are condition-names or index-names associated with data items that satisfy any of the above four conditions.
+The Procedure Division cannot refer to any other Linkage Section item.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -66,7 +87,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+Most entries above decide points of the later editions. For a COBOL-85 program, one matters: besides a COBOL CALL, the
+only other activator of a WiseOwl COBOL program is a .NET program, which calls the program's generated entry point and
+passes the parameters the header names (DOC-A.1-141). The [.NET interoperability](../../../../dotnet-interop/) chapter
+describes it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -84,8 +108,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+SHOWDATE names two Linkage Section items in its header. They receive DATE-TEXT and SHOWN-DATE by position, both by
+reference ([§1985:X.5.1 GR2](../../../../standard/1985/section-x/#x-5-1-gr2)). IN-PARTS redefines IN-DATE, so
+SHOWDATE can refer to it and to its subordinate items
+([§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4)). The stores into OUT-DATE's subordinate items
+change SHOWN-DATE in the calling program.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PDHDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-TEXT    PIC X(6) VALUE "861225".
+       01  SHOWN-DATE   PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "SHOWDATE" USING DATE-TEXT SHOWN-DATE.
+           DISPLAY SHOWN-DATE.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWDATE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  IN-DATE      PIC X(6).
+       01  IN-PARTS REDEFINES IN-DATE.
+           05  IN-YY    PIC XX.
+           05  IN-MM    PIC XX.
+           05  IN-DD    PIC XX.
+       01  OUT-DATE.
+           05  OUT-DD   PIC XX.
+           05  SLASH-1  PIC X.
+           05  OUT-MM   PIC XX.
+           05  SLASH-2  PIC X.
+           05  OUT-YY   PIC XX.
+       PROCEDURE DIVISION USING IN-DATE OUT-DATE.
+       FORMAT-PARA.
+           MOVE IN-DD TO OUT-DD.
+           MOVE "/" TO SLASH-1 SLASH-2.
+           MOVE IN-MM TO OUT-MM.
+           MOVE IN-YY TO OUT-YY.
+           EXIT PROGRAM.
+       END PROGRAM SHOWDATE.
+       END PROGRAM PDHDEMO.
+```
+
+```text
+25/12/86
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

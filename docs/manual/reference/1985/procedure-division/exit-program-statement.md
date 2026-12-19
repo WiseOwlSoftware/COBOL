@@ -11,19 +11,17 @@ Defined in Inter-Program Communication module ([§1985:X.5.4](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The EXIT PROGRAM statement marks the logical end of a called program. When a called program executes it, control
+returns to the calling program, at the statement after the CALL. The called program keeps its data for the next call,
+unless it has the initial attribute.
+
+In a program that no program called, such as the first program of the run unit, EXIT PROGRAM does nothing and
+execution goes on with the next statement. Use [STOP RUN](../stop-statement/) to end the run unit.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>EXIT</u> <u>PROGRAM</u>
 </pre>
@@ -32,23 +30,28 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Where it can appear.** The general format is shown under Syntax
+([§1985:X.5.4.2](../../../../standard/1985/section-x/#x-5-4-2)). When EXIT PROGRAM is one of a consecutive sequence
+of imperative statements in a sentence, it must be the last of them
+([§1985:X.5.4.3 SR1](../../../../standard/1985/section-x/#x-5-4-3-sr1)). It must not appear in a declarative
+procedure whose USE statement has the GLOBAL phrase
+([§1985:X.5.4.3 SR2](../../../../standard/1985/section-x/#x-5-4-3-sr2)). Nor may it be executed within the range of
+such a declarative, except in a program called from within that range
+([§1985:X.5.4.4 GR4](../../../../standard/1985/section-x/#x-5-4-4-gr4); the 1993 amendment X3.23b added this rule).
 
-**General format**
+**In a program that no program called.** EXIT PROGRAM lets execution continue with the next executable statement
+([§1985:X.5.4.4 GR1](../../../../standard/1985/section-x/#x-5-4-4-gr1)).
 
-- `1985-FMT-X.5.4.2` [§1985:X.5.4.2](../../../../standard/1985/section-x/#x-5-4-2): the general format (see Syntax)
+**In a called program.** In a called program without the initial attribute, execution continues with the next
+executable statement after the CALL statement in the calling program
+([§1985:X.5.4.4 GR2](../../../../standard/1985/section-x/#x-5-4-4-gr2)). The calling program's state is what it was
+when it executed the CALL, except for the data items and files the two programs share. The called program's state is
+unchanged, except that the ends of the ranges of all PERFORM statements it executed are treated as reached, so the
+next call starts with no PERFORM active.
 
-**Syntax rules**
-
-- `1985-SR-X.5.4.3-1` [§1985:X.5.4.3 SR1](../../../../standard/1985/section-x/#x-5-4-3-sr1): If an EXIT PROGRAM statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence.
-- `1985-SR-X.5.4.3-2` [§1985:X.5.4.3 SR2](../../../../standard/1985/section-x/#x-5-4-3-sr2): The EXIT PROGRAM statement must not appear in a declarative procedure in which the GLOBAL phrase is specified.
-
-**General rules**
-
-- `1985-GR-X.5.4.4-1` [§1985:X.5.4.4 GR1](../../../../standard/1985/section-x/#x-5-4-4-gr1): If the EXIT PROGRAM statement is executed in a program which is not under the control of a calling program, the EXIT PROGRAM statement causes execution of the program to continue with the next executable statement.
-- `1985-GR-X.5.4.4-2` [§1985:X.5.4.4 GR2](../../../../standard/1985/section-x/#x-5-4-4-gr2): The execution of an EXIT PROGRAM statement in a called program which does not possess the initial attribute causes execution to continue with the next executable statement following the CALL statement in the calling program. The program state of the calling program is not altered and is identical to that which existed at the time it executed the CALL statement except that the contents of data items and the contents of data files shared between the calling and called program may have been changed. The program state of the called program is not altered except that the ends of the ranges of all PERFORM statements executed by that called program are considered to have been reached.
-- `1985-GR-X.5.4.4-3` [§1985:X.5.4.4 GR3](../../../../standard/1985/section-x/#x-5-4-4-gr3): Besides the actions specified in general rule 2, the execution of an EXIT PROGRAM statement in a called program which possesses the initial attribute is equivalent also to executing a CANCEL statement referencing that program. (See page X-31, The CANCEL Statement.)
-- `1985-GR-X.5.4.4-4` [§1985:X.5.4.4 GR4](../../../../standard/1985/section-x/#x-5-4-4-gr4): An EXIT PROGRAM statement must not be executed while executing within the range of a declarative procedure in which the GLOBAL phrase is specified, except within a program called while executing within the range of that declarative procedure.
+In a called program with the initial attribute, EXIT PROGRAM also acts as a CANCEL statement that names the program
+([§1985:X.5.4.4 GR3](../../../../standard/1985/section-x/#x-5-4-4-gr3); see the
+[CANCEL statement](../cancel-statement/)). Its files are closed, and the next call finds it in its initial state.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,7 +78,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A WiseOwl COBOL program can also be activated by a .NET host through its generated entry point. When such a program
+executes EXIT PROGRAM, the host's call returns normally and the host continues at its own call site (DOC-A.1-65). The
+[.NET interoperability](../../../../dotnet-interop/) chapter describes the entry point.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -98,8 +103,42 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+No program called EXITDEMO, so its EXIT PROGRAM lets execution go on to the DISPLAY
+([§1985:X.5.4.4 GR1](../../../../standard/1985/section-x/#x-5-4-4-gr1)). TALLY has the initial attribute. Its
+EXIT PROGRAM returns to the statement after each CALL, so the DISPLAY after it never runs
+([§1985:X.5.4.4 GR2](../../../../standard/1985/section-x/#x-5-4-4-gr2)). It also cancels TALLY, so each call finds
+TIMES-CALLED at zero again ([§1985:X.5.4.4 GR3](../../../../standard/1985/section-x/#x-5-4-4-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXITDEMO.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXIT PROGRAM.
+           DISPLAY "MAIN CONTINUES".
+           CALL "TALLY".
+           CALL "TALLY".
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TALLY IS INITIAL PROGRAM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TIMES-CALLED PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       TALLY-PARA.
+           ADD 1 TO TIMES-CALLED.
+           DISPLAY "TALLY " TIMES-CALLED.
+           EXIT PROGRAM.
+           DISPLAY "NOT REACHED".
+       END PROGRAM TALLY.
+       END PROGRAM EXITDEMO.
+```
+
+```text
+MAIN CONTINUES
+TALLY 1
+TALLY 1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

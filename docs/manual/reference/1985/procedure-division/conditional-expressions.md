@@ -11,8 +11,10 @@ Defined in Nucleus module ([§1985:VI.6.3](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A conditional expression is a test with a truth value, true or false. The IF, EVALUATE, PERFORM and SEARCH statements
+use conditional expressions to choose what the program does next. This page describes the simple conditions (relation,
+class, condition-name, switch-status and sign), how NOT, AND and OR combine them into complex conditions, how a series
+of relation conditions can be abbreviated, and the order in which the parts of a condition are evaluated.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,125 +26,266 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### Conditions and truth values
 
-**General rules**
+A conditional expression identifies a condition that the program tests to select between alternate paths of control,
+and it has the truth value true or false. Conditional expressions are written in the EVALUATE, IF, PERFORM and SEARCH
+statements. A condition is either simple or complex, and either kind may be enclosed in any number of paired
+parentheses without changing its kind ([§1985:VI.6.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-p1)).
 
-- `1985-GR-VI.6.3-p1` [§1985:VI.6.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-p1): Conditional expressions identify conditions that are tested to enable the object program to select between alternate paths of control depending upon the truth value of the condition. A conditional expression has a truth value represented by either true or false. Conditional expressions are specified in the EVALUATE, IF, PERFORM, and SEARCH statements. There are two categories of conditions associated with conditional expressions: simple conditions and complex conditions. Each may be enclosed within any number of paired parentheses, in which case its category is not changed.
-- `1985-GR-VI.6.3.1-p1` [§1985:VI.6.3.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-p1): The simple conditions are the relation, class, condition-name, switch-status, and sign conditions. A simple condition has a truth value of true or false. The inclusion in parentheses of simple conditions does not change the simple condition truth value.
+The simple conditions are the relation, class, condition-name, switch-status and sign conditions. Each has the truth
+value true or false, and enclosing one in parentheses does not change its truth value
+([§1985:VI.6.3.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-p1)).
 
-**Syntax rules**
+Several parts of this clause are boxed in the standard, which marks them as its high level
+([notation](../../concepts/notation/)): arithmetic expressions as operands of a relation, the condition-name and sign
+conditions, complex conditions, abbreviated combined relation conditions and the order of evaluation. WiseOwl COBOL
+implements the high level, so all of them are available.
 
-- `1985-SR-VI.6.3.1.1-p1` [§1985:VI.6.3.1.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p1): A relation condition causes a comparison of two operands, each of which may be the data item referenced by an identifier, a literal, the value resulting from an arithmetic expression, or an index-name. A relation condition has a truth value of true if the relation exists between the operands. Comparison of two numeric operands is permitted regardless of the formats specified in their respective USAGE clauses. However, for all other comparisons, the operands must have the same usage. If either of the operands is a group item, the nonnumeric comparison rules apply.
-- `1985-SR-VI.6.3.1.1-p3` [§1985:VI.6.3.1.1 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p3): The first operand (identifier-1, literal-1, arithmetic-expression-1, or index-name-1) is called the subject of the condition; the second operand (identifier-2, literal-2, arithmetic-expression-2, or index-name-2) is called the object of the condition. The relation condition must contain at least one reference to a variable.
-- `1985-SR-VI.6.3.1.1-p4` [§1985:VI.6.3.1.1 p4](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p4): The relational operators specify the type of comparison to be made in a relation condition. A space must precede and follow each reserved word comprising the relational operator. When used, NOT and the next key word or relation character are one relational operator that defines the comparison to be executed for truth value. The following relational operators are equivalent: IS NOT GREATER THAN is equivalent to IS LESS THAN OR EQUAL TO; IS NOT LESS THAN is equivalent to IS GREATER THAN OR EQUAL TO.
+### Relation condition
 
-**General rules**
+<pre style="line-height:1">
+                                ╭ IS [ <u>NOT</u> ] <u>GREATER</u> THAN     ╮
+                                │ IS [ <u>NOT</u> ] &gt;                │
+                                │ IS [ <u>NOT</u> ] <u>LESS</u> THAN        │
+╭ identifier-1                ╮ │ IS [ <u>NOT</u> ] &lt;                │ ╭ identifier-2                ╮
+│ literal-1                   │ │ IS [ <u>NOT</u> ] <u>EQUAL</u> TO         │ │ literal-2                   │
+┤ arithmetic-expression-1     ├ ┤ IS [ <u>NOT</u> ] =                ├ ┤ arithmetic-expression-2     ├
+╰ index-name-1                ╯ │ IS <u>GREATER</u> THAN <u>OR</u> <u>EQUAL</u> TO │ ╰ index-name-2                ╯
+                                │ IS &gt;=                       │
+                                │ IS <u>LESS</u> THAN <u>OR</u> <u>EQUAL</u> TO    │
+                                ╰ IS &lt;=                       ╯
+</pre>
 
-- `1985-GR-VI.6.3.1.1-T1.1` [§1985:VI.6.3.1.1 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-1): Greater than or not greater than \| IS [&lt;u&gt;NOT&lt;/u&gt;] &lt;u&gt;GREATER&lt;/u&gt; THAN&lt;br&gt;IS [&lt;u&gt;NOT&lt;/u&gt;] &amp;gt;
-- `1985-GR-VI.6.3.1.1-T1.2` [§1985:VI.6.3.1.1 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-2): Less than or not less than \| IS [&lt;u&gt;NOT&lt;/u&gt;] &lt;u&gt;LESS&lt;/u&gt; THAN&lt;br&gt;IS [&lt;u&gt;NOT&lt;/u&gt;] &amp;lt;
-- `1985-GR-VI.6.3.1.1-T1.3` [§1985:VI.6.3.1.1 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-3): Equal to or not equal to \| IS [&lt;u&gt;NOT&lt;/u&gt;] &lt;u&gt;EQUAL&lt;/u&gt; TO&lt;br&gt;IS [&lt;u&gt;NOT&lt;/u&gt;] =
-- `1985-GR-VI.6.3.1.1-T1.4` [§1985:VI.6.3.1.1 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-4): Greater than or equal to \| IS &lt;u&gt;GREATER&lt;/u&gt; THAN &lt;u&gt;OR&lt;/u&gt; &lt;u&gt;EQUAL&lt;/u&gt; TO&lt;br&gt;IS &amp;gt;=
-- `1985-GR-VI.6.3.1.1-T1.5` [§1985:VI.6.3.1.1 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-5): Less than or equal to \| IS &lt;u&gt;LESS&lt;/u&gt; THAN &lt;u&gt;OR&lt;/u&gt; &lt;u&gt;EQUAL&lt;/u&gt; TO&lt;br&gt;IS &amp;lt;=
-- `1985-GR-VI.6.3.1.1.1-p1` [§1985:VI.6.3.1.1.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-1-p1): For operands whose class is numeric, a comparison is made with respect to the algebraic value of the operands. The length of the literal or arithmetic expression operands, in terms of the number of digits represented, is not significant. Zero is considered a unique value regardless of the sign.
-- `1985-GR-VI.6.3.1.1.1-p2` [§1985:VI.6.3.1.1.1 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-1-p2): Comparison of these operands is permitted regardless of the manner in which their usage is described. Unsigned numeric operands are considered positive for purposes of comparison.
+A relation condition compares two operands. Each operand is the data item an identifier references, a literal, the
+value of an arithmetic expression, or an index-name. The condition is true if the relation exists between the operands.
+Two numeric operands may be compared whatever their USAGE clauses say; every other comparison needs operands of the same
+usage. If either operand is a group item, the nonnumeric comparison rules apply
+([§1985:VI.6.3.1.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p1)).
 
-**Syntax rules**
+The first operand is the subject of the condition and the second the object. The condition must contain at least one
+reference to a variable, so a relation between two literals is not a valid 1985 relation condition
+([§1985:VI.6.3.1.1 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p3)).
 
-- `1985-SR-VI.6.3.1.1.2-3` [§1985:VI.6.3.1.1.2 SR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-sr3): A noninteger numeric operand cannot be compared to a nonnumeric operand.
+The relational operator says which comparison is made. A space must precede and follow each reserved word of the
+operator. NOT and the word or relation character after it form one relational operator. IS NOT GREATER THAN is
+equivalent to IS LESS THAN OR EQUAL TO, and IS NOT LESS THAN to IS GREATER THAN OR EQUAL TO
+([§1985:VI.6.3.1.1 p4](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p4)). The operators and their meanings are:
 
-**General rules**
+| Meaning | Relational operator |
+|---|---|
+| Greater than or not greater than ([§1985:VI.6.3.1.1 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-1)) | IS [NOT] GREATER THAN, IS [NOT] &gt; |
+| Less than or not less than ([§1985:VI.6.3.1.1 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-2)) | IS [NOT] LESS THAN, IS [NOT] &lt; |
+| Equal to or not equal to ([§1985:VI.6.3.1.1 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-3)) | IS [NOT] EQUAL TO, IS [NOT] = |
+| Greater than or equal to ([§1985:VI.6.3.1.1 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-4)) | IS GREATER THAN OR EQUAL TO, IS &gt;= |
+| Less than or equal to ([§1985:VI.6.3.1.1 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-table-1-row-5)) | IS LESS THAN OR EQUAL TO, IS &lt;= |
 
-- `1985-GR-VI.6.3.1.1.2-1` [§1985:VI.6.3.1.1.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-gr1): If the nonnumeric operand is an elementary data item or a nonnumeric literal, the numeric operand is treated as though it were moved to an elementary alphanumeric data item of the same size as the numeric data item (in terms of standard data format characters), and the content of this alphanumeric data item were then compared to the nonnumeric operand. (See page VI-103, The MOVE Statement, and page VI-31, The PICTURE Character 'P'.)
-- `1985-GR-VI.6.3.1.1.2-2` [§1985:VI.6.3.1.1.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-gr2): If the nonnumeric operand is a group item, the numeric operand is treated as though it were moved to a group item of the same size as the numeric data item (in terms of standard data format characters), and the content of this group item were then compared to the nonnumeric operand. See page VI-103, The MOVE Statement, and page VI-31, The PICTURE Character 'P'.)
-- `1985-GR-VI.6.3.1.1.2-p2` [§1985:VI.6.3.1.1.2 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-p2): The size of an operand is the total number of standard data format characters in the operand. Numeric and nonnumeric operands may be compared only when their usage is the same.
-- `1985-GR-VI.6.3.1.1.2-L2.1` [§1985:VI.6.3.1.1.2 GRL2.1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-grl2-1): Operands of equal size. If the operands are of equal size, comparison effectively proceeds by comparing characters in corresponding character positions starting from the high order end and continuing until either a pair of unequal characters is encountered or the low order end of the operand is reached, whichever comes first. The operands are determined to be equal if all pairs of corresponding characters are equal. The first encountered pair of unequal characters is compared to determine their relative position in the collating sequence. The operand that contains the character that is positioned higher in the collating sequence is considered to be the greater operand.
-- `1985-GR-VI.6.3.1.1.2-L2.2` [§1985:VI.6.3.1.1.2 GRL2.2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-grl2-2): Operands of unequal size. If the operands are of unequal size, comparison proceeds as though the shorter operand were extended on the right by sufficient spaces to make the operands of equal size.
+**Numeric operands.** Numeric operands are compared by their algebraic values. The number of digits of a literal or
+arithmetic expression does not matter, and zero is one value whatever its sign
+([§1985:VI.6.3.1.1.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-1-p1)). The usages of the operands may
+differ, and an unsigned operand counts as positive
+([§1985:VI.6.3.1.1.1 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-1-p2)).
 
-**Syntax rules**
+**Nonnumeric operands.** Two nonnumeric operands, or a numeric and a nonnumeric operand, are compared by the program's
+collating sequence (the OBJECT-COMPUTER paragraph's). The numeric operand must then be an integer data item or an
+integer literal; a noninteger numeric operand cannot be compared with a nonnumeric operand
+([§1985:VI.6.3.1.1.2 SR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-sr3)). The numeric operand is treated as
+if it were moved to an item of its own size in standard data format characters, and that item's content is compared:
 
-- `1985-SR-VI.6.3.1.1.3-p1` [§1985:VI.6.3.1.1.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-p1): Relation tests may be made only between:
+- an elementary alphanumeric item, when the nonnumeric operand is an elementary item or a nonnumeric literal
+  ([§1985:VI.6.3.1.1.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-gr1));
+- a group item, when the nonnumeric operand is a group item
+  ([§1985:VI.6.3.1.1.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-gr2)).
 
-**General rules**
+The size of an operand is its number of standard data format characters, and a numeric and a nonnumeric operand may be
+compared only when their usage is the same
+([§1985:VI.6.3.1.1.2 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-p2)). Operands of equal size are compared
+character by character from the high-order end until a pair differs or the end is reached. They are equal if every pair
+is equal; otherwise the operand whose character of the first unequal pair is higher in the collating sequence is the
+greater ([§1985:VI.6.3.1.1.2 GRL2.1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-grl2-1)). Operands of unequal
+size are compared as if the shorter were extended on the right with spaces
+([§1985:VI.6.3.1.1.2 GRL2.2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-grl2-2)).
 
-- `1985-GR-VI.6.3.1.1.3-1` [§1985:VI.6.3.1.1.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr1): Two index-names. The result is the same as if the corresponding occurrence numbers were compared.
-- `1985-GR-VI.6.3.1.1.3-2` [§1985:VI.6.3.1.1.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr2): An index-name and a numeric data item or numeric literal. The occurrence number that corresponds to the value of the index-name is compared to the data item or literal.
-- `1985-GR-VI.6.3.1.1.3-3` [§1985:VI.6.3.1.1.3 GR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr3): An index data item and an index-name or another index data item. The actual values are compared without conversion.
+**Index-names and index data items.** Relation tests involving them may be made only between these operands
+([§1985:VI.6.3.1.1.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-p1)):
 
-**Syntax rules**
+- two index-names, with the same result as comparing their occurrence numbers
+  ([§1985:VI.6.3.1.1.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr1));
+- an index-name and a numeric data item or numeric literal, comparing the index-name's occurrence number with the item
+  or literal ([§1985:VI.6.3.1.1.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr2));
+- an index data item and an index-name or another index data item, comparing the actual values without conversion
+  ([§1985:VI.6.3.1.1.3 GR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-3-gr3)).
 
-- `1985-SR-VI.6.3.1.2-p3` [§1985:VI.6.3.1.2 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p3): Identifier-1 must reference a data item whose usage is explicitly or implicitly DISPLAY. If identifier-1 is a function-identifier, it must reference an alphanumeric function. When the class condition does not include the word NOT and identifier-1 is a zero-length group item, the result of the class test is always false.
-- `1985-SR-VI.6.3.1.2-p9` [§1985:VI.6.3.1.2 p9](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p9): The class-name-1 test must not be used with an item whose data description describes the item as numeric.
+### Class condition
 
-**General rules**
+<pre style="line-height:1">
+                         ╭ <u>NUMERIC</u>          ╮
+                         │ <u>ALPHABETIC</u>       │
+identifier-1 IS [<u>NOT</u>]    ┤ <u>ALPHABETIC-LOWER</u> ├
+                         │ <u>ALPHABETIC-UPPER</u> │
+                         ╰ class-name-1     ╯
+</pre>
 
-- `1985-GR-VI.6.3.1.2-p1` [§1985:VI.6.3.1.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p1): The class condition determines whether an operand is numeric, alphabetic, alphabetic-lower, alphabetic-upper, or contains only the characters in the set of characters specified by the CLASS clause as defined in the SPECIAL-NAMES paragraph of the Environment Division. The class of an operand is determined as follows:
-- `1985-GR-VI.6.3.1.2-1` [§1985:VI.6.3.1.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr1): An operand is numeric if it consists entirely of the characters 0, 1, 2, 3, ... , 9, with or without an operational sign.
-- `1985-GR-VI.6.3.1.2-2` [§1985:VI.6.3.1.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr2): An operand is alphabetic if it consists entirely of the uppercase letters A, B, C, ... , Z, space, or the lowercase letters a, b, c, ... , z, space, or any combination of the uppercase and lowercase letters and spaces.
-- `1985-GR-VI.6.3.1.2-3` [§1985:VI.6.3.1.2 GR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr3): An operand is alphabetic-lower if it consists entirely of the lowercase letters a, b, c, ... , z, and space.
-- `1985-GR-VI.6.3.1.2-4` [§1985:VI.6.3.1.2 GR4](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr4): An operand is alphabetic-upper if it consists entirely of the uppercase letters A, B, C, ... , Z, and space.
-- `1985-GR-VI.6.3.1.2-p4` [§1985:VI.6.3.1.2 p4](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p4): When used, NOT and the next key word specify one class condition that defines the class test to be executed for truth value; e.g. NOT NUMERIC is a truth test for determining that an operand is nonnumeric. When the class condition includes the word NOT and identifier-1 is a zero-length group item, the result of the class test is always true.
-- `1985-GR-VI.6.3.1.2-5` [§1985:VI.6.3.1.2 GR5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr5): An operand is in conformance to class-name-1, if it consists entirely of the characters listed in the definition of class-name-1 in the SPECIAL-NAMES paragraph. &lt;pre style="line-height:1"&gt; ╭ &lt;u&gt;NUMERIC&lt;/u&gt; ╮ ┤ ├ │ &lt;u&gt;ALPHABETIC&lt;/u&gt; │ identifier-1 IS [&lt;u&gt;NOT&lt;/u&gt;] ┤ &lt;u&gt;ALPHABETIC-LOWER&lt;/u&gt; ├ │ &lt;u&gt;ALPHABETIC-UPPER&lt;/u&gt; │ ┤ ├ ╰ class-name-1 ╯ &lt;/pre&gt;
-- `1985-GR-VI.6.3.1.2-p5` [§1985:VI.6.3.1.2 p5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p5): The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a group item composed of elementary items whose data description indicates the presence of operational sign(s). If the data description of the item being tested does not indicate the presence of an operational sign, the item being tested is determined to be numeric only if the content is numeric and an operational sign is not present. If the data description of the item does indicate the presence of an operational sign, the item being tested is determined to be numeric only if the content is numeric and a valid operational sign is present. Valid operational signs for data items described with the SIGN IS SEPARATE clause are the standard data format characters + and -; the implementor defines what constitutes valid sign(s) for data items not described with the SIGN IS SEPARATE clause.
-- `1985-GR-VI.6.3.1.2-p6` [§1985:VI.6.3.1.2 p6](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p6): The ALPHABETIC test cannot be used with an item whose data description describes the item as numeric. The result of the test is true if the content of the data item referenced by identifier-1 consists entirely of alphabetic characters.
-- `1985-GR-VI.6.3.1.2-p7` [§1985:VI.6.3.1.2 p7](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p7): The ALPHABETIC-LOWER test cannot be used with an item whose data description describes the item as numeric. The result of the test is true if the content of the data item referenced by identifier-1 consists entirely of the lowercase alphabetic characters a through z and space.
-- `1985-GR-VI.6.3.1.2-p8` [§1985:VI.6.3.1.2 p8](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p8): The ALPHABETIC-UPPER test cannot be used with an item whose data description describes the item as numeric. The result of the test is true if the content of the data item referenced by identifier-1 consists entirely of the uppercase alphabetic characters A through Z and space.
-- `1985-GR-VI.6.3.1.3-p1` [§1985:VI.6.3.1.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p1): In a condition-name condition, a conditional variable is tested to determine whether or not its value is equal to one of the values associated with condition-name-1. The general format for the condition-name condition is as follows:
-- `1985-GR-VI.6.3.1.3-p2` [§1985:VI.6.3.1.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p2): If condition-name-1 is associated with a range or ranges of values, then the conditional variable is tested to determine whether or not its value falls in this range, including the end values.
-- `1985-GR-VI.6.3.1.3-p3` [§1985:VI.6.3.1.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p3): The rules for comparing a conditional variable with a condition-name value are the same as those specified for relation conditions.
+The class condition tests whether an operand is numeric, alphabetic, alphabetic-lower or alphabetic-upper, or contains
+only the characters of a class that a CLASS clause of the SPECIAL-NAMES paragraph defines
+([§1985:VI.6.3.1.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p1)). An operand is:
 
-**Syntax rules**
+- numeric if it consists entirely of the digits 0 through 9, with or without an operational sign
+  ([§1985:VI.6.3.1.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr1));
+- alphabetic if it consists entirely of uppercase letters, lowercase letters and spaces, in any combination
+  ([§1985:VI.6.3.1.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr2));
+- alphabetic-lower if it consists entirely of the lowercase letters a through z and space
+  ([§1985:VI.6.3.1.2 GR3](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr3));
+- alphabetic-upper if it consists entirely of the uppercase letters A through Z and space
+  ([§1985:VI.6.3.1.2 GR4](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr4));
+- in conformance with class-name-1 if it consists entirely of the characters that class-name-1's definition lists
+  ([§1985:VI.6.3.1.2 GR5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr5)).
 
-- `1985-SR-VI.6.3.1.4-p1` [§1985:VI.6.3.1.4 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-4-p1): A switch-status condition determines the on or off status of an implementor-defined switch. The implementor-name and the on or off value associated with the condition must be named in the SPECIAL-NAMES paragraph of the Environment Division. The general format for the switch-status condition is as follows:
+Identifier-1 must reference a data item whose usage is DISPLAY, explicitly or implicitly; a function-identifier must
+reference an alphanumeric function. Without NOT, the test of a zero-length group item is always false
+([§1985:VI.6.3.1.2 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p3)). NOT and the class word after it form
+one class test: NOT NUMERIC is true when the operand is not numeric. With NOT, the test of a zero-length group item is
+always true ([§1985:VI.6.3.1.2 p4](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p4)).
 
-**General rules**
+Each test has its own limits:
 
-- `1985-GR-VI.6.3.1.4-p2` [§1985:VI.6.3.1.4 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-4-p2): The result of the test is true if the switch is set to the specified position corresponding to condition-name-1.
-- `1985-GR-VI.6.3.1.5-p1` [§1985:VI.6.3.1.5 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p1): The sign condition determines whether or not the algebraic value of an arithmetic expression is less than, greater than, or equal to zero. The general format for a sign condition is as follows:
-- `1985-GR-VI.6.3.1.5-p2` [§1985:VI.6.3.1.5 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p2): When used, NOT and the next key word specify one sign condition that defines the algebraic test to be executed for truth value; e.g., NOT ZERO is a truth test for a nonzero (positive or negative) value. An operand is positive, if its value is greater than zero, negative if its value is less than zero, and zero if its value is equal to zero. Arithmetic-expression-1 must contain at least one reference to a variable.
+- NUMERIC cannot test an item described as alphabetic, or a group item whose elementary items are described with
+  operational signs. An item described without a sign is numeric only if its content is numeric and carries no sign. An
+  item described with a sign is numeric only if its content is numeric and carries a valid sign. For SIGN IS SEPARATE
+  the valid signs are + and -; for other signed items the implementor defines them
+  ([§1985:VI.6.3.1.2 p5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p5)).
+- ALPHABETIC cannot test an item described as numeric. It is true if the content consists entirely of alphabetic
+  characters ([§1985:VI.6.3.1.2 p6](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p6)).
+- ALPHABETIC-LOWER cannot test an item described as numeric. It is true if the content consists entirely of a through z
+  and space ([§1985:VI.6.3.1.2 p7](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p7)).
+- ALPHABETIC-UPPER cannot test an item described as numeric. It is true if the content consists entirely of A through Z
+  and space ([§1985:VI.6.3.1.2 p8](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p8)).
+- A class-name-1 test must not be used with an item described as numeric
+  ([§1985:VI.6.3.1.2 p9](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p9)).
 
-**Syntax rules**
+### Condition-name condition
 
-- `1985-SR-VI.6.3.2-p3` [§1985:VI.6.3.2 p3](../../../../standard/1985/section-vi-6/#vi-6-3-2-p3): The logical operators must be preceded by a space and followed by a space.
+A condition-name condition is written as condition-name-1 alone. It tests whether the conditional variable's value is
+equal to one of the values of condition-name-1, a level 88 entry
+([§1985:VI.6.3.1.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p1)). When condition-name-1 has a range or
+ranges of values, the test is whether the value falls in a range, end values included
+([§1985:VI.6.3.1.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p2)). The value is compared by the rules for
+relation conditions ([§1985:VI.6.3.1.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p3)).
 
-**General rules**
+### Switch-status condition
 
-- `1985-GR-VI.6.3.2-p1` [§1985:VI.6.3.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-p1): A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND' and 'OR') or by negating these conditions with logical negation (the logical operator 'NOT'). The truth value of a complex condition, whether parenthesized or not, is that truth value which results from the interaction of the stated logical operators on its constituent conditions.
-- `1985-GR-VI.6.3.2-T1.1` [§1985:VI.6.3.2 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-2-table-1-row-1): AND \| Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.
-- `1985-GR-VI.6.3.2-T1.2` [§1985:VI.6.3.2 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-2-table-1-row-2): OR \| Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.
-- `1985-GR-VI.6.3.2.1-p1` [§1985:VI.6.3.2.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-1-p1): A condition is negated by use of the logical operator 'NOT' which reverses the truth value of the condition to which it is applied. Thus, the truth value of a negated condition is true if and only if the truth value of the condition being negated is false; the truth value of a negated condition is false if and only if the truth value of the condition being negated is true. Including a negated condition in parentheses does not change its truth value.
+A switch-status condition is also written as condition-name-1 alone. It tests the on or off status of an
+implementor-defined switch. The SPECIAL-NAMES paragraph must name the switch's implementor-name and associate the
+condition-name with its on or off status
+([§1985:VI.6.3.1.4 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-4-p1)). The condition is true if the switch is
+in the position condition-name-1 stands for
+([§1985:VI.6.3.1.4 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-4-p2)).
 
-**Syntax rules**
+### Sign condition
 
-- `1985-SR-VI.6.3.2.2-p1` [§1985:VI.6.3.2.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-2-p1): A combined condition results from connecting conditions with one of the logical operators 'AND' or 'OR'. The general format of a combined condition is:
-- `1985-SR-VI.6.3.2.3-T1.1` [§1985:VI.6.3.2.3 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-1): simple-condition \| Yes \| Yes \| OR, NOT, AND, ( \| OR, AND, )
-- `1985-SR-VI.6.3.2.3-T1.2` [§1985:VI.6.3.2.3 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-2): OR or AND \| No \| No \| simple-condition, ) \| simple-condition, NOT, (
-- `1985-SR-VI.6.3.2.3-p3` [§1985:VI.6.3.2.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p3): Table 1 indicates the ways in which conditions and logical operators may be combined and parenthesized. There must be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.
-- `1985-SR-VI.6.3.2.3-T1.3` [§1985:VI.6.3.2.3 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-3): NOT \| Yes \| No \| OR, AND, ( \| simple-condition, (
-- `1985-SR-VI.6.3.2.3-T1.4` [§1985:VI.6.3.2.3 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-4): ( \| Yes \| No \| OR, NOT, AND, ( \| simple-condition, NOT, (
-- `1985-SR-VI.6.3.2.3-T1.5` [§1985:VI.6.3.2.3 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-5): ) \| No \| Yes \| simple-condition, ) \| OR, AND, )
+<pre style="line-height:1">
+                                   ╭ <u>POSITIVE</u> ╮
+arithmetic-expression-1 IS [ <u>NOT</u> ] ┤ <u>NEGATIVE</u> ├
+                                   ╰ <u>ZERO</u>     ╯
+</pre>
 
-**General rules**
+The sign condition tests whether the algebraic value of an arithmetic expression is less than, greater than or equal to
+zero ([§1985:VI.6.3.1.5 p1](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p1)). NOT and the word after it form
+one test: NOT ZERO is true for any nonzero value, positive or negative. A value is positive if it is greater than zero,
+negative if it is less than zero, and zero if it equals zero. Arithmetic-expression-1 must contain at least one
+reference to a variable ([§1985:VI.6.3.1.5 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p2)).
 
-- `1985-GR-VI.6.3.2.3-p1` [§1985:VI.6.3.2.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p1): In the absence of the relevant parentheses in a complex condition, the precedence (i.e., binding power) of the logical operators determines the conditions to which the specified logical operators apply and implies the equivalent parentheses. The order of precedence is 'NOT', 'AND', 'OR'. Thus, specifying 'condition-1 OR NOT condition-2 AND condition-3' implies and is equivalent to specifying 'condition-1 OR ((NOT condition-2) AND condition-3)'.
-- `1985-GR-VI.6.3.2.3-p2` [§1985:VI.6.3.2.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p2): Where parentheses are used in a complex condition, they determine the binding of conditions to logical operators. Parentheses can, therefore, be used to depart from the normal precedence of logical operators as specified above. Thus, the example complex condition above can be given a different meaning by specifying it as '(condition-1 OR (NOT condition-2)) AND condition-3'. (See page VI-61, Order of Evaluation of Conditions.)
+### Complex conditions
 
-**Syntax rules**
+A complex condition combines simple or complex conditions with the logical operators AND and OR, or negates a condition
+with NOT. Its truth value, with or without parentheses, is the one the operators produce from its parts
+([§1985:VI.6.3.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-p1)):
 
-- `1985-SR-VI.6.3.3-p1` [§1985:VI.6.3.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-3-p1): When simple or negated simple relation conditions are combined with logical connectives in a consecutive sequence such that a succeeding relation condition contains a subject or subject and relational operator that is common with the preceding relation condition, and no parentheses are used within such a consecutive sequence, any relation condition except the first may be abbreviated by:
-- `1985-SR-VI.6.3.3-1` [§1985:VI.6.3.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr1): The omission of the subject of the relation condition, or
-- `1985-SR-VI.6.3.3-2` [§1985:VI.6.3.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr2): The omission of the subject and relational operator of the relation condition. &lt;pre style="line-height:1"&gt; ╔ ╭ ╭ &lt;u&gt;AND&lt;/u&gt; ╮ ╮ ╗ relation-condition ┤ ┤ ├ [&lt;u&gt;NOT&lt;/u&gt;] [relational-operator] object ├ … ╚ ╰ ╰ &lt;u&gt;OR&lt;/u&gt; ╯ ╯ ╝ &lt;/pre&gt;
+- AND is logical conjunction: true if both conditions are true, false if either or both are false
+  ([§1985:VI.6.3.2 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-2-table-1-row-1)).
+- OR is logical inclusive OR: true if either or both conditions are true, false if both are false
+  ([§1985:VI.6.3.2 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-2-table-1-row-2)).
 
-**General rules**
+A space must precede and follow each logical operator
+([§1985:VI.6.3.2 p3](../../../../standard/1985/section-vi-6/#vi-6-3-2-p3)).
 
-- `1985-GR-VI.6.3.3-p3` [§1985:VI.6.3.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-3-p3): Within a sequence of relation conditions both of the above forms of abbreviation may be used. The effect of using such abbreviations is as if the last preceding stated subject were inserted in place of the omitted subject, and the last stated relational operator were inserted in place of the omitted relational operator. The result of such implied insertion must comply with the rules of table 1 on page VI-60. This insertion of an omitted subject and/or relational operator terminates once a complete simple condition is encountered within a complex condition.
-- `1985-GR-VI.6.3.3-p5` [§1985:VI.6.3.3 p5](../../../../standard/1985/section-vi-6/#vi-6-3-3-p5): Some examples of abbreviated combined and negated combined relation conditions and expanded equivalents follow.
-- `1985-GR-VI.6.3.3-L2.1` [§1985:VI.6.3.3 GRL2.1](../../../../standard/1985/section-vi-6/#vi-6-3-3-grl2-1): If the word immediately following NOT is GREATER, &amp;gt;, LESS, &amp;lt;, EQUAL, =, then the NOT participates as part of the relational operator; otherwise,
-- `1985-GR-VI.6.3.3-L2.2` [§1985:VI.6.3.3 GRL2.2](../../../../standard/1985/section-vi-6/#vi-6-3-3-grl2-2): The NOT is interpreted as a logical operator and, therefore, the implied insertion of subject or relational operator results in a negated relation condition. \| Abbreviated Combined Relation Condition \| Expanded Equivalent \| \|---\|---\| \| a &amp;gt; b AND NOT &amp;lt; c OR d \| ((a &amp;gt; b) AND (a NOT &amp;lt; c)) OR (a NOT &amp;lt; d) \| \| a NOT EQUAL b OR c \| (a NOT EQUAL b) OR (a NOT EQUAL c) \| \| NOT a = b OR c \| (NOT (a = b)) OR (a = c) \| \| NOT (a GREATER b OR &amp;lt; c) \| NOT ((a GREATER b) OR (a &amp;lt; c)) \| \| NOT (a NOT &amp;gt; b AND c AND NOT d) \| NOT ((((a NOT &amp;gt; b) AND (a NOT &amp;gt; c))&lt;br&gt;AND (NOT (a NOT &amp;gt; d)))) \|
-- `1985-GR-VI.6.3.4-p1` [§1985:VI.6.3.4 p1](../../../../standard/1985/section-vi-6/#vi-6-3-4-p1): Parentheses, both explicit and implicit, denote a level of inclusiveness within a complex condition. Two or more conditions connected by only the logical operator 'AND' or only the logical operator 'OR' at the same level of inclusiveness establish a hierarchical level within a complex condition. Thus, an entire complex condition may be considered to be a nested structure of hierarchical levels with the entire complex condition itself being the most inclusive hierarchical level. Within this context, the evaluation of the conditions within an entire complex condition begins at the left of the entire complex condition and proceeds according to the following rule recursively applied where necessary:
-- `1985-GR-VI.6.3.4-1` [§1985:VI.6.3.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-4-gr1): The constituent connected conditions within a hierarchical level are evaluated in order from left to right, and evaluation of that hierarchical level terminates as soon as a truth value for it is determined regardless of whether all the constituent connected conditions within that hierarchical level have been evaluated.
-- `1985-GR-VI.6.3.4-2` [§1985:VI.6.3.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-4-gr2): Values are established for arithmetic expressions and functions if and when the conditions containing them are evaluated. Similarly, negated conditions are evaluated if and when it is necessary to evaluate the complex condition that they represent. (See page VI-52, Formation and Evaluation Rules.) &lt;pre style="line-height:1"&gt; ┌─────────────┐ │ Evaluate │ │ condition-1 │ └──────┬──────┘ │ ╭──────┴──────╮ ( condition-1 )──────────── yes ────────────┐ ( false ) │ ╰──────┬──────╯ │ │ no │ ┌──────┴──────┐ │ │ Evaluate │ │ │ condition-2 │ │ └──────┬──────┘ │ │ │ ╭──────┴──────╮ │ ( condition-2 )──────────── yes ────────────┤ ( false ) │ ╰──────┬──────╯ │ ¦ no │ ¦ │ ┌──────┴──────┐ │ │ Evaluate │ │ │ condition-n │ │ └──────┬──────┘ │ │ │ ╭──────┴──────╮ │ ( condition-n )──────────── yes ────────────┤ ( false ) │ ╰──────┬──────╯ │ │ no │ │ │ │ │ ▼ ▼ truth value truth value is &lt;u&gt;true&lt;/u&gt; is &lt;u&gt;false&lt;/u&gt; &lt;/pre&gt; condition-1 AND condition-2 AND ... condition-n ```mermaid flowchart TD E1["Evaluate&lt;br&gt;condition-1"] --&gt; C1(["condition-1&lt;br&gt;true"]) C1 -- no --&gt; E2["Evaluate&lt;br&gt;condition-2"] E2 --&gt; C2(["condition-2&lt;br&gt;true"]) C2 -. no .-&gt; En["Evaluate&lt;br&gt;condition-n"] En --&gt; Cn(["condition-n&lt;br&gt;true"]) Cn -- no --&gt; F["truth value&lt;br&gt;is &lt;u&gt;false&lt;/u&gt;"] C1 -- yes --&gt; T["truth value&lt;br&gt;is &lt;u&gt;true&lt;/u&gt;"] C2 -- yes --&gt; T Cn -- yes --&gt; T ``` Figure 2: Evaluation of the hierarchical level condition-1 OR condition-2 OR ... condition-n &lt;pre style="line-height:1"&gt; ┌──────────────┐ │ Evaluate │ │ condition-1 │ └──────┬───────┘ │ ╭──────┴───────╮ │ condition-1 │ yes │ true ├──────────────────────────┐ ╰──────┬───────╯ │ │ no │ ┌──────┴───────┐ │ │ Evaluate │ │ │ condition-2 │ │ └──────┬───────┘ │ │ │ yes ╭──────┴───────╮ │ ┌─────────────┤ condition-2 │ │ │ │ false │ │ │ ╰──────┬───────╯ │ │ │ no │ │ ┌──────┴───────┐ │ │ │ Evaluate │ │ │ │ condition-3 │ │ │ └──────┬───────┘ │ │ │ │ │ yes ╭──────┴───────╮ no │ │◄────────────┤ condition-3 ├──────────────────────────┤ │ │ false │ │ │ ╰──────────────╯ │ ▼ ▼ truth value truth value is &lt;u&gt;false&lt;/u&gt; is &lt;u&gt;true&lt;/u&gt; &lt;/pre&gt; Figure 3: Evaluation of condition-1 OR condition-2 AND condition-3 &lt;pre style="line-height:1"&gt; ┌──────────────┐ │ Evaluate │ │ condition-1 │ └──────┬───────┘ │ ( condition-1 ) yes ( true )──────────────────────────────┐ │ no │ ┌──────┴───────┐ │ │ Evaluate │ │ │NOT condition-2│ │ └──────┬───────┘ │ │ │ (NOT condition-2) yes │ ( true )──────────────────────────────┤ │ no │ │ ┌───────┴──────┐ │ │ Evaluate │ │ │ condition-3 │ │ └───────┬──────┘ │ │ │ yes ( condition-3 ) │&amp;lt;──────────────────────────────( false ) │ │ no │ ┌───────┴──────┐ │ │ Evaluate │ │ │ condition-4 │ │ └───────┬──────┘ │ │ │ yes ( condition-4 ) │&amp;lt;──────────────────────────────( false ) │ │ no ▼ ▼ truth value truth value is &lt;u&gt;false&lt;/u&gt; is &lt;u&gt;true&lt;/u&gt; &lt;/pre&gt; Figure 4: Evaluation of (condition-1 OR NOT condition-2) AND condition-3 AND condition-4
-- `1985-GR-VI.6.3.4-p2` [§1985:VI.6.3.4 p2](../../../../standard/1985/section-vi-6/#vi-6-3-4-p2): Application of the above rules is shown in figures 1 through 4 located on the following pages. These figures are not intended to dictate implementation.
+**Negated condition** (`NOT condition-1`). NOT reverses the truth value of the condition it applies to: the negated
+condition is true exactly when the condition is false. Parentheses around a negated condition do not change its truth
+value ([§1985:VI.6.3.2.1 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-1-p1)).
+
+**Combined condition** (`condition-1 {AND | OR} condition-2 …`). A combined condition connects conditions with AND or
+OR ([§1985:VI.6.3.2.2 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-2-p1)).
+
+**Precedence and parentheses.** Without parentheses, NOT binds first, then AND, then OR, and that order implies the
+parentheses. So `condition-1 OR NOT condition-2 AND condition-3` means
+`condition-1 OR ((NOT condition-2) AND condition-3)`
+([§1985:VI.6.3.2.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p1)). Parentheses you write decide the
+binding instead: `(condition-1 OR (NOT condition-2)) AND condition-3` has a different meaning
+([§1985:VI.6.3.2.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p2)). Every left parenthesis must have a
+matching right parenthesis to its right ([§1985:VI.6.3.2.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p3)).
+The standard's Table 1 states which elements may stand next to which:
+
+| Element | May be first | May be last | May be immediately preceded by only | May be immediately followed by only |
+|---|---|---|---|---|
+| simple-condition ([§1985:VI.6.3.2.3 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-1)) | Yes | Yes | OR, NOT, AND, ( | OR, AND, ) |
+| OR or AND ([§1985:VI.6.3.2.3 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-2)) | No | No | simple-condition, ) | simple-condition, NOT, ( |
+| NOT ([§1985:VI.6.3.2.3 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-3)) | Yes | No | OR, AND, ( | simple-condition, ( |
+| ( ([§1985:VI.6.3.2.3 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-4)) | Yes | No | OR, NOT, AND, ( | simple-condition, NOT, ( |
+| ) ([§1985:VI.6.3.2.3 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-table-1-row-5)) | No | Yes | simple-condition, ) | OR, AND, ) |
+
+So `OR NOT` and `NOT (` are permitted, and `NOT OR` and `NOT NOT` are not.
+
+### Abbreviated combined relation conditions
+
+When relation conditions, simple or negated, are joined by logical operators in a consecutive sequence with no
+parentheses inside it, and a later condition has the same subject, or the same subject and relational operator, as the
+one before it, any condition after the first may be abbreviated
+([§1985:VI.6.3.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-3-p1)) by omitting its subject
+([§1985:VI.6.3.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr1)), or its subject and relational operator
+([§1985:VI.6.3.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr2)):
+
+<pre style="line-height:1">
+                   ╭ ╭ <u>AND</u> ╮                                    ╮
+relation-condition ┤ ┤     ├ [<u>NOT</u>] [relational-operator] object ├ …
+                   ╰ ╰ <u>OR</u>  ╯                                    ╯
+</pre>
+
+Both forms may be used in one sequence. The effect is as if the last subject written were inserted for an omitted
+subject, and the last relational operator written for an omitted operator. The result of the insertion must obey the
+table above, and the insertion stops at the first complete simple condition
+([§1985:VI.6.3.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-3-p3)).
+
+NOT in an abbreviated condition is read this way. If the word after NOT is GREATER, &gt;, LESS, &lt;, EQUAL or =, the
+NOT is part of the relational operator ([§1985:VI.6.3.3 GRL2.1](../../../../standard/1985/section-vi-6/#vi-6-3-3-grl2-1)).
+Otherwise NOT is a logical operator, and the insertion produces a negated relation condition
+([§1985:VI.6.3.3 GRL2.2](../../../../standard/1985/section-vi-6/#vi-6-3-3-grl2-2)). The standard gives these expansions
+([§1985:VI.6.3.3 p5](../../../../standard/1985/section-vi-6/#vi-6-3-3-p5)):
+
+| Abbreviated | Expanded equivalent |
+|---|---|
+| `a > b AND NOT < c OR d` | `((a > b) AND (a NOT < c)) OR (a NOT < d)` |
+| `a NOT EQUAL b OR c` | `(a NOT EQUAL b) OR (a NOT EQUAL c)` |
+| `NOT a = b OR c` | `(NOT (a = b)) OR (a = c)` |
+| `NOT (a GREATER b OR < c)` | `NOT ((a GREATER b) OR (a < c))` |
+| `NOT (a NOT > b AND c AND NOT d)` | `NOT ((((a NOT > b) AND (a NOT > c)) AND (NOT (a NOT > d))))` |
+
+### Order of evaluation
+
+Parentheses, written or implied by precedence, set levels of inclusiveness in a complex condition. Conditions joined
+only by AND, or only by OR, at one level form a hierarchical level, and the whole condition is the outermost level.
+Evaluation starts at the left of the whole condition
+([§1985:VI.6.3.4 p1](../../../../standard/1985/section-vi-6/#vi-6-3-4-p1)) and applies these rules at each level:
+
+- The conditions of a level are evaluated from left to right, and the level's evaluation stops as soon as its truth
+  value is known, even if some of its conditions have not been evaluated
+  ([§1985:VI.6.3.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-3-4-gr1)). An AND level stops at its first false
+  condition; an OR level stops at its first true condition.
+- Arithmetic expressions and functions get their values if and when the conditions that contain them are evaluated, and
+  a negated condition is evaluated if and when the complex condition needs it
+  ([§1985:VI.6.3.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-4-gr2)).
+
+The standard illustrates these rules with four flowcharts, which do not dictate an implementation
+([§1985:VI.6.3.4 p2](../../../../standard/1985/section-vi-6/#vi-6-3-4-p2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -171,7 +314,24 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-RELLITERAL.** A relation condition must contain at least one reference to a variable
+([§1985:VI.6.3.1.1 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p3)), and a sign condition's arithmetic
+expression too ([§1985:VI.6.3.1.5 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p2)). With `--std 85`,
+WiseOwl COBOL reports a condition that breaks either rule, such as `IF 1 = 1` or `IF 2 * 2 = 4`, as a warning (COBOL7609
+for the relation, COBOL7610 for the sign condition) and evaluates it as written.
 
+**D-85-OPERATOR-SPACING.** The 1985 text requires a space before and after every word of a relational operator and
+every logical operator. With `--std 85`, WiseOwl COBOL accepts a left parenthesis directly before NOT, as in
+`(NOT (A = 1))`, because the standard's own examples write it that way. It refuses an operator that touches a
+parenthesis anywhere else, such as `NOT(A = 1)`, `(A = 1)AND(B = 2)` or `N GREATER(M)`.
+
+**DOC-A.1-178.** For a signed item without SIGN IS SEPARATE, the implementor defines the valid signs that the NUMERIC
+test accepts ([§1985:VI.6.3.1.2 p5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p5)). WiseOwl COBOL accepts a
+plain digit in the sign position, meaning positive, and the overpunched sign characters of the program's sign encoding
+(`--sign-encoding`). Any other character there makes the item not numeric.
+
+The DRV entries record that the glossary definitions and the standard's evaluation flowcharts state no requirement a
+program or compiler could break.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -193,8 +353,94 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first program shows each kind of simple condition and two abbreviated relations. `A > 10 AND < 20` omits the
+subject, so it means `A > 10 AND A < 20`; `A NOT = 5 AND 25` omits the subject and operator, and NOT before `=` is part
+of the operator, so it means `(A NOT = 5) AND (A NOT = 25)`
+([§1985:VI.6.3.3 p3](../../../../standard/1985/section-vi-6/#vi-6-3-3-p3),
+[§1985:VI.6.3.3 GRL2.1](../../../../standard/1985/section-vi-6/#vi-6-3-3-grl2-1)). "AB1" holds a digit, so it is not
+alphabetic ([§1985:VI.6.3.1.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-gr2)). STATUS-CODE's value 2 is
+in the range 1 through 3 ([§1985:VI.6.3.1.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-3-p2)). The two-character
+SHORT-X is compared as if extended with spaces, so it equals "AB" followed by four spaces
+([§1985:VI.6.3.1.1.2 GRL2.2](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-2-grl2-2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A            PIC 99 VALUE 15.
+       01  B            PIC S99 VALUE -4.
+       01  CODE-X       PIC X(3) VALUE "AB1".
+       01  SHORT-X      PIC XX VALUE "AB".
+       01  STATUS-CODE  PIC 9 VALUE 2.
+           88  STATUS-OK  VALUE 1 THRU 3.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           IF A > 10 AND < 20
+               DISPLAY "A IS BETWEEN 10 AND 20".
+           IF A = 5 OR 15 OR 25
+               DISPLAY "A IS 5, 15 OR 25".
+           IF A NOT = 5 AND 25
+               DISPLAY "A IS NEITHER 5 NOR 25".
+           IF B NEGATIVE
+               DISPLAY "B IS NEGATIVE".
+           IF CODE-X ALPHABETIC
+               DISPLAY "CODE-X IS ALPHABETIC"
+           ELSE
+               DISPLAY "CODE-X IS NOT ALPHABETIC".
+           IF STATUS-OK
+               DISPLAY "STATUS IS OK".
+           IF SHORT-X = "AB    "
+               DISPLAY "SHORT-X EQUALS AB AND SPACES".
+           STOP RUN.
+```
+
+```text
+A IS BETWEEN 10 AND 20
+A IS 5, 15 OR 25
+A IS NEITHER 5 NOR 25
+B IS NEGATIVE
+CODE-X IS NOT ALPHABETIC
+STATUS IS OK
+SHORT-X EQUALS AB AND SPACES
+```
+
+The second program shows precedence. AND binds before OR, so the first condition means
+`B NEGATIVE OR (A < 10 AND A > 20)`, which is true because B is negative. Parentheses change the binding, and the second
+condition is false because A is not greater than 20
+([§1985:VI.6.3.2.3 p1](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p1),
+[§1985:VI.6.3.2.3 p2](../../../../standard/1985/section-vi-6/#vi-6-3-2-3-p2)). NOT binds before AND, so the third means
+`(NOT (A = 15)) AND B NEGATIVE`, which is false because A is 15.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRECDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A  PIC 99 VALUE 15.
+       01  B  PIC S99 VALUE -4.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           IF B NEGATIVE OR A < 10 AND A > 20
+               DISPLAY "WITHOUT PARENTHESES: TRUE"
+           ELSE
+               DISPLAY "WITHOUT PARENTHESES: FALSE".
+           IF (B NEGATIVE OR A < 10) AND A > 20
+               DISPLAY "WITH PARENTHESES: TRUE"
+           ELSE
+               DISPLAY "WITH PARENTHESES: FALSE".
+           IF NOT A = 15 AND B NEGATIVE
+               DISPLAY "NOT BINDS FIRST: TRUE"
+           ELSE
+               DISPLAY "NOT BINDS FIRST: FALSE".
+           STOP RUN.
+```
+
+```text
+WITHOUT PARENTHESES: TRUE
+WITH PARENTHESES: FALSE
+NOT BINDS FIRST: FALSE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

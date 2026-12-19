@@ -11,8 +11,12 @@ Defined in Nucleus module ([§1985:VI.6.4](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Several statements share the same phrases and the same rules. This entry describes them once: the ROUNDED phrase, the
+SIZE ERROR phrases, the CORRESPONDING phrase, the features common to the arithmetic statements (ADD, COMPUTE, DIVIDE,
+MULTIPLY and SUBTRACT), overlapping operands, statements with more than one result, and references to data whose
+content does not match its class.
+
+Each statement's own entry points here for these rules.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,39 +28,117 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+This part of the standard collects the options and conditions that several statements share
+([§1985:VI.6.4 p1](../../../../standard/1985/section-vi-6/#vi-6-4-p1)).
 
-**General rules**
+### The ROUNDED phrase
 
-- `1985-GR-VI.6.4-p1` [§1985:VI.6.4 p1](../../../../standard/1985/section-vi-6/#vi-6-4-p1): Paragraph 6.4 and its subordinate paragraphs provide a description of the common options and conditions that pertain to or appear in several different statements.
-- `1985-GR-VI.6.4.1-p1` [§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1): If, after decimal point alignment, the number of places in the fractions of the result of an arithmetic operation is greater than the number of places provided for the fraction of the resultant identifier, truncation is relative to the size provided for the resultant identifier. When rounding is requested, the absolute value of the resultant identifier is increased by one in the low-order position whenever the most significant digit of the excess is greater than or equal to five.
-- `1985-GR-VI.6.4.1-p2` [§1985:VI.6.4.1 p2](../../../../standard/1985/section-vi-6/#vi-6-4-1-p2): When the low-order integer positions in a resultant identifier are represented by the character P in the PICTURE for that resultant identifier, rounding or truncation occurs relative to the rightmost integer position for which storage is allocated.
-- `1985-GR-VI.6.4.2-1` [§1985:VI.6.4.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr1): Violation of the rules for evaluation of exponentiation always terminates the arithmetic operation and always causes a size error condition. (See page VI-52, Formation and Evaluation Rules.)
-- `1985-GR-VI.6.4.2-2` [§1985:VI.6.4.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr2): Division by zero always terminates the arithmetic operation and always causes a size error condition.
-- `1985-GR-VI.6.4.2-p2` [§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2): If the ON SIZE ERROR phrase is specified and a size error condition exists after the execution of the arithmetic operations specified by an arithmetic statement, the values of the affected resultant identifiers remain unchanged from the values they had before execution of the arithmetic statement. The values of resultant identifiers for which no size error condition exists are the same as they would have been if the size error condition had not resulted for any of the resultant identifiers. After completion of the arithmetic operations, control is transferred to the imperative-statement specified in the ON SIZE ERROR phrase and execution continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement specified in the ON SIZE ERROR phrase, control is transferred to the end of the arithmetic statement and the NOT ON SIZE ERROR phrase, if specified, is ignored.
-- `1985-GR-VI.6.4.2-3` [§1985:VI.6.4.2 GR3](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr3): If, after radix point alignment, the absolute value of a result exceeds the largest value that can be contained in the associated resultant identifier, a size error condition exists. In the case where the USAGE IS BINARY clause is specified for the resultant identifier, the largest value that can be contained in the resultant identifier is the maximum value implied by the associated decimal PICTURE character-string. If the ROUNDED phrase is specified, rounding takes place before checking for size error.
-- `1985-GR-VI.6.4.2-p3` [§1985:VI.6.4.2 p3](../../../../standard/1985/section-vi-6/#vi-6-4-2-p3): If the ON SIZE ERROR phrase is not specified and a size error condition exists after the execution of the arithmetic operations specified by an arithmetic statement, the values of the affected resultant identifiers are undefined. The values of resultant identifiers for which no size error condition exists are the same as they would have been if the size error condition had not resulted for any of the resultant identifiers. After completion of the arithmetic operations, control is transferred to the end of the arithmetic statement and the NOT ON SIZE ERROR phrase, if specified, is ignored.
-- `1985-GR-VI.6.4.2-p4` [§1985:VI.6.4.2 p4](../../../../standard/1985/section-vi-6/#vi-6-4-2-p4): If the size error condition does not exist after the execution of the arithmetic operations specified by an arithmetic statement, the ON SIZE ERROR phrase, if specified, is ignored and control is transferred to the end of the arithmetic statement or to the imperative-statement specified in the NOT ON SIZE ERROR phrase if it is specified. In the latter case, execution continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement specified in the NOT ON SIZE ERROR phrase, control is transferred to the end of the arithmetic statement.
-- `1985-GR-VI.6.4.2-p5` [§1985:VI.6.4.2 p5](../../../../standard/1985/section-vi-6/#vi-6-4-2-p5): For the ADD statement with the CORRESPONDING phrase and the SUBTRACT statement with the CORRESPONDING phrase, if any of the individual operations produces a size error condition, imperative-statement-1 in the ON SIZE ERROR phrase is not executed until all of the individual additions or subtractions are completed.
-- `1985-GR-VI.6.4.3-1` [§1985:VI.6.4.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr1): A data item in D1 and a data item in D2 are not designated by the key word FILLER and have the same data-name and the same qualifiers up to, but not including, D1 and D2.
-- `1985-GR-VI.6.4.3-2` [§1985:VI.6.4.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr2): At least one of the data items is an elementary data item and the resulting move is legal according to the move rules in the case of a MOVE statement with the CORRESPONDING phrase; and both of the data items are elementary numeric data items in the case of the ADD statement with the CORRESPONDING phrase or the SUBTRACT statement with the CORRESPONDING phrase.
-- `1985-GR-VI.6.4.3-3` [§1985:VI.6.4.3 GR3](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr3): The description of D1 and D2 must not contain level-number 66, 77, or 88 or the USAGE IS INDEX clause.
-- `1985-GR-VI.6.4.3-4` [§1985:VI.6.4.3 GR4](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr4): A data item that is subordinate to D1 or D2 and contains a REDEFINES, RENAMES, OCCURS, or USAGE IS INDEX clause is ignored, as well as those data items subordinate to the data item that contains the REDEFINES, OCCURS, or USAGE IS INDEX clause. Neither D1 nor D2 may be reference modified.
-- `1985-GR-VI.6.4.3-5` [§1985:VI.6.4.3 GR5](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr5): The name of each data item which satisfies the above conditions must be unique after application of the implied qualifiers.
+When the result of an arithmetic operation has more fraction digits than the resultant identifier provides, after the
+decimal points are aligned, the excess digits are dropped: the result is truncated to the size of the resultant
+identifier ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)). With ROUNDED, the absolute value of the resultant identifier is increased by one in
+its low-order position whenever the most significant excess digit is 5 or more. So 2.345 stored in `PIC 9V99` is 2.34
+truncated and 2.35 rounded, and −2.345 rounded is −2.35.
 
-**Syntax rules**
+When the picture of the resultant identifier ends its integer positions with the character P, rounding or truncation
+happens at the rightmost integer position for which storage is allocated ([§1985:VI.6.4.1 p2](../../../../standard/1985/section-vi-6/#vi-6-4-1-p2)).
 
-- `1985-SR-VI.6.4.4-2` [§1985:VI.6.4.4 SR2](../../../../standard/1985/section-vi-6/#vi-6-4-4-sr2): The maximum size of each operand is 18 decimal digits. The composite of operands, which is a hypothetical data item resulting from the superimposition of specified operands in a statement aligned on their decimal points (see page VI-73, The ADD Statement; page VI-80, The DIVIDE Statement; page VI-107, The MULTIPLY Statement; and page VI-134, The SUBTRACT Statement), must not contain more than 18 decimal digits.
+### The SIZE ERROR phrases
 
-**General rules**
+**When a size error condition exists.** A size error condition exists when:
 
-- `1985-GR-VI.6.4.4-p1` [§1985:VI.6.4.4 p1](../../../../standard/1985/section-vi-6/#vi-6-4-4-p1): The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features.
-- `1985-GR-VI.6.4.4-1` [§1985:VI.6.4.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-4-gr1): The data descriptions of the operands need not be the same; any necessary conversion and decimal point alignment is supplied throughout the calculation.
-- `1985-GR-VI.6.4.5-p1` [§1985:VI.6.4.5 p1](../../../../standard/1985/section-vi-6/#vi-6-4-5-p1): When a sending and a receiving item in any statement share a part or all of their storage areas, yet are not defined by the same data description entry, the result of the execution of such a statement is undefined. In addition, the results are undefined for some statements in which sending and receiving items are defined by the same data description entry. These cases are addressed in the general rules associated with those statements.
-- `1985-GR-VI.6.4.6-p1` [§1985:VI.6.4.6 p1](../../../../standard/1985/section-vi-6/#vi-6-4-6-p1): The ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements may have multiple results. Such statements behave as though they had been written in the following way:
-- `1985-GR-VI.6.4.6-1` [§1985:VI.6.4.6 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-6-gr1): A statement whose execution accesses all data items that are part of the initial evaluation of the statement, performs any necessary arithmetic or combining of these data items and stores the result of this operation in a temporary location. See the individual statements for the rules indicating which items are part of the initial evaluation.
-- `1985-GR-VI.6.4.6-2` [§1985:VI.6.4.6 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-6-gr2): A sequence of statements whose execution transfers or combines the value in this temporary location with each single resulting data item. These statements are considered to be written in the same left-to-right sequence that the multiple results are specified. ``` ADD a, b, c, TO c, d (c), e ``` ``` ADD a, b, c GIVING temp ADD temp TO c ADD temp TO d (c) ADD temp TO e ``` ``` MULTIPLY a (i) BY i, a (i) ``` ``` MOVE a (i) TO temp MULTIPLY temp BY i MULTIPLY temp BY a (i) ```
-- `1985-GR-VI.6.4.7-p1` [§1985:VI.6.4.7 p1](../../../../standard/1985/section-vi-6/#vi-6-4-7-p1): Except for the class condition, when the content of a data item is referenced in the Procedure Division and the content of that data item is not compatible with the class specified for that data item by its PICTURE clause or function definition, then the result of such a reference is undefined. (See page VI-56, Class Condition.)
+- after radix point alignment, the absolute value of a result is larger than the largest value the resultant
+  identifier can hold ([§1985:VI.6.4.2 GR3](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr3)). For an identifier described USAGE IS BINARY, the largest value is the
+  one its decimal PICTURE character-string implies, whatever the storage could hold. With ROUNDED, rounding comes
+  first and the size check after it;
+- the rules for evaluating exponentiation are violated (see [arithmetic expressions](../arithmetic-expressions/)).
+  This always ends the arithmetic operation and always causes a size error condition ([§1985:VI.6.4.2 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr1));
+- a division by zero is attempted. This always ends the arithmetic operation and always causes a size error condition
+  ([§1985:VI.6.4.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr2)).
+
+**With ON SIZE ERROR.** If ON SIZE ERROR is written and a size error condition exists after the arithmetic operations,
+each affected resultant identifier keeps the value it had before the statement ([§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2)). Resultant
+identifiers without a size error get the values they would have had if no size error had happened. When all the
+operations are done, control passes to the imperative statement of the ON SIZE ERROR phrase. If that statement
+transfers control explicitly, control goes where it says; otherwise, control passes to the end of the arithmetic
+statement. The NOT ON SIZE ERROR phrase, if written, is ignored.
+
+**Without ON SIZE ERROR.** If ON SIZE ERROR is not written and a size error condition exists, the values of the
+affected resultant identifiers are undefined ([§1985:VI.6.4.2 p3](../../../../standard/1985/section-vi-6/#vi-6-4-2-p3)). The other resultant identifiers get their normal
+values. Control passes to the end of the statement, and the NOT ON SIZE ERROR phrase, if written, is ignored.
+
+**When no size error exists.** The ON SIZE ERROR phrase is ignored ([§1985:VI.6.4.2 p4](../../../../standard/1985/section-vi-6/#vi-6-4-2-p4)). Control passes to the
+imperative statement of the NOT ON SIZE ERROR phrase, if written, and otherwise to the end of the statement. After the
+NOT ON SIZE ERROR statement runs, control passes to the end of the arithmetic statement unless that statement
+transferred control explicitly.
+
+**ADD and SUBTRACT CORRESPONDING.** If any of the separate additions or subtractions produces a size error condition,
+the ON SIZE ERROR statement runs only after all of them are done ([§1985:VI.6.4.2 p5](../../../../standard/1985/section-vi-6/#vi-6-4-2-p5)).
+
+### The CORRESPONDING phrase
+
+In ADD, SUBTRACT and MOVE with the CORRESPONDING phrase, identifier-1 and identifier-2 each name a group item; call
+them D1 and D2. A data item in D1 and a data item in D2 correspond when all of these hold:
+
+- Neither is named FILLER, and they have the same data-name and the same qualifiers, up to but not including D1 and D2
+  ([§1985:VI.6.4.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr1)).
+- For MOVE, at least one of the two is elementary and the move between them is legal by the move rules. For ADD and
+  SUBTRACT, both are elementary numeric items ([§1985:VI.6.4.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr2)).
+- Neither D1 nor D2 is described with level-number 66, 77 or 88 or with the USAGE IS INDEX clause
+  ([§1985:VI.6.4.3 GR3](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr3)).
+- An item subordinate to D1 or D2 that has a REDEFINES, RENAMES, OCCURS or USAGE IS INDEX clause is ignored, and so
+  are the items subordinate to an item with a REDEFINES, OCCURS or USAGE IS INDEX clause. Neither D1 nor D2 may be
+  reference modified ([§1985:VI.6.4.3 GR4](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr4)).
+- The name of each item that meets these conditions is unique once the implied qualifiers are applied
+  ([§1985:VI.6.4.3 GR5](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr5)).
+
+### The arithmetic statements
+
+The arithmetic statements are ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT ([§1985:VI.6.4.4 p1](../../../../standard/1985/section-vi-6/#vi-6-4-4-p1)). Their operands need
+not have the same data description: the statement supplies any conversion and decimal point alignment it needs
+throughout the calculation ([§1985:VI.6.4.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-4-gr1)). Each operand may have at most 18 decimal digits. The composite of
+operands, the item you get by lining up the specified operands on their decimal points, may have at most 18 decimal
+digits too ([§1985:VI.6.4.4 SR2](../../../../standard/1985/section-vi-6/#vi-6-4-4-sr2)); the entries for [ADD](../add-statement/), [DIVIDE](../divide-statement/),
+[MULTIPLY](../multiply-statement/) and [SUBTRACT](../subtract-statement/) say which operands each counts.
+
+### Overlapping operands
+
+When a sending and a receiving item of a statement share some or all of their storage but are not defined by the same
+data description entry, the result of the statement is undefined ([§1985:VI.6.4.5 p1](../../../../standard/1985/section-vi-6/#vi-6-4-5-p1)). Some statements also have
+undefined results when the two items are defined by the same entry; their own general rules say so.
+
+### Multiple results in arithmetic statements
+
+ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT may have more than one result. Such a statement behaves as if it were
+written as two parts ([§1985:VI.6.4.6 p1](../../../../standard/1985/section-vi-6/#vi-6-4-6-p1)):
+
+1. A statement that reads every data item of the statement's initial evaluation, does the arithmetic or combining, and
+   stores the result in a temporary location ([§1985:VI.6.4.6 GR1](../../../../standard/1985/section-vi-6/#vi-6-4-6-gr1)). Each statement's entry says which items belong
+   to the initial evaluation.
+2. A sequence of statements that combine the temporary result with each receiving item in turn, in the left-to-right
+   order the results are written ([§1985:VI.6.4.6 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-6-gr2)).
+
+So `ADD a, b, c, TO c, d (c), e` behaves as:
+
+```cobol
+ADD a, b, c GIVING temp
+ADD temp TO c
+ADD temp TO d (c)
+ADD temp TO e
+```
+
+The subscript of `d (c)` uses the new value of c. In the same way, `MULTIPLY a (i) BY i, a (i)` behaves as:
+
+```cobol
+MOVE a (i) TO temp
+MULTIPLY temp BY i
+MULTIPLY temp BY a (i)
+```
+
+### Incompatible data
+
+Except in a class condition, when the Procedure Division refers to the content of a data item and that content does
+not match the class its PICTURE clause or function definition gives it, the result of the reference is undefined
+([§1985:VI.6.4.7 p1](../../../../standard/1985/section-vi-6/#vi-6-4-7-p1)). A class condition lets a program test the content first.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -82,7 +164,16 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
+- **DOC-A.1-70**: when a size error condition exists and no ON SIZE ERROR phrase is written, the standard leaves the
+  affected receivers undefined. WiseOwl COBOL continues with the next statement and stores the low-order digits of the
+  result, aligned on the receiver's decimal point.
+- **D-CORR66**: at `--std 85` an operand of ADD, SUBTRACT or MOVE CORRESPONDING described with level-number 66 is
+  refused, as GR3 requires.
+- **DRV-1985-GR-VI.6.4.5-p1**: an overlapping sender and receiver have an undefined result, so no program can rely on
+  one. What WiseOwl COBOL does in that case, reading the whole sender before it writes the receiver, is the conformance
+  entry D-OVL1.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -100,8 +191,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first COMPUTE stores 2.345 in two items with two decimal places: UP-ROUNDED has ROUNDED and becomes 2.35, CUT is
+truncated to 2.34. Rounding increases the absolute value, so −2.345 rounds to −2.35
+([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)).
+
+ADD CORRESPONDING pairs APPLES with APPLES and PEARS with PEARS. LABEL-TEXT is not numeric and PLUMS has no partner,
+so neither takes part ([§1985:VI.6.4.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-3-gr2)). 95 + 10 does not
+fit APPLES's two digits, so APPLES keeps 95 while PEARS gets 25, and the ON SIZE ERROR statement runs after both
+additions ([§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2),
+[§1985:VI.6.4.2 p5](../../../../standard/1985/section-vi-6/#vi-6-4-2-p5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PHRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UP-ROUNDED  PIC 9.99.
+       01  CUT         PIC 9.99.
+       01  BELOW       PIC -9.99.
+       01  OLD-COUNTS.
+           05  APPLES  PIC 99 VALUE 10.
+           05  PEARS   PIC 99 VALUE 20.
+           05  LABEL-TEXT PIC X(5) VALUE "FRUIT".
+       01  NEW-COUNTS.
+           05  PEARS   PIC 99 VALUE 5.
+           05  PLUMS   PIC 99 VALUE 7.
+           05  APPLES  PIC 99 VALUE 95.
+           05  LABEL-TEXT PIC X(5) VALUE SPACES.
+       PROCEDURE DIVISION.
+       SHOW-ROUNDING.
+           COMPUTE UP-ROUNDED ROUNDED CUT = 2.345.
+           COMPUTE BELOW ROUNDED = -2.345.
+           DISPLAY UP-ROUNDED " " CUT " " BELOW.
+       SHOW-CORRESPONDING.
+           ADD CORRESPONDING OLD-COUNTS TO NEW-COUNTS
+               ON SIZE ERROR DISPLAY "SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
+           END-ADD.
+           DISPLAY APPLES OF NEW-COUNTS " " PEARS OF NEW-COUNTS
+               " " PLUMS " [" LABEL-TEXT OF NEW-COUNTS "]".
+           STOP RUN.
+```
+
+```text
+2.35 2.34 -2.35
+SIZE ERROR
+95 25 07 [     ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

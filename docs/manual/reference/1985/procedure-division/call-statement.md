@@ -11,19 +11,19 @@ Defined in Inter-Program Communication module ([§1985:X.5.2](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CALL statement transfers control from one program to another program of the same run unit. The program that
+executes the CALL is the calling program; the program it names is the called program. When the called program
+executes EXIT PROGRAM, control comes back to the end of the CALL statement.
+
+The USING phrase passes data items to the called program, which names them in the USING phrase of its
+[Procedure Division header](../procedure-division-header/). An item passed BY REFERENCE is shared: the called program
+works on the caller's storage. An item passed BY CONTENT is a copy, so the caller's item keeps its value. The
+ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program cannot be made available.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -49,42 +49,83 @@ This general format is the transcription's. A writer has not yet checked it agai
 
   [ <u>END-CALL</u> ]
 </pre>
+
+The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Naming the called program.** The general format is shown under Syntax
+([§1985:X.5.2.2](../../../../standard/1985/section-x/#x-5-2-2)). Format 1 has the ON OVERFLOW phrase; format 2 has
+ON EXCEPTION and NOT ON EXCEPTION. Literal-1 must be a nonnumeric literal
+([§1985:X.5.2.3 SR1](../../../../standard/1985/section-x/#x-5-2-3-sr1)). Identifier-1 must be an alphanumeric data
+item whose value can be a program-name
+([§1985:X.5.2.3 SR2](../../../../standard/1985/section-x/#x-5-2-3-sr2)). The literal, or the content of identifier-1,
+is the name of the called program. For a COBOL program it must be the program-name in the called program's
+PROGRAM-ID paragraph; for a program in another language the implementor defines how the name is formed
+([§1985:X.5.2.4 GR1](../../../../standard/1985/section-x/#x-5-2-4-gr1)).
 
-**General format**
+When two or more programs of the run unit have the name the CALL statement gives, the scope of names conventions for
+program-names decide which one is called
+([§1985:X.5.2.4 GR4](../../../../standard/1985/section-x/#x-5-2-4-gr4)). A program directly contained in the calling
+program comes first. Next comes a common program directly contained in a program that contains the caller, unless the
+caller is itself contained in that common program. Otherwise the separately compiled program of that name is called.
+See [nested programs](../../program-structure/nested-programs/).
 
-- `1985-FMT-X.5.2.2` [§1985:X.5.2.2](../../../../standard/1985/section-x/#x-5-2-2): the general format (see Syntax)
+**When the call succeeds.** If the called program can be made available, control goes to it. When it returns, the
+ON OVERFLOW or ON EXCEPTION phrase is ignored, and control goes to the end of the CALL statement, or to
+imperative-statement-2 when NOT ON EXCEPTION is written
+([§1985:X.5.2.4 GR2](../../../../standard/1985/section-x/#x-5-2-4-gr2)). After imperative-statement-2 completes,
+control goes to the end of the CALL statement unless a statement in it transfers control explicitly.
 
-**Syntax rules**
+**When the program cannot be made available.** The implementor defines which object time resources are checked
+([§1985:X.5.2.4 GR3](../../../../standard/1985/section-x/#x-5-2-4-gr3)). When the program cannot be made available
+and ON OVERFLOW or ON EXCEPTION is written, control goes to imperative-statement-1 and then to the end of the CALL
+statement; NOT ON EXCEPTION is ignored. When neither phrase is written, NOT ON EXCEPTION is ignored and every other
+effect is defined by the implementor.
 
-- `1985-SR-X.5.2.3-1` [§1985:X.5.2.3 SR1](../../../../standard/1985/section-x/#x-5-2-3-sr1): Literal-1 must be a nonnumeric literal.
-- `1985-SR-X.5.2.3-2` [§1985:X.5.2.3 SR2](../../../../standard/1985/section-x/#x-5-2-3-sr2): Identifier-1 must be defined as an alphanumeric data item such that its value can be a program-name.
-- `1985-SR-X.5.2.3-3` [§1985:X.5.2.3 SR3](../../../../standard/1985/section-x/#x-5-2-3-sr3): Each of the operands in the USING phrase must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or Linkage Section, and must be a level 01 data item, a level 77 data item, or an elementary data item.
-- `1985-SR-X.5.2.3-4` [§1985:X.5.2.3 SR4](../../../../standard/1985/section-x/#x-5-2-3-sr4): Identifier-2 must not be a function-identifier.
+**The state of the called program.** A called program without the initial attribute is in its initial state the
+first time it is called in a run unit and the first time it is called after a CANCEL of it. On every other call it,
+and every program it contains, is as it was when it last exited
+([§1985:X.5.2.4 GR5](../../../../standard/1985/section-x/#x-5-2-4-gr5)). A program with the initial attribute, and
+every program it contains, is placed in its initial state on every call
+([§1985:X.5.2.4 GR6](../../../../standard/1985/section-x/#x-5-2-4-gr6)). Files of the called program's internal file
+connectors are not open in its initial state; on other entries they keep the state and position they had when the
+program last exited ([§1985:X.5.2.4 GR7](../../../../standard/1985/section-x/#x-5-2-4-gr7)). Calling a program, or
+returning from one, never changes the status or position of a file of an external file connector
+([§1985:X.5.2.4 GR8](../../../../standard/1985/section-x/#x-5-2-4-gr8)).
 
-**General rules**
+**Passing parameters.** Each operand of the USING phrase must be a data item of the File, Working-Storage,
+Communication or Linkage Section, and must be a level 01 item, a level 77 item or an elementary item
+([§1985:X.5.2.3 SR3](../../../../standard/1985/section-x/#x-5-2-3-sr3)). Identifier-2 cannot be a
+function-identifier ([§1985:X.5.2.3 SR4](../../../../standard/1985/section-x/#x-5-2-3-sr4)). A CALL of a COBOL
+program has a USING phrase only if the called program's Procedure Division header has one, and the two phrases have
+the same number of operands; for a program in another language the implementor defines the use of USING
+([§1985:X.5.2.4 GR9](../../../../standard/1985/section-x/#x-5-2-4-gr9)). The parameters correspond by position, not
+by name: the first in one list goes with the first in the other, and so on
+([§1985:X.5.2.4 GR10](../../../../standard/1985/section-x/#x-5-2-4-gr10)). Their values are made available to the
+called program when the CALL statement is executed
+([§1985:X.5.2.4 GR11](../../../../standard/1985/section-x/#x-5-2-4-gr11)).
 
-- `1985-GR-X.5.2.4-1` [§1985:X.5.2.4 GR1](../../../../standard/1985/section-x/#x-5-2-4-gr1): Literal-1 or the content of the data item referenced by identifier-1 is the name of the called program. The program in which the CALL statement appears is the calling program. If the program being called is a COBOL program, literal-1 or the content of the data item referenced by identifier-1 must contain the program-name contained in the PROGRAM-ID paragraph of the called program. If the program being called is not a COBOL program, the rules for formation of the program-name are defined by the implementor.
-- `1985-GR-X.5.2.4-2` [§1985:X.5.2.4 GR2](../../../../standard/1985/section-x/#x-5-2-4-gr2): If, when a CALL statement is executed, the program specified by the CALL statement is made available for execution, control is transferred to the called program. After control is returned from the called program, the ON OVERFLOW or ON EXCEPTION phrase, if specified, is ignored and control is transferred to the end of the CALL statement or, if the NOT ON EXCEPTION phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the CALL statement.
-- `1985-GR-X.5.2.4-3` [§1985:X.5.2.4 GR3](../../../../standard/1985/section-x/#x-5-2-4-gr3): If it is determined, when a CALL statement is executed, that the program specified by the CALL statement cannot be made available for execution at that time, one of the two actions listed below will occur. The object time resources which must be checked in order to determine the availability of the called program for execution are defined by the implementor. a. If the ON OVERFLOW or ON EXCEPTION phrase is specified in the CALL statement, control is transferred to imperative-statement-1. Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the CALL statement and the NOT ON EXCEPTION phrase, if specified, is ignored. b. If the ON OVERFLOW or ON EXCEPTION phrase is not specified in the CALL statement, the NOT ON EXCEPTION phrase, if specified, is ignored. All other effects of the CALL statement are defined by the implementor.
-- `1985-GR-X.5.2.4-4` [§1985:X.5.2.4 GR4](../../../../standard/1985/section-x/#x-5-2-4-gr4): Two or more programs in the run unit may have the same program-name, and the reference in a CALL statement to such a program-name is resolved by using the scope of names conventions for program-names. (See page X-5, Conventions for Program-Names.) For example, when only two programs in the run unit have the same name as that specified in a CALL statement: a. One of those two programs must also be contained directly or indirectly either within the separately compiled program which includes that CALL statement or within the separately compiled program which itself directly or indirectly contains the program which includes that CALL statement, and b. The other of those two programs must be a different separately compiled program. The mechanism used in this example is as follows: a. If one of the two programs having the same name as that specified in the CALL statement is directly contained within the program which includes that CALL statement, that program is called. b. If one of the two programs having the same name as that specified in the CALL statement possesses the common attribute and is directly contained within another program which directly or indirectly contains the program which includes the CALL statement, that common program is called unless the calling program is contained within that common program. c. Otherwise, the separately compiled program is called.
-- `1985-GR-X.5.2.4-5` [§1985:X.5.2.4 GR5](../../../../standard/1985/section-x/#x-5-2-4-gr5): If the called program does not possess the initial attribute it, and each program directly or indirectly contained within it, is in its initial state the first time it is called within a run unit and the first time it is called after a CANCEL to the called program. On all other entries into the called program, the state of the program and each program directly or indirectly contained within it remains unchanged from its state when last exited.
-- `1985-GR-X.5.2.4-6` [§1985:X.5.2.4 GR6](../../../../standard/1985/section-x/#x-5-2-4-gr6): If the called program possesses the initial attribute, it and each program directly or indirectly contained within it, is placed into its initial state every time the called program is called within a run unit.
-- `1985-GR-X.5.2.4-7` [§1985:X.5.2.4 GR7](../../../../standard/1985/section-x/#x-5-2-4-gr7): Files associated with a called program's internal file connectors are not in the open mode when the program is in an initial state. (See page X-10, Initial State of a Program.) On all other entries into the called program, the states and positioning of all such files is the same as when the called program was last exited.
-- `1985-GR-X.5.2.4-8` [§1985:X.5.2.4 GR8](../../../../standard/1985/section-x/#x-5-2-4-gr8): The process of calling a program or exiting from a called program does not alter the status or positioning of a file associated with any external file connector.
-- `1985-GR-X.5.2.4-9` [§1985:X.5.2.4 GR9](../../../../standard/1985/section-x/#x-5-2-4-gr9): If the program being called is a COBOL program, the USING phrase is included in the CALL statement only if there is a USING phrase in the Procedure Division header of the called program, in which case the number of operands in each USING phrase must be identical. If the program being called is other than a COBOL program, the use of the USING phrase is defined by the implementor.
-- `1985-GR-X.5.2.4-10` [§1985:X.5.2.4 GR10](../../../../standard/1985/section-x/#x-5-2-4-gr10): The sequence of appearance of the parameters in the USING phrase of the CALL statement and in the corresponding USING phrase in the called program's Procedure Division header determines the correspondence between the parameters used by the calling and called programs. This correspondence is positional and not by name equivalence; the first parameter in one USING phrase corresponds to the first parameter in the other, the second to the second, etc.
-- `1985-GR-X.5.2.4-11` [§1985:X.5.2.4 GR11](../../../../standard/1985/section-x/#x-5-2-4-gr11): The values of the parameters referenced in the USING phrase of the CALL statement are made available to the called program at the time the CALL statement is executed.
-- `1985-GR-X.5.2.4-12` [§1985:X.5.2.4 GR12](../../../../standard/1985/section-x/#x-5-2-4-gr12): Both the BY CONTENT and BY REFERENCE phrases are transitive across the parameters which follow them until another BY CONTENT or BY REFERENCE phrase is encountered. If neither the BY CONTENT nor the BY REFERENCE phrase is specified prior to the first parameter, the BY REFERENCE phrase is assumed.
-- `1985-GR-X.5.2.4-13` [§1985:X.5.2.4 GR13](../../../../standard/1985/section-x/#x-5-2-4-gr13): If the BY REFERENCE phrase is either specified or implied for a parameter, the object program operates as if the corresponding data item in the called program occupies the same storage area as the data item in the calling program. The description of the data item in the called program must describe the same number of character positions as described by the description of the corresponding data item in the calling program.
-- `1985-GR-X.5.2.4-14` [§1985:X.5.2.4 GR14](../../../../standard/1985/section-x/#x-5-2-4-gr14): If the BY CONTENT phrase is specified or implied for a parameter, the called program cannot change the value of this parameter as referenced in the CALL statement's USING phrase, though the called program may change the value of the data item referenced by the corresponding data-name in the called program's Procedure Division header. The data description of each parameter in the BY CONTENT phrase of the CALL statement must be the same, meaning no conversion or extension or truncation, as the data description of the corresponding parameter in the USING phrase of the Procedure Division header. (See page X-25, The Procedure Division Header.)
-- `1985-GR-X.5.2.4-15` [§1985:X.5.2.4 GR15](../../../../standard/1985/section-x/#x-5-2-4-gr15): Called programs may contain CALL statements. However, a called program must not execute a CALL statement that directly or indirectly calls the calling program. If a CALL statement is executed within the range of a declarative, that CALL statement cannot directly or indirectly reference any called program to which control has been transferred and which has not completed execution.
-- `1985-GR-X.5.2.4-16` [§1985:X.5.2.4 GR16](../../../../standard/1985/section-x/#x-5-2-4-gr16): The END-CALL phrase delimits the scope of the CALL statement. (See page IV-40, Scope of Statements.)
+BY REFERENCE and BY CONTENT apply to every parameter that follows them until the other phrase appears. Before the
+first parameter, BY REFERENCE is assumed
+([§1985:X.5.2.4 GR12](../../../../standard/1985/section-x/#x-5-2-4-gr12)). A parameter passed by reference behaves
+as if the called program's item occupies the same storage as the caller's item, and the two descriptions must
+describe the same number of character positions
+([§1985:X.5.2.4 GR13](../../../../standard/1985/section-x/#x-5-2-4-gr13)). A parameter passed by content cannot be
+changed by the called program, though the called program may change its own Linkage Section item. The two data
+descriptions must be the same, with no conversion, extension or truncation
+([§1985:X.5.2.4 GR14](../../../../standard/1985/section-x/#x-5-2-4-gr14)).
+
+**Calls from called programs.** A called program may execute CALL statements, but it must not call, directly or
+indirectly, the program that called it. A CALL executed in the range of a declarative must not reach a called program
+that has been entered and has not yet finished
+([§1985:X.5.2.4 GR15](../../../../standard/1985/section-x/#x-5-2-4-gr15)).
+
+**Scope.** END-CALL ends the scope of the CALL statement
+([§1985:X.5.2.4 GR16](../../../../standard/1985/section-x/#x-5-2-4-gr16)), so a CALL with an exception phrase can
+sit inside another conditional statement.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -121,7 +162,19 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
 
+- **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): a CALL reaches only a WiseOwl COBOL program. The runtime
+  looks first among the programs of the run unit, then for a separately compiled WiseOwl COBOL module named
+  `<program-name>.dll` in the application directory. Any other target, a .NET assembly included, is not found.
+- **Programs in other languages** (DOC-A.1-13): WiseOwl COBOL calls no program written in another language, so the
+  implementor-defined branches of GR1 and GR9 for such programs never apply. The
+  [.NET interoperability](../../../../dotnet-interop/) chapter describes calling COBOL from C#.
+- **Resources checked** (DOC-A.1-14): when the program is found, the one resource checked is the stack the activation
+  needs. A CALL that cannot get it is unsuccessful.
+- **An unsuccessful CALL with no ON OVERFLOW or ON EXCEPTION phrase** (DOC-A.1-16): at `--std 85` the run unit ends
+  abnormally and the message names the condition (EC-PROGRAM-NOT-FOUND for a program that is not found). Write
+  ON EXCEPTION or ON OVERFLOW when a program may be missing.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -149,8 +202,51 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program CALLDEMO contains the program CHANGER, so `CALL "CHANGER"` reaches it
+([§1985:X.5.2.4 GR4](../../../../standard/1985/section-x/#x-5-2-4-gr4)). SHARED-ITEM is passed by reference, the
+default, so CHANGER's MOVE to REF-ITEM changes it. COPIED-ITEM is passed by content, so CHANGER's MOVE to
+CONTENT-ITEM leaves it as it was ([§1985:X.5.2.4 GR12](../../../../standard/1985/section-x/#x-5-2-4-gr12),
+[§1985:X.5.2.4 GR13](../../../../standard/1985/section-x/#x-5-2-4-gr13),
+[§1985:X.5.2.4 GR14](../../../../standard/1985/section-x/#x-5-2-4-gr14)). The run unit has no program named
+NOSUCHPG, so the second CALL takes its ON EXCEPTION phrase
+([§1985:X.5.2.4 GR3](../../../../standard/1985/section-x/#x-5-2-4-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-ITEM  PIC X(5) VALUE "AAAAA".
+       01  COPIED-ITEM  PIC X(5) VALUE "BBBBB".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "CHANGER" USING SHARED-ITEM
+                          BY CONTENT COPIED-ITEM.
+           DISPLAY SHARED-ITEM " " COPIED-ITEM.
+           CALL "NOSUCHPG"
+               ON EXCEPTION DISPLAY "NOSUCHPG IS NOT AVAILABLE"
+               NOT ON EXCEPTION DISPLAY "NOSUCHPG WAS CALLED"
+           END-CALL.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHANGER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  REF-ITEM     PIC X(5).
+       01  CONTENT-ITEM PIC X(5).
+       PROCEDURE DIVISION USING REF-ITEM CONTENT-ITEM.
+       CHANGE-PARA.
+           MOVE "XXXXX" TO REF-ITEM.
+           MOVE "YYYYY" TO CONTENT-ITEM.
+           EXIT PROGRAM.
+       END PROGRAM CHANGER.
+       END PROGRAM CALLDEMO.
+```
+
+```text
+XXXXX BBBBB
+NOSUCHPG IS NOT AVAILABLE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

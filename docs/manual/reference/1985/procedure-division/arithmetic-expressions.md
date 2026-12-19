@@ -11,8 +11,12 @@ Defined in Nucleus module ([§1985:VI.6.2](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+An arithmetic expression combines numeric operands with the arithmetic operators to compute a value. The COMPUTE
+statement stores the value of an arithmetic expression, and an arithmetic expression can also be an operand of a
+relation condition or a sign condition.
+
+This entry gives the operators, how operators, operands and parentheses may be combined, and the order in which an
+expression is evaluated.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,35 +28,70 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What an expression is made of.** An arithmetic expression is one of these ([§1985:VI.6.2.1 p1](../../../../standard/1985/section-vi-6/#vi-6-2-1-p1)):
 
-**Syntax rules**
+- an identifier of a numeric elementary item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES);
+- such identifiers, literals and figurative constants separated by arithmetic operators;
+- two arithmetic expressions separated by an arithmetic operator;
+- an arithmetic expression in parentheses.
 
-- `1985-SR-VI.6.2.1-p1` [§1985:VI.6.2.1 p1](../../../../standard/1985/section-vi-6/#vi-6-2-1-p1): An arithmetic expression can be an identifier of a numeric elementary item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES), such identifiers, figurative constants, and literals separated by arithmetic operators, two arithmetic expressions separated by an arithmetic operator, or an arithmetic expression enclosed in parentheses. Any arithmetic expression may be preceded by a unary operator. The permissible combinations of identifiers, numeric literals, arithmetic operators, and parentheses are given in table 1, Combination of Symbols in Arithmetic Expressions, on page VI-53.
-- `1985-SR-VI.6.2.1-p2` [§1985:VI.6.2.1 p2](../../../../standard/1985/section-vi-6/#vi-6-2-1-p2): Those identifiers and literals appearing in an arithmetic expression must represent either numeric elementary items or numeric literals on which arithmetic may be performed.
-- `1985-SR-VI.6.2.2-p1` [§1985:VI.6.2.2 p1](../../../../standard/1985/section-vi-6/#vi-6-2-2-p1): There are five binary arithmetic operators and two unary arithmetic operators that may be used in arithmetic expressions. They are represented by specific characters that must be preceded by a space and followed by a space.
+Any arithmetic expression may be preceded by a unary operator. Every identifier and literal in an expression must be a
+numeric elementary item or a numeric literal on which arithmetic can be done ([§1985:VI.6.2.1 p2](../../../../standard/1985/section-vi-6/#vi-6-2-1-p2)).
 
-**General rules**
+**The operators.** There are five binary operators and two unary operators. Each is written with a space before it
+and a space after it ([§1985:VI.6.2.2 p1](../../../../standard/1985/section-vi-6/#vi-6-2-2-p1)).
 
-- `1985-GR-VI.6.2.2-T1.1` [§1985:VI.6.2.2 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-1-row-1): + \| Addition
-- `1985-GR-VI.6.2.2-T2.1` [§1985:VI.6.2.2 Table 2 row 1](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-2-row-1): + \| The effect of multiplication by the numeric literal +1
-- `1985-GR-VI.6.2.2-T1.2` [§1985:VI.6.2.2 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-1-row-2): - \| Subtraction
-- `1985-GR-VI.6.2.2-T2.2` [§1985:VI.6.2.2 Table 2 row 2](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-2-row-2): - \| The effect of multiplication by the numeric literal -1
-- `1985-GR-VI.6.2.2-T1.3` [§1985:VI.6.2.2 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-1-row-3): \\* \| Multiplication
-- `1985-GR-VI.6.2.2-T1.4` [§1985:VI.6.2.2 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-1-row-4): / \| Division
-- `1985-GR-VI.6.2.2-T1.5` [§1985:VI.6.2.2 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-2-2-table-1-row-5): \*\* \| Exponentiation
+| Operator | Meaning |
+|---|---|
+| `+` (binary) | Addition ([§1985:VI.6.2.2 Table 1 row 1](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `-` (binary) | Subtraction ([§1985:VI.6.2.2 Table 1 row 2](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `*` | Multiplication ([§1985:VI.6.2.2 Table 1 row 3](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `/` | Division ([§1985:VI.6.2.2 Table 1 row 4](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `**` | Exponentiation ([§1985:VI.6.2.2 Table 1 row 5](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `+` (unary) | The effect of multiplication by the numeric literal +1 ([§1985:VI.6.2.2 Table 2 row 1](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
+| `-` (unary) | The effect of multiplication by the numeric literal -1 ([§1985:VI.6.2.2 Table 2 row 2](../../../../standard/1985/section-vi-6/#vi-6-2-2)) |
 
-**Syntax rules**
+**Which symbols may follow which.** The table of [§1985:VI.6.2.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-2-3-sr3) lists the permissible pairs of adjacent
+symbols. Read a row as the first symbol and a column as the symbol after it; P marks a permissible pair and a dash an
+invalid one.
 
-- `1985-SR-VI.6.2.3-3` [§1985:VI.6.2.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-2-3-sr3): The ways in which identifiers, literals, operators, and parentheses may be combined in an arithmetic expression are summarized in table 1, where: a. The letter 'P' indicates a permissible pair of symbols. b. The character '-' indicates an invalid pair. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowspan="2"&gt;FIRST SYMBOL&lt;/th&gt; &lt;th colspan="5"&gt;SECOND SYMBOL&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Identifier or Literal&lt;/th&gt; &lt;th&gt;+ - \* / \*\*&lt;/th&gt; &lt;th&gt;Unary + or -&lt;/th&gt; &lt;th&gt;(&lt;/th&gt; &lt;th&gt;)&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;Identifier or Literal&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;+ - \* / \*\*&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;Unary + or -&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;(&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;)&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;P&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 1. Combination of Symbols in Arithmetic Expressions
-- `1985-SR-VI.6.2.3-4` [§1985:VI.6.2.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-2-3-sr4): An arithmetic expression may only begin with the symbol '(', '+', '-', an identifier, or a literal and may only end with a ')', an identifier, or a literal. There must be a one-to-one correspondence between left and right parentheses of an arithmetic expression such that each left parenthesis is to the left of its corresponding right parenthesis. If the first operator in an arithmetic expression is a unary operator, it must be immediately preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic expression.
+| First symbol | Identifier or literal | `+ - * / **` | Unary `+` or `-` | `(` | `)` |
+|---|---|---|---|---|---|
+| Identifier or literal | - | P | - | - | P |
+| `+ - * / **` | P | - | P | P | - |
+| Unary `+` or `-` | P | - | - | P | - |
+| `(` | P | - | P | P | - |
+| `)` | - | P | - | - | P |
 
-**General rules**
+An expression may begin only with `(`, `+`, `-`, an identifier or a literal, and may end only with `)`, an identifier
+or a literal ([§1985:VI.6.2.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-2-3-sr4)). Left and right parentheses must pair, each left parenthesis to the left of its
+partner. When the first operator of an expression is a unary operator and the expression directly follows an
+identifier or another expression, a left parenthesis must come immediately before the unary operator.
 
-- `1985-GR-VI.6.2.3-1` [§1985:VI.6.2.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr1): Parentheses may be used in arithmetic expressions to specify the order in which elements are to be evaluated. Expressions within parentheses are evaluated first, and, within nested parentheses, evaluation proceeds from the least inclusive set to the most inclusive set. When parentheses are not used, or parenthesized expressions are at the same level of inclusiveness, the following hierarchical order of execution is implied: 1st - Unary plus and minus 2nd - Exponentiation 3rd - Multiplication and division 4th - Addition and subtraction
-- `1985-GR-VI.6.2.3-2` [§1985:VI.6.2.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr2): Parentheses are used either to eliminate ambiguities in logic where consecutive operations of the same hierarchical level appear, or to modify the normal hierarchical sequence of execution in expressions where it is necessary to have some deviation from the normal precedence. When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.
-- `1985-GR-VI.6.2.3-5` [§1985:VI.6.2.3 GR5](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr5): The following rules apply to evaluation of exponentiation in an arithmetic expression: a. If the value of an expression to be raised to a power is zero, the exponent must have a value greater than zero. Otherwise, the size error condition exists. (See page VI-67, The ON SIZE ERROR Phrase.) b. If the evaluation yields both a positive and a negative real number, the value returned as the result is the positive number. c. If no real number exists as the result of the evaluation, the size error condition exists.
-- `1985-GR-VI.6.2.3-6` [§1985:VI.6.2.3 GR6](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr6): Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and/or receiving data items. Each implementor will indicate the techniques used in handling arithmetic expressions.
+**Order of evaluation.** Expressions in parentheses are evaluated first; nested parentheses are evaluated from the
+innermost set outward ([§1985:VI.6.2.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr1)). Without parentheses, or between parenthesized expressions at the same
+level, operations are done in this order:
+
+1. unary plus and minus;
+2. exponentiation;
+3. multiplication and division;
+4. addition and subtraction.
+
+Consecutive operations at the same level are done from left to right unless parentheses say otherwise
+([§1985:VI.6.2.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr2)). Use parentheses to remove doubt or to change the normal order.
+
+**Exponentiation.** Three rules govern `**` ([§1985:VI.6.2.3 GR5](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr5)):
+
+- If the value raised to a power is zero, the exponent must be greater than zero. Otherwise the size error condition
+  exists.
+- If the evaluation yields both a positive and a negative real number, the result is the positive one.
+- If no real number is the result, the size error condition exists.
+
+The [ON SIZE ERROR phrase](../common-phrases/) of the statement handles these size errors.
+
+**No composite limit.** Arithmetic expressions combine operations without the composite-of-operands and receiving-item
+limits of the arithmetic statements ([§1985:VI.6.2.3 GR6](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr6)). The implementor states the techniques it uses to
+evaluate them.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -65,7 +104,14 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
+- **D-85-OPERATOR-SPACING**: a left parenthesis may stand in for the space before a unary operator, so `(- M)` and
+  `(-M)` are both accepted. Everywhere else an operator needs a space on each side, so `-(M)` is refused at
+  `--std 85`.
+- **DOC-A.1-70**: when a size error condition exists and the statement has no ON SIZE ERROR phrase, the standard leaves
+  the receiver undefined. WiseOwl COBOL continues with the next statement and stores the low-order digits of the
+  result, aligned on the receiver's decimal point.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -83,8 +129,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Without parentheses, multiplication is done before addition, so 2 + 3 * 4 is 14; parentheses change the order and
+give 20 ([§1985:VI.6.2.3 GR1](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr1)). Consecutive operations at the
+same level go from left to right, so 2 ** 3 ** 2 is (2 ** 3) ** 2, 64, and 100 / 10 / 5 is 2
+([§1985:VI.6.2.3 GR2](../../../../standard/1985/section-vi-6/#vi-6-2-3-gr2)). The unary minus comes before
+exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, which DISPLAY shows as its four digits.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXPRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  R           PIC 9(4).
+       PROCEDURE DIVISION.
+       SHOW-ORDER.
+           COMPUTE R = 2 + 3 * 4.
+           DISPLAY "2 + 3 * 4 = " R.
+           COMPUTE R = (2 + 3) * 4.
+           DISPLAY "(2 + 3) * 4 = " R.
+           COMPUTE R = 2 ** 3 ** 2.
+           DISPLAY "2 ** 3 ** 2 = " R.
+           COMPUTE R = - 2 ** 2.
+           DISPLAY "- 2 ** 2 = " R.
+           COMPUTE R = 100 / 10 / 5.
+           DISPLAY "100 / 10 / 5 = " R.
+           STOP RUN.
+```
+
+```text
+2 + 3 * 4 = 0014
+(2 + 3) * 4 = 0020
+2 ** 3 ** 2 = 0064
+- 2 ** 2 = 0004
+100 / 10 / 5 = 0002
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
