@@ -1,0 +1,29 @@
+      *>--- conformance-case
+      *> id: RV-15_24_4-1
+      *> rules: [RV-15.24.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.24.4 RV1 (DAY-OF-INTEGER function). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOIJUL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-JUL PIC 9(7).
+       PROCEDURE DIVISION.
+           MOVE FUNCTION DAY-OF-INTEGER(1) TO WS-JUL
+           DISPLAY WS-JUL
+           MOVE FUNCTION DAY-OF-INTEGER(365) TO WS-JUL
+           DISPLAY WS-JUL
+           MOVE FUNCTION DAY-OF-INTEGER(366) TO WS-JUL
+           DISPLAY WS-JUL
+           MOVE FUNCTION DAY-OF-INTEGER(1096) TO WS-JUL
+           DISPLAY WS-JUL
+           MOVE FUNCTION DAY-OF-INTEGER(1461) TO WS-JUL
+           DISPLAY WS-JUL
+           STOP RUN.

@@ -1,0 +1,23 @@
+      *>--- conformance-case
+      *> id: SR-7_2_3_3-1
+      *> rules: [SR-7.2.3.3-1]
+      *> accept: {from: 2023}
+      *> files: [ADDEND.cpy, MSGLIT.cpy]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:7.2.3.3 SR1 (COPY statement). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. CPYPOS.
+000300 DATA DIVISION.
+000400 WORKING-STORAGE SECTION.
+000500 01  WS-N PIC 99.
+000600 PROCEDURE DIVISION.
+000700     COMPUTE WS-N = 2 + COPY ADDEND. * 10
+000800     DISPLAY WS-N
+000900     DISPLAY COPY MSGLIT.
+001000     STOP RUN.

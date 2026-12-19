@@ -1,0 +1,58 @@
+      *>--- conformance-case
+      *> id: FMT-12_4_5_7_2
+      *> rules: [FMT-12.4.5.7.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:12.4.5.7.2 (COLLATING SEQUENCE clause). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CSEQ.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET REV-ALPHA IS "C" "B" "A".
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IDX-FILE ASSIGN TO "CSEQIDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IDX-KEY
+               COLLATING SEQUENCE FOR ALPHANUMERIC IS REV-ALPHA.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IDX-FILE.
+       01  IDX-REC.
+           05 IDX-KEY  PIC X.
+           05 IDX-DATA PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  WS-EOF PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IDX-FILE
+           MOVE "A" TO IDX-KEY
+           MOVE "FIRST" TO IDX-DATA
+           WRITE IDX-REC
+           MOVE "B" TO IDX-KEY
+           MOVE "SECND" TO IDX-DATA
+           WRITE IDX-REC
+           MOVE "C" TO IDX-KEY
+           MOVE "THIRD" TO IDX-DATA
+           WRITE IDX-REC
+           CLOSE IDX-FILE
+           OPEN INPUT IDX-FILE
+           PERFORM UNTIL WS-EOF = "Y"
+               READ IDX-FILE NEXT RECORD
+                   AT END
+                       MOVE "Y" TO WS-EOF
+                   NOT AT END
+                       DISPLAY IDX-KEY
+               END-READ
+           END-PERFORM
+           CLOSE IDX-FILE
+           DISPLAY "DONE"
+           STOP RUN.

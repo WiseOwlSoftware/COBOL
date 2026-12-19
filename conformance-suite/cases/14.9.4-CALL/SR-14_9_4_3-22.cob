@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: SR-14_9_4_3-22
+      *> rules: [SR-14.9.4.3-22]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.4.3 SR22 (CALL statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NUM BINARY-LONG VALUE 5.
+       01 WS-SHOW PIC 999.
+       PROCEDURE DIVISION.
+           CALL "SUBP" USING BY VALUE WS-NUM
+           MOVE WS-NUM TO WS-SHOW
+           DISPLAY WS-SHOW
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OUT PIC 999.
+       LINKAGE SECTION.
+       01 LS-NUM BINARY-LONG.
+       PROCEDURE DIVISION USING BY VALUE LS-NUM.
+           ADD 10 TO LS-NUM
+           MOVE LS-NUM TO WS-OUT
+           DISPLAY WS-OUT
+           GOBACK.
+       END PROGRAM SUBP.
+       END PROGRAM MAINP.

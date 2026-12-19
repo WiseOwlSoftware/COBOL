@@ -1,0 +1,46 @@
+      *>--- conformance-case
+      *> id: FMT-8_4_3_14_2
+      *> rules: [FMT-8.4.3.14.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:8.4.3.14.2 (LINAGE-COUNTER). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCQUAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-A ASSIGN TO "LCQA.TXT"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT RPT-B ASSIGN TO "LCQB.TXT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-A
+           LINAGE IS 10 LINES.
+       01  REC-A PIC X(20).
+       FD  RPT-B
+           LINAGE IS 10 LINES.
+       01  REC-B PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  WS-N PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT RPT-A RPT-B
+           MOVE LINAGE-COUNTER IN RPT-A TO WS-N
+           DISPLAY "A=" WS-N
+           MOVE LINAGE-COUNTER OF RPT-B TO WS-N
+           DISPLAY "B=" WS-N
+           MOVE "LINE ONE" TO REC-A
+           WRITE REC-A BEFORE ADVANCING 2 LINES
+           MOVE LINAGE-COUNTER IN RPT-A TO WS-N
+           DISPLAY "A=" WS-N
+           MOVE LINAGE-COUNTER OF RPT-B TO WS-N
+           DISPLAY "B=" WS-N
+           CLOSE RPT-A RPT-B
+           STOP RUN.

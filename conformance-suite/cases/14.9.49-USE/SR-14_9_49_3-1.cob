@@ -1,0 +1,41 @@
+      *>--- conformance-case
+      *> id: SR-14_9_49_3-1
+      *> rules: [SR-14.9.49.3-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.49.3 SR1 (USE statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. USEDECL.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT IN-FILE ASSIGN TO "INFILE.DAT"
+000700         ORGANIZATION IS SEQUENTIAL.
+000800 DATA DIVISION.
+000900 FILE SECTION.
+001000 FD  IN-FILE.
+001100 01  IN-REC PIC X(10).
+001200 WORKING-STORAGE SECTION.
+001300 01  WS-COUNT PIC 9 VALUE 0.
+001400 PROCEDURE DIVISION.
+001500 DECLARATIVES.
+001600 IN-ERR SECTION.
+001700     USE AFTER STANDARD ERROR PROCEDURE ON INPUT.
+001800 D-ONE.
+001900     ADD 1 TO WS-COUNT
+002000     DISPLAY "DECL PARA ONE".
+002100 D-TWO.
+002200     ADD 1 TO WS-COUNT
+002300     DISPLAY "DECL PARA TWO".
+002400 END DECLARATIVES.
+002500 MAIN-SECTION SECTION.
+002600 MAIN-PARA.
+002700     PERFORM D-ONE THRU D-TWO
+002800     DISPLAY "COUNT " WS-COUNT
+002900     STOP RUN.

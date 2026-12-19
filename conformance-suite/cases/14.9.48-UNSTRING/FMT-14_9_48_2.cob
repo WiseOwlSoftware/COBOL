@@ -1,0 +1,44 @@
+      *>--- conformance-case
+      *> id: FMT-14_9_48_2
+      *> rules: [FMT-14.9.48.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.48.2 (UNSTRING statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNSTOVF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 SRC     PIC X(5) VALUE "AB,CD".
+       01 F1      PIC X(2).
+       01 F2      PIC X(2).
+       01 PTR     PIC 99.
+       01 TLY     PIC 99.
+       PROCEDURE DIVISION.
+           MOVE 1 TO PTR
+           MOVE 0 TO TLY
+           UNSTRING SRC DELIMITED BY ","
+               INTO F1 F2
+               WITH POINTER PTR
+               TALLYING IN TLY
+               ON OVERFLOW DISPLAY "OVF1"
+               NOT ON OVERFLOW DISPLAY "NOOVF1"
+           END-UNSTRING
+           DISPLAY F1 "/" F2 "/" PTR "/" TLY
+           MOVE 1 TO PTR
+           MOVE 0 TO TLY
+           MOVE SPACES TO F1
+           UNSTRING SRC DELIMITED BY ","
+               INTO F1
+               WITH POINTER PTR
+               TALLYING IN TLY
+               ON OVERFLOW DISPLAY "OVF2"
+               NOT ON OVERFLOW DISPLAY "NOOVF2"
+           END-UNSTRING
+           DISPLAY F1 "/" PTR "/" TLY
+           STOP RUN.

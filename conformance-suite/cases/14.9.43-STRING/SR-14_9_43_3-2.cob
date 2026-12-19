@@ -1,0 +1,32 @@
+      *>--- conformance-case
+      *> id: SR-14_9_43_3-2
+      *> rules: [SR-14.9.43.3-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.43.3 SR2 (STRING statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRFIG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OUT PIC X(10) VALUE ALL "*".
+       01 WS-PTR PIC 99 VALUE 1.
+       01 WS-TWO PIC X(6) VALUE ALL "-".
+       PROCEDURE DIVISION.
+           STRING SPACE DELIMITED BY SIZE
+                  "AB" DELIMITED BY SIZE
+                  ZERO DELIMITED BY SIZE
+               INTO WS-OUT WITH POINTER WS-PTR
+           END-STRING
+           DISPLAY "[" WS-OUT "]"
+           DISPLAY WS-PTR
+           STRING "HI THERE" DELIMITED BY SPACE
+               INTO WS-TWO
+           END-STRING
+           DISPLAY "[" WS-TWO "]"
+           STOP RUN.

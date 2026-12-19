@@ -1,0 +1,29 @@
+      *>--- conformance-case
+      *> id: AR-15_7_3-1
+      *> rules: [AR-15.7.3-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.7.3 AR1 (ABS function). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ABSTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N   PIC S9(3) VALUE -42.
+       01 Q   PIC S9(3) VALUE 7.
+       01 P   PIC S9(3)V9 VALUE -3.5.
+       01 R   PIC 9(3).
+       01 R2  PIC 9.9.
+       PROCEDURE DIVISION.
+           COMPUTE R = FUNCTION ABS(N)
+           DISPLAY R
+           COMPUTE R = FUNCTION ABS(Q)
+           DISPLAY R
+           COMPUTE R2 = FUNCTION ABS(P)
+           DISPLAY R2
+           STOP RUN.

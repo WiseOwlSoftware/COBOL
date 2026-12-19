@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: GR-13_18_58_4-1
+      *> rules: [GR-13.18.58.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.58.4 GR1 (TYPEDEF clause). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TDTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 POINT-T TYPEDEF.
+          05 X-COORD PIC 99.
+          05 Y-COORD PIC 99.
+       01 P1 TYPE POINT-T.
+       01 P2 TYPE POINT-T.
+       PROCEDURE DIVISION.
+           MOVE 12 TO X-COORD OF P1
+           MOVE 34 TO Y-COORD OF P1
+           MOVE 56 TO X-COORD OF P2
+           MOVE 78 TO Y-COORD OF P2
+           DISPLAY X-COORD OF P1 Y-COORD OF P1
+           DISPLAY X-COORD OF P2 Y-COORD OF P2
+           DISPLAY P2
+           STOP RUN.

@@ -1,0 +1,34 @@
+      *>--- conformance-case
+      *> id: AR-15_12_3-2
+      *> rules: [AR-15.12.3-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.12.3 AR2 (BASECONVERT function). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BCONV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N1 PIC 9(5).
+       01 N2 PIC 9(5).
+       01 N3 PIC 9(5).
+       01 N4 PIC 9(5).
+       PROCEDURE DIVISION.
+           COMPUTE N1 = FUNCTION NUMVAL(
+               FUNCTION BASECONVERT("FF" 16 10))
+           COMPUTE N2 = FUNCTION NUMVAL(
+               FUNCTION BASECONVERT("1A" 16 2))
+           COMPUTE N3 = FUNCTION NUMVAL(
+               FUNCTION BASECONVERT("17" 8 10))
+           COMPUTE N4 = FUNCTION NUMVAL(
+               FUNCTION BASECONVERT("C" 16 8))
+           DISPLAY N1
+           DISPLAY N2
+           DISPLAY N3
+           DISPLAY N4
+           STOP RUN.

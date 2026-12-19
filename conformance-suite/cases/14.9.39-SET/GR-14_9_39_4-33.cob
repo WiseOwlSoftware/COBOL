@@ -1,0 +1,44 @@
+      *>--- conformance-case
+      *> id: GR-14_9_39_4-33
+      *> rules: [GR-14.9.39.4-33]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.39.4 GR33 (SET statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETINF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 F USAGE FLOAT-BINARY-64.
+       01 G USAGE FLOAT-BINARY-64.
+       PROCEDURE DIVISION.
+           MOVE 1.0E+30 TO G
+           SET F TO FLOAT-INFINITY
+           IF F IS POSITIVE
+              DISPLAY "PLAIN POSITIVE"
+           ELSE
+              DISPLAY "PLAIN NOT POSITIVE"
+           END-IF
+           IF F > G
+              DISPLAY "PLAIN GREATER"
+           ELSE
+              DISPLAY "PLAIN NOT GREATER"
+           END-IF
+           SET F TO FLOAT-INFINITY SIGN IS NEGATIVE
+           IF F IS NEGATIVE
+              DISPLAY "SIGNED NEGATIVE"
+           ELSE
+              DISPLAY "SIGNED NOT NEGATIVE"
+           END-IF
+           MOVE -1.0E+30 TO G
+           IF F < G
+              DISPLAY "SIGNED LESS"
+           ELSE
+              DISPLAY "SIGNED NOT LESS"
+           END-IF
+           STOP RUN.

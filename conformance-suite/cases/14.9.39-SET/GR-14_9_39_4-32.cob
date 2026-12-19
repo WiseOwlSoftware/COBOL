@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: GR-14_9_39_4-32
+      *> rules: [GR-14.9.39.4-32]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.39.4 GR32 (SET statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETFFZ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A  PIC S9(3) VALUE -5.
+       01 B  PIC 9(3)V99 VALUE 1.
+       01 EA PIC +999.
+       01 EB PIC 999.99.
+       PROCEDURE DIVISION.
+           SET A TO FARTHEST-FROM-ZERO
+           SET B TO FARTHEST-FROM-ZERO
+           MOVE A TO EA
+           MOVE B TO EB
+           DISPLAY EA
+           DISPLAY EB
+           IF A = 999
+              DISPLAY "A POSITIVE MAX"
+           ELSE
+              DISPLAY "A WRONG"
+           END-IF
+           STOP RUN.
