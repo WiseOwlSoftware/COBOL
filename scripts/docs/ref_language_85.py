@@ -30,7 +30,7 @@ their pages list the rules that name them.
 A PAGE (ref_pages.py's format) has eight sections. PURPOSE, SYNTAX, RULES and EXAMPLES are hand-written regions, seeded
 on the first run: Purpose and Examples with a TODO marker, Syntax with the transcription's general format marked
 unchecked, Rules with the list of every catalog rule of the page (id, linked citation, text) for the writer to rewrite as
-prose. WIESOWL COBOL SPECIFICS (the conformance determinations, Annex rows and documented non-support that touch the
+prose. WISEOWL COBOL SPECIFICS (the conformance determinations, Annex rows and documented non-support that touch the
 page), EDITIONS (the 1985 inventory's change records into 2023), DIAGNOSTICS (the codes whose descriptors cite a rule
 of the page) and PROVEN BY (the conformance-suite tests whose header names a rule of the page) are generated. The check
 (`findings`) holds every page to what --write would write and every rule of a page to a mention, by id or citation, in
@@ -747,14 +747,14 @@ def expected(root: Path = REPO) -> dict[str, str]:
 
 def rule_findings(root: Path = REPO) -> list[str]:
     """Every catalog rule is on exactly one page (the model's partition) and mentioned, by id or citation, in that page's
-    Rules region."""
+    Rules region, and its id in no other page's."""
     m = model(root)
     out: list[str] = []
     counted = sum(len(p.rules) for p in m.pages.values())
     if counted != len(m.catalog) or len(m.by_rule) != len(m.catalog):
         out.append(f"the pages hold {counted} rules and the catalog {len(m.catalog)}: the partition is broken")
     for p in m.pages.values():
-        if p.kind == "register" or not (root / p.path).is_file():
+        if not (root / p.path).is_file():
             continue
         region = ref_pages.hand_text((root / p.path).read_text(encoding="utf-8"), "rules")
         cited = {citation.render(c) for c in citation.scan(region) if not c.error}
@@ -762,6 +762,8 @@ def rule_findings(root: Path = REPO) -> list[str]:
         for r in p.rules:
             if r["id"] not in ids and r["citation"] not in cited:
                 out.append(f"{p.path}: the Rules section no longer mentions {r['id']} ({r['citation']})")
+        out += [f"{p.path}: the Rules section names {rid}, a rule of {m.pages[m.by_rule[rid]].path} (link its citation instead)"
+                for rid in sorted(ids) if rid in m.by_rule and m.by_rule[rid] != p.key]
     return out
 
 

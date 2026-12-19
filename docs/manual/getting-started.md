@@ -59,12 +59,14 @@ item becomes a native field. To run the program on another machine, copy `hello.
 Change `DISPLAY GREETING` to `DISPLAY GREETINGS` and compile again:
 
 ```text
-  hello.cob(7,12): error COBOL1639: 'GREETINGS' is not defined — no declaration in this source element gives the name 'GREETINGS', so the statement's reference identifies no resource (ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"). Check the spelling, or declare the item.
+  hello.cob(7,12): error COBOL1639: 'GREETINGS' is not defined — no declaration in this source element gives the name 'GREETINGS', so the statement's reference identifies no resource (ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"). Check the spelling, or declare the item. (https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/)
 ```
 
 A message names the file, the line and column, the severity (`error` or `warning`), a diagnostic code (`COBOL`
-followed by four digits) and the reason, usually with the clause of the standard that requires it. The compile stops
-with exit status 65 and writes no assembly. [The `cobol` command](../user-guide/command-line/) lists the exit statuses.
+followed by four digits) and the reason, usually with the clause of the standard that requires it. It ends with the
+address of the code's page in the diagnostics reference, and `cobol --explain COBOL1639` prints the same page in the
+terminal. The compile stops with exit status 65 and writes no assembly.
+[The `cobol` command](../user-guide/command-line/) lists the exit statuses.
 
 ## Next
 

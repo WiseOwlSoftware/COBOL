@@ -5,6 +5,8 @@
     python scripts/doc_audits.py --write-register   # regenerate tests/version-matrix/conformance-register.json
     python scripts/doc_audits.py --write-vcr        # regenerate the VERSION_CHANGE_REFERENCE.md gating status index
     python scripts/doc_audits.py --write-manual     # regenerate tests/doc-facts/manual-programs/ from the user manual
+    python scripts/doc_audits.py --write-examples   # regenerate tests/doc-facts/reference-examples.json from the reference
+    python scripts/doc_audits.py --reference-coverage [--strict]   # the TODO markers the reference pages still carry
     python scripts/doc_audits.py --self-test
 
 ⛔ WHY. There is no compelling reason a compiler change needs to read a Markdown note. A compiler test that reads
