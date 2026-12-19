@@ -24,13 +24,98 @@ An input-output statement specifies a phrase its syntax rules exclude for that f
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An input-output statement carries a phrase that the statement's general format or syntax rules exclude for the file's
+organization or access mode. Common cases:
+
+- an INVALID KEY phrase on a REWRITE of a sequential file, or on a READ, WRITE or DELETE whose file organization or
+  sequential access gives the phrase no meaning;
+- the ADVANCING or END-OF-PAGE phrase on a WRITE to a relative or indexed file;
+- the AT END, NEXT or PREVIOUS phrase on a READ of a file in random access.
+
+For REWRITE, the COBOL-85 Sequential I-O module prints the statement with no INVALID KEY phrase
+([§1985:VII.4.5.2](../../../standard/1985/section-vii/#vii-4-5-2)).
+[§2023:14.9.35.3 SR2](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr2): "Neither the INVALID KEY phrase nor the NOT
+INVALID KEY phrase shall be specified for a REWRITE statement that references a file with sequential organization or a
+file with relative organization and sequential access mode." A sequential file has no key, so the statement can never
+take an invalid key condition.
+
+To fix it, remove the phrase. To learn whether a sequential REWRITE succeeded, give the file a FILE STATUS data item and
+test it, or declare a USE procedure for the file. If the program needs keyed access, give the file relative or indexed
+organization.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes INVALID KEY on a REWRITE of a sequential file:
+
+```cobol edition=85 format=fixed expect=COBOL1720
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEQREW.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "SEQREW.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD         PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN I-O NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           MOVE "UPDATED" TO NOTE-RECORD
+           REWRITE NOTE-RECORD
+               INVALID KEY DISPLAY "REWRITE FAILED"
+           END-REWRITE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program removes the phrase and tests the file status. It writes a record, rewrites it, and reads it back.
+Status `00` reports a successful REWRITE:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEQREW.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "SEQREW.DAT"
+               FILE STATUS IS NOTE-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD         PIC X(7).
+       WORKING-STORAGE SECTION.
+       01  NOTE-STATUS         PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN I-O NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           MOVE "UPDATED" TO NOTE-RECORD
+           REWRITE NOTE-RECORD
+           DISPLAY "REWRITE STATUS " NOTE-STATUS
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+REWRITE STATUS 00
+UPDATED
+```
 <!-- /hand:example -->

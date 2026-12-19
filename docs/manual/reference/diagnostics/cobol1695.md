@@ -24,13 +24,21 @@ A BASED record has a subordinate item the shared storage area cannot carry. ⛔ 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The compiler lays out the items of a BASED record in one storage area, so that SET ADDRESS OF can point the record at
+any storage ([§2023:13.18.5](../../../standard/2023/clause-13-18-5/#13-18-5),
+[§2023:14.9.3](../../../standard/2023/clause-14-9-3/#14-9-3)). This code reports a subordinate item whose data category
+has no layout in that area. Every category the language defines has one: each numeric usage, bit items, national
+items and pointers all have their place. No program you can write draws this code; it is kept so that a category added
+to the compiler without a layout is refused by name.
+
+Two rules do bar shapes of a BASED or EXTERNAL item, and they have codes of their own: a BASED item of class object is
+[COBOL1797](../cobol1797/), and an EXTERNAL item of class object or pointer is [COBOL1796](../cobol1796/).
+
+If you see this code, report it as a compiler defect, with the program that draws it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: no source draws it; every data category the compiler knows has a layout in a BASED record's storage area -->
 <!-- /hand:example -->

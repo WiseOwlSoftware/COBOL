@@ -24,13 +24,49 @@ A date/time FORMAT argument is not a format the standard defines, or is the wron
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The format argument of FUNCTION FORMATTED-DATE, FORMATTED-TIME or FORMATTED-DATETIME is not one of the formats the
+standard defines, or is a format of the wrong kind for the function. The standard defines six date formats
+([§2023:15.3.1.1](../../../standard/2023/clause-15/#15-3-1-1)), twelve time formats ([§2023:15.3.2](../../../standard/2023/clause-15/#15-3-2)), and combined
+formats made of a date format, an uppercase `T` and a time format ([§2023:15.3.3.7](../../../standard/2023/clause-15/#15-3-3-7)).
+FORMATTED-DATE needs a date format, FORMATTED-TIME a time format and FORMATTED-DATETIME a combined format. A format is
+either basic (no separators, `YYYYMMDD`) or extended (with separators, `YYYY-MM-DD`) throughout: `YYYY-MMDD` mixes the two
+and is not a format, though each field in it is.
+
+To fix it, write one of the defined formats, of the kind the function takes. The formatted date and time functions
+are COBOL-2014; at an earlier edition the function itself is refused.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a date format that mixes the extended and basic forms:
+
+```cobol edition=2014 format=fixed expect=COBOL1631
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATEFMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-DATE
+               ("YYYY-MMDD", FUNCTION INTEGER-OF-DATE (20240115))
+           STOP RUN.
+```
+
+The corrected program writes the extended format and then the basic one:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATEFMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-DATE
+               ("YYYY-MM-DD", FUNCTION INTEGER-OF-DATE (20240115))
+           DISPLAY FUNCTION FORMATTED-DATE
+               ("YYYYMMDD", FUNCTION INTEGER-OF-DATE (20240115))
+           STOP RUN.
+```
+
+```text
+2024-01-15
+20240115
+```
 <!-- /hand:example -->

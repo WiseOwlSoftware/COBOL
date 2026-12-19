@@ -24,13 +24,77 @@ An arithmetic statement's operand does not fit the format its phrases select. Th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ADD, SUBTRACT, MULTIPLY or DIVIDE statement writes an operand where the format its phrases select does not allow it.
+Each statement has a form without GIVING, which stores the result in the operands after TO, FROM, BY or INTO, and a
+form with GIVING, which stores it in the GIVING operands:
+
+- without GIVING, the operands after TO, FROM, BY or INTO receive the result, so they must be identifiers: a literal, a
+  function-identifier or an inline method invocation cannot receive a value;
+- with GIVING, the operand after TO, FROM, BY or INTO only sends a value, so it takes no ROUNDED phrase;
+- every form of DIVIDE with BY has the GIVING phrase.
+
+The general formats are [§1985:VI.6.6.2](../../../standard/1985/section-vi-6/#vi-6-6-2) (ADD),
+[§1985:VI.6.11.2](../../../standard/1985/section-vi-6/#vi-6-11-2) (DIVIDE) and
+[§1985:VI.6.26.2](../../../standard/1985/section-vi-6/#vi-6-26-2) (SUBTRACT) at COBOL-85; the 2023 formats are listed in
+the summary.
+
+To fix it, add a GIVING phrase that names the receiving item, or put the literal before TO, FROM, BY or INTO where it
+sends a value. `ADD PRICE TO 5` becomes `ADD PRICE TO 5 GIVING TOTAL`, and `DIVIDE PRICE BY 4` becomes
+`DIVIDE PRICE BY 4 GIVING SHARE` or `DIVIDE 4 INTO PRICE`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program adds to a literal:
+
+```cobol edition=85 format=fixed expect=COBOL1689
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3) VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD PRICE TO 5
+           DISPLAY PRICE
+           STOP RUN.
+```
+
+This one writes DIVIDE BY without GIVING:
+
+```cobol edition=85 format=fixed expect=COBOL1689
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIVBY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3) VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DIVIDE PRICE BY 4
+           DISPLAY PRICE
+           STOP RUN.
+```
+
+The corrected program names a GIVING item for each statement. 40 plus 5 is 45, and 40 divided by 4 is 10:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIVBY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3) VALUE 40.
+       01  TOTAL           PIC 9(3).
+       01  SHARE           PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD PRICE TO 5 GIVING TOTAL
+           DIVIDE PRICE BY 4 GIVING SHARE
+           DISPLAY TOTAL " " SHARE
+           STOP RUN.
+```
+
+```text
+045 010
+```
 <!-- /hand:example -->

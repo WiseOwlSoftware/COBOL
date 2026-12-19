@@ -24,13 +24,62 @@ An alphabet defined with the LOCALE phrase (ALPHABET … [FOR NATIONAL] IS LOCAL
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An alphabet defined with the LOCALE phrase (`ALPHABET alphabet-name IS LOCALE`) is used where a set of characters is
+needed: in a class condition, or in the IN phrase of a SYMBOLIC CHARACTERS clause, a CLASS clause or a CODE-SET clause.
+A LOCALE alphabet gives only a collating sequence; it does not say which characters belong to it.
+[§2023:8.8.4.4.3 SR2](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr2) says: "Alphabet-name-1 shall not reference an alphabet associated with a locale."
+[§2023:12.3.7.3 SR16](../../../standard/2023/clause-12/#12-3-7-3-sr16) g and SR17 d say the same of the SYMBOLIC CHARACTERS and CLASS clauses.
+
+To fix it, test against an alphabet that names a coded character set, such as STANDARD-1, STANDARD-2, NATIVE, UTF-8 or
+UTF-16. Keep the LOCALE alphabet for collating sequences.
+
+Locales are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a data item against a LOCALE alphabet:
+
+```cobol edition=2023 format=fixed expect=COBOL1669
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCALPHA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET LOCAL-ORDER IS LOCALE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-VALUE      PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-VALUE IS LOCAL-ORDER
+               DISPLAY "IN SET"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests it against STANDARD-1, whose characters include the four letters:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCALPHA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-SET IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-VALUE      PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-VALUE IS ASCII-SET
+               DISPLAY "IN SET"
+           END-IF
+           STOP RUN.
+```
+
+```text
+IN SET
+```
 <!-- /hand:example -->

@@ -24,13 +24,74 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A group item carries a VALUE clause, and an item subordinate to it carries a VALUE clause of its own or a JUSTIFIED or
+SYNCHRONIZED clause. A group VALUE initializes the whole group area as one string of characters, without regard to the
+items inside it, so the subordinate items may not ask for an initial value or an alignment of their own.
+[§1985:VI.5.15.6 GR3](../../../standard/1985/section-vi-5/#vi-5-15-6-gr3): "The VALUE clause cannot be stated at the
+subordinate levels within this group."
+[§1985:VI.5.15.6 GR4](../../../standard/1985/section-vi-5/#vi-5-15-6-gr4): "The VALUE clause must not be specified for
+a group item containing items subordinate to it with descriptions including JUSTIFIED, SYNCHRONIZED or USAGE (other
+than USAGE IS DISPLAY)." From COBOL-2002 the rules are
+[§2023:13.18.63.3 SR13](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr13) and SR14.
+
+To fix it, keep one of the two: give the initial value of the whole group in the group's VALUE clause, or remove the
+group's VALUE clause and give each elementary item its own. Remove JUSTIFIED and SYNCHRONIZED from the subordinate
+items of a group that keeps its VALUE clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the group `GREETING` a value and gives `SECOND-WORD` another:
+
+```cobol edition=85 format=fixed expect=COBOL1702
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING            VALUE "HELLO WORLD".
+           05  FIRST-WORD      PIC X(6).
+           05  SECOND-WORD     PIC X(5) VALUE "THERE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SECOND-WORD
+           STOP RUN.
+```
+
+This one gives the group a value and describes a subordinate item as JUSTIFIED:
+
+```cobol edition=85 format=fixed expect=COBOL1702
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING            VALUE "HELLO WORLD".
+           05  FIRST-WORD      PIC X(6).
+           05  SECOND-WORD     PIC X(5) JUSTIFIED RIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SECOND-WORD
+           STOP RUN.
+```
+
+The corrected program keeps the group VALUE alone. `SECOND-WORD` holds the last five characters of the group's
+literal:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING            VALUE "HELLO WORLD".
+           05  FIRST-WORD      PIC X(6).
+           05  SECOND-WORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SECOND-WORD
+           STOP RUN.
+```
+
+```text
+WORLD
+```
 <!-- /hand:example -->

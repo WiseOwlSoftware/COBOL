@@ -24,13 +24,71 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement of format 1 (one without AS) passes a variable-length group: a group with a DYNAMIC LENGTH item or a
+dynamic-capacity table (OCCURS DYNAMIC) under it ([§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1)).
+[§2023:14.9.4.3 SR12](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr12) says: "Identifier-2 shall not reference a
+variable-length group." Such a group has no fixed run of bytes that a called program could describe in its linkage
+section.
+
+To fix it, pass a group of fixed length: give the item a fixed PICTURE, or move the data into a fixed-length group and
+pass that.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a group whose only item has DYNAMIC LENGTH:
+
+```cobol edition=2023 format=fixed expect=COBOL1680
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUSTOMER-NAME   PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+           MOVE "ADAMS" TO CUSTOMER-NAME
+           CALL "SHOWCUST" USING CUSTOMER
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCUST.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  CUSTOMER-IN     PIC X(10).
+       PROCEDURE DIVISION USING CUSTOMER-IN.
+           DISPLAY CUSTOMER-IN
+           GOBACK.
+       END PROGRAM SHOWCUST.
+       END PROGRAM DYNCALL.
+```
+
+The corrected program gives the name a fixed length of 10, and the called program describes its parameter with the same
+length:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNCALL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUSTOMER-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+           MOVE "ADAMS" TO CUSTOMER-NAME
+           CALL "SHOWCUST" USING CUSTOMER
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCUST.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  CUSTOMER-IN     PIC X(10).
+       PROCEDURE DIVISION USING CUSTOMER-IN.
+           DISPLAY CUSTOMER-IN
+           GOBACK.
+       END PROGRAM SHOWCUST.
+       END PROGRAM DYNCALL.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

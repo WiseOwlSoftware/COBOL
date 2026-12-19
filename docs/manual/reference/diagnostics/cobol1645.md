@@ -24,13 +24,54 @@ A table(ALL) argument is written to an intrinsic function whose general format d
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A table reference subscripted with `ALL` is passed to an intrinsic function whose argument is not repeated.
+[§1989:A.2.2](../../../standard/1985/amendment-1/#a-2-2) allows the ALL subscript only "when the definition of a function permits an argument to be repeated a
+variable number of times"; `NAME-ENTRY(ALL)` then stands for every element of the table, one argument each. A function
+that takes one value, such as UPPER-CASE or NUMVAL, cannot take a table.
+
+To fix it, subscript the element you mean with an integer or a data item. Or, if you want one result from the whole
+table, use a function whose argument repeats: MAX, MIN, SUM, MEAN, MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE,
+STANDARD-DEVIATION or PRESENT-VALUE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes the whole table to UPPER-CASE:
+
+```cobol edition=85 format=fixed expect=COBOL1645
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-TABLE.
+           05  NAME-ENTRY  PIC X(5) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(NAME-ENTRY(ALL))
+           STOP RUN.
+```
+
+The corrected program passes one element to UPPER-CASE, and the whole table to MAX, which returns the greatest value in
+the collating sequence:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-VALUES     PIC X(15) VALUE "adamsbakerclark".
+       01  NAME-TABLE REDEFINES NAME-VALUES.
+           05  NAME-ENTRY  PIC X(5) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(NAME-ENTRY(2))
+           DISPLAY FUNCTION MAX(NAME-ENTRY(ALL))
+           STOP RUN.
+```
+
+```text
+BAKER
+clark
+```
 <!-- /hand:example -->

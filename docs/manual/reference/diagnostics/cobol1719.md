@@ -24,13 +24,62 @@ ISO [§2023:8.8.1.2 Table 3](../../../standard/2023/clause-8-8/#8-8-1-2), Combin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An arithmetic expression writes two operators next to each other where the standard does not allow the pair. The usual
+case is two unary operators in a row, as in `3 * - - AMOUNT`. The table of permissible symbol pairs in
+[§1985:VI.6.2.3 SR3](../../../standard/1985/section-vi-6/#vi-6-2-3-sr3) marks a unary plus or minus followed by another
+unary plus or minus as not permissible, and [§2023:8.8.1.2 Table 3](../../../standard/2023/clause-8-8/#8-8-1-2) keeps
+the same entry: "The letter 'P' indicates a permissible pair of symbols. The character '—' indicates an invalid pair."
+The boolean operators follow the same rule ([§2023:8.8.2 Table 4](../../../standard/2023/clause-8-8/#8-8-2)): B-NOT may
+not follow B-NOT.
+
+A sign written against the digits of a numeric literal is part of the literal
+([§1985:IV.4.2.2.2.2 SR2](../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr2)), so `- -2` is a unary minus followed by
+the literal `-2`, which is permissible.
+
+To fix it, write the operator once, or remove both: two unary minus signs cancel. Where you mean the negative of a
+negative value, put the inner part in parentheses, as in `- (- AMOUNT)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes two unary minus signs before a data-name:
+
+```cobol edition=85 format=fixed expect=COBOL1719
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNARY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT              PIC S9(3) VALUE 7.
+       01  RESULT              PIC S9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 3 * - - AMOUNT
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+The corrected program writes the minus once, then not at all. With `AMOUNT` 7, the first result is -21 and the second
+21:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNARY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT              PIC S9(3) VALUE 7.
+       01  RESULT              PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 3 * - AMOUNT
+           DISPLAY RESULT
+           COMPUTE RESULT = 3 * AMOUNT
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+- 21
+  21
+```
 <!-- /hand:example -->

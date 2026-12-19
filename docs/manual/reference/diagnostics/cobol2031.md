@@ -24,13 +24,58 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPLACING phrase of an INITIALIZE statement pairs a category with a value that cannot be moved to an item of that
+category. [§1985:VI.6.17.3 SR2](../../../standard/1985/section-vi-6/#vi-6-17-3-sr2): "Each category stated in the
+REPLACING phrase must be a permissible category as a receiving operand in a MOVE statement where the corresponding data
+item referenced by identifier-2 or literal-1 is used as the sending operand." INITIALIZE works as a series of implicit
+MOVE statements, so `REPLACING ALPHABETIC BY 5` is as wrong as `MOVE 5` to an alphabetic item, which
+[§1985:VI.6.19.4 GR3b](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) forbids. The rule is checked for the
+category, whether or not identifier-1 contains an item of it. COBOL-2023 states it in
+[§2023:14.9.20.3 SR4](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr4).
+
+To fix it, give each category a value of a kind it can receive: a nonnumeric literal or alphanumeric item for
+ALPHABETIC and ALPHANUMERIC, a numeric literal or numeric item for NUMERIC.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program replaces alphabetic items with a number:
+
+```cobol edition=85 format=fixed expect=COBOL2031
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC A(10).
+           05  CUST-NUM    PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE CUSTOMER REPLACING ALPHABETIC BY 5
+           STOP RUN.
+```
+
+The corrected program gives the alphabetic items a word and the numeric items a number. The word is padded with spaces
+to ten characters and the number takes leading zeros:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC A(10).
+           05  CUST-NUM    PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE CUSTOMER REPLACING ALPHABETIC BY "NONE"
+                                         NUMERIC BY 5
+           DISPLAY CUST-NAME "/" CUST-NUM
+           STOP RUN.
+```
+
+```text
+NONE      /0005
+```
 <!-- /hand:example -->

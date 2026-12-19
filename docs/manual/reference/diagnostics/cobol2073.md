@@ -24,13 +24,58 @@ A WHEN OTHER phrase is repeated or precedes a WHEN phrase.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An EVALUATE statement writes WHEN OTHER more than once, or writes a WHEN phrase after WHEN OTHER. The general format
+([§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2)) prints the repeated WHEN phrases first and then a
+single bracketed WHEN OTHER phrase. The ellipsis repeats only the WHEN group to its left
+([§1985:IV.2.1.5](../../../standard/1985/section-iv/#iv-2-1-5)), so WHEN OTHER may appear once, and last. The
+exception-checking PERFORM of COBOL-2023 has the same shape
+([§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2)).
+
+To fix it, move WHEN OTHER after the last WHEN phrase, and keep one WHEN OTHER.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes WHEN OTHER first:
+
+```cobol edition=85 format=fixed expect=COBOL2073
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WHOTHER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE CODE-IN
+               WHEN OTHER
+                   DISPLAY "OTHER"
+               WHEN 1
+                   DISPLAY "ONE"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program writes WHEN OTHER last. `CODE-IN` is 1, so the WHEN 1 phrase is selected:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WHLAST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE CODE-IN
+               WHEN 1
+                   DISPLAY "ONE"
+               WHEN OTHER
+                   DISPLAY "OTHER"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+ONE
+```
 <!-- /hand:example -->

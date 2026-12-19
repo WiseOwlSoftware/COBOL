@@ -24,13 +24,59 @@ A function-identifier is written where the statement MODIFIES the operand. ISO [
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function-identifier is written where the statement stores into its operand. A function returns a temporary value,
+so there is nothing to store into.
+[§1985:IV.4.3.8.3.3 SR3a](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3) excludes a function-identifier "As a
+receiving operand of any statement." The rule depends on the operand's role, not on the statement: INSPECT with
+TALLYING only reads identifier-1, so a function is allowed there, but INSPECT with REPLACING or CONVERTING changes
+identifier-1, so a function is not.
+
+To fix it, move the function result into a data item and name that item as the receiving operand.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program replaces characters in the result of FUNCTION UPPER-CASE:
+
+```cobol edition=85 format=fixed expect=COBOL1632
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC X(8) VALUE "New York".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT FUNCTION UPPER-CASE (CITY-NAME)
+               REPLACING ALL SPACE BY "-"
+           DISPLAY CITY-NAME
+           STOP RUN.
+```
+
+The corrected program moves the upper-case value into a data item and replaces the spaces there. It also shows that
+INSPECT TALLYING may read a function result:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC X(8) VALUE "New York".
+       01  CITY-KEY        PIC X(8).
+       01  SPACE-COUNT     PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION UPPER-CASE (CITY-NAME) TO CITY-KEY
+           INSPECT CITY-KEY REPLACING ALL SPACE BY "-"
+           DISPLAY CITY-KEY
+           INSPECT FUNCTION UPPER-CASE (CITY-NAME)
+               TALLYING SPACE-COUNT FOR ALL SPACE
+           DISPLAY SPACE-COUNT
+           STOP RUN.
+```
+
+```text
+NEW-YORK
+1
+```
 <!-- /hand:example -->

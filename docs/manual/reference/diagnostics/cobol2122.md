@@ -24,13 +24,54 @@ A paragraph-name that is explicitly referenced is declared more than once within
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One section declares the same paragraph-name twice, and a statement references that name.
+[§1985:IV.4.3.8.1 SRL2.6](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-6): "If explicitly referenced, a
+paragraph-name must not be duplicated within a section." A qualifier cannot tell the two apart, because a paragraph-name
+is qualified only by its section-name and both paragraphs have the same one. COBOL-2023 states the rule in
+[§2023:8.4.2.2.3 SR7](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr7). A duplicated paragraph-name that no statement
+references is legal.
+
+To fix it, rename one of the two paragraphs. Paragraphs of one name in different sections are a different case,
+which a qualifier fixes; see [COBOL2121](../cobol2121/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `SHOW-TOTALS` twice in the section `TOTALS` and performs it:
+
+```cobol edition=85 format=fixed expect=COBOL2122
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DUPPAR.
+       PROCEDURE DIVISION.
+       TOTALS SECTION.
+       START-UP.
+           PERFORM SHOW-TOTALS
+           STOP RUN.
+       SHOW-TOTALS.
+           DISPLAY "FIRST".
+       SHOW-TOTALS.
+           DISPLAY "SECOND".
+```
+
+The corrected program renames the second paragraph. PERFORM executes the one paragraph named `SHOW-TOTALS`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENPAR.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       START-UP.
+           PERFORM SHOW-TOTALS
+           STOP RUN.
+       TOTALS SECTION.
+       SHOW-TOTALS.
+           DISPLAY "FIRST".
+       SHOW-DETAILS.
+           DISPLAY "SECOND".
+```
+
+```text
+FIRST
+```
 <!-- /hand:example -->

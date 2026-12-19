@@ -24,13 +24,55 @@ A REDEFINES clause names an entry that is itself a redefinition. ISO [§2023:13.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES clause names an entry that itself redefines another, so the redefinitions form a chain. Each redefinition
+of one area must name the entry that first described it. [§1985:VI.5.10.3 SR8](../../../standard/1985/section-vi-5/#vi-5-10-3-sr8) says: "Multiple redefinitions of the
+same character positions must all use the data-name of the entry that originally defined the area."
+
+To fix it, change the clause to name the original entry. Every redefinition of the area then names the same entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines `DATE-PARTS`, which is a redefinition of `DATE-NUMBER`:
+
+```cobol edition=85 format=fixed expect=COBOL1656
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFCHAIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUMBER     PIC 9(8) VALUE 20261219.
+       01  DATE-PARTS REDEFINES DATE-NUMBER.
+           05  DATE-YEAR   PIC 9(4).
+           05  FILLER      PIC 9(4).
+       01  DATE-TEXT REDEFINES DATE-PARTS PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+The corrected program has both redefinitions name `DATE-NUMBER`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFTWO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUMBER     PIC 9(8) VALUE 20261219.
+       01  DATE-PARTS REDEFINES DATE-NUMBER.
+           05  DATE-YEAR   PIC 9(4).
+           05  FILLER      PIC 9(4).
+       01  DATE-TEXT REDEFINES DATE-NUMBER PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-YEAR
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+```text
+2026
+20261219
+```
 <!-- /hand:example -->

@@ -24,13 +24,57 @@ A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO [§2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM or BY phrase of PERFORM VARYING holds an arithmetic expression. The varying phrase
+([§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2),
+[§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2)) takes an identifier, an index-name or a numeric
+literal after FROM, and an identifier or a numeric literal after BY. An expression such as `START-AT + 1` is none of
+these.
+
+To fix it, compute the value into a data item first, with COMPUTE or ADD, and name that item in the phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program starts the loop at an expression:
+
+```cobol edition=85 format=fixed expect=COBOL2119
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARYEXP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 99.
+       01  START-AT        PIC 99 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM START-AT + 1 BY 1 UNTIL I > 5
+               DISPLAY I
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program computes the starting value into `FIRST-I` and varies `I` from it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARYOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 99.
+       01  START-AT        PIC 99 VALUE 2.
+       01  FIRST-I         PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE FIRST-I = START-AT + 1
+           PERFORM VARYING I FROM FIRST-I BY 1 UNTIL I > 5
+               DISPLAY I
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+03
+04
+05
+```
 <!-- /hand:example -->

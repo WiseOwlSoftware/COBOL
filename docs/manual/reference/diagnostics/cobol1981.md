@@ -24,13 +24,61 @@ The VALUE phrase of an INITIALIZE statement is printed `{ ALL \| category-name }
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement writes `TO VALUE` with neither ALL nor a category-name in front of it. The general format
+prints the phrase as `{ ALL | category-name } TO VALUE`
+([§2023:14.9.20.2](../../../standard/2023/clause-14-9-20/#14-9-20-2)), and braces mean a choice that must be made:
+[§2023:5.2.6.3](../../../standard/2023/clause-5/#5-2-6-3) says that "the syntax element contained within the braces or one of
+the alternatives contained within the braces shall be explicitly specified or is implicitly selected". Nothing selects
+ALL for you here.
+
+To fix it, write `ALL TO VALUE` to reset every item that has a VALUE clause, or name a category, such as
+`NUMERIC TO VALUE`, to reset only the items of that category. TO is optional, so `ALL VALUE` is the same. The VALUE
+phrase of INITIALIZE begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `TO VALUE` alone:
+
+```cobol edition=2002 format=fixed expect=COBOL1981
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SETTINGS.
+           05  MODE-CODE   PIC X(4) VALUE "AUTO".
+           05  RETRY-LIMIT PIC 99 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "MANU" TO MODE-CODE
+           MOVE 9 TO RETRY-LIMIT
+           INITIALIZE SETTINGS TO VALUE
+           DISPLAY MODE-CODE " " RETRY-LIMIT
+           STOP RUN.
+```
+
+The corrected program writes `ALL TO VALUE`. Each item goes back to the value of its VALUE clause, after the program
+had changed both:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SETTINGS.
+           05  MODE-CODE   PIC X(4) VALUE "AUTO".
+           05  RETRY-LIMIT PIC 99 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "MANU" TO MODE-CODE
+           MOVE 9 TO RETRY-LIMIT
+           INITIALIZE SETTINGS ALL TO VALUE
+           DISPLAY MODE-CODE " " RETRY-LIMIT
+           STOP RUN.
+```
+
+```text
+AUTO 03
+```
 <!-- /hand:example -->

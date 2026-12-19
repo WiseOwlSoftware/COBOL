@@ -24,13 +24,90 @@ The TO phrase of a USAGE FUNCTION-POINTER / PROGRAM-POINTER clause shall name a 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE FUNCTION-POINTER or USAGE PROGRAM-POINTER clause does not name a prototype the pointer can be restricted to.
+Two mistakes draw it:
+
+- `USAGE FUNCTION-POINTER` with no TO phrase. The general format
+  ([§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2)) prints `FUNCTION-POINTER TO function-prototype-name-1`
+  without brackets, so the prototype is required: every function-pointer is restricted to one signature.
+- a TO phrase whose name is not a prototype in scope. A function-prototype-name must be declared in the REPOSITORY
+  paragraph ([§2023:8.4.6.6](../../../standard/2023/clause-8-4/#8-4-6-6)), and
+  [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8) says: "Program-prototype-names referenced within a source element
+  shall be either the program-name of a containing program definition or a program-prototype-name declared in the
+  REPOSITORY paragraph".
+
+To fix it, write a function prototype (`FUNCTION-ID. name IS PROTOTYPE.`), declare it in the REPOSITORY paragraph
+with `FUNCTION name`, and name it in the TO phrase. For a program-pointer, either drop the TO phrase, which leaves the
+pointer unrestricted, or declare the program prototype in the REPOSITORY paragraph with `PROGRAM name`. Function-pointers
+and program-pointers begin in COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a function-pointer with no TO phrase:
+
+```cobol edition=2014 format=fixed expect=COBOL1958
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HANDLER         USAGE FUNCTION-POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET HANDLER TO NULL
+           IF HANDLER = NULL
+               DISPLAY "NO HANDLER"
+           END-IF
+           STOP RUN.
+```
+
+This one restricts a program-pointer type to `PAYROLL`, which no REPOSITORY paragraph declares:
+
+```cobol edition=2014 format=fixed expect=COBOL1958
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PROGPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HANDLER-TYPE    TYPEDEF USAGE PROGRAM-POINTER TO PAYROLL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program writes the prototype of a function `HALF`, declares it in the REPOSITORY paragraph and restricts
+the pointer to it. The pointer is set to NULL, so the test is true:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. HALF IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+       END FUNCTION HALF.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCPTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION HALF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HANDLER         USAGE FUNCTION-POINTER TO HALF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET HANDLER TO NULL
+           IF HANDLER = NULL
+               DISPLAY "NO HANDLER"
+           END-IF
+           STOP RUN.
+       END PROGRAM FUNCPTR.
+```
+
+```text
+NO HANDLER
+```
 <!-- /hand:example -->

@@ -24,13 +24,75 @@ ISO [§2023:13.4.5.3](../../../standard/2023/clause-13-4/#13-4-5-3) syntax rule 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description entry has no record description entries and no RECORD clause. From COBOL-2002 a file may omit its
+record descriptions, and the program then writes it with `WRITE FILE file-name FROM` and reads it with `READ ... INTO`.
+The size of its records then has to come from a RECORD clause.
+[§2023:13.4.5.3 SR3a](../../../standard/2023/clause-13-4/#13-4-5-3-sr3): when no record description entries are
+specified, "a RECORD clause shall be specified in the file description entry". A bare `RECORD IS VARYING` with no
+maximum does not count, because with no records described it establishes no size.
+
+To fix it, add a RECORD clause that states the record size, such as `RECORD CONTAINS 80 CHARACTERS`, or write a
+record description entry after the FD. At `--std 85` every FD needs a record description entry, and an FD without one
+draws [COBOL1837](../cobol1837/) instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a file with no record and no RECORD clause:
+
+```cobol edition=2023 format=fixed expect=COBOL1836
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG1836.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       WORKING-STORAGE SECTION.
+       01  LOG-LINE        PIC X(10) VALUE "STARTED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE FILE LOG-FILE FROM LOG-LINE
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program gives the file a RECORD clause. It writes one record from working storage and reads it back
+into another item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG1836.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  LOG-LINE        PIC X(10) VALUE "STARTED".
+       01  LOG-IN          PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE FILE LOG-FILE FROM LOG-LINE
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE INTO LOG-IN
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LOG-IN
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+STARTED
+```
 <!-- /hand:example -->

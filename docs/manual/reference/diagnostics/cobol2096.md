@@ -24,13 +24,51 @@ A subscript is written on a data item that is not a table element. ISO [§2023:8
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference writes a subscript on a data item that is not a table element: neither its own entry nor any group it
+belongs to has an OCCURS clause.
+[§1985:IV.4.3.8.2.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr1) requires that the entry of a subscripted
+data-name "must contain an OCCURS clause or must be subordinate to a data description entry which contains an OCCURS
+clause". COBOL-2023 states it in [§2023:8.4.2.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr2).
+
+To fix it, remove the subscript, or describe the item, or a group that contains it, with an OCCURS clause. If you meant
+to select characters of the item, write reference modification with its colon: `CITY-NAME (1:3)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a subscript on an item that is not in a table:
+
+```cobol edition=85 format=fixed expect=COBOL2096
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBNOTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC X(8) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY-NAME (1)
+           STOP RUN.
+```
+
+The corrected program displays the item without a subscript, then its first three characters by reference
+modification:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY-NAME
+           DISPLAY CITY-NAME (1:3)
+           STOP RUN.
+```
+
+```text
+BOSTON
+BOS
+```
 <!-- /hand:example -->

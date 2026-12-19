@@ -24,13 +24,80 @@ An INSPECT, STRING or UNSTRING operand that must be a character item is not one.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INSPECT, STRING or UNSTRING statement names an elementary item with no character form, such as a COMPUTATIONAL,
+BINARY or PACKED-DECIMAL item, where the statement works on characters.
+
+- INSPECT: [§1985:VI.6.18.3 SR1](../../../standard/1985/section-vi-6/#vi-6-18-3-sr1): "Identifier-1 must reference
+  either a group item or any category of elementary item described, implicitly or explicitly, as USAGE IS DISPLAY."
+- STRING: [§1985:VI.6.25.3 SR2](../../../standard/1985/section-vi-6/#vi-6-25-3-sr2): "all identifiers, except
+  identifier-4, must be described implicitly or explicitly as USAGE IS DISPLAY." Identifier-4 is the POINTER item.
+- UNSTRING: the receiving items of the INTO phrase must be of usage display (§1985:VI.6.27.3 SR3), or of usage national
+  from COBOL-2002.
+
+A group item is accepted, as the INSPECT rule says.
+
+To fix it, give the item usage DISPLAY, or move it to a display item first and name that item in the statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts the zeros in a binary item:
+
+```cobol edition=85 format=fixed expect=COBOL1626
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPBIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) COMP VALUE 1200.
+       01  ZERO-COUNT      PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT ACCOUNT-CODE TALLYING ZERO-COUNT FOR ALL "0"
+           DISPLAY ZERO-COUNT
+           STOP RUN.
+```
+
+This one strings a binary item into a line:
+
+```cobol edition=85 format=fixed expect=COBOL1626
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRBIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) COMP VALUE 1200.
+       01  ACCOUNT-LINE    PIC X(12) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING "ACCT " ACCOUNT-CODE DELIMITED BY SIZE
+               INTO ACCOUNT-LINE
+           DISPLAY ACCOUNT-LINE
+           STOP RUN.
+```
+
+The corrected program describes the account code with the default usage, DISPLAY. Its four characters are `1200`, so
+INSPECT counts two zeros and STRING copies the digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPDISP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) VALUE 1200.
+       01  ZERO-COUNT      PIC 99 VALUE 0.
+       01  ACCOUNT-LINE    PIC X(12) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT ACCOUNT-CODE TALLYING ZERO-COUNT FOR ALL "0"
+           DISPLAY ZERO-COUNT
+           STRING "ACCT " ACCOUNT-CODE DELIMITED BY SIZE
+               INTO ACCOUNT-LINE
+           DISPLAY ACCOUNT-LINE
+           STOP RUN.
+```
+
+```text
+02
+ACCT 1200
+```
 <!-- /hand:example -->

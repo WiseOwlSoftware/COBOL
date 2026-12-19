@@ -24,13 +24,53 @@ The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural orderi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The ORDER TABLE clause of the SPECIAL-NAMES paragraph names, in its literal, a cultural ordering table that WiseOwl
+COBOL does not provide. [§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17) leaves "the allowable content of literal-9" to the implementor.
+WiseOwl COBOL provides the default table of ISO/IEC 14651:2020, `"ISO 14651_2020_TABLE1"` (in any case, with a space or an
+underscore after `ISO`), and, as an extension, a CLDR locale tag that names a tailored collation. The clause
+stays legal, so the program compiles with the warning. Each FUNCTION STANDARD-COMPARE that uses the ordering-name sets
+the EC-ORDER-NOT-SUPPORTED exception condition when it runs ([§2023:15.85.4 RV2](../../../standard/2023/clause-15/#15-85-4-rv2)).
+
+To fix it, name a table WiseOwl COBOL provides, most often the default table.
+
+The ORDER TABLE clause is COBOL-2023; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a table that does not exist. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL1662
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE CATALOG-ORDER IS "MY-OWN-TABLE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the default table and compares two words with it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE CATALOG-ORDER IS "ISO 14651_2020_TABLE1".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION STANDARD-COMPARE("apple" "banana"
+               CATALOG-ORDER)
+           STOP RUN.
+```
+
+```text
+<
+```
 <!-- /hand:example -->

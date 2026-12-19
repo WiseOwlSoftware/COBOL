@@ -24,13 +24,61 @@ No general format of the SET statement admits this list of receiving operands. E
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SET statement lists receiving operands that no one format of the statement takes together, or an operand that its
+direction takes nowhere. Each format of SET ([§1985:VI.6.23.2](../../../standard/1985/section-vi-6/#vi-6-23-2)) takes
+one or more operands of one kind. SET ... UP BY and DOWN BY change index-names only (Format 2); an integer data item is
+a receiving operand of SET ... TO alone (Format 1). So `SET NAME-IX ENTRY-COUNT UP BY 1` matches no format. COBOL-2023
+adds formats for pointers, object references, dynamic-capacity registers and dynamic-length items
+([§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2)); each still takes operands of one kind.
+
+To fix it, write one statement for each kind of operand. To add to an integer data item, use ADD.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program steps an index-name and an integer item in one SET statement:
+
+```cobol edition=85 format=fixed expect=COBOL2112
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-TABLE.
+           05  NAME-ENTRY  PIC X(5) OCCURS 3 TIMES
+                               INDEXED BY NAME-IX.
+       01  ENTRY-COUNT     PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-IX TO 1
+           SET NAME-IX ENTRY-COUNT UP BY 1
+           STOP RUN.
+```
+
+The corrected program steps the index with SET and the count with ADD, then stores the index's occurrence number in an
+integer item to display it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETSPLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-TABLE.
+           05  NAME-ENTRY  PIC X(5) OCCURS 3 TIMES
+                               INDEXED BY NAME-IX.
+       01  ENTRY-COUNT     PIC 9 VALUE 0.
+       01  NAME-POSITION   PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-IX TO 1
+           SET NAME-IX UP BY 1
+           ADD 1 TO ENTRY-COUNT
+           SET NAME-POSITION TO NAME-IX
+           DISPLAY NAME-POSITION " " ENTRY-COUNT
+           STOP RUN.
+```
+
+```text
+2 1
+```
 <!-- /hand:example -->

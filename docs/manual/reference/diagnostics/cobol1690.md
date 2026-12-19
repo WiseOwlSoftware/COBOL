@@ -24,13 +24,47 @@ A COMMIT or ROLLBACK statement in a context its syntax rules ban: "This statemen
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COMMIT or ROLLBACK statement is written where its syntax rules forbid it. Two places are forbidden:
+
+- a recursive source element. [§2023:14.9.7.3 SR1](../../../standard/2023/clause-14-9-7/#14-9-7-3-sr1) says: "This
+  statement shall not be specified in a recursive source element." A program with the RECURSIVE clause is one, and a
+  function or a method always is ([§2023:8.6.6](../../../standard/2023/clause-8-6/#8-6-6));
+- the input or output procedure of a SORT or MERGE statement
+  ([§2023:14.9.7.3 SR2](../../../standard/2023/clause-14-9-7/#14-9-7-3-sr2)).
+
+[§2023:14.9.36.3](../../../standard/2023/clause-14-9-36/#14-9-36-3) states the same rules for ROLLBACK.
+
+To fix it, move the statement into a program that is not recursive, outside any SORT or MERGE procedure; or remove the
+RECURSIVE clause if the program does not call itself. A function or method can return a status that tells its caller to
+commit.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program is recursive and commits:
+
+```cobol edition=2023 format=fixed expect=COBOL1690
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAVEWORK RECURSIVE.
+       PROCEDURE DIVISION.
+           COMMIT
+           DISPLAY "COMMITTED"
+           STOP RUN.
+```
+
+The corrected program is not recursive:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAVEWORK.
+       PROCEDURE DIVISION.
+           COMMIT
+           DISPLAY "COMMITTED"
+           STOP RUN.
+```
+
+```text
+COMMITTED
+```
 <!-- /hand:example -->

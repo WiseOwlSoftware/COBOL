@@ -24,13 +24,50 @@ The literal-1 of the figurative constant ALL literal-1 is a zero-length literal.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The figurative constant ALL literal is written with a zero-length literal, `ALL ""`. ALL repeats its literal to fill the
+receiving item, and an empty literal has nothing to repeat. [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2) says: "The literal shall be neither
+a figurative constant nor a zero-length literal."
+
+To fix it, write at least one character between the quotation marks. To fill an item with spaces, write `SPACES`.
+
+Zero-length literals came in with COBOL-2014. At `--std 85` and `--std 2002` the empty literal itself is refused first,
+as [COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves `ALL ""` to a data item:
+
+```cobol edition=2023 format=fixed expect=COBOL1648
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLEMPTY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LINE-OUT        PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE ALL "" TO LINE-OUT
+           DISPLAY LINE-OUT
+           STOP RUN.
+```
+
+The corrected program repeats a hyphen across the six character positions:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLDASH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LINE-OUT        PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE ALL "-" TO LINE-OUT
+           DISPLAY LINE-OUT
+           STOP RUN.
+```
+
+```text
+------
+```
 <!-- /hand:example -->

@@ -24,13 +24,60 @@ An exception-checking PERFORM statement (one with a WHEN, WHEN OTHER, WHEN COMMO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An exception-checking PERFORM statement, one with a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase, also writes a
+TIMES, UNTIL or VARYING phrase. The general format of the exception-checking PERFORM
+([§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2)) prints no loop control: after PERFORM it
+takes only `WITH LOCATION`, then the imperative statement and its WHEN phrases.
+
+To fix it, nest the two: an ordinary in-line PERFORM that loops, with the exception-checking PERFORM inside it, or the
+other way round. The exception-checking PERFORM is not in COBOL-85.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts a TIMES phrase on an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL2118
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCTIMES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM 3 TIMES
+               ADD 1 TO TOTAL
+           WHEN EC-SIZE
+               DISPLAY "SIZE ERROR"
+           END-PERFORM
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program loops three times with an in-line PERFORM and checks each ADD with an exception-checking PERFORM
+inside it. No exception is raised, so the WHEN phrase does not run:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCNEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM 3 TIMES
+               PERFORM
+                   ADD 1 TO TOTAL
+               WHEN EC-SIZE
+                   DISPLAY "SIZE ERROR"
+               END-PERFORM
+           END-PERFORM
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+003
+```
 <!-- /hand:example -->

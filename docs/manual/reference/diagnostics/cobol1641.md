@@ -24,13 +24,44 @@ A REPLACE statement operand is not pseudo-text. REPLACE's general format ([§202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPLACE statement writes an operand that is not pseudo-text: a literal, a data-name or another word on its own.
+REPLACE matches and substitutes text only through pseudo-text, a sequence of text words between the delimiters `==`
+and `==` ([§1985:XII.3.2](../../../standard/1985/section-xii/#xii-3-2); [§2023:7.2.4.2](../../../standard/2023/clause-7/#7-2-4-2)). [§2023:7.2.4.3 SR7](../../../standard/2023/clause-7/#7-2-4-3-sr7) also says: "An alphanumeric, boolean, or
+national literal shall not be specified as partial-word-1 or partial-word-2."
+
+To fix it, put each operand between `==` delimiters. A literal is one text word, so `=="HELLO"==` matches the literal
+`"HELLO"` wherever it appears in the source.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the literals of a REPLACE statement without pseudo-text delimiters:
+
+```cobol edition=85 format=fixed expect=COBOL1641
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           REPLACE "HELLO" BY "GOODBYE".
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program writes both operands as pseudo-text. The REPLACE statement changes the literal in the DISPLAY
+statement before the program is compiled:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           REPLACE =="HELLO"== BY =="GOODBYE"==.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+GOODBYE
+```
 <!-- /hand:example -->

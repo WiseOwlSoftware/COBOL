@@ -24,13 +24,53 @@ ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `SET CONTENT OF ... TO FARTHEST-FROM-ZERO` or `TO NEAREST-TO-ZERO` statement names an item that is not numeric:
+a numeric-edited, alphanumeric, index or group item, or a reference-modified item.
+[§2023:14.9.39.3 SR31](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr31): "If FARTHEST-FROM-ZERO or
+NEAREST-TO-ZERO is specified, identifier-14 shall reference a numeric data item". A numeric-edited item is a category
+of its own, so the statement refuses it even though the HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC functions accept one.
+
+To fix it, set a numeric item and move it to the edited item for display. Or use FUNCTION HIGHEST-ALGEBRAIC on the
+edited item. SET CONTENT is COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a numeric-edited item to its largest value:
+
+```cobol edition=2014 format=fixed expect=COBOL1938
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETFAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LIMIT-OUT       PIC ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF LIMIT-OUT TO FARTHEST-FROM-ZERO
+           DISPLAY LIMIT-OUT
+           STOP RUN.
+```
+
+The corrected program sets a three-digit numeric item, whose value farthest from zero is 999, and moves it to the
+edited item:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETFAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LIMIT-VALUE     PIC 999.
+       01  LIMIT-OUT       PIC ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF LIMIT-VALUE TO FARTHEST-FROM-ZERO
+           MOVE LIMIT-VALUE TO LIMIT-OUT
+           DISPLAY LIMIT-OUT
+           STOP RUN.
+```
+
+```text
+999
+```
 <!-- /hand:example -->

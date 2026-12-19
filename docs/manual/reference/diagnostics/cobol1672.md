@@ -24,13 +24,90 @@ An FD CODE-SET clause violates one of ISO [§2023:13.18.13.3](../../../standard/
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The CODE-SET clause of a file description names an alphabet in which the file's records cannot be written. The clause
+states the character code used on the medium, so the alphabet it names must be a coded character set, not an ordering
+of characters. At COBOL-85, [§1985:VII.3.4.3 SR2](../../../standard/1985/section-vii/#vii-3-4-3-sr2) says: "The
+alphabet-name clause referenced by the CODE-SET clause must not specify the literal phrase." An alphabet built from a
+list of literals defines a collating sequence and nothing else. The same rules ask that every item of the file be
+USAGE DISPLAY and that signed numeric items carry SIGN IS SEPARATE
+([§1985:VII.3.4.3 SR1](../../../standard/1985/section-vii/#vii-3-4-3-sr1)).
+
+From COBOL-2002 the rules are those of [§2023:13.18.13.3](../../../standard/2023/clause-13-18-13/#13-18-13-3):
+alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set, alphabet-name-2 one that
+defines a national coded character set, and each may be written once. WiseOwl COBOL writes files in the native encoding,
+so it accepts a code set only when its representation on the medium is the native one: NATIVE, STANDARD-1, STANDARD-2
+and UTF-16. Any other code set draws this code, because the clause depends on a device that supports the code
+(Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3)). A LOCALE alphabet is reported as
+[COBOL1669](../cobol1669/).
+
+To fix it, name an alphabet defined by STANDARD-1, STANDARD-2 or NATIVE. If the literal alphabet was meant to order
+records, use it where an ordering belongs, such as the PROGRAM COLLATING SEQUENCE clause or the COLLATING SEQUENCE phrase
+of a SORT statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names an alphabet built from literals in the CODE-SET clause:
+
+```cobol edition=85 format=fixed expect=COBOL1672
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CODESET.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET LETTERS-FIRST IS "A" THRU "Z" "0" THRU "9".
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CODE-FILE ASSIGN TO "CODESET.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CODE-FILE
+           CODE-SET IS LETTERS-FIRST.
+       01  CODE-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CODE-FILE
+           MOVE "HELLO" TO CODE-RECORD
+           WRITE CODE-RECORD
+           CLOSE CODE-FILE
+           STOP RUN.
+```
+
+The corrected program names an alphabet defined by STANDARD-1. It writes one record and reads it back unchanged:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CODESET.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-CODE IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CODE-FILE ASSIGN TO "CODESET.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CODE-FILE
+           CODE-SET IS ASCII-CODE.
+       01  CODE-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CODE-FILE
+           MOVE "HELLO" TO CODE-RECORD
+           WRITE CODE-RECORD
+           CLOSE CODE-FILE
+           MOVE SPACES TO CODE-RECORD
+           OPEN INPUT CODE-FILE
+           READ CODE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY CODE-RECORD
+           CLOSE CODE-FILE
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

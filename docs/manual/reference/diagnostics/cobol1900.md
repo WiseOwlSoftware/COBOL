@@ -23,13 +23,120 @@ A file control entry written for a file that is described by a SORT-MERGE file d
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file control entry of a sort or merge file, one described by an SD, writes a clause that such an entry does not
+take. A sort-merge file exists only for its SORT or MERGE statement, so its entry names the file and assigns it, and
+nothing else.
+
+- At `--std 85` only the ASSIGN clause may follow the file name.
+  [§1985:XI.2.3.3 SR2](../../../standard/1985/section-xi/#xi-2-3-3-sr2): "Since file-name-1 represents a sort or merge
+  file, only the ASSIGN clause is permitted to follow file-name-1 in the FILE-CONTROL paragraph."
+- From COBOL-2002 the entry is Format 4 of
+  [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1): SELECT, an optional OPTIONAL, ASSIGN and an optional
+  `ORGANIZATION IS SEQUENTIAL`. ORGANIZATION IS INDEXED or RELATIVE, a key clause, ACCESS MODE, FILE STATUS, LOCK MODE,
+  RESERVE and SHARING all belong to other formats.
+  [§2023:12.4.5.2 SR8](../../../standard/2023/clause-12/#12-4-5-2-sr8), SR9 and SR11 each say: "The associated file
+  description entry shall not be a sort-merge file description entry."
+
+To fix it, delete the extra clause from the sort file's entry. A file the SORT reads with USING or writes with GIVING is
+an ordinary file with its own FD, and its entry may carry those clauses.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes ACCESS MODE on a sort file, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL1900
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDACCESS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK"
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-OF-SORT     PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "PEAR" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       LIST-NAMES.
+           RETURN SORT-FILE AT END MOVE "Y" TO END-OF-SORT.
+```
+
+At `--std 2002` this entry gives the sort file the relative organization:
+
+```cobol edition=2002 format=fixed expect=COBOL1900
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDORG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "PEAR" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       LIST-NAMES.
+           RETURN SORT-FILE AT END DISPLAY "DONE".
+```
+
+The corrected program writes ASSIGN alone. The SORT orders the two names by their key:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDASSIGN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-OF-SORT     PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "PEAR" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "APPLE" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       LIST-NAMES.
+           PERFORM UNTIL END-OF-SORT = "Y"
+               RETURN SORT-FILE
+                   AT END MOVE "Y" TO END-OF-SORT
+                   NOT AT END DISPLAY SORT-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+APPLE
+PEAR
+```
 <!-- /hand:example -->

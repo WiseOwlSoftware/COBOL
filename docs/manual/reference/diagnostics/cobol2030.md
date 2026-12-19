@@ -24,13 +24,62 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement names an index data item, an item described `USAGE IS INDEX`, as identifier-1.
+[§1985:VI.6.17.3 SR5](../../../standard/1985/section-vi-6/#vi-6-17-3-sr5): "An index data item may not appear as an
+operand of an INITIALIZE statement." COBOL-2023 states the same thing as a list of the classes identifier-1 may have
+([§2023:14.9.20.3 SR1](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr1)), a list that leaves out class index. An
+index data item holds an occurrence number in a form the implementor chooses, and INITIALIZE has no value to give it.
+
+To fix it, give the index data item a value with the SET statement, from an index-name or another index data item.
+An index data item inside a group does not draw the diagnostic: INITIALIZE of the group leaves it unchanged
+([§1985:VI.6.17.4 GR3](../../../standard/1985/section-vi-6/#vi-6-17-4-gr3)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program initializes an index data item:
+
+```cobol edition=85 format=fixed expect=COBOL2030
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE SAVED-POSITION
+           STOP RUN.
+```
+
+The corrected program saves an index-name's position in the index data item with SET, and restores it later:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COLOR-VALUES.
+           05  FILLER      PIC X(3) VALUE "RED".
+           05  FILLER      PIC X(3) VALUE "TAN".
+           05  FILLER      PIC X(3) VALUE "SKY".
+       01  COLOR-TABLE REDEFINES COLOR-VALUES.
+           05  COLOR-NAME  PIC X(3) OCCURS 3 TIMES
+                               INDEXED BY COLOR-IX.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET COLOR-IX TO 3
+           SET SAVED-POSITION TO COLOR-IX
+           SET COLOR-IX TO 1
+           DISPLAY COLOR-NAME (COLOR-IX)
+           SET COLOR-IX TO SAVED-POSITION
+           DISPLAY COLOR-NAME (COLOR-IX)
+           STOP RUN.
+```
+
+```text
+RED
+SKY
+```
 <!-- /hand:example -->

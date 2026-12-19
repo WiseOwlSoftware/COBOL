@@ -24,13 +24,72 @@ ISO [§2023:12.4.5.5.2](../../../standard/2023/clause-12/#12-4-5-5-2) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file control entry of a sequential file writes ACCESS MODE IS RANDOM or ACCESS MODE IS DYNAMIC. A sequential file
+has no keys, so it can be read and written only in order.
+[§2023:12.4.5.5.2 SR2](../../../standard/2023/clause-12/#12-4-5-5-2-sr2): "The DYNAMIC and RANDOM phrases shall not
+be specified for a sequential file." A file with no ORGANIZATION clause is sequential
+([§1985:VII.2.6.3 GR3](../../../standard/1985/section-vii/#vii-2-6-3-gr3)), so this often means an ORGANIZATION clause
+is missing. The COBOL-85 ACCESS MODE clause of a sequential file prints SEQUENTIAL alone
+([§1985:VII.2.4.2](../../../standard/1985/section-vii/#vii-2-4-2)).
+
+To fix it, write ACCESS MODE IS SEQUENTIAL or leave the clause out. If the program needs to reach records by number or
+by key, add `ORGANIZATION IS RELATIVE` with a RELATIVE KEY, or `ORGANIZATION IS INDEXED` with a RECORD KEY.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for random access to a file with no ORGANIZATION clause:
+
+```cobol edition=85 format=fixed expect=COBOL1858
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEQRAND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT"
+               ACCESS MODE IS RANDOM.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ITEM-FILE
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+The corrected program uses sequential access. It writes one record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEQSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT"
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ITEM-FILE
+           MOVE "WIDGET" TO ITEM-RECORD
+           WRITE ITEM-RECORD
+           CLOSE ITEM-FILE
+           OPEN INPUT ITEM-FILE
+           READ ITEM-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY ITEM-RECORD
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+```text
+WIDGET
+```
 <!-- /hand:example -->

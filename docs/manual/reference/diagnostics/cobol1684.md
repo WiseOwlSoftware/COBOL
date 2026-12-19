@@ -24,13 +24,71 @@ ISO [§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1): "The number
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes a different number of arguments than the called program declares formal parameters, and the
+compiler knows the called program's procedure division header: the call is written AS NESTED, or through a program
+prototype. [§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1) says: "The number of arguments in the
+activating element shall be equal to the number of formal parameters in the activated element", except for trailing
+formal parameters declared OPTIONAL and left out of the call. An ordinary CALL of a separately compiled program meets
+the same rule only at run time, as the EC-PROGRAM-ARG-MISMATCH exception condition.
+
+To fix it, pass one argument for each formal parameter, in order. If a trailing parameter may be left out, declare it
+OPTIONAL in the called program's procedure division header.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes two arguments to a program that declares one:
+
+```cobol edition=2002 format=fixed expect=COBOL1684
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLCNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC X(5) VALUE "ADA".
+       01  LAST-NAME       PIC X(8) VALUE "LOVELACE".
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED USING FIRST-NAME LAST-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(5).
+       PROCEDURE DIVISION USING NAME-IN.
+           DISPLAY "HELLO " NAME-IN
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLCNT.
+```
+
+The corrected program declares two formal parameters. `FIRST-IN` is five characters, so `ADA` is followed by two
+spaces:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLCNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC X(5) VALUE "ADA".
+       01  LAST-NAME       PIC X(8) VALUE "LOVELACE".
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED USING FIRST-NAME LAST-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  FIRST-IN        PIC X(5).
+       01  LAST-IN         PIC X(8).
+       PROCEDURE DIVISION USING FIRST-IN LAST-IN.
+           DISPLAY "HELLO " FIRST-IN LAST-IN
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLCNT.
+```
+
+```text
+HELLO ADA  LOVELACE
+```
 <!-- /hand:example -->

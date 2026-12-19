@@ -24,13 +24,46 @@ ISO [§2023:13.18.1.3](../../../standard/2023/clause-13-18-1/#13-18-1-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes the ALIGNED clause on an item that is not a bit item.
+[§2023:13.18.1.3 SR1](../../../standard/2023/clause-13-18-1/#13-18-1-3-sr1): "The ALIGNED clause may be specified only
+for a bit group item or an elementary bit data item." The clause aligns a bit item on the first bit of a byte, and has
+no meaning for an item that is already stored in whole bytes. A bit item is a boolean item with `USAGE BIT`, or a group
+with `GROUP-USAGE BIT`.
+
+To fix it, delete ALIGNED from the item, or, if the item is a set of flags, declare it a bit item: `PIC 1(n) USAGE BIT
+ALIGNED`. The ALIGNED clause is COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes ALIGNED on an alphanumeric item:
+
+```cobol edition=2002 format=fixed expect=COBOL1942
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALIGNX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATUS-CODE     PIC X(4) ALIGNED.
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes ALIGNED on a bit item of four boolean positions:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALIGNB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) USAGE BIT ALIGNED VALUE B"1010".
+       PROCEDURE DIVISION.
+           DISPLAY FLAGS
+           STOP RUN.
+```
+
+```text
+1010
+```
 <!-- /hand:example -->

@@ -24,13 +24,54 @@ A table element reference writes the wrong number of subscripts. ISO [§2023:8.4
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference to a table element writes more or fewer subscripts than the element has dimensions.
+[§1985:IV.4.3.8.2.3 SR2](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr2) requires that "the number of subscripts
+must equal the number of OCCURS clauses in the description of the table element being referenced", counting the
+element's own OCCURS clause and those of the groups above it, and that the subscripts be written outermost first.
+COBOL-2023 states it in [§2023:8.4.2.3.3 SR3](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr3). A few places take a
+table name with no subscripts at all, such as the subject of a SEARCH statement and a REDEFINES clause; writing too many
+is never allowed.
+
+To fix it, write one subscript for each OCCURS clause, the outermost table's first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+`SALES-MONTH` is in two tables, a year and a month, but this program writes one subscript:
+
+```cobol edition=85 format=fixed expect=COBOL2097
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SALES-TABLE.
+           05  SALES-YEAR  OCCURS 2 TIMES.
+               10  SALES-MONTH PIC 9(3) OCCURS 12 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO SALES-MONTH (3)
+           STOP RUN.
+```
+
+The corrected program writes the year, then the month:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOSUBS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SALES-TABLE.
+           05  SALES-YEAR  OCCURS 2 TIMES.
+               10  SALES-MONTH PIC 9(3) OCCURS 12 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO SALES-MONTH (2, 3)
+           DISPLAY SALES-MONTH (2, 3)
+           STOP RUN.
+```
+
+```text
+005
+```
 <!-- /hand:example -->

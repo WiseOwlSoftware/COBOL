@@ -24,13 +24,60 @@ ISO [§2023:13.18.33.4 GR2](../../../standard/2023/clause-13-18-33/#13-18-33-4-g
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level-66 or level-88 entry is written in a shape its format does not allow, or a special level-number is written on
+an ordinary entry. [§2023:13.18.33.4 GR2](../../../standard/2023/clause-13-18-33/#13-18-33-4-gr2) gives the special
+level-numbers to particular formats only: (b) "Level-number 66 is assigned to identify RENAMES entries and may be used
+only as described by the renames format of the data description entry"; (c) "Level-number 88 may be used only as
+described by the condition-name format or the validation format of the data description entry". A condition-name entry
+names a condition-name, and a RENAMES entry names the item it creates. Cases that draw the code:
+
+- `88 FILLER VALUE ...`: FILLER is not a condition-name;
+- a 66 entry with no name or with FILLER, or with no RENAMES clause;
+- a level-77 entry with no data-name ([§2023:13.16.3 SR2](../../../standard/2023/clause-13-16/#13-16-3-sr2)).
+
+COBOL-85 gives the same formats ([§1985:VI.5.2.1](../../../standard/1985/section-vi-5/#vi-5-2-1)). A level-number that
+its section does not allow at all is [COBOL1746](../cobol1746/).
+
+To fix it, give the condition-name a name and test it by that name, or write the 66 entry as
+`66 data-name RENAMES ...`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes FILLER as the name of a condition-name:
+
+```cobol edition=85 format=fixed expect=COBOL1747
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILL88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANSWER              PIC X VALUE "Y".
+           88  FILLER          VALUE "Y".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ANSWER
+           STOP RUN.
+```
+
+The corrected program names the condition `ANSWER-YES` and tests it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILL88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANSWER              PIC X VALUE "Y".
+           88  ANSWER-YES      VALUE "Y".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ANSWER-YES
+               DISPLAY "YES"
+           END-IF
+           STOP RUN.
+```
+
+```text
+YES
+```
 <!-- /hand:example -->

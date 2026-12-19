@@ -24,13 +24,68 @@ A RESUME statement in a WHEN phrase of an exception-checking PERFORM does not sp
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RESUME statement in a WHEN phrase of an exception-checking PERFORM names a procedure (`RESUME AT procedure-name`)
+instead of `RESUME NEXT STATEMENT`. [§2023:14.9.33.3 SR1](../../../standard/2023/clause-14-9-33/#14-9-33-3-sr1): "The RESUME statement may
+be specified only in a declarative or in an imperative statement in a WHEN phrase of an exception-checking PERFORM
+statement. In the latter case, the NEXT STATEMENT phrase shall be specified." Only a declarative may resume at a
+procedure-name.
+
+To fix it, write `RESUME NEXT STATEMENT`, which continues after the statement in the PERFORM that raised the exception.
+To go somewhere else afterwards, set a data item in the WHEN phrase and test it after the END-PERFORM, or move the
+handling into a USE AFTER EXCEPTION declarative. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tries to resume at a paragraph from a WHEN phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL1610
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESWHEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               COMPUTE RESULT = 100 / DIVISOR
+           WHEN EC-SIZE-ZERO-DIVIDE
+               DISPLAY "DIVIDE BY ZERO"
+               RESUME AT MAIN-EXIT
+           END-PERFORM
+           DISPLAY RESULT.
+       MAIN-EXIT.
+           STOP RUN.
+```
+
+The corrected program resumes at the next statement. After the WHEN phrase runs, execution continues with the DISPLAY
+that follows the COMPUTE statement, and then after the END-PERFORM:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESWHEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               COMPUTE RESULT = 100 / DIVISOR
+               DISPLAY "AFTER COMPUTE"
+           WHEN EC-SIZE-ZERO-DIVIDE
+               DISPLAY "DIVIDE BY ZERO"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DIVIDE BY ZERO
+AFTER COMPUTE
+DONE
+```
 <!-- /hand:example -->

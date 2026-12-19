@@ -24,13 +24,70 @@ A CONFIGURATION SECTION is specified in a program that is contained within anoth
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program that is nested inside another program has its own CONFIGURATION SECTION. [§1985:VI.4.2](../../../standard/1985/section-vi-4/#vi-4-2) says: "The
+Configuration Section must not be stated in a program which is contained directly or indirectly within another
+program." The entries of the outermost program's configuration section already apply to every program it contains
+([§2023:12.3.4 GR1](../../../standard/2023/clause-12/#12-3-4-gr1)), so a contained program has nothing to declare there ([§2023:12.3.3 SR1](../../../standard/2023/clause-12/#12-3-3-sr1)).
+
+To fix it, move the entries to the configuration section of the outermost program and delete the section from the
+contained program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `DECIMAL-POINT IS COMMA` in its contained program:
+
+```cobol edition=85 format=fixed expect=COBOL1643
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       PROCEDURE DIVISION.
+       INNER-PARAGRAPH.
+           DISPLAY "INNER"
+           EXIT PROGRAM.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+The corrected program declares it in the outer program, and the contained program uses it. The edited item shows the
+period as the grouping separator and the comma as the decimal point:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC Z.ZZ9,99.
+       PROCEDURE DIVISION.
+       INNER-PARAGRAPH.
+           MOVE 1234,5 TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           EXIT PROGRAM.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+```text
+1.234,50
+```
 <!-- /hand:example -->

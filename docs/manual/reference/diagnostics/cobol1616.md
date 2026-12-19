@@ -24,13 +24,74 @@ An OPEN statement that names more than one file-name is specified in imperative-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement that names two or more files is written in the body (imperative-statement-1) of an
+exception-checking PERFORM. [§2023:14.9.27.3 SR3](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr3): "An OPEN statement that specifies
+file-name-1 more than once shall not be specified in imperative-statement-1 of an exception-checking PERFORM
+statement." File-name-1 is the repeated operand of the OPEN statement, so the rule bars an OPEN of more than one file.
+
+To fix it, open each file with its own OPEN statement. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens two files with one statement in the body of an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1616
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDERS ASSIGN TO "ORDERS.DAT".
+           SELECT RETURNS ASSIGN TO "RETURNS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDERS.
+       01  ORDER-RECORD    PIC X(10).
+       FD  RETURNS.
+       01  RETURN-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               OPEN OUTPUT ORDERS RETURNS
+           WHEN EC-I-O
+               DISPLAY "OPEN FAILED"
+           END-PERFORM
+           CLOSE ORDERS RETURNS
+           STOP RUN.
+```
+
+The corrected program opens each file with its own statement:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDERS ASSIGN TO "ORDERS.DAT".
+           SELECT RETURNS ASSIGN TO "RETURNS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDERS.
+       01  ORDER-RECORD    PIC X(10).
+       FD  RETURNS.
+       01  RETURN-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               OPEN OUTPUT ORDERS
+               OPEN OUTPUT RETURNS
+           WHEN EC-I-O
+               DISPLAY "OPEN FAILED"
+           END-PERFORM
+           DISPLAY "BOTH FILES OPEN"
+           CLOSE ORDERS RETURNS
+           STOP RUN.
+```
+
+```text
+BOTH FILES OPEN
+```
 <!-- /hand:example -->

@@ -24,13 +24,80 @@ A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CLOSE statement writes the NO REWIND, REEL or UNIT phrase for a relative or indexed file. The phrases position a tape
+or remove a volume, which only a sequential file has. At COBOL-85 the CLOSE statements of the relative and indexed I-O
+modules print only `WITH LOCK` ([§1985:VIII.4.2.2](../../../standard/1985/section-viii/#viii-4-2-2),
+[§1985:IX.4.2.2](../../../standard/1985/section-ix/#ix-4-2-2)). From COBOL-2002,
+[§2023:14.9.6.3 SR1](../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1) says: "The NO REWIND, REEL, and UNIT phrases
+may be used only with files that are of sequential organization." WITH LOCK is allowed for every organization. The OPEN
+statement's NO REWIND phrase has the same rule: [COBOL1802](../cobol1802/).
+
+To fix it, remove the phrase, or write `WITH LOCK` if the program must not open the file again in this run.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program closes a relative file WITH NO REWIND:
+
+```cobol edition=85 format=fixed expect=COBOL1693
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELCLOSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "PARTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-RECORD     PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           MOVE "BOLT" TO PART-RECORD
+           WRITE PART-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE PART-FILE WITH NO REWIND
+           STOP RUN.
+```
+
+The corrected program closes the file with a plain CLOSE, then opens it again and reads the record back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELCLOSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "PARTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-RECORD     PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           MOVE "BOLT" TO PART-RECORD
+           WRITE PART-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE PART-FILE
+           MOVE SPACES TO PART-RECORD
+           OPEN INPUT PART-FILE
+           READ PART-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY PART-RECORD
+           CLOSE PART-FILE
+           STOP RUN.
+```
+
+```text
+BOLT
+```
 <!-- /hand:example -->

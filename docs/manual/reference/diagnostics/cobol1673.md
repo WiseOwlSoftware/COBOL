@@ -24,13 +24,55 @@ A format 2 (LOCALE) PICTURE clause violates one of ISO [§2023:13.18.40.3](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause with the LOCALE phrase (format 2) has a character-string that the rules for that format do not allow.
+Format 2 edits a number by the conventions of a locale, so its character-string only marks where the sign, the currency
+symbol, the digits and the decimal point go. The rules of
+[§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) and the precedence table
+[§2023:13.18.40.6 Table 11](../../../standard/2023/clause-13-18-40/#13-18-40-6) allow only the symbols `+`, the currency
+symbol, `Z`, `9` and `.`, in this order:
+
+- `+` first, if present, and the currency symbol before every digit position;
+- every `Z` before every `9`;
+- at least one `Z` or `9` ([§2023:13.18.40.3 SR33](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr33):
+  "Character-string-1 shall contain at least one of the symbols 'Z' or '9'."), and from 1 to 31 digit positions;
+- `+`, `.` and the currency symbol each at most once, and `+` and the currency symbol only to the left of the decimal
+  point.
+
+The item shall not be in a constant record, and format 2 has no EDITING phrase. The message names the rule the
+character-string breaks.
+
+To fix it, reorder or remove the symbols so that the string has the shape `[+] [currency] Z... 9... [. Z...|9...]`, for
+example `+Z(4)9.99`. Write an EDITING phrase only on a format 1 PICTURE, without LOCALE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a `9` before the `Z` positions:
+
+```cobol edition=2023 format=fixed expect=COBOL1673
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC 9Z(4).99 LOCALE SIZE 12.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
+```
+
+The corrected program puts the `Z` positions first. The SIZE phrase gives the item 12 character positions:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC Z(4)9.99 LOCALE SIZE 12.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
+```
+
+```text
+12
+```
 <!-- /hand:example -->

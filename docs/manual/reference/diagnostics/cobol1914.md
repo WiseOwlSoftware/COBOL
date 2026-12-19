@@ -24,13 +24,84 @@ A function-identifier written as identifier-1 of a FROM phrase references a func
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM phrase of a WRITE, REWRITE or RELEASE statement names a function whose result is of a class the phrase does
+not take. The record is character data, so the sending function has to be one: at COBOL-85 an alphanumeric function.
+[§1985:VII.4.7.3 SR1](../../../standard/1985/section-vii/#vii-4-7-3-sr1): "If identifier-1 is a function-identifier,
+it must reference an alphanumeric function." From COBOL-2002 a national function is allowed too, and REWRITE without
+the FILE phrase also takes a boolean function
+([§2023:14.9.35.3 SR9](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr9)). A numeric or integer function, such as
+FUNCTION LENGTH, is refused even though its value could be moved.
+
+To fix it, move the function's value to a data item first and write FROM that item, or write FROM an alphanumeric
+function. At `--std 85` a numeric function written as an identifier is COBOL-2002, so the edition gate
+[COBOL0900](../cobol0900/) reports it as well.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a record from FUNCTION LENGTH, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL1914
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRTFUNC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUT1914.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "adams".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           WRITE OUT-RECORD FROM FUNCTION LENGTH(CUSTOMER-NAME)
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+The corrected program moves the length to a numeric item and writes from that, then writes a second record from an
+alphanumeric function. It reads both records back:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRTFUNC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUT1914.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "adams".
+       01  NAME-LENGTH     PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE FUNCTION LENGTH(CUSTOMER-NAME) TO NAME-LENGTH
+           WRITE OUT-RECORD FROM NAME-LENGTH
+           WRITE OUT-RECORD FROM FUNCTION UPPER-CASE(CUSTOMER-NAME)
+           CLOSE OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORD 1"
+           END-READ
+           DISPLAY OUT-RECORD
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORD 2"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+0010
+ADAMS
+```
 <!-- /hand:example -->

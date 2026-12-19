@@ -24,13 +24,89 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement in a method passes an item of the object's or the factory's data BY REFERENCE. BY REFERENCE is the
+default, so the plain `CALL "X" USING item` does this too.
+[§2023:14.9.4.3 SR3](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr3) says: "If the BY REFERENCE phrase is specified
+or implied, identifier-2 shall not be defined in the working-storage or file section of a factory or an instance
+object." Object data belongs to the object; passing its address would let the called program change it from outside
+the object's methods.
+
+To fix it, pass the item BY CONTENT, so that the called program gets a copy. To let the called program change the value,
+pass a local item of the method and store the result back in the object data afterwards.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This method passes the object's `BALANCE` by reference:
+
+```cobol edition=2002 format=fixed expect=COBOL1678
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 100.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           CALL "PRINTER" USING BALANCE.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected source passes `BALANCE` BY CONTENT. A main program creates an account and invokes the method, and
+`PRINTER` displays the copy it receives:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM BANK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINTER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT-IN       PIC 9(5).
+       PROCEDURE DIVISION USING AMOUNT-IN.
+           DISPLAY "BALANCE " AMOUNT-IN
+           GOBACK.
+       END PROGRAM PRINTER.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 100.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           CALL "PRINTER" USING BY CONTENT BALANCE.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+```text
+BALANCE 00100
+```
 <!-- /hand:example -->

@@ -24,13 +24,56 @@ ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) gene
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause writes the BINARY-ENCODING or DECIMAL-ENCODING phrase after a usage other than FLOAT-DECIMAL-16 or
+FLOAT-DECIMAL-34. The [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general format prints the
+encoding phrase after the two standard decimal floating-point usages only, and
+[§2023:13.18.60.4 GR20](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr20) gives it a meaning for them alone:
+"The BINARY-ENCODING phrase specifies that the encoding of the information in a data item described with any standard
+decimal floating-point usage is the binary encoding as specified in ISO/IEC 60559:2020, 3.5." A binary floating-point
+usage such as FLOAT-BINARY-32 has one encoding, so the phrase does not apply to it.
+
+To fix it, remove the encoding phrase. WiseOwl COBOL does not provide the standard decimal floating-point usages (see
+[COBOL1564](../cobol1564/)), so no program it compiles can use the phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes BINARY-ENCODING after FLOAT-BINARY-32:
+
+```cobol edition=2023 format=fixed expect=COBOL1717
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENCODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-BINARY-32 BINARY-ENCODING.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+The corrected program removes the phrase. The value 1.25 is exact in binary floating point:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENCODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-BINARY-32.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+```text
+1.25
+```
 <!-- /hand:example -->

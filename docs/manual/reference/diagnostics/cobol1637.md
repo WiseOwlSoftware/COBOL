@@ -24,13 +24,59 @@ An index-name is written where the statement needs an identifier. An index-name 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An index-name is written where the statement needs an identifier, such as the sending operand of a MOVE or an operand
+of DISPLAY. An index-name is not a data item:
+[§1985:VI.5.8.3 SR13](../../../standard/1985/section-vi-5/#vi-5-8-3-sr13) says that its allocation and format depend on
+the hardware and that, not being data, it cannot be associated with any data hierarchy (a paraphrase). The standard lets an index-name appear only as a subscript, in the
+VARYING phrase of PERFORM or SEARCH, in a SET statement and in a relation condition
+([§2023:13.18.38.3](../../../standard/2023/clause-13-18-38/#13-18-38-3) rule 7).
+
+To fix it, SET a numeric data item to the index-name (`SET SLOT-NUMBER TO CITY-IDX`), which stores the occurrence
+number the index refers to, and use that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves an index-name to a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL1637
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-TABLE      VALUE "BOSTONDENVER".
+           05  CITY        PIC X(6) OCCURS 2 TIMES
+                           INDEXED BY CITY-IDX.
+       01  SLOT-NUMBER     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CITY-IDX TO 2
+           MOVE CITY-IDX TO SLOT-NUMBER
+           DISPLAY SLOT-NUMBER " " CITY (CITY-IDX)
+           STOP RUN.
+```
+
+The corrected program uses SET, which stores the occurrence number 2:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXSET.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-TABLE      VALUE "BOSTONDENVER".
+           05  CITY        PIC X(6) OCCURS 2 TIMES
+                           INDEXED BY CITY-IDX.
+       01  SLOT-NUMBER     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CITY-IDX TO 2
+           SET SLOT-NUMBER TO CITY-IDX
+           DISPLAY SLOT-NUMBER " " CITY (CITY-IDX)
+           STOP RUN.
+```
+
+```text
+2 DENVER
+```
 <!-- /hand:example -->

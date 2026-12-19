@@ -23,13 +23,98 @@ ISO [§2023:13.4.5.3](../../../standard/2023/clause-13-4/#13-4-5-3) syntax rule 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description entry has no record description entry after it, and the rules of that file require one.
+
+- At `--std 85` every FD needs one.
+  [§1985:VII.3.2.3 SR3](../../../standard/1985/section-vii/#vii-3-2-3-sr3): "One or more record description entries
+  must follow the file description entry." The relative and indexed modules repeat the rule.
+- From COBOL-2002 a sequential or relative file may omit its records if a RECORD clause gives their size (see
+  [COBOL1836](../cobol1836/)), but an indexed file and a sort-merge file may not: their keys are data items in a
+  record. [§2023:13.4.5.3 SR7](../../../standard/2023/clause-13-4/#13-4-5-3-sr7): "For an indexed file, one or more
+  record description entries shall be associated with the file description entry."
+  [§2023:13.4.6.3 SR2](../../../standard/2023/clause-13-4/#13-4-6-3-sr2) says the same of a sort-merge file
+  description entry.
+
+To fix it, write a level-01 record description entry after the FD or SD. For an indexed file, put the RECORD KEY
+item in that record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a file with no record, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL1837
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG1837.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+At `--std 2002` this indexed file draws the code even though its FD has a RECORD clause. Its RECORD KEY is in working
+storage, outside any record of the file:
+
+```cobol edition=2002 format=fixed expect=COBOL1837
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORECIX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "PARTS.DAT"
+               ORGANIZATION IS INDEXED
+               RECORD KEY IS PART-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  PART-KEY        PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           CLOSE PART-FILE
+           STOP RUN.
+```
+
+The corrected program writes a record description entry after the FD. It writes one record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG1837.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "STARTED" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+STARTED
+```
 <!-- /hand:example -->

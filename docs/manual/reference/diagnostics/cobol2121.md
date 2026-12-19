@@ -24,13 +24,59 @@ An explicitly referenced procedure-name does not identify exactly one procedure.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names a procedure, such as the paragraph a PERFORM or GO TO executes, and more than one procedure in the
+program has that name. Two sections may each have a paragraph of the same name, but a reference to it must then say
+which one. [§1985:IV.4.3.8.1 SRL2.1](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-1) requires for each such
+name that "uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference".
+A paragraph referenced from inside its own section needs no qualifier. COBOL-2023 states the rules in
+[§2023:8.4.2.2.1](../../../standard/2023/clause-8-4/#8-4-2-2-1) and
+[§2023:8.4.2.2.3 SR1](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr1).
+
+To fix it, qualify the paragraph-name by its section, `paragraph-name IN section-name`, or rename one of the
+paragraphs. A section-name takes no qualifier, so two sections of one name must be renamed. When one section declares a
+paragraph-name twice, a qualifier cannot help; see [COBOL2122](../cobol2122/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `SHOW-TOTALS` in two sections and performs it from a third without saying which:
+
+```cobol edition=85 format=fixed expect=COBOL2121
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AMBIGPAR.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       START-UP.
+           PERFORM SHOW-TOTALS
+           STOP RUN.
+       DAILY SECTION.
+       SHOW-TOTALS.
+           DISPLAY "DAILY".
+       MONTHLY SECTION.
+       SHOW-TOTALS.
+           DISPLAY "MONTHLY".
+```
+
+The corrected program qualifies the name by its section:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QUALPAR.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       START-UP.
+           PERFORM SHOW-TOTALS IN MONTHLY
+           STOP RUN.
+       DAILY SECTION.
+       SHOW-TOTALS.
+           DISPLAY "DAILY".
+       MONTHLY SECTION.
+       SHOW-TOTALS.
+           DISPLAY "MONTHLY".
+```
+
+```text
+MONTHLY
+```
 <!-- /hand:example -->

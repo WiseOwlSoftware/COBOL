@@ -24,13 +24,82 @@ A record description entry associated with a file description entry describes a 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record description entry of a file describes a record larger or smaller than the file's RECORD clause allows.
+[§1985:VII.3.8.3 SR1](../../../standard/1985/section-vii/#vii-3-8-3-sr1) says of `RECORD CONTAINS integer-1 CHARACTERS`: "No record
+description entry for the file may specify a number of character positions greater than integer-1." For
+`RECORD IS VARYING IN SIZE FROM integer-2 TO integer-3`,
+[§1985:VII.3.8.3 SR2](../../../standard/1985/section-vii/#vii-3-8-3-sr2) says the record descriptions "must not describe records
+which contain a lesser number of character positions than that specified by integer-2 nor records which contain a
+greater number of character positions than that specified by integer-3." The 2023 text keeps both rules as
+[§2023:13.18.43.3 SR3](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr3) and SR4. A table with OCCURS DEPENDING ON counts at
+its fewest occurrences against the lower bound and at its most against the upper bound.
+
+To fix it, make the RECORD clause agree with the record descriptions: raise the size it states, or shorten the record.
+Or drop the RECORD clause, and the record descriptions alone set the record size.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program states 8 characters for a file whose record is 12:
+
+```cobol edition=85 format=fixed expect=COBOL2010
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECSIZE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD CONTAINS 8 CHARACTERS.
+       01  NOTE-RECORD     PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "PAID" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program states the record's own size:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECSIZE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD CONTAINS 12 CHARACTERS.
+       01  NOTE-RECORD     PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "PAID" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+PAID
+```
 <!-- /hand:example -->

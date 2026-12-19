@@ -24,13 +24,51 @@ The PERFORM … TIMES count is not an integer. ISO [§2023:14.9.28.3 SR2](../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The count of a PERFORM … TIMES statement is not an integer: a data item with digits after the decimal point, or a
+literal such as `2.5`. [§1985:VI.6.21.3 SR4](../../../standard/1985/section-vi-6/#vi-6-21-3-sr4) says: "In format 2, identifier-1 must be described as a numeric
+integer." [§2023:14.9.28.3 SR2](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2) states the same rule: "Identifier-1 shall be an integer."
+
+To fix it, describe the count with no positions after the decimal point (`PIC 9`, not `PIC 9V9`), or write an integer
+literal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts the passes with a data item that has a decimal position:
+
+```cobol edition=85 format=fixed expect=COBOL1646
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFTIMES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REPEAT-COUNT    PIC 9V9 VALUE 2.5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM REPEAT-COUNT TIMES
+               DISPLAY "PASS"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program describes the count as an integer, so the in-line PERFORM runs twice:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFTIMES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REPEAT-COUNT    PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM REPEAT-COUNT TIMES
+               DISPLAY "PASS"
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+PASS
+PASS
+```
 <!-- /hand:example -->

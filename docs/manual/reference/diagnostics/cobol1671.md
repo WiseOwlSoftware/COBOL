@@ -24,13 +24,90 @@ A SPECIAL-NAMES CLASS clause violates one of ISO [§2023:12.3.7.3 SR17](../../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CLASS clause in the SPECIAL-NAMES paragraph defines a class condition from a list of literals, and one of those
+literals breaks the rules for that list. At COBOL-85 two rules govern it:
+
+- a numeric literal names a character by its ordinal position, and
+  [§1985:VI.4.5.3 SR11a](../../../standard/1985/section-vi-4/#vi-4-5-3-sr11) requires: "If numeric, must be unsigned
+  integers and must have a value within the range of one through the maximum number of characters in the native
+  character set." An ordinal of 0 names no character;
+- [§1985:VI.4.5.3 SR11b](../../../standard/1985/section-vi-4/#vi-4-5-3-sr11): "If nonnumeric and associated with a
+  THROUGH phrase, must each be one character in length." A range runs from one character to another, so `"AB" THRU "F"`
+  has no start.
+
+From COBOL-2002 the rule is [§2023:12.3.7.3 SR17](../../../standard/2023/clause-12/#12-3-7-3-sr17). It keeps both
+requirements and adds the IN phrase: the alphabet that phrase names shall define a character set of the clause's class,
+a numeric literal counts positions in that alphabet, each other literal shall be of the clause's class, and the clause
+shall not name more characters than the set holds. The message says which requirement the clause breaks. An IN phrase
+that names a LOCALE alphabet is reported as [COBOL1669](../cobol1669/).
+
+To fix it, write each end of a THROUGH range as a one-character literal, and write a character string that is not a
+range as separate literals or as one literal without THROUGH. Write a numeric literal only to name a character by its
+position, from 1 up; to include the digit zero, write `"0"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program starts a range with a two-character literal:
+
+```cobol edition=85 format=fixed expect=COBOL1671
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLASSBAD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS HEX-DIGIT IS "0" THRU "9" "AB" THRU "F".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X VALUE "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS HEX-DIGIT
+               DISPLAY "HEX"
+           ELSE
+               DISPLAY "NOT HEX"
+           END-IF
+           STOP RUN.
+```
+
+This one names the character at position 0, which does not exist:
+
+```cobol edition=85 format=fixed expect=COBOL1671
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLASSBAD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS NOTHING-CLASS IS 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+```
+
+The corrected program writes the range as `"A" THRU "F"`. `C` falls in that range, so the class condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLASSOK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS HEX-DIGIT IS "0" THRU "9" "A" THRU "F".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X VALUE "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS HEX-DIGIT
+               DISPLAY "HEX"
+           ELSE
+               DISPLAY "NOT HEX"
+           END-IF
+           STOP RUN.
+```
+
+```text
+HEX
+```
 <!-- /hand:example -->

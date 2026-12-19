@@ -24,13 +24,52 @@ ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record described with the CONSTANT RECORD clause, or an item inside one, is described with USAGE INDEX, POINTER,
+FUNCTION-POINTER, PROGRAM-POINTER, OBJECT REFERENCE or MESSAGE-TAG.
+[§2023:13.18.60.3 SR4](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr4): "The INDEX, MESSAGE-TAG, OBJECT
+REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases shall not be specified in a data item described with
+the CONSTANT RECORD clause, or in any item subordinate to a data item described with the CONSTANT RECORD clause."
+
+To fix it, move the item out of the constant record into an ordinary record of the working-storage or local-storage
+section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an index data item inside a constant record:
+
+```cobol edition=2023 format=fixed expect=COBOL1726
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTREC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY-LIMITS            CONSTANT RECORD.
+           05  MAX-QTY         PIC 9(3) VALUE 500.
+           05  LIMIT-INDEX     USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MAX-QTY
+           STOP RUN.
+```
+
+The corrected program declares the index data item at level 01 beside the constant record:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTREC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY-LIMITS            CONSTANT RECORD.
+           05  MAX-QTY         PIC 9(3) VALUE 500.
+       01  LIMIT-INDEX         USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MAX-QTY
+           STOP RUN.
+```
+
+```text
+500
+```
 <!-- /hand:example -->

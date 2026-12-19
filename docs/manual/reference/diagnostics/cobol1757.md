@@ -24,13 +24,68 @@ A statement operand is one the statement's own syntax rules or general format do
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement operand is one that the statement's own syntax rules or general format do not admit. The common cases:
+
+- a CORRESPONDING operand of MOVE, ADD or SUBTRACT that is an elementary item, a level-66 entry or a reference-modified
+  item, where both operands must be group items;
+- a WRITE, REWRITE or RELEASE operand that is not a record-name of the file: a subordinate item of the record, or a
+  reference-modified record;
+- a RELEASE record of a file described by an FD, or a RETURN file not described by an SD;
+- an INITIATE or TERMINATE operand that names no report, or a GENERATE operand that names neither a detail report group
+  nor a report;
+- a SET operand that its format does not admit, such as a switch-status condition-name in the SET TO TRUE format.
+
+For CORRESPONDING, [§1985:VI.6.19.3 SR3](../../../standard/1985/section-vi-6/#vi-6-19-3-sr3): "When the CORRESPONDING
+phrase is used, all identifiers must be group items." CORRESPONDING pairs the subordinate items of two groups that share
+a name ([§2023:14.9.25.3 SR12](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr12) in later editions); an elementary
+item has no subordinate items to pair.
+
+To fix it, name the operand the statement needs: the group that holds the items for CORRESPONDING, the record-name for
+WRITE and REWRITE. For a single elementary item, write the statement without CORRESPONDING.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program uses an elementary item as the sending operand of MOVE CORRESPONDING:
+
+```cobol edition=85 format=fixed expect=COBOL1757
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MOVECORR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IN-NAME             PIC X(10) VALUE "ADAMS".
+       01  OUT-REC.
+           05  CUSTOMER-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE CORRESPONDING IN-NAME TO OUT-REC
+           DISPLAY OUT-REC
+           STOP RUN.
+```
+
+The corrected program moves between two groups. MOVE CORRESPONDING copies each item of `IN-REC` to the item of
+`OUT-REC` with the same name, whatever its position:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MOVECORR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IN-REC.
+           05  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+           05  CUSTOMER-CITY   PIC X(10) VALUE "BOSTON".
+       01  OUT-REC.
+           05  CUSTOMER-CITY   PIC X(10).
+           05  CUSTOMER-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE CORRESPONDING IN-REC TO OUT-REC
+           DISPLAY OUT-REC
+           STOP RUN.
+```
+
+```text
+BOSTON    ADAMS
+```
 <!-- /hand:example -->

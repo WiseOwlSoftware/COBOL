@@ -24,13 +24,88 @@ A statement omits a phrase its general format prints WITHOUT brackets, and is th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement leaves out a phrase that its general format prints without brackets. Only brackets make a part of a
+general format optional, so a phrase printed without them is required. The common case is a RETURN statement with no
+AT END phrase: the RETURN format prints `AT END imperative-statement-1` without brackets
+([§1985:XI.4.3.2](../../../standard/1985/section-xi/#xi-4-3-2),
+[§2023:14.9.34.2](../../../standard/2023/clause-14-9-34/#14-9-34-2)). The phrase is how an output procedure learns
+that the sorted records are used up.
+[§1985:XI.4.3.4 GR2](../../../standard/1985/section-xi/#xi-4-3-4-gr2): "If no next logical record exists in the file
+referenced by file-name-1, the at end condition exists and control is transferred to imperative-statement-1 of the AT
+END phrase." The SEND statement's END-SEND, and the RETURNING phrase of its first format, are required the same way.
+
+To fix it, write the missing phrase. For RETURN, write AT END with the statements that end the output procedure's
+loop, usually by setting a switch the loop tests.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's output procedure returns a record with no AT END phrase:
+
+```cobol edition=85 format=fixed expect=COBOL1850
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOATEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "PEAR" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       LIST-NAMES.
+           RETURN SORT-FILE
+           DISPLAY SORT-RECORD.
+```
+
+The corrected program loops on RETURN until the AT END phrase sets the switch. The SORT orders the two names by
+their key:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ATEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-OF-SORT     PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "PEAR" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "APPLE" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       LIST-NAMES.
+           PERFORM UNTIL END-OF-SORT = "Y"
+               RETURN SORT-FILE
+                   AT END MOVE "Y" TO END-OF-SORT
+                   NOT AT END DISPLAY SORT-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+APPLE
+PEAR
+```
 <!-- /hand:example -->

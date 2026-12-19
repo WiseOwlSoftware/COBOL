@@ -24,13 +24,31 @@ A COPY statement with the REPLACING phrase names library text that itself contai
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COPY statement with the REPLACING phrase names library text that itself holds a COPY statement.
+[§2023:7.2.3.4 GR10](../../../standard/2023/clause-7/#7-2-3-4-gr10) says: "If the REPLACING phrase is specified, the library text shall not contain a COPY
+statement." Nesting is allowed only without the REPLACING phrase: [§2023:7.2.3.4 GR12](../../../standard/2023/clause-7/#7-2-3-4-gr12) says: "If the REPLACING phrase
+is not specified, the library text may contain a COPY statement that does not include a REPLACING phrase."
+
+To fix it, do one of these:
+
+- drop the REPLACING phrase from the outer COPY statement, and rename the items in the library text itself;
+- or move the inner COPY statement out of the library text, into the source program beside the outer one, so that each
+  COPY statement brings in text with no COPY statement in it.
+
+At `--std 85` no library text may hold a COPY statement at all ([§1985:XII.2.4 GR12](../../../standard/1985/section-xii/#xii-2-4-gr12)), so the nesting is refused
+as an edition gate, [COBOL0900](../cobol0900/), before this rule is reached.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs library text, a copybook file beside the source file -->
+
+The code is drawn by two files. A copybook `OUTERCPY.cpy` holds the line `COPY INNERCPY.`, and the program copies it with
+a REPLACING phrase:
+
+```cobol
+       WORKING-STORAGE SECTION.
+           COPY OUTERCPY REPLACING ==CUSTOMER== BY ==CLIENT==.
+```
 <!-- /hand:example -->

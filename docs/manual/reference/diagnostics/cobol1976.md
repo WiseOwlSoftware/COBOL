@@ -24,13 +24,77 @@ ISO [§2023:13.16.3](../../../standard/2023/clause-13-16/#13-16-3) syntax rule 2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level-88 entry attaches a condition-name to an item that may not be a conditional variable.
+[§1985:VI.5.3.4 GR2](../../../standard/1985/section-vi-5/#vi-5-3-4-gr2) lets a condition-name follow any data description entry
+except those it lists: another condition-name, a level 66 item, "A group containing items with descriptions including
+JUSTIFIED, SYNCHRONIZED, or USAGE (other than USAGE IS DISPLAY).", and an index data item. COBOL-2002 and later
+editions add data items of class message-tag, object or pointer, an ANY LENGTH item, a strongly-typed type declaration
+and a variable-length group ([§2023:13.16.3 SR24](../../../standard/2023/clause-13-16/#13-16-3-sr24)). The message names the
+exclusion that applies. A condition-name always attaches to the entry just before it, so a level-88 entry written
+directly under a group header belongs to the group, not to the first item of the group.
+
+To fix it, move the level-88 entry under the elementary item you mean to test, or define the condition on a display
+item that holds the value. For an index data item, keep the value in an integer data item and test that.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the level-88 entry under the group header. The group contains a COMP item, so it may not be a
+conditional variable:
+
+```cobol edition=85 format=fixed expect=COBOL1976
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS.
+           88  NO-ORDER    VALUE SPACES.
+           05  STATUS-CODE PIC X.
+           05  LINE-COUNT  PIC 9(4) USAGE COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "A" TO STATUS-CODE
+           DISPLAY STATUS-CODE
+           STOP RUN.
+```
+
+This one attaches a condition-name to an index data item:
+
+```cobol edition=85 format=fixed expect=COBOL1976
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  POSITION-INDEX  USAGE INDEX.
+           88  AT-START    VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program moves the condition-name under `STATUS-CODE`, a display item, and tests it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ELEMCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS.
+           05  STATUS-CODE PIC X.
+               88  NO-ORDER    VALUE SPACE.
+           05  LINE-COUNT  PIC 9(4) USAGE COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE SPACE TO STATUS-CODE
+           IF NO-ORDER
+               DISPLAY "NO ORDER"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO ORDER
+```
 <!-- /hand:example -->

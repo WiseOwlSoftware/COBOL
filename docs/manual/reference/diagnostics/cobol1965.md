@@ -24,13 +24,101 @@ The four ISO [§2023:14.9.37.3](../../../standard/2023/clause-14-9-37/#14-9-37-3
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The WHEN phrase of a SEARCH ALL statement tests a key of the table in a form the binary search cannot use. Each
+condition of the phrase must compare one of the table's keys, subscripted by the table's first index-name, and the
+keys tested must be a leading part of the KEY phrase. Three mistakes draw it:
+
+- the WHEN phrase tests an item that is not a key. Each data-name "must be referenced in the KEY IS phrase in the
+  OCCURS clause referenced by identifier-1"
+  ([§1985:VI.6.22.3 SR4](../../../standard/1985/section-vi-6/#vi-6-22-3-sr4)).
+- it tests a key but skips a more significant one. When a key is tested, "all preceding data-names in the KEY IS phrase
+  in the OCCURS clause referenced by identifier-1 or their associated condition-names must also be referenced" (the
+  same rule).
+- the key is subscripted by something other than the first index-name of the table, or a condition-name of a key has
+  more than one value.
+
+The 2023 text states these rules as [§2023:14.9.37.3 SR8](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr8), SR9, SR11 and SR12.
+
+To fix it, test only keys, each subscripted by the table's first index-name, and test every key that precedes the
+last one you test, joined by AND. To find an entry by an item that is not a key, use the serial SEARCH (without ALL).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests `CODE-VALUE`, which is not a key of the table:
+
+```cobol edition=85 format=fixed expect=COBOL1965
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "AXBYCZ".
+           05  CODE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS CODE-KEY
+                           INDEXED BY C-IDX.
+               10  CODE-KEY    PIC X.
+               10  CODE-VALUE  PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-VALUE (C-IDX) = "Y"
+                   DISPLAY CODE-KEY (C-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+This one tests the second key, `RATE-CLASS`, without the first, `RATE-REGION`:
+
+```cobol edition=85 format=fixed expect=COBOL1965
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SKIPKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE      VALUE "A1050A2060B1070".
+           05  RATE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS RATE-REGION RATE-CLASS
+                           INDEXED BY R-IDX.
+               10  RATE-REGION PIC X.
+               10  RATE-CLASS  PIC 9.
+               10  RATE-AMOUNT PIC 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL RATE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN RATE-CLASS (R-IDX) = 2
+                   DISPLAY RATE-AMOUNT (R-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected program tests both keys, in the order of the KEY phrase. The entry with region `A` and class 2 holds 060:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOTHKEYS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE      VALUE "A1050A2060B1070".
+           05  RATE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS RATE-REGION RATE-CLASS
+                           INDEXED BY R-IDX.
+               10  RATE-REGION PIC X.
+               10  RATE-CLASS  PIC 9.
+               10  RATE-AMOUNT PIC 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL RATE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN RATE-REGION (R-IDX) = "A"
+                AND RATE-CLASS (R-IDX) = 2
+                   DISPLAY RATE-AMOUNT (R-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+060
+```
 <!-- /hand:example -->

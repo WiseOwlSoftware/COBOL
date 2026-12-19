@@ -24,13 +24,54 @@ A PERFORM VARYING operand violates one of the ISO [§2023:14.9.28.3](../../../st
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of PERFORM VARYING breaks one of the statement's syntax rules. The most common is a BY literal of zero:
+[§1985:VI.6.21.3 SR9](../../../standard/1985/section-vi-6/#vi-6-21-3-sr9): "Literal in the BY phrase must not be zero."
+With a zero step the varied item never changes, so the phrase can never make the UNTIL condition true. When an
+index-name is varied, or is the FROM operand, the FROM and BY operands must also be integers, and the FROM literal for a
+varied index-name must be positive ([§1985:VI.6.21.3 SR7](../../../standard/1985/section-vi-6/#vi-6-21-3-sr7) and SR8).
+The COBOL-2023 rules are [§2023:14.9.28.3 SR4](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr4) to SR6.
+
+To fix it, give BY a nonzero step, and write integer operands where an index-name is involved.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program varies `I` by zero:
+
+```cobol edition=85 format=fixed expect=COBOL2120
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARYZERO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM 1 BY 0 UNTIL I > 5
+               DISPLAY I
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program varies `I` by 2. The loop runs for 1, 3 and 5, and stops when `I` reaches 7:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARYTWO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM 1 BY 2 UNTIL I > 5
+               DISPLAY I
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+01
+03
+05
+```
 <!-- /hand:example -->
