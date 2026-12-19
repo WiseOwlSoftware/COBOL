@@ -140,7 +140,7 @@ internal static class VersionMatrixCatalogue
                 // The reference format the row's program is written in (kb/Work PB6033): free form unless the row
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.
                 e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline,
-                // The first edition whose archaic list names the construct (kb/Work PB7362).
+                // The first edition whose archaic list names the construct (kb/Work PB7451).
                 e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null));
         }
 
@@ -296,7 +296,7 @@ public abstract class VersionMatrixTestsBase<TSlot>
     /// <summary>The archaic/obsolete flag contract (P2.6, ISO §2023:4.2.12/§2023:4.2.13): an <c>obsoleteIn</c> or <c>archaicIn</c> row
     /// COMPILES throughout its availability window (the element remains conforming) and carries the FIXED
     /// 0903 band WARNING exactly at editions ≥ the earlier of the two, worded "archaic" until <c>obsoleteIn</c> and "obsolete" from it
-    /// (kb/Work PB7362) — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
+    /// (kb/Work PB7451) — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
     /// (obsolete then later REMOVED — QUOTE→numeric: obsolete 2014 per Annex E.2 item 21, removed 2023) is
     /// bounded below its <c>removedIn</c>; the removal edge is the ValidAt/RemovedMatrix theories' job and
     /// carries the row's <c>expectDiagnostic</c> (0902), while the obsolete verdict's code is ALWAYS 0903
