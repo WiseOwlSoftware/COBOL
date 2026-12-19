@@ -11,47 +11,72 @@ Defined in Nucleus module ([§1985:VI.6.16](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The IF statement evaluates a condition and chooses what the program does next. When the condition is true, the
+program executes the statements after the condition; when it is false, it executes the statements after ELSE, or
+nothing if there is no ELSE. The condition is any conditional expression
+([conditional expressions](../conditional-expressions/)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                     ╭ statement-1       ╮ ╭ <u>ELSE</u> statement-2         [<u>END-IF</u>] ╮
                     ┤                   ├ │                                   │
 <u>IF</u> condition-1 THEN ╰ <u>NEXT</u> <u>SENTENCE</u>     ╯ ┤ <u>ELSE</u> <u>NEXT</u> <u>SENTENCE</u>                ├
                                           ╰ <u>END-IF</u>                            ╯
 </pre>
+
+The 1985 standard first printed braces and an ellipsis around statement-1 and statement-2. Its 1993 amendment
+(ANSI X3.23b-1993) deleted them, and the format above is the amended one. A statement-1 or statement-2 can still be a
+sequence of statements, because each is an imperative or conditional statement, and an imperative statement may be a
+sequence of imperative statements.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.16.2](../../../../standard/1985/section-vi-6/#vi-6-16-2)).
 
-**General format**
+**The statements in each branch.** Statement-1 and statement-2 are each an imperative statement, or a conditional
+statement optionally preceded by an imperative statement
+([§1985:VI.6.16.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr1)). The second choice, which lets a branch
+hold a conditional statement such as another IF, is part of the standard's high level. The rules for scope are those of
+[statements and sentences](../statements-and-sentences/)
+([§1985:IV.6.4.3](../../../../standard/1985/section-iv/#iv-6-4-3)).
 
-- `1985-FMT-VI.6.16.2` [§1985:VI.6.16.2](../../../../standard/1985/section-vi-6/#vi-6-16-2): the general format (see Syntax)
+**NEXT SENTENCE and END-IF.** You may omit ELSE NEXT SENTENCE when it would come immediately before the period that ends
+the sentence ([§1985:VI.6.16.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr2)). An IF statement that ends
+with END-IF must not use NEXT SENTENCE in either branch
+([§1985:VI.6.16.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr3)).
 
-**Syntax rules**
+**Where an IF statement ends.** The scope of an IF statement ends at the first of these: an END-IF at the same level of
+nesting, a separator period, or, when the IF is nested, an ELSE that belongs to an IF at a higher level of nesting
+([§1985:VI.6.16.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr1)). The last of these is high level.
 
-- `1985-SR-VI.6.16.3-1` [§1985:VI.6.16.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr1): Statement-1 and statement-2 represent either an imperative statement or a conditional statement optionally preceded by an imperative statement. A further description of the rules governing statement-1 and statement-2 is given elsewhere. (See page IV-40, Scope of Statements.)
-- `1985-SR-VI.6.16.3-2` [§1985:VI.6.16.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr2): The ELSE NEXT SENTENCE phrase may be omitted if it immediately precedes the terminal period of the sentence.
-- `1985-SR-VI.6.16.3-3` [§1985:VI.6.16.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr3): If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.
+**How control moves.** When the IF statement executes
+([§1985:VI.6.16.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr2)):
 
-**General rules**
+- If the condition is true and statement-1 is written, control goes to the first statement of statement-1, and the
+  statements execute by their own rules. When statement-1 completes, the ELSE phrase is ignored and control passes to
+  the end of the IF statement.
+- If the condition is true and NEXT SENTENCE is written in place of statement-1, the ELSE phrase is ignored and control
+  passes to the next executable sentence. The effect is a transfer of control to an implicit CONTINUE statement
+  immediately before the next separator period.
+- If the condition is false and statement-2 is written, statement-1 (or NEXT SENTENCE) is ignored and control goes to
+  the first statement of statement-2. When statement-2 completes, control passes to the end of the IF statement.
+- If the condition is false and there is no ELSE phrase, control passes to the end of the IF statement.
+- If the condition is false and ELSE NEXT SENTENCE is written, control passes to the next executable sentence, as for
+  NEXT SENTENCE above.
 
-- `1985-GR-VI.6.16.4-1` [§1985:VI.6.16.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr1): The scope of the IF statement may be terminated by any of the following: a. An END-IF phrase at the same level of nesting. b. A separator period. c. If nested, by an ELSE phrase associated with an IF statement at a higher level of nesting. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.16.4-2` [§1985:VI.6.16.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr2): When an IF statement is executed, the following transfers of control occur: a. If the condition is true and statement-1 is specified, control is transferred to the first statement of statement-1 and execution continues according to the rules for each statement specified in statement-1. If a procedure branching or conditional statement is executed which causes an explicit transfer of control, control is explicitly transferred in accordance with the rules of that statement. Upon completion of the execution of statement-1, the ELSE phrase, if specified, is ignored and control passes to the end of the IF statement. b. If the condition is true and the NEXT SENTENCE phrase is specified instead of statement-1, the ELSE phrase, if specified, is ignored and control passes to the next executable sentence. This has the effect of causing a transfer of control to an implicit CONTINUE statement immediately preceding the next separator period. c. If the condition is false and statement-2 is specified, statement-1 or its surrogate NEXT SENTENCE is ignored, control is transferred to the first statement of statement-2, and execution continues according to the rules for each statement specified in statement-2. If a procedure branching or conditional statement is executed which causes an explicit transfer of control, control is explicitly transferred in accordance with the rules of that statement. Upon completion of the execution of statement-2, control passes to the end of the IF statement. d. If the condition is false and the ELSE phrase is not specified, statement-1 is ignored and control passes to the end of the IF statement. e. If the condition is false and the ELSE NEXT SENTENCE phrase is specified, statement-1 is ignored and control passes to the next executable sentence. This has the effect of causing a transfer of control to an implicit CONTINUE statement immediately preceding the next separator period.
-- `1985-GR-VI.6.16.4-3` [§1985:VI.6.16.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr3): Statement-1 and/or statement-2 may contain an IF statement. In this case, the IF statement is said to be nested. More detailed rules on nesting are given in the appropriate paragraph. (See page IV-40, Scope of Statements.) IF statements within IF statements are considered matched IF, ELSE, and END-IF ordered combinations, proceeding from left to right. Thus, any ELSE encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE or has not been implicitly or explicitly terminated. Any END-IF encountered is matched with the nearest preceding IF that has not been implicitly or explicitly terminated.
+In every case, a statement in a branch that explicitly transfers control (a GO TO, for example) transfers it by its own
+rules, and the end of the IF statement is not reached.
+
+**Nested IF statements.** Statement-1 and statement-2 may contain IF statements, which are then nested
+([§1985:VI.6.16.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr3)). The compiler pairs IF, ELSE and END-IF
+from left to right: "any ELSE encountered is matched with the nearest preceding IF that either has not been already
+matched with an ELSE or has not been implicitly or explicitly terminated", and "Any END-IF encountered is matched with
+the nearest preceding IF that has not been implicitly or explicitly terminated".
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +86,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -78,8 +103,49 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+In the first paragraph, END-IF ends the inner IF, so the DISPLAY after it belongs to the outer IF's true branch
+([§1985:VI.6.16.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr1)). In the second paragraph the inner IF has
+no END-IF. Its own ELSE is the first ELSE; the second ELSE matches the outer IF, the nearest one not yet matched
+([§1985:VI.6.16.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr3)), and it ends the inner IF's scope. With
+B equal to zero the inner IF takes NEXT SENTENCE, so control skips to the sentence after the period
+([§1985:VI.6.16.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IFDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A  PIC 9 VALUE 5.
+       01  B  PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       FIRST-PARA.
+           IF A > 3
+               IF B = 0
+                   DISPLAY "A BIG, B ZERO"
+               ELSE
+                   DISPLAY "A BIG, B NOT ZERO"
+               END-IF
+               DISPLAY "END OF OUTER TRUE BRANCH"
+           ELSE
+               DISPLAY "A SMALL"
+           END-IF.
+       SECOND-PARA.
+           IF A > 3
+               IF B = 0
+                   NEXT SENTENCE
+               ELSE
+                   DISPLAY "B NOT ZERO"
+           ELSE
+               DISPLAY "A SMALL".
+           DISPLAY "NEXT SENTENCE REACHED".
+           STOP RUN.
+```
+
+```text
+A BIG, B ZERO
+END OF OUTER TRUE BRANCH
+NEXT SENTENCE REACHED
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
