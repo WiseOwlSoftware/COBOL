@@ -10,9 +10,9 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Table 14 row 120: EC-VALIDATE-CONTENT | NF.
-      *> 14.5.12.1.3 GR2: declarative is executed; if it completes
-      *> normally, execution continues as for normal execution; by
+      *> test WRONG: A level-88 entry with no VALID/INVALID phrase is a
+      *> condition-name, not content validation (13.16.61.1 Format 5
+      *> 'VALUE ... IS {VALID | INVALID}'), so no content error; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-VALIDATE-CONTENT CHECKING ON
        IDENTIFICATION DIVISION.
@@ -21,7 +21,7 @@
        WORKING-STORAGE SECTION.
        01  WS-REC.
            05  WS-CODE         PIC X.
-               88  CODE-OK     VALUE "A" "B".
+               88  CODE-OK     VALUE "A" "B" IS VALID.
        PROCEDURE DIVISION.
        DECLARATIVES.
        VAL-ERR SECTION.

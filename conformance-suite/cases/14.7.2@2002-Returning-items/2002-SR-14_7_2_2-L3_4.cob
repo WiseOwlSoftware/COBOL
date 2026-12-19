@@ -9,10 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK:
-      *> SRL3.4 governs only a receiving operand "described with the ANY
-      *> LENGTH clause"; no item here has ANY LENGTH, so any compiler
-      *> prints [HELLO] whatever it does with this rule; by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.16.2.2 SR1: ANY LENGTH 'may be specified only in an
+      *> elementary level 1 entry in the linkage section of a function,
+      *> of a contained program, or of a method'; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -23,7 +23,6 @@
            CALL "MIDP" USING W-ARG
            DISPLAY "[" W-ARG "]"
            STOP RUN.
-       END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MIDP.
        DATA DIVISION.
@@ -32,7 +31,6 @@
        PROCEDURE DIVISION USING L-ARG.
            CALL "SUBP" RETURNING L-ARG
            GOBACK.
-       END PROGRAM MIDP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
@@ -42,3 +40,5 @@
            MOVE "HELLO" TO L-RES
            GOBACK.
        END PROGRAM SUBP.
+       END PROGRAM MIDP.
+       END PROGRAM MAINP.

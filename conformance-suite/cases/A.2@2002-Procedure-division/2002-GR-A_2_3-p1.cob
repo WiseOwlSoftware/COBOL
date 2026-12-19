@@ -8,8 +8,12 @@
       *> §2002:A.2.3 p1 (Procedure division). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> A.2.3.1: the 2002 ENABLE statement has no KEY phrase (the 1985
+      *> password phrase was removed), so ENABLE OUTPUT OUT-CD WITH KEY
+      *> "SECRET" is not 2002 COBOL; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENABTEST.
        DATA DIVISION.
@@ -25,6 +29,6 @@
        MAIN-PARA.
            MOVE 1 TO OUT-DEST-COUNT
            MOVE "TERM01" TO OUT-DEST
-           ENABLE OUTPUT OUT-CD WITH KEY "SECRET"
+           ENABLE OUTPUT OUT-CD
            DISPLAY "AFTER ENABLE"
            STOP RUN.

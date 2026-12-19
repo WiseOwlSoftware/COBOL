@@ -10,14 +10,13 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Portability rule: never DISPLAY an unedited numeric
-      *> item. DISPLAY V shows PIC 9(3) V directly. GR10: explicit COBOL
-      *> entry convention conforms to implicit; SET OI TO OC needs it;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: GR10: 'The entry conventions for interface-1 and
+      *> interface-2 are the same.' §11.8.5.3 GR2 leaves
+      *> entry-convention-name meaning implementor-defined, so the test
+      *> may not write ENTRY-CONVENTION; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. Ifc.
-       OPTIONS.
-           ENTRY-CONVENTION IS COBOL.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. GetVal.
@@ -61,7 +60,7 @@
        01 V PIC 9(3) VALUE ZERO.
        01 E PIC ZZ9.
        PROCEDURE DIVISION.
-           INVOKE Cls "NEW" RETURNING OC
+           INVOKE Cls "New" RETURNING OC
            SET OI TO OC
            INVOKE OI "GetVal" RETURNING V
            MOVE V TO E

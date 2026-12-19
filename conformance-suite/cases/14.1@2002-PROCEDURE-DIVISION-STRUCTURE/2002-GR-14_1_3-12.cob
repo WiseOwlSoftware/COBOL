@@ -10,9 +10,9 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Suite portability rule: an unedited numeric item
-      *> may not be DISPLAYed. Line 9 DISPLAYs WS-N PIC 9(2); 14.9.11.4
-      *> GR1 leaves its device form to the implementor; by
+      *> test WRONG: 14.8.17.1 GOBACK: 'GOBACK RAISING { EXCEPTION
+      *> exception-name-1 | identifier-1 | LAST EXCEPTION }'; without
+      *> EXCEPTION, EC-USER-SUBERR is an undefined identifier-1; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
@@ -37,7 +37,7 @@
            RAISING EC-USER-SUBERR.
            DISPLAY "SUB ENTERED"
            IF LS-FLAG = "Y"
-               GOBACK RAISING EC-USER-SUBERR
+               GOBACK RAISING EXCEPTION EC-USER-SUBERR
            END-IF
            ADD 4 TO LS-N
            GOBACK.

@@ -10,11 +10,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: GR1: for every method in interface-2 there is a
-      *> method in interface-1 with the same name, same number of
-      *> parameters, consistent BY VALUE. Extra methods in interface-1
-      *> are allowed; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> test WRONG: §2002:13.4.2 SR1: within a class definition the
+      *> working-storage section may be specified only in a factory or
+      *> instance definition, but not in a method definition; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 INTERFACE-ID. I2.
 000200 PROCEDURE DIVISION.
 000300 METHOD-ID. SHOW.
@@ -34,7 +33,7 @@
 001700 PROCEDURE DIVISION.
 001800 METHOD-ID. SHOW.
 001900 DATA DIVISION.
-002000 WORKING-STORAGE SECTION.
+002000 LOCAL-STORAGE SECTION.
 002100 01 E PIC Z9.
 002200 LINKAGE SECTION.
 002300 01 N PIC 9.

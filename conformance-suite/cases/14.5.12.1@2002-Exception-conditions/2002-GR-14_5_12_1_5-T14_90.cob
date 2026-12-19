@@ -8,8 +8,12 @@
       *> §2002:14.5.12.1.5 Table 14 row 90 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: SUM GR4 (settled audit): EC-REPORT-SUM-SIZE is set
+      *> when the overflowed sum counter is presented, at TERMINATE's
+      *> CONTROL FOOTING FINAL, not at GENERATE; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 >>TURN EC-REPORT-SUM-SIZE CHECKING ON
 000200 IDENTIFICATION DIVISION.
 000300 PROGRAM-ID. RSUM.
@@ -38,5 +42,6 @@
 002600     GENERATE DET
 002700     DISPLAY "AFTER"
 002800     TERMINATE RPT
-002900     CLOSE RPT-FILE
-003000     STOP RUN.
+002900     DISPLAY "NOT REACHED"
+003000     CLOSE RPT-FILE
+003100     STOP RUN.

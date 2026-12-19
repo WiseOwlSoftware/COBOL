@@ -10,11 +10,11 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: Table 14 row 18: EC-FLOW-GLOBAL-GOBACK | Fatal |
-      *> GOBACK in a global declarative; GR4: checking enabled, run unit
-      *> terminated abnormally; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-       >>TURN EC-OVERFLOW-STRING EC-FLOW-GLOBAL-GOBACK CHECKING ON
+      *> test WRONG: Format 3 of the USE statement ('USE AFTER EXCEPTION
+      *> CONDITION') has no GLOBAL phrase; GLOBAL exists only in Formats
+      *> 1 and 2, so the program's USE GLOBAL ... CONDITION is invalid;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        PROCEDURE DIVISION.
@@ -26,10 +26,19 @@
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MIDP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INFILE ASSIGN TO "GGBTEST.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD INFILE GLOBAL.
+       01 IN-REC PIC X(10).
        PROCEDURE DIVISION.
        DECLARATIVES.
        GLOBAL-ERR SECTION.
-           USE GLOBAL AFTER EXCEPTION CONDITION EC-OVERFLOW-STRING.
+           USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON INFILE.
        GE-1.
            DISPLAY "IN GLOBAL DECL"
            GOBACK.
@@ -41,14 +50,15 @@
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 T PIC X(2) VALUE SPACES.
        PROCEDURE DIVISION.
        SUB-PARA.
            DISPLAY "IN SUBP"
-           STRING "ABC" DELIMITED BY SIZE INTO T
-           DISPLAY "AFTER STRING"
+           OPEN OUTPUT INFILE
+           CLOSE INFILE
+           OPEN INPUT INFILE
+           READ INFILE
+           DISPLAY "AFTER READ"
+           CLOSE INFILE
            GOBACK.
        END PROGRAM SUBP.
        END PROGRAM MIDP.

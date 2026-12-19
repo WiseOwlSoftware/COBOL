@@ -8,7 +8,11 @@
       *> §2002:14.8.22.3 GR10 (INVOKE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> §2002:13.4.2 SR1: within a class definition the working-storage
+      *> section may be specified only in a factory or instance
+      *> definition, not in a method definition; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
        IDENTIFICATION DIVISION.
@@ -22,7 +26,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. CHK.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01  T PIC X(5).
        LINKAGE SECTION.
        01  P PIC X(5).

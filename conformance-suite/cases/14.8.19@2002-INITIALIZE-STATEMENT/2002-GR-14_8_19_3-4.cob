@@ -10,9 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> GR4/GR6c: pointer gets SET TO NULL, alphanumeric gets SPACES,
-      *> numeric gets ZEROES; but DISPLAY G-NUM shows an unedited
-      *> numeric item, which the suite's portability rules forbid; by
+      *> 13.16.58.2 SR13: USAGE ... POINTER ... may be specified only
+      *> for an elementary data item with level 1 or subordinate to a
+      *> type declaration that includes the STRONG phrase; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INITPTR.
@@ -20,16 +20,16 @@
        WORKING-STORAGE SECTION.
        01 TARGET-ITEM PIC X(4) VALUE "ABCD".
        01 E-NUM PIC -(3)9.
+       01 W-PTR USAGE POINTER.
        01 GRP.
           05 G-ALPHA PIC X(3).
           05 G-NUM PIC 9(3).
-          05 G-PTR USAGE POINTER.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO G-ALPHA
            MOVE 123 TO G-NUM
-           SET G-PTR TO ADDRESS OF TARGET-ITEM
-           INITIALIZE GRP
-           IF G-PTR = NULL
+           SET W-PTR TO ADDRESS OF TARGET-ITEM
+           INITIALIZE W-PTR GRP
+           IF W-PTR = NULL
                DISPLAY "PTR NULL"
            ELSE
                DISPLAY "PTR NOT NULL"

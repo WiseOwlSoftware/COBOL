@@ -9,16 +9,11 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR4: rules 2 and 3 apply to each subordinate
-      *> elementary item, except items not processed as a result of an
-      *> OCCURS clause with a DEPENDING phrase; what the text leaves to
-      *> the implementor, which this test does not show: B.2 item 35:
-      *> for a variable-table, the content of an item whose occurrence
-      *> number exceeds the DEPENDING ON value is undefined. While
-      *> CNT=2, EL(3) and EL(4) hold undefined content, so 'AB' need not
-      *> survive the raise back to 4 (undefined: §2002:B.2 item 35); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.16.60.3 GR6: when neither ERROR nor NO ERROR takes effect,
+      *> the VALIDATE-STATUS item is implicitly INITIALIZEd, so ST
+      *> becomes a space, not '-'; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSGR4.
        DATA DIVISION.
@@ -35,10 +30,10 @@
            MOVE 2 TO CNT
            MOVE "-" TO ST
            VALIDATE REC
-           DISPLAY ST
+           DISPLAY "[" ST "]"
            MOVE 4 TO CNT
            MOVE "12AB" TO GRP
            MOVE "-" TO ST
            VALIDATE REC
-           DISPLAY ST
+           DISPLAY "[" ST "]"
            STOP RUN.

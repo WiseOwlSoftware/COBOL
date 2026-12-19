@@ -9,11 +9,11 @@
       *> translate and run at 2002 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test WRONG: Portability
-      *> rule: never DISPLAY an unedited numeric item. Lines 30 and 51
-      *> DISPLAY LS-IN and WS-OUT (PIC 9(2)), whose device form
-      *> 14.9.11.4 GR1 leaves to the implementor; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> PB7257), its verdict on the earlier test WRONG: §2002:13.4.2
+      *> SR1: within a class definition the working-storage section may
+      *> be specified only in a factory or instance definition, not in a
+      *> method definition; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IGREET.
        PROCEDURE DIVISION.
@@ -39,14 +39,14 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. GREET.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-ED  PIC Z9.
+       LOCAL-STORAGE SECTION.
+       01 LS-ED  PIC Z9.
        LINKAGE SECTION.
        01 LS-IN  PIC 9(2).
        01 LS-OUT PIC 9(2).
        PROCEDURE DIVISION USING LS-IN RETURNING LS-OUT.
-           MOVE LS-IN TO WS-ED
-           DISPLAY "IN METHOD" WS-ED
+           MOVE LS-IN TO LS-ED
+           DISPLAY "IN METHOD" LS-ED
            COMPUTE LS-OUT = LS-IN * 2
            GOBACK.
        END METHOD GREET.

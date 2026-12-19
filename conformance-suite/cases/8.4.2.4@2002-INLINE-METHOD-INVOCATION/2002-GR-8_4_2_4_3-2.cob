@@ -8,7 +8,11 @@
       *> §2002:8.4.2.4.3 GR2 (Inline method invocation). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.4.2 SR1: working-storage 'may be specified only in a factory
+      *> definition or an instance definition, but not in a method
+      *> definition.' GR2: resumption point is next statement; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. MYEXC INHERITS BASE.
@@ -30,7 +34,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. BOOM.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 EX OBJECT REFERENCE MYEXC.
        LINKAGE SECTION.
        01 R PIC 9.

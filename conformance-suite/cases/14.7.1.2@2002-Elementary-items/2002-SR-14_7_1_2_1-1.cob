@@ -9,24 +9,19 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR1:
-      *> "If either the argument or the formal parameter is a universal
-      *> object reference, the corresponding ... shall be a universal
-      *> object reference"; the 2002 CALL rule excludes this
-      *> unprototyped call; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 12.2.7.2 SR14: a program-specifier names a prototype or a
+      *> program defined previously; 'CALL UNIVSUB' without AS reads
+      *> UNIVSUB as identifier-1, a data item; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UNIVREF.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           PROGRAM UNIVSUB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ-ARG USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            SET OBJ-ARG TO NULL
-           CALL UNIVSUB USING BY REFERENCE OBJ-ARG
+           CALL "UNIVSUB" USING BY REFERENCE OBJ-ARG
            IF OBJ-ARG = NULL
                DISPLAY "DONE"
            ELSE

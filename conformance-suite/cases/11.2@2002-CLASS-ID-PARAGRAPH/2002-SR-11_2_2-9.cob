@@ -8,7 +8,11 @@
       *> §2002:11.2.2 SR9 (CLASS-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.4.2 SR1: within a class definition the working-storage
+      *> section may be specified only in a factory or instance
+      *> definition, not in a method definition; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Thing.
@@ -25,7 +29,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. Hello.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 X USAGE OBJECT REFERENCE Elem.
        PROCEDURE DIVISION.
            SET X TO NULL

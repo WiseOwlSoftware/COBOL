@@ -8,9 +8,12 @@
       *> §2002:15.24 p1 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> EXCEPTION-FILE-N returns a national character string that is
+      *> the I-O status value and file-name of the file connector
+      *> associated with the last exception status; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXFN.
        ENVIRONMENT DIVISION.

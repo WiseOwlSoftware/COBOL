@@ -10,10 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> VALIDATE SR: an entry subordinate to identifier-1 shall not
-      *> contain a VALIDATE-STATUS clause referencing identifier-1 or an
-      *> item subordinate to it; WS-F is inside WS-REC; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 13.16.60.3 GR6: if neither ERROR nor NO ERROR phrase takes
+      *> effect, the item is initialized by an implicit INITIALIZE; PIC
+      *> X becomes a space, not 'N'; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVCLS.
        DATA DIVISION.
@@ -26,11 +26,11 @@
        MAIN-PARA.
            MOVE "N" TO WS-F
            MOVE 75 TO WS-A
-           DISPLAY WS-F
+           DISPLAY "[" WS-F "]"
            VALIDATE WS-REC
-           DISPLAY WS-F
+           DISPLAY "[" WS-F "]"
            MOVE "N" TO WS-F
            MOVE 25 TO WS-A
            VALIDATE WS-REC
-           DISPLAY WS-F
+           DISPLAY "[" WS-F "]"
            STOP RUN.

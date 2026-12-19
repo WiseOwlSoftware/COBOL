@@ -7,9 +7,13 @@
       *>---
       *> §2002:8.4.5.4 p1 (Scope of names). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> §8.7.4: 'The invocation operator is the two contiguous COBOL
+      *> characters '::', which shall be immediately preceded and
+      *> followed by a separator space.'; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. GREETER.
        FACTORY.
@@ -37,7 +41,7 @@
            INVOKE GREETER "GREET" RETURNING WS-R
            DISPLAY WS-R
            MOVE SPACES TO WS-R
-           MOVE GREETER::"GREET" TO WS-R
+           MOVE GREETER :: "GREET" TO WS-R
            DISPLAY WS-R
            STOP RUN.
        END PROGRAM MAINPROG.

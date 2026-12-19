@@ -9,11 +9,11 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: 2002
-      *> CLASS-ID format is class-name-1 [AS literal-1] [IS FINAL]
-      *> [INHERITS FROM {class-name-2}...] [USING ...]; implemented
-      *> interfaces go in the OBJECT paragraph; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> §11.7.1 OBJECT paragraph format is 'OBJECT. [ IMPLEMENTS {
+      *> interface-name-1 } ... . ]'; a period must follow OBJECT before
+      *> IMPLEMENTS; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. SHAPE AS "ExtShape".
        PROCEDURE DIVISION.
@@ -30,7 +30,8 @@
            CLASS BASE
            INTERFACE MYSHAPE AS "ExtShape".
        IDENTIFICATION DIVISION.
-       OBJECT IMPLEMENTS MYSHAPE.
+       OBJECT.
+           IMPLEMENTS MYSHAPE.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. DRAW.

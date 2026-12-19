@@ -10,10 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Compilation-group order: program-prototypes shall precede all
-      *> other source units; here SUBPROTO follows INTERFACE IFACE. SR2:
-      *> argument and formal parameter must name the same interface; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 14.8.4.2 SR11: BY REFERENCE identifier-2 shall be neither a
+      *> strongly-typed group item nor a data item of class object or
+      *> pointer (Formats 1 and 2); by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IFACE.
        PROCEDURE DIVISION.
@@ -27,13 +27,14 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           INTERFACE IFACE.
+           INTERFACE IFACE
+           PROGRAM SUBP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-OBJ USAGE OBJECT REFERENCE IFACE.
        PROCEDURE DIVISION.
            SET WS-OBJ TO NULL
-           CALL "SUBP" USING WS-OBJ
+           CALL SUBP USING WS-OBJ
            IF WS-OBJ = NULL
                DISPLAY "CALLER SEES NULL"
            ELSE

@@ -10,11 +10,11 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: §2002:14.8.4.2 SR11: in a CALL without a program
-      *> prototype no argument passed by reference may be a
-      *> strongly-typed group item; W is one, so a program-prototype
-      *> CALL is needed; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> test WRONG: Currency symbols match if and only if the
+      *> corresponding currency strings are the same. A CALL through a
+      *> prototype is Format 3: CALL [literal-1] AS
+      *> program-prototype-name-1; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURSUB.
        ENVIRONMENT DIVISION.
@@ -45,7 +45,7 @@
           05 M-AMT PIC U999.
        01 W TYPE MONEY-T.
        PROCEDURE DIVISION.
-           CALL CURSUB USING W
+           CALL "CURSUB" AS CURSUB USING W
            DISPLAY "[" M-AMT OF W "]"
            STOP RUN.
        END PROGRAM CURMATCH.

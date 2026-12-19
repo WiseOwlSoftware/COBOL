@@ -10,11 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> SR25: "Formats 3 and 5 may be specified only when the
-      *> level-number of the subject of the entry is 88." The
-      *> content-validation VALUE ... THRU ... IS INVALID WHEN sits on
-      *> level-05 CODE-X; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> GR22: if condition-1 is false the entry is ignored; 13.16.60.3
+      *> GR6: a VALIDATE-STATUS item whose phrase does not take effect
+      *> is implicitly INITIALIZEd, so it holds SPACE; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. VALWHEN.
 000300 DATA DIVISION.
@@ -35,9 +34,9 @@
 001800     MOVE "N" TO FLAG-X
 001900     MOVE "N" TO STAT-X
 002000     VALIDATE IN-REC
-002100     DISPLAY "OFF " STAT-X
+002100     DISPLAY "OFF [" STAT-X "]"
 002200     MOVE "Y" TO FLAG-X
 002300     MOVE "N" TO STAT-X
 002400     VALIDATE IN-REC
-002500     DISPLAY "ON " STAT-X
+002500     DISPLAY "ON [" STAT-X "]"
 002600     STOP RUN.

@@ -10,9 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Pointer passed to pointer is the permitted form. But in 2002,
-      *> SET ADDRESS OF needs a based data item; LS-DATA is a plain
-      *> linkage item and no formal parameter; by
+      *> 14.8.4.2 SR11: if BY REFERENCE is specified or implied for
+      *> identifier-2, it shall be neither a strongly-typed group item
+      *> nor a data item of class object or pointer; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -22,7 +22,7 @@
        01 WS-PTR USAGE POINTER.
        PROCEDURE DIVISION.
            SET WS-PTR TO ADDRESS OF WS-DATA
-           CALL "SUBP" USING BY REFERENCE WS-PTR
+           CALL "SUBP" USING BY CONTENT WS-PTR
            DISPLAY WS-DATA
            STOP RUN.
        IDENTIFICATION DIVISION.

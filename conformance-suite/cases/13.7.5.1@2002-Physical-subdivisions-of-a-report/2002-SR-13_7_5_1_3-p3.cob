@@ -10,10 +10,11 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: p3: "A report item referenced in a function
-      *> identifier ... shall be an elementary report item". Fine as
-      *> written, but WS-N is unedited numeric and is DISPLAYed; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: Report items shall not be referred to by procedure
+      *> division statements except listed cases: "Sum counters may be
+      *> inspected or altered in the procedure division." R-NAME is no
+      *> sum counter; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTFN.
        ENVIRONMENT DIVISION.
@@ -25,24 +26,31 @@
        FD  RPT-FILE
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-NAME PIC X(5) VALUE "ABCDE".
        01  WS-NUM  PIC 999 VALUE 123.
        REPORT SECTION.
        RD  RPT
+           CONTROL IS FINAL
            PAGE LIMIT IS 60 LINES.
-       01  DETAIL-LINE TYPE IS DETAIL LINE NUMBER IS 1.
-           05 R-NAME COLUMN 1 PIC X(5) SOURCE WS-NAME.
-           05 R-NUM  COLUMN 10 PIC 999 SOURCE WS-NUM.
+       01  DETAIL-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05 R-NUM  COLUMN 1 PIC 999 SOURCE WS-NUM.
+       01  TOTAL-LINE TYPE IS CONTROL FOOTING FINAL
+           LINE NUMBER IS PLUS 1.
+           05 R-TOTAL COLUMN 1 PIC 9(5) SUM R-NUM.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF FUNCTION LENGTH (R-NAME) = 5
-               DISPLAY "NAME LENGTH 5"
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           GENERATE DETAIL-LINE
+           IF FUNCTION LENGTH (R-TOTAL) = 5
+               DISPLAY "TOTAL LENGTH 5"
            ELSE
-               DISPLAY "NAME LENGTH WRONG"
+               DISPLAY "TOTAL LENGTH WRONG"
            END-IF
-           IF FUNCTION LENGTH (R-NUM) = 3
-               DISPLAY "NUM LENGTH 3"
+           IF FUNCTION INTEGER (R-TOTAL) = 123
+               DISPLAY "TOTAL 123"
            ELSE
-               DISPLAY "NUM LENGTH WRONG"
+               DISPLAY "TOTAL WRONG"
            END-IF
+           TERMINATE RPT
+           CLOSE RPT-FILE
            STOP RUN.

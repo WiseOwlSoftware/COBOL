@@ -8,7 +8,11 @@
       *> §2002:8.4.2.4.2 SR4 (Inline method invocation). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.7.4: the invocation operator '::' shall be immediately
+      *> preceded and followed by a separator space; CALC::"GREET" lacks
+      *> both spaces, so the program is not valid 2002 COBOL; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CALC.
@@ -35,7 +39,7 @@
        WORKING-STORAGE SECTION.
        01 WS PIC X(7).
        PROCEDURE DIVISION.
-           MOVE CALC::"GREET" TO WS
+           MOVE CALC :: "GREET" TO WS
            DISPLAY "[" WS "]"
            STOP RUN.
        END PROGRAM MAINP.

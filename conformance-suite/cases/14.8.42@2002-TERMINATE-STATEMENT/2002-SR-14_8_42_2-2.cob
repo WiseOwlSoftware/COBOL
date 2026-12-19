@@ -8,7 +8,11 @@
       *> §2002:14.8.42.2 SR2 (TERMINATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 13.12.3 GR1: a report-name is global only if its RD has the
+      *> GLOBAL clause. RPT is not global, so contained INNERP cannot
+      *> reference RPT in TERMINATE (SR1). Fix: RD RPT IS GLOBAL; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
@@ -22,7 +26,7 @@
        FD  RPT-FILE IS GLOBAL
            REPORT IS RPT.
        REPORT SECTION.
-       RD  RPT.
+       RD  RPT IS GLOBAL.
        01  RPT-DTL TYPE IS DETAIL.
            05  LINE NUMBER IS PLUS 1.
                10  COLUMN NUMBER IS 1 PIC X(4) VALUE "LINE".

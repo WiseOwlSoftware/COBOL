@@ -8,17 +8,20 @@
       *> §2002:8.5.2.5 p1 (Class and category of data items and
       *> literals). An output test: the program must translate and run
       *> at 2002 and DISPLAY exactly the lines its .out holds, the
-      *> outcome the rule requires. Placed from the audit's draft,
-      *> confirmed by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> outcome the rule requires. Placed from written and run by the
+      *> review pass of the suite-2002 stage 1 (kb/Work PB7257), its
+      *> verdict on the earlier test WRONG: 13.16.58.2 SR13: POINTER
+      *> phrase 'may be specified only for an elementary data item with
+      *> level 1'; group GRP USAGE POINTER with level-05 P1, P2 is
+      *> invalid; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PTRCAT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X       PIC X(4) VALUE "ABCD".
        01  P0      USAGE POINTER.
-       01  GRP     USAGE POINTER.
-           05  P1.
-           05  P2.
+       01  P1      USAGE POINTER.
+       01  P2      USAGE POINTER.
        01  B       PIC X(4) BASED.
        PROCEDURE DIVISION.
        MAIN-PARA.

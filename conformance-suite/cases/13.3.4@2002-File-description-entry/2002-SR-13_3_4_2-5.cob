@@ -10,9 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR5:
-      *> "If the FORMAT clause is specified, variable-length records
-      *> shall be specified". The test does that, but it DISPLAYs
-      *> WS-LEN, an unedited numeric item; by
+      *> 'If the FORMAT clause is specified, variable-length records
+      *> shall be specified'; FORMAT GR10 leaves the representation, so
+      *> the length read back, to the implementor; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARREC.
@@ -30,7 +30,6 @@
        01  VREC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99 VALUE 0.
-       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT VFILE
@@ -42,13 +41,9 @@
            WRITE VREC
            CLOSE VFILE
            OPEN INPUT VFILE
-           MOVE 0 TO WS-LEN
            READ VFILE
-           MOVE WS-LEN TO WS-LEN-E
-           DISPLAY WS-LEN-E " " VREC(1:WS-LEN)
-           MOVE 0 TO WS-LEN
+           DISPLAY VREC(1:5)
            READ VFILE
-           MOVE WS-LEN TO WS-LEN-E
-           DISPLAY WS-LEN-E " " VREC(1:WS-LEN)
+           DISPLAY VREC(1:3)
            CLOSE VFILE
            STOP RUN.

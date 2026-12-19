@@ -10,10 +10,10 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: GRL2.2: 'if a USE statement in the activating
-      *> runtime element specifies...' — the as-if EXIT ... RAISING
-      *> EXCEPTION EC-OO-EXCEPTION is handled in the activating element;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: 14.8.13.2 SR5d: in EXIT ... RAISING identifier-1,
+      *> identifier-1 shall not be a universal object reference; EXC is
+      *> declared USAGE OBJECT REFERENCE with no class; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. MyExc INHERITS BASE.
@@ -40,7 +40,7 @@
        METHOD-ID. THROW.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 EXC USAGE OBJECT REFERENCE.
+       01 EXC USAGE OBJECT REFERENCE MyExc.
        PROCEDURE DIVISION.
            INVOKE MyExc "New" RETURNING EXC
            EXIT METHOD RAISING EXC.
