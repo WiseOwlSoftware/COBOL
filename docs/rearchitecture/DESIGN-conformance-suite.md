@@ -1083,7 +1083,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   crash exit codes; the edition map; the computer-name its compiler accepts (`computer-name`, required: the word the
   harness writes over a test's `SUITE-COMPUTER`, §3.3; WiseOwl and GnuCOBOL both declare `SUITE-COMPUTER` itself); how
   its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
-  2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
+  2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
+  nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
+  most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
   on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
   returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
@@ -1140,10 +1142,10 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
-  that accepts the edition and whose header names a row of that edition's own text (at 2002, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  that accepts the edition and whose header names a row of that edition's own text (at 2002 and 2023, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
@@ -1170,7 +1172,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
   holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
   WiseOwl fails, and no file for a test it passes; there is no `record.json`. Its editions are every held edition, the newest included
-  (`measurements.failure_editions`), where the second compiler's measured populations stop at the older editions. WiseOwl is judged against EACH TEST'S OWN
+  (`measurements.failure_editions`), as the second compiler's measured populations are (`measurements.populations`). WiseOwl is judged against EACH TEST'S OWN
   expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
   edition) fails as `refused-legal: <first diagnostic>` (WiseOwl refused or could not parse legal source), `output-differs: <clause
   folder>` (it printed other output), `abend:` or `hang:` (it crashed or hung, also a `NO VERDICT`) or `runaway:`; a negative test
@@ -2029,7 +2031,6 @@ The catalog holds these facts:
 
 - The suite's license and product name (kb/Work PB3159).
 - The IBM and Rocket adapters are unverified: no access to either compiler.
-- GnuCOBOL has no 2023 dialect; its 2023 suite is NOT APPLICABLE until it has one.
 
 ## 12. Why the 85 suite is ordered this way (kb/Work PB6046)
 
