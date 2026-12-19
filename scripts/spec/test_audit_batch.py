@@ -460,6 +460,104 @@ def main() -> int:
                   "an unknown verdict": ({"verdict": "MAYBE", "basis": "b"}, False)}
         check("a confirm answer: CONFIRMED stands alone; WEAK carries its own witness; UNDECIDED asks its question",
               all((A.parse_answer("confirm", it, json.dumps(obj))[0] is not None) == good for obj, good in shapes.values()))
+        # THE REVIEW PASS: a run of its own, its items a list the fleet prepares from the suite; each request shows the
+        # rule, its clause (the cached group), the test and the runs, in the item's edition; a verdict but RIGHT carries
+        # the accepted test that replaces the old one, and IMPLEMENTOR names the words that leave the choice.
+        rule_2002 = next(r for r in inventory_schema.edition(2002).rules() if r["kind"] == "GR")
+        review_item = {"id": rule_2002["id"], "rule": rule_2002, "edition": 2002,
+                       "test": {"id": "t1", "program": "       PROGRAM-ID. P.", "expected": {"outcome": "output",
+                                                                                     "output": ["X"]}},
+                       "clause": [{"citation": rule_2002["citation"], "text": rule_2002["text"]}],
+                       "wiseowl": "PASS", "gnucobol": "FAIL: it did not translate", "lint": [],
+                       "facts": {"reserved": ["ACCEPT", "ZERO"], "functions": ["ABS"]}}
+        review_file = root / "review-items.json"
+        review_file.write_text(json.dumps([review_item, {k: v for k, v in review_item.items() if k != "lint"}]),
+                               encoding="utf-8", newline="\n")
+        reviewed = root / "review-run"
+        code, out = run(["plan", "--pass", "review", "--state", str(reviewed), "--review", str(review_file)], fake)
+        check("a review plan refuses an item that lacks a field", isinstance(code, str) and "lint" in code)
+        review_file.write_text(json.dumps([review_item]), encoding="utf-8", newline="\n")
+        code, out = run(["plan", "--pass", "review", "--state", str(reviewed), "--review", str(review_file)], fake)
+        planned_review = next(iter(A.Pass(reviewed, "review").items().values()))
+        shared_r, group_r, own_r = A.prompt_parts("review", planned_review)
+        check("a review request: the edition's words in the shared text, the clause as its group, the rule, the test "
+              "and both runs as its own",
+              code == 0 and "ISO/IEC 1989:2002 COBOL" in shared_r and "THE 2002 RESERVED WORDS:\nACCEPT ZERO" in shared_r
+              and "{year}" not in shared_r and rule_2002["citation"] in group_r and "PROGRAM-ID. P." in own_r
+              and "GNUCOBOL AT 2002: FAIL: it did not translate" in own_r and "THE 2002 RULE (§2002:" in own_r)
+        output_draft_r = {"program": "A", "expected": {"outcome": "output", "output": ["X"]}, "basis": "b"}
+        review_shapes = {"RIGHT": ({"verdict": "RIGHT", "basis": "b"}, True),
+                         "WRONG without its test": ({"verdict": "WRONG", "basis": "b"}, False),
+                         "WEAK with an accepted test": ({"verdict": "WEAK", "basis": "b", "draft": output_draft_r}, True),
+                         "WRONG with a refused test": ({"verdict": "WRONG", "basis": "b", "draft": {
+                             "program": "A\nB", "expected": {"outcome": "refused", "line": 2, "control": "A\nC"},
+                             "basis": "b"}}, False),
+                         "IMPLEMENTOR without the choice": ({"verdict": "IMPLEMENTOR", "basis": "b",
+                                                             "draft": output_draft_r}, False),
+                         "IMPLEMENTOR with the choice": ({"verdict": "IMPLEMENTOR", "basis": "b", "implementor": "w",
+                                                          "draft": output_draft_r}, True),
+                         "a confirm verdict": ({"verdict": "CONFIRMED", "basis": "b"}, False)}
+        check("a review answer: RIGHT stands alone; WRONG, WEAK and IMPLEMENTOR carry an accepted test; IMPLEMENTOR names "
+              "the choice",
+              all((A.parse_answer("review", planned_review, json.dumps(obj))[0] is not None) == good
+                  for obj, good in review_shapes.values()))
+        # AN OBLIGATIONS RUN: its population is an edition's rows by witness kind (obligations.py); each row owing an
+        # accepted test is drafted as one, its prompt asks for an accepted test, and an answer of another outcome is refused.
+        rules_2002 = [r for r in inventory_schema.edition(2002).rules() if r["kind"] in ("SR", "GR")][:3]
+        planted_facts = [dataclasses.make_dataclass("F", ["rule_id", "kind", "witness", "owes"])(*f) for f in (
+            (rules_2002[0]["id"], rules_2002[0]["kind"], "no-test", ("accepted",)),
+            (rules_2002[1]["id"], rules_2002[1]["kind"], "refusal-only", ("accepted",)),
+            (rules_2002[2]["id"], rules_2002[2]["kind"], "suite", ("accepted",)),
+            ("2002-DOC-B.1-1", "DOC", "no-test", ("determination",)))]
+        owed_run = root / "obligations-run"
+        with contextlib.redirect_stdout(io.StringIO()):
+            A.import_obligations(2002, ["no-test", "refusal-only"], owed_run, facts=lambda ed: planted_facts)
+        population = json.loads((owed_run / A.OBLIGATIONS).read_text(encoding="utf-8"))
+        check("import-obligations writes the population once: the rows of the kinds it takes, each with what it owes",
+              population["edition"] == 2002 and [r["rule-id"] for r in population["rows"]]
+              == [rules_2002[0]["id"], rules_2002[1]["id"], "2002-DOC-B.1-1"])
+        try:
+            A.import_obligations(2002, ["no-test"], owed_run, facts=lambda ed: planted_facts)
+            check("an obligations run starts empty", False)
+        except SystemExit as e:
+            check("an obligations run starts empty", "not empty" in str(e))
+        code, out = run(["plan", "--pass", "drafts", "--state", str(owed_run)], fake)
+        owed_items = A.Pass(owed_run, "drafts").items()
+        owed_text = [A.prompt_text("drafts", it) for it in owed_items.values()]
+        check("an obligations run drafts each row that owes an accepted test (a DOC row's determination is no draft), "
+              "asking for an accepted test in the edition's language",
+              code == 0 and [it["id"] for it in owed_items.values()] == [rules_2002[0]["id"], rules_2002[1]["id"]]
+              and all(it["outcome"] == A.ACCEPTED_ONLY and it["edition"] == 2002 for it in owed_items.values())
+              and all("the compiler must ACCEPT" in t and "ISO/IEC 1989:2002 COBOL program" in t
+                      and '"outcome": "output"' in t and "refused|output" not in t for t in owed_text))
+        owed_item = next(iter(owed_items.values()))
+        refused_draft = {"program": "A\nB", "expected": {"outcome": "refused", "line": 2, "control": "A\nC"}, "basis": "b"}
+        output_draft = {"program": "A", "expected": {"outcome": "output", "output": ["X"]}, "basis": "b"}
+        check("an obligations item takes an output draft and refuses a refused one, in the drafts pass and in a confirm "
+              "answer's own witness",
+              A.parse_answer("drafts", owed_item, json.dumps(output_draft))[0] is not None
+              and "owes a draft whose outcome is 'output'" in A.parse_answer("drafts", owed_item, json.dumps(refused_draft))[1]
+              and A.parse_answer("confirm", owed_item, json.dumps({"verdict": "WEAK", "basis": "b",
+                                                                    "draft": refused_draft}))[0] is None
+              and A.parse_answer("confirm", owed_item, json.dumps({"verdict": "WEAK", "basis": "b",
+                                                                    "draft": output_draft}))[0] is not None)
+        owed_p = A.Pass(owed_run, "drafts")
+        owed_p.answers_dir.mkdir(parents=True, exist_ok=True)
+        for it in owed_items.values():
+            owed_p.answer_file(A.custom_id("drafts", it["id"])).write_text(
+                json.dumps({"id": it["id"], "answer": output_draft}), encoding="utf-8", newline="\n")
+        (owed_p.dir / "runs.json").write_text(json.dumps({"runs": {
+            rules_2002[0]["id"]: {"verdict": "NO VERDICT", "reason": "the compiler crashed"},
+            rules_2002[1]["id"]: {"verdict": "MATCH", "reason": ""}}}), encoding="utf-8", newline="\n")
+        code, out = run(["plan", "--pass", "confirm", "--state", str(owed_run)], fake)
+        confirm_text = [A.prompt_text("confirm", it) for it in A.Pass(owed_run, "confirm").items().values()]
+        check("an obligations run's confirm pass asks about every draft its run judged, a NO VERDICT too (every draft "
+              "lands as a test), in the accepted-only form",
+              code == 0 and len(confirm_text) == 2 and all(
+                  "never a\nprogram the compiler must refuse" in t and '"outcome": "refused|output"' not in t
+                  for t in confirm_text))
+        code, out = run(["plan", "--pass", "verify", "--state", str(owed_run)], fake)
+        check("an obligations run's only passes are drafts and confirm", isinstance(code, str) and "obligations run" in code)
         witnessed = {p["to"][0]: ("2002", "2023") for p in (u, f, g)} | {v["to"][0]: ("2023",)}
         planted_w = lineage_reads.Witnesses(
             {f"cases/X/{t}": lineage_reads.CaseInfo(f"cases/X/{t}", root, e, e, (), (t,), None) for t, e in witnessed.items()},
@@ -1077,7 +1175,13 @@ def main() -> int:
                                       "locator": "VI.5.8.3", "text": boxed["text"],
                                       "clause": {"locator": "VI.5.8", "document": "X3.23-1985", "module": "Nucleus",
                                                  "subject": "THE OCCURS CLAUSE", "rules": 1, "sample": [boxed["text"]]},
-                                      "clauses_2023": A.clauses_2023(RULES_2023)}) for p in A.PROMPTS}
+                                      "clauses_2023": A.clauses_2023(RULES_2023)}) for p in A.PROMPTS if p != "review"}
+        # a review item is a placed test with its rule and clause (plan_review), a shape of its own
+        texts["review"] = A.prompt_text("review", {"id": "c1", "rule": boxed, "edition": 1985,
+                                                   "clause": [{"citation": "c", "text": boxed["text"]}],
+                                                   "test": {"program": "P", "expected": {"outcome": "output", "output": []}},
+                                                   "wiseowl": "PASS", "gnucobol": "", "lint": [],
+                                                   "facts": {"reserved": [], "functions": []}})
         check("every pass's preamble defines the box side the catalog marks a level-2 box with",
               all(f"between two {side} marks" in t and "<ins>" not in t for t in texts.values())
               and rule_catalog_1985.box_of(boxed["text"], "SR") == "whole")
