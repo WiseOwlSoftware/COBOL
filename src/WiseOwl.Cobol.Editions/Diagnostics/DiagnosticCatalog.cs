@@ -6939,7 +6939,7 @@ public static class DiagnosticCatalog
     /// through an out-of-line PERFORM, a SORT/MERGE procedure or an exception-checking PERFORM handler). §2023:14.9.28.3
     /// SR8: "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement
     /// with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase". The ONE screen is
-    /// <c>ControlFlowBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from
+    /// <c>PerformBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from
     /// <c>UntilExitPlacement.Report</c> once every procedure of the source element is bound.</summary>
     public static readonly DiagnosticDescriptor PerformUntilExitPlacement = new(
         "COBOL2954", "perform-until-exit-placement", DiagnosticSeverity.Error,

@@ -47,7 +47,7 @@ performStatement
 // (§2023:14.9.28.2 Format 2, rendered from the printed page 683/PDF 713, not read off the OCR), and Format 3 prints
 // NO loop-control phrase at all. The head stays a LIST here on the project's standing superset posture, so the
 // BINDER still SEES a second phrase and can name the format it violates (COBOL2117 / COBOL2118 in
-// ControlFlowBinder.CheckInlineHeadCardinality) instead of the programmer getting a bare
+// PerformBinder.CheckInlineHeadCardinality) instead of the programmer getting a bare
 // `COBOL0001 no viable alternative`. It is spelled `performOptions performOptions*` — one required element plus
 // a superset tail — rather than `performOptions+`, so the cardinality the format prints is legible in the
 // grammar itself. kb/Work PB431: `BindPerformControl`'s `FirstOrDefault()` SILENTLY DELETED every phrase after
@@ -139,7 +139,7 @@ performUntil
 // (kb/Work PB434): the varying-phrase prints `UNTIL condition-1` and `UNTIL condition-2` only, and §2023:14.9.28.3 SR8
 // says "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with
 // the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase". Spelling EXIT here for all three UNTILs lets
-// the binder NAME that rule (COBOL2954, ControlFlowBinder.CheckUntilExitPlacement) where the grammar used to
+// the binder NAME that rule (COBOL2954, PerformBinder.CheckUntilExitPlacement) where the grammar used to
 // refuse `WITH TEST BEFORE UNTIL EXIT` and `VARYING … UNTIL EXIT` with a bare COBOL0001 naming nothing.
 performUntilTarget
     : EXIT
