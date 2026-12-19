@@ -15,6 +15,11 @@
       *> declarations use "EUR", so the types are equivalent and the
       *> CALL is valid; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> Corrected by hand: a program prototype's data division may
+      *> contain only a linkage section (§2002:10.5.2 SR5e), so the
+      *> prototype declares its type there (TYPEDEF is restricted only
+      *> to level 1, §2002:13.14.2 SR14), equivalent to the
+      *> declarations of the other source units (§2002:8.5.3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURSUB IS PROTOTYPE.
        ENVIRONMENT DIVISION.
@@ -22,10 +27,9 @@
        SPECIAL-NAMES.
            CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LINKAGE SECTION.
        01 MONEY-T TYPEDEF STRONG.
           05 M-AMT PIC U999.
-       LINKAGE SECTION.
        01 P TYPE MONEY-T.
        PROCEDURE DIVISION USING P.
        END PROGRAM CURSUB.

@@ -14,6 +14,13 @@
       *> declared class is in the header RAISING phrase (14.8.13.2
       *> SR5a); the header has none, so the test is invalid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the raised object reference is described
+      *> FACTORY OF MyExc, so the RAISING phrase of the method header
+      *> says FACTORY OF MyExc (§2002:14.8.13.2 SR5a: the presence or
+      *> absence of the FACTORY phrase is the same); with no applicable
+      *> USE for the class and no PROPAGATE, the EXIT is as if
+      *> EXCEPTION EC-OO-EXCEPTION were specified (§2002:14.5.12.1.4
+      *> rule 4).
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. MyExc INHERITS BASE.
@@ -53,7 +60,7 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 EXC USAGE OBJECT REFERENCE FACTORY OF MyExc.
-       PROCEDURE DIVISION RAISING MyExc.
+       PROCEDURE DIVISION RAISING FACTORY OF MyExc.
            INVOKE MyExc "GETF" RETURNING EXC
            EXIT METHOD RAISING EXC.
        END METHOD THROW.

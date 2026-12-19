@@ -15,14 +15,18 @@
       *> CALL admits it (14.7.1), with equivalent type declarations
       *> across elements; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> Corrected by hand: a program prototype's data division may
+      *> contain only a linkage section (§2002:10.5.2 SR5e), so the
+      *> prototype declares its type there (TYPEDEF is restricted only
+      *> to level 1, §2002:13.14.2 SR14), equivalent to the
+      *> declarations of the other source units (§2002:8.5.3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG IS PROTOTYPE.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LINKAGE SECTION.
        01  PT-TYPE TYPEDEF STRONG.
            05  PT-X  PIC 9(3).
            05  PT-Y  PIC X(4).
-       LINKAGE SECTION.
        01  LK-PT TYPE PT-TYPE.
        PROCEDURE DIVISION USING LK-PT.
        END PROGRAM SUBPROG.

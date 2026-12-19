@@ -14,6 +14,12 @@
       *> defined earlier in the compilation group, so SUBP must precede
       *> MAINP; SR2 then holds since both use IFACE; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: an object reference is passed BY REFERENCE
+      *> only by the program-prototype CALL (§2002:14.8.4.2 SR11), here
+      *> CALL "SUBP" AS NESTED of a directly contained program (SR13),
+      *> which has no configuration section (§2002:12.2.2 SR1 of the
+      *> configuration section); the activating program is the first
+      *> program definition.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IFACE.
        PROCEDURE DIVISION.
@@ -23,11 +29,25 @@
        END METHOD PING.
        END INTERFACE IFACE.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBP.
+       PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            INTERFACE IFACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OBJ USAGE OBJECT REFERENCE IFACE.
+       PROCEDURE DIVISION.
+           SET WS-OBJ TO NULL
+           CALL "SUBP" AS NESTED USING WS-OBJ
+           IF WS-OBJ = NULL
+               DISPLAY "CALLER SEES NULL"
+           ELSE
+               DISPLAY "CALLER SEES OBJECT"
+           END-IF
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LS-OBJ USAGE OBJECT REFERENCE IFACE.
@@ -39,23 +59,4 @@
            END-IF
            GOBACK.
        END PROGRAM SUBP.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           INTERFACE IFACE
-           PROGRAM SUBP.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-OBJ USAGE OBJECT REFERENCE IFACE.
-       PROCEDURE DIVISION.
-           SET WS-OBJ TO NULL
-           CALL SUBP USING WS-OBJ
-           IF WS-OBJ = NULL
-               DISPLAY "CALLER SEES NULL"
-           ELSE
-               DISPLAY "CALLER SEES OBJECT"
-           END-IF
-           STOP RUN.
        END PROGRAM MAINP.

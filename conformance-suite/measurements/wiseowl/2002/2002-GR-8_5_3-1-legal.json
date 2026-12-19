@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#-#-legal.cob(#,#): error COBOL#: PROGRAM-ID 'N' IS PROTOTYPE: a prototype's data division may contain only a LINKAGE SECTION (ISO §#:#.#.# SR# e))", "cause": "test-defect"}

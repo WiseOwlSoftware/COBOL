@@ -10,10 +10,12 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: NESTED phrase needs literal-1 (14.8.4 SR13).
+      *> test WRONG: OMITTED exists only in the program-prototype CALL
+      *> (Format 3), here CALL "SUBP" AS NESTED, whose literal names a
+      *> directly contained program (§2002:14.8.4.2 SR13, SR21).
       *> EC-PROGRAM-ARG-OMITTED is Fatal; with checking on, the
-      *> applicable USE declarative is executed (14.5.12.1.2 GR2); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> applicable USE declarative is executed (14.5.12.1.2 GR2);
+      *> corrected by hand after scripts/spec/place_witnesses.py.
        >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -21,7 +23,7 @@
        WORKING-STORAGE SECTION.
        01 WS-DUMMY PIC X VALUE SPACE.
        PROCEDURE DIVISION.
-           CALL "SUBP" USING OMITTED
+           CALL "SUBP" AS NESTED USING OMITTED
            DISPLAY "NOT REACHED"
            STOP RUN.
        IDENTIFICATION DIVISION.

@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#-L#_#.cob(#,#): error COBOL#: EXIT METHOD RAISING 'N': the RAISING phrase of the procedure division header specifies 'N', and the FACTORY phrase is specified in the description of identifier-# — its presence or absence shall be the same in both (ISO §#:#.#.#.# SR#a)", "cause": "test-defect"}

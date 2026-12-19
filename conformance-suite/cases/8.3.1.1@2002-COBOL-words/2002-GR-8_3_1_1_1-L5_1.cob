@@ -14,6 +14,10 @@
       *> program-prototype-name-1, so 'CALL AS SUBPROTO' is not a 2002
       *> format; AS is a reserved word and cannot stand as the program
       *> operand; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: program prototypes precede all other source
+      *> units (§2002:10.5.2 SR1), the activating program is the first
+      *> program definition, and the program definition AS "SUBPROG"
+      *> follows it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROTO AS "SUBPROG" IS PROTOTYPE.
        DATA DIVISION.
@@ -21,16 +25,6 @@
        01 LK-NUM PIC 9(3).
        PROCEDURE DIVISION USING LK-NUM.
        END PROGRAM SUBPROTO.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPGM AS "SUBPROG".
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LK-NUM PIC 9(3).
-       PROCEDURE DIVISION USING LK-NUM.
-           ADD 1 TO LK-NUM
-           DISPLAY "IN SUBPROG"
-           GOBACK.
-       END PROGRAM SUBPGM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        ENVIRONMENT DIVISION.
@@ -47,3 +41,13 @@
            DISPLAY WS-ED
            STOP RUN.
        END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPGM AS "SUBPROG".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LK-NUM PIC 9(3).
+       PROCEDURE DIVISION USING LK-NUM.
+           ADD 1 TO LK-NUM
+           DISPLAY "IN SUBPROG"
+           GOBACK.
+       END PROGRAM SUBPGM.
