@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.4.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5762 - EC-BOUND-SUBSCRIPT AT A TABLE ELEMENT PASSED BY REFERENCE.
       *> §2002:14.8.4.3 GR3a: "If an exception condition exists, no program is called and execution proceeds as specified in

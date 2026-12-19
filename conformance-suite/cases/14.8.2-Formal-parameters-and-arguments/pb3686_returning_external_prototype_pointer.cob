@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-22, GR-14.8.2.3.2-4, GR-14.8.3.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3686, re-verdicted by kb/Work PB4107 - a CALL's RETURNING item compares two restricted
       *> program-pointers by their USAGE clauses, never by the SET relation's signature: the TO phrase is compared by the

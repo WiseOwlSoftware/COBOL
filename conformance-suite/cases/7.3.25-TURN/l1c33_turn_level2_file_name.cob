@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.25.4 GR3 — level-2 EC-I-O + file-name-1
       *> "With the exception of EC-I-O-WARNING, if exception-name-1 is

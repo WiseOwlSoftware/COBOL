@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.45.2-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.45.2 SR12 - "EC is synonymous with EXCEPTION
       *>   CONDITION." D1 is written USE AFTER EC, D2 USE AFTER EXCEPTION

@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:7.3.25.4 GR6/GR8 - a >>TURN written between an activated
       *> element's DATA DIVISION and its PROCEDURE DIVISION header

@@ -4,7 +4,6 @@
 *>    2002-RV-15.28.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOEC1.

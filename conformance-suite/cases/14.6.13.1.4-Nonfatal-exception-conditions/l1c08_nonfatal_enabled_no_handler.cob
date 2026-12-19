@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.4-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.13.1.4 GR4 — an ENABLED nonfatal condition with no
       *> phrase, WHEN or USE: the statement continues per its own rules

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.35.3-25]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.3 GR25 (Format 12, SET LAST EXCEPTION TO OFF) -
       *> "The predefined object reference EXCEPTION-OBJECT is set to

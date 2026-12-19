@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 7.3.3 SR3 (fixed-form): "a compiler directive shall be written in the program-text area and may be
       *> followed only by space characters and an optional inline comment" (cite.py --check 7.3.3 "When the reference format is

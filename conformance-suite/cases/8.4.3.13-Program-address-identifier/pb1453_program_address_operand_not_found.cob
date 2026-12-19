@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.13.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1453 - an ADDRESS OF PROGRAM operand raises the fatal
       *> EC-PROGRAM-NOT-FOUND wherever the operand is written: in a

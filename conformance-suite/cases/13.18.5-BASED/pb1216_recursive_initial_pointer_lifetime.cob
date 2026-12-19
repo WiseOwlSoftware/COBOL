@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1216 - pointer lifetime for RECURSIVE (static WS, per-
       *> activation LS) and INITIAL programs. Rules: §2023:13.18.5.4 GR4,

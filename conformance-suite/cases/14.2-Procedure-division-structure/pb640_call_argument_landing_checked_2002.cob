@@ -3,7 +3,6 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB640 - the ACTIVATING element performs the GR9/GR10 argument crossing, so a
       *> BY CONTENT / BY VALUE numeric argument that overflows its formal's description raises
