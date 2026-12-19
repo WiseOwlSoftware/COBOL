@@ -226,51 +226,38 @@ public static partial class CobolIntrinsics
         return ReturnedValueOverMaximum("CONCAT", length) ?? string.Concat(parts);
     }
 
-    /// <summary>BASECONVERT (§2023:15.12.4, 2023): the unsigned integer whose digits are <paramref name="value"/> in
-    /// base <paramref name="fromBase"/>, re-expressed as a string of 0-9 / A-F digits in base
-    /// <paramref name="toBase"/> (both bases 2..16 — §2023:15.12.3). An out-of-range base, a digit invalid for the
-    /// source base, or a DIGITLESS argument sets EC-ARGUMENT-FUNCTION and returns the §2023:15.3 default (a
-    /// zero-length result when checking is off).</summary>
-    /// <remarks><para>⛔ ONLY the TRAILING fixed-width image pad is trimmed, and only the SPACE character
-    /// (as in the hexadecimal-source reader below): a leading space in a left-justified alphanumeric
-    /// item is CONTENT and reaches the digit screen — a symmetric <c>Trim()</c> would silently bless
-    /// <c>"  FF"</c> and turn an ALL-SPACES argument into a fabricated <c>"0"</c> (zero digits consumed, the
-    /// accumulator's 0 indistinguishable from the digit 0 — the guard counts DIGITS, not the value).</para>
-    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:15.12.3 AR2 sanctions "the
-    /// basic-letters A to F", and §2023:8.1.3.1 Table 1 defines the basic letters as the Latin CAPITAL letters;
-    /// §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not runtime data. A
-    /// lowercase arm would be an unadjudicated leniency with no vendor precedent (the GPL corpus has no BASECONVERT
-    /// case) — rejected loudly, never silently widened.</para>
-    /// <para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>,
+    /// <summary>BASECONVERT (§2023:15.12.4 RV1, 2023): the unsigned integer whose digits are <paramref name="value"/> in
+    /// base <paramref name="fromBase"/>, re-expressed as a string of 0-9 / A-F digits in base <paramref name="toBase"/>.
+    /// Each §2023:15.12.3 rule the value breaks sets EC-ARGUMENT-FUNCTION (§2023:15.3 AR14) and returns the zero-length result
+    /// (CONFORMANCE.md row DOC-A.1-90): a base outside 2 to 16 or two equal bases (AR1), a base below 11 when argument-1
+    /// is not an unsigned integer data item or literal (AR1; <paramref name="integerSource"/> is the binder's answer for
+    /// argument-1), and a character that is not a digit of the source base, or no digit at all (AR2,
+    /// <see cref="BaseConvertDigitViolation"/>). A literal base is screened at compile time; this screens a data-item base.</summary>
+    /// <remarks><para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>,
     /// CONFORMANCE.md row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
     /// ("neither it nor the returned value would exceed that defined by the implementor for a data item": an input
     /// whose value needs more output digits than the maximum takes the same raise).</para></remarks>
     [GeneratedCodeCallable]
-    public static string BaseConvert(string value, long fromBase, long toBase)
+    public static string BaseConvert(string value, long fromBase, long toBase, bool integerSource)
     {
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 rule 1)");
-        // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen
-        // (leg (b)); reachable only through data-item bases the binder cannot read.
+        // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
+        // reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 rule 1)");
-        System.Numerics.BigInteger acc = 0;
-        int digitsSeen = 0;
-        foreach (char ch in value.TrimEnd(' '))
-        {
-            int d = ch is >= '0' and <= '9' ? ch - '0'
-                  : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
-            if (d < 0 || d >= fromBase)
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"BASECONVERT: '{ch}' is not a base-{fromBase} digit (§2023:15.12.3 rule 2 — the basic-letters A to F, §2023:8.1.3.1 Table 1)");
-            acc = acc * fromBase + d;
-            digitsSeen++;
-        }
-        if (digitsSeen == 0)
+        // §2023:15.12.3 AR1 — "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
+        // integer data item or literal": the runtime twin of the compile-time screen of a literal base.
+        if (fromBase < 11 && !integerSource)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "BASECONVERT argument-1 contains no digits (§2023:15.12.3 rule 2; §2023:15.3)");
+                $"BASECONVERT argument-2 is {fromBase}, less than 11, and argument-1 is not an unsigned integer data item or literal (§2023:15.12.3 rule 1)");
+        if (BaseConvertDigitViolation(value, fromBase) is { } bad)
+            return Exceptions.ExceptionState.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 rule 2)");
+        System.Numerics.BigInteger acc = 0;
+        foreach (char ch in value)
+            acc = acc * fromBase + DigitValue(ch);
         if (acc == 0) return "0";
         const string digits = "0123456789ABCDEF";
         // The digits come out low-order first and are reversed once at the end: inserting each at the front made
@@ -284,6 +271,33 @@ public static partial class CobolIntrinsics
         lowFirst.Reverse();
         return new string(lowFirst.ToArray());
     }
+
+    /// <summary>⛔ THE ONE COPY OF §2023:15.12.3 AR2: "The characters used in argument-1 shall be digits in the range
+    /// appropriate to the base indicated by argument-2, where the basic-letters A to F are used in sequence to indicate the
+    /// corresponding decimal equivalents of the numbers 10 to 15". Null when <paramref name="value"/> obeys it for
+    /// <paramref name="fromBase"/>; otherwise what breaks it, phrased to follow "argument-1". The binder asks it of a literal
+    /// argument-1 under a literal base (<c>IntrinsicBinder.CheckBaseConvertArgs</c>, COBOL1642) and
+    /// <see cref="BaseConvert"/> of the value at run time.</summary>
+    /// <remarks><para>⛔ EVERY CHARACTER OF THE ARGUMENT IS ONE "USED IN ARGUMENT-1", the space fill of a fixed-width item
+    /// included: a PIC X(4) item holding "FF" holds "FF  ", whose spaces are no digits, and the rule makes no exception for
+    /// them (FUNCTION TRIM is the conforming way to pass the digits alone). A zero-length argument has no digit at all, and
+    /// breaks the rule rather than reading as 0.</para>
+    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:8.1.3.1 Table 1 defines the basic letters as the Latin
+    /// CAPITAL letters; §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not run-time data.</para></remarks>
+    public static string? BaseConvertDigitViolation(string value, long fromBase)
+    {
+        if (value.Length == 0) return "contains no digits";
+        foreach (char ch in value)
+        {
+            int d = DigitValue(ch);
+            if (d < 0 || d >= fromBase)
+                return $"holds '{ch}', which is not a digit of base {fromBase}";
+        }
+        return null;
+    }
+
+    /// <summary>The value of one BASECONVERT digit character (0-9, then the basic-letters A-F), or -1.</summary>
+    private static int DigitValue(char ch) => ch is >= '0' and <= '9' ? ch - '0' : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
 
     // ── CONVERT (§2023:15.19, 2023) — data-representation conversion ─────────────────────────────────────────────────
     // Source codes: 0 = ANY, 1 = ANUM, 2 = HEX, 3 = NAT.  Dest codes: 1 = ANUM, 3 = NAT, 4 = BYTE.

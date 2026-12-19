@@ -10269,10 +10269,11 @@ public static class DiagnosticCatalog
     /// <summary>COBOL1642 — base convert argument rule.</summary>
     public static readonly DiagnosticDescriptor BaseConvertArgumentRule = new(
         "COBOL1642", "base-convert-argument-rule", DiagnosticSeverity.Error,
-        "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1: argument-1 \"shall be a usage display or national "
+        "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2: argument-1 \"shall be a usage display or national "
         + "data item or literal, and, if the base specified in argument-2 is less than 11, shall also be an unsigned "
-        + "integer data item or literal\"; the bases are positive nonzero integers in the range 2 to 16 and unequal.",
-        "ISO §2023:15.12.3 rule 1",
+        + "integer data item or literal\"; the bases are positive nonzero integers in the range 2 to 16 and unequal; and a "
+        + "literal argument-1 under a literal base holds only \"digits in the range appropriate to the base indicated by argument-2\".",
+        "ISO §2023:15.12.3 rules 1 and 2",
         No1985Rule: No1985LaterIntrinsic);
 
     // ── The report-then-refuse sites that would otherwise name their code as a bare literal ──

@@ -1499,6 +1499,57 @@ internal static partial class IntrinsicArgumentRules
             _ => null,
         };
 
+    /// <summary>
+    /// "An unsigned integer data item or literal" — §2023:15.12.3 AR1's condition on BASECONVERT argument-1 when the base in
+    /// argument-2 is less than 11. Null when <paramref name="op"/> is one; otherwise why not, for the diagnostic.
+    /// <para>The rule names a KIND of operand, not a string of digits. An integer literal "is a fixed-point numeric literal
+    /// that contains no decimal point" (§2023:8.3.3.3.2), and an unsigned one is written without a sign (SR2), so an
+    /// alphanumeric or national literal is never one, whatever characters it holds. An unsigned integer data item is of
+    /// category numeric, unsigned, with no positions right of the decimal point: an alphanumeric, national, boolean or group
+    /// item, a numeric-edited item and a reference-modified view (alphanumeric or national, §2023:8.4.3.3.4 GR6c) are not. A
+    /// counter register is one (§2023:8.4.3.14.4 GR1: LINAGE-COUNTER "a temporary unsigned integer data item"). ZERO is the
+    /// one figurative constant admitted where a numeric literal is required (§2023:8.3.3.6.3 SR1a). A function-identifier
+    /// is a temporary data item (§2023:8.4.3.2.4 GR1): a numeric one answers §2023:8.4.3.2.3 SR11/SR12
+    /// (<see cref="UnsignedIntegerViolation"/>), a function of another type is not of category numeric.</para>
+    /// <para>An arithmetic expression, and an operand whose category recovery left unknown, answer null: the data-item-or-literal
+    /// predicate (<see cref="ArgPredicateKind.DataItemOrLiteralOnly"/>) and the earlier diagnostic own them.</para>
+    /// </summary>
+    public static string? UnsignedIntegerItemOrLiteralViolation(BoundOperand op, EditionInfo edition)
+    {
+        if (NumericFunctionResult(op) is not null) return UnsignedIntegerViolation(op, edition);
+        switch (op)
+        {
+            case BoundNumericLiteral nl:
+                return !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(nl.Text) ? $"is the numeric literal {nl.Text}, which is not an integer literal"
+                    : !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsUnsignedForm(nl.Text) ? $"is the numeric literal {nl.Text}, which is signed"
+                    : null;
+            case BoundFigurative { Kind: 'Z' }:
+                return null;
+            case BoundFigurative or BoundAllLiteral:
+                return "is a figurative constant other than ZERO, the one figurative constant a numeric literal position admits";
+            case BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterUsage(register) is not null:
+                return null;
+            case BoundComputedOperand { Expr: not BoundIntrinsicCall }:
+                return null;
+        }
+        PicCategory? category = IntrinsicResultType.OperandCategory(op);
+        if (category is null) return null;
+        if (category is not PicCategory.Numeric)
+            return op switch
+            {
+                BoundStringLiteral => $"is {(category is PicCategory.National ? "a national" : "an alphanumeric")} literal, not a numeric one",
+                BoundFieldOperand { Place: RefModPlace } => $"is a reference-modified data item, which is of category {ItemCategory.CategoryName(category.Value)} (§2023:8.4.3.3.4 GR6c)",
+                _ => $"is of category {ItemCategory.CategoryName(category.Value)}, not numeric",
+            };
+        if (op is BoundFieldOperand { Place.Item.OperandPic: { } pic })
+        {
+            if (pic.IsFloat) return "is a floating-point data item";
+            if (pic.Signed) return "is a signed data item";
+            if (!NumericLanes.IsIntegerByValue(NumericLane.Scaled, pic.Scale)) return "is a data item with positions right of the decimal point";
+        }
+        return null;
+    }
+
     /// <summary>⛔ THE ONE READER OF "THIS OPERAND IS A NUMERIC FUNCTION-IDENTIFIER, AND OF WHAT §2023:15.2 TYPE": a
     /// function-identifier reaches an operand position in THREE trees, and a screen that read one let the others through. The
     /// unfolded call is a <see cref="BoundComputedOperand"/> over a <see cref="BoundIntrinsicCall"/> (its resolved type);
