@@ -198,7 +198,7 @@ CITATION_FIELDS = ('"locator": "the 1985 locator alone: a Roman section and its 
                    '"SR n or GR n when one numbered syntax or general rule decides, for example GR3; otherwise null"')
 
 #: The name of each edition a draft is written in, as the drafts prompt names its standard.
-DRAFT_STANDARDS = {1985: "ANSI X3.23-1985", 2002: "ISO/IEC 1989:2002"}
+DRAFT_STANDARDS = {1985: "ANSI X3.23-1985", 2002: "ISO/IEC 1989:2002", 2014: "ISO/IEC 1989:2014", 2023: "ISO/IEC 1989:2023"}
 
 PROMPTS: dict[str, str] = {
     "route": COMMON + """
