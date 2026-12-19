@@ -62,7 +62,7 @@ public sealed class EditionWindowDriftTests
 
     /// <summary>An element archaic in one edition and obsolete in a later one (the MOVE of QUOTE to a numeric item: archaic at
     /// 2002, §2002:G.1 item 2; obsolete at 2014, §2014:F.2 item 3; removed at 2023) is in force throughout, and its flag names the
-    /// list of the edition in force: archaic at 2002, obsolete at 2014 (kb/Work PB7362).</summary>
+    /// list of the edition in force: archaic at 2002, obsolete at 2014 (kb/Work PB7451).</summary>
     [Fact]
     public void AnArchaicElement_IsInForce_AndFlaggedArchaicUntilItsObsoleteEdition()
     {

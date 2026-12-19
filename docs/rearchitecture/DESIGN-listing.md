@@ -2211,7 +2211,7 @@ diagnostics and print inline; the summary adds a table of flagged constructs by 
   its `RemovedIn` (so a debugging line at `--std 2023` is a 2014 removal); an extension: the edition compiled to, whose standard
   does not define it (§2023:4.2.10, "to indicate use of a nonstandard extension in a compilation group"). Archaic (§2023:4.2.12)
   and obsolete (§2023:4.2.13) share COBOL0903 but are kinds of their own, each named by the list of the edition compiled to: the
-  MOVE of QUOTE to a numeric item is archaic at 2002 and obsolete at 2014 (kb/Work PB7362). The table orders the kinds archaic,
+  MOVE of QUOTE to a numeric item is archaic at 2002 and obsolete at 2014 (kb/Work PB7451). The table orders the kinds archaic,
   obsolete, removed, extension. A removed construct is counted whatever its severity: strict, it is
   an error and still names the edition that removed it.
 - **What is not a flagged construct (decision).** A rule a later edition ADDED that `--permissive` relaxes (`EditionContext.Removed`'s
