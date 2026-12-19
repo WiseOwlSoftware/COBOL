@@ -23,13 +23,79 @@ CURRENCY SIGN WITH PICTURE SYMBOL
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The CURRENCY SIGN clause carries the PICTURE SYMBOL phrase, and the compilation targets COBOL-85. The phrase is
+COBOL-2002 ([§2002:12.2.6.2 SR20](../../../standard/2002/clause-12/#12-2-6-2-sr20)): it lets a currency string of any
+length, such as `EUR`, be represented in a PICTURE character-string by one symbol. At COBOL-85 the currency sign is a
+single character that stands for itself ([§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11)).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, use a one-character currency sign, or display the currency string as a literal beside a
+  numeric-edited item that has no currency symbol.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `U` as the symbol for the string `EUR`, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0893
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURPIC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC UZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 250 TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The string `EUR` takes the place of `U`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURPIC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC UZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 250 TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+EUR250.00
+```
+
+At COBOL-85 the program displays the string as a literal beside the edited amount:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 250 TO PRICE-OUT
+           DISPLAY "EUR" PRICE-OUT
+           STOP RUN.
+```
+
+```text
+EUR250.00
+```
 <!-- /hand:example -->

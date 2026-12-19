@@ -24,13 +24,59 @@ An exception-name is specified more than once in one exception-checking PERFORM 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An exception-checking PERFORM names the same exception-name in more than one WHEN phrase, or more than once in one, and
+the instances are not told apart by different files.
+[§2023:14.9.28.3 SR15](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr15): "All instances of an exception-name shall be specified only
+once in a format 3 PERFORM statement unless done so in conjunction with different file-names." Two phrases for one
+exception leave it unclear which handler runs.
+
+To fix it, merge the handlers into one WHEN phrase. For an I-O exception that you want handled differently per file,
+pair each instance with its own file: `WHEN EC-I-O-AT-END FILE IN-FILE` and `WHEN EC-I-O-AT-END FILE OUT-FILE`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes two WHEN phrases for `EC-USER-BAD-INPUT`:
+
+```cobol edition=2023 format=fixed expect=COBOL1600
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1600.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-BAD-INPUT
+               DISPLAY "AFTER RAISE"
+           WHEN EC-USER-BAD-INPUT
+               DISPLAY "BAD INPUT"
+           WHEN EC-USER-BAD-INPUT
+               DISPLAY "STILL BAD INPUT"
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program has one WHEN phrase for the exception. The exception is nonfatal, so execution continues
+after the RAISE statement:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-BAD-INPUT
+               DISPLAY "AFTER RAISE"
+           WHEN EC-USER-BAD-INPUT
+               DISPLAY "BAD INPUT"
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+BAD INPUT
+AFTER RAISE
+DONE
+```
 <!-- /hand:example -->

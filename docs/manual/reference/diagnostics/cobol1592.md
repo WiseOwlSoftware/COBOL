@@ -24,13 +24,50 @@ Two EDITING phrases of one PICTURE clause specify the same character-1. [§2023:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause has two EDITING phrases for the same character-1, so the compiler cannot tell which literal a
+position of that letter stands for. [§2023:13.18.40.3 SR11](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr11): "If more than one
+EDITING phrase is specified in one PICTURE clause, no two instances of character-1 shall be the same character."
+
+To fix it, give each literal its own letter: write a second letter in the character-string and name it in the second
+EDITING phrase. If you meant one literal, delete the extra phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives `K` two literals:
+
+```cobol edition=2023 format=fixed expect=COBOL1592
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1592.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999
+               EDITING K IS "-" EDITING K IS "/".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+The corrected program uses `K` for the hyphen and `J` for the slash. Each letter inserts its own literal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED2OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999J99
+               EDITING K IS "-" EDITING J IS "/".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234567 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+```text
+12-345/67
+```
 <!-- /hand:example -->

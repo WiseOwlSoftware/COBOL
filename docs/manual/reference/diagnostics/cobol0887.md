@@ -24,13 +24,58 @@ The COMMON clause is specified for a program that is not contained within anothe
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The PROGRAM-ID paragraph of an outermost program carries the COMMON clause. COMMON makes a contained program callable
+from the other programs that its containing program holds, so it means nothing for a program that nothing contains.
+[§1985:X.3.1.3 SR3](../../../standard/1985/section-x/#x-3-1-3-sr3): "The optional COMMON clause may be used only if the
+program is contained within another program." COBOL-2023 keeps the rule as
+[§2023:11.10.3 SR4](../../../standard/2023/clause-11/#11-10-3-sr4).
+
+To fix it, delete COMMON from the outermost program. If the clause belongs to a nested program, check that the program
+is written before the END PROGRAM header of the program that contains it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program is not contained in another, and declares itself common:
+
+```cobol edition=85 format=fixed expect=COBOL0887
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG IS COMMON PROGRAM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "MAIN"
+           STOP RUN.
+```
+
+In the corrected program, COMMON is on `SHOWMSG`, which `MAINPROG` contains. The sibling program `CALLER` can call
+it only because it is common:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "CALLER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       PROCEDURE DIVISION.
+       CALLER-PARAGRAPH.
+           CALL "SHOWMSG"
+           EXIT PROGRAM.
+       END PROGRAM CALLER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWMSG IS COMMON PROGRAM.
+       PROCEDURE DIVISION.
+       SHOW-PARAGRAPH.
+           DISPLAY "CALLED FROM A SIBLING"
+           EXIT PROGRAM.
+       END PROGRAM SHOWMSG.
+       END PROGRAM MAINPROG.
+```
+
+```text
+CALLED FROM A SIBLING
+```
 <!-- /hand:example -->

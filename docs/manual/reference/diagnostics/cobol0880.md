@@ -23,13 +23,58 @@ the GOBACK statement
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program ends with a GOBACK statement, and the compilation targets COBOL-85. GOBACK is COBOL-2002
+([§2002:14.8.17](../../../standard/2002/clause-14-8-17/#14-8-17); [§2002:F.2 item 62](../../../standard/2002/annex-f/#f-2) lists it among
+the new features). It returns to the caller when the program was called, and ends the run unit when it was not: in a
+called program it acts as EXIT PROGRAM, and in the main program as STOP RUN (§2002:14.8.17.3 GR1 and GR2).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, write STOP RUN in the main program and EXIT PROGRAM in a called program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends with GOBACK, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0880
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOBACKOLD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           GOBACK.
+```
+
+The same program compiles at `--std 2002`. Nothing called it, so GOBACK ends the run unit:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOBACKOLD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           GOBACK.
+```
+
+```text
+DONE
+```
+
+At COBOL-85 the main program ends with STOP RUN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPOLD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

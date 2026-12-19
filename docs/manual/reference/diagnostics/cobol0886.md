@@ -24,13 +24,62 @@ A PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE. The [§2023:11.10.2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The PROGRAM-ID paragraph gives the program both the INITIAL and the RECURSIVE attribute. The general format of
+[§2023:11.10.2](../../../standard/2023/clause-11/#11-10-2) prints INITIAL and RECURSIVE as the two alternatives of one
+brace, so a program may have one or the other, never both. COMMON may be written with either.
+
+To fix it, keep the attribute the program needs:
+
+- RECURSIVE, if the program calls itself while it is active. Data that each activation needs fresh goes in the
+  LOCAL-STORAGE SECTION, which a recursive program allocates anew on each activation.
+- INITIAL, if the program must start in its initial state each time it is called and never calls itself.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares itself both initial and recursive:
+
+```cobol edition=2023 format=fixed expect=COBOL0886
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTDN IS INITIAL RECURSIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N
+           SUBTRACT 1 FROM N
+           IF N = 0
+               STOP RUN
+           END-IF
+           CALL "COUNTDN"
+           GOBACK.
+```
+
+The corrected program is recursive only. Its working-storage item keeps its value from one activation to the next, so
+each call displays one less, and the third activation ends the run:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTDN IS RECURSIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N
+           SUBTRACT 1 FROM N
+           IF N = 0
+               STOP RUN
+           END-IF
+           CALL "COUNTDN"
+           GOBACK.
+```
+
+```text
+3
+2
+1
+```
 <!-- /hand:example -->

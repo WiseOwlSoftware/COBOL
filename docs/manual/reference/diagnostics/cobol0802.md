@@ -24,13 +24,72 @@ A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric data item or a fixed-point numeric literal has more than 18 digits, and the compilation targets COBOL-85.
+COBOL-85 caps both at 18. For a PICTURE, [§1985:VI.5.9.4 GR3a](../../../standard/1985/section-vi-5/#vi-5-9-4-gr3) says: "The
+number of digit positions that can be described by the PICTURE character-string must range from 1 to 18 inclusive".
+For a literal, [§1985:IV.4.2.2.2.2](../../../standard/1985/section-iv/#iv-4-2-2-2-2): "The implementor must allow for numeric
+literals of 1 through 18 digits in length." Scaling positions (`P`) count toward the 18.
+
+COBOL-2002 raised the limit to 31 digits ([§2023:8.3.3.3.2](../../../standard/2023/clause-8-3/#8-3-3-3-2) keeps it), so a
+19- to 31-digit item or literal is legal there. Past 31 digits the code is [COBOL0801](../cobol0801/) at every edition.
+
+To fix it, compile at `--std 2002` or later, or reduce the item and the literal to 18 digits or fewer.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a 19-digit item and moves a 19-digit literal to it, and is compiled at `--std 85`. Each draws
+the code:
+
+```cobol edition=85 format=fixed expect=COBOL0802
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-TOTAL   PIC 9(19).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234567890123456789 TO ACCOUNT-TOTAL
+           DISPLAY ACCOUNT-TOTAL
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002` and displays the 19 digits:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-TOTAL   PIC 9(19).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234567890123456789 TO ACCOUNT-TOTAL
+           DISPLAY ACCOUNT-TOTAL
+           STOP RUN.
+```
+
+```text
+1234567890123456789
+```
+
+At COBOL-85 the item and the literal stay within 18 digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-TOTAL   PIC 9(18).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 123456789012345678 TO ACCOUNT-TOTAL
+           DISPLAY ACCOUNT-TOTAL
+           STOP RUN.
+```
+
+```text
+123456789012345678
+```
 <!-- /hand:example -->

@@ -24,13 +24,63 @@ A group item to which a TYPE entry is subordinate contains a GROUP-USAGE, SIGN o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A group item carries a USAGE, SIGN or GROUP-USAGE clause, and an entry subordinate to it has a TYPE clause. On an
+ordinary group those clauses pass down to every subordinate item, but a typed item takes its whole description from
+its type, and a superordinate group may not override it.
+[§2023:13.18.57.3 SR5](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr5): "No group item to which the subject of
+the entry is subordinate shall contain a GROUP-USAGE, SIGN, or USAGE clause." Weakly-typed items have "the
+characteristics of their corresponding type declarations. These characteristics cannot be overridden by specifications
+on a group superordinate to the typed item." ([§2023:8.5.3.2](../../../standard/2023/clause-8-5/#8-5-3-2)).
+
+To fix it, remove the clause from the group. Write the usage or sign the typed item needs in the type declaration, and
+write it on each of the group's other subordinate items that needs it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a group as PACKED-DECIMAL and puts a typed item in it:
+
+```cobol edition=2023 format=fixed expect=COBOL1538
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEUSE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF PIC S9(5).
+       01  TOTALS          USAGE PACKED-DECIMAL.
+           05  DAY-TOTAL   TYPE AMOUNT-T.
+           05  WEEK-TOTAL  PIC S9(7).
+       01  TOTAL-OUT       PIC -ZZZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -125 TO DAY-TOTAL
+           MOVE DAY-TOTAL TO TOTAL-OUT
+           DISPLAY TOTAL-OUT
+           STOP RUN.
+```
+
+The corrected program writes the usage in the type declaration and on the other subordinate item. The edited
+item shows the minus sign and the value with its leading zeros suppressed:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEUSE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF PIC S9(5) USAGE PACKED-DECIMAL.
+       01  TOTALS.
+           05  DAY-TOTAL   TYPE AMOUNT-T.
+           05  WEEK-TOTAL  PIC S9(7) USAGE PACKED-DECIMAL.
+       01  TOTAL-OUT       PIC -ZZZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -125 TO DAY-TOTAL
+           MOVE DAY-TOTAL TO TOTAL-OUT
+           DISPLAY TOTAL-OUT
+           STOP RUN.
+```
+
+```text
+-  125
+```
 <!-- /hand:example -->

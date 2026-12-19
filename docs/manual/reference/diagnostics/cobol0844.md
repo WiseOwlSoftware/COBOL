@@ -24,13 +24,56 @@ An operand of an arithmetic expression, a subscript or an arithmetic function ar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An arithmetic expression, a subscript or the argument of an arithmetic function uses an operand that is not numeric:
+an alphanumeric or national data item, a nonnumeric literal, or a figurative constant other than ZERO. Digits stored in
+a `PIC X` item are still alphanumeric data. [§1985:VI.6.2.1](../../../standard/1985/section-vi-6/#vi-6-2-1): "An
+arithmetic expression can be an identifier of a numeric elementary item, a numeric literal, the figurative constant
+ZERO (ZEROS, ZEROES), such identifiers, figurative constants, and literals separated by arithmetic operators"; COBOL-2023
+states the same rule in [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1).
+
+To fix it, describe the item as numeric (`PIC 9(3)` in place of `PIC X(3)`), or move the alphanumeric item to a numeric
+item first and compute with that item. `--permissive` accepts the operand as an extension and decodes its digits.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program multiplies by an item described as alphanumeric:
+
+```cobol edition=85 format=fixed expect=COBOL0844
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITHX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UNIT-PRICE      PIC X(3) VALUE "125".
+       01  QUANTITY        PIC 99 VALUE 4.
+       01  LINE-TOTAL      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LINE-TOTAL = UNIT-PRICE * QUANTITY
+           DISPLAY LINE-TOTAL
+           STOP RUN.
+```
+
+The corrected program describes the price as numeric. 125 times 4 is 500, displayed in the four digits of
+`LINE-TOTAL`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITHX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UNIT-PRICE      PIC 9(3) VALUE 125.
+       01  QUANTITY        PIC 99 VALUE 4.
+       01  LINE-TOTAL      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LINE-TOTAL = UNIT-PRICE * QUANTITY
+           DISPLAY LINE-TOTAL
+           STOP RUN.
+```
+
+```text
+0500
+```
 <!-- /hand:example -->

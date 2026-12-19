@@ -22,13 +22,19 @@ PROGRAM is a reserved word. If this is a paragraph name, it cannot be named PROG
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The word PROGRAM stands where the program needs a user-defined word, usually as a paragraph-name or the procedure-name
+of a PERFORM or GO TO statement. PROGRAM is a reserved word
+([§1985:IV.4.2.2.1.3](../../../standard/1985/section-iv/#iv-4-2-2-1-3)), and a reserved word cannot be a
+user-defined word.
+
+To fix it, rename the paragraph (`MAIN-PROGRAM`, `PROGRAM-START`) and every reference to it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the compiler reports PROGRAM used as a name as COBOL0901 or COBOL5506, never as COBOL0201 -->
+
+PROGRAM written as a paragraph-name or a procedure-name is the fault this code describes. The compiler reports it
+today as [COBOL0901](../cobol0901/) or [COBOL5506](../cobol5506/).
 <!-- /hand:example -->

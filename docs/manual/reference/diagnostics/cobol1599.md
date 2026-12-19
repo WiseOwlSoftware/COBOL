@@ -24,13 +24,84 @@ A file-name is specified more than once in the WHEN phrases of one exception-che
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An exception-checking PERFORM names the same file in two WHEN phrases, and at least one of them names the file without
+an exception-name (`WHEN EXCEPTION file-name`). [§2023:14.9.28.3 SR14](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr14): "If
+file-name-1 or file-name-2 is specified in a WHEN phrase, it shall not be specified more than once in any of the WHEN
+phrases within the scope of a format 3 PERFORM statement unless all such instances are specified in conjunction with
+an exception-name." Without an exception-name, `WHEN EXCEPTION file-name` covers every I-O exception of the file, so
+a second phrase for the same file overlaps it.
+
+To fix it, pair every instance of the file with an exception-name (`WHEN EC-I-O-AT-END FILE IN-FILE`, then
+`WHEN EC-I-O FILE IN-FILE` for the other I-O exceptions), or name the file once.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `IN-FILE` with `EC-I-O-AT-END` and again without an exception-name:
+
+```cobol edition=2023 format=fixed expect=COBOL1599
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1599.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "XPIN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           PERFORM
+               READ IN-FILE
+               DISPLAY "AFTER READ"
+           WHEN EC-I-O-AT-END FILE IN-FILE
+               DISPLAY "END OF FILE"
+           WHEN EXCEPTION IN-FILE
+               DISPLAY "OTHER I-O EXCEPTION"
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+The corrected program pairs both instances with an exception-name. The file is empty, so the READ raises
+`EC-I-O-AT-END`; the more specific phrase handles it, and because the exception is nonfatal, execution continues after
+the READ:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP99OK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "XPIN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           PERFORM
+               READ IN-FILE
+               DISPLAY "AFTER READ"
+           WHEN EC-I-O-AT-END FILE IN-FILE
+               DISPLAY "END OF FILE"
+           WHEN EC-I-O FILE IN-FILE
+               DISPLAY "OTHER I-O EXCEPTION"
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+```text
+END OF FILE
+AFTER READ
+```
 <!-- /hand:example -->

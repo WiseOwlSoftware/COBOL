@@ -24,13 +24,65 @@ An EXIT PERFORM statement with the CYCLE phrase is specified within an exception
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An EXIT PERFORM CYCLE statement stands inside an exception-checking PERFORM, often to skip to the next pass of a loop
+around it. [§2023:14.9.14.3 SR8](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr8): "The CYCLE phrase shall not be specified within an
+exception-checking PERFORM statement." The rule holds even when the CYCLE belongs to an enclosing in-line PERFORM.
+
+To fix it, move the test that skips the pass out of the exception-checking PERFORM, ahead of it in the loop; or put the
+rest of the pass under an IF so that no CYCLE is needed.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program skips the second pass of a loop from inside an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1604
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1604.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+               PERFORM
+                   IF I = 2
+                       EXIT PERFORM CYCLE
+                   END-IF
+                   DISPLAY I
+               WHEN EC-USER-BAD-INPUT
+                   DISPLAY "BAD INPUT"
+               END-PERFORM
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program tests for the pass to skip before the exception-checking PERFORM. The loop displays 1 and 3:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP04OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I               PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+               IF I = 2
+                   EXIT PERFORM CYCLE
+               END-IF
+               PERFORM
+                   DISPLAY I
+               WHEN EC-USER-BAD-INPUT
+                   DISPLAY "BAD INPUT"
+               END-PERFORM
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+1
+3
+```
 <!-- /hand:example -->

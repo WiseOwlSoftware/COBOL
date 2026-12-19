@@ -24,13 +24,65 @@ The mnemonic-name of an ACCEPT or DISPLAY statement is not declared in SPECIAL-N
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT or DISPLAY statement names a mnemonic-name in its FROM or UPON phrase that does not stand for a device. Three
+mistakes draw it: the name is not declared in the SPECIAL-NAMES paragraph at all; it is declared for an external
+switch (such as `SWITCH-1`) or a printer channel (such as `C01`) instead of a device; or the device it stands for
+cannot do what the statement asks. [§1985:VI.6.10.3 SR1](../../../standard/1985/section-vi-6/#vi-6-10-3-sr1): "Mnemonic-name-1
+is associated with a hardware device in the SPECIAL-NAMES paragraph in the Environment Division."
+[§1985:VI.4.5.3 SR1](../../../standard/1985/section-vi-4/#vi-4-5-3-sr1) adds that the mnemonic-name of an external switch
+"may be specified only in the SET statement". [§2023:14.9.1.3 SR2](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr2)
+states the same for COBOL-2023.
+
+To fix it, declare the mnemonic-name in SPECIAL-NAMES for a device-name, for example `CONSOLE IS OPERATOR-CONSOLE`
+or `SYSOUT IS REPORT-OUT`, and use that name in the statement. Or leave out the FROM or UPON phrase to use the
+implementor's default device. Keep switches for the SET statement and condition-names.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares OPERATOR-CONSOLE as the mnemonic-name of an external switch, then displays upon it:
+
+```cobol edition=85 format=fixed expect=COBOL0817
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEVNAME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SWITCH-1 IS OPERATOR-CONSOLE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "JOB STARTED" UPON OPERATOR-CONSOLE
+           STOP RUN.
+```
+
+This one displays upon a name that SPECIAL-NAMES does not declare:
+
+```cobol edition=85 format=fixed expect=COBOL0817
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEVNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "JOB STARTED" UPON OPERATOR-CONSOLE
+           STOP RUN.
+```
+
+The corrected program declares OPERATOR-CONSOLE for the device CONSOLE:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEVNAME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CONSOLE IS OPERATOR-CONSOLE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "JOB STARTED" UPON OPERATOR-CONSOLE
+           STOP RUN.
+```
+
+```text
+JOB STARTED
+```
 <!-- /hand:example -->

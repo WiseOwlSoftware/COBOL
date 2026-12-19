@@ -24,13 +24,80 @@ A RESUME statement stands in a declarative procedure whose USE statement carries
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RESUME statement stands in a declarative procedure whose USE statement has the GLOBAL phrase. A global declarative
+can run for an exception in a contained program, where the place to resume is not in the program that holds the
+declarative. [§2023:14.9.33.3 SR2](../../../standard/2023/clause-14-9-33/#14-9-33-3-sr2): "The RESUME statement
+shall not be specified in a declarative procedure for which the GLOBAL phrase is specified in the associated USE
+statement."
+
+To fix it, remove the RESUME statement from the global declarative and let the declarative end normally, or remove
+GLOBAL from the USE statement when the declarative serves only its own program.
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program resumes from a global declarative for a file error:
+
+```cobol edition=2023 format=fixed expect=COBOL0713
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESGLOBAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "NOFILE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERROR SECTION.
+           USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       FILE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program drops GLOBAL. The file does not exist, so the OPEN statement fails, the declarative runs, and
+RESUME NEXT STATEMENT continues after the OPEN statement:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESLOCAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "NOFILE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       FILE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+FILE ERROR
+DONE
+```
 <!-- /hand:example -->

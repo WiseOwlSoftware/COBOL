@@ -23,13 +23,84 @@ PROGRAM-ID RECURSIVE
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The PROGRAM-ID paragraph gives the program the RECURSIVE attribute, and the compilation targets COBOL-85. The RECURSIVE
+clause is COBOL-2002 ([§2002:11.9.2 SR6](../../../standard/2002/clause-11/#11-9-2-sr6)): it lets a program call itself,
+directly or through other programs, while it is still active. COBOL-85 has no recursive programs, so a program may not
+call itself while active.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, replace the recursion with a loop: an in-line PERFORM that repeats what each recursive CALL did.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts down by calling itself, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0885
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTDN IS RECURSIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N
+           SUBTRACT 1 FROM N
+           IF N = 0
+               STOP RUN
+           END-IF
+           CALL "COUNTDN"
+           EXIT PROGRAM.
+```
+
+The same program compiles at `--std 2002`. Each activation displays `N` and decrements it, and the third ends the run:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTDN IS RECURSIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N
+           SUBTRACT 1 FROM N
+           IF N = 0
+               STOP RUN
+           END-IF
+           CALL "COUNTDN"
+           EXIT PROGRAM.
+```
+
+```text
+3
+2
+1
+```
+
+At COBOL-85 a loop does the same work without the recursive CALL:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTDN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM UNTIL N = 0
+               DISPLAY N
+               SUBTRACT 1 FROM N
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+3
+2
+1
+```
 <!-- /hand:example -->

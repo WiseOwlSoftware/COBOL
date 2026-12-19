@@ -24,13 +24,56 @@ An exception-checking (Format-3) PERFORM specifies no WHEN phrase. The Format-3 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PERFORM statement has the form of an exception-checking PERFORM (imperative statements followed by WHEN OTHER,
+WHEN COMMON or FINALLY, then END-PERFORM) but no WHEN phrase that names an exception. The general format of
+[§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2) requires at least one
+`WHEN exception-name` or `WHEN EXCEPTION file-name` phrase, and admits WHEN OTHER, WHEN COMMON and FINALLY only after
+it.
+
+To fix it, name the exceptions the statements can raise in a WHEN phrase ahead of WHEN OTHER. If you meant no
+exception handling, delete the WHEN, FINALLY and END-PERFORM lines and write the statements on their own.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes WHEN OTHER EXCEPTION with no WHEN phrase before it:
+
+```cobol edition=2023 format=fixed expect=COBOL1597
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1597.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               DISPLAY "WORKING"
+           WHEN OTHER EXCEPTION
+               DISPLAY "SOMETHING FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program names the exception in a WHEN phrase. The WHEN phrase turns checking on for it
+(§2023:14.9.28.4 GR14), so the RAISE statement raises it. A user exception is nonfatal, so after the WHEN phrase
+runs, execution continues with the statement after the RAISE (§2023:14.9.28.4 GR20):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-BAD-INPUT
+               DISPLAY "AFTER RAISE"
+           WHEN EC-USER-BAD-INPUT
+               DISPLAY "BAD INPUT"
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+BAD INPUT
+AFTER RAISE
+DONE
+```
 <!-- /hand:example -->

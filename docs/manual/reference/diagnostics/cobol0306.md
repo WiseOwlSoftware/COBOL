@@ -22,13 +22,52 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An explicit scope terminator such as END-IF, END-READ or END-PERFORM stands where no statement of its kind is open.
+The statement it should close was never written, was already closed by an earlier terminator, or was ended by a
+separator period before the terminator. An explicit scope terminator delimits the scope of its own statement
+([§1985:IV.4.4.4](../../../standard/1985/section-iv/#iv-4-4-4)), and a separator period ends every statement not yet
+terminated, so a terminator after the period has nothing to close.
+
+To fix it, remove the stray terminator, or write the statement it belongs to. If a period ends the sentence inside
+the statement, remove the period.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes END-IF after a DISPLAY statement, with no IF statement open:
+
+```cobol edition=85 format=fixed expect=COBOL0306
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRAYEND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMOUNT
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the IF statement that the END-IF closes. `AMOUNT` is greater than zero, so the program
+displays its three digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MATCHEND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF AMOUNT > 0
+               DISPLAY AMOUNT
+           END-IF
+           STOP RUN.
+```
+
+```text
+005
+```
 <!-- /hand:example -->

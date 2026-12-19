@@ -23,13 +23,97 @@ CALL RETURNING
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement has a RETURNING phrase, and the compilation targets COBOL-85. The RETURNING phrase receives the
+value the called program returns through the RETURNING phrase of its procedure division header. Both are COBOL-2002
+([§2002:14.8.4.2 SR7](../../../standard/2002/clause-14-8-4/#14-8-4-2-sr7) and
+[§2002:14.8.4.2 SR9](../../../standard/2002/clause-14-8-4/#14-8-4-2-sr9); [§2002:F.1 item 6](../../../standard/2002/annex-f/#f-1)).
+COBOL-85 passes data between programs only through the USING phrase.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, pass the receiving item in the USING phrase (by reference, the default) and have the called program
+  store the result in its linkage section item, with `PROCEDURE DIVISION USING`.
+
+The called program's `PROCEDURE DIVISION RETURNING` phrase draws [COBOL0900](../cobol0900/) at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program receives a result through CALL ... RETURNING, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0884
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLRET.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TOTAL     PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" RETURNING ORDER-TOTAL
+           DISPLAY ORDER-TOTAL
+           STOP RUN.
+```
+
+At `--std 2002` the caller and a called program that returns its result compile together. The called program
+returns 150:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLRET.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TOTAL     PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" RETURNING ORDER-TOTAL
+           DISPLAY ORDER-TOTAL
+           STOP RUN.
+       END PROGRAM CALLRET.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GETTOTAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 150 TO RESULT
+           GOBACK.
+       END PROGRAM GETTOTAL.
+```
+
+```text
+00150
+```
+
+At COBOL-85 the caller passes the item BY REFERENCE in the USING phrase, and the called program stores into it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLUSING.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TOTAL     PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GETTOTAL" USING ORDER-TOTAL
+           DISPLAY ORDER-TOTAL
+           STOP RUN.
+       END PROGRAM CALLUSING.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GETTOTAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION USING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 150 TO RESULT
+           EXIT PROGRAM.
+       END PROGRAM GETTOTAL.
+```
+
+```text
+00150
+```
 <!-- /hand:example -->

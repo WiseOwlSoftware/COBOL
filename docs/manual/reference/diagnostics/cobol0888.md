@@ -24,13 +24,73 @@ A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage sec
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A name in the USING phrase of the Procedure Division header is not a level 01 or level 77 entry of the Linkage Section:
+it is declared in the Working-Storage Section, or it is subordinate to a group. The USING phrase names the items
+through which the program receives the caller's arguments, and only a Linkage Section record or level 77 item can
+stand for an argument, because the program does not allocate it.
+[§1985:X.5.1](../../../standard/1985/section-x/#x-5-1): "Data-name-1 must be defined as a level 01 entry or a level 77
+entry in the Linkage Section." COBOL-2023 keeps the rule for USING and RETURNING items as
+[§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1).
+
+To fix it, declare the parameter as a level 01 or level 77 entry in the Linkage Section. If the caller passes a group,
+name the group's level 01 record in the USING phrase and reference its subordinate items in the procedure division.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The called program `SHOWAMT` declares its parameter in the Working-Storage Section:
+
+```cobol edition=85 format=fixed expect=COBOL0888
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWAMT" USING AMOUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWAMT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-IN       PIC 9(3).
+       PROCEDURE DIVISION USING AMOUNT-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY AMOUNT-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWAMT.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program declares `AMOUNT-IN` as a level 01 entry of the Linkage Section. It refers to the caller's
+`AMOUNT`, so it displays 042:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWAMT" USING AMOUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWAMT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT-IN       PIC 9(3).
+       PROCEDURE DIVISION USING AMOUNT-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY AMOUNT-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWAMT.
+       END PROGRAM MAINPROG.
+```
+
+```text
+042
+```
 <!-- /hand:example -->

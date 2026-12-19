@@ -24,13 +24,59 @@ The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The argument of FUNCTION HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not a numeric data item. These
+functions report the limits of an item's description, so they need the item itself: a literal, an arithmetic
+expression, another function, a group, a reference-modified item or an index has no description to measure.
+[§2023:15.43.3 AR1](../../../standard/2023/clause-15/#15-43-3-ar1): "Argument-1 shall be a data item of category numeric
+or numeric-edited and shall not be an integer function or numeric function." LOWEST-ALGEBRAIC
+([§2023:15.58.3 AR1](../../../standard/2023/clause-15/#15-58-3-ar1)) has the same rule, and SMALLEST-ALGEBRAIC
+([§2023:15.83.3 AR1](../../../standard/2023/clause-15/#15-83-3-ar1)) the same for a numeric item. The code is also
+drawn when the argument has a floating-point usage of the other arithmetic mode: a standard binary floating-point item
+under standard-decimal arithmetic, or a standard decimal one under standard-binary arithmetic (AR2 and AR3).
+
+To fix it, pass the data item whose limits you want. To know the limits of a picture you have only as a literal,
+declare an item with that picture and pass the item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a literal:
+
+```cobol edition=2023 format=fixed expect=COBOL1516
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HIGHLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LIMIT-OUT       PIC -ZZ9.9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LIMIT-OUT = FUNCTION HIGHEST-ALGEBRAIC(99)
+           DISPLAY LIMIT-OUT
+           STOP RUN.
+```
+
+The corrected program passes a data item described `PIC S9(3)V9`. The highest value that item can hold is
+999.9 ([§2023:15.43.4 RV2](../../../standard/2023/clause-15/#15-43-4-rv2)), and the lowest is -999.9:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HIGHITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC S9(3)V9.
+       01  LIMIT-OUT       PIC -ZZ9.9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LIMIT-OUT = FUNCTION HIGHEST-ALGEBRAIC(AMOUNT)
+           DISPLAY LIMIT-OUT
+           COMPUTE LIMIT-OUT = FUNCTION LOWEST-ALGEBRAIC(AMOUNT)
+           DISPLAY LIMIT-OUT
+           STOP RUN.
+```
+
+```text
+ 999.9
+-999.9
+```
 <!-- /hand:example -->

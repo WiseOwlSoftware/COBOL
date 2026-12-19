@@ -23,13 +23,57 @@ GO TO without a procedure-name (the ALTER-dependent form)
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GO TO statement has no procedure-name, and the compilation targets COBOL-2002 or later. At COBOL-85 a bare `GO TO.`
+stands alone in a paragraph and waits for an ALTER statement to give it a target
+([§1985:VI.6.15.3 SR3](../../../standard/1985/section-vi-6/#vi-6-15-3-sr3): "A format 1 GO TO statement, without
+procedure-name-1, can only appear in a single statement paragraph."). COBOL-85 lists the form as obsolete
+([§1985:p.XVII-85](../../../standard/1985/appendix-c/#p-xvii-85), item 14) and COBOL-2002 deleted it with ALTER: the GO TO
+of the later editions requires procedure-name-1 ([§2023:14.9.17](../../../standard/2023/clause-14-9-17/#14-9-17)). At
+`--std 85` the form compiles with the [COBOL0903](../cobol0903/) warning. With `--permissive` this code is a warning,
+not an error. An ALTER statement in the same program draws [COBOL0810](../cobol0810/).
+
+To fix it, name the paragraph the GO TO goes to. If the target changed at run time through ALTER, keep the choice in a
+data item and test it with IF, EVALUATE or `GO TO ... DEPENDING ON`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a paragraph that holds only a bare GO TO, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL0811
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAREGO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM GREETING THRU GREETING-EXIT
+           STOP RUN.
+       GREETING.
+           DISPLAY "HELLO".
+       SWITCH-PARAGRAPH.
+           GO TO.
+       GREETING-EXIT.
+           EXIT.
+```
+
+The corrected program names the target of the GO TO:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NAMEDGO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM GREETING THRU GREETING-EXIT
+           STOP RUN.
+       GREETING.
+           DISPLAY "HELLO".
+       SWITCH-PARAGRAPH.
+           GO TO GREETING-EXIT.
+       GREETING-EXIT.
+           EXIT.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

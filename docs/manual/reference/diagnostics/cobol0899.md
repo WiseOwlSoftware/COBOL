@@ -156,13 +156,109 @@ Internal: a grammar-accepted USAGE keyword has no ParseUsage mapping (a compiler
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+COBOL0899 is reported for several rules. Most programs that draw it do one of two things.
+
+**A CALL argument of the wrong format.** A CALL statement that names neither NESTED nor a program prototype is
+Format 1 of [§2023:14.9.4.2](../../../standard/2023/clause-14-9-4/#14-9-4-2), and its USING phrase passes data items
+only, BY REFERENCE or BY CONTENT. A literal or an arithmetic expression as an argument, the BY VALUE phrase and the
+OMITTED phrase belong to Format 2, the CALL of a program prototype. At `--std 85` the 1985 CALL statement passes data
+items only ([§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3)), and those phrases are refused by
+their edition gates first.
+
+To fix it, move the value to a data item and pass the data item, BY CONTENT if the called program must not change it.
+Or declare a program prototype for the called program and call it through the prototype.
+
+**A report writer reference that does not fit the report.** GENERATE names a report group that is not a detail group
+([§1985:XIII.4.3.3 SR1](../../../standard/1985/section-xiii/#xiii-4-3-3-sr1): "Data-name-1 must name a type detail
+report group and may be qualified by a report-name."), GENERATE names a report whose description has no CONTROL clause
+(SR2), or a CONTROL, TYPE, RESET or SUM operand does not resolve as the report description entry requires. To fix it,
+name a detail group in GENERATE, or give the report the clauses the reference needs.
+
+The code also reports a declared item used in a shape WiseOwl COBOL does not yet implement; the message then says so.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a literal in a CALL that names no prototype:
+
+```cobol edition=2023 format=fixed expect=COBOL0899
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWNUM" USING BY CONTENT 5
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUM-IN          PIC 9.
+       PROCEDURE DIVISION USING NUM-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUM-IN
+           GOBACK.
+       END PROGRAM SHOWNUM.
+       END PROGRAM MAINPROG.
+```
+
+This one generates the report heading, which is not a detail group:
+
+```cobol edition=85 format=fixed expect=COBOL0899
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTGEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTGEN.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  REPORT-TITLE TYPE IS REPORT HEADING.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1 COLUMN 1 PIC X(4) VALUE "ITEM".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE REPORT-TITLE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The second is corrected by writing `GENERATE SALES-LINE`. The corrected first program moves the value to a data item
+and passes the item BY CONTENT. The called program receives a copy and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NUM             PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO NUM
+           CALL "SHOWNUM" USING BY CONTENT NUM
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUM-IN          PIC 9.
+       PROCEDURE DIVISION USING NUM-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUM-IN
+           GOBACK.
+       END PROGRAM SHOWNUM.
+       END PROGRAM MAINPROG.
+```
+
+```text
+5
+```
 <!-- /hand:example -->

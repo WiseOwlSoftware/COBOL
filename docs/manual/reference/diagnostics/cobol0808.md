@@ -24,13 +24,56 @@ A PICTURE character-string is not one the standard defines. [§2023:13.18.40.4 G
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause writes a character-string that is not one of the forms the standard defines. Either it contains a
+character that is not a picture symbol, or it combines symbols in a way no category allows.
+[§1985:VI.5.9.3 SR2](../../../standard/1985/section-vi-5/#vi-5-9-3-sr2): "A character-string consists of certain allowable
+combinations of characters in the COBOL character set used as symbols." The COBOL-2023 rules
+([§2023:13.18.40.3 SR2](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr2) and
+[§2023:13.18.40.4 GR6](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr6) to GR11) say the same, category by category:
+a boolean string holds only `1`, a national string only `N`, and a fixed-point numeric string at least one `9`.
+
+Some misplaced symbols have a code of their own, such as [COBOL7078](../cobol7078/) for a repetition factor COBOL-85
+does not allow.
+
+To fix it, write the picture with the symbols of the category you mean: `X`, `A` and `9` for alphanumeric data, `9`,
+`S`, `V` and `P` for numeric data, and the editing symbols for an edited item. A letter that is not a symbol (here `Q`)
+is often a typing slip for `X` or `9`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `Q`, which is not a picture symbol:
+
+```cobol edition=85 format=fixed expect=COBOL0808
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC XQ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "AB1" TO PART-CODE
+           DISPLAY PART-CODE
+           STOP RUN.
+```
+
+The corrected program writes `XX9`, an alphanumeric item of three characters:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC XX9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "AB1" TO PART-CODE
+           DISPLAY PART-CODE
+           STOP RUN.
+```
+
+```text
+AB1
+```
 <!-- /hand:example -->

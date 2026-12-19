@@ -24,13 +24,59 @@ ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The OPTIONS paragraph writes `ARITHMETIC IS STANDARD-BINARY`. Standard-binary arithmetic evaluates expressions as
+ISO/IEC 60559 128-bit binary floating-point would. The standard lists it as a processor-dependent element (Annex A.3
+item 2), and [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) lets an implementation that does not claim one
+refuse it; WiseOwl COBOL does not claim it. COBOL-2023 also makes the phrase obsolete
+([§2023:8.8.1.4.1](../../../standard/2023/clause-8-8/#8-8-1-4-1) NOTE 1), so at `--std 2023` the
+[COBOL0903](../cobol0903/) warning comes with this error.
+
+To fix it, write `ARITHMETIC IS STANDARD-DECIMAL` for arithmetic the standard defines exactly, or
+`ARITHMETIC IS NATIVE` (or no ARITHMETIC clause) for the implementor's arithmetic.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects standard-binary arithmetic, and is compiled at `--std 2014`:
+
+```cobol edition=2014 format=fixed expect=COBOL0806
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITH.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-BINARY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9V99.
+       01  RESULT-OUT      PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 / 4
+           MOVE RESULT TO RESULT-OUT
+           DISPLAY RESULT-OUT
+           STOP RUN.
+```
+
+The corrected program selects standard-decimal arithmetic. 7 divided by 4 is exactly 1.75:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITH.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9V99.
+       01  RESULT-OUT      PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 / 4
+           MOVE RESULT TO RESULT-OUT
+           DISPLAY RESULT-OUT
+           STOP RUN.
+```
+
+```text
+1.75
+```
 <!-- /hand:example -->

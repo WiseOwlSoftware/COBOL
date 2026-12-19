@@ -24,13 +24,133 @@ The method name literal of an INVOKE statement is not an alphanumeric or nationa
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement names its method with a literal that is not an alphanumeric or national literal, such as a
+numeric literal, or with a zero-length literal `""`; or the receiver it names is neither a data item nor a class that
+the source element may reference.
+[§2023:14.9.23.3 SR2](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr2): "Literal-1 shall be of class alphanumeric or
+national and shall not be a zero-length literal." The receiver of an INVOKE is an object reference (identifier-1) or a
+class-name, and a class-name is one the source element's REPOSITORY paragraph declares
+([§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4)).
+
+To fix it, write the method-name in quotation marks, spelled as the METHOD-ID of the method; declare the class in the
+REPOSITORY paragraph when the receiver is a class-name; and check the spelling of the receiver.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program invokes a method whose name is the empty literal:
+
+```cobol edition=2023 format=fixed expect=COBOL0823
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT ""
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+This one writes the method name as a number:
+
+```cobol edition=2023 format=fixed expect=COBOL0823
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT 42
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program names the method SHOW-BALANCE, as its METHOD-ID spells it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+BALANCE 100
+```
 <!-- /hand:example -->

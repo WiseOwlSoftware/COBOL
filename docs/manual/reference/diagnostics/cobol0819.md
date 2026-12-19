@@ -24,13 +24,79 @@ A MOVE statement moves between operand shapes that [§2023:14.9.25.3 SR10](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MOVE statement moves between two kinds of item that MOVE has no rule for. The standard lists the valid pairs of
+sending and receiving categories in a table, and this pair is not one of them.
+[§2023:14.9.25.3 SR10](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10): "For all other cases not described in Syntax
+rules 8 and 9, table 16, Validity of types of MOVE statements, specifies the validity of the move." COBOL-85 writes the
+same limits as rules. Among them, [§1985:VI.6.19.4 GR3a](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): "The figurative
+constant SPACE, an alphanumeric edited data item, or an alphabetic data item must not be moved to a numeric or numeric
+edited data item." GR3b forbids moving a numeric item or literal to an alphabetic item, and GR3c says "A noninteger
+numeric literal or a noninteger numeric data item must not be moved to an alphanumeric or alphanumeric edited data
+item."
+
+To fix it, move to a receiving item of a category that accepts the sending one. Text goes to an alphanumeric item. A
+number with decimal places goes to a numeric or numeric-edited item: an edited item such as `ZZ9.99` gives it a
+printable form with its decimal point.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves an alphabetic name to a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL0819
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC A(5) VALUE "ADAMS".
+       01  CUSTOMER-COUNT  PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE CUSTOMER-NAME TO CUSTOMER-COUNT
+           DISPLAY CUSTOMER-COUNT
+           STOP RUN.
+```
+
+This one moves a price with two decimal places to an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL0819
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.
+       01  PRICE-TEXT      PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE UNIT-PRICE TO PRICE-TEXT
+           DISPLAY PRICE-TEXT
+           STOP RUN.
+```
+
+The corrected program moves the name to an alphanumeric item, which pads it with spaces on the right, and the price to
+a numeric-edited item, which suppresses its leading zero and prints its decimal point:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC A(5) VALUE "ADAMS".
+       01  NAME-TEXT       PIC X(8).
+       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.
+       01  PRICE-OUT       PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE CUSTOMER-NAME TO NAME-TEXT
+           MOVE UNIT-PRICE TO PRICE-OUT
+           DISPLAY NAME-TEXT "|"
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+ADAMS   |
+ 12.50
+```
 <!-- /hand:example -->

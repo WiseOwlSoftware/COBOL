@@ -24,13 +24,64 @@ A type declaration references itself, directly or indirectly. [§2023:13.18.58.3
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A type declaration contains, in its own entry or in a subordinate one, a TYPE clause that names the type being
+declared, or names another type that in turn leads back to it. Such a type would contain itself and have no finite
+size. [§2023:13.18.58.3 SR2](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr2): "The description of the subject of
+the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly references
+this type definition."
+
+To fix it, break the cycle. If a part has sub-parts, declare the part type alone and a second type that holds one
+part and its sub-parts, or keep the sub-parts in a table of the part type. A chain of records that point at one
+another needs a pointer or object reference item in place of the TYPE clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This type declares a sub-part of its own type:
+
+```cobol edition=2023 format=fixed expect=COBOL1530
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPELOOP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-T          TYPEDEF.
+           05  PART-NO     PIC 9(3).
+           05  SUB-PART    TYPE PART-T.
+       01  WHEEL           PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7 TO WHEEL
+           DISPLAY WHEEL
+           STOP RUN.
+```
+
+The corrected program declares the part type, then an assembly type made of two parts. The group
+`BICYCLE` holds each part's three-digit number and five-character name in turn:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPENEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-T          TYPEDEF.
+           05  PART-NO     PIC 9(3).
+           05  PART-NAME   PIC X(5).
+       01  ASSEMBLY-T      TYPEDEF.
+           05  MAIN-PART   TYPE PART-T.
+           05  SUB-PART    TYPE PART-T.
+       01  BICYCLE         TYPE ASSEMBLY-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 100 TO PART-NO OF MAIN-PART
+           MOVE "FRAME" TO PART-NAME OF MAIN-PART
+           MOVE 7 TO PART-NO OF SUB-PART
+           MOVE "WHEEL" TO PART-NAME OF SUB-PART
+           DISPLAY BICYCLE
+           STOP RUN.
+```
+
+```text
+100FRAME007WHEEL
+```
 <!-- /hand:example -->

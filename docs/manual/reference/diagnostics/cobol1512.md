@@ -24,13 +24,76 @@ The LOCK MODE clause specifies the MULTIPLE phrase for a file with sequential or
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LOCK MODE clause of a file control entry writes `WITH LOCK ON MULTIPLE RECORDS` for a file whose organization or
+access mode is sequential. A program that reads a file sequentially holds the lock of the record it read last, and
+moves on; it has no use for several locks at once.
+[§2023:12.4.5.9.3 SR2](../../../standard/2023/clause-12/#12-4-5-9-3-sr2): "The MULTIPLE phrase shall not be specified
+for a file described with sequential organization or sequential access mode."
+
+Record locking is COBOL-2002 and later.
+
+To fix it, write `WITH LOCK ON RECORD` (one lock at a time), or omit the WITH LOCK phrase. If the program must hold
+several records at once, make the file relative or indexed with random or dynamic access.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for multiple record locks on a sequential file:
+
+```cobol edition=2023 format=fixed expect=COBOL1512
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCKSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOCKSEQ.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program locks one record at a time. It writes a record, then reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCKSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOCKSEQ.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC WITH LOCK ON RECORD.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+```
 <!-- /hand:example -->

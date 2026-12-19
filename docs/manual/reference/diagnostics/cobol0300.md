@@ -22,13 +22,20 @@ THROUGH/THRU is not recognized in this context. Check PERFORM or VALUE THROUGH s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The word THROUGH or THRU stands where no phrase of the statement or entry allows it. THROUGH joins two operands only
+in the formats that print it: the PERFORM statement's `procedure-name-1 THROUGH procedure-name-2`, the selection
+objects of EVALUATE, the VALUE clause of a level-88 entry, the RENAMES clause, and the CLASS and ALPHABET clauses of
+the SPECIAL-NAMES paragraph. A GO TO statement names one procedure, so `GO TO STEP-1 THRU STEP-2` is not a format of GO TO.
+
+To fix it, use the statement whose format has the range (`PERFORM STEP-1 THRU STEP-2`), or name one operand.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the compiler reports a misplaced THRU as COBOL2269, COBOL1941 or COBOL1970, never as COBOL0300 -->
+
+A THRU written after the operand of a statement that has no range, or in an entry that has none, is the fault this
+code describes. The compiler reports it today as [COBOL2269](../cobol2269/), [COBOL1941](../cobol1941/) or
+[COBOL1970](../cobol1970/).
 <!-- /hand:example -->

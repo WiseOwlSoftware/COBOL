@@ -24,13 +24,51 @@ The character-1 of a PICTURE EDITING phrase is not a usable editing sign control
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause has an EDITING phrase whose character-1 is a letter that is already a picture symbol, or a letter
+the CURRENCY SIGN clause has taken as a currency symbol. [§2023:13.18.40.3 SR8](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr8):
+"Character-1 shall be any basic letter in the COBOL character set except those specified in a CURRENCY-SIGN clause or
+a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents." A letter such as `B` or
+`Z` already means something in the character-string, so it cannot also stand for the literal.
+
+To fix it, pick another basic letter for character-1, one that is not a picture symbol and not a currency symbol
+(`K`, `G` or `J`, for example), and write that letter in the character-string where the literal goes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `B`, the space insertion symbol, as character-1:
+
+```cobol edition=2023 format=fixed expect=COBOL1591
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1591.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99B999 EDITING B IS "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+The corrected program uses `K`. The EDITING phrase makes `K` a simple insertion character, so the literal `-` takes
+its place in the edited value:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999 EDITING K IS "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+```text
+12-345
+```
 <!-- /hand:example -->

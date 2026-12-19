@@ -24,13 +24,128 @@ A METHOD-ID specifies OVERRIDE, but no superclass defines a method with the same
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A METHOD-ID paragraph carries the OVERRIDE phrase, but no superclass of the class defines a method with the same
+method resolution signature (the method's name and the descriptions of its parameters and returning item), so there is
+nothing to override. The cause is often a misspelled method name, a superclass method with other parameters, or an
+OVERRIDE copied into the class that defines the method first.
+[§2023:11.7.3 SR3](../../../standard/2023/clause-11/#11-7-3-sr3): "If the OVERRIDE phrase is specified, there shall be
+a method with the same method resolution signature as the method declared by this method definition defined in a
+superclass."
+
+To fix it, remove the OVERRIDE phrase from a method that is new in its class, or correct the name and parameters so
+that they match the superclass method the method is meant to replace.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes OVERRIDE on SPEAK in ANIMAL, whose superclass BASE has no SPEAK method:
+
+```cobol edition=2023 format=fixed expect=COBOL0838
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK"
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+The corrected program writes OVERRIDE only in DOG, which replaces the SPEAK method it inherits from ANIMAL:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK"
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+```text
+WOOF
+```
 <!-- /hand:example -->

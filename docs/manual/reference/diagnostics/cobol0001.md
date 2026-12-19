@@ -22,13 +22,53 @@ The parser's message, composed where the syntax error is found.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The source does not match the general format of the entry or statement being written, and the compiler has no more
+specific diagnosis for the fault: a required operand is missing, a word is in a place no format allows, or the text
+breaks off. The message names the token where the parse failed; the fault is at that token or just before it.
+Common causes are an operand left out of a condition or a clause (`IF COUNTER =` with nothing after the operator,
+`VALUE` with no literal) and a word typed where an operand is due.
+
+To fix it, read the general format of the statement or clause and supply what it requires at the reported position.
+In the example, a relation condition needs an operand on each side of its relational operator
+([§1985:VI.6.3.1.1](../../../standard/1985/section-vi-6/#vi-6-3-1-1)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves out the right-hand operand of a relation condition:
+
+```cobol edition=85 format=fixed expect=COBOL0001
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOOPERAND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9 VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF COUNTER =
+               DISPLAY "FIVE"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program compares `COUNTER` with 5, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPERAND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9 VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF COUNTER = 5
+               DISPLAY "FIVE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+FIVE
+```
 <!-- /hand:example -->

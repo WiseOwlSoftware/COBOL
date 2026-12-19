@@ -24,13 +24,55 @@ The DECIMAL-POINT clause names something other than COMMA. The [§2023:12.3.7.2]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DECIMAL-POINT clause names something other than COMMA, such as `DECIMAL-POINT IS PERIOD`. The general format
+prints one form only, `DECIMAL-POINT IS COMMA`
+([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2),
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)). The period is the decimal point when the clause is
+absent, so there is nothing to write to choose it.
+
+To fix it, delete the clause to keep the period as the decimal point, or write `DECIMAL-POINT IS COMMA` to exchange
+the roles of comma and period in PICTURE character-strings and numeric literals.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the period as the decimal point:
+
+```cobol edition=85 format=fixed expect=COBOL0894
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECPOINT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS PERIOD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "TOTALS"
+           STOP RUN.
+```
+
+The corrected program writes `DECIMAL-POINT IS COMMA`. The comma is then the decimal point in the PICTURE and in the
+literal, and the period is the insertion character:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECPOINT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-OUT       PIC Z.ZZ9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234,5 TO TOTAL-OUT
+           DISPLAY TOTAL-OUT
+           STOP RUN.
+```
+
+```text
+1.234,50
+```
 <!-- /hand:example -->

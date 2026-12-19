@@ -22,13 +22,18 @@ Missing BY keyword. INDEXED BY requires 'INDEXED BY &lt;index-name&gt;'.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS clause writes INDEXED with no index-name after it. The general format prints
+`[ INDEXED BY { index-name-1 } … ]` ([§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2);
+[§1985:VI.5.8.2](../../../standard/1985/section-vi-5/#vi-5-8-2)): INDEXED is a required word of the phrase and at
+least one index-name follows it. BY is an optional word, so `INDEXED NX` and `INDEXED BY NX` are both correct.
+
+To fix it, name the index: `OCCURS 3 TIMES INDEXED BY NX`. Or remove INDEXED if the table needs no index.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the code's message says BY is missing when the missing element is the index-name, and BY is optional -->
+
+`OCCURS 3 TIMES INDEXED.` draws this code today, with a message that says BY is required.
 <!-- /hand:example -->

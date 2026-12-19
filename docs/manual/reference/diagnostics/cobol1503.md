@@ -23,13 +23,21 @@ An intrinsic function is used at an edition that removed it (ISO §15; Annex E).
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program calls an intrinsic function at an edition that has removed it from clause 15. An edition removes a
+language element after listing it as obsolete in the edition before, and records the removal in its Annex E. The
+message names the function and the edition that removed it. The function stays available at the earlier editions, and
+under `--permissive`.
+
+To fix it, replace the function with the facility the targeted edition provides for the same result, or compile at
+an edition that still defines the function.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: no intrinsic function of ISO/IEC 1989 has been removed by a later edition, so no program draws it today -->
+
+No edition from COBOL-85 with its 1989 amendment to COBOL-2023 has removed an intrinsic function: each function that
+an edition defines is defined by every later one. The code is reserved for the first function an edition removes; a
+function name that no edition defines is reported as [COBOL1501](../cobol1501/).
 <!-- /hand:example -->

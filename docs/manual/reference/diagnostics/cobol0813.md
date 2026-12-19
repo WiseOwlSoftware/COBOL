@@ -24,13 +24,78 @@ The class or interface a USAGE OBJECT REFERENCE description names, or the declar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE OBJECT REFERENCE entry names a class or interface, or an INVOKE statement's receiver is declared with one,
+and the source element has no right to that name. A source element may name its own class, or a class or interface
+that its REPOSITORY paragraph, or the REPOSITORY paragraph of a source element that contains it, declares.
+[§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4): "The object-class-name of an object class referenced within a
+source element shall be either the name of the containing object class definition or declared in the REPOSITORY
+paragraph of that or a containing source element." This holds even when the class is defined in the same compilation
+group: defining a class does not declare it to the other source elements.
+
+To fix it, add a REPOSITORY paragraph to the configuration section of the source element that uses the name, with a
+`CLASS` entry for a class or an `INTERFACE` entry for an interface. Check the spelling against the CLASS-ID or
+INTERFACE-ID.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an object reference to the class ACCOUNT, which the same source file defines, but the program
+has no REPOSITORY paragraph:
+
+```cobol edition=2023 format=fixed expect=COBOL0813
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET AN-ACCOUNT TO NULL
+           IF AN-ACCOUNT = NULL
+               DISPLAY "NO ACCOUNT YET"
+           END-IF
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program declares ACCOUNT in its REPOSITORY paragraph:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET AN-ACCOUNT TO NULL
+           IF AN-ACCOUNT = NULL
+               DISPLAY "NO ACCOUNT YET"
+           END-IF
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+NO ACCOUNT YET
+```
 <!-- /hand:example -->

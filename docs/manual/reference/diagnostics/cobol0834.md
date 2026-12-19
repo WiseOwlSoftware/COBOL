@@ -24,13 +24,58 @@ An INITIALIZE statement's REPLACING phrase repeats a category. [§2023:14.9.20.3
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPLACING phrase of an INITIALIZE statement names the same category twice, as in
+`REPLACING NUMERIC DATA BY 1 NUMERIC DATA BY 2`. Each category takes one replacement value.
+[§1985:VI.6.17.3 SR3](../../../standard/1985/section-vi-6/#vi-6-17-3-sr3): "The same category cannot be repeated in a
+REPLACING phrase." [§2023:14.9.20.3 SR6](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr6) states the same rule.
+
+To fix it, keep one `category DATA BY` clause for each category. If the repetition was meant to name another
+category, write that category (`ALPHANUMERIC`, `NUMERIC-EDITED` and so on). To give two items of one category different
+values, use a MOVE for one of them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names NUMERIC twice:
+
+```cobol edition=85 format=fixed expect=COBOL0834
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITCAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STOCK-LINE.
+           05  STOCK-CODE  PIC X(4).
+           05  STOCK-QTY   PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE STOCK-LINE
+               REPLACING NUMERIC DATA BY 1
+                         NUMERIC DATA BY 2
+           DISPLAY STOCK-QTY
+           STOP RUN.
+```
+
+The corrected program gives each category one value. The code becomes `NONE` and the quantity 1:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITCAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STOCK-LINE.
+           05  STOCK-CODE  PIC X(4).
+           05  STOCK-QTY   PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE STOCK-LINE
+               REPLACING NUMERIC DATA BY 1
+                         ALPHANUMERIC DATA BY "NONE"
+           DISPLAY STOCK-CODE " " STOCK-QTY
+           STOP RUN.
+```
+
+```text
+NONE 001
+```
 <!-- /hand:example -->

@@ -23,13 +23,54 @@ The format argument of a formatted date or time function (FORMATTED-*, INTEGER-O
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The format argument of a formatted date or time function is a data item or an expression, not a literal. The
+functions FORMATTED-CURRENT-DATE, FORMATTED-DATE, FORMATTED-DATETIME, FORMATTED-TIME, INTEGER-OF-FORMATTED-DATE,
+SECONDS-FROM-FORMATTED-TIME and TEST-FORMATTED-DATETIME each take the format as argument-1, and each has the same first
+argument rule, here FORMATTED-DATE's ([§2023:15.39.3 AR1](../../../standard/2023/clause-15/#15-39-3-ar1)): "Argument-1
+shall be a national or alphanumeric literal." The format must be known when the program is compiled, so that the
+compiler can check that it is a valid date, time or combined date and time format (AR2).
+
+To fix it, write the format as a literal in the function reference: `FUNCTION FORMATTED-DATE("YYYY-MM-DD" DAY-NUMBER)`.
+If the program chooses among formats at run time, write one reference for each format and select among them with an
+EVALUATE statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program holds the format in a data item:
+
+```cobol edition=2023 format=fixed expect=COBOL1517
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-FORMAT     PIC X(10) VALUE "YYYY-MM-DD".
+       01  DAY-NUMBER      PIC 9(7) VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-DATE(DATE-FORMAT DAY-NUMBER)
+           STOP RUN.
+```
+
+The corrected program writes each format as a literal. Day 1 in integer date form is 1 January 1601, which
+the two formats show as a calendar date and as a year and day of the year:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DAY-NUMBER      PIC 9(7) VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-DATE("YYYY-MM-DD" DAY-NUMBER)
+           DISPLAY FUNCTION FORMATTED-DATE("YYYYDDD" DAY-NUMBER)
+           STOP RUN.
+```
+
+```text
+1601-01-01
+1601001
+```
 <!-- /hand:example -->
