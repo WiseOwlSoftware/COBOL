@@ -662,7 +662,7 @@ internal sealed partial class ReportSectionEmitter(
     /// statements whose resultant is the printable item, with no SIZE ERROR phrase. Every landing raises
     /// <c>CobolSizeError.ProhibitedInexact</c> before it stores, so while the presenting statement does not enable
     /// EC-SIZE-TRUNCATION the image is formed inside the ONE rule-7 keep
-    /// (<see cref="ArithmeticEmitter.ProhibitedInexactKeep"/>) and the presentation continues (docs/CONFORMANCE.md
+    /// (<see cref="SizeErrorScope.ProhibitedInexactKeep"/>) and the presentation continues (docs/CONFORMANCE.md
     /// DOC-A.1-70) — uncaught, the raise ended the run unit.
     /// The printable item's unchanged content is SPACES: a printable item is not storage, it is a horizontal division of
     /// a report line whose value "is determined solely by a SOURCE, SUM, or VALUE clause" (§2023:13.8.6.2.3), and each
@@ -677,7 +677,7 @@ internal sealed partial class ReportSectionEmitter(
         var b = B;
         var kept = b.NewLocal(ctx.Names.Next(NameStems.ReportImage), Str);
         before.Add(b.Commented(b.LocalDecl(kept, b.Constant(Str, new string(' ', f.PrintItem.DisplayTextWidth))), "the unchanged printable item (§2023:14.7.4.3 GR7)"));
-        var keep = ArithmeticEmitter.ProhibitedInexactKeep(b, ctx.Names, [b.Do(b.Store(b.LocalAt(kept), image))]);
+        var keep = SizeErrorScope.ProhibitedInexactKeep(b, ctx.Names, [b.Do(b.Store(b.LocalAt(kept), image))]);
         before.Add(raising is null
             ? keep
             : b.Commented(b.If(K.RuntimeTruncationChecking(), b.Block(b.Do(b.Store(b.LocalAt(kept), raising))), b.Block(keep)),

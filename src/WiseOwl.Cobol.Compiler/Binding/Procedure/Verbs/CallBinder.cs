@@ -1390,10 +1390,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // with p.Status: without it `GOBACK RAISING EXCEPTION x WITH ERROR STATUS 3` would compile clean and exit 0 in a main
         // program (GR3 ignores RAISING there; GR10 still hands the status to the OS).
         // A RETURNING source with no header RETURNING item to move into is the extension's exit status (see
-        // ControlFlowBinder.ReturningAsStatus); a written status phrase is the standard's and wins over it.
+        // TerminationStatusBinder.ReturningAsStatus); a written status phrase is the standard's and wins over it.
         var status = p.Status;
         if (status is null && source is not null && returningMove is null)
-            status = host.ControlFlow.ReturningAsStatus(source);
+            status = host.TerminationStatus.ReturningAsStatus(source);
         if (p.Raising is { } raising)
             return host.Raising.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
@@ -1429,7 +1429,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
         return new(g.dataReference(),
             ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
-            host.ControlFlow.BindTerminationStatus(
+            host.TerminationStatus.BindTerminationStatus(
                 ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
     }
 
@@ -1441,7 +1441,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2–SR5), unbound: the program arm binds it through
     /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, ALREADY SCREENED by §2023:14.9.18.3 SR6/SR7/SR8 (the shared
-    /// <c>ControlFlowBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
+    /// <c>TerminationStatusBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
     internal readonly record struct GobackPhrases(
         Core.DataReferenceContext? Returning,
         Core.RaisingPhraseContext? Raising,
