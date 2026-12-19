@@ -203,10 +203,12 @@ consts, and (unchanged) `ReservedWords.Table` are **generated**, not hand-mainta
 - The `Display`, `DiagnosticCode`, and `Citation` fields — today only in the C# — move **into
   `constructs/`** (`display`, `expectDiagnostic`, `vcr`/`citation` already partly there) so the
   generator has everything. This deletes the hand-written 110-row `Entries` array.
-- **A row's `citation` names the ISO rule (and the VCR row that records the edition change) and nothing else.**
-  `ConstructRegistry.Check` interpolates it into the edition-gate message and passes it as the diagnostic's
-  citation, so a C# member, grammar rule, file, "LIVE"/wave status or DEVLOG/register id in it is text a user reads
-  and a refactor silently edits. Where the code that gates a construct lives is found from the row's id and
+- **A row's `citation` (and its `rule1985` and directive-block citations) names the ISO rule, said for the user,
+  and nothing else.** `ConstructRegistry.Check` interpolates it into the edition-gate message and passes it as the
+  diagnostic's citation, so a C# member, grammar rule, file, "LIVE"/wave status, DEVLOG/register id, diagnostic code,
+  VCR row or register remark ("modeled at 85", "companion of <row>") in it is text a user reads and a refactor
+  silently edits. The VCR row that records the edition change is the row's `vcr` field, and the register's notes are
+  its `description`; `scripts/spec/audit_code_citations.py` (CONSTRUCT-CODE) refuses a citation that carries either. Where the code that gates a construct lives is found from the row's id and
   diagnostic code.
 - Magic-string ids at call sites become `Constructs.LabelRecordsRemoved2002` (compile-checked;
   greppable to one definition). `Check(ed, sink, Constructs.DeleteFile2023, where)`.
