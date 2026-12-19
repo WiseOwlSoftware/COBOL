@@ -2156,6 +2156,12 @@
    "lead": "Shared with A.1 item 217** (§7): that determination is WiseOwl C"
   },
   {
+   "key": "2002-DOC-B.1-181",
+   "section": "10",
+   "shares": [],
+   "lead": "WiseOwl COBOL TERMINATES the run unit abnormally when checking f"
+  },
+  {
    "key": "2002-DOC-B.1-182",
    "section": "10",
    "shares": [
