@@ -8,12 +8,13 @@ using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>the OPTIONS paragraph's ENTRY-CONVENTION clause is a COBOL-2002 clause
-/// (ISO/IEC 1989:2002 11.8.5, <c>ENTRY-CONVENTION IS entry-convention-name-1</c>); only its COBOL alternative is a
-/// COBOL-2014 addition (the 2014 FCD format, and §2023:11.9.7.4 GR2). So at <c>--std 2002</c> a named convention draws the
-/// COBOL2385 refusal of §2023:11.9.7.4 GR3 (this implementation defines no entry-convention-name) ALONE, with no COBOL0900
-/// "requires COBOL-2014" beside it, and <c>ENTRY-CONVENTION IS COBOL</c> draws the edition gate once. The conformance
-/// refusals pin each code's presence; this pins the ABSENCE of the false one, which a refusal test cannot.</summary>
+/// <summary>The OPTIONS paragraph's ENTRY-CONVENTION clause is a COBOL-2002 clause (§2002:11.8.5,
+/// <c>ENTRY-CONVENTION IS entry-convention-name-1</c>, whose meaning is implementor-defined, §2002:11.8.5.3 GR2). At 2002
+/// COBOL is the one entry-convention-name this implementation defines (docs/CONFORMANCE.md 2002-DOC-B.1-44 shares
+/// DOC-A.1-64), the convention 2014 made the format's COBOL alternative (§2023:11.9.7.4 GR2), so
+/// <c>ENTRY-CONVENTION IS COBOL</c> is accepted from 2002 with no edition diagnostic (kb/Work PB7267), and any other
+/// name draws the COBOL2385 refusal of §2023:11.9.7.4 GR3 alone. The conformance tests pin each code's presence; this
+/// pins the ABSENCE of a false one, which a refusal test cannot.</summary>
 public sealed class EntryConventionGateTests
 {
     private static string Source(string convention) =>
@@ -46,13 +47,12 @@ public sealed class EntryConventionGateTests
     }
 
     [Theory]
-    [InlineData(2002, true)]
-    [InlineData(2014, false)]
-    [InlineData(2023, false)]
-    public void TheCobolAlternative_DrawsTheEditionGate_BelowTheEditionItWasAdded(int dialect, bool gated)
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void EntryConventionIsCobol_IsAccepted_FromTheEditionTheClauseIsIn(int dialect)
     {
         var errors = ErrorsOf("COBOL", dialect);
-        Assert.Equal(gated, errors.Any(e => e.Contains("COBOL0900") && e.Contains("ENTRY-CONVENTION IS COBOL requires COBOL-2014")));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL2385"));
+        Assert.Empty(errors);
     }
 }

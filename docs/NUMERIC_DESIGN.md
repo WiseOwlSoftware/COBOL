@@ -307,8 +307,8 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   at 2023 (error strict / warning permissive).
 > - **Edition gates:** the OPTIONS paragraph is 2002+ (COBOL0804, `options-paragraph-2002` — with ARITHMETIC
 >   NATIVE|STANDARD); the 2014-only clauses each carry their own 0900 row (`options-default-rounded-2014`,
->   `options-intermediate-rounding-2014`, `options-entry-convention-2014` [the COBOL alternative only — the clause
->   with an entry-convention-name is 2002], `options-float-binary/decimal-2014`, `options-initialize-2014`,
+>   `options-intermediate-rounding-2014`, `options-float-binary/decimal-2014` (ENTRY-CONVENTION has no row: the
+>   clause is 2002, and at 2002 COBOL is the entry-convention-name WiseOwl defines, kb/Work PB7267), `options-initialize-2014`,
 >   and the STANDARD-BINARY/STANDARD-DECIMAL keyword rows); ROUNDED MODE IS is 2014+ (COBOL0803); the
 >   composite-of-operands check is 18 digits at COBOL-85 (§1985:VI.6.4.4 SR2) and 31 from 2002 (§2023:14.7.7 SR2;
 >   see the Edition gating section).

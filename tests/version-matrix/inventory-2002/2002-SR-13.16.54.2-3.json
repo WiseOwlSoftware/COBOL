@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-SR-13.16.54.2-3",
  "rule-digest": "b482ec2882cb",
- "verdict": "DOCUMENTED-NON-SUPPORT",
+ "verdict": "NOT-IMPLEMENTED",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
- "notes": "Own verdict from the read lineage-reads-2002/u-17.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-13.18.56.3-3, witnessed at 2002 by the cases test-ref names. The read: Same words except the cross-reference (2002 13.16.36 OCCURS SR12 vs 2023 13.18.38 SR13, the screen-item OCCURS rule); under a licensed non-support the referenced rule has no 2002 program to govern. Declined at 2002 with COBOL1560. Cited: §2002:13.16.54.2 SR3; §2002:3.1.5; §2002:B.3."
+ "notes": "WiseOwl claims the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent and §2002:3.1.5 lets an implementation claim, so this rule is owed at 2002 and is not implemented yet: the compiler refuses the screen construct at --std 2002 (COBOL1560 for the screen section, its entries and clauses, CURSOR and CRT STATUS; COBOL1707 for the screen formats of ACCEPT and DISPLAY). kb/Work PB5581 holds the implementation."
 }
