@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7486",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "next-sentence-with-end-if",
+      "severity": "error",
+      "title": "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. \"If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\" (§1985:VI.6.16.3 SR3)",
+      "rule": "§1985:VI.6.16.3 SR3"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "code": "COBOL0816",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "end-accept-2002",
+      "severity": "error",
+      "title": "END-ACCEPT (explicit scope terminator)",
+      "rule": "§2002:14.8.1.1; §2002:14.4; §2002:F.2 item 1; §2014:14.9.1.1; §2023:14.9.1.2",
+      "introducedIn": 2002
+    },
+    {
+      "source": "construct",
+      "id": "end-display-2002",
+      "severity": "error",
+      "title": "the END-DISPLAY scope terminator",
+      "rule": "§2002:14.8.10.1; §2002:14.4; §2002:F.2 item 45; §2014:14.9.10.1; §2023:14.9.11.2",
+      "introducedIn": 2002
+    }
+  ]
+}

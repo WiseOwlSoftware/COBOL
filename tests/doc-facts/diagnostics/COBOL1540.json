@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1540",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "concat-class-mismatch",
+      "severity": "error",
+      "title": "Both operands of a concatenation expression shall be of the same class — alphanumeric, boolean, or national (a figurative constant takes the other operand's class).",
+      "rule": "ISO §2023:8.8.3.2 SR1",
+      "no1985Rule": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

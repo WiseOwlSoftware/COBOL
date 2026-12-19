@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0812",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-with-object-reference-usage",
+      "severity": "error",
+      "title": "A PICTURE clause is written for an item of USAGE OBJECT REFERENCE, which is picture-less. §2023:13.16.3 SR8: \"The PICTURE clause shall not be specified for the subject of a RENAMES clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer.\"",
+      "rule": "ISO §2023:13.16.3 SR8",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

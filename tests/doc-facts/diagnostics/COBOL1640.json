@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1640",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "copy-replacing-nested-copy",
+      "severity": "error",
+      "title": "A COPY statement with the REPLACING phrase names library text that itself contains a COPY statement. ISO §2023:7.2.3.4 GR10: \"If the REPLACING phrase is specified, the library text shall not contain a COPY statement\"; nesting (at least 5 levels) is permitted only without REPLACING (GR12). Flatten the copybook, or drop the REPLACING phrase.",
+      "rule": "ISO §2023:7.2.3.4 GR10 / GR12",
+      "no1985Rule": "At 85 no library text may hold a COPY statement at all, so the nesting gate (construct row copy-nested-library-text-2002, COBOL0900, CopyProcessor.ResolveOneCopy) refuses the outer COPY first, citing §1985:XII.2.4 GR12 (\"The text produced as a result of the complete processing of a COPY statement must not contain a COPY statement\"); the REPLACING-specific GR10/GR12 split is 2002's."
+    }
+  ]
+}

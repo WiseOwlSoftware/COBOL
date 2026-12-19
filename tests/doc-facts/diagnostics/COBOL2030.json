@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2030",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "initialize-target-class",
+      "severity": "error",
+      "title": "§2023:14.9.20.3 SR1: \"Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag, national, numeric, object, or pointer.\" §2023:8.5.2.1 Table 2 lists NINE classes and the rule admits eight, so the whole rule is one exclusion: class INDEX — an elementary item explicitly or implicitly described as usage index (§2023:8.5.2.8). ⚠ It is a DIFFERENT rule from §2023:14.9.20.4 GR5a.1, which excludes an index item CONTAINED IN identifier-1 from the receiver set and leaves it silently unchanged; applying that exclusion to identifier-1 itself is what turned this syntax error into a no-op, so a subordinate index item is still skipped without a word and only the target is diagnosed.",
+      "rule": "ISO §2023:14.9.20.3 / §2023:8.5.2.1 / §2023:8.5.2.8",
+      "rule1985": "§1985:VI.6.17.3 SR5"
+    }
+  ]
+}

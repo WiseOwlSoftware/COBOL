@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2197",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-line-counter-receiving",
+      "severity": "error",
+      "title": "LINE-COUNTER shall not be referenced as a receiving operand.",
+      "rule": "ISO §2023:8.4.3.15.3 SR3",
+      "rule1985": "§1985:XIII.3.5.6 SR2"
+    }
+  ]
+}

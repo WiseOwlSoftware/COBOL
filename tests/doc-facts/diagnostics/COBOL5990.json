@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5990",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "order-table-repeated",
+      "severity": "error",
+      "title": "The ORDER TABLE clause is specified more than once in a SPECIAL-NAMES paragraph. The general format of §2023:12.3.7.2 brackets the clause without an ellipsis, unlike the repeatable clauses beside it.",
+      "rule": "ISO §2023:12.3.7.2 general format",
+      "no1985Rule": "The ORDER TABLE clause and cultural ordering (STANDARD-COMPARE) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

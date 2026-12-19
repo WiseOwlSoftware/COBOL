@@ -1,0 +1,13 @@
+{
+  "code": "COBOL7735",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-record-description-disagreement",
+      "severity": "error",
+      "title": "Two source elements of the compilation group describe the same external data record, and the descriptions differ in size or, from COBOL-2002, in the record name's VALUE clause. §1985:X.4.5.4 GR2: \"Within a run unit, if two or more programs describe the same external data record, each record-name of the associated record description entries must be the same and the records must define the same number of standard data format characters.\" §2002:13.16.20.3 GR4 and §2014:13.18.22.3 GR4 add that \"the VALUE clause specification, if any, for each record name of the associated record description entries shall be identical\", and from COBOL-2002 the records of an external file description are one such record, whose externalized name is the file's (§2002:13.16.20.3 GR2b, GR3); at COBOL-85 their size is the file description entry's rule, COBOL6847 (§1985:VII.3.8.4 GR2). A complete REDEFINES of the record need not agree. At COBOL-2023 the same rule (§2023:13.18.22.4 GR6) is checked at run time, EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), and is not reported here.",
+      "rule": "ISO §2002:13.16.20.3 GR4; ISO §2014:13.18.22.3 GR4",
+      "rule1985": "§1985:X.4.5.4 GR2"
+    }
+  ]
+}

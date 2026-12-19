@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2449",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "text-manipulation-statement-syntax",
+      "severity": "error",
+      "title": "A COPY or REPLACE statement does not follow its general format: a word is out of place, a phrase is incomplete (REPLACING with no operands, an operand with no BY, an unterminated ==pseudo-text==), or the statement has no terminating separator period.",
+      "rule": "ISO §2023:7.2.3.2 / §2023:7.2.4.2 / §2023:7.2.3.4 GR6",
+      "rule1985": "§1985:XII.2.2 / §1985:XII.3.2 / §1985:XII.3.3 SR1"
+    }
+  ]
+}

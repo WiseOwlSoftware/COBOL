@@ -1,0 +1,13 @@
+{
+  "code": "COBOL7352",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "write-rewrite-file-operand",
+      "severity": "error",
+      "title": "With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 \"shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant\" (§2023:14.9.51.3 SR7 b), §2023:14.9.35.3 SR10 b); §2002:14.8.47.2 SR7 b), §2002:14.8.33.2 SR10 b)), and \"the description of identifier-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause\" (§2023:14.9.51.3 SR8, §2023:14.9.35.3 SR12; §2002:14.8.47.2 SR8, §2002:14.8.33.2 SR12).",
+      "rule": "ISO §2023:14.9.51.3 SR7 b) / SR8 and §2023:14.9.35.3 SR10 b) / SR12",
+      "no1985Rule": "The FILE phrase of WRITE and REWRITE is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

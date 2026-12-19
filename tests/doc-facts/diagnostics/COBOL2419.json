@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2419",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-trailing-symbol-not-last",
+      "severity": "error",
+      "title": "A PICTURE character-string ending in ',' or '.' is not followed immediately by the separator period.",
+      "rule": "ISO §2023:13.18.40.3 SR7 · §2023:8.3.5 rules 2–3",
+      "rule1985": "§1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2"
+    }
+  ]
+}

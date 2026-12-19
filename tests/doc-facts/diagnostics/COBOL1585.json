@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1585",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-format-1-single-literal",
+      "severity": "error",
+      "title": "A Format 1 VALUE clause lists more than one literal; a list of literals needs the Format 2 table form's FROM (subscript) phrase (§2023:13.18.63.2).",
+      "rule": "ISO §2023:13.18.63.2",
+      "rule1985": "§1985:VI.5.15.5 GR2"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1666",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-locale-categories",
+      "severity": "error",
+      "title": "The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11) is malformed: a category is specified more than once (the category brace carries choice indicators — §2023:5.2.6.4: one or more of LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain alternation — categories OR USER-DEFAULT).",
+      "rule": "ISO §2023:14.9.39.2 format 11 / §2023:5.2.6.4",
+      "no1985Rule": "Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

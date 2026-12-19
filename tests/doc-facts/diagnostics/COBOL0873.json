@@ -1,0 +1,15 @@
+{
+  "code": "COBOL0873",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "data-records-removed-2002",
+      "severity": "error",
+      "title": "the DATA RECORDS clause (FD/SD)",
+      "rule": "obsolete '85 element (§1985:VII.3.5.2, REMOVED) deleted by ISO 2002 (§2023:13.4.6 admits only the record clause); pinned code kept; VCR Table 7 row 7.1; obsolete element (§1985:p.XVII-84 (obsolete list item 9))",
+      "introducedIn": 85,
+      "removedIn": 2002,
+      "obsoleteIn": 85
+    }
+  ]
+}

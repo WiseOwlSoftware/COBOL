@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1818",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "read-ignoring-with-lock",
+      "severity": "error",
+      "title": "A READ statement specifies both the IGNORING LOCK phrase and the LOCK phrase: \"The LOCK phrase shall not be specified in the same READ statement as the IGNORING LOCK phrase.\" The two are alternatives of DIFFERENT printed brackets (§2023:14.9.30.2 prints [ADVANCING ON LOCK | IGNORING LOCK | retry-phrase] and [WITH LOCK | WITH NO LOCK] as two independent brackets), so nothing but this rule stops them combining. ⚠ WITH NO LOCK is NOT \"the LOCK phrase\" — §2023:14.9.30.4 GR11 b) names \"the NO LOCK phrase\" and GR11 d) \"the LOCK phrase\" as different things in this same statement — so IGNORING LOCK WITH NO LOCK is legal and is accepted. Until kb/Work PB331 the forbidden pair was a raw parse error only because the grammar had merged the two brackets into one slot, which ALSO rejected the legal pair; splitting the brackets is what made this check load-bearing.",
+      "rule": "ISO §2023:14.9.30.3",
+      "no1985Rule": "The record-locking phrases of READ (IGNORING LOCK, WITH LOCK, WITH NO LOCK, ADVANCING ON LOCK, RETRY) are not in ANSI X3.23-1985, whose READ formats print no lock phrase (§1985:VII.4.4.2), so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950)."
+    }
+  ]
+}

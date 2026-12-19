@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1581",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-suppress-context",
+      "severity": "error",
+      "title": "A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure.",
+      "rule": "ISO §2023:14.9.45.3 SR1",
+      "rule1985": "§1985:XIII.4.6.3 SR1"
+    }
+  ]
+}

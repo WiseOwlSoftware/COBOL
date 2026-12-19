@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1519",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "oo-data-division-placement",
+      "severity": "error",
+      "title": "The data division of a method, factory or instance definition carries a section that kind of definition may not: within a class definition the file, working-storage, report and screen sections are admitted only in a factory definition or an instance definition, never in a method definition (ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, §2023:13.8.3 SR1, §2023:13.9.3 SR1); the local-storage section is admitted in a method definition but not in a factory or instance definition (§2023:13.6.3 SR1); the linkage section is admitted in a method definition but not in a factory or instance definition (§2023:13.7.3 SR1).",
+      "rule": "ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, §2023:13.6.3 SR1, §2023:13.7.3 SR1, §2023:13.8.3 SR1, §2023:13.9.3 SR1",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2158",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "message-tag-usage-exclusive",
+      "severity": "error",
+      "title": "USAGE MESSAGE-TAG is specified with another USAGE clause in the same data description entry.",
+      "rule": "ISO §2023:13.18.60.3 SR21",
+      "no1985Rule": "USAGE MESSAGE-TAG, the message-tag class and the message control facility are not in ANSI X3.23-1985, whose USAGE clause (§1985:VI.5.14.2) names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950)."
+    }
+  ]
+}

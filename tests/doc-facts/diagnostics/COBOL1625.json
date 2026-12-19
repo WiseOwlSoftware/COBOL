@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1625",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-numeric-out-of-range",
+      "severity": "error",
+      "title": "A fixed-point numeric VALUE literal is not a permissible value in the range the PICTURE indicates: it is not representable in the subject without truncation of a leading or trailing nonzero digit (SR2), or a signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather than silently mis-stored as an out-of-range native value.",
+      "rule": "ISO §2023:13.18.63.3 SR2/SR3",
+      "rule1985": "§1985:VI.5.15.3 SR2 / §1985:VI.5.15.3 SR3"
+    }
+  ]
+}

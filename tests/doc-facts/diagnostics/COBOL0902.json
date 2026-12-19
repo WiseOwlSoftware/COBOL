@@ -1,0 +1,12 @@
+{
+  "code": "COBOL0902",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "edition-removed-construct",
+      "severity": "error",
+      "title": "A construct removed by the targeted edition is used (error strict / warning permissive).",
+      "rule": "ISO ann. E.2"
+    }
+  ]
+}

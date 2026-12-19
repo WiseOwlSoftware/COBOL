@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2473",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "concat-operand-not-literal",
+      "severity": "error",
+      "title": "An operand of a concatenation expression is a literal (ISO §2023:8.8.3.1 — literal-1 & literal-2) or a figurative constant (§2023:8.8.3.2 SR1). The only words that stand for one are a constant-name (§2023:13.10.3 SR2) and a symbolic-character, which is a figurative constant (§2023:12.3.7.4 GR11); a data-name or any other word is not.",
+      "rule": "ISO §2023:8.8.3.1 · §2023:13.10.3 SR2 · §2023:12.3.7.4 GR11",
+      "no1985Rule": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

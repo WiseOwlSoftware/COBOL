@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1624",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-file-item-not-external",
+      "severity": "error",
+      "title": "A data item a clause of an external file connector's entry names is not itself an external data item. The RELATIVE KEY, PADDING CHARACTER and LINAGE items have had to be external since COBOL-85 (§1985:VIII.2.4.4 GR8, §1985:VII.2.7.4 GR6, §1985:VII.3.7.4 GR11c; ISO §2023:12.4.5.3 GR1h for the relative key); the FILE STATUS item from COBOL-2023, which restates the LINAGE rule beside it (ISO §2023:14.8.4.2; Annex E.2 item 9). Enforced per connector regardless of describer count.",
+      "rule": "ISO §2023:14.8.4.2 / Annex E.2 item 9",
+      "rule1985": "§1985:VIII.2.4.4 GR8 / §1985:VII.2.7.4 GR6 / §1985:VII.3.7.4 GR11c"
+    }
+  ]
+}

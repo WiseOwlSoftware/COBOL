@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0845",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "inspect-backward-2023",
+      "severity": "error",
+      "title": "INSPECT BACKWARD",
+      "rule": "ISO §2023:14.9.22.2; §2023:14.9.22.4 GR3",
+      "introducedIn": 2023
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL3473",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debugging-line-between-literal-parts",
+      "severity": "error",
+      "title": "A debugging line (indicator D or >>D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE it is source, not a comment. ISO §2023:6.3.5 2): \"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a source line may not. Move the debugging line out of the literal, or remove WITH DEBUGGING MODE so that the line is a comment.",
+      "rule": "ISO §2023:6.3.5 2)",
+      "rule1985": "§1985:IV.7.2.2"
+    }
+  ]
+}

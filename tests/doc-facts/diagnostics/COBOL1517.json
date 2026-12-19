@@ -1,0 +1,12 @@
+{
+  "code": "COBOL1517",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "formatted-date-format-not-literal",
+      "severity": "error",
+      "title": "The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal (§15).",
+      "rule": "ISO §15"
+    }
+  ]
+}

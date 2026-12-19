@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7006",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "copy-replacing-word-is-copy",
+      "severity": "error",
+      "title": "The word COPY, the compiler directive indicator or the floating debug indicator is written as word-1 or word-2 of a COPY statement's REPLACING phrase, which may be any single COBOL word except those.",
+      "rule": "§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10"
+    }
+  ]
+}

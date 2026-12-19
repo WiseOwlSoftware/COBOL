@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5994",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "open-sharing-all-requires-lock-mode",
+      "severity": "error",
+      "title": "An OPEN statement shares a file with all others although the file has no LOCK MODE clause. §2023:14.9.27.3 SR8: \"if the sharing phrase is omitted from the OPEN statement and the ALL phrase is specified in the SHARING clause of the file control entry for file-name-1 or if the ALL phrase is specified on the OPEN statement, the LOCK MODE clause shall be specified in the file control entry for file-name-1.\"",
+      "rule": "ISO §2023:14.9.27.3 SR8",
+      "no1985Rule": "Record and file locking and sharing (the LOCK MODE and SHARING clauses, the record-locking phrases) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

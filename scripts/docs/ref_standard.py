@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""ref_standard.py — THE STANDARD AS AN APPENDIX OF THE MANUAL: the four transcriptions as Starlight pages, one stable
+anchor for every citable thing.
+
+    python scripts/docs/ref_standard.py --write [--edition 1985|2002|2014|2023]   # docs/manual/standard/<edition>/
+    python scripts/docs/ref_standard.py --url "§1985:VI.6.19.4 GR3"                # the page and anchor a citation names
+    python scripts/docs/ref_standard.py --self-test
+
+WHAT IS PUBLISHED (owner decision R50.2, kb/Work/R50-documentation-set.md). Each of specs/ANSI_COBOL_1985.md,
+ISO_COBOL_2002.md, ISO_COBOL_2014.md and ISO_COBOL_2023.md is rendered under docs/manual/standard/<edition>/. The
+edition's INDEX page opens with the transcription's Preface, verbatim and first, which carries the acknowledgment
+paragraphs its edition prints; then the contents. The text between the Preface and the first section or clause is the
+FRONT MATTER page. Each 1985 section (I to XVIII, the appendices) and each ISO clause or annex is a page; a page larger
+than `LIMIT` is split into a page per subclause, recursively, its own text before the first subclause staying on the
+parent page. The 1985 transcription's two amendments are the pages `amendment-1` (X3.23a-1989, cited `§1989:`) and
+`amendment-2` (X3.23b-1993, cited `§1993:`). The text itself is the transcription's, unchanged but for its `## Page N`
+headings, which become a page marker (`id="page-N"`) so they do not crowd the table of contents.
+
+THE ANCHOR SCHEME. Every citable region of an edition (`citation.regions`: a clause, a 1985 paragraph, a printed page)
+and every rule its rule book anchors (`cite.rule_book`: a catalog's rules, or the numbered labels of an edition with no
+catalog) carries an HTML anchor whose id is `anchor(locator, designator)`: the locator and the rule designator,
+lower-cased, each run of other characters one hyphen. So
+
+    §1985:VI.6.19.4 GR3   ->  standard/1985/<page>/#vi-6-19-4-gr3
+    §2023:14.9.6.3 SR1    ->  standard/2023/<page>/#14-9-6-3-sr1
+    §1985:p.VI-20         ->  standard/1985/<page>/#p-vi-20
+    §1989:A.2.5.3 AR1     ->  standard/1985/amendment-1/#a-2-5-3-ar1
+
+A sub-item path (`GR6d.2`) names its rule's anchor (`GR6`); `Format n`, `Table n` and `item n` name the clause's. The
+page is the one whose text holds the anchor: `url(citation)` is the one place that answers it, and every generated
+page links a citation through it.
+
+WHY THE PAGES ARE NOT COMMITTED. They are a pure function of the transcriptions, about 10 MB that would duplicate
+specs/ in the tree and change with every transcription repair. The bundle step of DESIGN-USER-DOCUMENTATION section 3
+runs `--write` before it packs the manual, and docs/manual/standard/ is ignored by git. What other pages need of
+them, the anchor of every citation they link, is computed here from the transcriptions (`plan`), so a link check needs no
+rendered page.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import functools
+import re
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spec"))
+import citation  # noqa: E402  (the one citation grammar and the transcriptions' regions)
+import cite  # noqa: E402  (the rule books: where each rule's text begins)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ref_pages  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = "docs/manual/standard"
+#: The editions published, each with the document it is.
+EDITIONS = {1985: "ANSI X3.23-1985", 2002: "ISO/IEC 1989:2002", 2014: "ISO/IEC 1989:2014", 2023: "ISO/IEC 1989:2023"}
+#: A page larger than this many characters is split into its subclauses.
+LIMIT = 256 * 1024
+#: The amendments the 1985 transcription prints after the standard: their heading and their page.
+AMENDMENTS_85 = (("# AMENDMENT 1:", "amendment-1", "Amendment 1 (ANSI X3.23a-1989): Intrinsic Function module"),
+                 ("# AMENDMENT 2:", "amendment-2", "Amendment 2 (ANSI X3.23b-1993): Correction amendment"))
+PAGE_HEADING = re.compile(r"^## Page (\d+)\s*$")
+_MARKUP = re.compile(r"<[^>]+>|[║*]")
+
+
+def anchor(locator: str, designator: str | None = None) -> str:
+    """THE ANCHOR ID of a locator, or of a rule of it: lower-cased, each run of other characters one hyphen."""
+    raw = f"{locator} {designator}" if designator else locator
+    return re.sub(r"[^a-z0-9]+", "-", raw.lower()).strip("-")
+
+
+def base_designator(rule: str | None) -> str | None:
+    """The designator whose anchor a citation's rule names: a numbered rule without its sub-item path (`GR6d.2` -> `GR6`),
+    a unit designator as written (`p3`, `Table 1 row 2`), None for a rule that names its clause (`Format 2`, `Table 4`,
+    `item 3`)."""
+    if not rule:
+        return None
+    m = re.fullmatch(citation.NUMBERED_DESIGNATOR, rule)
+    if m:
+        sublist = int(m["list"]) if m["list"] else 1
+        n = int(m["lord"]) if m["lord"] else int(m["n"])
+        return citation.rule_designator(m["kind"], n, sublist)
+    if re.fullmatch(citation.UNIT_RULE, rule):
+        return rule
+    return None
+
+
+@dataclasses.dataclass
+class Page:
+    slug: str
+    title: str
+    ranges: list[tuple[int, int]]
+    kind: str                       # "index", "front", "unit"
+    parent: str | None = None
+    children: list[str] = dataclasses.field(default_factory=list)
+
+
+@dataclasses.dataclass
+class Plan:
+    """An edition's pages and where each anchor lies: `anchors[(token, id)]` is (page slug, line)."""
+    edition: int
+    lines: list[str]
+    pages: list[Page]
+    anchors: dict[tuple[int, str], tuple[str, int]]
+
+    def page(self, slug: str) -> Page:
+        return next(p for p in self.pages if p.slug == slug)
+
+
+def clean_title(line: str) -> str:
+    return re.sub(r"\s+", " ", _MARKUP.sub("", line.lstrip("#").strip())).strip()
+
+
+def _unit_slug(edition: int, locator: str) -> str:
+    if edition == 1985:
+        head, *rest = locator.split(".")
+        word = "section" if re.fullmatch(r"[IVX]+", head) else "appendix"
+        return "-".join([word, head.lower(), *rest])
+    head, *rest = locator.split(".")
+    word = "clause" if head.isdigit() else "annex"
+    return "-".join([word, head.lower(), *rest])
+
+
+def _children(regions, locator: str) -> list[tuple[str, int]]:
+    """(locator, start) of each direct subclause of `locator`, in order, its first region only."""
+    depth = locator.count(".") + 1
+    seen: dict[str, int] = {}
+    for loc, _t, s, _e in regions:
+        if loc.startswith(locator + ".") and loc.count(".") == depth and loc not in seen:
+            seen[loc] = s
+    return sorted(seen.items(), key=lambda kv: kv[1])
+
+
+def _size(lines: list[str], s: int, e: int) -> int:
+    return sum(len(x) + 1 for x in lines[s:e])
+
+
+def _split(edition: int, lines: list[str], regions, locator: str, s: int, e: int, title: str,
+           parent: str | None, out: list[Page]) -> None:
+    slug = _unit_slug(edition, locator)
+    page = Page(slug, title, [(s, e)], "unit", parent)
+    out.append(page)
+    kids = [(loc, start) for loc, start in _children(regions, locator) if s <= start < e]
+    if _size(lines, s, e) <= LIMIT or not kids:
+        return
+    page.ranges = [(s, kids[0][1])]
+    for k, (loc, start) in enumerate(kids):
+        end = kids[k + 1][1] if k + 1 < len(kids) else e
+        page.children.append(_unit_slug(edition, loc))
+        _split(edition, lines, regions, loc, start, end, f"{loc} {_heading_words(lines[start])}",
+               slug, out)
+
+
+def _heading_words(line: str) -> str:
+    """A heading's words without its number."""
+    return re.sub(r"^[0-9A-Z]+(?:\.[0-9]+)*\.?\s+", "", clean_title(line)).strip()
+
+
+@functools.lru_cache(maxsize=None)
+def plan(edition: int, repo: Path = REPO) -> Plan:
+    """The pages of `edition` and every anchor's page (module docstring)."""
+    loaded = citation.regions(edition, repo)
+    if loaded is None:
+        raise SystemExit(f"FATAL: the {edition} transcription is not in this tree")
+    lines, regions = loaded
+    preface_end = next(i for i, l in enumerate(lines) if i > 0 and l.startswith("# "))
+    top = [(loc, s, e) for loc, _t, s, e in regions if "." not in loc and not loc.startswith("p.")]
+    pages: list[Page] = [Page("index", f"{EDITIONS[edition]} (transcription)", [(0, preface_end)], "index")]
+    first = min(s for _l, s, _e in top)
+    pages.append(Page("front-matter", f"{EDITIONS[edition]}: front matter", [(preface_end, first)], "front"))
+    tail = len(lines)
+    if edition == 1985:
+        heads = [(next(i for i, l in enumerate(lines) if l.startswith(prefix)), slug, title)
+                 for prefix, slug, title in AMENDMENTS_85]
+        tail = heads[0][0]
+    ordered = sorted(top, key=lambda t: t[1])
+    for k, (loc, s, _e) in enumerate(ordered):
+        e = ordered[k + 1][1] if k + 1 < len(ordered) else tail
+        word = "Section" if edition == 1985 and re.fullmatch(r"[IVX]+", loc) else (
+            "Appendix" if edition == 1985 else ("Clause" if loc.isdigit() else "Annex"))
+        title = clean_title(lines[s]) if edition == 1985 else f"{word} {loc} {_heading_words(lines[s])}".strip()
+        _split(edition, lines, regions, loc, s, e, title or f"{word} {loc}", None, pages)
+    if edition == 1985:
+        for k, (start, slug, title) in enumerate(heads):
+            end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+            pages.append(Page(slug, title, [(start, end)], "unit"))
+    owner: list[str | None] = [None] * len(lines)
+    for p in pages:
+        for s, e in p.ranges:
+            for i in range(s, e):
+                owner[i] = p.slug
+    anchors: dict[tuple[int, str], tuple[str, int]] = {}
+
+    def place(token: int, aid: str, line: int) -> None:
+        if (token, aid) not in anchors and 0 <= line < len(lines) and owner[line]:
+            anchors[(token, aid)] = (owner[line], line)
+
+    for token in citation.printed_with(edition):
+        loaded_t = citation.regions(token, repo)
+        if loaded_t is None:
+            continue
+        starts: dict[str, int] = {}
+        for loc, _t, s, _e in loaded_t[1]:
+            starts.setdefault(loc, s)
+            place(token, anchor(loc), s)
+        book = cite.rule_book(token, repo)
+        for loc, rules in book.rules.items():
+            for r in rules:
+                place(token, anchor(loc, r.designator), r.lines[0] if r.lines else starts.get(loc, -1))
+    return Plan(edition, lines, pages, anchors)
+
+
+def target(c: citation.Citation, repo: Path = REPO) -> tuple[int, str, str] | None:
+    """(edition, page slug, anchor id) of the place a citation names, or None when no anchor is that citation's."""
+    edition = citation.SOURCE_EDITION.get(c.edition, c.edition)
+    if edition not in EDITIONS:
+        return None
+    p = plan(edition, repo)
+    rule = base_designator(c.rule)
+    for aid in ([anchor(c.locator, rule)] if rule else []) + [anchor(c.locator)]:
+        hit = p.anchors.get((c.edition, aid))
+        if hit:
+            return edition, hit[0], aid
+    return None
+
+
+def url(c: citation.Citation | str, repo: Path = REPO) -> str | None:
+    """THE URL of a citation, relative to the manual's root (`standard/1985/section-vi-6/#vi-6-19-4-gr3`), or None."""
+    if isinstance(c, str):
+        c = citation.parse(c)
+    t = target(c, repo)
+    return None if t is None else f"standard/{t[0]}/{t[1]}/#{t[2]}"
+
+
+def relative(from_url: str, to_url: str) -> str:
+    """A link from the page at `from_url` (a manual URL like `reference/1985/data-division/picture-clause/`) to `to_url`."""
+    depth = len([s for s in from_url.split("/") if s])
+    return "../" * depth + to_url
+
+
+def link(c: citation.Citation | str, from_url: str, repo: Path = REPO, text: str | None = None) -> str:
+    """A Markdown link to a citation's anchor from the page at `from_url`; the citation alone when it has no anchor."""
+    shown = text or (c if isinstance(c, str) else citation.render(c))
+    u = url(c, repo)
+    return f"[{shown}]({relative(from_url, u)})" if u else shown
+
+
+# ── rendering ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _block_starts(lines: list[str], s: int, e: int) -> dict[int, int]:
+    """For each line of [s, e) inside a block an anchor cannot sit in (a fence, a <pre>, an HTML table, a pipe table, an
+    indented code line), the line that opens the block."""
+    out: dict[int, int] = {}
+    i = s
+    while i < e:
+        line = lines[i]
+        stripped = line.lstrip()
+        end = None
+        if stripped.startswith("```"):
+            end = next((j for j in range(i + 1, e) if lines[j].lstrip().startswith("```")), e - 1)
+        elif re.match(r"<pre\b", stripped, re.I):
+            end = next((j for j in range(i, e) if "</pre>" in lines[j].lower()), e - 1)
+        elif re.match(r"<table\b", stripped, re.I):
+            end = next((j for j in range(i, e) if "</table>" in lines[j].lower()), e - 1)
+        elif stripped.startswith("|"):
+            end = i
+            while end + 1 < e and lines[end + 1].lstrip().startswith("|"):
+                end += 1
+        elif line.startswith("    ") and stripped:
+            end = i
+        if end is not None:
+            for j in range(i, end + 1):
+                out[j] = i
+            i = end + 1
+        else:
+            i += 1
+    return out
+
+
+def _tags(ids: list[str]) -> str:
+    return "".join(f'<a id="{a}"></a>' for a in ids)
+
+
+def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]]) -> list[str]:
+    """Lines [s, e) with each anchor of `at` (line -> ids) placed, and each `## Page N` heading made a page marker."""
+    blocks = _block_starts(lines, s, e)
+    placed: dict[int, list[str]] = {}
+    before: dict[int, list[str]] = {}
+    for line_no, ids in at.items():
+        if not s <= line_no < e:
+            continue
+        if line_no in blocks:
+            before.setdefault(blocks[line_no], []).extend(ids)
+        else:
+            placed.setdefault(line_no, []).extend(ids)
+    out: list[str] = []
+    for i in range(s, e):
+        line = lines[i]
+        if i in before:
+            out += ["", _tags(before[i]), ""]
+        ids = placed.get(i, [])
+        if m := PAGE_HEADING.match(line):
+            out += [f'<p class="spec-page" id="page-{m[1]}">{_tags(ids)}Page {m[1]}</p>', ""]
+            continue
+        if ids:
+            tags = _tags(ids)
+            if m := re.match(r"^(#{1,6}\s+|\s*>\s?|\s*(?:[-*+]|\d+[.)])\s+)", line):
+                line = line[:m.end()] + tags + line[m.end():]
+            elif line.strip():
+                lead = len(line) - len(line.lstrip())
+                line = line[:lead] + tags + line[lead:]
+            else:
+                line = tags
+        out.append(line)
+    return out
+
+
+def page_text(p: Plan, page: Page, order: int) -> str:
+    """The Markdown of one page of the appendix."""
+    at: dict[int, list[str]] = {}
+    for (_token, aid), (slug, line) in sorted(p.anchors.items(), key=lambda kv: kv[1][1]):
+        if slug == page.slug:
+            at.setdefault(line, []).append(aid)
+    doc = EDITIONS[p.edition]
+    description = (f"The transcription of {doc}, published as an appendix of the WiseOwl COBOL manual."
+                   if page.kind == "index" else f"{page.title}: the transcription of {doc}.")
+    head = ref_pages.frontmatter(page.title, description, order)
+    note = (f"<!-- GENERATED by scripts/docs/ref_standard.py from {_source_name(p.edition)}: never edit this page; "
+            "repair the transcription. -->\n\n")
+    body: list[str] = []
+    for s, e in page.ranges:
+        body += render_lines(p.lines, s, e, at)
+    if page.kind == "index":
+        body += ["", "## Contents", ""]
+        body += [f"- [{q.title}]({q.slug}/)" for q in p.pages if q.kind != "index" and q.parent is None]
+    elif page.children:
+        body += ["", "## Subclauses on their own pages", ""]
+        body += [f"- [{p.page(c).title}](../{c}/)" for c in page.children]
+    return head + note + "\n".join(body).rstrip("\n") + "\n"
+
+
+def _source_name(edition: int) -> str:
+    return {1985: "specs/ANSI_COBOL_1985.md"}.get(edition, f"specs/ISO_COBOL_{edition}.md")
+
+
+def write(edition: int, root: Path = REPO) -> int:
+    p = plan(edition, root)
+    target_dir = root / OUT / str(edition)
+    wrote = 0
+    keep = set()
+    for order, page in enumerate(p.pages):
+        path = target_dir / f"{page.slug}.md"
+        keep.add(path.name)
+        wrote += ref_pages.write_if_changed(path, page_text(p, page, order))
+    for old in target_dir.glob("*.md"):
+        if old.name not in keep:
+            old.unlink()
+    print(f"standard {edition}: {len(p.pages)} pages ({wrote} written), {len(p.anchors)} anchors")
+    return 0
+
+
+def self_test() -> list[str]:
+    failures: list[str] = []
+
+    def arm(name: str, got: object, want: object) -> None:
+        if got != want:
+            failures.append(f"{name}: got {got!r}, wanted {want!r}")
+
+    arm("a rule's anchor", anchor("VI.6.19.4", "GR3"), "vi-6-19-4-gr3")
+    arm("a page's anchor", anchor("p.VI-20"), "p-vi-20")
+    arm("a sub-list rule's anchor", anchor("14.9.6.3", "GRL2.1"), "14-9-6-3-grl2-1")
+    arm("a sub-item names its rule", base_designator("GR6d.2"), "GR6")
+    arm("a sub-list sub-item names its rule", base_designator("GRL2.4d.1"), "GRL2.4")
+    arm("a format names its clause", base_designator("Format 2"), None)
+    arm("a table row is a unit", base_designator("Table 1 row 2"), "Table 1 row 2")
+    arm("a link climbs to the root", relative("reference/1985/a/b/", "standard/1985/x/#y"), "../../../../standard/1985/x/#y")
+    lines = ["# Title", "", "(1) First rule.", "", "| a | b |", "|---|---|", "| 1 | 2 |", "", "## Page 7", "",
+             "<pre>", "MOVE x", "</pre>", "- item"]
+    out = render_lines(lines, 0, len(lines), {0: ["t"], 2: ["r1"], 6: ["row"], 8: ["p-7"], 11: ["fmt"], 13: ["li"]})
+    arm("a heading's anchor follows its hashes", out[0], '# <a id="t"></a>Title')
+    arm("a paragraph's anchor opens it", out[2], '<a id="r1"></a>(1) First rule.')
+    arm("a table row's anchor goes before the table", out[4:7], ["", '<a id="row"></a>', ""])
+    arm("a page heading becomes a marker", any(l == '<p class="spec-page" id="page-7"><a id="p-7"></a>Page 7</p>' for l in out), True)
+    arm("a <pre> line's anchor goes before the <pre>", '<a id="fmt"></a>' in out and out.index('<a id="fmt"></a>') < out.index("<pre>"), True)
+    arm("a list item's anchor follows its marker", out[-1], '- <a id="li"></a>item')
+    p = plan(1985)
+    arm("the 1985 index opens with the Preface", p.lines[p.page("index").ranges[0][0]], "# Preface")
+    for cited, want in (("§1985:VI.6.19.4 GR3", "vi-6-19-4-gr3"), ("§1985:VI.6.19", "vi-6-19"),
+                        ("§1989:A.2.5.3 AR1", "a-2-5-3-ar1"), ("§1985:VI.6.19.4 GR4b.1", "vi-6-19-4-gr4")):
+        got = url(cited)
+        arm(f"{cited} has its anchor", got is not None and got.endswith("#" + want), True)
+    arm("an amendment's rule is on the amendment page", (url("§1989:A.2.5.3 AR1") or "").startswith("standard/1985/amendment-1/"), True)
+    covered = sorted(i for page in p.pages for s, e in page.ranges for i in range(s, e))
+    arm("the 1985 pages partition the transcription", covered == list(range(len(p.lines))), True)
+    return failures
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--write", action="store_true")
+    group.add_argument("--url")
+    group.add_argument("--self-test", action="store_true")
+    parser.add_argument("--edition", type=int, choices=sorted(EDITIONS))
+    parser.add_argument("--root", type=Path, default=REPO)
+    args = parser.parse_args()
+    if args.self_test:
+        failures = self_test()
+        for f in failures:
+            print(f"FAIL  {f}")
+        print(f"=== REF STANDARD: SELF-TEST {'FAIL' if failures else 'PASS'} ===")
+        return 1 if failures else 0
+    if args.url:
+        u = url(args.url, args.root)
+        print(u or f"no anchor for {args.url}")
+        return 0 if u else 1
+    for edition in [args.edition] if args.edition else sorted(EDITIONS):
+        write(edition, args.root)
+    return 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

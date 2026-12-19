@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0310",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0310",
+      "severity": "error",
+      "title": "Missing BY keyword. INDEXED BY requires 'INDEXED BY <index-name>'."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL6001",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "capacity-register-receiving",
+      "severity": "error",
+      "title": "The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a receiving operand other than of a variable-table SET statement. §2023:13.18.38.3 SR32: \"Data-name-3 shall not be referenced as a receiving item, except as the operand of a variable-table format SET statement.\"",
+      "rule": "ISO §2023:13.18.38.3 SR32",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

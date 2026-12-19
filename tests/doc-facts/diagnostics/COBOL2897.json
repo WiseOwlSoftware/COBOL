@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2897",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "reserve-areas-beyond-limit",
+      "severity": "error",
+      "title": "The RESERVE clause asks for more input-output areas than this implementation can allocate: a file connector's areas are one buffer of 4,096 bytes per area, and the limit is 524,287 areas. ISO §2023:4.2.15: 'A conforming implementation may place such limits.' §2023:12.4.5.14.3 GR1 requires the number allocated to equal integer-1, so the count is never reduced; write a smaller integer-1. The limit is documented in docs/CONFORMANCE.md DOC-A.1-164.",
+      "rule": "ISO §2023:4.2.15; §2023:12.4.5.14.3 GR1",
+      "rule1985": "§1985:VII.2.9.3 GR1"
+    }
+  ]
+}

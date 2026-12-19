@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2392",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "contained-report-file-not-global",
+      "severity": "error",
+      "title": "A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a containing program, and the file description entry associated with that report does not contain a GLOBAL clause. ISO §2023:14.9.21.3 SR2 / §2023:14.9.46.3 SR2 / §2023:14.9.16.3 SR4: \"If report-name-1 is defined in a containing program, the file description entry associated with report-name-1 shall contain a GLOBAL clause\"; §2023:14.9.16.3 SR3 says the same of a detail group's report and file. Add IS GLOBAL to the FD.",
+      "rule": "ISO §2023:14.9.16.3 SR3/SR4 · §2023:14.9.21.3 SR2 · §2023:14.9.46.3 SR2",
+      "rule1985": "§1985:X.4.6.4 GR2 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1"
+    }
+  ]
+}

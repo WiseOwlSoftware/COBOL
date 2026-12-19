@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2273",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "prototype-order",
+      "severity": "error",
+      "title": "A program prototype or function prototype is written after a program, function, class or interface definition. ISO §2023:10.6.2 SR1: \"Within a compilation group, function-prototypes and program-prototypes shall precede all other types of source units.\"",
+      "rule": "ISO §2023:10.6.2 SR1",
+      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    }
+  ]
+}

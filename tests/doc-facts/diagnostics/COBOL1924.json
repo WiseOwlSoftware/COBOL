@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1924",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "object-reference-active-class-placement",
+      "severity": "error",
+      "title": "ISO §2023:13.18.60.3 syntax rule 16: \"The ACTIVE-CLASS phrase may be specified only in a factory definition, an instance definition, or the linkage or local-storage section of a method definition.\" USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS binds the item to the class of the object that invoked the containing method, so outside a class definition — or in a method's WORKING-STORAGE, which is per-class static storage rather than per-activation — there is no such class to bind to.",
+      "rule": "ISO §2023:13.18.60.3 SR16 / §2023:13.18.60.4 GR22e",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

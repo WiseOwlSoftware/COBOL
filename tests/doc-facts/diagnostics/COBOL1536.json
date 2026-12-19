@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1536",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "type-level-77-not-elementary",
+      "severity": "error",
+      "title": "A level 77 item references a type that is not elementary. §2023:13.18.57.3 SR7: \"If the subject of the entry is a level 77 item, type-name-1 shall be an elementary item.\"",
+      "rule": "ISO §2023:13.18.57.3 SR7",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

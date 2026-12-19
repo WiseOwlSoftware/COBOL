@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1955",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-editing-literal-class",
+      "severity": "error",
+      "title": "ISO §2023:13.18.40.3 SR9, first sentence: \"If USAGE IS NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N', literal-1, literal-2, and literal-3 shall be national literals. Otherwise, literal1, literal-2, and literal-3 shall be alphanumeric literals.\" The two conditions that make the subject national are the same two that make it a category-national or category-national-edited item (§2023:13.18.40.4 GR9/GR10 with §2023:13.18.60.3 SR13a), so the insertion characters a PICTURE EDITING phrase supplies are of the same class as the positions they occupy (GR2: \"When the usage of the item being edited is national, the value is the national character representation\"). Both halves are refused: a national literal in `PIC XXTXX EDITING \"T\" IS N\":\"` and an alphanumeric literal in `PIC NNTNN EDITING \"T\" IS \":\"`. SR9's second sentence — 50 characters — is COBOL1594.",
+      "rule": "ISO §2023:13.18.40.3 SR9",
+      "no1985Rule": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

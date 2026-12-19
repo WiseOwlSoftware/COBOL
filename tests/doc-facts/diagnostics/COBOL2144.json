@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2144",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-expression-operand-section",
+      "severity": "error",
+      "title": "An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not admit. §2023:13.18.53.3 SR4 says of SOURCE: \"Identifier-1 specifies a data item defined in any section of the data division. If identifier-1 specifies a report section item, it shall be a report counter identifier or a sum counter defined in the current report. This same Syntax rule applies to any identifier appearing in arithmetic-expression-1.\" §2023:13.18.54.3 SR6 says of SUM: \"If the addend is arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data division other than the report section.\" The two clauses draw the line in different places and each is enforced against its own rule.",
+      "rule": "ISO §2023:13.18.53.3 / §2023:13.18.54.3",
+      "rule1985": "§1985:XIII.3.18.3 SR1 / §1985:XIII.3.19.2"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2198",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-usage-not-display-or-national",
+      "severity": "error",
+      "title": "A USAGE clause associated with a report group item specifies neither DISPLAY nor NATIONAL. ISO §2023:13.18.60.3 SR7: \"Only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated with a report group item.\" The same code carries SR2's group/subordinate agreement (\"the same usage shall be specified in both entries\"), which is what makes §2023:13.18.60.4 GR1's inheritance of a group entry's usage unambiguous.",
+      "rule": "ISO §2023:13.18.60.3 SR7 / SR2",
+      "rule1985": "§1985:XIII.3.21.3 SR3"
+    }
+  ]
+}

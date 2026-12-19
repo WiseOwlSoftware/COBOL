@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1794",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "externalized-name-literal",
+      "severity": "error",
+      "title": "The literal of an identification-division AS phrase. ISO §2023:11.10.3 syntax rule 1 (PROGRAM-ID), §2023:11.5.3 syntax rule 1 (FUNCTION-ID), §2023:11.6.3 syntax rule 1 (INTERFACE-ID) and §2023:11.7.3 syntax rule 1 (METHOD-ID) all read: \"Literal-1 shall be an alphanumeric literal or a national literal and shall be neither a figurative constant nor a zero-length literal.\" §2023:11.3.3 syntax rule 1 (CLASS-ID) states the same rule WITHOUT the zero-length exclusion — \"shall be an alphanumeric literal or a national literal and shall not be a figurative constant\" — and that asymmetry is honoured exactly.",
+      "rule": "ISO §2023:11.10.3 SR1 / §2023:11.5.3 SR1 / §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1",
+      "no1985Rule": "Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}
