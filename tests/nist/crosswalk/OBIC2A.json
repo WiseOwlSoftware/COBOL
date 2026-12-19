@@ -1,5 +1,24 @@
 {
  "program": "OBIC2A",
  "edition": "85",
- "units": []
+ "units": [
+  {
+   "unit": "IC-SORT-TEST",
+   "lines": [
+    226
+   ],
+   "feature": "SORT IN SUBPROGRAM",
+   "ansi": null,
+   "disposition": "rows",
+   "basis": "adjudicated: OBIC2A SORTs in a segmented subprogram, its input procedure RELEASEing the records and its output procedure RETURNing them, and checks each key against the sequence the KEY phrase requires before OBIC3A prints the result (§1985:XI.4.4.4 GR2, GR3, GR6, GR8, GR11, GR14); the rows PB7185 adjudicated at OBIC3A's printing site (line 333) for this test (PB7189)",
+   "rows": [
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-11",
+    "1985-GR-XI.4.4.4-14"
+   ]
+  }
+ ]
 }

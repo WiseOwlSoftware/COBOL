@@ -1,5 +1,20 @@
 {
  "program": "OBIC1A",
  "edition": "85",
- "units": []
+ "units": [
+  {
+   "unit": "CALL-MAIN-IC",
+   "lines": [
+    67
+   ],
+   "feature": "CONTROL RETURNED",
+   "ansi": null,
+   "disposition": "rows",
+   "basis": "adjudicated: OBIC1A CALLs OBIC2A, whose STOP RUN ends the run unit, so control never returns to CALL-FAIL, whose moves to PARAGRAPH-NAME and the FAIL result OBIC3A prints report a failure only if it does (§1985:X.5.2.4 GR2, §1985:VI.6.24.4 GR1); the rows PB7185 adjudicated at OBIC3A's printing site (line 333) for this test (PB7189)",
+   "rows": [
+    "1985-GR-X.5.2.4-2",
+    "1985-GR-VI.6.24.4-1"
+   ]
+  }
+ ]
 }
