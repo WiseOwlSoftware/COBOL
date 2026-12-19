@@ -158,6 +158,10 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
     expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
+    case.write_text("*> source-format: free\n" + src, encoding="utf-8", newline="")
+    line5, new5, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n")
+    expect("a free-form test is skipped, never run as fixed form", line5.startswith("SKIP") and "free-form" in line5
+           and new5 is None, line5)
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
@@ -392,6 +396,11 @@ def case_22_an_expected_output_that_differs_by_edition_is_proved_by_its_own_run(
     T.verdict(case, root / "work", run)
     expect.equal("`accept: {from: 85}` is 85 and every later edition (design section 3.5): the first two are run",
                  ran[:2], ["85", "2002"])
+    case.write_text(src.replace("accept: [85, 2002, 2023]", "accept: [2002]"), encoding="utf-8", newline="")
+    case.with_suffix(".85.out").unlink()
+    ran.clear()
+    line3, _, _ = T.verdict(case, root / "work", run)
+    expect.equal("a test accepted at 2002 alone is proved at 2002 and never run at 85", [line3, ran], ["OK   t.cob", ["2002"]])
     case.write_text(src, encoding="utf-8", newline="")
     case.with_name("t.9=one.out").write_text("1\n", encoding="utf-8", newline="")
     line2, _, _ = T.verdict(case, root / "work", run)
