@@ -40,65 +40,7 @@ There are two fixes:
 ## Example
 
 <!-- hand:example -->
-This program declares a procedure for `EC-EXTERNAL`, and is compiled at `--std 2014`:
+<!-- example: none: blocked by PB7363: its summary says the code covers the 2023-only families, but it is also drawn at --std 85 for every COBOL-2002 exception-name -->
 
-```cobol edition=2014 format=fixed expect=COBOL0878
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ECLATER.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       EXTERNAL-HANDLER SECTION.
-           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
-       EXTERNAL-PARAGRAPH.
-           DISPLAY "EXTERNAL MISMATCH".
-       END DECLARATIVES.
-       MAIN-SECTION SECTION.
-       MAIN-PARAGRAPH.
-           DISPLAY "STARTED"
-           STOP RUN.
-```
-
-The same program compiles at `--std 2023`. No exception occurs, so the declarative does not run:
-
-```cobol edition=2023 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ECLATER.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       EXTERNAL-HANDLER SECTION.
-           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
-       EXTERNAL-PARAGRAPH.
-           DISPLAY "EXTERNAL MISMATCH".
-       END DECLARATIVES.
-       MAIN-SECTION SECTION.
-       MAIN-PARAGRAPH.
-           DISPLAY "STARTED"
-           STOP RUN.
-```
-
-```text
-STARTED
-```
-
-At COBOL-2014 the program names a family that edition has, here `EC-DATA`:
-
-```cobol edition=2014 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ECNOW.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       DATA-HANDLER SECTION.
-           USE AFTER EXCEPTION CONDITION EC-DATA.
-       DATA-PARAGRAPH.
-           DISPLAY "DATA EXCEPTION".
-       END DECLARATIVES.
-       MAIN-SECTION SECTION.
-       MAIN-PARAGRAPH.
-           DISPLAY "STARTED"
-           STOP RUN.
-```
-
-```text
-STARTED
-```
+A USE AFTER EXCEPTION CONDITION statement compiled at `--std 2014` that names `EC-EXTERNAL`, a family COBOL-2023 introduced, draws this code.
 <!-- /hand:example -->

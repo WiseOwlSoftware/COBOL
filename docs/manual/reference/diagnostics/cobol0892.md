@@ -43,57 +43,7 @@ PICTURE.
 ## Example
 
 <!-- hand:example -->
-This program writes a figurative constant as the currency sign:
+<!-- example: none: blocked by PB7365: its summary leaves out SR18, the figurative constant this code reports -->
 
-```cobol edition=85 format=fixed expect=COBOL0892
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURFORM.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS QUOTE.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           DISPLAY "PRICES"
-           STOP RUN.
-```
-
-This one gives the PICTURE SYMBOL phrase two characters:
-
-```cobol edition=2023 format=fixed expect=COBOL0892
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURFORM.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "EU".
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           DISPLAY "PRICES"
-           STOP RUN.
-```
-
-The corrected program names one character, `U`, for the string `EUR`. The edited item shows the string and the value
-with its leading zero suppressed:
-
-```cobol edition=2023 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURFORM.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  PRICE-OUT       PIC UZZ9.99.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           MOVE 19.99 TO PRICE-OUT
-           DISPLAY PRICE-OUT
-           STOP RUN.
-```
-
-```text
-EUR 19.99
-```
+A CURRENCY SIGN clause that writes a figurative constant, or a PICTURE SYMBOL phrase of two characters, draws this code.
 <!-- /hand:example -->

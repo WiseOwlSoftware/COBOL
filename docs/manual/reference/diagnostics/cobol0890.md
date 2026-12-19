@@ -45,65 +45,7 @@ written with the PICTURE SYMBOL phrase, which names the one character that stand
 ## Example
 
 <!-- hand:example -->
-This program writes a two-character currency sign at COBOL-85:
+<!-- example: none: blocked by PB7365: its summary names the SR22 excluded characters, which are reported as COBOL0891 -->
 
-```cobol edition=85 format=fixed expect=COBOL0890
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURSIGN.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "##".
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           DISPLAY "PRICES"
-           STOP RUN.
-```
-
-The corrected program uses one character. The `#` is inserted in the leftmost position, and the leading zero of 012
-is replaced by a space:
-
-```cobol edition=85 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURSIGN.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "#".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  PRICE-OUT       PIC #ZZ9.99.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           MOVE 12.5 TO PRICE-OUT
-           DISPLAY PRICE-OUT
-           STOP RUN.
-```
-
-```text
-# 12.50
-```
-
-From COBOL-2002 the PICTURE SYMBOL phrase makes `U` stand for the three-character string `EUR`:
-
-```cobol edition=2002 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURSIGN.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  PRICE-OUT       PIC UZZ9.99.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           MOVE 12.5 TO PRICE-OUT
-           DISPLAY PRICE-OUT
-           STOP RUN.
-```
-
-```text
-EUR 12.50
-```
+A CURRENCY SIGN clause whose literal has two characters, compiled at `--std 85`, draws this code.
 <!-- /hand:example -->
