@@ -199,7 +199,14 @@ Each generator writes its chapter from the source it names, so a generated regio
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
   (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in
   the reference format its info string states, runs it, and requires the page's `text` block exactly. The writer
-  derives that output from the standard, never from the compiler alone.
+  derives that output from the standard, never from the compiler alone;
+- an example whose info string adds `expect=CODE[,CODE...]` is a program that draws diagnostics: it is extracted to the
+  same file (`diagnostic_examples`, each code with the severity of its `tests/doc-facts/diagnostics/<CODE>.json`), and
+  `ReferenceExamplesTests` requires its compilation to report exactly those codes at those severities, failing when one
+  is an error and succeeding when all are warnings. On a diagnostics page every `expect=` names the page's own code,
+  the example that runs is the corrected form and must compile with no diagnostic, and a written Example region prints
+  both, or carries `<!-- example: none: reason -->` for a code no single source file can draw (CONTRIBUTING.md,
+  "Diagnostics pages").
 
 `python scripts/doc_audits.py --reference-coverage` counts the TODO markers each reference page still carries: a report,
 and a failure only with `--strict`, which the documentation's first release turns on.

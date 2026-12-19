@@ -23,13 +23,78 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string writes a repetition factor, an unsigned integer in parentheses, after a symbol that COBOL-85
+does not let repeat. [§1985:VI.5.9.4 GR7](../../../standard/1985/section-vi-5/#vi-5-9-4-gr7) gives the factor only to the symbols A , X 9
+P Z * B / 0 + - and the currency symbol, so `S(1)`, `V(1)` and `CR(1)` are not COBOL-85 character-strings, even with a
+factor of 1.
+
+The rule is COBOL-85's alone. COBOL-2002 lets the factor follow any symbol
+([§2002:13.16.38.2 SR7](../../../standard/2002/clause-13-16-38/#13-16-38-2-sr7)), so the same PICTURE compiles at
+`--std 2002` and later.
+
+To fix it, write the symbol without the factor: `S9(3)` in place of `S(1)9(3)`. Or compile at `--std 2002` or later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a repetition factor after `S`, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL7078
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICREP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S(1)9(3).
+       01  BALANCE-OUT     PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -42 TO BALANCE
+           MOVE BALANCE TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+The corrected program writes `S` once, with no factor. The edited item shows the minus sign and the value with its
+leading zero suppressed:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICREP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S9(3).   
+       01  BALANCE-OUT     PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -42 TO BALANCE
+           MOVE BALANCE TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+- 42
+```
+
+The original program compiles unchanged at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICREP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S(1)9(3).
+       01  BALANCE-OUT     PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -42 TO BALANCE
+           MOVE BALANCE TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+- 42
+```
 <!-- /hand:example -->

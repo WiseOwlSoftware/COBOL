@@ -23,13 +23,50 @@ A relation condition references no variable. [§1985:VI.6.3.1.1](../../../standa
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Both operands of a relation condition are literals, figurative constants or arithmetic expressions built only of
+literals, so the condition has the same value on every run.
+[§1985:VI.6.3.1.1](../../../standard/1985/section-vi-6/#vi-6-3-1-1) says: "The relation condition must contain at least one reference to
+a variable." WiseOwl COBOL compiles the program and evaluates the relation as written; the warning tells you that the
+source is outside the 1985 standard. A constant condition is often a debugging switch left in place, or a data-name
+typed as a literal.
+
+To fix it, compare a data item: keep the switch in a data item and test that. From `--std 2002` the same rule is
+reported as [COBOL3146](../cobol3146/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a condition that is always true. It compiles, with the warning:
+
+```cobol edition=85 format=fixed expect=COBOL7609
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITREL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF 1 = 1
+               DISPLAY "TEST RUN"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program holds the switch in a data item, so the relation references a variable:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-MODE        PIC X VALUE "T".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF RUN-MODE = "T"
+               DISPLAY "TEST RUN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+TEST RUN
+```
 <!-- /hand:example -->
