@@ -854,9 +854,9 @@ Statement arithmetic (ADD/SUB/MUL/DIV with GIVING) enforces the composite-of-ope
 
 Mined from legacy ArithmeticLowerer.LowerDivide: it divides into a `decimal` accumulator (28-29 sig digits) then rescales to the receiver only on the final store. Reproduce with guardScale = max(receiver scales, operand scales) + DIV_GUARD_DIGITS(=14); RoundDiv at guardScale, then TryStore rounds once to the receiver scale per the ROUNDED mode. REMAINDER (DIVIDE…REMAINDER): quotient truncated to GIVING's fraction-digits (NOT rounded), remainder = dividend − quotient×divisor at the GIVING scale (legacy ComputeCobolRemainder / IrCobolRemainder uses givingFracDigits, no rounding).
 
-**The subsidiary quotient's sign is the edition's (`ArithmeticEmitter.UnsignedSubsidiary`).** From 2002 it is always signed (§2002:14.8.11.3 GR6c, §2023:14.9.12.4 GR6c); at --std 85 §1985:VI.6.11.4 GR6 gives the intermediate field "the same presence or absence of a sign as the quotient (identifier-3)", so an identifier-3 with no sign (`PicInfo.HoldsSign` false: no `S`, no `+ - CR DB` in an edited mask) forms the remainder from the absolute value of the quotient, whatever lane formed it: `DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER` gives -20 at 85, -2 from 2002.
+**The subsidiary quotient's sign is the edition's (`DivideRemainderEmitter.UnsignedSubsidiary`).** From 2002 it is always signed (§2002:14.8.11.3 GR6c, §2023:14.9.12.4 GR6c); at --std 85 §1985:VI.6.11.4 GR6 gives the intermediate field "the same presence or absence of a sign as the quotient (identifier-3)", so an identifier-3 with no sign (`PicInfo.HoldsSign` false: no `S`, no `+ - CR DB` in an edited mask) forms the remainder from the absolute value of the quotient, whatever lane formed it: `DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER` gives -20 at 85, -2 from 2002.
 
-**DIVIDE ... GIVING ... REMAINDER has one kernel per lane (`ArithmeticEmitter.EmitDivideRemainder`).** §2023:14.9.12.4
+**DIVIDE ... GIVING ... REMAINDER has one kernel per lane (`DivideRemainderEmitter.EmitDivideRemainder`).** §2023:14.9.12.4
 GR1/GR7 define the quotient and the remainder as SDIDI expressions under standard-decimal arithmetic and GR6 c) derives the
 subsidiary quotient from that quotient by truncation, so the STANDARD / STANDARD-DECIMAL lane forms the quotient
 (`CobolDec.Div` over each operand's `DecOperand` lift), the subsidiary quotient (`CobolDec.SubsidiaryQuotient`: truncated
@@ -883,7 +883,7 @@ The native lane's subsidiary quotient carries the quotient's own digit bound (`N
 rule the nested quotient states) into the back-multiply.
 ⛔ **A native sender on the EXACT WIDE form (a nested product or a FUNCTION value past the Int128 carrier, `NumX.Wide` /
 `NumX.Exact`, no binary64) forms its subsidiary quotient from the operands' EXACT values** (
-`ArithmeticEmitter.TakesExactSubsidiary`, `NumericRenderer.ExactSubsidiaryQuotient`, `CobolExact.SubsidiaryQuotient`): the exact
+`DivideRemainderEmitter.TakesExactSubsidiary`, `NumericRenderer.ExactSubsidiaryQuotient`, `CobolExact.SubsidiaryQuotient`): the exact
 quotient truncated toward zero at identifier-3's scale with every integer digit, an exact value that GR7's back-multiply and
 subtraction keep exact. The stored quotient is the final transfer's, `FinalQuotient`, held to the SDIDI's 34 digits
 (`CobolExact.DivToOdd`), and truncating THAT at the scale gave a subsidiary quotient of 34 digits: `DIVIDE FUNCTION ABS (A * A * A + 4321)
@@ -894,7 +894,7 @@ the SDIDI's 34-digit quotient (§2023:14.9.12.4 GR1 names the SDIDI expression; 
 still the 34-digit image's low-order digits (a lead, not a rule).
 
 **The subsidiary quotient is identifier-3's SHAPE under truncation, one arm per form (
-`ArithmeticEmitter.SubsidiaryShapeOf`, `SubsidiaryForm`).** §2023:14.9.12.4 GR6c gives it "the same number of digits and the same
+`DivideRemainderEmitter.SubsidiaryShapeOf`, `SubsidiaryForm`).** §2023:14.9.12.4 GR6c gives it "the same number of digits and the same
 decimal point location as" identifier-3, which only a fixed-point item has in the sense the old (scale, digit cap) pair
 modelled. A FIXED-POINT identifier-3 keeps its decimal point location, and no digit cap (above). A FLOATING-POINT numeric-edited identifier-3 (`PIC +9.99E+99`)
 has a significand of `SigDigits` digits at an exponent and no decimal point location, so its subsidiary quotient is the
@@ -1078,7 +1078,7 @@ fraction and its full magnitude, so `NumericRenderer.LandedAmount` leaves an SDI
 `NumX.Carrier` into the runtime's `SetAmount.Land(CobolDec, …)` overload (at scale 6 a 1E-20 fraction vanished and
 `10 ** 40` ended the run with EC-SIZE-OVERFLOW instead of the format's range condition); the NATIVE DIVIDE … REMAINDER
 lane, which once landed a float sender truncated at `FloatWorkingScale` through a `FixedLane` of its own, now
-divides such a sender as it is (`ArithmeticEmitter.CarriedSubsidiaryQuotient`); the sign condition
+divides such a sender as it is (`DivideRemainderEmitter.CarriedSubsidiaryQuotient`); the sign condition
 tests `Int128.Sign(dec.Sig)` (`ConditionNodes.SignOf` — exact at every exponent, never a landing);
 `NumericRenderer.StoreNode` is THE carrier switch at a fixed-point store, spelled once for the
 arithmetic store, the numeric MOVE and INVOKE BY CONTENT; `NumericRenderer.EditedLandingNode` is its sibling at a
