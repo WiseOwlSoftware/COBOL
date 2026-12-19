@@ -5141,8 +5141,8 @@ public static class DiagnosticCatalog
         + "or category-national-edited item (§2023:13.18.40.4 GR9/GR10 with §2023:13.18.60.3 SR13a), so the insertion "
         + "characters a PICTURE EDITING phrase supplies are of the same class as the positions they occupy "
         + "(GR2: \"When the usage of the item being edited is national, the value is the national character "
-        + "representation\"). Both halves are refused: a national literal in `PIC XXTXX EDITING \"T\" IS N\":\"` "
-        + "and an alphanumeric literal in `PIC NNTNN EDITING \"T\" IS \":\"`. SR9's second sentence — 50 "
+        + "representation\"). Both halves are refused: a national literal in `PIC XXTXX EDITING T IS N\":\"` "
+        + "and an alphanumeric literal in `PIC NNTNN EDITING T IS \":\"`. SR9's second sentence — 50 "
         + "characters — is COBOL1594.",
         "ISO §2023:13.18.40.3 SR9",
         No1985Rule: No1985PictureEditing);

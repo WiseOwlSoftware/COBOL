@@ -741,6 +741,11 @@ internal static class ParseErrorDiagnoses
         // parse error never reaches) would name it. The missing period is then the report's second reading, the recovery's.
         if (at.ResidueRun is { } run && ClosedFormats.Of(run.Parent?.GetType()) is { } runFormat && !at.RunIsTheHeadersName(run))
             return new Residue(runFormat, run.RuleIndex);
+        // ⛔ AN ENTRY UNDER A FOREIGN PARAGRAPH HEADER IS THE HEADER'S FAULT: `SPECIAL-NAME.` then `DECIMAL-POINT IS COMMA.` — the
+        // closed paragraph list (§2023:12.3.2) does not print SPECIAL-NAME, and DECIMAL-POINT is an entry of that paragraph, so the
+        // header is named (OffendingPosition.ForeignParagraphRun), as ClosedFormatPass names it when no entry follows.
+        if (at.ForeignParagraphRun is { } header && ClosedFormats.Of(header.Parent?.GetType()) is { } headerFormat)
+            return new Residue(headerFormat, header.RuleIndex);
         // ⛔ A SECTION OR DIVISION HEADER WRITTEN WHERE A CLAUSE LIST STANDS IS A STRUCTURE FAULT, WHATEVER ITS FIRST WORD:
         // "'SECTION' is not a clause ... for 'MAIN'" reads the header's two words as a name and a clause.
         // A foreign run that BEGINS BEFORE the header's opening word is named above all the same: the header
@@ -772,7 +777,7 @@ internal static class ParseErrorDiagnoses
     /// belongs to the refusal (<see cref="DiagnosticHint.LeavesNoTail"/> false), a lone residue has none.</summary>
     internal static DiagnosticHint ResidueRefusal(Parser recognizer, OffendingPosition at, ClosedFormat closedFormat)
     {
-        var run = at.ResidueRunOpening;
+        var run = at.ResidueRunOpening ?? (at.ResidueRun is null ? at.ForeignParagraphRun?.GetChild(0) as ParserRuleContext : null);
         // ⛔ A RESERVED WORD WHERE COMPUTER-NAME-1 STANDS IS THE NAME WRITTEN AS SOMETHING THAT IS NONE:
         // `OBJECT-COMPUTER. GLOBAL.` and `SOURCE-COMPUTER. MERGE.` are refused here, before any error production can take the
         // word, so the parse layer asks the one reading of the slot and says what ClosedFormatPass says of a literal there

@@ -540,9 +540,18 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // compile fails anyway, and announcing a gap in WiseOwl COBOL on top of it (`INSPECT A(1) …` on a non-table
         // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
+        {
             data.Edition.Warning(DiagnosticCatalog.StatementNotImplemented,
                 $"{gap} — not implemented; reaching this statement aborts the run unit "
                 + "(DESIGN §1.4)");
+            // ⛔ AND THE STATEMENT IS THE DEFERRAL, so what the warning says is what runs. An unbuilt OPERAND leaves an
+            // error node inside the verb's bound node, and a verb emitter has no character image, place or value for it:
+            // lowering the verb crashed the compiler (kb/Work PB7370, INSPECT … FOR ALL LINAGE-COUNTER). The statement
+            // is replaced HERE, once, by the statement-level deferral the emitter renders as the run-time refusal, so no
+            // verb emitter has to know about unbuilt operands.
+            if (core is not BoundUnsupported)
+                core = new BoundUnsupported(gap) { At = core.At, DebugLine = core.DebugLine };
+        }
         // ⛔ THROUGH Rewrap, NOT AROUND: a multi-operand CLOSE/FREE/INITIALIZE/INITIATE/OPEN/TERMINATE/VALIDATE
         // binds to a BoundImplicitSeries — N separate statements per the seven identically-worded general rules
         // (ISO §2023:14.9.20.4 GR3 and siblings) — and EcWrap distributes the checked wrapper over its members to give
