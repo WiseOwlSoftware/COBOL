@@ -1,6 +1,6 @@
 ---
 title: "CURRENT-DATE function"
-description: "The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and local time differential factor provided by the system on which the function is e"
+description: "The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and local time differential factor provided by the system on which the function is evaluated."
 sidebar:
   order: 7
 ---
@@ -30,8 +30,8 @@ four-digit year.
 <!-- hand:rules -->
 CURRENT-DATE returns a 21-character alphanumeric value that represents the calendar date, the time of day and the
 local time differential factor provided by the system on which the function is evaluated. The type of the function is
-alphanumeric ([§1989:A.2.11.1 p1](../../../../standard/1985/amendment-1/#a-2-11-1-p1)), so a program may use it wherever an alphanumeric data item may be referenced,
-except as a receiving operand ([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). The general format ([§1989:A.2.11.2](../../../../standard/1985/amendment-1/#a-2-11-2)) takes no arguments.
+alphanumeric ([§1989:A.2.11.1 p1](../../../../standard/1985/amendment-1/#a-2-11-1-p1)), so a program may use it wherever an identifier is permitted,
+except as a receiving operand or where the rules need characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). The general format ([§1989:A.2.11.2](../../../../standard/1985/amendment-1/#a-2-11-2)) takes no arguments.
 
 **Returned value.** The character positions, numbered from left to right, hold ([§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)):
 

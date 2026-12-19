@@ -1,6 +1,6 @@
 ---
 title: "Language structure and separators"
-description: "Language structure and separators in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The text of a COBOL program is a sequence of character-strings (words, literals, PICTURE strings, comment-entries) and the separators between them."
 sidebar:
   order: 12
 ---
@@ -91,8 +91,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 The arithmetic, relational and logical operators of COBOL-85 need a space on each side. The conformance entry
 D-85-OPERATOR-SPACING decides the one position where the text reads two ways: at `--std 85` a left parenthesis may
-stand directly before a unary operator or NOT, as in `(-M)` and `(NOT (M = 1))`. Everywhere else an operator touching
-a parenthesis is refused, so `-(M)`, `NOT(A = 1)` and `(A = 1)AND(B = 2)` draw a diagnostic ([COBOL2993](../../../../reference/diagnostics/cobol2993/), [COBOL7672](../../../../reference/diagnostics/cobol7672/)).
+stand directly before a unary operator or NOT, as in `(- M)` and `(NOT (M = 1))`. The space after the operator is still
+required, so `(-M)` is refused. Everywhere else an operator touching a parenthesis is refused, so `-(M)`, `NOT(A = 1)` and `(A = 1)AND(B = 2)` draw a diagnostic ([COBOL2993](../../../../reference/diagnostics/cobol2993/), [COBOL7672](../../../../reference/diagnostics/cobol7672/)).
 <!-- /hand:specifics -->
 
 ## Editions

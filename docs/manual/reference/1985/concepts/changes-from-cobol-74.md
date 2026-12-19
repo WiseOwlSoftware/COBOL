@@ -1,6 +1,6 @@
 ---
 title: "Changes from the previous standard"
-description: "Changes from the previous standard in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "Appendix B of the standard lists how third Standard COBOL (1985) differs from second Standard COBOL (1974): new features, and changes that can make a 1974 program behave differently."
 sidebar:
   order: 1
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Conditional expressions"
-description: "Conditional expressions in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A conditional expression is a test with a truth value, true or false."
 sidebar:
   order: 11
 ---

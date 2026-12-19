@@ -80,11 +80,14 @@ named by a CODE-SET clause:
   Version, the first 128 characters of the native set, so the conversion is the identity. A record character above
   X'7F' has no code in these sets.
 - The implementor-name `EBCDIC`, which is IBM CCSID 37 (code page 037, EBCDIC US/Canada). Every record crossing the
-  medium is converted, for every organization.
+  medium is converted.
+
+At `--std 85` the CODE-SET clause belongs only to the file description entry of a sequential file and of a report file;
+on a relative or indexed file it is refused ([COBOL2604](../../../../reference/diagnostics/cobol2604/)).
 
 A WRITE or REWRITE of a record that holds a character the alphabet does not represent is unsuccessful with the
 implementor-defined I-O status `91`; nothing reaches the medium. The conversion applies to the record's data only.
-The record-length header that a variable-length or keyed file carries stays in the native code.
+The record-length header that a variable-length file carries stays in the native code.
 
 The compiler enforces [§1985:VII.3.4.3 SR1](../../../../standard/1985/section-vii/#vii-3-4-3-sr1) and [§1985:VII.3.4.3 SR2](../../../../standard/1985/section-vii/#vii-3-4-3-sr2)
 ([COBOL1672](../../../../reference/diagnostics/cobol1672/)), and refuses with the same code an alphabet whose medium

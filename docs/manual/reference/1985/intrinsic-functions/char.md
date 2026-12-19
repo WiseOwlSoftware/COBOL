@@ -30,8 +30,8 @@ it returns the ordinal position of a character.
 <!-- hand:rules -->
 CHAR returns a one-character alphanumeric value: the character in the program collating sequence whose ordinal
 position equals the value of argument-1. The type of the function is alphanumeric ([§1989:A.2.9.1 p1](../../../../standard/1985/amendment-1/#a-2-9-1-p1)), so a
-program may use it wherever an alphanumeric data item may be referenced, except as a receiving operand
-([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). The general format ([§1989:A.2.9.2](../../../../standard/1985/amendment-1/#a-2-9-2)) takes exactly one argument.
+program may use it wherever an identifier is permitted, except as a receiving operand or where the rules need
+characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). The general format ([§1989:A.2.9.2](../../../../standard/1985/amendment-1/#a-2-9-2)) takes exactly one argument.
 
 **Argument.** Argument-1 must be an integer ([§1989:A.2.9.3 AR1](../../../../standard/1985/amendment-1/#a-2-9-3-ar1)). Its value must be greater than zero and less
 than or equal to the number of positions in the collating sequence ([§1989:A.2.9.3 AR2](../../../../standard/1985/amendment-1/#a-2-9-3-ar2)); the first position is

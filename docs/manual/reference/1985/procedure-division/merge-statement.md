@@ -1,6 +1,6 @@
 ---
 title: "MERGE statement"
-description: "The MERGE statement combines two or more identically sequenced files on a set of specified keys, and during the process makes records available, in merged order, to an output procedure or to an output"
+description: "The MERGE statement combines two or more identically sequenced files on a set of specified keys, and during the process makes records available, in merged order, to an output procedure or to an output file."
 sidebar:
   order: 28
 ---

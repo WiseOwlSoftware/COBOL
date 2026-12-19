@@ -1,6 +1,6 @@
 ---
 title: "Special registers (overview)"
-description: "Special registers (overview) in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A special register is a storage area that the compiler creates for a program, not one the program describes in its Data Division."
 sidebar:
   order: 5
 ---
@@ -50,8 +50,10 @@ unique; the qualifier formats for the counters are on the
   report. See [PAGE-COUNTER](../page-counter/).
 
 Because a program can have several LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER registers, a reference to one of them
-must be qualified by its file-name or report-name when more than one exists
-([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9)).
+must be qualified when more than one exists. A LINAGE-COUNTER is qualified by its file-name
+([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9)). A LINE-COUNTER or PAGE-COUNTER is qualified by its report-name in the Procedure Division; in the
+Report Section an unqualified one is that of the report being described, and only another report's counter is
+qualified ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3), [§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

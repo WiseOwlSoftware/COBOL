@@ -68,7 +68,9 @@ the arithmetic statements ([§1985:XIII.3.19.4 GR2](../../../../standard/1985/se
 
 - *Subtotalling* adds an operand that is not a sum counter. It happens during a GENERATE statement, after any control
   break processing and before the detail report group is processed. Without UPON, every GENERATE data-name statement of
-  the report subtotals the operand; with UPON, only a GENERATE of a detail group the phrase names does.
+  the report subtotals the operand; with UPON, only a GENERATE of a detail group the phrase names does. A GENERATE
+  report-name statement for a report with exactly one detail group subtotals as a GENERATE of that detail would
+  ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)).
 - *Crossfooting* adds a sum counter of the same control footing group. It happens when a control break takes place and
   the group is processed, counter by counter in the order the counters are defined. When a counter is one of its own
   addends, the value it had before the summation is used.
@@ -92,7 +94,7 @@ when it processes the level of the control hierarchy that the phrase names ([§1
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -106,9 +108,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` a GENERATE report-name statement of a report with exactly one detail report group subtotals for that
-detail, as a GENERATE of the detail would; a report with several detail groups subtotals only the SUM clauses without
-UPON (**D-RW-85**, point (d)). When a sum counter overflows, the printable item shows what the MOVE of the counter puts
+When a sum counter overflows, the printable item shows what the MOVE of the counter puts
 there, and no condition is raised: the 1985 text has no size error indicator for a sum counter (**D-RW-85**, point (a)).
 <!-- /hand:specifics -->
 

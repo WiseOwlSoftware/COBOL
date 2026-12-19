@@ -1,6 +1,6 @@
 ---
 title: "Uniqueness of reference and qualification"
-description: "Uniqueness of reference and qualification in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "Every name a statement refers to must lead to exactly one resource."
 sidebar:
   order: 22
 ---

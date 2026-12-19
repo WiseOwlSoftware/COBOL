@@ -14,24 +14,24 @@ The Data Division: its sections, entries and clauses.
 - [CODE-SET clause](code-set-clause/): The CODE-SET clause specifies the character code convention used to represent data on the external media.
 - [COLUMN NUMBER clause](column-number-clause/): The COLUMN NUMBER clause identifies a printable item and specifies the position of the item on a print line.
 - [Communication description entry](communication-description-entry/): The communication description entry specifies the interface area between the message control system (MCS) and a COBOL program.
-- [COMMUNICATION SECTION](communication-section/): COMMUNICATION SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [COMMUNICATION SECTION](communication-section/): The Communication Section describes the areas through which a program talks to the message control system (MCS).
 - [CONTROL clause](control-clause/): The CONTROL clause establishes the levels of the control hierarchy for the report.
-- [Data description entry](data-description-entry/): A data description entry specifies the characteristics of a particular item of data.
-- [Data Division structure](data-division-structure/): Data Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Data description entry](data-description-entry/): A data description entry describes one data item: its level in a record, its name, and the clauses that give its size, form, position and initial value.
+- [Data Division structure](data-division-structure/): The Data Division describes every data item a program uses: the records it reads and writes, the items it works on internally, the items another program passes to it, its interface to the message control system, and the reports it produces.
 - [DATA RECORDS clause](data-records-clause/): The DATA RECORDS clause serves only as documentation for the names of data records within their associated file.
 - [DATA-NAME clause](data-name-clause/): A data-name specifies the name of the data item being described.
 - [DATA-NAME OR FILLER clause](data-name-or-filler-clause/): A data-name specifies the name of the data item being described.
 - [EXTERNAL clause](external-clause/): The EXTERNAL clause specifies that a data item or a file connector is external.
-- [File description entry](file-description-entry/): The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to a sequential file.
-- [FILE SECTION](file-section/): FILE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [File description entry](file-description-entry/): The file description entry (the FD entry) describes one file of the program: its record size and blocking, its label records, its character code, its logical page and, in the Inter-Program Communication module, whether the file is shared with other programs.
+- [FILE SECTION](file-section/): The File Section is the part of the Data Division that describes the files a program uses.
 - [GLOBAL clause](global-clause/): The GLOBAL clause specifies that a data-name, a file-name, or a report-name is a global name.
 - [GROUP INDICATE clause](group-indicate-clause/): The GROUP INDICATE clause specifies that the associated printable item is presented only on the first occurrence of its report group after a control break or page advance.
 - [JUSTIFIED clause](justified-clause/): The JUSTIFIED clause permits alternate positioning of data within a receiving data item.
 - [LABEL RECORDS clause](label-records-clause/): The LABEL RECORDS clause specifies whether labels are present.
-- [Level-number](level-number/): The level-number indicates the position of a data item within the hierarchical structure of a logical record.
+- [Level-number](level-number/): The level-number is the first element of every data description entry.
 - [LINAGE clause](linage-clause/): The LINAGE clause provides a means for specifying the depth of a logical page in terms of number of lines.
 - [LINE NUMBER clause](line-number-clause/): The LINE NUMBER clause specifies vertical positioning information for its report group.
-- [LINKAGE SECTION](linkage-section/): LINKAGE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [LINKAGE SECTION](linkage-section/): The Linkage Section describes data that a called program receives from the program that calls it.
 - [NEXT GROUP clause](next-group-clause/): The NEXT GROUP clause specifies information for vertical positioning of a page following the presentation of the last line of a report group.
 - [OCCURS clause](occurs-clause/): The OCCURS clause eliminates the need for separate entries for repeated data items and supplies information required for the application of subscripts.
 - [PAGE clause](page-clause/): The PAGE clause defines the length of a page and the vertical subdivisions within which report groups are presented.
@@ -40,17 +40,17 @@ The Data Division: its sections, entries and clauses.
 - [REDEFINES clause](redefines-clause/): The REDEFINES clause allows the same computer storage area to be described by different data description entries.
 - [RENAMES clause](renames-clause/): The RENAMES clause permits alternative, possibly overlapping, groupings of elementary items.
 - [REPORT clause](report-clause/): The REPORT clause specifies the names of reports that comprise a report file.
-- [Report description entry](report-description-entry/): Within the Inter-Program Communication module, the report description entry in the Report Section determines whether a report-name is a local name or a global name.
+- [Report description entry](report-description-entry/): The report description entry (RD entry) begins the description of one report in the Report Section.
 - [Report group description entry](report-group-description-entry/): The report group description entry specifies the characteristics of a report group and of the individual items within a report group.
-- [Report group presentation rules](report-group-presentation-rules/): Report group presentation rules in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [REPORT SECTION](report-section/): REPORT SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Report group presentation rules](report-group-presentation-rules/): The presentation rules decide where on the page the report writer control system (RWCS) prints each report group, when a body group no longer fits and forces a page advance, and what LINE-COUNTER holds after each group.
+- [REPORT SECTION](report-section/): The Report Section is the last section of the Data Division.
 - [SIGN clause](sign-clause/): The SIGN clause specifies the position and the mode of representation of the operational sign when it is necessary to describe these properties explicitly.
 - [Sort-merge file description entry](sort-merge-file-description-entry/): The sort-merge file description entry furnishes information concerning the physical structure and record-names pertaining to a sort or merge file.
 - [SOURCE clause](source-clause/): The SOURCE clause identifies the sending data item that is moved to an associated printable item defined within a report group description entry.
 - [SUM clause](sum-clause/): The SUM clause establishes a sum counter and names the data items to be summed.
-- [SYNCHRONIZED clause](synchronized-clause/): The SYNCHRONIZED clause specifies the alignment of an elementary item on the natural boundaries of the computer memory (see page IV-17, Item Alignment for Increased Object-Code Efficiency).
+- [SYNCHRONIZED clause](synchronized-clause/): The SYNCHRONIZED clause specifies the alignment of an elementary item on the natural boundaries of the computer memory.
 - [TYPE clause](type-clause/): The TYPE clause specifies the particular type of report group that is described by this entry and indicates the time at which the report group is to be processed by the report writer control system.
 - [USAGE clause](usage-clause/): The USAGE clause specifies the format of a data item in the computer storage.
-- [VALUE clause](value-clause/): The VALUE clause defines the initial value of Communication Section and Working-Storage Section data items, and the values associated with condition-names.
+- [VALUE clause](value-clause/): The VALUE clause gives a Working-Storage or Communication Section item its initial value, and gives a condition-name (level 88) the values for which its condition is true.
 - [VALUE OF clause](value-of-clause/): The VALUE OF clause particularizes the description of an item in the label records associated with a file.
-- [WORKING-STORAGE SECTION](working-storage-section/): WORKING-STORAGE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [WORKING-STORAGE SECTION](working-storage-section/): The Working-Storage Section describes the data a program keeps for itself: counters, switches, work areas, tables and constants that are not part of any file.

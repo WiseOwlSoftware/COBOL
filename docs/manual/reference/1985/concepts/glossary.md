@@ -1,6 +1,6 @@
 ---
 title: "Definitions (glossary)"
-description: "Definitions (glossary) in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The glossary defines the terms the standard and this reference use: the parts of a program (division, section, paragraph, entry, clause, phrase), the kinds of data (data item, table, record), the states of a file (input mode, I-O mode, file position indicator), and the generic words of the general formats (identifier, condition, integer)."
 sidebar:
   order: 6
 ---

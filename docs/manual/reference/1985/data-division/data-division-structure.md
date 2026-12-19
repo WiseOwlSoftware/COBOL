@@ -1,6 +1,6 @@
 ---
 title: "Data Division structure"
-description: "Data Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Data Division describes every data item a program uses: the records it reads and writes, the items it works on internally, the items another program passes to it, its interface to the message control system, and the reports it produces."
 sidebar:
   order: 10
 ---

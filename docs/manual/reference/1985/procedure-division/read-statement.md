@@ -1,6 +1,6 @@
 ---
 title: "READ statement"
-description: "The READ statement makes available the next logical record from a file."
+description: "The READ statement makes a record of a file available to the program."
 sidebar:
   order: 35
 ---
@@ -145,7 +145,8 @@ duplicates, that is the first of the duplicates written ([§1985:IX.4.5.4 GR17](
 
 When no such record exists, or the file is an optional input file that is not present, the invalid key condition
 exists and the READ is unsuccessful ([§1985:VIII.4.5.4 GR9](../../../../standard/1985/section-viii/#viii-4-5-4-gr9), [§1985:VIII.4.5.4 GR15](../../../../standard/1985/section-viii/#viii-4-5-4-gr15), [§1985:IX.4.5.4 GR9](../../../../standard/1985/section-ix/#ix-4-5-4-gr9),
-[§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). The status is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)).
+[§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). The status is 23 ([§1985:VIII.1.3.4 GRL2.3b](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-3) for a relative file, [§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3) for an
+indexed file).
 
 **The at end condition**
 
@@ -153,7 +154,9 @@ When the file position indicator says that no next logical record exists, or tha
 present (or, for a relative file, that the relative record number does not fit the relative key data item), the
 following happens in order ([§1985:VII.4.4.4 GR10](../../../../standard/1985/section-vii/#vii-4-4-4-gr10), [§1985:VIII.4.5.4 GR10](../../../../standard/1985/section-viii/#viii-4-5-4-gr10), [§1985:IX.4.5.4 GR10](../../../../standard/1985/section-ix/#ix-4-5-4-gr10)):
 
-1. The I-O status is set to indicate the at end condition: status 10 ([§1985:VII.1.3.5 GRL2.2a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2)).
+1. The I-O status is set to indicate the at end condition: status 10 ([§1985:VII.1.3.5 GRL2.2a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2)), or 14 when
+   the relative record number of a relative file has more significant digits than the relative key data item holds
+   ([§1985:VIII.1.3.4 GRL2.2b](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-2)).
 2. If the AT END phrase is written, imperative-statement-1 runs, and no USE AFTER EXCEPTION procedure does. Unless it
    transfers control explicitly, control then goes to the end of the READ statement, and the NOT AT END phrase is
    ignored.

@@ -13,8 +13,8 @@ Defined in Intrinsic Function module ([§1989:A.2.22](../../../../standard/1985/
 <!-- hand:purpose -->
 The LOWER-CASE function returns a copy of a character string with every uppercase letter replaced by its lowercase
 letter. A program uses it to prepare text for display or to compare two strings without regard to case. It is an
-alphanumeric function, so it can appear where an identifier of an alphanumeric item can, other than as a receiving
-operand. The [UPPER-CASE function](../upper-case/) does the reverse.
+alphanumeric function, so it can appear wherever an identifier is permitted, other than as a receiving operand or where
+the rules need characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). The [UPPER-CASE function](../upper-case/) does the reverse.
 <!-- /hand:purpose -->
 
 ## Syntax

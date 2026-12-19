@@ -1,6 +1,6 @@
 ---
 title: "VALUE clause"
-description: "The VALUE clause defines the initial value of Communication Section and Working-Storage Section data items, and the values associated with condition-names."
+description: "The VALUE clause gives a Working-Storage or Communication Section item its initial value, and gives a condition-name (level 88) the values for which its condition is true."
 sidebar:
   order: 44
 ---

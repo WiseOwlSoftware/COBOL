@@ -8,8 +8,8 @@ sidebar:
 
 A source program, nested programs, inter-program communication, the END PROGRAM header and the reference format.
 
-- [END PROGRAM header](end-program-header/): END PROGRAM header in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Inter-program communication](inter-program-communication/): Inter-program communication in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Nested source programs](nested-programs/): Nested source programs in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Reference format](reference-format/): Reference format in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Source program structure](source-program/): Source program structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [END PROGRAM header](end-program-header/): The end program header indicates the end of the named COBOL source program.
+- [Inter-program communication](inter-program-communication/): Inter-program communication is how the programs of a run unit work together: how one program calls another, which programs it may call, and how programs share data and files.
+- [Nested source programs](nested-programs/): A COBOL-85 source program can contain other source programs.
+- [Reference format](reference-format/): The reference format is the layout of a COBOL-85 source line: which character positions hold the sequence number, the indicator, area A and area B, and what each kind of line means.
+- [Source program structure](source-program/): A COBOL source program is the unit you write and compile: an Identification Division, then, as the program needs them, an Environment Division, a Data Division and a Procedure Division, in that order.

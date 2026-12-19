@@ -33,10 +33,13 @@ short:
   ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1), [§1985:XIII.3.5.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr1)).
 - **Who may use it.** A SOURCE clause of the Report Section and Procedure Division statements may reference it; only
   the report writer control system may change it ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1),
-  [§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2), [§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3)). It may not be used as a
-  subscript in the Report Section ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)). With more than one report, a reference
-  is qualified by the report-name ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3); the format is
-  [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
+  [§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2)). It may not be used as a subscript in the Report Section
+  ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)).
+- **Qualification.** With more than one report, a reference in the Procedure Division must be qualified by the
+  report-name. In the Report Section an unqualified LINE-COUNTER is that of the report whose description holds the
+  reference, and the LINE-COUNTER of another report must be qualified by that report's name
+  ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3); the format is [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)). The report-name is the highest
+  qualifier LINE-COUNTER may have ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3)).
 - **How it changes.** INITIATE sets it to zero, and every page advance resets it to zero
   ([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4), [§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)). When a print line is
   presented, LINE-COUNTER is the line number it is presented on; after a report group, the final LINE-COUNTER setting

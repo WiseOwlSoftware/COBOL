@@ -1,6 +1,6 @@
 ---
 title: "File description entry"
-description: "The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to a sequential file."
+description: "The file description entry (the FD entry) describes one file of the program: its record size and blocking, its label records, its character code, its logical page and, in the Inter-Program Communication module, whether the file is shared with other programs."
 sidebar:
   order: 15
 ---

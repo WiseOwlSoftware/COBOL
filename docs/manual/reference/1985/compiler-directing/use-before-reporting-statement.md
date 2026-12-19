@@ -1,6 +1,6 @@
 ---
 title: "USE BEFORE REPORTING statement"
-description: "Within the Inter-Program Communication module, the USE BEFORE REPORTING statement determines whether the associated declarative procedures are invoked during the execution of any program contained wit"
+description: "The USE BEFORE REPORTING statement begins a declarative section whose procedures the RWCS runs just before it produces a named report group."
 sidebar:
   order: 3
 ---
@@ -65,7 +65,9 @@ Any program may have these declaratives, whether or not it contains or is contai
 invokes the procedures just before it produces the report group that identifier-1 names
 ([§1985:XIII.4.9.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr1), [§1985:XIII.4.9.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr4)). The
 [TYPE clause](../../data-division/type-clause/) page gives the exact step for each type of report group: for a control
-footing, after its sum counters are added forward and before it is presented.
+footing, after its sum counters are added forward and before it is presented. A GENERATE report-name statement for a
+report with exactly one detail group also runs that detail's procedure, after the subtotalling and with no presentation
+after it ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)).
 
 ### GLOBAL declaratives
 
@@ -88,16 +90,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning
 - **D-RESUME-GLOBAL-DECLARATIVE** (determination): RESUME within the scope of execution of a global declarative is CONTINUE — "scope" is per program instance ([§2023:14.9.33.4 GR1](../../../../standard/2023/clause-14-9-33/#14-9-33-4-gr1), spec silent on what bounds the scope)
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **A.4.3** (Annex A.4, optional module): Claimed
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85`, a GENERATE report-name statement for a report with exactly one detail report group runs that detail's
-USE BEFORE REPORTING procedure, after adding into the sum counters and without presenting the detail. A report with
-several detail groups runs none (**D-RW-85**, item d).
+
 <!-- /hand:specifics -->
 
 ## Editions

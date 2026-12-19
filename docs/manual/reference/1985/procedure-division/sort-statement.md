@@ -1,6 +1,6 @@
 ---
 title: "SORT statement"
-description: "The SORT statement creates a sort file by executing an input procedure or by transferring records from another file, sorts the records in the sort file on a set of specified keys; and, in the final ph"
+description: "The SORT statement creates a sort file by executing an input procedure or by transferring records from another file, sorts the records in the sort file on a set of specified keys; and, in the final phase of the sort operation, makes available each record from the sort file, in sorted order, to an output procedure or to an output file."
 sidebar:
   order: 43
 ---

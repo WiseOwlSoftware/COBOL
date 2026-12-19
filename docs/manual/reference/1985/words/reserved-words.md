@@ -1,6 +1,6 @@
 ---
 title: "Reserved words"
-description: "Reserved words in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A reserved word is a word the standard keeps for its own syntax: a verb such as MOVE, a clause word such as PICTURE, a connective such as OF."
 sidebar:
   order: 3
 ---

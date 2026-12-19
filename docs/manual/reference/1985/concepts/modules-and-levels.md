@@ -1,6 +1,6 @@
 ---
 title: "Modules and levels"
-description: "Modules and levels in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "COBOL-85 is organized as modules, and most modules as two levels."
 sidebar:
   order: 14
 ---
