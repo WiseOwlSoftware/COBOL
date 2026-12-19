@@ -808,7 +808,7 @@ public sealed record PicInfo(
             : Signed;
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
-    /// <c>ArithmeticEmitter.ScaleOf</c> and the
+    /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
     /// picture's digits right of '.' (<see cref="Scale"/> — the analyzer set it; there is no mask); a masked
@@ -818,7 +818,7 @@ public sealed record PicInfo(
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
     /// intermediate's landing (<c>Roslyn.ReceiverContext.FloatEdited</c> (the C# back end)). A rule that needs the item's
     /// SHAPE - DIVIDE ... REMAINDER's subsidiary quotient, §2023:14.9.12.4 GR6c - asks the form first
-    /// (<c>ArithmeticEmitter.SubsidiaryShapeOf</c>), never this scale.</summary>
+    /// (<c>DivideRemainderEmitter.SubsidiaryShapeOf</c>), never this scale.</summary>
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
         : this is { Category: PicCategory.NumericEdited, EditMask: { } mask }

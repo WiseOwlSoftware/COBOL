@@ -482,6 +482,11 @@ internal sealed class EcState
     /// nothing.</summary>
     public bool FlagsStanding { get; set; }
 
+    /// <summary>The two-phase shape (§2023:14.7.5) the arithmetic statement being built stands in, else null — statement scratch: the arithmetic statement's
+    /// size-error scope sets it around the statement's stores and clears it around every statement another emitter lowers inside them (an ON SIZE ERROR phrase's
+    /// statements, a receiver's object-property accessors, the EC-SIZE handling), and <see cref="NumericStoreEmitter"/> reads it to choose the checked landing.</summary>
+    public SizeScope? SizeScope { get; set; }
+
     /// <summary>The size error conditions whose checking is enabled at the statement being emitted:
     /// §2023:14.6.13.1.1 raises a condition only "if checking for an exception condition is enabled", which is per
     /// level-3 NAME, never per family. The receiver-less numeric renders inside the statement — a relation operand, a
