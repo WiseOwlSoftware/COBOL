@@ -24,13 +24,71 @@ The TO phrase of an ASSIGN clause lists operands in a combination this implement
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The ASSIGN clause of a file control entry names more operands than WiseOwl COBOL accepts. The standard leaves the
+allowable operands to the implementor:
+[§2023:12.4.5.2 SR5](../../../standard/2023/clause-12/#12-4-5-2-sr5) says "The meaning and rules for the allowable
+specification of device-name-1 and the value of literal-1 are defined by the implementor", and COBOL-85 says the same
+in [§1985:VII.2.3.3 SR3](../../../standard/1985/section-vii/#vii-2-3-3-sr3).
+
+WiseOwl COBOL accepts one operand, which names the physical file, or a device class (DISK or PRINTER) followed by one
+operand that names the file.
+
+To fix it, name one file in the ASSIGN clause. A program that needs a second file declares a second file control
+entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program assigns one file to two names:
+
+```cobol edition=85 format=fixed expect=COBOL2256
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASSIGN2.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT" "BACKUP.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LEDGER-FILE
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+The corrected program assigns the file to one name, writes a record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASSIGN1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LEDGER-FILE
+           MOVE "OPENING" TO LEDGER-RECORD
+           WRITE LEDGER-RECORD
+           CLOSE LEDGER-FILE
+           OPEN INPUT LEDGER-FILE
+           READ LEDGER-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LEDGER-RECORD
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+```text
+OPENING
+```
 <!-- /hand:example -->

@@ -24,13 +24,53 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause on an entry that is not a condition-name (level 88) writes a phrase that only a condition-name's VALUE
+clause has: THROUGH (THRU), and in later editions also IN alphabet-name, WHEN SET TO FALSE and the VALID and INVALID
+phrases of content validation. A data item has one initial value, and these phrases describe a set or range of values.
+[§1985:VI.5.15.5 GR2](../../../standard/1985/section-vi-5/#vi-5-15-5-gr2): "Format 2 can be used only in connection
+with condition-names". [§2023:13.18.63.3 SR33](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr33): "Formats 3
+and 5 may be specified only when the level-number of the subject of the entry is 88."
+
+To fix it, give the data item a single initial value, and describe the range with a level-88 condition-name under it:
+`88 PASSING VALUE "A" THRU "C".`
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a THRU range in the VALUE clause of a level-01 item:
+
+```cobol edition=85 format=fixed expect=COBOL2167
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2167.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X VALUE "A" THRU "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GRADE
+           STOP RUN.
+```
+
+The corrected program gives `GRADE` the initial value `"B"` and moves the range to the condition-name `PASSING`. `"B"`
+lies in the range, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2167G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X VALUE "B".
+           88  PASSING     VALUE "A" THRU "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF PASSING
+               DISPLAY "GRADE " GRADE " PASSES"
+           END-IF
+           STOP RUN.
+```
+
+```text
+GRADE B PASSES
+```
 <!-- /hand:example -->

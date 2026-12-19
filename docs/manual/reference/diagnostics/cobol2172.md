@@ -24,13 +24,58 @@ A GO TO statement was written in a shape neither general format admits.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GO TO statement has a shape that neither of its general formats admits. The usual one is a list of procedure-names
+with no DEPENDING phrase. Format 1 of [§2023:14.9.17.2](../../../standard/2023/clause-14-9-17/#14-9-17-2) is
+`GO TO procedure-name-1`, one name; Format 2 is `GO TO { procedure-name-1 } ... DEPENDING ON identifier-1`, where the
+list must end with the DEPENDING phrase that chooses among the names. COBOL-85 has the same two formats
+([§1985:VI.6.15.2](../../../standard/1985/section-vi-6/#vi-6-15-2)).
+
+To fix it, write one procedure-name to transfer to that procedure, or add `DEPENDING ON` and an integer data item to
+choose among several.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program lists two paragraphs after GO TO with no DEPENDING phrase:
+
+```cobol edition=85 format=fixed expect=COBOL2172
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G2172.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHOICE          PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO PART-ONE PART-TWO.
+       PART-ONE.
+           DISPLAY "PART ONE"
+           STOP RUN.
+       PART-TWO.
+           DISPLAY "PART TWO"
+           STOP RUN.
+```
+
+The corrected program adds `DEPENDING ON CHOICE`. `CHOICE` is 2, so control goes to the second name, `PART-TWO`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G2172G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHOICE          PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO PART-ONE PART-TWO DEPENDING ON CHOICE.
+       PART-ONE.
+           DISPLAY "PART ONE"
+           STOP RUN.
+       PART-TWO.
+           DISPLAY "PART TWO"
+           STOP RUN.
+```
+
+```text
+PART TWO
+```
 <!-- /hand:example -->

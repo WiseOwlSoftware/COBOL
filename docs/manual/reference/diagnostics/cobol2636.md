@@ -24,13 +24,71 @@ A file description entry (FD) or sort-merge file description entry (SD) names a 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The Data Division writes a file description entry (FD) or a sort-merge file description entry (SD) for a file that
+no SELECT clause in the FILE-CONTROL paragraph names. Every file needs both halves: the file control entry connects
+the file to a physical file, and the FD or SD describes its records.
+[§2023:13.4.5.3 SR1](../../../standard/2023/clause-13-4/#13-4-5-3-sr1): "File-name-1 shall be specified in a file
+control entry." COBOL-85 states it from the other side:
+[§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2): "Each file-name in the Data Division must be
+specified only once in the FILE-CONTROL paragraph."
+
+To fix it, add a SELECT clause for the file to the FILE-CONTROL paragraph, or correct the FD's file-name when it
+misspells a file that is selected. If the program does not use the file, delete the FD and its records.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects `IN-FILE` but describes a second file, `OUT-FILE`, that nothing selects:
+
+```cobol edition=85 format=fixed expect=COBOL2636
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSELECT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "IN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program selects the file it describes. It writes one record, reads it back and displays it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WITHSEL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUT2636.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "FIRST" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+FIRST
+```
 <!-- /hand:example -->

@@ -23,13 +23,70 @@ An OPEN statement's REVERSED phrase in an OUTPUT, I-O or EXTEND group. REVERSED 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement writes the REVERSED phrase after a file opened OUTPUT, I-O or EXTEND. COBOL-85's OPEN general format
+([§1985:VII.4.3.2](../../../standard/1985/section-vii/#vii-4-3-2)) writes REVERSED only in the INPUT group, beside
+WITH NO REWIND: the phrase sets the direction in which READ retrieves records, and a file opened for output has no
+READ. COBOL-2002 deleted the phrase.
+
+REVERSED is an obsolete element of COBOL-85, so the compiler reports the obsolete-element warning
+[COBOL0903](../cobol0903/) as well.
+
+To fix it, remove REVERSED from the OUTPUT, I-O or EXTEND group. A program that writes a file and then reads it opens
+it OUTPUT, closes it, and opens it INPUT.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a file OUTPUT with REVERSED, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL2211,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPENREV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LEDGER-FILE REVERSED
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+The corrected program opens the file OUTPUT without REVERSED, writes a record, and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPENOUT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LEDGER-FILE
+           MOVE "OPENING" TO LEDGER-RECORD
+           WRITE LEDGER-RECORD
+           CLOSE LEDGER-FILE
+           OPEN INPUT LEDGER-FILE
+           READ LEDGER-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LEDGER-RECORD
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+```text
+OPENING
+```
 <!-- /hand:example -->

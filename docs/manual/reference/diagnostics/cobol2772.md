@@ -24,13 +24,91 @@ A report group entry appears before any 01-level entry. "The first entry that fo
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The first entry after a report description (RD) entry has a level-number other than 01. Each report group starts
+with a level-01 entry that carries its TYPE clause, and the entries of the group are subordinate to it.
+[§1985:XIII.3.9.3 SR4a](../../../standard/1985/section-xiii/#xiii-3-9-3-sr4): "The first entry that describes a report group must be a format 1 entry." COBOL 2023's
+[§2023:13.15.3 SR4](../../../standard/2023/clause-13-15/#13-15-3-sr4): "The first entry that follows a report description entry shall be a level 1 entry."
+
+To fix it, open the group with a level-01 entry that states its TYPE, and put the line entries under it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a level-05 line directly after the RD entry:
+
+```cobol edition=85 format=fixed expect=COBOL2772
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTGRP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTGRP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+           05  LINE 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program opens the group with a level-01 report heading entry:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTGRP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTGRP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  TYPE IS REPORT HEADING.
+           05  LINE 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

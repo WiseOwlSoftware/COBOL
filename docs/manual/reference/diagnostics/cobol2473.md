@@ -24,13 +24,45 @@ An operand of a concatenation expression is a literal (ISO [§2023:8.8.3.1](../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of a concatenation expression is not a literal. The concatenation operator `&` joins literals: [§2023:8.8.3.1](../../../standard/2023/clause-8-8/#8-8-3-1) gives its format as literal-1 & literal-2, and an operand may also be a figurative constant. Two kinds of word stand for a literal: a constant-name ([§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2)) and a symbolic-character, which is a figurative constant ([§2023:12.3.7.4 GR11](../../../standard/2023/clause-12/#12-3-7-4-gr11)). A data-name is neither, because the value of a data item is known only when the program runs.
+
+To fix it, write the operand as a literal, or declare it as a constant entry (`01 FIRST-NAME CONSTANT AS "JOHN".`). To join the values of data items at run time, use the STRING statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program concatenates a literal and a data item in a VALUE clause:
+
+```cobol edition=2023 format=fixed expect=COBOL2473
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONCAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC X(4) VALUE "JOHN".
+       01  GREETING        PIC X(10) VALUE "HELLO " & FIRST-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program declares `FIRST-NAME` as a constant, so the concatenation joins two literals:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONCAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      CONSTANT AS "JOHN".
+       01  GREETING        PIC X(10) VALUE "HELLO " & FIRST-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO JOHN
+```
 <!-- /hand:example -->

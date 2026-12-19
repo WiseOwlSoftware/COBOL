@@ -24,13 +24,47 @@ The literal-1 of the figurative constant ALL literal-1 is a constant-name that s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The figurative constant ALL literal-1 is written with a constant-name that stands for a numeric literal. [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2): "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression." A constant entry declared `CONSTANT AS 7` stands for the numeric literal 7, so `ALL` cannot repeat it.
+
+The rule is the same at COBOL-85 for a written literal ([§1985:IV.4.2.2.2.3 GR6](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6) requires a nonnumeric literal), but constant-names are COBOL-2002, so this code concerns them alone.
+
+To fix it, declare the constant with an alphanumeric literal (`CONSTANT AS "7"`), or write the literal after ALL directly.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program fills an item with `ALL` and a numeric constant:
+
+```cobol edition=2023 format=fixed expect=COBOL2491
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FILL-DIGIT      CONSTANT AS 7.
+       01  LINE-OUT        PIC X(5) VALUE ALL FILL-DIGIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LINE-OUT
+           STOP RUN.
+```
+
+The corrected program declares the constant as the alphanumeric literal `"7"`, which ALL repeats to fill the item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FILL-DIGIT      CONSTANT AS "7".
+       01  LINE-OUT        PIC X(5) VALUE ALL FILL-DIGIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LINE-OUT
+           STOP RUN.
+```
+
+```text
+77777
+```
 <!-- /hand:example -->

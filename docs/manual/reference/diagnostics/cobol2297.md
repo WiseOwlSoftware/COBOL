@@ -24,13 +24,44 @@ A POP directive names a directive whose state was not saved by a PUSH directive,
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `>>POP` directive names a directive whose state no earlier `>>PUSH` directive saved, or whose saved state an earlier
+`>>POP` has already restored. There is nothing to restore, and the directive does nothing.
+[§2023:7.3.20.4 GR2](../../../standard/2023/clause-7/#7-3-20-4-gr2) calls such a POP unsuccessful and requires "a
+warning mechanism that the POP directive was unsuccessful". The program still compiles.
+
+To fix it, pair each `>>POP` with an earlier `>>PUSH` of the same directive, or remove the `>>POP`. The PUSH and POP
+directives are COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program pops the CALL-CONVENTION directive without pushing it. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2297
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. POPDIR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>POP CALL-CONVENTION
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program pushes the directive's state first:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. POPDIR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>PUSH CALL-CONVENTION
+       >>POP CALL-CONVENTION
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

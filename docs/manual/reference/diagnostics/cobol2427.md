@@ -24,13 +24,72 @@ An integer-n operand exceeds this implementation's limit of 2,147,483,647 for an
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An integer operand is larger than 2,147,483,647, the largest integer that WiseOwl COBOL accepts where an integer sizes,
+counts or positions something the compiler lays out: a LINAGE or record size, a block size, an OCCURS bound. The
+standard lets an implementation have limits.
+[§2023:4.5](../../../standard/2023/clause-4/#4-5): "Translation may be unsuccessful due to factors other than lack of conformance of a
+compilation group". COBOL-85 says the same in [§1985:I.1.7](../../../standard/1985/section-i/#i-1-7): "It is recognized that these
+limits will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some
+programs that meet the requirements of Standard COBOL." The limit is listed in `docs/CONFORMANCE.md`, section 3.
+
+A size within that limit can still exceed the limit of 134,217,728 character positions for one data item; that limit
+has codes of its own.
+
+To fix it, write a value within the limit. A page or a record of more than two thousand million lines or characters is
+usually a typing mistake.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a print file a page of three thousand million lines:
+
+```cobol edition=85 format=fixed expect=COBOL2427
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGLIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-OUT ASSIGN TO "PAGES.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-OUT
+           LINAGE IS 3000000000 LINES.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-OUT
+           MOVE "PAGE ONE" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-OUT
+           STOP RUN.
+```
+
+The corrected program gives the page 60 lines:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODLIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-OUT ASSIGN TO "PAGES.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-OUT
+           LINAGE IS 60 LINES.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-OUT
+           MOVE "PAGE ONE" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-OUT
+           DISPLAY "PAGE WRITTEN"
+           STOP RUN.
+```
+
+```text
+PAGE WRITTEN
+```
 <!-- /hand:example -->

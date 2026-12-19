@@ -23,13 +23,17 @@ WiseOwl COBOL internal error: the binder refused a statement or an operand witho
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+This is an internal error of WiseOwl COBOL, not a rule of the standard. The compiler refused a statement or an operand
+without reporting the rule the source breaks. Rather than let the refused statement reach the generated program, where
+it would stop the run unit when it executed, the compiler fails the compilation with this code.
+
+There is no fault in the source to correct. The other diagnostics of the compilation, if there are any, may point at the
+statement involved; rewriting that statement in another form can let the program compile. Report the source that drew
+the code, so that the compiler can name the rule or accept the statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it reports a compiler defect, and no correct compiler draws it from any source -->
 <!-- /hand:example -->

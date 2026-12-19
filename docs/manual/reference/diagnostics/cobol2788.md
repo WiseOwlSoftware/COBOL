@@ -24,13 +24,59 @@ The object of an OCCURS DEPENDING ON phrase does not share its table record's GL
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The object of an OCCURS DEPENDING ON phrase does not share the GLOBAL or EXTERNAL attribute of the record that holds
+the table. Every program that sees the table has to see the item that sets its length. [§1985:VI.5.8.3 SR9](../../../standard/1985/section-vi-5/#vi-5-8-3-sr9):
+under an entry with the GLOBAL clause, "data-name-1, if specified, must be a global name and must reference a data
+item which is described in the same Data Division." [§1985:VI.5.8.3 SR8](../../../standard/1985/section-vi-5/#vi-5-8-3-sr8) requires, in a record with the EXTERNAL
+clause, a data-name-1 that has the external attribute. COBOL 2023 keeps both in [§2023:13.18.38.3 SR18](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr18) and
+[§2023:13.18.38.3 SR21](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr21).
+
+To fix it, give the counter the same attribute as the table: describe it GLOBAL in the same data division, or EXTERNAL
+for an external record. The counter can also be an item of the same record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program makes the table global but not its counter:
+
+```cobol edition=85 format=fixed expect=COBOL2788
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOGLOB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT          PIC 9 VALUE 2.
+       01  ITEM-TABLE IS GLOBAL.
+           05  ITEM-ENTRY      PIC X(3)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ABC" TO ITEM-ENTRY (1)
+           MOVE "DEF" TO ITEM-ENTRY (2)
+           DISPLAY ITEM-TABLE
+           STOP RUN.
+```
+
+The corrected program makes the counter global too. With `ITEM-COUNT` at 2 the table holds two elements:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOGLOB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT          PIC 9 VALUE 2 IS GLOBAL.
+       01  ITEM-TABLE IS GLOBAL.
+           05  ITEM-ENTRY      PIC X(3)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ABC" TO ITEM-ENTRY (1)
+           MOVE "DEF" TO ITEM-ENTRY (2)
+           DISPLAY ITEM-TABLE
+           STOP RUN.
+```
+
+```text
+ABCDEF
+```
 <!-- /hand:example -->

@@ -24,13 +24,120 @@ The method of an inline method invocation declares no RETURNING item.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An inline method invocation (`identifier-1 :: "method-name"`) names a method whose procedure division header has no
+RETURNING phrase. An inline method invocation is an identifier: it references "a temporary data item returned from
+invocation of a method" ([§2023:8.4.3.4.1](../../../standard/2023/clause-8-4/#8-4-3-4-1)), and that temporary item is
+described by the method's RETURNING item. [§2023:14.8.3.1](../../../standard/2023/clause-14-8/#14-8-3-1) states the
+same requirement from the other side: "A returning item is implicitly specified in the activating element when a
+function or inline method invocation is referenced." A method that returns nothing gives the invocation nothing to
+reference.
+
+To fix it, invoke a method that returns nothing with an INVOKE statement (`INVOKE ACCT "RESET-IT"`). If the program
+needs a value from the method, add a RETURNING item to the method's procedure division header.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program invokes `RESET-IT` inline, but `RESET-IT` declares no RETURNING item:
+
+```cobol edition=2023 format=fixed expect=COBOL2139
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INLNORET.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCT            USAGE OBJECT REFERENCE ACCOUNT.
+       01  ANY-OBJ         USAGE OBJECT REFERENCE.
+       01  ACCT-NAME       PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING ACCT
+           MOVE ACCT :: "RESET-IT" TO ACCT-NAME
+           DISPLAY ACCT-NAME
+           STOP RUN.
+       END PROGRAM INLNORET.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. GETNAME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-NAME         PIC X(8).
+       PROCEDURE DIVISION RETURNING LK-NAME.
+       MAIN-PARAGRAPH.
+           MOVE "SAVINGS" TO LK-NAME.
+       END METHOD GETNAME.
+       METHOD-ID. RESET-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CONTINUE.
+       END METHOD RESET-IT.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected program invokes `GETNAME`, which returns a value, inline, and invokes `RESET-IT` with an INVOKE
+statement:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INLGOOD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCT            USAGE OBJECT REFERENCE ACCOUNT.
+       01  ANY-OBJ         USAGE OBJECT REFERENCE.
+       01  ACCT-NAME       PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING ACCT
+           MOVE ACCT :: "GETNAME" TO ACCT-NAME
+           DISPLAY ACCT-NAME
+           INVOKE ACCT "RESET-IT"
+           STOP RUN.
+       END PROGRAM INLGOOD.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. GETNAME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-NAME         PIC X(8).
+       PROCEDURE DIVISION RETURNING LK-NAME.
+       MAIN-PARAGRAPH.
+           MOVE "SAVINGS" TO LK-NAME.
+       END METHOD GETNAME.
+       METHOD-ID. RESET-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CONTINUE.
+       END METHOD RESET-IT.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+```text
+SAVINGS
+```
 <!-- /hand:example -->

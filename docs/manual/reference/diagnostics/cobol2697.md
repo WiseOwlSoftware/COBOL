@@ -24,13 +24,51 @@ A compiler directive is specified within a COPY or REPLACE statement. ISO [§202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive line is written inside a COPY or REPLACE statement: after the statement's first word and before
+its separator period. [§2023:7.3.3 SR8](../../../standard/2023/clause-7/#7-3-3-sr8) lets a directive stand "anywhere in
+a compilation group, in source text or in library text, except ... b) within a source text manipulation statement". In
+the pseudo-text of the REPLACING phrase or the REPLACE statement the rule is stated twice more
+([§2023:7.2.3.3 SR10](../../../standard/2023/clause-7/#7-2-3-3-sr10) for COPY,
+[§2023:7.2.4.3 SR10](../../../standard/2023/clause-7/#7-2-4-3-sr10) for REPLACE): "Compiler directive lines shall not
+be specified within pseudo-text-1, pseudo-text-2, partial-word-1, or partial-word-2". This holds for every directive,
+`>>SOURCE FORMAT` included.
+
+To fix it, end the COPY or REPLACE statement with its separator period first, or move the directive before the
+statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a DEFINE directive in the middle of a REPLACE statement:
+
+```cobol edition=2023 format=fixed expect=COBOL2697
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRREPL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           REPLACE ==GREETING== BY
+       >>DEFINE TRACE-LEVEL AS 1
+               =="HELLO"==.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program writes the directive before the REPLACE statement. The REPLACE statement replaces `GREETING` by
+the literal in the text that follows:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRREPL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>DEFINE TRACE-LEVEL AS 1
+           REPLACE ==GREETING== BY =="HELLO"==.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

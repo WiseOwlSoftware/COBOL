@@ -24,13 +24,51 @@ A relation compares a numeric operand with an operand of class alphanumeric, alp
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition compares a numeric operand with an alphanumeric, alphabetic or national operand, and the numeric operand is not an integer data item or integer literal of usage display. [§1985:VI.6.3.1.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-1-2) defines the comparison only for an integer: "A noninteger numeric operand cannot be compared to a nonnumeric operand." It also says that "Numeric and nonnumeric operands may be compared only when their usage is the same." The integer is compared as though it were moved to an alphanumeric item of the same size, digit for digit.
+
+COBOL-2023 states the same rule as [§2023:8.8.4.2.5](../../../standard/2023/clause-8-8/#8-8-4-2-5): "The numeric integer operand shall be an integer literal or an integer numeric data item of usage display or national." An item with decimal places, a COMPUTATIONAL or PACKED-DECIMAL item, an arithmetic expression and a numeric intrinsic function all draw the code.
+
+To fix it, compare operands of one class: MOVE the numeric value to an alphanumeric item first, or compare the numeric operand with a numeric operand. If the value is a whole number, describe the item as an integer of usage display.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program compares an item with a decimal place with an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2532
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3)V9 VALUE 12.5.
+       01  CODE-TEXT       PIC X(4) VALUE "0125".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF AMOUNT = CODE-TEXT
+               DISPLAY "EQUAL"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program describes the amount as an integer. Its four digits `0125` are compared with the alphanumeric value `0125`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(4) VALUE 125.
+       01  CODE-TEXT       PIC X(4) VALUE "0125".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF AMOUNT = CODE-TEXT
+               DISPLAY "EQUAL"
+           END-IF
+           STOP RUN.
+```
+
+```text
+EQUAL
+```
 <!-- /hand:example -->

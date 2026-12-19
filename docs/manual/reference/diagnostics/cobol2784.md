@@ -24,13 +24,94 @@ ISO [§2023:8.4.3.11.3](../../../standard/2023/clause-8-4/#8-4-3-11-3) syntax ru
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A method takes the address of the object's own data: ADDRESS OF names an item of the working-storage section of an
+object or a factory object. [§2023:8.4.3.11.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr1): "Identifier-1 shall not be defined in the working-storage or
+file section of an object or a factory object." That data is the state of the object, and a pointer to it would let
+code outside the object read and change it after the method returns. The working-storage, local-storage and linkage
+sections of a method itself are allowed.
+
+To fix it, give the caller the value, not its address: return it through a RETURNING item, or provide methods that
+change it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This method returns a pointer to the object's data:
+
+```cobol edition=2023 format=fixed expect=COBOL2784
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TALLY-VALUE     PIC 9(5).
+       PROCEDURE DIVISION.
+       METHOD-ID. WHERE-IS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               USAGE POINTER.
+       PROCEDURE DIVISION RETURNING R.
+           SET R TO ADDRESS OF TALLY-VALUE.
+       END METHOD WHERE-IS.
+       END OBJECT.
+       END CLASS COUNTER.
+```
+
+The corrected class gives the value through a method. The program adds to the tally twice and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TALLYDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  C               USAGE OBJECT REFERENCE COUNTER.
+       01  N               PIC 9(5).
+       PROCEDURE DIVISION.
+           INVOKE COUNTER "NEW" RETURNING C
+           INVOKE C "BUMP"
+           INVOKE C "BUMP"
+           INVOKE C "CURRENT" RETURNING N
+           DISPLAY N
+           STOP RUN.
+       END PROGRAM TALLYDEMO.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TALLY-VALUE     PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       METHOD-ID. BUMP.
+       PROCEDURE DIVISION.
+           ADD 1 TO TALLY-VALUE.
+       END METHOD BUMP.
+       METHOD-ID. CURRENT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(5).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE TALLY-VALUE TO R.
+       END METHOD CURRENT.
+       END OBJECT.
+       END CLASS COUNTER.
+```
+
+```text
+00002
+```
 <!-- /hand:example -->

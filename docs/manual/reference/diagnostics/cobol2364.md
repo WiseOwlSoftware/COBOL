@@ -24,13 +24,52 @@ A statement references a name whose declaration the compiler refused — a REDEF
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names a data item, constant-name or screen item whose declaration the compiler has already refused. The
+declaration draws its own error, which names the rule it breaks. This code marks each statement that the refusal
+reaches, so that the name is not also reported as undefined: it is declared, but the declaration cannot be used.
+[§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "In order to use a resource, a statement shall contain a reference that
+uniquely identifies that resource". A refused declaration identifies no resource. The refused declarations are a
+constant entry that yields no value, a REDEFINES entry its rules reject, and an entry of the SCREEN SECTION, which
+WiseOwl COBOL does not provide (see [COBOL1560](../cobol1560/)).
+
+To fix it, correct the declaration that the first error names. The references then compile with it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a constant as the length of an item that does not exist, then displays the constant. The constant
+entry draws [COBOL1547](../cobol1547/), and the DISPLAY statement draws this code:
+
+```cobol edition=2023 format=fixed expect=COBOL1547,COBOL2364
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-SIZE       CONSTANT AS LENGTH OF NO-SUCH-ITEM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-SIZE
+           STOP RUN.
+```
+
+The corrected program names an item that the program declares. The constant is the length of that item
+([§2023:13.10.2](../../../standard/2023/clause-13-10/#13-10-2)), 12:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-FIELD      PIC X(12).
+       01  NAME-SIZE       CONSTANT AS LENGTH OF NAME-FIELD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-SIZE
+           STOP RUN.
+```
+
+```text
+12
+```
 <!-- /hand:example -->

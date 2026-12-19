@@ -24,13 +24,46 @@ A literal is continued with more than one form of continuation (the fixed indica
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One literal is continued with both forms of continuation: the floating indicator (a quotation symbol followed by a
+hyphen at the end of a line) on one line, and the fixed indicator (a hyphen in column 7) on another.
+[§2023:6.2.3.2 SR4](../../../standard/2023/clause-6/#6-2-3-2-sr4): "A given literal shall not be continued with more
+than one form of continuation." COBOL-85 has only the fixed form, and the floating form at `--std 85` is an edition gate
+([COBOL0900](../cobol0900/)).
+
+To fix it, use the floating indicator on every line of the literal. At `--std 2023` the fixed indicator is obsolete
+([COBOL0903](../cobol0903/)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program continues a literal first with the floating indicator, then with a hyphen in column 7:
+
+```cobol edition=2014 format=fixed expect=COBOL2687
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFORMS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE FIRST PART OF THE MESSAGE "-
+               "AND THE SECOND PART AND THE
+      -    " THIRD"
+           STOP RUN.
+```
+
+The corrected program uses the floating indicator on both continued lines:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEFORM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE FIRST PART OF THE MESSAGE "-
+               "AND THE SECOND PART AND THE "-
+               "THIRD"
+           STOP RUN.
+```
+
+```text
+THE FIRST PART OF THE MESSAGE AND THE SECOND PART AND THE THIRD
+```
 <!-- /hand:example -->

@@ -24,13 +24,70 @@ The ADVANCING phrase of a WRITE statement counts lines with an operand its synta
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The ADVANCING phrase of a WRITE statement counts lines with an operand that is not a line count. The phrase advances the
+page by a number of lines, so its operand has to be an integer.
+[§1985:VII.4.7.3 SR4](../../../standard/1985/section-vii/#vii-4-7-3-sr4): "Identifier-2 must reference an integer data item." A
+literal count has to be a nonnegative integer
+([§1985:VII.4.7.3 SR5](../../../standard/1985/section-vii/#vii-4-7-3-sr5)). COBOL-2023 states the same in
+[§2023:14.9.51.3 SR14](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr14) and SR15. An alphanumeric item that holds digits,
+an edited item, or a numeric item with decimal places draws the code.
+
+To fix it, describe the count as an unsigned integer, such as `PIC 9` or `PIC 99`, and move the number of lines into it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program advances by a PIC X item that holds the character 2:
+
+```cobol edition=85 format=fixed expect=COBOL2365
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADADV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-OUT ASSIGN TO "LINES.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-OUT.
+       01  REPORT-LINE     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LINE-COUNT      PIC X VALUE "2".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-OUT
+           MOVE "HELLO" TO REPORT-LINE
+           WRITE REPORT-LINE AFTER ADVANCING LINE-COUNT LINES
+           CLOSE REPORT-OUT
+           STOP RUN.
+```
+
+The corrected program describes the count as an integer:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODADV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-OUT ASSIGN TO "LINES.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-OUT.
+       01  REPORT-LINE     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LINE-COUNT      PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-OUT
+           MOVE "HELLO" TO REPORT-LINE
+           WRITE REPORT-LINE AFTER ADVANCING LINE-COUNT LINES
+           CLOSE REPORT-OUT
+           DISPLAY "LINE WRITTEN"
+           STOP RUN.
+```
+
+```text
+LINE WRITTEN
+```
 <!-- /hand:example -->

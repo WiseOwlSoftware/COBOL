@@ -24,13 +24,58 @@ An AS phrase's literal has leading or trailing spaces. ISO [§2023:8.3.2.2](../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The AS phrase of a PROGRAM-ID, FUNCTION-ID, CLASS-ID or other definition gives the externalized name in a literal,
+and the literal starts or ends with spaces. [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) leaves the
+formation of externalized names to the implementor. WiseOwl COBOL removes the leading and trailing spaces (docs/CONFORMANCE.md
+DOC-A.1-68), so `AS " SHOWNAME "` makes the program known as `SHOWNAME`. The program compiles, and the warning tells you
+that the name differs from the literal as written. A CALL, CANCEL or INVOKE that names the entity has its spaces
+removed the same way, so it still finds it.
+
+To fix it, write the literal without the spaces: `AS "SHOWNAME"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives its second program the externalized name `" SHOWNAME "`. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2642
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWNAME"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-NAME AS " SHOWNAME ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CALLED SHOWNAME"
+           GOBACK.
+       END PROGRAM SHOW-NAME.
+```
+
+The corrected program writes the name without spaces. The CALL finds the program by that name:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWNAME"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-NAME AS "SHOWNAME".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CALLED SHOWNAME"
+           GOBACK.
+       END PROGRAM SHOW-NAME.
+```
+
+```text
+CALLED SHOWNAME
+```
 <!-- /hand:example -->

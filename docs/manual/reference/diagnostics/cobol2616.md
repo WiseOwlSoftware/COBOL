@@ -24,13 +24,38 @@ The indicator area (column 7) of a fixed-form line holds a character that is not
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Column 7 of a fixed-form line, the indicator area, holds a character that is not an indicator. The indicators are `*` and `/` (a comment line), `-` (a continuation line) and space (a source line); at COBOL-85, `D` marks a debugging line ([§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2), [§1985:IV.7.2.4](../../../standard/1985/section-iv/#iv-7-2-4); [§2023:6.2.2](../../../standard/2023/clause-6/#6-2-2)). A source line shifted one column to the left, or text typed into the sequence area that ran into column 7, draws the code.
+
+To fix it, put one of the indicators in column 7, and start the program text in column 8. A NIST CCVS program that uses other characters there compiles with `--nist`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has an `X` in column 7:
+
+```cobol edition=85 format=fixed expect=COBOL2616
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADIND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      X    DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program makes the line a comment with `*`, and starts the DISPLAY statement in column 12:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODIND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      *    GREET THE USER
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

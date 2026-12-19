@@ -24,13 +24,52 @@ A figurative-constant spelling was written where the general format names a diff
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A figurative constant's other spelling is written where the general format names one spelling as a key word. The
+singular and plural forms of a figurative constant are interchangeable where the format asks for a figurative constant
+([§1985:IV.4.2.2.2.3](../../../standard/1985/section-iv/#iv-4-2-2-2-3): "The singular and plural forms of figurative constants are
+equivalent and may be used interchangeably."). Where the format itself writes the word, it is a key word:
+[§1985:IV.2.1.2](../../../standard/1985/section-iv/#iv-2-1-2): "All underlined uppercase words are called key words and are required
+when the functions of which they are a part are used." The BLANK WHEN ZERO clause writes ZERO, so `BLANK WHEN ZEROS`
+and `BLANK WHEN ZEROES` are not that clause. COBOL-2023 prints the same format
+([§2023:13.18.8.2](../../../standard/2023/clause-13-18-8/#13-18-8-2)).
+
+To fix it, write the key word exactly as the general format prints it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `BLANK WHEN ZEROS`:
+
+```cobol edition=85 format=fixed expect=COBOL2418
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADZEROS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC ZZ9 BLANK WHEN ZEROS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 0 TO AMOUNT-OUT
+           DISPLAY "[" AMOUNT-OUT "]"
+           STOP RUN.
+```
+
+The corrected program writes the key word ZERO. The zero value shows as spaces:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODZERO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC ZZ9 BLANK WHEN ZERO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 0 TO AMOUNT-OUT
+           DISPLAY "[" AMOUNT-OUT "]"
+           STOP RUN.
+```
+
+```text
+[   ]
+```
 <!-- /hand:example -->

@@ -23,13 +23,64 @@ A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase names an ite
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The KEY phrase of an OCCURS clause names a data item that does not hold one value per table element. A key orders the
+elements, so each element needs exactly one key value. At COBOL-85, [§1985:VI.5.8.3 SR11](../../../standard/1985/section-vi-5/#vi-5-8-3-sr11): "The data item
+identified by data-name-2 must not contain an OCCURS clause except when data-name-2 is the subject of the entry.", and
+[§1985:VI.5.8.3 SR12](../../../standard/1985/section-vi-5/#vi-5-8-3-sr12) forbids an entry with an OCCURS clause between the key and the subject of the entry. COBOL
+2023's [§2023:13.18.38.3 SR4](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr4) and [§2023:13.18.38.3 SR6](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr6) state the same, SR8 forbids a key of class boolean,
+message-tag, object or pointer, and SR9 a key that is a variable-length group.
+
+To fix it, name as the key an item that occurs once in each element, and that no OCCURS clause lies between.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names as the key an item that occurs twice in each element:
+
+```cobol edition=85 format=fixed expect=COBOL2787
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE-ENTRY OCCURS 3 TIMES
+                   ASCENDING KEY IS RATE-CODE
+                   INDEXED BY RATE-INDEX.
+               10  RATE-GROUP.
+                   15  RATE-CODE   PIC 9 OCCURS 2 TIMES.
+               10  RATE-VALUE      PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program keys the table on an item that occurs once in each element. SEARCH ALL finds the element
+whose code is 2:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE          VALUE "112521503175".
+           05  RATE-ENTRY OCCURS 3 TIMES
+                   ASCENDING KEY IS RATE-CODE
+                   INDEXED BY RATE-INDEX.
+               10  RATE-CODE       PIC 9.
+               10  RATE-VALUE      PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL RATE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN RATE-CODE (RATE-INDEX) = 2
+                   DISPLAY RATE-VALUE (RATE-INDEX)
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+150
+```
 <!-- /hand:example -->

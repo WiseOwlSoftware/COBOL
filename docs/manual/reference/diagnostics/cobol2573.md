@@ -24,13 +24,47 @@ A pseudo-text delimiter is not separated from its neighbour: an opening == shall
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A pseudo-text delimiter, `==`, touches the character beside it. [§1985:IV.4.2.1 SR6](../../../standard/1985/section-iv/#iv-4-2-1-sr6): "An opening pseudo-text delimiter must be immediately preceded by a space; a closing pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period." `==AMT==BY` breaks the rule, because the closing delimiter is followed by `B`.
+
+COBOL-2023 states it in [§2023:8.3.5](../../../standard/2023/clause-8-3/#8-3-5), rules 6 and 8 c.
+
+To fix it, write a space before each opening `==` and a space (or comma, semicolon or period) after each closing `==`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `BY` directly after a closing delimiter:
+
+```cobol edition=85 format=fixed expect=COBOL2573
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPDELIM.
+           REPLACE ==AMT==BY ==TOTAL==.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMT             PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMT
+           STOP RUN.
+```
+
+The corrected program separates the delimiter from `BY`. The REPLACE statement then replaces `AMT` with `TOTAL`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPDELIM.
+           REPLACE ==AMT== BY ==TOTAL==.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMT             PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMT
+           STOP RUN.
+```
+
+```text
+007
+```
 <!-- /hand:example -->

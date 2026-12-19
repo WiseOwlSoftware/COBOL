@@ -24,13 +24,54 @@ A PICTURE character-string ending in ',' or '.' is not followed immediately by t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string ends in a comma or a period, and something other than the separator period follows it.
+[§1985:VI.5.9.5 GR4](../../../standard/1985/section-vi-5/#vi-5-9-5-gr4): "If the insertion character ',' (comma) is the last symbol in
+the PICTURE character-string, the PICTURE clause must be the last clause of the data description entry and must be
+immediately followed by the separator period." [§1985:VI.5.9.5 GR5](../../../standard/1985/section-vi-5/#vi-5-9-5-gr5) says the same of
+a period. COBOL-2023: "If the symbol ',' or the symbol '.' is the last symbol of character-string-1, the PICTURE clause
+shall be the last clause of the data description entry and shall be followed immediately (without an intervening
+separator space) by the separator period." (§2023:13.18.40.3 SR7). A comma or semicolon followed by a space is a
+separator, so in `PIC 9,999,, USAGE DISPLAY` the character-string is `9,999,` and another clause follows it.
+
+To fix it, write the PICTURE clause last in the entry and end it with the period, as `PIC 9,999,.`, or drop the
+trailing symbol.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a USAGE clause after a picture that ends in a comma:
+
+```cobol edition=85 format=fixed expect=COBOL2419
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADCOMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9,999,, USAGE DISPLAY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program ends the entry with the picture. The comma is an insertion character, so it appears after the
+digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODCOMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9,999,.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+```text
+1,234,
+```
 <!-- /hand:example -->

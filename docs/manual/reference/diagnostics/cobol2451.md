@@ -24,13 +24,56 @@ A COPY statement appears within a COPY statement, or is not preceded by a space.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COPY statement begins inside another COPY statement, or the word COPY is not preceded by a space.
+[§1985:XII.2.3 SR7](../../../standard/1985/section-xii/#xii-2-3-sr7): "a COPY statement must not occur within a COPY statement".
+[§1985:XII.2.3 SR2](../../../standard/1985/section-xii/#xii-2-3-sr2): "The COPY statement must be preceded by a space and terminated
+by the separator period." COBOL-2023 keeps both rules
+([§2023:7.2.3.3 SR1](../../../standard/2023/clause-7/#7-2-3-3-sr1), [§2023:7.2.3.3 SR2](../../../standard/2023/clause-7/#7-2-3-3-sr2)). The usual
+cause is a COPY statement whose separator period is missing, so that the next COPY statement starts inside it. A COPY
+glued to the period, comma or semicolon before it is also refused.
+
+To fix it, end each COPY statement with a period and a space before the next one begins, and put a space before the word
+COPY.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's first COPY statement has no text-name and no period, so the second begins inside it:
+
+```cobol edition=85 format=fixed expect=COBOL2451
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NESTCOPY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COPY
+           COPY CUSTREC.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+A corrected program writes one COPY statement for each library text, each ending with its period:
+
+```cobol
+           COPY SALESREC.
+           COPY CUSTREC.
+```
+
+A single-file example cannot supply the library texts. With `CUSTREC.cpy` holding the statement `DISPLAY "CUSTOMER"`,
+the program with `COPY CUSTREC.` compiles as if it read:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODCOPY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CUSTOMER"
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text
+CUSTOMER
+STARTED
+```
 <!-- /hand:example -->

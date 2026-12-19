@@ -24,13 +24,64 @@ A statement is written in a shape that none of its ISO general formats prints, s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement is written in a shape that none of its general formats prints, so the standard gives it no meaning. Common
+cases:
+
+- INSPECT TALLYING with FOR FIRST or FOR TRAILING, and INSPECT REPLACING TRAILING. The tallying phrase offers only
+  CHARACTERS, ALL and LEADING ([§1985:VI.6.18.2](../../../standard/1985/section-vi-6/#vi-6-18-2),
+  [§2023:14.9.22.2](../../../standard/2023/clause-14-9-22/#14-9-22-2)).
+- SEARCH with a NOT AT END phrase; SEARCH ALL with a KEY phrase or a second WHEN phrase; a SEARCH with no WHEN phrase
+  ([§2023:14.9.37.2](../../../standard/2023/clause-14-9-37/#14-9-37-2)).
+- A second receiving item after MOVE, ADD or SUBTRACT CORRESPONDING.
+- NEXT SENTENCE anywhere but as the whole of an IF statement's THEN or ELSE phrase or a SEARCH statement's WHEN phrase.
+- The ENTRY statement, which no edition of the standard defines.
+
+[§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) requires a conforming program to use only the syntax the standard
+specifies. The message names the statement and the format it breaks.
+
+To fix it, rewrite the statement in a shape its format prints. To count trailing spaces, for example, reverse the field
+with FUNCTION REVERSE and count the leading spaces of the result.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts trailing spaces with FOR TRAILING:
+
+```cobol edition=85 format=fixed expect=COBOL2269
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPTRL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-FIELD      PIC X(10) VALUE "SMITH".
+       01  SPACE-COUNT     PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT NAME-FIELD TALLYING SPACE-COUNT FOR TRAILING SPACES
+           DISPLAY SPACE-COUNT
+           STOP RUN.
+```
+
+The corrected program reverses the field and counts its leading spaces. `SMITH` fills five of the ten positions, so
+five spaces trail it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPTRL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-FIELD      PIC X(10) VALUE "SMITH".
+       01  WORK-FIELD      PIC X(10).
+       01  SPACE-COUNT     PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION REVERSE (NAME-FIELD) TO WORK-FIELD
+           INSPECT WORK-FIELD TALLYING SPACE-COUNT FOR LEADING SPACES
+           DISPLAY SPACE-COUNT
+           STOP RUN.
+```
+
+```text
+05
+```
 <!-- /hand:example -->

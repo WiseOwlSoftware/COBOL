@@ -24,13 +24,86 @@ A program prototype or function prototype is written after a program, function, 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program prototype or function prototype follows another kind of source unit in the same source file.
+[§2023:10.6.2 SR1](../../../standard/2023/clause-10/#10-6-2-sr1): "Within a compilation group, function-prototypes and
+program-prototypes shall precede all other types of source units."
+
+To fix it, move every prototype to the start of the source file, before the first program, function, class or
+interface definition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This source file writes the function prototype after the program that uses it:
+
+```cobol edition=2023 format=fixed expect=COBOL2273
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM CALLER.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+```
+
+The corrected file puts the prototype first. The program activates the function, which doubles 21:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM CALLER.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

@@ -24,13 +24,115 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A report group entry's SOURCE clause names an arithmetic expression, or writes the ROUNDED phrase, and the entry's
+PICTURE describes an item that is neither numeric nor numeric-edited.
+[§2023:13.18.53.3 SR3](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr3): "If arithmetic-expression-1 or the
+ROUNDED phrase is specified, the entry shall define either a numeric data item or a numeric-edited data item." The
+report writer stores such an operand in the printable item with an implicit COMPUTE statement, and a COMPUTE statement
+can store only into a numeric or numeric-edited item. A single identifier written with ROUNDED counts as an arithmetic
+expression too (SR5).
+
+To fix it, give the entry a numeric or numeric-edited PICTURE (`PIC ZZZ9.99` in the example). If the entry is meant to
+show text, make its SOURCE a single identifier without ROUNDED.
+
+The arithmetic-expression form of the SOURCE clause begins in COBOL-2002. COBOL-85's SOURCE clause names one identifier
+([§1985:XIII.3.18.3 SR1](../../../standard/1985/section-xiii/#xiii-3-18-3-sr1)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program prints the product `PRICE * QTY` into an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL2141
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2141.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12.25.
+       01  QTY             PIC 9(3) VALUE 3.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(8) SOURCE PRICE * QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program gives the printable item a numeric-edited PICTURE. It writes the report, then reads the report
+file back one character at a time and displays each print line in brackets. 12.25 times 3 is 36.75, edited by
+`ZZZ9.99`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2141G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED CARRIAGE-RETURN ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+           SELECT PRINTED ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  PRINTED.
+       01  PRINTED-CHAR    PIC X.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12.25.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  AT-END          PIC X VALUE "N".
+       01  LINE-SIZE       PIC 99 VALUE 0.
+       01  LINE-TEXT       PIC X(40).
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC ZZZ9.99 SOURCE PRICE * QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           PERFORM SHOW-REPORT
+           STOP RUN.
+       SHOW-REPORT.
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED.
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   DISPLAY "[" LINE-TEXT(1:LINE-SIZE) "]"
+                   MOVE 0 TO LINE-SIZE
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT(LINE-SIZE:1)
+           END-EVALUATE.
+```
+
+```text
+[  36.75]
+```
 <!-- /hand:example -->

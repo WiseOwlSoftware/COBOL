@@ -24,13 +24,108 @@ The qualified predefined object reference `object-class-name-1 OF SUPER` names a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A method writes `class-name OF SUPER`, and the class it names is not one that the INHERITS clause of the containing
+class lists. [§2023:8.4.3.8.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr4): "Object-class-name-1 shall be the name of a class specified in the INHERITS
+clause of the containing class definition." The qualifier tells which superclass to search for the method
+([§2023:8.4.3.8.4 GR4](../../../standard/2023/clause-8-4/#8-4-3-8-4-gr4)), so it has to be a direct superclass, not a class further up the hierarchy.
+
+To fix it, name the class that the INHERITS clause lists, or write `SUPER` alone when the class inherits from one class
+only.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This method qualifies SUPER by `BASE`, but `DOG` inherits from `ANIMAL`:
+
+```cobol edition=2023 format=fixed expect=COBOL2777
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           INVOKE BASE OF SUPER "SPEAK"
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+The corrected method names `ANIMAL`. The dog's SPEAK runs the animal's first:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOGDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  D               USAGE OBJECT REFERENCE DOG.
+       PROCEDURE DIVISION.
+           INVOKE DOG "NEW" RETURNING D
+           INVOKE D "SPEAK"
+           STOP RUN.
+       END PROGRAM DOGDEMO.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           INVOKE ANIMAL OF SUPER "SPEAK"
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+```text
+...
+WOOF
+```
 <!-- /hand:example -->

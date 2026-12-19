@@ -24,13 +24,101 @@ The RETURNING item of a property's get property method and the USING parameter o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A property has a get property method and a set property method whose data items are described differently: the
+RETURNING item of the GET method and the USING parameter of the SET method do not have the same data description.
+[§2023:8.4.3.9.3 SR7](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr7): "The data description of the item specified in the RETURNING phrase of the get property
+method shall be the same as the data description of the item specified as the USING parameter of the set property
+method." The two methods are the two sides of one property, so the value read and the value written have one form.
+
+To fix it, describe both items alike: the same PICTURE and USAGE, and the same other clauses.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This class reads the property as `PIC 9(5)` and writes it as `PIC 9(3)`:
+
+```cobol edition=2023 format=fixed expect=COBOL2727
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(5).
+       PROCEDURE DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION RETURNING RESULT.
+           MOVE BALANCE-VALUE TO RESULT.
+       END METHOD.
+       METHOD-ID. SET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NEW-VALUE       PIC 9(3).
+       PROCEDURE DIVISION USING NEW-VALUE.
+           MOVE NEW-VALUE TO BALANCE-VALUE.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected class describes both items as `PIC 9(5)`. The program sets the property and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PROPDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCT            USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING ACCT
+           MOVE 250 TO BALANCE OF ACCT
+           DISPLAY BALANCE OF ACCT
+           STOP RUN.
+       END PROGRAM PROPDEMO.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(5).
+       PROCEDURE DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION RETURNING RESULT.
+           MOVE BALANCE-VALUE TO RESULT.
+       END METHOD.
+       METHOD-ID. SET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NEW-VALUE       PIC 9(5).
+       PROCEDURE DIVISION USING NEW-VALUE.
+           MOVE NEW-VALUE TO BALANCE-VALUE.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+```text
+00250
+```
 <!-- /hand:example -->

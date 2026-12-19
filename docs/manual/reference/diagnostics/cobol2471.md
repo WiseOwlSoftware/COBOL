@@ -24,13 +24,78 @@ A bit data item passed as the argument of a function-identifier whose correspond
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function-identifier passes a bit data item to a BY REFERENCE parameter, and the item does not start on a byte boundary, or its subscripts or reference modification are not fixed at compile time. Adjacent bit items share a byte ([§2023:8.5.1.6.3](../../../standard/2023/clause-8-5/#8-5-1-6-3)), so the second bit item of a group starts inside the first byte. [§2023:8.4.3.2.3 SR14](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr14) requires a bit item passed by reference to be aligned on a byte boundary, and requires its subscripts and the leftmost position of its reference modification to be numeric literals, or arithmetic expressions of literals without exponentiation.
+
+To fix it, pass a bit item that starts a byte: a level 01 item, an item described with the ALIGNED clause, or the first item of its group. Or pass the value BY CONTENT or BY VALUE, if the function declares the parameter that way.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `FLAG-B`, which starts at the second bit of its group, by reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2471
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. BITVAL IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  B               PIC 1 USAGE BIT.
+       01  R               PIC 9.
+       PROCEDURE DIVISION USING BY REFERENCE B RETURNING R.
+       END FUNCTION BITVAL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION BITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-REC.
+           05  FLAG-A      PIC 1 USAGE BIT VALUE B"1".
+           05  FLAG-B      PIC 1 USAGE BIT VALUE B"0".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION BITVAL(FLAG-B)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+The corrected program defines the function and describes each flag as its own level 01 item, so `FLAG-B` starts a byte. The function returns 1 because the bit is on:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. BITVAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  B               PIC 1 USAGE BIT.
+       01  R               PIC 9.
+       PROCEDURE DIVISION USING BY REFERENCE B RETURNING R.
+           IF B = B"1"
+               MOVE 1 TO R
+           ELSE
+               MOVE 0 TO R
+           END-IF
+           GOBACK.
+       END FUNCTION BITVAL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION BITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-A          PIC 1 USAGE BIT VALUE B"0".
+       01  FLAG-B          PIC 1 USAGE BIT VALUE B"1".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION BITVAL(FLAG-B)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+```text
+1
+```
 <!-- /hand:example -->

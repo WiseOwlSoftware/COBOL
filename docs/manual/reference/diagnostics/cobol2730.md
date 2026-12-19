@@ -24,13 +24,100 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUM clause names, as the item to add, an entry of the report section that is not a sum counter or not numeric. The
+report writer adds numbers it holds itself: a data item outside the report section, or the sum counter of another
+SUM entry. A printable item that a SOURCE clause fills is neither. At COBOL-85, [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1):
+"Identifier-1 must reference a numeric data item. If identifier-1 is defined in the Report Section, identifier-1 must
+reference a sum counter." COBOL 2023's [§2023:13.18.54.3 SR4](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) requires data-name-1 to be "the name of a numeric
+data item in the report section", written without subscripts, with no UPON phrase, and with the repetition rules of
+its items b) to e) when either entry repeats; the value it adds is the item's sum counter, or the operand of its SOURCE
+or VALUE clause.
+
+To fix it, sum the data item the SOURCE clause names (`SUM AMOUNT`), or sum the sum counter of another SUM entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sums `SALE-AMOUNT`, a printable item of the detail line that a SOURCE clause fills:
+
+```cobol edition=85 format=fixed expect=COBOL2730
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUMS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUMS.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  SALE-AMOUNT COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC ZZZ9 SUM SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program sums `AMOUNT`, the working-storage item the detail line prints:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUMS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUMS.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  SALE-AMOUNT COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC ZZZ9 SUM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

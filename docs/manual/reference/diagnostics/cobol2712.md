@@ -24,13 +24,86 @@ A RIGHT or CENTER aligned COLUMN operand places the printable item's leftmost co
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COLUMN clause with RIGHT or CENTER places an item so that its leftmost character falls before column 1.
+[§2023:13.18.14.4 GR6](../../../standard/2023/clause-13-18-14/#13-18-14-4-gr6) c and d: with RIGHT, the column number
+names the item's rightmost column, so the item starts at the column number minus its size plus 1; with CENTER, the
+column number names its middle. `COLUMN RIGHT 3` for a five-character item puts the first character at column -1, and
+a line starts at column 1.
+
+To fix it, raise the column number to at least the item's size (`COLUMN RIGHT 5` for five characters), or shorten the
+item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program right-aligns a five-character item on column 3:
+
+```cobol edition=2023 format=fixed expect=COBOL2712
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COL2712.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2712.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES.
+       01  SALES-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN RIGHT 3 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+The corrected program right-aligns the item on column 5, so it fills columns 1 to 5:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COL2712.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2712.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES.
+       01  SALES-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN RIGHT 5 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+```text
+LINES USED: 02
+```
 <!-- /hand:example -->

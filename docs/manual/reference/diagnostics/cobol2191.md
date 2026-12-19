@@ -24,13 +24,53 @@ A PICTURE clause was specified on an entry that has subordinate entries.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with subordinate entries, a group item, also has a PICTURE clause.
+[§1985:VI.5.9.3 SR1](../../../standard/1985/section-vi-5/#vi-5-9-3-sr1): "A PICTURE clause can be specified only at the
+elementary item level." [§2023:13.18.40.3 SR1](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr1): "The PICTURE
+clause may be specified only at the elementary level." A group's size and category come from the items under it, so
+it has no PICTURE of its own. The usual cause is a level number that makes the next entry subordinate by mistake, or a
+PICTURE left on an item after fields were added under it.
+
+To fix it, remove the PICTURE clause from the group. If the item is meant to be elementary, give the following entries a
+level number that makes them its siblings.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the group `CUSTOMER` a PICTURE and an item under it:
+
+```cobol edition=85 format=fixed expect=COBOL2191
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2191.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER        PIC X(20).
+           05  CUST-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO CUST-NAME
+           DISPLAY CUST-NAME
+           STOP RUN.
+```
+
+The corrected program removes the PICTURE from the group:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2191G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO CUST-NAME
+           DISPLAY CUST-NAME
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

@@ -24,13 +24,54 @@ A TYPE or SAME AS clause brings a BASED clause (from the description of type-nam
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A TYPE clause or a SAME AS clause copies a description that contains a BASED clause into an entry where a BASED clause may not be written. The clause has the effect of the referenced description written in place ([§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1) for TYPE, [§2023:13.18.49.4 GR1](../../../standard/2023/clause-13-18-49/#13-18-49-4-gr1) for SAME AS), so the BASED clause comes with it and its rules apply to the new entry:
+
+- BASED is allowed only in the linkage, working-storage and local-storage sections, at level 01 or 77 ([§2023:13.16.3 SR16](../../../standard/2023/clause-13-16/#13-16-3-sr16));
+- not in an entry with the EXTERNAL clause ([§2023:13.16.3 SR5](../../../standard/2023/clause-13-16/#13-16-3-sr5));
+- not in an entry with the CONSTANT RECORD clause ([§2023:13.16.3 SR13](../../../standard/2023/clause-13-16/#13-16-3-sr13)).
+
+The message names the rule the entry breaks.
+
+To fix it, use the type in an entry where BASED is allowed, such as a level 01 entry of the Working-Storage Section. Or define a second type without BASED for subordinate entries.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program uses a based type for a level 05 entry:
+
+```cobol edition=2023 format=fixed expect=COBOL2510
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEBASED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-T        IS TYPEDEF BASED PIC X(10).
+       01  WORK-REC.
+           05  BUFFER      TYPE BUFFER-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program gives the based type to a level 01 entry, then sets its address to a data item that holds the text:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEBASED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-T        IS TYPEDEF BASED PIC X(10).
+       01  BUFFER          TYPE BUFFER-T.
+       01  STORE           PIC X(10) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ADDRESS OF BUFFER TO ADDRESS OF STORE
+           DISPLAY BUFFER
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

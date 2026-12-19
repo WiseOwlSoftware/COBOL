@@ -24,13 +24,106 @@ A REPOSITORY EXPANDS phrase does not name a parameterized class or interface dec
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class-specifier or interface-specifier with an EXPANDS phrase (`CLASS ITEM-HOLDER EXPANDS HOLDER USING ITEM`) does
+not describe a valid expansion. It names something that is not a parameterized class or interface of the same
+REPOSITORY paragraph, supplies a different number of actual parameters than the definition's USING clause declares,
+supplies an actual parameter of the wrong kind or one the paragraph does not declare, or gives one expansion name to
+two different expansions. [§2023:12.3.8.4 GR5](../../../standard/2023/clause-12/#12-3-8-4-gr5) creates the expanded
+class "by replacing each specification of the formal parameter by the corresponding actual parameter", so there must be
+one actual parameter for each formal one.
+
+To fix it, name a parameterized class or interface that the REPOSITORY paragraph declares, supply exactly one declared
+class or interface for each of its formal parameters, in order, and give each distinct expansion its own name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program expands `HOLDER`, which has one formal parameter, with two actual parameters:
+
+```cobol edition=2023 format=fixed expect=COBOL2240
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ITEM INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ITEM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. HOLDER INHERITS FROM BASE USING ELEMENT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS ELEMENT.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       PROCEDURE DIVISION.
+           DISPLAY "HOLDER".
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS HOLDER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXPAND.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ITEM
+           CLASS HOLDER
+           CLASS ITEM-HOLDER EXPANDS HOLDER USING ITEM ITEM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "EXPANDED"
+           STOP RUN.
+       END PROGRAM EXPAND.
+```
+
+The corrected program supplies one actual parameter, creates an object of the expansion and invokes its method:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ITEM INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ITEM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. HOLDER INHERITS FROM BASE USING ELEMENT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS ELEMENT.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       PROCEDURE DIVISION.
+           DISPLAY "HOLDER".
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS HOLDER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXPAND.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ITEM
+           CLASS HOLDER
+           CLASS ITEM-HOLDER EXPANDS HOLDER USING ITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  THE-HOLDER      USAGE OBJECT REFERENCE ITEM-HOLDER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ITEM-HOLDER "NEW" RETURNING THE-HOLDER
+           INVOKE THE-HOLDER "SHOW"
+           STOP RUN.
+       END PROGRAM EXPAND.
+```
+
+```text
+HOLDER
+```
 <!-- /hand:example -->

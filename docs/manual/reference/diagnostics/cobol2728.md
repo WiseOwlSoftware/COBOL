@@ -24,13 +24,102 @@ An INVOKE argument or RETURNING item is a group item with a subordinate object r
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument or the RETURNING item of an INVOKE statement is a group item that contains an object reference described
+with the ACTIVE-CLASS phrase. [§2023:14.9.23.3 SR13](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr13): "If Identifier-3, identifier-4, or identifier-5 references
+a group item, there shall not be an item subordinate to that group item that is an object reference described with
+the ACTIVE-CLASS phrase." An ACTIVE-CLASS reference means the class of the object running the method, which differs
+from one object to the next, so the group's description has no fixed match in the invoked method.
+
+To fix it, pass the object reference itself, as an elementary item, and not the group that contains it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This method passes a strongly typed group that holds an ACTIVE-CLASS reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2728
+       IDENTIFICATION DIVISION.
+       CLASS-ID. NODE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. LINK-TO.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  HOLDER-T TYPEDEF STRONG.
+           05  REF         USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       01  HOLDER          TYPE HOLDER-T.
+       PROCEDURE DIVISION.
+           INVOKE SELF "KEEP" USING HOLDER.
+       END METHOD LINK-TO.
+       METHOD-ID. KEEP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  HOLDER-T TYPEDEF STRONG.
+           05  REF         USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       LINKAGE SECTION.
+       01  H               TYPE HOLDER-T.
+       PROCEDURE DIVISION USING H.
+           CONTINUE.
+       END METHOD KEEP.
+       END OBJECT.
+       END CLASS NODE.
+```
+
+The corrected method passes the elementary reference. The invoked method finds that it received a reference to the
+object itself:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NODEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS NODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               USAGE OBJECT REFERENCE NODE.
+       PROCEDURE DIVISION.
+           INVOKE NODE "NEW" RETURNING N
+           INVOKE N "LINK-TO"
+           STOP RUN.
+       END PROGRAM NODEDEMO.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. NODE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. LINK-TO.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  REF             USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION.
+           SET REF TO SELF
+           INVOKE SELF "KEEP" USING REF.
+       END METHOD LINK-TO.
+       METHOD-ID. KEEP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION USING R.
+           IF R = SELF
+               DISPLAY "KEPT A REFERENCE TO ITSELF"
+           END-IF.
+       END METHOD KEEP.
+       END OBJECT.
+       END CLASS NODE.
+```
+
+```text
+KEPT A REFERENCE TO ITSELF
+```
 <!-- /hand:example -->

@@ -24,13 +24,113 @@ A bit data item referenced by an INVOKE BY REFERENCE argument (identifier-3) or 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes BY REFERENCE, or receives in its RETURNING phrase, a bit data item that does not begin on a
+byte boundary, or whose subscripts or reference modifier are not literals. A method receives the address of an argument
+passed by reference, and an address names a byte.
+[§2023:14.9.23.3 SR12](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr12): "If identifier-3 or identifier-4 references a bit data
+item, it shall be described such that it is aligned on a byte boundary and that subscripting and the leftmost position
+in a reference modification of that identifier consist of only fixed-point numeric literals or arithmetic expressions
+whose result is a positive integer, in which all operands are numeric literals and in which the exponentiation operator
+is not specified." Bit items of a group follow one another bit by bit (§2023:8.5.1.6.3), so only the first of them
+starts a byte.
+
+To fix it, pass a bit item that starts a byte: the first bit item of a record, or an item described with the ALIGNED
+clause. Or pass it BY CONTENT.
+
+Boolean data and USAGE BIT are COBOL-2002 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `FLAG-B`, the second bit of its record, by reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2453
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-FLAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  F               PIC 1 USAGE BIT.
+       PROCEDURE DIVISION USING BY REFERENCE F.
+           DISPLAY "FLAG " F
+           GOBACK.
+       END METHOD SHOW-FLAG.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       01  FLAGS.
+           05  FLAG-A      PIC 1 USAGE BIT.
+           05  FLAG-B      PIC 1 USAGE BIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING CTR
+           INVOKE CTR "SHOW-FLAG" USING BY REFERENCE FLAG-B
+           STOP RUN.
+       END PROGRAM USECTR.
+```
+
+The corrected program passes `FLAG-A`, which begins its record and so begins a byte:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-FLAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  F               PIC 1 USAGE BIT.
+       PROCEDURE DIVISION USING BY REFERENCE F.
+           DISPLAY "FLAG " F
+           GOBACK.
+       END METHOD SHOW-FLAG.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       01  FLAGS.
+           05  FLAG-A      PIC 1 USAGE BIT.
+           05  FLAG-B      PIC 1 USAGE BIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE B"1" TO FLAG-A
+           INVOKE COUNTER "NEW" RETURNING CTR
+           INVOKE CTR "SHOW-FLAG" USING BY REFERENCE FLAG-A
+           STOP RUN.
+       END PROGRAM USECTR.
+```
+
+```text
+FLAG 1
+```
 <!-- /hand:example -->

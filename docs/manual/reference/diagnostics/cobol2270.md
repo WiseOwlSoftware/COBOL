@@ -24,13 +24,53 @@ A table element is referenced without subscripts. ISO [§2023:8.4.2.3.3 SR5](../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement references a table element without subscripts. A table element is an item whose description contains an
+OCCURS clause or is subordinate to one, and a reference to it must say which occurrence it means.
+[§1985:IV.4.3.8.2.3 SR4](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr4): "Each table element reference must be
+subscripted except when such reference appears" in one of a few contexts: the subject of a SEARCH statement, a
+REDEFINES clause, the KEY IS phrase of an OCCURS clause, and (at COBOL-85) a USE FOR DEBUGGING statement.
+[§2023:8.4.2.3.3 SR5](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr5) adds the subject and KEY phrase of a table
+SORT, a screen entry's FROM, TO and USING clauses, and a SUM clause addend.
+
+To fix it, write one subscript for each OCCURS clause that applies, outermost first: `PRICE (2)`. If you meant the whole
+table, name the group that contains it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves a value to a table element without saying which:
+
+```cobol edition=85 format=fixed expect=COBOL2270
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSUBS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE       PIC 9(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE
+           STOP RUN.
+```
+
+The corrected program subscripts the element:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSUBS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE       PIC 9(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE (2)
+           DISPLAY PRICE (2)
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

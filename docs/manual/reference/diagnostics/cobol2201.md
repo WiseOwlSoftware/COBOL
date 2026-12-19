@@ -24,13 +24,53 @@ BOOLEAN is specified in a class condition whose identifier-1 is of category nume
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition `IS BOOLEAN` tests an item of category numeric or numeric-edited.
+[§2023:8.8.4.4.3 SR5](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr5): "BOOLEAN shall not be specified if the
+category of the data item referenced by identifier-1 is numeric or numeric-edited." The test asks whether every
+character is the boolean value 0 or 1, and a numeric item's characters are digits by definition.
+
+To fix it, test an alphanumeric, national or boolean item, for example the item where the flag characters are read.
+
+The BOOLEAN class condition begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests whether a numeric item is boolean:
+
+```cobol edition=2023 format=fixed expect=COBOL2201
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C2201.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF QTY IS BOOLEAN
+               DISPLAY "BOOLEAN"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests an alphanumeric item. Its content is all 0s and 1s, so the condition is true
+([§2023:8.8.4.4.4 GR3](../../../standard/2023/clause-8-8/#8-8-4-4-4-gr3)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C2201G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SWITCHES        PIC X(4) VALUE "1011".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF SWITCHES IS BOOLEAN
+               DISPLAY "BOOLEAN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+BOOLEAN
+```
 <!-- /hand:example -->

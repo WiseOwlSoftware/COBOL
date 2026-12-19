@@ -24,13 +24,61 @@ A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO [§2023:12
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph cannot be accepted, for one of two reasons:
+
+- It names a physical-structure-name (`DYNAMIC LENGTH STRUCTURE VAR-TEXT IS VARCHAR`). The names are the
+  implementor's: [§2023:12.3.7.3 SR32](../../../standard/2023/clause-12/#12-3-7-3-sr32): "The implementor shall specify
+  the names supported for physical-structure-name-1." WiseOwl COBOL supports none.
+- It declares a dynamic-length-structure-name that the same paragraph already declares, so a reference to the name
+  cannot identify one layout ([§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)).
+
+To fix it, describe the layout with the PREFIXED and DELIMITED phrases (`IS SHORT PREFIXED`, `IS DELIMITED`, or both),
+and give each structure its own name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a physical structure `VARCHAR`:
+
+```cobol edition=2023 format=fixed expect=COBOL2257
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNSTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DYNAMIC LENGTH STRUCTURE VAR-TEXT IS VARCHAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X DYNAMIC LENGTH VAR-TEXT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO CUSTOMER-NAME
+           DISPLAY CUSTOMER-NAME
+           STOP RUN.
+```
+
+The corrected program describes the structure as a short length prefix. The item holds the five characters moved to it
+and no padding, so the bar follows the name directly:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNSTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DYNAMIC LENGTH STRUCTURE VAR-TEXT IS SHORT PREFIXED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X DYNAMIC LENGTH VAR-TEXT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO CUSTOMER-NAME
+           DISPLAY CUSTOMER-NAME "|"
+           STOP RUN.
+```
+
+```text
+ADAMS|
+```
 <!-- /hand:example -->

@@ -24,13 +24,96 @@ A program prototype, function prototype or method prototype carries a part its d
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program prototype, function prototype or method prototype contains something only a definition may have. A
+prototype describes a signature: it has no storage and no statements of its own.
+[§2023:10.6.2 SR4](../../../standard/2023/clause-10/#10-6-2-sr4) restricts it:
+
+- no ARITHMETIC clause in the identification division;
+- no OBJECT-COMPUTER paragraph and no input-output section;
+- in SPECIAL-NAMES only the ALPHABET, CURRENCY, DECIMAL-POINT, LOCALE and SYMBOLIC CHARACTERS clauses (at COBOL-2002
+  and COBOL-2014, only LOCALE, CURRENCY and DECIMAL-POINT);
+- a data division with a linkage section only;
+- a procedure division with a header only.
+
+To fix it, remove the part from the prototype. Storage and statements belong in the function or program definition the
+prototype describes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This function prototype declares a working-storage item:
+
+```cobol edition=2023 format=fixed expect=COBOL2272
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT IS PROTOTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CALL-COUNT      PIC 9.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+The corrected prototype keeps only the linkage section and the procedure division header. The definition that follows
+it does the work, and the program activates it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM CALLER.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

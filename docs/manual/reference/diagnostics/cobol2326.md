@@ -24,13 +24,58 @@ A SET … TO statement of Format 1 (index-assignment, ISO [§2023:14.9.39.2](../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SET ... TO statement that assigns to an index or an integer item pairs operands its syntax rules do not allow. At
+COBOL-85, [§1985:VI.6.23.3 SR2](../../../standard/1985/section-vi-6/#vi-6-23-3-sr2): "Identifier-1 and identifier-2 must
+each reference an index data item or an elementary item described as an integer." An alphanumeric or non-integer
+sender is refused.
+
+COBOL-2023 states the pairings in [§2023:14.9.39.3 SR1](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr1) through
+SR4: the receiver is an index-name, an index data item or an integer item; an integer receiver is sent an index-name; an
+index data item is not sent an arithmetic expression. Under `--permissive` the last two are warnings and the value is
+stored.
+
+To fix it, send an integer item, an integer literal or another index: `SET CODE-IX TO SLOT-NUMBER` with `SLOT-NUMBER`
+described as `PIC 9`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets an index from an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2326
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "ABC".
+           05  CODE-ENTRY  PIC X OCCURS 3 TIMES INDEXED BY CODE-IX.
+       01  SLOT-TEXT       PIC X VALUE "2".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CODE-IX TO SLOT-TEXT
+           DISPLAY CODE-ENTRY (CODE-IX)
+           STOP RUN.
+```
+
+The corrected program sends an integer item. The index then points at the second entry:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "ABC".
+           05  CODE-ENTRY  PIC X OCCURS 3 TIMES INDEXED BY CODE-IX.
+       01  SLOT-NUMBER     PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CODE-IX TO SLOT-NUMBER
+           DISPLAY CODE-ENTRY (CODE-IX)
+           STOP RUN.
+```
+
+```text
+B
+```
 <!-- /hand:example -->

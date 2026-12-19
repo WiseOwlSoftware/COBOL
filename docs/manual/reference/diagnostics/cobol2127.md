@@ -24,13 +24,66 @@ The OF/IN qualifiers written on a reference to a dynamic-capacity table's CAPACI
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference to a CAPACITY register (the data-name of the CAPACITY IN phrase of an `OCCURS DYNAMIC` clause) is
+qualified with OF or IN by a name that does not contain the register.
+[§2023:13.18.38.3 SR30](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr30) says that, for qualification, the
+register "shall be treated as though implicitly defined at the same level as the entry containing the OCCURS clause".
+Its qualifiers are therefore the names of the groups that contain the table entry, and
+[§2023:8.4.2.2.3 SR4](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr4) requires them in order of successively more
+inclusive levels. The register's name is unique in the source element, so a qualifier is never required, but one that
+is written must be correct.
+
+To fix it, qualify the register by a group that contains the table (in the example, `CITY-COUNT OF CITIES`), or write
+the register's name with no qualifier.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program qualifies the register `CITY-COUNT` by `TOWNS`, a record that does not contain the table:
+
+```cobol edition=2023 format=fixed expect=COBOL2127
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPQUAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITIES.
+           05  CITY OCCURS DYNAMIC CAPACITY IN CITY-COUNT
+                   PIC X(8).
+       01  TOWNS.
+           05  TOWN-NAME   PIC X(8).
+       01  COUNT-OUT       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BOSTON" TO CITY (1)
+           MOVE CITY-COUNT OF TOWNS TO COUNT-OUT
+           DISPLAY "CITIES: " COUNT-OUT
+           STOP RUN.
+```
+
+The corrected program qualifies the register by `CITIES`, the record that holds the table. One element has been
+created, so the capacity is 1:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPQUALG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITIES.
+           05  CITY OCCURS DYNAMIC CAPACITY IN CITY-COUNT
+                   PIC X(8).
+       01  TOWNS.
+           05  TOWN-NAME   PIC X(8).
+       01  COUNT-OUT       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BOSTON" TO CITY (1)
+           MOVE CITY-COUNT OF CITIES TO COUNT-OUT
+           DISPLAY "CITIES: " COUNT-OUT
+           STOP RUN.
+```
+
+```text
+CITIES: 1
+```
 <!-- /hand:example -->

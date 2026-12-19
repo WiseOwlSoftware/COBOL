@@ -24,13 +24,45 @@ A literal's opening delimiter is not immediately preceded by a space, left paren
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A literal touches the character beside it. [§1985:IV.4.2.1 SR5](../../../standard/1985/section-iv/#iv-4-2-1-sr5): "An opening quotation mark must be immediately preceded by a space, left parenthesis, or opening pseudo-text delimiter. A closing quotation mark, when paired with an opening quotation mark, must be immediately followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter." `"HELLO"TO` breaks the rule, because the closing quotation mark is followed by `T`. COBOL-2023 states it in [§2023:8.3.5](../../../standard/2023/clause-8-3/#8-3-5), rule 5. Two quotation marks together inside a literal stand for one quotation mark, so `"HELLO""WORLD"` is one literal and does not draw the code.
+
+To fix it, write a space between the literal and the next word.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `TO` directly after a literal:
+
+```cobol edition=85 format=fixed expect=COBOL2633
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITSEP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO"TO GREETING
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program separates the literal from `TO`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITSEP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO" TO GREETING
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

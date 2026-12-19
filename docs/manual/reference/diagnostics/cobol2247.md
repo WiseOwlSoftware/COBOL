@@ -23,13 +23,86 @@ A report group description entry violates a clause-presence syntax rule: the TYP
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry of a report group description writes a clause where the report writer rules do not allow it, or leaves out a
+clause they require. The rules are these:
+
+- The TYPE clause is written in every level 01 entry, and only there
+  ([§2023:13.15.3 SR5](../../../standard/2023/clause-13-15/#13-15-3-sr5); at COBOL-85 the general format
+  [§1985:XIII.3.9.2](../../../standard/1985/section-xiii/#xiii-3-9-2) prints it in format 1 alone).
+- An elementary entry with a COLUMN clause has a SOURCE, VALUE or SUM clause, and only one of them; it has a LINE
+  clause or is subordinate to an entry that has one.
+- PICTURE, COLUMN, SOURCE, VALUE, SUM and GROUP INDICATE are written only in elementary entries.
+- An entry with SOURCE or SUM has a PICTURE clause; an entry with VALUE has a COLUMN clause; BLANK WHEN ZERO and
+  JUSTIFIED need a COLUMN clause.
+
+COBOL-85 sets out the clauses each kind of entry may carry in Table 1
+([§1985:XIII.3.9.3 SR11](../../../standard/1985/section-xiii/#xiii-3-9-3-sr11)).
+
+To fix it, move the clause to the entry it belongs to, or add the clause the entry lacks. The message names the entry
+and the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This report writes a TYPE clause in a level 10 entry:
+
+```cobol edition=85 format=fixed expect=COBOL2247
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTTYPE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES" TYPE IS DETAIL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected report writes TYPE only in the level 01 entry, and the program generates one detail line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTTYPE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

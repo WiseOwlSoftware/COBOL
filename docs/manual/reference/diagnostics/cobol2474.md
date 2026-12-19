@@ -24,13 +24,51 @@ ISO [§2023:12.3.7.3](../../../standard/2023/clause-12/#12-3-7-3) syntax rule 11
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A concatenation expression in the SPECIAL-NAMES paragraph has a symbolic-character as an operand, in a position that forbids one. [§2023:12.3.7.3 SR11](../../../standard/2023/clause-12/#12-3-7-3-sr11): "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall specify neither a symbolic-character figurative constant nor a zero-length literal." These are the literals of the alphabet-name clause, the CLASS clause, the LOCALE clause and the ORDER TABLE clause. The rule applies to each operand of a concatenation expression written there.
+
+To fix it, write the character as a literal operand (`"#" & "+"`), or list it as a separate literal of the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program builds a CLASS clause's literal from a literal and a symbolic-character:
+
+```cobol edition=2023 format=fixed expect=COBOL2474
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONCATSN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+           CLASS MARK-CHAR IS "#" & STAR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program concatenates two literals. The class `MARK-CHAR` holds `#` and `+`, so the test is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONCATSN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS MARK-CHAR IS "#" & "+".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SYMBOL-CHAR     PIC X VALUE "+".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF SYMBOL-CHAR IS MARK-CHAR
+               DISPLAY "MARK"
+           END-IF
+           STOP RUN.
+```
+
+```text
+MARK
+```
 <!-- /hand:example -->

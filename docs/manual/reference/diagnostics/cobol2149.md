@@ -24,13 +24,53 @@ The PICTURE clause's Format 1 general format is `EDITING character-1 { IS litera
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The EDITING phrase of a PICTURE clause writes character-1 as a quoted literal, as in `EDITING "T" IS ":"`. The general
+format writes character-1 bare, as a picture symbol, the same way as the symbols of character-string-1:
+`EDITING character-1 IS literal-1`. Only literal-1, literal-2 and literal-3 are literals.
+[§2023:13.18.40.3 SR8](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr8) makes character-1 a letter: "Character-1
+shall be any basic letter in the COBOL character set except those specified in a CURRENCY-SIGN clause or a basic letter
+character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents."
+
+To fix it, remove the quotation marks around character-1: `EDITING T IS ":"`.
+
+The EDITING phrase is new in COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the editing character `T` in quotation marks:
+
+```cobol edition=2023 format=fixed expect=COBOL2149
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2149.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WHEN-OUT        PIC 99T99 EDITING "T" IS ":".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1230 TO WHEN-OUT
+           DISPLAY WHEN-OUT
+           STOP RUN.
+```
+
+The corrected program writes `T` bare. Each `T` in the character-string is an insertion character that edits as the
+literal `":"`, so 1230 displays as a time:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2149b.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WHEN-OUT        PIC 99T99 EDITING T IS ":".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1230 TO WHEN-OUT
+           DISPLAY WHEN-OUT
+           STOP RUN.
+```
+
+```text
+12:30
+```
 <!-- /hand:example -->

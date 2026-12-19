@@ -24,13 +24,80 @@ An ENTRY-CONVENTION clause is specified in a source element that may not carry i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ENTRY-CONVENTION clause is written in a source element that may not carry it, or it names a convention that WiseOwl
+COBOL does not provide.
+[§2023:11.9.7.3 SR1](../../../standard/2023/clause-11/#11-9-7-3-sr1): "The ENTRY-CONVENTION clause may be specified only in a class
+definition, a function definition, a function-prototype definition, an interface definition, a program prototype
+definition, or a program definition that is not contained within another program." A contained program is called the
+way its container is, so it does not choose a convention of its own.
+[§2023:11.9.7.4 GR3](../../../standard/2023/clause-11/#11-9-7-4-gr3): "When entry-convention-name-1 is specified, the meaning of the
+entry convention is implementor-defined." WiseOwl COBOL provides one convention, COBOL.
+
+To fix it, delete the clause, or move it to the outermost program, and name `COBOL` as the convention.
+
+The OPTIONS paragraph is COBOL-2014 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes ENTRY-CONVENTION in a contained program:
+
+```cobol edition=2023 format=fixed expect=COBOL2385
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       OPTIONS.
+           ENTRY-CONVENTION IS COBOL.
+       PROCEDURE DIVISION.
+       INNER-PARAGRAPH.
+           DISPLAY "INNER"
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+This one names a convention that WiseOwl COBOL does not define:
+
+```cobol edition=2023 format=fixed expect=COBOL2385
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PASCALCV.
+       OPTIONS.
+           ENTRY-CONVENTION IS PASCAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program writes the clause in the outermost program and names COBOL. The contained program uses the same
+convention:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       OPTIONS.
+           ENTRY-CONVENTION IS COBOL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       PROCEDURE DIVISION.
+       INNER-PARAGRAPH.
+           DISPLAY "INNER"
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+```text
+INNER
+```
 <!-- /hand:example -->

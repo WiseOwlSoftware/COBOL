@@ -24,13 +24,57 @@ A relation compares an index-name or an index data item with an operand ISO [§2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition compares an index-name or an index data item with an operand it cannot be compared with. [§1985:VI.6.3.1.1.3](../../../standard/1985/section-vi-6/#vi-6-3-1-1-3) lists every allowed pair: "Relation tests may be made only between" two index-names, an index-name and a numeric data item or numeric literal, and an index data item and an index-name or another index data item. An index data item (`USAGE IS INDEX`) holds a value the implementor defines, so it cannot be compared with a number. An index-name cannot be compared with an alphanumeric operand.
+
+COBOL-2023 states the same list as [§2023:8.8.4.2.13](../../../standard/2023/clause-8-8/#8-8-4-2-13).
+
+To fix it, compare the index data item with an index-name, or SET a numeric data item from the index and compare that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program compares an index data item with the literal 1:
+
+```cobol edition=85 format=fixed expect=COBOL2533
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE       PIC 9(3) OCCURS 3 TIMES INDEXED BY PX.
+       01  SAVED-POS       USAGE IS INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET PX TO 1
+           SET SAVED-POS TO PX
+           IF SAVED-POS = 1
+               DISPLAY "FIRST"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program compares the index data item with the index-name it was set from:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE       PIC 9(3) OCCURS 3 TIMES INDEXED BY PX.
+       01  SAVED-POS       USAGE IS INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET PX TO 1
+           SET SAVED-POS TO PX
+           IF SAVED-POS = PX
+               DISPLAY "FIRST"
+           END-IF
+           STOP RUN.
+```
+
+```text
+FIRST
+```
 <!-- /hand:example -->

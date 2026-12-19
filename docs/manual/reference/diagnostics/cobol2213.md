@@ -24,13 +24,64 @@ Two definitions in one compilation group externalize the same name to the operat
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One source file holds two separate programs, or other source units, with the same name. A program-name is
+externalized: the operating environment finds the program by it when a CALL names it, so two definitions under one name
+leave no way to tell which program a CALL means.
+[§1985:X.1.3.8.1](../../../standard/1985/section-x/#x-1-3-8-1) allows two programs of a run unit to share a name only when "at least one of those two
+programs must be directly or indirectly contained within another separately compiled program which does not contain
+the other of those two programs". COBOL-2023 says the same in
+[§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2): "Within a run unit, all instances of a given name that is
+externalized to the operating environment shall identify the same kind of entity or item", and two source elements
+that identify something by the same externalized name refer to the same instance.
+
+To fix it, give each program its own PROGRAM-ID and change the CALL statements to match. If one program serves only the
+other, you can also nest it inside that program (a contained program), where its name is not seen from outside.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This source file defines two separate programs named `REPORTER`:
+
+```cobol edition=85 format=fixed expect=COBOL2213
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FIRST"
+           STOP RUN.
+       END PROGRAM REPORTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "SECOND"
+           EXIT PROGRAM.
+       END PROGRAM REPORTER.
+```
+
+The corrected file names the second program `SUMMARY`, and the first program calls it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FIRST"
+           CALL "SUMMARY"
+           STOP RUN.
+       END PROGRAM REPORTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMMARY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "SECOND"
+           EXIT PROGRAM.
+       END PROGRAM SUMMARY.
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

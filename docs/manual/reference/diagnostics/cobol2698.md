@@ -24,13 +24,46 @@ The UPON phrase of a DISPLAY directive names a device this implementation does n
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The UPON phrase of a DISPLAY directive (`>>DISPLAY ... UPON`) names a device that this implementation does not offer
+for compile-time output, or names an alternative twice.
+[§2023:7.3.12.4 GR5](../../../standard/2023/clause-7/#7-3-12-4-gr5): UPON LISTING sends the text to the source
+listing, and compile-time-device-1 is a device "defined by the implementor". WiseOwl COBOL accepts the output
+device-names `CONSOLE`, `SYSOUT` and `SYSERR` there. With no UPON phrase the text goes to the listing (GR6). The DISPLAY
+directive is new in COBOL-2023.
+
+To fix it, write `UPON LISTING`, `UPON CONSOLE`, `UPON SYSOUT` or `UPON SYSERR`, each at most once, or leave out the
+UPON phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sends a DISPLAY directive's text to `PRINTER`, which is not a compile-time device:
+
+```cobol edition=2023 format=fixed expect=COBOL2698
+       >>DISPLAY "COMPILING" UPON PRINTER
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program sends the text to `SYSERR`. The compiler writes `COMPILING DIRDISP` to its standard error when
+it compiles the program; the program itself displays only its own line:
+
+```cobol edition=2023 format=fixed
+       >>DISPLAY "COMPILING DIRDISP" UPON SYSERR
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->
