@@ -1169,7 +1169,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   rewrote a test re-measures it with a run of that test alone.
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
   holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
-  WiseOwl fails, and no file for a test it passes; there is no `record.json`. WiseOwl is judged against EACH TEST'S OWN
+  WiseOwl fails, and no file for a test it passes; there is no `record.json`. Its editions are every held edition, the newest included
+  (`measurements.failure_editions`), where the second compiler's measured populations stop at the older editions. WiseOwl is judged against EACH TEST'S OWN
   expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
   edition) fails as `refused-legal: <first diagnostic>` (WiseOwl refused or could not parse legal source), `output-differs: <clause
   folder>` (it printed other output), `abend:` or `hang:` (it crashed or hung, also a `NO VERDICT`) or `runaway:`; a negative test
