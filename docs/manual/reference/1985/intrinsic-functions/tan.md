@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.43](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The TAN function returns the tangent of an angle given in radians. It is a numeric function, so a program uses it in
+an arithmetic expression. The value is an approximation; a program that needs a fixed number of decimal places rounds
+it into its receiving item. The [SIN function](../sin/) and the [COS function](../cos/) return the sine and the cosine,
+and the [ATAN function](../atan/) the inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>TAN</u> ( argument-1 )
 </pre>
@@ -32,23 +28,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+TAN returns a numeric value that approximates the tangent of the angle or arc, in radians, that argument-1 specifies.
+The type of the function is numeric ([§1989:A.2.43.1 p1](../../../../standard/1985/amendment-1/#a-2-43-1-p1)). The general format ([§1989:A.2.43.2](../../../../standard/1985/amendment-1/#a-2-43-2)) takes
+exactly one argument.
 
-**Returned values**
+**Argument.** Argument-1 must be of class numeric ([§1989:A.2.43.3 AR1](../../../../standard/1985/amendment-1/#a-2-43-3-ar1)).
 
-- `1989-RV-A.2.43.1-p1` [§1989:A.2.43.1 p1](../../../../standard/1985/amendment-1/#a-2-43-1-p1): The TAN function returns a numeric value that approximates the tangent of an angle or arc, expressed in radians, that is specified by argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.43.2` [§1989:A.2.43.2](../../../../standard/1985/amendment-1/#a-2-43-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.43.3-1` [§1989:A.2.43.3 AR1](../../../../standard/1985/amendment-1/#a-2-43-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.43.4-1` [§1989:A.2.43.4 RV1](../../../../standard/1985/amendment-1/#a-2-43-4-rv1): The returned value is the approximation of the tangent of argument-1.
+**Returned value.** The value is the approximation of the tangent of argument-1 ([§1989:A.2.43.4 RV1](../../../../standard/1985/amendment-1/#a-2-43-4-rv1)). The
+tangent has no bound: it grows without limit as the angle nears an odd multiple of π/2, so the receiving item needs
+room for the values the program can produce.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,8 +59,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The tangent of 0.5 radians is 0.5463024…, the tangent of -0.5 is its negative, and the tangent of 1 is 1.5574077….
+The COMPUTE statement rounds each approximation to four decimal places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)); in both values the fifth decimal
+place is 0, so the values are 0.5463 and 1.5574.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TANDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TANGENT-VALUE   PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE TANGENT-VALUE ROUNDED = FUNCTION TAN (0.5)
+           DISPLAY TANGENT-VALUE
+           COMPUTE TANGENT-VALUE ROUNDED = FUNCTION TAN (-0.5)
+           DISPLAY TANGENT-VALUE
+           COMPUTE TANGENT-VALUE ROUNDED = FUNCTION TAN (1)
+           DISPLAY TANGENT-VALUE
+           STOP RUN.
+```
+
+```text
+ 0.5463
+-0.5463
+ 1.5574
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

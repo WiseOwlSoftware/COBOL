@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.22](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LOWER-CASE function returns a copy of a character string with every uppercase letter replaced by its lowercase
+letter. A program uses it to prepare text for display or to compare two strings without regard to case. It is an
+alphanumeric function, so it can appear where an identifier of an alphanumeric item can, other than as a receiving
+operand. The [UPPER-CASE function](../upper-case/) does the reverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>LOWER-CASE</u> ( argument-1 )
 </pre>
@@ -32,25 +28,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+LOWER-CASE returns a character string of the same length as argument-1, with each uppercase letter replaced by the
+corresponding lowercase letter; the type of the function is alphanumeric ([§1989:A.2.22.1 p1](../../../../standard/1985/amendment-1/#a-2-22-1-p1)). The general
+format ([§1989:A.2.22.2](../../../../standard/1985/amendment-1/#a-2-22-2)) takes one argument.
 
-**General rules**
+**Argument.** Argument-1 must be of class alphabetic or alphanumeric, and it must be at least one character long
+([§1989:A.2.22.3 AR1](../../../../standard/1985/amendment-1/#a-2-22-3-ar1)).
 
-- `1989-GR-A.2.22.1-p1` [§1989:A.2.22.1 p1](../../../../standard/1985/amendment-1/#a-2-22-1-p1): The LOWER-CASE function returns a character string that is the same length as argument-1 with each uppercase letter replaced by the corresponding lowercase letter. The type of this function is alphanumeric.
-
-**General format**
-
-- `1989-FMT-A.2.22.2` [§1989:A.2.22.2](../../../../standard/1985/amendment-1/#a-2-22-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.22.3-1` [§1989:A.2.22.3 AR1](../../../../standard/1985/amendment-1/#a-2-22-3-ar1): Argument-1 must be class alphabetic or alphanumeric and must be at least one character in length.
-
-**Returned values**
-
-- `1989-RV-A.2.22.4-1` [§1989:A.2.22.4 RV1](../../../../standard/1985/amendment-1/#a-2-22-4-rv1): The same character string as argument-1 is returned, except that each uppercase letter replaced by the corresponding lowercase letter.
-- `1989-RV-A.2.22.4-2` [§1989:A.2.22.4 RV2](../../../../standard/1985/amendment-1/#a-2-22-4-rv2): The character string returned has the same length as argument-1.
-- `1989-RV-A.2.22.4-3` [§1989:A.2.22.4 RV3](../../../../standard/1985/amendment-1/#a-2-22-4-rv3): If the computer character set does not include lowercase letters, no changes take place in the character string.
+**Returned value.** The result is argument-1 with each uppercase letter replaced by its lowercase letter; every other
+character is returned as it is ([§1989:A.2.22.4 RV1](../../../../standard/1985/amendment-1/#a-2-22-4-rv1)). The result has the same length as argument-1
+([§1989:A.2.22.4 RV2](../../../../standard/1985/amendment-1/#a-2-22-4-rv2)). On a computer whose character set has no lowercase letters, the string is returned
+unchanged ([§1989:A.2.22.4 RV3](../../../../standard/1985/amendment-1/#a-2-22-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -85,8 +73,29 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Only the uppercase letters change; the digits, the comma and the spaces are returned as they are
+([§1989:A.2.22.4 RV1](../../../../standard/1985/amendment-1/#a-2-22-4-rv1)). The result is as long as the argument, 15 characters
+([§1989:A.2.22.4 RV2](../../../../standard/1985/amendment-1/#a-2-22-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOWERDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING    PIC X(15) VALUE "Hello, WORLD 85".
+       01  N           PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION LOWER-CASE (GREETING)
+           COMPUTE N = FUNCTION LENGTH (FUNCTION LOWER-CASE (GREETING))
+           DISPLAY N
+           STOP RUN.
+```
+
+```text
+hello, world 85
+15
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

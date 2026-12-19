@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.10](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The COS function returns the cosine of an angle or arc expressed in radians. A program uses it in geometric and
+engineering calculations. Any numeric value is a valid argument, and the result lies between -1 and +1. An angle in
+degrees must first be converted to radians (multiplied by pi/180). The [ACOS function](../acos/) is its inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>COS</u> ( argument-1 )
 </pre>
@@ -32,23 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+COS returns a numeric value that approximates the cosine of the angle or arc, expressed in radians, that argument-1
+specifies, and the type of the function is numeric ([§1989:A.2.10.1 p1](../../../../standard/1985/amendment-1/#a-2-10-1-p1)). It is a numeric function, so a program uses it only in an arithmetic expression ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)). The general format
+([§1989:A.2.10.2](../../../../standard/1985/amendment-1/#a-2-10-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be class numeric ([§1989:A.2.10.3 AR1](../../../../standard/1985/amendment-1/#a-2-10-3-ar1)): the argument is an arithmetic expression, and its value with its sign is the value the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)). The standard places no limit on
+its value.
 
-- `1989-GR-A.2.10.1-p1` [§1989:A.2.10.1 p1](../../../../standard/1985/amendment-1/#a-2-10-1-p1): The COS function returns a numeric value that approximates the cosine of an angle or arc, expressed in radians, that is specified by argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.10.2` [§1989:A.2.10.2](../../../../standard/1985/amendment-1/#a-2-10-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.10.3-1` [§1989:A.2.10.3 AR1](../../../../standard/1985/amendment-1/#a-2-10-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.10.4-1` [§1989:A.2.10.4 RV1](../../../../standard/1985/amendment-1/#a-2-10-4-rv1): The returned value is the approximation of the cosine of argument-1 and is greater than or equal to -1 and less than or equal to +1.
+**Returned value.** The value approximates the cosine of argument-1 and is greater than or equal to -1 and less than or
+equal to +1 ([§1989:A.2.10.4 RV1](../../../../standard/1985/amendment-1/#a-2-10-4-rv1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,8 +58,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The cosine of 0 is 1, and the cosine of 1 radian is 0.54030230… ([§1989:A.2.10.4 RV1](../../../../standard/1985/amendment-1/#a-2-10-4-rv1)).
+The approximation's precision is the implementor's, so the program rounds each result to four decimal places with the ROUNDED phrase before it displays it. The receiving item is numeric edited with a leading minus sign, so a positive value displays with a space in the sign position.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COSDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT ROUNDED = FUNCTION COS (0)
+           DISPLAY RESULT
+           COMPUTE RESULT ROUNDED = FUNCTION COS (1)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 1.0000
+ 0.5403
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.13](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DAY-OF-INTEGER function converts a date from integer date form, a count of days, to Julian date form, YYYYDDD,
+where DDD is the day of the year. A program uses it to report a date as a year and a day number, after date
+arithmetic on day counts. The integer date form counts days: day 1 is January 1, 1601, the day after December 31, 1600, in the Gregorian calendar. The [INTEGER-OF-DAY function](../integer-of-day/) is its inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>DAY-OF-INTEGER</u> ( argument-1 )
 </pre>
@@ -32,20 +27,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+DAY-OF-INTEGER converts a date in the Gregorian calendar from integer date form to Julian date form (YYYYDDD), and
+the type of the function is integer ([§1989:A.2.13.1](../../../../standard/1985/amendment-1/#a-2-13-1)). It is an integer function, so a program uses it only in an arithmetic expression, and it may appear where an integer operand is required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). The general format ([§1989:A.2.13.2](../../../../standard/1985/amendment-1/#a-2-13-2))
+takes exactly one argument.
 
-**General format**
+**Argument.** Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the
+Gregorian calendar ([§1989:A.2.13.3 AR1](../../../../standard/1985/amendment-1/#a-2-13-3-ar1)). An argument outside the permissible range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-FMT-A.2.13.2` [§1989:A.2.13.2](../../../../standard/1985/amendment-1/#a-2-13-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.13.3-1` [§1989:A.2.13.3 AR1](../../../../standard/1985/amendment-1/#a-2-13-3-ar1): Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the Gregorian calendar.
-
-**Returned values**
-
-- `1989-RV-A.2.13.4-1` [§1989:A.2.13.4 RV1](../../../../standard/1985/amendment-1/#a-2-13-4-rv1): The returned value represents the Julian equivalent of the integer specified in argument-1.
-- `1989-RV-A.2.13.4-2` [§1989:A.2.13.4 RV2](../../../../standard/1985/amendment-1/#a-2-13-4-rv2): The returned value is an integer of the form (YYYYDDD) where YYYY represents a year in the Gregorian calendar and DDD represents the day of that year.
+**Returned value.** The value is the Julian equivalent of argument-1 ([§1989:A.2.13.4 RV1](../../../../standard/1985/amendment-1/#a-2-13-4-rv1)): an integer of the
+form YYYYDDD, where YYYY is the year in the Gregorian calendar and DDD the day of that year
+([§1989:A.2.13.4 RV2](../../../../standard/1985/amendment-1/#a-2-13-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -55,7 +46,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up date.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -72,8 +63,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Day 1 is the first day of 1601. Day 146097, after four hundred Gregorian years, is December 31, 2000, and 2000
+is a leap year, so that is day 366 of the year. Day 146097 + 60 is the 60th day of 2001
+([§1989:A.2.13.4 RV2](../../../../standard/1985/amendment-1/#a-2-13-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYOIDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC 9(7).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION DAY-OF-INTEGER (1)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION DAY-OF-INTEGER (146097)
+           DISPLAY RESULT
+           COMPUTE RESULT =
+               FUNCTION DAY-OF-INTEGER (146097 + 60)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+1601001
+2000366
+2001060
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

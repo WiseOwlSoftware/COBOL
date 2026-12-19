@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.5](../../../../standard/1985/a
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ACOS function returns the arccosine of its argument: the angle, in radians, whose cosine is the argument. A
+program uses it to recover an angle from a cosine, as in geometry and navigation calculations. The result lies
+between zero and pi. The [COS function](../cos/) is its inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>ACOS</u> ( argument-1 )
 </pre>
@@ -32,24 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+ACOS returns a numeric value, in radians, that approximates the arccosine of argument-1, and the type of the
+function is numeric ([§1989:A.2.5.1 p1](../../../../standard/1985/amendment-1/#a-2-5-1-p1)). It is a numeric function, so a program uses it only in an arithmetic expression ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)). The general format ([§1989:A.2.5.2](../../../../standard/1985/amendment-1/#a-2-5-2)) takes exactly one
+argument.
 
-**General rules**
+**Argument.** Argument-1 must be class numeric ([§1989:A.2.5.3 AR1](../../../../standard/1985/amendment-1/#a-2-5-3-ar1)): the argument is an arithmetic expression, and its value with its sign is the value the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)). Its value must be greater than or
+equal to -1 and less than or equal to +1 ([§1989:A.2.5.3 AR2](../../../../standard/1985/amendment-1/#a-2-5-3-ar2)). An argument outside this range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.5.1-p1` [§1989:A.2.5.1 p1](../../../../standard/1985/amendment-1/#a-2-5-1-p1): The ACOS function returns a numeric value in radians that approximates the arccosine of argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.5.2` [§1989:A.2.5.2](../../../../standard/1985/amendment-1/#a-2-5-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.5.3-1` [§1989:A.2.5.3 AR1](../../../../standard/1985/amendment-1/#a-2-5-3-ar1): Argument-1 must be class numeric.
-- `1989-AR-A.2.5.3-2` [§1989:A.2.5.3 AR2](../../../../standard/1985/amendment-1/#a-2-5-3-ar2): The value of argument-1 must be greater than or equal to -1 and less than or equal to +1.
-
-**Returned values**
-
-- `1989-RV-A.2.5.4-1` [§1989:A.2.5.4 RV1](../../../../standard/1985/amendment-1/#a-2-5-4-rv1): The returned value is the approximation of the arccosine of argument-1 and is greater than or equal to zero and less than or equal to pi.
+**Returned value.** The value approximates the arccosine of argument-1 and is greater than or equal to zero and less
+than or equal to pi ([§1989:A.2.5.4 RV1](../../../../standard/1985/amendment-1/#a-2-5-4-rv1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -59,7 +45,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` an argument value that breaks an argument rule ends the run unit with a message that names the function and the rule it breaks (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -72,8 +58,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The arccosine of -1 is pi, 3.14159265…, and the arccosine of 0.5 is pi/3, 1.04719755…
+([§1989:A.2.5.4 RV1](../../../../standard/1985/amendment-1/#a-2-5-4-rv1)). The approximation's precision is the implementor's, so the program rounds each result to four decimal places with the ROUNDED phrase before it displays it. The receiving item is numeric edited with a leading minus sign, so a positive value displays with a space in the sign position.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACOSDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANGLE       PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE ANGLE ROUNDED = FUNCTION ACOS (-1)
+           DISPLAY ANGLE
+           COMPUTE ANGLE ROUNDED = FUNCTION ACOS (0.5)
+           DISPLAY ANGLE
+           STOP RUN.
+```
+
+```text
+ 3.1416
+ 1.0472
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

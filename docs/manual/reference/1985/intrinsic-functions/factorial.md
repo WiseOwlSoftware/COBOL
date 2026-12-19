@@ -11,19 +11,13 @@ Defined in Intrinsic Function module ([§1989:A.2.14](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The FACTORIAL function returns the factorial of a nonnegative integer: the product of the integers from 1 up to the
+argument. A program uses it in counting arrangements and in statistical formulas.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>FACTORIAL</u> ( argument-1 )
 </pre>
@@ -32,24 +26,14 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+FACTORIAL returns an integer that is the factorial of argument-1, and the type of the function is integer
+([§1989:A.2.14.1 p1](../../../../standard/1985/amendment-1/#a-2-14-1-p1)). It is an integer function, so a program uses it only in an arithmetic expression, and it may appear where an integer operand is required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). The general format ([§1989:A.2.14.2](../../../../standard/1985/amendment-1/#a-2-14-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be an integer greater than or equal to zero ([§1989:A.2.14.3 AR1](../../../../standard/1985/amendment-1/#a-2-14-3-ar1)): an arithmetic
+expression that always yields an integer ([§1989:A.2.2 AR4](../../../../standard/1985/amendment-1/#a-2-2-ar4)). An argument outside the permissible range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.14.1-p1` [§1989:A.2.14.1 p1](../../../../standard/1985/amendment-1/#a-2-14-1-p1): The FACTORIAL function returns an integer that is the factorial of argument-1. The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.14.2` [§1989:A.2.14.2](../../../../standard/1985/amendment-1/#a-2-14-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.14.3-1` [§1989:A.2.14.3 AR1](../../../../standard/1985/amendment-1/#a-2-14-3-ar1): Argument-1 must be an integer greater than or equal to zero.
-
-**Returned values**
-
-- `1989-RV-A.2.14.4-1` [§1989:A.2.14.4 RV1](../../../../standard/1985/amendment-1/#a-2-14-4-rv1): If the value of argument-1 is zero, the value 1 is returned.
-- `1989-RV-A.2.14.4-2` [§1989:A.2.14.4 RV2](../../../../standard/1985/amendment-1/#a-2-14-4-rv2): If the value of argument-1 is positive, its factorial is returned.
+**Returned value.** When argument-1 is zero, the value is 1 ([§1989:A.2.14.4 RV1](../../../../standard/1985/amendment-1/#a-2-14-4-rv1)). When argument-1 is positive,
+the value is its factorial ([§1989:A.2.14.4 RV2](../../../../standard/1985/amendment-1/#a-2-14-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +45,9 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` a negative argument, or any other argument value that breaks the argument rule, ends the run unit
+with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The
+standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -74,8 +60,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The factorial of zero is 1 ([§1989:A.2.14.4 RV1](../../../../standard/1985/amendment-1/#a-2-14-4-rv1)); the factorials of 5 and 10 are 120 and 3628800
+([§1989:A.2.14.4 RV2](../../../../standard/1985/amendment-1/#a-2-14-4-rv2)). FACTORIAL is an integer function, so it appears in the arithmetic expression of a COMPUTE
+statement, and the edited receiving item suppresses the leading zeros.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FACTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC Z(6)9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION FACTORIAL (0)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION FACTORIAL (5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION FACTORIAL (10)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+      1
+    120
+3628800
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.36](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RANGE function returns the difference between the largest and the smallest of its arguments. A program uses it in
+an arithmetic expression, for example to find the spread of the values in a table. When every argument is an integer
+the function is an integer function; otherwise it is numeric. The [MAX function](../max/) and the
+[MIN function](../min/) return the two ends of the range themselves.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>RANGE</u> ( { argument-1 } … )
 </pre>
@@ -32,24 +28,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+RANGE returns the value of the greatest argument minus the value of the least. Its type depends on its arguments: when
+all the arguments are integers the function is of type integer ([§1989:A.2.36.1 Table 1 row 1](../../../../standard/1985/amendment-1/#a-2-36-1-table-1-row-1)); when they are
+numeric, some perhaps integer, it is of type numeric ([§1989:A.2.36.1 Table 1 row 2](../../../../standard/1985/amendment-1/#a-2-36-1-table-1-row-2)). The general format
+([§1989:A.2.36.2](../../../../standard/1985/amendment-1/#a-2-36-2)) takes one or more arguments.
 
-**Returned values**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.36.3 AR1](../../../../standard/1985/amendment-1/#a-2-36-3-ar1)). A table can be passed as the
+arguments with the subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-- `1989-RV-A.2.36.1-T1.1` [§1989:A.2.36.1 Table 1 row 1](../../../../standard/1985/amendment-1/#a-2-36-1-table-1-row-1): All arguments integer \| Integer
-- `1989-RV-A.2.36.1-T1.2` [§1989:A.2.36.1 Table 1 row 2](../../../../standard/1985/amendment-1/#a-2-36-1-table-1-row-2): Numeric (some arguments may be integer) \| Numeric
-
-**General format**
-
-- `1989-FMT-A.2.36.2` [§1989:A.2.36.2](../../../../standard/1985/amendment-1/#a-2-36-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.36.3-1` [§1989:A.2.36.3 AR1](../../../../standard/1985/amendment-1/#a-2-36-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.36.4-1` [§1989:A.2.36.4 RV1](../../../../standard/1985/amendment-1/#a-2-36-4-rv1): The returned value is equal to the greatest value of argument-1 minus the least value of argument-1. The comparisons used to determine the greatest and least values are made according to the rules for simple conditions. (See page VI-54, Simple Conditions.)
+**Returned value.** The value equals the greatest value of argument-1 minus the least value of argument-1. The
+comparisons that pick out the greatest and the least are made by the rules for simple conditions
+([§1989:A.2.36.4 RV1](../../../../standard/1985/amendment-1/#a-2-36-4-rv1)), so a negative argument is less than any positive one.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,8 +64,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first reference passes four integer literals; the greatest is 7 and the least is -2, so the value is 9
+([§1989:A.2.36.4 RV1](../../../../standard/1985/amendment-1/#a-2-36-4-rv1)). The second passes a table of four elements with the subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)): 40 minus 7
+is 33. The third has noninteger arguments, so the function is numeric ([§1989:A.2.36.1 Table 1 row 2](../../../../standard/1985/amendment-1/#a-2-36-1-table-1-row-2)): 4.25 minus
+1.5 is 2.75.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RANGEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-VALUES    PIC X(8) VALUE "12400731".
+       01  SCORE-TABLE REDEFINES TABLE-VALUES.
+           05  SCORE       PIC 99 OCCURS 4 TIMES.
+       01  INTEGER-RANGE   PIC 99.
+       01  DECIMAL-RANGE   PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE INTEGER-RANGE = FUNCTION RANGE (3 -2 7 5)
+           DISPLAY INTEGER-RANGE
+           COMPUTE INTEGER-RANGE = FUNCTION RANGE (SCORE (ALL))
+           DISPLAY INTEGER-RANGE
+           COMPUTE DECIMAL-RANGE = FUNCTION RANGE (1.5 4.25 2)
+           DISPLAY DECIMAL-RANGE
+           STOP RUN.
+```
+
+```text
+09
+33
+2.75
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

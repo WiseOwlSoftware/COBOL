@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.6](../../../../standard/1985/a
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ANNUITY function returns the ratio of a periodic payment to an initial investment of one, for an annuity paid
+at the end of each period. A program multiplies a loan amount or an investment by it to get the level payment that
+repays the loan or exhausts the investment over a number of periods at a given interest rate per period.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>ANNUITY</u> ( argument-1 argument-2 )
 </pre>
@@ -32,26 +27,19 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+ANNUITY (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of
+each period, for the number of periods argument-2 specifies, to an initial investment of one. Interest is earned at
+the rate argument-1 specifies and is applied at the end of the period, before the payment. The type of the function is
+numeric ([§1989:A.2.6.1 p1](../../../../standard/1985/amendment-1/#a-2-6-1-p1)), so a program uses it only in an arithmetic expression
+([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)). The general format ([§1989:A.2.6.2](../../../../standard/1985/amendment-1/#a-2-6-2)) takes exactly two arguments.
 
-**General rules**
+**Arguments.** Argument-1, the interest rate per period, must be class numeric ([§1989:A.2.6.3 AR1](../../../../standard/1985/amendment-1/#a-2-6-3-ar1)), and its
+value must be greater than or equal to zero ([§1989:A.2.6.3 AR2](../../../../standard/1985/amendment-1/#a-2-6-3-ar2)). Argument-2, the number of periods, must be a
+positive integer ([§1989:A.2.6.3 AR3](../../../../standard/1985/amendment-1/#a-2-6-3-ar3)). An argument outside the permissible range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.6.1-p1` [§1989:A.2.6.1 p1](../../../../standard/1985/amendment-1/#a-2-6-1-p1): The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of each period for the number of periods specified by argument-2 to an initial investment of one. Interest is earned at the rate specified by argument-1 and is applied at the end of the period, before the payment. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.6.2` [§1989:A.2.6.2](../../../../standard/1985/amendment-1/#a-2-6-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.6.3-1` [§1989:A.2.6.3 AR1](../../../../standard/1985/amendment-1/#a-2-6-3-ar1): Argument-1 must be class numeric.
-- `1989-AR-A.2.6.3-2` [§1989:A.2.6.3 AR2](../../../../standard/1985/amendment-1/#a-2-6-3-ar2): The value of argument-1 must be greater than or equal to zero.
-- `1989-AR-A.2.6.3-3` [§1989:A.2.6.3 AR3](../../../../standard/1985/amendment-1/#a-2-6-3-ar3): Argument-2 must be a positive integer.
-
-**Returned values**
-
-- `1989-RV-A.2.6.4-1` [§1989:A.2.6.4 RV1](../../../../standard/1985/amendment-1/#a-2-6-4-rv1): When the value of argument-1 is zero, the value of the function is the approximation of: 1 / argument-2
-- `1989-RV-A.2.6.4-2` [§1989:A.2.6.4 RV2](../../../../standard/1985/amendment-1/#a-2-6-4-rv2): When the value of argument-1 is not zero, the value of the function is the approximation of: argument-1 / (1 - (1 + argument-1) \\*\\* (- argument-2))
+**Returned value.** When argument-1 is zero, the value approximates `1 / argument-2` ([§1989:A.2.6.4 RV1](../../../../standard/1985/amendment-1/#a-2-6-4-rv1)): with no
+interest, each payment repays an equal share. When argument-1 is not zero, the value approximates
+`argument-1 / (1 - (1 + argument-1) ** (- argument-2))` ([§1989:A.2.6.4 RV2](../../../../standard/1985/amendment-1/#a-2-6-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +49,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` an argument value that breaks an argument rule ends the run unit with a message that names the function and the rule it breaks (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -74,8 +62,31 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A loan of 1000.00 repaid in 12 monthly payments at 1 percent a month costs 1000 times
+`0.01 / (1 - 1.01 ** -12)`, which is 88.8487…, each month ([§1989:A.2.6.4 RV2](../../../../standard/1985/amendment-1/#a-2-6-4-rv2)). With no interest, four payments
+are each a quarter of the amount ([§1989:A.2.6.4 RV1](../../../../standard/1985/amendment-1/#a-2-6-4-rv1)). The program rounds each payment to cents with the ROUNDED
+phrase, and the edited receiving item suppresses the leading zeros.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ANNUDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOAN        PIC 9(4)V99 VALUE 1000.00.
+       01  PAYMENT     PIC ZZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE PAYMENT ROUNDED = LOAN * FUNCTION ANNUITY (0.01 12)
+           DISPLAY PAYMENT
+           COMPUTE PAYMENT ROUNDED = LOAN * FUNCTION ANNUITY (0 4)
+           DISPLAY PAYMENT
+           STOP RUN.
+```
+
+```text
+  88.85
+ 250.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.39](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SIN function returns the sine of an angle given in radians. It is a numeric function, so a program uses it in an
+arithmetic expression. The value is an approximation; a program that needs a fixed number of decimal places rounds it
+into its receiving item. The [COS function](../cos/) and the [TAN function](../tan/) return the cosine and the tangent,
+and the [ASIN function](../asin/) the inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>SIN</u> ( argument-1 )
 </pre>
@@ -32,23 +28,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+SIN returns a numeric value that approximates the sine of the angle or arc, in radians, that argument-1 specifies. The
+type of the function is numeric ([§1989:A.2.39.1 p1](../../../../standard/1985/amendment-1/#a-2-39-1-p1)). The general format ([§1989:A.2.39.2](../../../../standard/1985/amendment-1/#a-2-39-2)) takes exactly one
+argument.
 
-**Returned values**
+**Argument.** Argument-1 must be of class numeric ([§1989:A.2.39.3 AR1](../../../../standard/1985/amendment-1/#a-2-39-3-ar1)). Any numeric value is permitted; an angle
+in degrees must first be converted to radians.
 
-- `1989-RV-A.2.39.1-p1` [§1989:A.2.39.1 p1](../../../../standard/1985/amendment-1/#a-2-39-1-p1): The SIN function returns a numeric value that approximates the sine of an angle or arc, expressed in radians, that is specified by argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.39.2` [§1989:A.2.39.2](../../../../standard/1985/amendment-1/#a-2-39-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.39.3-1` [§1989:A.2.39.3 AR1](../../../../standard/1985/amendment-1/#a-2-39-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.39.4-1` [§1989:A.2.39.4 RV1](../../../../standard/1985/amendment-1/#a-2-39-4-rv1): The returned value is the approximation of the sine of argument-1 and is greater than or equal to -1 and less than or equal to +1.
+**Returned value.** The value approximates the sine of argument-1 and is greater than or equal to -1 and less than or
+equal to +1 ([§1989:A.2.39.4 RV1](../../../../standard/1985/amendment-1/#a-2-39-4-rv1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,8 +59,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The sine of 0 is 0, the sine of 0.5 radians is 0.4794255…, and the sine is an odd function, so the sine of -0.5 is
+-0.4794255…. The COMPUTE statement rounds each approximation to the four decimal places of the receiving item
+([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)); the fifth decimal place is 2, so rounding leaves the fourth unchanged.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SINDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SINE-VALUE      PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE SINE-VALUE ROUNDED = FUNCTION SIN (0)
+           DISPLAY SINE-VALUE
+           COMPUTE SINE-VALUE ROUNDED = FUNCTION SIN (0.5)
+           DISPLAY SINE-VALUE
+           COMPUTE SINE-VALUE ROUNDED = FUNCTION SIN (-0.5)
+           DISPLAY SINE-VALUE
+           STOP RUN.
+```
+
+```text
+ 0.0000
+ 0.4794
+-0.4794
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
