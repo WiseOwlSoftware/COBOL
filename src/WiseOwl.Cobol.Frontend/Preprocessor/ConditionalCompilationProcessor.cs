@@ -922,7 +922,7 @@ public static partial class ConditionalCompilationProcessor
     private static CobolParserCore.CompileTimeOperandFragmentContext? ParseOperandFragment(string text, DirectiveDiag diag,
         string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseOperand(text) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseOperand(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -930,7 +930,7 @@ public static partial class ConditionalCompilationProcessor
     private static CobolParserCore.ConstantConditionalExpressionFragmentContext? ParseCceFragment(string text,
         DirectiveDiag diag, string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseCce(text) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseCce(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -938,7 +938,7 @@ public static partial class ConditionalCompilationProcessor
     private static CobolParserCore.DisplayDirectiveFragmentContext? ParseDisplayFragment(string text, DirectiveDiag diag,
         string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseDisplay(text) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseDisplay(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -1054,6 +1054,8 @@ public static partial class ConditionalCompilationProcessor
     {
         /// <summary>The source file the directives are read from (the identity origin of unmapped text).</summary>
         public string? SourcePath => sourcePath;
+        /// <summary>The edition the directives are compiled at, whose reserved words decide a compilation-variable-name.</summary>
+        public EditionInfo Edition => edition;
         private readonly FlagState.Scan _flagScan = flagScan;
         /// <summary>Where the directive being processed is: its file, physical line and column.</summary>
         public SourceLocation At = new SourceOrigin(sourcePath ?? "", 1).ToLocation(0);
