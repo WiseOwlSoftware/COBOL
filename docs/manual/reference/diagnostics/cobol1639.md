@@ -24,13 +24,77 @@ A statement or clause references a name that no declaration in the source elemen
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names a data item, file, condition-name, procedure or other resource, and the compiler cannot find exactly
+one declaration of that name in the source element. Two mistakes draw it:
+
+- a name that nothing declares: usually a misspelling, or an item declared in another program;
+- a name that several declarations share, written without the qualifiers that tell them apart.
+
+[§1985:IV.4.3.8](../../../standard/1985/section-iv/#iv-4-3-8) requires that "a statement in a COBOL program must contain a reference
+which uniquely identifies that resource", and [§1985:IV.4.3.8.1 SR3](../../../standard/1985/section-iv/#iv-4-3-8-1-sr3) adds that where
+identical names appear, "uniqueness must then be established through qualification for each user-defined name
+explicitly referenced".
+
+To fix it, correct the spelling or declare the item. For a shared name, qualify the reference with `OF` or `IN` and the
+name of a group that contains it, going up as many levels as uniqueness needs.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells the item it displays:
+
+```cobol edition=85 format=fixed expect=COBOL1639
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNDEFREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-AMOUNT    PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL-AMOUNTS
+           STOP RUN.
+```
+
+This one declares `CITY` in two groups and displays it without saying which:
+
+```cobol edition=85 format=fixed expect=COBOL1639
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AMBIGREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHIP-TO.
+           05  CITY        PIC X(8) VALUE "BOSTON".
+       01  BILL-TO.
+           05  CITY        PIC X(8) VALUE "DENVER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY
+           STOP RUN.
+```
+
+The corrected program spells the name as declared and qualifies `CITY` by its group. `TOTAL-AMOUNT` displays as its five
+digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-AMOUNT    PIC 9(5) VALUE 125.
+       01  SHIP-TO.
+           05  CITY        PIC X(8) VALUE "BOSTON".
+       01  BILL-TO.
+           05  CITY        PIC X(8) VALUE "DENVER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL-AMOUNT
+           DISPLAY CITY OF BILL-TO
+           STOP RUN.
+```
+
+```text
+00125
+DENVER
+```
 <!-- /hand:example -->
