@@ -100,7 +100,7 @@ internal static class ParseErrorDiagnoses
         var synonymBy = isSynonym && recognizer is CobolParserCoreBase { CobolWords: { IsEmpty: false } words }
             ? words.SynonymBy(written) : null;
         string rule = EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10");
-        return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; docs/CONFORMANCE.md D-RW1)"
+        return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; WiseOwl COBOL's conformance statement, D-RW1)"
             + (synonymBy is { Action: WiseOwl.Cobol.Editions.CobolWordsAction.Substitute }
                 ? $"; {synonymBy.AsWritten} replaces it with '{Truncate(written, 40)}' (ISO §2023:7.3.10.4 GR4), so '{Truncate(written, 40)}' is that reserved word and no user-defined word"
                 : isSynonym ? $" and '{Truncate(written, 40)}' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word"
@@ -138,12 +138,7 @@ internal static class ParseErrorDiagnoses
         new("0c'", false, CorrespondingSecondReceiver),
         new("0h", true, StatementEndedBefore),
         new("0i", true, KindNotAdmitted),
-        new("3", true, MissingMoveTo),
-        new("5", false, StatusWhereANameIsDue),
-        new("6", false, ProgramWhereANameIsDue),
         new("7", true, SpecialNamesKeyword),
-        new("8", false, KeyPhraseAfterIndexedBy),
-        new("12", false, ThroughOutOfPlace),
         new("13", false, MisplacedScopeTerminator),
         new("14", true, MissingPeriod),
         new("17", true, MissingIndexedBy),
@@ -195,7 +190,7 @@ internal static class ParseErrorDiagnoses
             string reserved = token.Type == CobolLexer.JSON ? "JSON" : "XML";
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0313, HintRank.Structural,
                 [ExtensionReservationSentence(recognizer, token, reserved)
-                + $"; {reserved} GENERATE/PARSE is not an ISO/IEC 1989 construct — vendor-dialect extension, deferred (owner decision 2, DEVLOG 581)."]));
+                + $"; {reserved} GENERATE and {reserved} PARSE are statements of other compilers that ISO/IEC 1989 does not define, and WiseOwl COBOL does not implement them."]));
         }
         // ⛔ 0 again: ANY OTHER WORD THIS IMPLEMENTATION RESERVES FOR AN EXTENSION, WRITTEN WHERE THE ENTRY'S NAME IS DUE
         // (`01 ENTRY PIC X.`): the same reservation and sentence, without the vendor statement's tail.
@@ -396,7 +391,28 @@ internal static class ParseErrorDiagnoses
         var predictionFailedAt = fault.PredictionFailedAt;
         if (ClosedFormatResidue(recognizer, at, predictionFailedAt) is { Format: var closedFormat }
             && !at.EndsARunBeforeTheNextSentence)
-            hints.Add(ResidueRefusal(recognizer, at, closedFormat));
+            hints.Add(KeyPhraseAfterIndexedBy(fault) ?? ResidueRefusal(recognizer, at, closedFormat));
+    }
+
+    /// <summary>The residue word that is the OCCURS clause's own KEY phrase, written after its INDEXED BY phrase: every format of the
+    /// clause that has both prints the KEY phrases first (§1985:VI.5.8.2, §2002:13.16.36.1, §2014:13.18.38.1, §2023:13.18.38.2), so the
+    /// clause ended at INDEXED BY's last index-name and the entry's closed list refused ASCENDING or DESCENDING. That is the cause,
+    /// and the entry's clause list (the residue refusal) is not: the word IS a phrase of a clause the entry wrote. Read from the
+    /// tokens of the entry before the word, back to its separator period: an OCCURS followed by INDEXED.</summary>
+    private static DiagnosticHint? KeyPhraseAfterIndexedBy(Fault fault)
+    {
+        if (fault.Token.Type is not (CobolLexer.ASCENDING or CobolLexer.DESCENDING)) return null;
+        bool indexedSeen = false;
+        for (var t = TokenSpan.PreviousDefault(fault.Stream, fault.Token.TokenIndex); t is not null && t.Type != CobolLexer.DOT;
+             t = TokenSpan.PreviousDefault(fault.Stream, t.TokenIndex))
+        {
+            if (t.Type == CobolLexer.INDEXED) indexedSeen = true;
+            else if (t.Type == CobolLexer.OCCURS)
+                return !indexedSeen ? null : new(Diagnostics.DiagnosticDescriptors.COBOL0100, HintRank.Structural,
+                    [WrittenSource.Of(fault.Token), EditionInfo.Designated(EditionOf(fault.Recognizer).Cite(
+                        "§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"))]);
+        }
+        return null;
     }
 
     // Hint 0g'.
@@ -502,16 +518,8 @@ internal static class ParseErrorDiagnoses
     // separated is §2023:8.3.5 SR5's violation, and SeparatorRule reports it — for every literal token, whether or
     // not the parse happens to fail there — as COBOL2633. The two recovery hints that stood here (COBOL0301 /
     // COBOL0302) stated that rule a second time, only on a parse error, and only for a quotation-mark delimiter.
-    // 3. Missing TO in MOVE statement — a GUESS, suppressed by a structural diagnosis as 7 is: where TO alone may
-    // follow the sending operand, 0i already names it.
-    private static void MissingMoveTo(Fault fault, List<DiagnosticHint> hints)
-    {
-        var token = fault.Token;
-        var prev = fault.Prev;
-        var ruleStack = fault.RuleStack;
-        if (IsInRule(ruleStack, "moveStatement") && IsIdentifier(token) && prev != null && IsLiteral(prev))
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0303, HintRank.Guess));
-    }
+    // ⛔ NO "DID YOU FORGET TO" GUESS IN MOVE (COBOL0303, retired). Wherever TO alone may follow the sending operand, 0i names
+    // it structurally ("expected TO"), and the guess yielded to it in every shape it recognized (kb/Work PB7361).
 
     // ⛔ NO "MISSING PERIOD AFTER PARAGRAPH NAME" GUESS KEYED ON A TOKEN'S TEXT. The
     // COBOL0304 hint that stood here fired when a token's TEXT contained ".MOVE", ".ADD", ".SUBTRACT", ".PERFORM" or
@@ -520,23 +528,9 @@ internal static class ParseErrorDiagnoses
     // reports the unspaced period (COBOL2632); the only tokens whose text could match were literals and
     // PICTURE strings, where `GO TO "PARA.PERFORM".` answered "the parser is treating it as a qualified
     // reference" — false twice over. The hint is deleted.
-    // 5. STATUS where IDENTIFIER expected
-    private static void StatusWhereANameIsDue(Fault fault, List<DiagnosticHint> hints)
-    {
-        var token = fault.Token;
-        var expected = fault.Expected;
-        if (token.Type == CobolLexer.STATUS && expected?.Contains(CobolLexer.IDENTIFIER) == true)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0200, HintRank.Guess));
-    }
-
-    // 6. PROGRAM where IDENTIFIER expected
-    private static void ProgramWhereANameIsDue(Fault fault, List<DiagnosticHint> hints)
-    {
-        var token = fault.Token;
-        var expected = fault.Expected;
-        if (token.Type == CobolLexer.PROGRAM && expected?.Contains(CobolLexer.IDENTIFIER) == true)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0201, HintRank.Guess));
-    }
+    // ⛔ NO "STATUS / PROGRAM IS A RESERVED WORD" GUESS (COBOL0200, COBOL0201, retired). A reserved word written where a
+    // user-defined word is due is the bind-time reserved-word check's (COBOL0901) or 0i's (COBOL5506), each of which names the
+    // word and the rule; the two guesses only ever appended a sentence to them (kb/Work PB7361).
 
     // 7. Unrecognized keyword in SPECIAL-NAMES — a GUESS, suppressed once a structural diagnosis has named the
     // rule (a structural rank): 0g names the closed format a stray reserved word violates, and this sentence would only
@@ -549,17 +543,8 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0305, HintRank.WeakGuess));
     }
 
-    // 8. ASCENDING/DESCENDING KEY where the entry can only end. KEY is supported; what this
-    // catches is its POSITION: §2023:13.18.38.2 writes the OCCURS clause's KEY phrases BEFORE INDEXED BY, so a KEY phrase
-    // after it finds the entry ready to end. The hint does not claim the clause is "not yet supported" or that a
-    // table was created without a key: both are false.
-    private static void KeyPhraseAfterIndexedBy(Fault fault, List<DiagnosticHint> hints)
-    {
-        var token = fault.Token;
-        var expected = fault.Expected;
-        if (token.Type is CobolLexer.ASCENDING or CobolLexer.DESCENDING && expected?.Contains(CobolLexer.DOT) == true)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0100, HintRank.Adjunct));
-    }
+    // 8. The OCCURS KEY phrase after INDEXED BY is 0g's diagnosis (KeyPhraseAfterIndexedBy): the residue word is a phrase of a
+    // clause the entry wrote, so it replaces the closed-list refusal rather than trailing it (kb/Work PB7361).
 
     // ⛔ NO "MAY NOT BE SUPPORTED" GUESS KEYED ON A WORD'S SPELLING. The hints that stood here
     // (COBOL0101 BLANK WHEN ZERO "may not be recognized", COBOL0102 "this SET form may not be supported",
@@ -568,14 +553,8 @@ internal static class ParseErrorDiagnoses
     // limitation the compiler does not have: every one of those constructs is implemented, so the claim sent the
     // user after a cause that does not exist (`MOVE 1 SET X TO 2` lacks MOVE's TO). They are deleted, as DEVLOG
     // 232 deleted COBOL0104-0106 and COBOL0311; a structural hint above (0a-0f) reads the ATN or the parser state.
-    // 12. THROUGH/THRU in unexpected context
-    private static void ThroughOutOfPlace(Fault fault, List<DiagnosticHint> hints)
-    {
-        var token = fault.Token;
-        var expected = fault.Expected;
-        if (token.Type is CobolLexer.THROUGH or CobolLexer.THRU && expected?.Contains(CobolLexer.DOT) == true)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0300, HintRank.Guess));
-    }
+    // ⛔ NO "THROUGH/THRU IS NOT RECOGNIZED" GUESS (COBOL0300, retired). A THRU the format does not print is 0g's closed-format
+    // residue or 0h's statement-ended-before refusal, which name the format; the guess only trailed them (kb/Work PB7361).
 
     // 13. A misplaced explicit scope terminator (ISO §2023:14.5.3.2): UnownedScopeTerminator.
     private static void MisplacedScopeTerminator(Fault fault, List<DiagnosticHint> hints)
@@ -628,16 +607,19 @@ internal static class ParseErrorDiagnoses
     // ⛔ NO "A DATA-NAME IS EXPECTED HERE" / "A LITERAL VALUE IS EXPECTED HERE" GUESS. Hints 15
     // (COBOL0308) and 16 (COBOL0309) named the kind a position admits in two shapes only, from the predicate-blind
     // expected set; 0i names it in every shape, from what the parse admits at the token.
-    // 17. Missing BY in INDEXED BY — a GUESS, suppressed by a structural diagnosis as 7 is: where BY alone may
-    // follow, 0i already names it.
+    // 17. INDEXED with no index-name after it — a GUESS, suppressed by a structural diagnosis as 7 is. BY is an optional word
+    // of the phrase (`[ INDEXED BY { index-name-1 } … ]`, BY not underlined: §1985:VI.5.8.2, §2023:13.18.38.2), so `INDEXED PX` is
+    // the phrase; what the phrase lacks is index-name-1. The arm reads the word before the token: INDEXED, or BY after INDEXED.
     private static void MissingIndexedBy(Fault fault, List<DiagnosticHint> hints)
     {
         var token = fault.Token;
-        var expected = fault.Expected;
-        var ruleStack = fault.RuleStack;
-        if (token.Type != CobolLexer.BY && expected?.Contains(CobolLexer.BY) == true &&
-            IsInRule(ruleStack, "dataDescriptionEntry"))
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0310, HintRank.Guess));
+        var prev = fault.Prev;
+        if (prev is null || IsIdentifier(token) || !IsInRule(fault.RuleStack, "dataDescriptionEntry")) return;
+        bool afterIndexed = prev.Type == CobolLexer.INDEXED
+            || prev.Type == CobolLexer.BY && TokenSpan.PreviousDefault(fault.Stream, prev.TokenIndex) is { Type: CobolLexer.INDEXED };
+        if (afterIndexed)
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0310, HintRank.Guess,
+                [EditionInfo.Designated(EditionOf(fault.Recognizer).Cite("§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"))]));
     }
 
     // 19. FILE CONTROL / SELECT context errors — a GUESS, suppressed by a structural diagnosis as 7 is.

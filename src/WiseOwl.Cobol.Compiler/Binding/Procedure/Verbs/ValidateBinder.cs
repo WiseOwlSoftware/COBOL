@@ -1637,7 +1637,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     private void Unbuilt(string written, string why) =>
         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandUnbuilt,
-            $"VALIDATE '{written}': {why}; the VALIDATE facility is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6) and a "
+            $"VALIDATE '{written}': {why}; WiseOwl COBOL does not yet validate an operand of this form, and a "
             + "validation of part of the operand would report as valid a record the standard calls invalid (ISO §2023:14.9.50.4 GR7)");
 
     /// <summary>One identifier-1 of VALIDATE against §2023:14.9.50.3. The reference-modifier (SR1) is read off the written

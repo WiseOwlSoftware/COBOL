@@ -183,7 +183,7 @@ public sealed class LoudGuardTests
         Assert.Equal(8, pic.Length);
 
         var edBit = Ed(2002);
-        var bit = PictureAnalyzer.Analyze("1(4)", Usage.Bit, edBit, "data item 'T'", explicitUsage: true);
+        var bit = PictureAnalyzer.Analyze("1(4)", Usage.Bit, edBit, "data item 'T'", usageWritten: "BIT");
         Assert.False(edBit.HasErrors, string.Join("; ", edBit.Diagnostics));
         Assert.Equal(PicCategory.Boolean, bit.Category);
         Assert.Equal(Usage.Bit, bit.Usage);
@@ -202,11 +202,11 @@ public sealed class LoudGuardTests
     public void Analyze_UsagePictureConformance_0881Shapes()
     {
         var ed = Ed(2002);
-        PictureAnalyzer.Analyze("N(4)", Usage.Display, ed, "data item 'T'", explicitUsage: true);   // SR20
+        PictureAnalyzer.Analyze("N(4)", Usage.Display, ed, "data item 'T'", usageWritten: "DISPLAY");   // SR20
         Assert.Contains(ed.Diagnostics, d => d.Contains("COBOL0881"));
 
         var ed2 = Ed(2002);
-        PictureAnalyzer.Analyze("X(4)", Usage.Bit, ed2, "data item 'T'", explicitUsage: true);      // SR5
+        PictureAnalyzer.Analyze("X(4)", Usage.Bit, ed2, "data item 'T'", usageWritten: "BIT");      // SR5
         Assert.Contains(ed2.Diagnostics, d => d.Contains("COBOL0881"));
     }
 
@@ -226,7 +226,7 @@ public sealed class LoudGuardTests
     public void Analyze_Sr12Shapes_BindUnderUsageNational(string picture, PicCategory category)
     {
         var ed = Ed(2002);
-        var pic = PictureAnalyzer.Analyze(picture, Usage.National, ed, "data item 'T'", explicitUsage: true);
+        var pic = PictureAnalyzer.Analyze(picture, Usage.National, ed, "data item 'T'", usageWritten: "NATIONAL");
         Assert.False(ed.HasErrors, $"PIC {picture} USAGE NATIONAL is admitted by §2023:13.18.60.3 SR12: "
             + string.Join("; ", ed.Diagnostics));
         Assert.DoesNotContain(ed.Diagnostics, d => d.Contains("COBOL0899"));

@@ -387,7 +387,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     internal void ApplyEffectiveUsage(DataItem item, Usage effective)
     {
         if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective) return;
-        var screened = PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
+        var screened = PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, usageWritten: UsageFamilies.UsageWord(effective),
             item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass);
         if (screened != pic.Usage)
             item.Pic = pic with

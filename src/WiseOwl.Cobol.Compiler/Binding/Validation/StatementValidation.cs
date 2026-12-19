@@ -75,12 +75,11 @@ internal readonly record struct OpenTapePhraseRule(
         "REVERSED", f => f.Organization is FileOrganization.Sequential || f.LineSequentialByDelimiter, "record sequential",
         new EditionCite(
             "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
-            + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL); "
-            + "VERSION_CHANGE_REFERENCE row 7.12",
+            + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL)",
             Sequential1985: "§1985:VII.4.3.3 SR1", Iso2002: RemovedFrom2002),
         [BoundOpenMode.Input],
         new EditionCite(
-            "VERSION_CHANGE_REFERENCE row 7.12 — COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
+            "COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
             Sequential1985: "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only", Iso2002: RemovedFrom2002),
         DiagnosticCatalog.OpenReversedOrganization.Code, DiagnosticCatalog.OpenReversedOpenMode.Code);
 
