@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.34](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PRESENT-VALUE function returns the present value of a series of amounts, each due at the end of a period, at a
+given discount rate per period. It is a numeric function, so a program uses it in an arithmetic expression. Use it to
+discount future payments to today's value, for example to compare an investment's cash flows with its cost. The
+[ANNUITY function](../annuity/) answers the related question of the payment that repays a principal.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>PRESENT-VALUE</u> ( argument-1 { argument-2 } … )
 </pre>
@@ -32,24 +28,19 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+PRESENT-VALUE returns a value that approximates the present value of a series of future period-end amounts given by
+argument-2, at the discount rate given by argument-1. The type of the function is numeric ([§1989:A.2.34.1 p1](../../../../standard/1985/amendment-1/#a-2-34-1-p1)).
+The general format ([§1989:A.2.34.2](../../../../standard/1985/amendment-1/#a-2-34-2)) takes the rate, then one or more amounts.
 
-**General rules**
+**Arguments.** Argument-1 and argument-2 must be of class numeric ([§1989:A.2.34.3 AR1](../../../../standard/1985/amendment-1/#a-2-34-3-ar1)). The rate, argument-1,
+must be greater than -1 ([§1989:A.2.34.3 AR2](../../../../standard/1985/amendment-1/#a-2-34-3-ar2)); a rate of -1 or less is outside the permissible range, and the
+result is undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)). The rate is a fraction per period: 0.05 is five percent. The amounts can be a table,
+referenced with the subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-- `1989-GR-A.2.34.1-p1` [§1989:A.2.34.1 p1](../../../../standard/1985/amendment-1/#a-2-34-1-p1): The PRESENT-VALUE function returns a value that approximates the present value of a series of future period-end amounts specified by argument-2 at a discount rate specified by argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.34.2` [§1989:A.2.34.2](../../../../standard/1985/amendment-1/#a-2-34-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.34.3-1` [§1989:A.2.34.3 AR1](../../../../standard/1985/amendment-1/#a-2-34-3-ar1): Argument-1 and argument-2 must be of the class numeric.
-- `1989-AR-A.2.34.3-2` [§1989:A.2.34.3 AR2](../../../../standard/1985/amendment-1/#a-2-34-3-ar2): The value of argument-1 must be greater than -1.
-
-**Returned values**
-
-- `1989-RV-A.2.34.4-1` [§1989:A.2.34.4 RV1](../../../../standard/1985/amendment-1/#a-2-34-4-rv1): The returned value is an approximation of the summation of a series of calculations with each term in the following form: argument-2 / (1 + argument-1) \*\* n There is one term for each occurrence of argument-2. The exponent, n, is incremented from one by one for each term in the series.
+**Returned value.** The value approximates the sum of one term for each occurrence of argument-2, each term of the form
+`argument-2 / (1 + argument-1) ** n`, where the exponent n is 1 for the first amount and increases by one for each
+term after it ([§1989:A.2.34.4 RV1](../../../../standard/1985/amendment-1/#a-2-34-4-rv1)). The first amount is thus discounted by one period, the second by two, and so
+on.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -72,8 +63,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+At a rate of 0.10 per period, an amount of 110 due at the end of the first period is worth 110 / 1.1, which is 100,
+and an amount of 121 due at the end of the second period is worth 121 / 1.21, which is also 100
+([§1989:A.2.34.4 RV1](../../../../standard/1985/amendment-1/#a-2-34-4-rv1)). The present value of the series is 200. At a rate of zero every term is the amount itself,
+so three amounts of 50 are worth 150. The function returns an approximation, so the COMPUTE statement rounds it to the
+receiving item's two decimal places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PVDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRESENT-AMOUNT  PIC 999.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE PRESENT-AMOUNT ROUNDED =
+               FUNCTION PRESENT-VALUE (0.10 110 121)
+           DISPLAY PRESENT-AMOUNT
+           COMPUTE PRESENT-AMOUNT ROUNDED =
+               FUNCTION PRESENT-VALUE (0 50 50 50)
+           DISPLAY PRESENT-AMOUNT
+           STOP RUN.
+```
+
+```text
+200.00
+150.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

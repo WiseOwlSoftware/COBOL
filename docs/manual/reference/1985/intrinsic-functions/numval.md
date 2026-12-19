@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.29](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The NUMVAL function converts a character string that shows a number, such as `-12.5` or `7.25 CR`, to its numeric
+value. A program uses it to turn numbers that arrive as text (from an ACCEPT statement, an input record or a parameter)
+into values it can calculate with. NUMVAL is a numeric function, so it appears in an arithmetic expression. The
+[NUMVAL-C function](../numval-c/) also accepts a currency sign and commas.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>NUMVAL</u> ( argument-1 )
 </pre>
@@ -32,26 +28,36 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+NUMVAL returns the numeric value that the character string argument-1 represents. Leading and trailing spaces are
+ignored. The type of the function is numeric ([§1989:A.2.29.1 p1](../../../../standard/1985/amendment-1/#a-2-29-1-p1)). The general format ([§1989:A.2.29.2](../../../../standard/1985/amendment-1/#a-2-29-2))
+takes one argument.
 
-**General rules**
+**Argument.** Argument-1 must be a nonnumeric literal or an alphanumeric data item whose content has one of two formats
+([§1989:A.2.29.3 AR1](../../../../standard/1985/amendment-1/#a-2-29-3-ar1)): a sign before the number,
 
-- `1989-GR-A.2.29.1-p1` [§1989:A.2.29.1 p1](../../../../standard/1985/amendment-1/#a-2-29-1-p1): The NUMVAL function returns the numeric value represented by the character string specified by argument-1. Leading and trailing spaces are ignored. The type of this function is numeric.
+<pre style="line-height:1">
+        ┌ + ┐         ╭ digit [ . [digit] ] ╮
+[space] │   │ [space] ┤                     ├ [space]
+        └ - ┘         ╰ . digit             ╯
+</pre>
 
-**General format**
+or a sign after it,
 
-- `1989-FMT-A.2.29.2` [§1989:A.2.29.2](../../../../standard/1985/amendment-1/#a-2-29-2): the general format (see Syntax)
+<pre style="line-height:1">
+        ╭ digit [ . [digit] ] ╮         ┌ +  ┐
+[space] ┤                     ├ [space] │ -  │ [space]
+        ╰ . digit             ╯         │ <u>CR</u> │
+                                        └ <u>DB</u> ┘
+</pre>
 
-**Arguments**
+where space is a string of zero or more spaces and digit is a string of one to 18 digits. The sign is optional in both
+formats. The total number of digits in argument-1 must not exceed 18 ([§1989:A.2.29.3 AR2](../../../../standard/1985/amendment-1/#a-2-29-3-ar2)). When the
+SPECIAL-NAMES paragraph specifies DECIMAL-POINT IS COMMA, argument-1 must use a comma in place of the decimal point
+([§1989:A.2.29.3 AR3](../../../../standard/1985/amendment-1/#a-2-29-3-ar3)). A string that does not have one of these formats is outside the permissible range, and
+the result of the reference is undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-AR-A.2.29.3-1` [§1989:A.2.29.3 AR1](../../../../standard/1985/amendment-1/#a-2-29-3-ar1): Argument-1 must be a nonnumeric literal or alphanumeric data item whose content has one of the following two formats: &lt;pre style="line-height:1"&gt; ┌ + ┐ ╭ digit [ . [digit]] ╮ [space] │ │ [space] ┤ ├ [space] └ - ┘ ╰ . digit ╯ &lt;/pre&gt; or &lt;pre style="line-height:1"&gt; ┌ + ┐ │ │ ╭ digit [ . [digit]] ╮ │ - │ [space] ┤ ├ [space] │ │ [space] ╰ . digit ╯ │ &lt;u&gt;CR&lt;/u&gt; │ │ │ └ &lt;u&gt;DB&lt;/u&gt; ┘ &lt;/pre&gt; where space is a string of zero or more spaces and digit is a string of one to 18 digits.
-- `1989-AR-A.2.29.3-2` [§1989:A.2.29.3 AR2](../../../../standard/1985/amendment-1/#a-2-29-3-ar2): The total number of digits in argument-1 must not exceed 18.
-- `1989-AR-A.2.29.3-3` [§1989:A.2.29.3 AR3](../../../../standard/1985/amendment-1/#a-2-29-3-ar3): If the DECIMAL-POINT IS COMMA clause is specified in the SPECIAL-NAMES paragraph, a comma must be used in argument-1 rather than a decimal point.
-
-**Returned values**
-
-- `1989-RV-A.2.29.4-1` [§1989:A.2.29.4 RV1](../../../../standard/1985/amendment-1/#a-2-29-4-rv1): The returned value is the numeric value represented by argument-1.
-- `1989-RV-A.2.29.4-2` [§1989:A.2.29.4 RV2](../../../../standard/1985/amendment-1/#a-2-29-4-rv2): The number of digits returned is 18.
+**Returned value.** The value is the number argument-1 represents ([§1989:A.2.29.4 RV1](../../../../standard/1985/amendment-1/#a-2-29-4-rv1)): negative when the sign
+is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.29.4 RV2](../../../../standard/1985/amendment-1/#a-2-29-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +67,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+An argument-1 that matches neither format terminates the run unit at `--std 85` with a message that names the function,
+the argument, the first character in error and the rule (determination D-85-ARGUMENT-BREACH); the program never
+receives a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -80,8 +88,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The surrounding spaces of `  42  ` are ignored. A leading `-`, or a trailing `CR`, makes the value negative, and `+.5`
+is the second form of the number, a decimal point followed by digits ([§1989:A.2.29.3 AR1](../../../../standard/1985/amendment-1/#a-2-29-3-ar1),
+[§1989:A.2.29.4 RV1](../../../../standard/1985/amendment-1/#a-2-29-4-rv1)). The receiving item has a floating minus sign, which suppresses the leading zeros and
+places the sign just before the first digit.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMVALDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC ---9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION NUMVAL ("  42  ")
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION NUMVAL ("-12.5")
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION NUMVAL ("7.25 CR")
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION NUMVAL ("+.5")
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+  42.00
+ -12.50
+  -7.25
+   0.50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

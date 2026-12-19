@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.19](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LENGTH function returns the number of character positions a data item or a nonnumeric literal occupies. A program
+uses it to size a buffer, to control a loop over the characters of an item, or to find the current size of a record
+that contains a table whose number of occurrences varies with an OCCURS DEPENDING ON clause. LENGTH is an integer
+function, so it appears in an arithmetic expression.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>LENGTH</u> ( argument-1 )
 </pre>
@@ -32,26 +28,19 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+LENGTH returns an integer equal to the length of its argument in character positions, and the type of the function is
+integer ([§1989:A.2.19.1 p1](../../../../standard/1985/amendment-1/#a-2-19-1-p1)). The general format ([§1989:A.2.19.2](../../../../standard/1985/amendment-1/#a-2-19-2)) takes one argument.
 
-**General rules**
+**Argument.** Argument-1 may be a nonnumeric literal or a data item of any class or category
+([§1989:A.2.19.3 AR1](../../../../standard/1985/amendment-1/#a-2-19-3-ar1)). When argument-1, or an item subordinate to it, is described with the DEPENDING phrase of
+the OCCURS clause, LENGTH uses the content of the DEPENDING ON item as it is at the moment the function is evaluated
+([§1989:A.2.19.3 AR2](../../../../standard/1985/amendment-1/#a-2-19-3-ar2)).
 
-- `1989-GR-A.2.19.1-p1` [§1989:A.2.19.1 p1](../../../../standard/1985/amendment-1/#a-2-19-1-p1): The LENGTH function returns an integer equal to the length of the argument in character positions. The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.19.2` [§1989:A.2.19.2](../../../../standard/1985/amendment-1/#a-2-19-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.19.3-1` [§1989:A.2.19.3 AR1](../../../../standard/1985/amendment-1/#a-2-19-3-ar1): Argument-1 may be a nonnumeric literal or a data item of any class or category.
-- `1989-AR-A.2.19.3-2` [§1989:A.2.19.3 AR2](../../../../standard/1985/amendment-1/#a-2-19-3-ar2): If argument-1 or any data item subordinate to argument-1 is described with the DEPENDING phrase of the OCCURS clause, the contents of the data item referenced by the data-name specified in the DEPENDING phrase are used at the time the LENGTH function is evaluated.
-
-**Returned values**
-
-- `1989-RV-A.2.19.4-1` [§1989:A.2.19.4 RV1](../../../../standard/1985/amendment-1/#a-2-19-4-rv1): If argument-1 is a nonnumeric literal or an elementary data item or argument-1 is a group data item that does not contain a variable occurrence data item, the value returned is an integer equal to the length of argument-1 in character positions.
-- `1989-RV-A.2.19.4-2` [§1989:A.2.19.4 RV2](../../../../standard/1985/amendment-1/#a-2-19-4-rv2): If argument-1 is a group data item containing a variable occurrence data item, the returned value is an integer determined by evaluation of the data item specified in the DEPENDING phrase of the OCCURS clause for that variable occurrence data item. This evaluation is accomplished according to the rules in the OCCURS clause dealing with the data item as a sending data item. (See page VI-26, The OCCURS Clause; and page VI-46, The USAGE Clause.)
-- `1989-RV-A.2.19.4-3` [§1989:A.2.19.4 RV3](../../../../standard/1985/amendment-1/#a-2-19-4-rv3): The returned value includes implicit FILLER characters, if any.
+**Returned value.** For a nonnumeric literal, an elementary item, or a group item with no variable occurrence data
+item, the value is the length of argument-1 in character positions ([§1989:A.2.19.4 RV1](../../../../standard/1985/amendment-1/#a-2-19-4-rv1)). For a group item that
+contains a variable occurrence data item, the length follows from the current value of the DEPENDING ON item, by the
+rules the OCCURS clause gives for a sending item ([§1989:A.2.19.4 RV2](../../../../standard/1985/amendment-1/#a-2-19-4-rv2)). The length includes any implicit FILLER
+characters, such as the slack bytes that the SYNCHRONIZED clause can add ([§1989:A.2.19.4 RV3](../../../../standard/1985/amendment-1/#a-2-19-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -87,8 +76,47 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The literal and the elementary items return their sizes ([§1989:A.2.19.4 RV1](../../../../standard/1985/amendment-1/#a-2-19-4-rv1)). A separate sign occupies a
+character position of its own, so `PIC S9(3) SIGN LEADING SEPARATE` is four characters long. The group `ORDER-REC`
+holds a one-character count and a table of three-character entries that depends on it, so its length is 1 + 3 × the
+count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendment-1/#a-2-19-3-ar2), [§1989:A.2.19.4 RV2](../../../../standard/1985/amendment-1/#a-2-19-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LENDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10).
+       01  AMOUNT          PIC S9(3) SIGN LEADING SEPARATE.
+       01  ORDER-REC.
+           05  ITEM-COUNT  PIC 9.
+           05  ITEM-CODE   PIC X(3) OCCURS 1 TO 5 TIMES
+                           DEPENDING ON ITEM-COUNT.
+       01  N               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE N = FUNCTION LENGTH ("HELLO")
+           DISPLAY N
+           COMPUTE N = FUNCTION LENGTH (CUSTOMER-NAME)
+           DISPLAY N
+           COMPUTE N = FUNCTION LENGTH (AMOUNT)
+           DISPLAY N
+           MOVE 2 TO ITEM-COUNT
+           COMPUTE N = FUNCTION LENGTH (ORDER-REC)
+           DISPLAY N
+           MOVE 4 TO ITEM-COUNT
+           COMPUTE N = FUNCTION LENGTH (ORDER-REC)
+           DISPLAY N
+           STOP RUN.
+```
+
+```text
+05
+10
+04
+07
+13
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.30](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The NUMVAL-C function converts a character string that shows an amount of money, such as `$1,234.56` or `$ 12.00 CR`,
+to its numeric value. It ignores a currency sign and the commas that group the digits before the decimal point. A
+program uses it to turn amounts printed by a report or typed by a user back into values it can calculate with. NUMVAL-C
+is a numeric function, so it appears in an arithmetic expression. The [NUMVAL function](../numval/) reads a number with
+no currency sign or commas.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>NUMVAL-C</u> ( argument-1 [ argument-2 ] )
 </pre>
@@ -32,28 +29,41 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+NUMVAL-C returns the numeric value that the character string argument-1 represents. Any currency sign that argument-2
+specifies, and any commas before the decimal point, are ignored. The type of the function is numeric
+([§1989:A.2.30.1 p1](../../../../standard/1985/amendment-1/#a-2-30-1-p1)). The general format ([§1989:A.2.30.2](../../../../standard/1985/amendment-1/#a-2-30-2)) takes argument-1 and, optionally, argument-2.
 
-**General rules**
+**Argument-1.** Argument-1 must be a nonnumeric literal or an alphanumeric data item whose content has one of two
+formats ([§1989:A.2.30.3 AR1](../../../../standard/1985/amendment-1/#a-2-30-3-ar1)): a sign before the amount,
 
-- `1989-GR-A.2.30.1-p1` [§1989:A.2.30.1 p1](../../../../standard/1985/amendment-1/#a-2-30-1-p1): The NUMVAL-C function returns the numeric value represented by the character string specified by argument-1. Any optional currency sign specified by argument-2 and any optional commas preceding the decimal point are ignored. The type of this function is numeric.
+<pre style="line-height:1">
+        ┌ + ┐                      ╭ digit [, digit] … [. [digit]] ╮
+[space] │   │ [space] [cs] [space] ┤                               ├ [space]
+        └ - ┘                      ╰ . digit                       ╯
+</pre>
 
-**General format**
+or a sign after it,
 
-- `1989-FMT-A.2.30.2` [§1989:A.2.30.2](../../../../standard/1985/amendment-1/#a-2-30-2): the general format (see Syntax)
+<pre style="line-height:1">
+                     ╭ digit [, digit] … [. [digit]] ╮         ┌ +  ┐
+[space] [cs] [space] ┤                               ├ [space] │ -  │ [space]
+                     ╰ . digit                       ╯         │ <u>CR</u> │
+                                                               └ <u>DB</u> ┘
+</pre>
 
-**Arguments**
+where space is a string of zero or more spaces, cs is the string of one or more characters that argument-2 specifies,
+and digit is a string of one or more digits. The sign and the currency string are optional in both formats. When the
+SPECIAL-NAMES paragraph specifies DECIMAL-POINT IS COMMA, the roles of the comma and the decimal point in argument-1
+are exchanged ([§1989:A.2.30.3 AR2](../../../../standard/1985/amendment-1/#a-2-30-3-ar2)). The total number of digits in argument-1 must not exceed 18
+([§1989:A.2.30.3 AR3](../../../../standard/1985/amendment-1/#a-2-30-3-ar3)). A string that does not have one of these formats is outside the permissible range, and
+the result of the reference is undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-AR-A.2.30.3-1` [§1989:A.2.30.3 AR1](../../../../standard/1985/amendment-1/#a-2-30-3-ar1): Argument-1 must be a nonnumeric literal or alphanumeric data item whose content has one of the following two formats: &lt;pre style="line-height:1"&gt; ┌ + ┐ ╭ digit [, digit] … [. [digit]] ╮ [space] │ │ [space] [cs] [space] ┤ ├ [space] └ - ┘ ╰ . digit ╯ &lt;/pre&gt; or &lt;pre style="line-height:1"&gt; ┌ + ┐ ╭ digit [, digit] … [. [digit]] ╮ │ - │ [space] [cs] [space] ┤ ├ [space] │ │ [space] ╰ . digit ╯ │ &lt;u&gt;CR&lt;/u&gt; │ └ &lt;u&gt;DB&lt;/u&gt; ┘ &lt;/pre&gt; where space is a string of zero or more spaces, cs is the string of one or more characters specified by argument-2 and digit is a string of one or more digits.
-- `1989-AR-A.2.30.3-2` [§1989:A.2.30.3 AR2](../../../../standard/1985/amendment-1/#a-2-30-3-ar2): If the DECIMAL-POINT IS COMMA clause is specified in the SPECIAL-NAMES paragraph, the functions of the comma and decimal point in argument-1 are reversed.
-- `1989-AR-A.2.30.3-3` [§1989:A.2.30.3 AR3](../../../../standard/1985/amendment-1/#a-2-30-3-ar3): The total number of digits in argument-1 must not exceed 18.
-- `1989-AR-A.2.30.3-4` [§1989:A.2.30.3 AR4](../../../../standard/1985/amendment-1/#a-2-30-3-ar4): Argument-2, if specified, must be a nonnumeric literal or alphanumeric data item.
-- `1989-AR-A.2.30.3-5` [§1989:A.2.30.3 AR5](../../../../standard/1985/amendment-1/#a-2-30-3-ar5): If argument-2 is not specified, the character used for cs is the currency symbol specified for the program.
+**Argument-2.** Argument-2, when written, must be a nonnumeric literal or an alphanumeric data item
+([§1989:A.2.30.3 AR4](../../../../standard/1985/amendment-1/#a-2-30-3-ar4)). When it is omitted, cs is the currency symbol of the program: `$` unless the CURRENCY SIGN
+clause of the SPECIAL-NAMES paragraph names another ([§1989:A.2.30.3 AR5](../../../../standard/1985/amendment-1/#a-2-30-3-ar5)).
 
-**Returned values**
-
-- `1989-RV-A.2.30.4-1` [§1989:A.2.30.4 RV1](../../../../standard/1985/amendment-1/#a-2-30-4-rv1): The returned value is the numeric value represented by argument-1.
-- `1989-RV-A.2.30.4-2` [§1989:A.2.30.4 RV2](../../../../standard/1985/amendment-1/#a-2-30-4-rv2): The number of digits returned is 18.
+**Returned value.** The value is the number argument-1 represents ([§1989:A.2.30.4 RV1](../../../../standard/1985/amendment-1/#a-2-30-4-rv1)): negative when the sign
+is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.30.4 RV2](../../../../standard/1985/amendment-1/#a-2-30-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -65,7 +75,13 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL ignores the leading and trailing spaces of argument-2, so a `PIC X(3)` argument-2 that holds `$` is the
+currency string `$` (determination D-85-NUMVAL-C-CURRENCY-SPACES). The choice gives the same value as the 1989 text for
+every argument-1 that conforms to it.
 
+An argument-1 that matches neither format terminates the run unit at `--std 85` with a message that names the function,
+the argument, the first character in error and the rule (determination D-85-ARGUMENT-BREACH); the program never
+receives a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +105,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+With argument-2 omitted, cs is the program's currency symbol, `$`, and the comma before the decimal point is ignored
+([§1989:A.2.30.3 AR5](../../../../standard/1985/amendment-1/#a-2-30-3-ar5)). With argument-2 `EUR`, the currency string is three characters. In the third string the
+currency sign is followed by spaces and the amount by `CR`, so the value is negative ([§1989:A.2.30.3 AR1](../../../../standard/1985/amendment-1/#a-2-30-3-ar1),
+[§1989:A.2.30.4 RV1](../../../../standard/1985/amendment-1/#a-2-30-4-rv1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMVALCDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC ----9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION NUMVAL-C ("$1,234.56")
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION NUMVAL-C ("EUR 99.95" "EUR")
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION NUMVAL-C (" $ 12.00 CR")
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 1234.56
+   99.95
+  -12.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

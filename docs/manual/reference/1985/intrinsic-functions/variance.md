@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.45](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The VARIANCE function returns the variance of its arguments: the mean of the squared differences of the values from
+their mean, which is the square of their standard deviation. It is a numeric function, so a program uses it in an
+arithmetic expression, often with a table passed through the subscript ALL. The function computes the population
+variance: it divides by the number of values. The [STANDARD-DEVIATION function](../standard-deviation/) returns its
+square root.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>VARIANCE</u> ( { argument-1 } … )
 </pre>
@@ -32,25 +29,18 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+VARIANCE returns a numeric value that approximates the variance of its arguments, and the type of the function is
+numeric ([§1989:A.2.45.1 p1](../../../../standard/1985/amendment-1/#a-2-45-1-p1)). The general format ([§1989:A.2.45.2](../../../../standard/1985/amendment-1/#a-2-45-2)) takes one or more arguments.
 
-**Returned values**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.45.3 AR1](../../../../standard/1985/amendment-1/#a-2-45-3-ar1)). A table can be passed with the
+subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-- `1989-RV-A.2.45.1-p1` [§1989:A.2.45.1 p1](../../../../standard/1985/amendment-1/#a-2-45-1-p1): The VARIANCE function returns a numeric value that approximates the variance of its arguments. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.45.2` [§1989:A.2.45.2](../../../../standard/1985/amendment-1/#a-2-45-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.45.3-1` [§1989:A.2.45.3 AR1](../../../../standard/1985/amendment-1/#a-2-45-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.45.4-1` [§1989:A.2.45.4 RV1](../../../../standard/1985/amendment-1/#a-2-45-4-rv1): The returned value is the approximation of the variance of the argument-1 series.
-- `1989-RV-A.2.45.4-2` [§1989:A.2.45.4 RV2](../../../../standard/1985/amendment-1/#a-2-45-4-rv2): The returned value is defined as the square of the standard deviation of the argument-1 series. (See page A-70, STANDARD-DEVIATION Returned Values, rule 2.)
-- `1989-RV-A.2.45.4-3` [§1989:A.2.45.4 RV3](../../../../standard/1985/amendment-1/#a-2-45-4-rv3): If the argument-1 series consists of only one value, or if the argument-1 series consists of all variable occurrence data items and the total number of occurrences for all of them is one, the returned value is zero.
+**Returned value.** The value approximates the variance of the series of argument-1 values ([§1989:A.2.45.4 RV1](../../../../standard/1985/amendment-1/#a-2-45-4-rv1)).
+It is defined as the square of the standard deviation of the series ([§1989:A.2.45.4 RV2](../../../../standard/1985/amendment-1/#a-2-45-4-rv2)), as the
+STANDARD-DEVIATION function calculates it ([§1989:A.2.41.4 RV2](../../../../standard/1985/amendment-1/#a-2-41-4-rv2)): the sum of the squared differences
+from the mean, divided by the number of values. When the series has only one value, the value is zero. The same holds
+when every argument is a data item with a variable number of occurrences and the occurrences add up to one
+([§1989:A.2.45.4 RV3](../../../../standard/1985/amendment-1/#a-2-45-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +63,34 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+For the eight values 2, 4, 4, 4, 5, 5, 7 and 9, the mean is 5, the squared differences add up to 32, and 32 divided by
+8 is 4, the square of the standard deviation 2 ([§1989:A.2.45.4 RV2](../../../../standard/1985/amendment-1/#a-2-45-4-rv2)). For 1 and 2 the variance is 0.25, and a
+single value gives zero ([§1989:A.2.45.4 RV3](../../../../standard/1985/amendment-1/#a-2-45-4-rv3)). The COMPUTE statement rounds the approximation to two decimal
+places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  VARIANCE-VALUE  PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE VARIANCE-VALUE ROUNDED =
+               FUNCTION VARIANCE (2 4 4 4 5 5 7 9)
+           DISPLAY VARIANCE-VALUE
+           COMPUTE VARIANCE-VALUE ROUNDED = FUNCTION VARIANCE (1 2)
+           DISPLAY VARIANCE-VALUE
+           COMPUTE VARIANCE-VALUE ROUNDED = FUNCTION VARIANCE (42)
+           DISPLAY VARIANCE-VALUE
+           STOP RUN.
+```
+
+```text
+4.00
+0.25
+0.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.18](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The INTEGER-PART function returns the integer portion of its argument: it drops the fraction and truncates toward
+zero. A program uses it to separate the whole part of a value from its fraction. The
+[INTEGER function](../integer/) rounds down toward negative infinity instead, and the two differ only for negative
+values that are not integers.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>INTEGER-PART</u> ( argument-1 )
 </pre>
@@ -32,25 +28,18 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+INTEGER-PART returns an integer that is the integer portion of argument-1, and the type of the function is integer
+([§1989:A.2.18.1 p1](../../../../standard/1985/amendment-1/#a-2-18-1-p1)). It is an integer function, so a program uses it only in an arithmetic expression, and it may appear where an integer operand is required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). The general format ([§1989:A.2.18.2](../../../../standard/1985/amendment-1/#a-2-18-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be class numeric ([§1989:A.2.18.3 AR1](../../../../standard/1985/amendment-1/#a-2-18-3-ar1)): the argument is an arithmetic expression, and its value with its sign is the value the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)).
 
-- `1989-GR-A.2.18.1-p1` [§1989:A.2.18.1 p1](../../../../standard/1985/amendment-1/#a-2-18-1-p1): The INTEGER-PART function returns an integer that is the integer portion of argument-1. The type of this function is integer.
+**Returned value.** The value depends on the sign of argument-1:
 
-**General format**
-
-- `1989-FMT-A.2.18.2` [§1989:A.2.18.2](../../../../standard/1985/amendment-1/#a-2-18-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.18.3-1` [§1989:A.2.18.3 AR1](../../../../standard/1985/amendment-1/#a-2-18-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.18.4-1` [§1989:A.2.18.4 RV1](../../../../standard/1985/amendment-1/#a-2-18-4-rv1): If the value of argument-1 is zero, the returned value is zero.
-- `1989-RV-A.2.18.4-2` [§1989:A.2.18.4 RV2](../../../../standard/1985/amendment-1/#a-2-18-4-rv2): If the value of argument-1 is positive, the returned value is the greatest integer less than or equal to the value of argument-1. For example, if the value of argument-1 is +1.5, +1 is returned.
-- `1989-RV-A.2.18.4-3` [§1989:A.2.18.4 RV3](../../../../standard/1985/amendment-1/#a-2-18-4-rv3): If the value of argument-1 is negative, the returned value is the least integer greater than or equal to the value of argument-1. For example, if the value of argument-1 is -1.5, -1 is returned.
+- Zero returns zero ([§1989:A.2.18.4 RV1](../../../../standard/1985/amendment-1/#a-2-18-4-rv1)).
+- A positive value returns the greatest integer less than or equal to it; +1.5 returns +1
+  ([§1989:A.2.18.4 RV2](../../../../standard/1985/amendment-1/#a-2-18-4-rv2)).
+- A negative value returns the least integer greater than or equal to it; -1.5 returns -1
+  ([§1989:A.2.18.4 RV3](../../../../standard/1985/amendment-1/#a-2-18-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +62,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program applies INTEGER-PART to the standard's two examples and to zero
+([§1989:A.2.18.4 RV1](../../../../standard/1985/amendment-1/#a-2-18-4-rv1), [§1989:A.2.18.4 RV2](../../../../standard/1985/amendment-1/#a-2-18-4-rv2), [§1989:A.2.18.4 RV3](../../../../standard/1985/amendment-1/#a-2-18-4-rv3)). Compare -1.5, which INTEGER-PART
+truncates to -1 and the [INTEGER function](../integer/) rounds down to -2. The receiving item is numeric edited with a
+leading minus sign, so a positive value or zero displays with a space in the sign position.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INTPDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION INTEGER-PART (1.5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION INTEGER-PART (-1.5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION INTEGER-PART (0)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 1
+-1
+ 0
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.9](../../../../standard/1985/a
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CHAR function returns the character that occupies a given ordinal position in the program collating sequence.
+A program uses it to build a character from its position, for example to step through the characters of an alphabet
+the program defines, or to produce a character it cannot write as a literal. The [ORD function](../ord/) is its inverse:
+it returns the ordinal position of a character.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>CHAR</u> ( argument-1 )
 </pre>
@@ -32,25 +28,21 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+CHAR returns a one-character alphanumeric value: the character in the program collating sequence whose ordinal
+position equals the value of argument-1. The type of the function is alphanumeric ([§1989:A.2.9.1 p1](../../../../standard/1985/amendment-1/#a-2-9-1-p1)), so a
+program may use it wherever an alphanumeric data item may be referenced, except as a receiving operand
+([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). The general format ([§1989:A.2.9.2](../../../../standard/1985/amendment-1/#a-2-9-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be an integer ([§1989:A.2.9.3 AR1](../../../../standard/1985/amendment-1/#a-2-9-3-ar1)). Its value must be greater than zero and less
+than or equal to the number of positions in the collating sequence ([§1989:A.2.9.3 AR2](../../../../standard/1985/amendment-1/#a-2-9-3-ar2)); the first position is
+1. An argument outside this range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.9.1-p1` [§1989:A.2.9.1 p1](../../../../standard/1985/amendment-1/#a-2-9-1-p1): The CHAR function returns a one-character alphanumeric value that is a character in the program collating sequence having the ordinal position equal to the value of argument-1. The type of this function is alphanumeric.
+**Returned value.** The program collating sequence decides the character:
 
-**General format**
-
-- `1989-FMT-A.2.9.2` [§1989:A.2.9.2](../../../../standard/1985/amendment-1/#a-2-9-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.9.3-1` [§1989:A.2.9.3 AR1](../../../../standard/1985/amendment-1/#a-2-9-3-ar1): Argument-1 must be an integer.
-- `1989-AR-A.2.9.3-2` [§1989:A.2.9.3 AR2](../../../../standard/1985/amendment-1/#a-2-9-3-ar2): The value of argument-1 must be greater than zero and less than or equal to the number of positions in the collating sequence.
-
-**Returned values**
-
-- `1989-RV-A.2.9.4-1` [§1989:A.2.9.4 RV1](../../../../standard/1985/amendment-1/#a-2-9-4-rv1): If more than one character has the same position in the program collating sequence, the character returned as the function value is that of the first literal specified for that character position in the ALPHABET clause.
-- `1989-RV-A.2.9.4-2` [§1989:A.2.9.4 RV2](../../../../standard/1985/amendment-1/#a-2-9-4-rv2): If the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value.
+- When it comes from an ALPHABET clause in which more than one character shares a position (the ALSO phrase), CHAR
+  returns the character of the first literal specified for that position ([§1989:A.2.9.4 RV1](../../../../standard/1985/amendment-1/#a-2-9-4-rv1)).
+- When the program collating sequence was not specified by an ALPHABET clause, the implementor determines the value
+  ([§1989:A.2.9.4 RV2](../../../../standard/1985/amendment-1/#a-2-9-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,7 +65,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+Without an ALPHABET clause the program collating sequence is the native one, and its ordinal positions are the
+character codes in ascending order, counting the first as 1. The unnamed characters of a literal-phrase alphabet are
+numbered after the named ones, in that native order (entry **DOC-A.1-186**). At `--std 85` an argument value outside
+the collating sequence ends the run unit with a message that names the function and the value (determination
+**D-85-ARGUMENT-BREACH**); WiseOwl COBOL never returns a made-up character.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -90,8 +86,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program names an alphabet whose first three positions are "Z" (shared with "z"), "Y" and "X", and makes it
+the program collating sequence. CHAR (1), CHAR (2) and CHAR (3) are therefore "Z", "Y" and "X". "z" shares position 1
+with "Z", and "Z" is the first literal specified for that position, so the character at the ordinal position of "z" is
+"Z" ([§1989:A.2.9.4 RV1](../../../../standard/1985/amendment-1/#a-2-9-4-rv1)). Every character the alphabet does not name follows the named ones in its native order,
+each in a position of its own ([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)), so the
+round trip through the ordinal position of "q" returns "q", whatever that position is.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHARDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS BACKWARD.
+       SPECIAL-NAMES.
+           ALPHABET BACKWARD IS "Z" ALSO "z" "Y" "X".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION CHAR (1) FUNCTION CHAR (2)
+                   FUNCTION CHAR (3)
+           DISPLAY FUNCTION CHAR (FUNCTION ORD ("z"))
+           DISPLAY FUNCTION CHAR (FUNCTION ORD ("q"))
+           STOP RUN.
+```
+
+```text
+ZYX
+Z
+q
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

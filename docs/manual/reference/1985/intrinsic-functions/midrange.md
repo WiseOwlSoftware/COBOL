@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.26](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MIDRANGE (middle range) function returns the value halfway between the least and the greatest of its numeric
+arguments. A program uses it for a quick central value of a range, such as the midpoint of a day's high and low
+readings. MIDRANGE is a numeric function, so it appears in an arithmetic expression.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>MIDRANGE</u> ( { argument-1 } … )
 </pre>
@@ -32,23 +27,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+MIDRANGE returns a numeric value that is the arithmetic mean of the values of the minimum argument and the maximum
+argument, and the type of the function is numeric ([§1989:A.2.26.1 p1](../../../../standard/1985/amendment-1/#a-2-26-1-p1)). The general format
+([§1989:A.2.26.2](../../../../standard/1985/amendment-1/#a-2-26-2)) takes one or more arguments. A table can supply them with the subscript ALL
+([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-**General rules**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.26.3 AR1](../../../../standard/1985/amendment-1/#a-2-26-3-ar1)).
 
-- `1989-GR-A.2.26.1-p1` [§1989:A.2.26.1 p1](../../../../standard/1985/amendment-1/#a-2-26-1-p1): The MIDRANGE (middle range) function returns a numeric value that is the arithmetic mean (average) of the values of the minimum argument and the maximum argument. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.26.2` [§1989:A.2.26.2](../../../../standard/1985/amendment-1/#a-2-26-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.26.3-1` [§1989:A.2.26.3 AR1](../../../../standard/1985/amendment-1/#a-2-26-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.26.4-1` [§1989:A.2.26.4 RV1](../../../../standard/1985/amendment-1/#a-2-26-4-rv1): The returned value is the arithmetic mean of the greatest argument-1 value and the least argument-1 value. The comparisons used to determine the greatest and least values are made according to the rules for simple conditions. (See page VI-54, Simple Conditions.)
+**Returned value.** The value is the arithmetic mean of the greatest argument-1 value and the least argument-1 value,
+which are found by the comparison rules of simple conditions, that is, by algebraic value ([§1989:A.2.26.4 RV1](../../../../standard/1985/amendment-1/#a-2-26-4-rv1)).
+The values between them do not affect the result.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -74,8 +62,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The least of 7, 1, 4 and 10 is 1 and the greatest is 10, so the result is (1 + 10) / 2 = 5.5. For -3 and 5 it is
+(-3 + 5) / 2 = 1 ([§1989:A.2.26.4 RV1](../../../../standard/1985/amendment-1/#a-2-26-4-rv1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIDRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION MIDRANGE (7 1 4 10)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MIDRANGE (-3 5)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 5.50
+ 1.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

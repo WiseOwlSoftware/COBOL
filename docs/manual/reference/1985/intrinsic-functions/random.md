@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.35](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RANDOM function returns a pseudo-random number from a uniform distribution, at least zero and less than one. It is
+a numeric function, so a program uses it in an arithmetic expression. A program passes a seed on one reference to start
+a sequence, then references the function without an argument to take the next numbers of that sequence. The same seed
+always produces the same sequence on a given implementation, so a program that seeds the function can repeat a run
+exactly, for example to reproduce a simulation or a test.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>RANDOM</u> [ ( argument-1 ) ]
 </pre>
@@ -32,28 +29,19 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+RANDOM returns a numeric value that is a pseudo-random number from a rectangular distribution, and the type of the
+function is numeric ([§1989:A.2.35.1 p1](../../../../standard/1985/amendment-1/#a-2-35-1-p1)). In the general format ([§1989:A.2.35.2](../../../../standard/1985/amendment-1/#a-2-35-2)) the argument is optional.
 
-**General rules**
+**The seed.** Argument-1, when present, must be zero or a positive integer. It is the seed from which the function
+generates a sequence of pseudo-random numbers ([§1989:A.2.35.3 AR1](../../../../standard/1985/amendment-1/#a-2-35-3-ar1)). Each later reference that specifies
+argument-1 starts a new sequence ([§1989:A.2.35.3 AR2](../../../../standard/1985/amendment-1/#a-2-35-3-ar2)). When the first reference to RANDOM in the run unit has no
+argument, the implementor defines the seed ([§1989:A.2.35.3 AR3](../../../../standard/1985/amendment-1/#a-2-35-3-ar3)). In every case, a reference without argument-1
+returns the next number of the current sequence ([§1989:A.2.35.3 AR4](../../../../standard/1985/amendment-1/#a-2-35-3-ar4)).
 
-- `1989-GR-A.2.35.1-p1` [§1989:A.2.35.1 p1](../../../../standard/1985/amendment-1/#a-2-35-1-p1): The RANDOM function returns a numeric value that is a pseudo-random number from a rectangular distribution. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.35.2` [§1989:A.2.35.2](../../../../standard/1985/amendment-1/#a-2-35-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.35.3-1` [§1989:A.2.35.3 AR1](../../../../standard/1985/amendment-1/#a-2-35-3-ar1): If argument-1 is specified, it must be zero or a positive integer. It is used as the seed value to generate a sequence of pseudo-random numbers.
-- `1989-AR-A.2.35.3-2` [§1989:A.2.35.3 AR2](../../../../standard/1985/amendment-1/#a-2-35-3-ar2): If a subsequent reference specifies argument-1, a new sequence of pseudo-random numbers is started.
-- `1989-AR-A.2.35.3-3` [§1989:A.2.35.3 AR3](../../../../standard/1985/amendment-1/#a-2-35-3-ar3): If the first reference to this function in the run unit does not specify argument-1, the seed value is defined by the implementor.
-- `1989-AR-A.2.35.3-4` [§1989:A.2.35.3 AR4](../../../../standard/1985/amendment-1/#a-2-35-3-ar4): In each case, subsequent references without specifying argument-1 return the next number in the current sequence.
-
-**Returned values**
-
-- `1989-RV-A.2.35.4-1` [§1989:A.2.35.4 RV1](../../../../standard/1985/amendment-1/#a-2-35-4-rv1): The returned value is greater than or equal to zero and less than one.
-- `1989-RV-A.2.35.4-2` [§1989:A.2.35.4 RV2](../../../../standard/1985/amendment-1/#a-2-35-4-rv2): For a given seed value on a given implementation, the sequence of pseudo-random numbers will always be the same.
-- `1989-RV-A.2.35.4-3` [§1989:A.2.35.4 RV3](../../../../standard/1985/amendment-1/#a-2-35-4-rv3): The implementor will specify the subset of the domain of argument-1 values that will yield distinct sequences of pseudo-random numbers. This subset must include the values from 0 through at least 32767.
+**Returned value.** The value is greater than or equal to zero and less than one ([§1989:A.2.35.4 RV1](../../../../standard/1985/amendment-1/#a-2-35-4-rv1)). For a
+given seed on a given implementation, the sequence is always the same ([§1989:A.2.35.4 RV2](../../../../standard/1985/amendment-1/#a-2-35-4-rv2)). The implementor
+states which seeds yield distinct sequences, and that set includes at least the values 0 through 32767
+([§1989:A.2.35.4 RV3](../../../../standard/1985/amendment-1/#a-2-35-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -66,7 +54,15 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL makes these choices, recorded in the conformance statement:
 
+- **The seed of an unseeded first reference** (DOC-A.1-144): the generator is seeded from operating-system entropy for
+  each process, so a run unit whose first reference has no argument gets a different sequence on each run. A program
+  that needs a repeatable sequence passes a seed on its first reference.
+- **The seeds that yield distinct sequences** (DOC-A.1-145): every seed from 0 through 2,147,483,647 selects its own
+  generator state, and the seeds 0 through 65,535 are measured to give pairwise distinct sequences. A seed of 2³¹ or
+  more is reduced to its low 31 bits, so 2,147,483,648 gives the sequence of 0. The same seed gives the same sequence
+  within a run and across runs on a given .NET runtime.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -83,8 +79,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program seeds the function with 7 and takes two numbers, then seeds it with 7 again and takes two more. A seed
+starts a new sequence ([§1989:A.2.35.3 AR2](../../../../standard/1985/amendment-1/#a-2-35-3-ar2)), and one seed always gives the same sequence
+([§1989:A.2.35.4 RV2](../../../../standard/1985/amendment-1/#a-2-35-4-rv2)), so the second pair equals the first. Each number is at least zero and less than one
+([§1989:A.2.35.4 RV1](../../../../standard/1985/amendment-1/#a-2-35-4-rv1)). The numbers themselves depend on the implementation, so the program displays only these
+facts.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RANDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-DRAW      PIC 9V9(9).
+       01  SECOND-DRAW     PIC 9V9(9).
+       01  THIRD-DRAW      PIC 9V9(9).
+       01  FOURTH-DRAW     PIC 9V9(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE FIRST-DRAW = FUNCTION RANDOM (7)
+           COMPUTE SECOND-DRAW = FUNCTION RANDOM
+           COMPUTE THIRD-DRAW = FUNCTION RANDOM (7)
+           COMPUTE FOURTH-DRAW = FUNCTION RANDOM
+           IF FIRST-DRAW = THIRD-DRAW AND SECOND-DRAW = FOURTH-DRAW
+               DISPLAY "SAME SEED, SAME SEQUENCE"
+           END-IF
+           IF FIRST-DRAW < 1 AND SECOND-DRAW < 1
+               DISPLAY "EACH NUMBER IS LESS THAN ONE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+SAME SEED, SAME SEQUENCE
+EACH NUMBER IS LESS THAN ONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

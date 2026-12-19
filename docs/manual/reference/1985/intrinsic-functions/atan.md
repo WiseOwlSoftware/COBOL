@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.8](../../../../standard/1985/a
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ATAN function returns the arctangent of its argument: the angle, in radians, whose tangent is the argument. A
+program uses it to recover an angle from a slope or a ratio of two sides. Any numeric value is a valid argument, and
+the result lies strictly between -pi/2 and +pi/2. The [TAN function](../tan/) is its inverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>ATAN</u> ( argument-1 )
 </pre>
@@ -32,23 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+ATAN returns a numeric value, in radians, that approximates the arctangent of argument-1, and the type of the
+function is numeric ([§1989:A.2.8.1 p1](../../../../standard/1985/amendment-1/#a-2-8-1-p1)). It is a numeric function, so a program uses it only in an arithmetic expression ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)). The general format ([§1989:A.2.8.2](../../../../standard/1985/amendment-1/#a-2-8-2)) takes exactly one
+argument.
 
-**General rules**
+**Argument.** Argument-1 must be class numeric ([§1989:A.2.8.3 AR1](../../../../standard/1985/amendment-1/#a-2-8-3-ar1)): the argument is an arithmetic expression, and its value with its sign is the value the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)). The standard places no limit on
+its value.
 
-- `1989-GR-A.2.8.1-p1` [§1989:A.2.8.1 p1](../../../../standard/1985/amendment-1/#a-2-8-1-p1): The ATAN function returns a numeric value in radians that approximates the arctangent of argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.8.2` [§1989:A.2.8.2](../../../../standard/1985/amendment-1/#a-2-8-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.8.3-1` [§1989:A.2.8.3 AR1](../../../../standard/1985/amendment-1/#a-2-8-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.8.4-1` [§1989:A.2.8.4 RV1](../../../../standard/1985/amendment-1/#a-2-8-4-rv1): The returned value is the approximation of the arctangent of argument-1 and is greater than -pi/2 and less than +pi/2.
+**Returned value.** The value approximates the arctangent of argument-1 and is greater than -pi/2 and less than +pi/2
+([§1989:A.2.8.4 RV1](../../../../standard/1985/amendment-1/#a-2-8-4-rv1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,8 +58,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The arctangent of 1 is pi/4, 0.78539816…, and the arctangent of -1 is -pi/4
+([§1989:A.2.8.4 RV1](../../../../standard/1985/amendment-1/#a-2-8-4-rv1)). The approximation's precision is the implementor's, so the program rounds each result to four decimal places with the ROUNDED phrase before it displays it. The receiving item is numeric edited with a leading minus sign, so a positive value displays with a space in the sign position.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ATANDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANGLE       PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE ANGLE ROUNDED = FUNCTION ATAN (1)
+           DISPLAY ANGLE
+           COMPUTE ANGLE ROUNDED = FUNCTION ATAN (-1)
+           DISPLAY ANGLE
+           STOP RUN.
+```
+
+```text
+ 0.7854
+-0.7854
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

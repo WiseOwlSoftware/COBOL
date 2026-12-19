@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.23](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MAX function returns the greatest of its arguments. The arguments can be numbers or character strings, written one
+by one or taken from a table with the subscript ALL. A program uses it to find a high value, such as the largest
+amount in a table or the last name in alphabetical order. With numeric arguments MAX is a numeric or integer function
+and appears in an arithmetic expression; with alphabetic or alphanumeric arguments it is an alphanumeric function. The
+[MIN function](../min/) returns the least argument.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>MAX</u> ( { argument-1 } … )
 </pre>
@@ -32,29 +29,30 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+MAX returns the content of the argument-1 that contains the maximum value. The type of the function depends on the
+types of the arguments ([§1989:A.2.23.1 p1](../../../../standard/1985/amendment-1/#a-2-23-1-p1)):
 
-**General rules**
+| Arguments | Type of MAX |
+|---|---|
+| Alphabetic ([§1989:A.2.23.1 Table 1 row 1](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-1)) | Alphanumeric |
+| Alphanumeric ([§1989:A.2.23.1 Table 1 row 2](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-2)) | Alphanumeric |
+| All arguments integer ([§1989:A.2.23.1 Table 1 row 3](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-3)) | Integer |
+| Numeric, some of which may be integer ([§1989:A.2.23.1 Table 1 row 4](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-4)) | Numeric |
 
-- `1989-GR-A.2.23.1-p1` [§1989:A.2.23.1 p1](../../../../standard/1985/amendment-1/#a-2-23-1-p1): The MAX function returns the content of the argument-1 that contains the maximum value. The type of this function depends upon the argument types as follows:
-- `1989-GR-A.2.23.1-T1.1` [§1989:A.2.23.1 Table 1 row 1](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-1): Alphabetic \| Alphanumeric
-- `1989-GR-A.2.23.1-T1.2` [§1989:A.2.23.1 Table 1 row 2](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-2): Alphanumeric \| Alphanumeric
-- `1989-GR-A.2.23.1-T1.3` [§1989:A.2.23.1 Table 1 row 3](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-3): All arguments integer \| Integer
-- `1989-GR-A.2.23.1-T1.4` [§1989:A.2.23.1 Table 1 row 4](../../../../standard/1985/amendment-1/#a-2-23-1-table-1-row-4): Numeric (some arguments may be integer) \| Numeric
+The general format ([§1989:A.2.23.2](../../../../standard/1985/amendment-1/#a-2-23-2)) takes one or more arguments. A table can supply them with the subscript
+ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-**General format**
+**Arguments.** When more than one argument-1 is written, all must be of the same class, except that alphabetic and
+alphanumeric arguments may be mixed ([§1989:A.2.23.3 AR1](../../../../standard/1985/amendment-1/#a-2-23-3-ar1)). A numeric argument is an arithmetic expression
+([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)).
 
-- `1989-FMT-A.2.23.2` [§1989:A.2.23.2](../../../../standard/1985/amendment-1/#a-2-23-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.23.3-1` [§1989:A.2.23.3 AR1](../../../../standard/1985/amendment-1/#a-2-23-3-ar1): If more than one argument-1 is specified, all arguments must be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed.
-
-**Returned values**
-
-- `1989-RV-A.2.23.4-1` [§1989:A.2.23.4 RV1](../../../../standard/1985/amendment-1/#a-2-23-4-rv1): The returned value is the content of the argument-1 having the greatest value. The comparisons used to determine the greatest value are made according to the rules for simple conditions. (See page VI-54, Simple Conditions.)
-- `1989-RV-A.2.23.4-2` [§1989:A.2.23.4 RV2](../../../../standard/1985/amendment-1/#a-2-23-4-rv2): If more than one argument-1 has the same greatest value, the content of the argument-1 returned is the leftmost argument-1 having that value.
-- `1989-RV-A.2.23.4-3` [§1989:A.2.23.4 RV3](../../../../standard/1985/amendment-1/#a-2-23-4-rv3): If the type of the function is alphanumeric, the size of the returned value is the same as the size of the selected argument-1.
+**Returned value.** The value is the content of the argument-1 with the greatest value, found by the
+comparison rules of simple conditions ([§1989:A.2.23.4 RV1](../../../../standard/1985/amendment-1/#a-2-23-4-rv1)): numeric arguments compare by algebraic value, and
+nonnumeric arguments compare character by character in the program collating sequence, the shorter operand extended
+with spaces. When more than one argument-1 has that value, the leftmost of them is returned
+([§1989:A.2.23.4 RV2](../../../../standard/1985/amendment-1/#a-2-23-4-rv2)). When the function is alphanumeric, the result has the size of the argument-1 selected,
+so its length can differ from one evaluation to the next ([§1989:A.2.23.4 RV3](../../../../standard/1985/amendment-1/#a-2-23-4-rv3)). The
+[ORD-MAX function](../ord-max/) returns the position of that argument instead of its content.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -80,8 +78,29 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The numeric arguments compare by value, so 12.5 is the greatest. The receiving item has a floating minus sign, so the
+positive result displays with a leading space. The nonnumeric arguments compare in the collating sequence, and the
+result is the content of the greatest one, `PLUM`, four characters long, the size of that argument
+([§1989:A.2.23.4 RV1](../../../../standard/1985/amendment-1/#a-2-23-4-rv1), [§1989:A.2.23.4 RV3](../../../../standard/1985/amendment-1/#a-2-23-4-rv3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAXDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC --9.9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION MAX (3 -7 12.5 4)
+           DISPLAY RESULT
+           DISPLAY "[" FUNCTION MAX ("PEAR" "APPLE" "PLUM") "]"
+           STOP RUN.
+```
+
+```text
+ 12.5
+[PLUM]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

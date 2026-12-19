@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.40](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SQRT function returns the square root of a number that is zero or positive. It is a numeric function, so a program
+uses it in an arithmetic expression. For most arguments the value is an approximation; a program that needs a fixed
+number of decimal places rounds it into its receiving item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>SQRT</u> ( argument-1 )
 </pre>
@@ -32,24 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+SQRT returns a numeric value that approximates the square root of argument-1, and the type of the function is numeric
+([§1989:A.2.40.1 p1](../../../../standard/1985/amendment-1/#a-2-40-1-p1)). The general format ([§1989:A.2.40.2](../../../../standard/1985/amendment-1/#a-2-40-2)) takes exactly one argument.
 
-**Returned values**
+**Argument.** Argument-1 must be of class numeric ([§1989:A.2.40.3 AR1](../../../../standard/1985/amendment-1/#a-2-40-3-ar1)), and its value must be zero or positive
+([§1989:A.2.40.3 AR2](../../../../standard/1985/amendment-1/#a-2-40-3-ar2)). A negative argument is outside the permissible range, and the result is undefined
+([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-RV-A.2.40.1-p1` [§1989:A.2.40.1 p1](../../../../standard/1985/amendment-1/#a-2-40-1-p1): The SQRT function returns a numeric value that approximates the square root of argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.40.2` [§1989:A.2.40.2](../../../../standard/1985/amendment-1/#a-2-40-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.40.3-1` [§1989:A.2.40.3 AR1](../../../../standard/1985/amendment-1/#a-2-40-3-ar1): Argument-1 must be class numeric.
-- `1989-AR-A.2.40.3-2` [§1989:A.2.40.3 AR2](../../../../standard/1985/amendment-1/#a-2-40-3-ar2): The value of argument-1 must be zero or positive.
-
-**Returned values**
-
-- `1989-RV-A.2.40.4-1` [§1989:A.2.40.4 RV1](../../../../standard/1985/amendment-1/#a-2-40-4-rv1): The returned value is the absolute value of the approximation of the square root of argument-1.
+**Returned value.** The value is the absolute value of the approximation of the square root of argument-1
+([§1989:A.2.40.4 RV1](../../../../standard/1985/amendment-1/#a-2-40-4-rv1)): SQRT never returns the negative root.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -76,8 +62,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The square root of 16 is 4, of 0.25 is 0.5, and of 2 is 1.4142135…. The COMPUTE statement rounds each value to the
+receiving item's four decimal places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)); for 2 the fifth decimal place is 1, so the value is 1.4142. The
+leading Z replaces a zero in the tens position with a space.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SQRTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ROOT-VALUE      PIC Z9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT (16)
+           DISPLAY ROOT-VALUE
+           COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT (0.25)
+           DISPLAY ROOT-VALUE
+           COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT (2)
+           DISPLAY ROOT-VALUE
+           STOP RUN.
+```
+
+```text
+ 4.0000
+ 0.5000
+ 1.4142
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

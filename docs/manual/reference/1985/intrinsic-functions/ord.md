@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.31](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ORD function returns the ordinal position of one character in the program collating sequence, counting from 1. It
+is an integer function, so a program uses it in an arithmetic expression. Use it to compute with a character's place
+in the collating sequence; the [CHAR function](../char/) goes the other way, from a position to its character. The
+PROGRAM COLLATING SEQUENCE clause can change the program collating sequence, so the same character can have a different
+position in two programs.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>ORD</u> ( argument-1 )
 </pre>
@@ -32,23 +29,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+ORD returns an integer value: the ordinal position of argument-1 in the collating sequence for the program. The lowest
+ordinal position is 1, and the type of the function is integer ([§1989:A.2.31.1 p1](../../../../standard/1985/amendment-1/#a-2-31-1-p1)). The general format
+([§1989:A.2.31.2](../../../../standard/1985/amendment-1/#a-2-31-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be one character in length and of class alphabetic or alphanumeric
+([§1989:A.2.31.3 AR1](../../../../standard/1985/amendment-1/#a-2-31-3-ar1)): a one-character data item or a one-character nonnumeric literal.
 
-- `1989-GR-A.2.31.1-p1` [§1989:A.2.31.1 p1](../../../../standard/1985/amendment-1/#a-2-31-1-p1): The ORD function returns an integer value that is the ordinal position of argument-1 in the collating sequence for the program. The lowest ordinal position is 1. The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.31.2` [§1989:A.2.31.2](../../../../standard/1985/amendment-1/#a-2-31-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.31.3-1` [§1989:A.2.31.3 AR1](../../../../standard/1985/amendment-1/#a-2-31-3-ar1): Argument-1 must be one character in length and must be class alphabetic or alphanumeric.
-
-**Returned values**
-
-- `1989-RV-A.2.31.4-1` [§1989:A.2.31.4 RV1](../../../../standard/1985/amendment-1/#a-2-31-4-rv1): The returned value is the ordinal position of argument-1 in the collating sequence for the program.
+**Returned value.** The value is the ordinal position of argument-1 in the program collating sequence
+([§1989:A.2.31.4 RV1](../../../../standard/1985/amendment-1/#a-2-31-4-rv1)). That sequence is the one the PROGRAM COLLATING SEQUENCE clause of the OBJECT-COMPUTER
+paragraph names ([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5)); without the clause it is the native collating sequence
+([§1985:VI.4.4.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -58,7 +49,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The native collating sequence is the implementor's. In WiseOwl COBOL a character's ordinal position in the native
+collating sequence is its character code plus one: without a PROGRAM COLLATING SEQUENCE clause, FUNCTION ORD ("A")
+returns 66 and FUNCTION ORD (" ") returns 33.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -75,8 +68,44 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program names an alphabet whose literal phrase lists Z, Y and X, and makes it the program collating sequence
+([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5)). The order of the literals gives Z, Y and X the ascending positions 1, 2 and 3, and every
+character not listed takes a position after them ([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)). ORD therefore returns 1, 2 and 3 for Z, Y
+and X, and a larger value for A. The exact position of A depends on the native collating sequence, so the program
+displays only the comparison.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS REVERSED-XYZ.
+       SPECIAL-NAMES.
+           ALPHABET REVERSED-XYZ IS "Z" "Y" "X".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  POSITION-NUMBER PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE POSITION-NUMBER = FUNCTION ORD ("Z")
+           DISPLAY POSITION-NUMBER
+           COMPUTE POSITION-NUMBER = FUNCTION ORD ("Y")
+           DISPLAY POSITION-NUMBER
+           COMPUTE POSITION-NUMBER = FUNCTION ORD ("X")
+           DISPLAY POSITION-NUMBER
+           IF FUNCTION ORD ("A") > FUNCTION ORD ("X")
+               DISPLAY "A FOLLOWS X"
+           END-IF
+           STOP RUN.
+```
+
+```text
+1
+2
+3
+A FOLLOWS X
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
