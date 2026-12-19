@@ -37,6 +37,15 @@
       *>   F1 = 111, and RFL read back into H gives M11111111N, the
       *>   filler bits being storage of the group the alias covers (the
       *>   fillers' initial content is not tested).
+      *>   The alias is its area's bytes, so FUNCTION LENGTH gives
+      *>   R1 1, R2 4, RQ 1, RFL 3 (§2002:15.39.3 RV3: "the length of
+      *>   argument-1 in alphanumeric character positions").
+      *>   RT (T1 THRU T2) lies in BG, a GROUP-USAGE BIT group that
+      *>   follows the bit item P and so begins at bit 2 of S's first
+      *>   byte (§2002:8.5.1.5.3 "a bit group item immediately
+      *>   following ... elementary bit data item of the same level"):
+      *>   RT is the 8 bits 01 101010, and MOVE B"11110000" (through
+      *>   G8) TO RT gives T1 = 11, T2 = 110000, P and SQ unchanged.
       *> Each leg can fail: an alias composed of the bit items' one
       *> character per boolean position moves the characters "1" and
       *> "0" (C1 = 0011, C2 = 0001), and an alias cut at byte offsets
@@ -65,6 +74,13 @@
           05 F1 PIC 1(3) USAGE BIT VALUE B"101".
           05 F2 PIC X VALUE "N".
        66 RFL RENAMES F0 THRU F2.
+       01 S.
+          05 P PIC 1(2) USAGE BIT VALUE B"11".
+          05 BG GROUP-USAGE BIT.
+             10 T1 PIC 1(2) VALUE B"01".
+             10 T2 PIC 1(6) VALUE B"101010".
+          05 SQ PIC X VALUE "Q".
+       66 RT RENAMES T1 THRU T2.
        01 REC2.
           05 C1 PIC 1(4) USAGE BIT.
           05 C2 PIC 1(4) USAGE BIT.
@@ -80,6 +96,10 @@
           05 H0 PIC X.
           05 H1 PIC 1(8) USAGE BIT.
           05 H2 PIC X.
+       01 L1 PIC 9.
+       01 L2 PIC 9.
+       01 L3 PIC 9.
+       01 L4 PIC 9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE R1 TO REC2
@@ -111,4 +131,14 @@
            MOVE SPACES TO H
            MOVE RFL TO H
            DISPLAY H0 H1 H2
+           MOVE FUNCTION LENGTH(R1) TO L1
+           MOVE FUNCTION LENGTH(R2) TO L2
+           MOVE FUNCTION LENGTH(RQ) TO L3
+           MOVE FUNCTION LENGTH(RFL) TO L4
+           DISPLAY L1 " " L2 " " L3 " " L4
+           MOVE RT TO G8
+           DISPLAY G1
+           MOVE B"11110000" TO G1
+           MOVE G8 TO RT
+           DISPLAY P " " T1 " " T2 " " SQ
            STOP RUN.
