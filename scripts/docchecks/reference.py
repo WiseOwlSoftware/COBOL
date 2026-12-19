@@ -242,6 +242,16 @@ class _Verdict:
         self.ok, self.message = ok, message
 
 
+def _generator_self_tests() -> list[str]:
+    """The generators' own self-tests: the page format, the appendix and its anchors, the two references."""
+    import ref_diagnostics
+    import ref_language_85
+    out: list[str] = []
+    for module in (ref_pages, ref_standard, ref_diagnostics, ref_language_85):
+        out += [f"{module.__name__}: {f}" for f in module.self_test()]
+    return out
+
+
 def self_test() -> list[str]:
     std = {"standard/1985/section-vi-6/": {"vi-6-19-4-gr3"}}
     manual = {"index.md": "# Top\n", "reference/1985/procedure-division/move-statement.md": "## Rules\n"}
@@ -249,7 +259,7 @@ def self_test() -> list[str]:
             "[GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) [up](../../../../) [r](#rules)"}
     example = ("```cobol edition=85 format=fixed\n       DISPLAY 'A'.\n```\n\n```text\nA\n```\n")
     found, problems = examples({"a/b.md": example})
-    return common.self_test_arms([
+    return _generator_self_tests() + common.self_test_arms([
         ("good links are clean", link_findings(page, manual, std), []),
         ("a missing appendix anchor is a finding",
          len(link_findings({"x.md": "[a](standard/1985/section-vi-6/#vi-6-19-4-gr9)"}, manual, std)), 1),
