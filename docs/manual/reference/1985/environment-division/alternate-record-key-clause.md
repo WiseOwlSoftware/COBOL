@@ -11,18 +11,17 @@ Defined in Indexed I-O module ([§1985:IX.2.5](../../../../standard/1985/section
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ALTERNATE RECORD KEY clause gives an indexed file a second way to find its records: by another field of the record,
+such as a customer name beside the customer number. The program can read randomly by the alternate key, or start and
+read the file in the alternate key's order. With the DUPLICATES phrase, several records may share one alternate key
+value.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page IX-11). The whole clause is boxed in the printed standard (shown between double
+bars): it belongs to the high level of the Indexed I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 <pre style="line-height:1">
 ║ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-1 [ WITH <u>DUPLICATES</u> ] ║
@@ -32,27 +31,35 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:IX.2.5.2](../../../../standard/1985/section-ix/#ix-2-5-2)). A file control entry may write the clause more than
+once, one clause for each alternate key.
 
-**General format**
+**The key item**
 
-- `1985-FMT-IX.2.5.2` [§1985:IX.2.5.2](../../../../standard/1985/section-ix/#ix-2-5-2): the general format (see Syntax)
+Data-name-1 may be qualified ([§1985:IX.2.5.3 SR1](../../../../standard/1985/section-ix/#ix-2-5-3-sr1)). It must be a data item of the category alphanumeric within a
+record description entry of the file the clause belongs to ([§1985:IX.2.5.3 SR2](../../../../standard/1985/section-ix/#ix-2-5-3-sr2)), and it must not be a group item
+that contains a variable occurrence data item ([§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3)). Its leftmost character position must differ
+from the leftmost character position of the prime record key and of every other alternate key of the file
+([§1985:IX.2.5.3 SR4](../../../../standard/1985/section-ix/#ix-2-5-3-sr4)). If the file has variable length records, each alternate key must lie within the first x
+character positions of the record, where x is the minimum record size specified for the file ([§1985:IX.2.5.3 SR5](../../../../standard/1985/section-ix/#ix-2-5-3-sr5)).
 
-**Syntax rules**
+When the file has more than one record description entry, data-name-1 need be described in only one of them. The same
+character positions are the key in every other record description of the file ([§1985:IX.2.5.4 GR4](../../../../standard/1985/section-ix/#ix-2-5-4-gr4)).
 
-- `1985-SR-IX.2.5.3-1` [§1985:IX.2.5.3 SR1](../../../../standard/1985/section-ix/#ix-2-5-3-sr1): Data-name-1 may be qualified.
-- `1985-SR-IX.2.5.3-2` [§1985:IX.2.5.3 SR2](../../../../standard/1985/section-ix/#ix-2-5-3-sr2): Data-name-1 must be defined as a data item of the category alphanumeric within a record description entry associated with the file-name to which the ALTERNATE RECORD KEY clause is subordinate.
-- `1985-SR-IX.2.5.3-3` [§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3): Data-name-1 must not reference a group item that contains a variable occurrence data item.
-- `1985-SR-IX.2.5.3-4` [§1985:IX.2.5.3 SR4](../../../../standard/1985/section-ix/#ix-2-5-3-sr4): Data-name-1 must not reference an item whose leftmost character position corresponds to the leftmost character position of the prime record key or of any other alternate record key associated with this file.
-- `1985-SR-IX.2.5.3-5` [§1985:IX.2.5.3 SR5](../../../../standard/1985/section-ix/#ix-2-5-3-sr5): If the indexed file contains variable length records, each alternate record key must be contained within the first x character positions of the record, where x equals the minimum record size specified for the file. (See page VII-30, The RECORD Clause.)
+**What the key means**
 
-**General rules**
+The clause specifies an alternate record key for the file ([§1985:IX.2.5.4 GR1](../../../../standard/1985/section-ix/#ix-2-5-4-gr1)). With the DUPLICATES phrase, any
+number of records may have the same value of the key. Without it, the value must be unique among the records of the
+file, as the prime record key's is ([§1985:IX.2.5.4 GR3](../../../../standard/1985/section-ix/#ix-2-5-4-gr3)).
 
-- `1985-GR-IX.2.5.4-1` [§1985:IX.2.5.4 GR1](../../../../standard/1985/section-ix/#ix-2-5-4-gr1): An ALTERNATE RECORD KEY clause specifies an alternate record key for the file with which this clause is associated.
-- `1985-GR-IX.2.5.4-2` [§1985:IX.2.5.4 GR2](../../../../standard/1985/section-ix/#ix-2-5-4-gr2): The data description of data-name-1 as well as its relative location within a record must be the same as that used when the file was created. The number of alternate record keys for the file must also be the same as that used when the file was created.
-- `1985-GR-IX.2.5.4-3` [§1985:IX.2.5.4 GR3](../../../../standard/1985/section-ix/#ix-2-5-4-gr3): The DUPLICATES phrase specifies that the value of the associated alternate record key may be duplicated within any of the records in the file. If the DUPLICATES phrase is not specified, the value of the associated alternate record key must not be duplicated among any of the records in the file.
-- `1985-GR-IX.2.5.4-4` [§1985:IX.2.5.4 GR4](../../../../standard/1985/section-ix/#ix-2-5-4-gr4): If the file has more than one record description entry, data-name-1 need only be described in one of these record description entries. The identical character positions referenced by data-name-1 in any one record description entry are implicitly referenced in keys for all other record description entries of that file.
-- `1985-GR-IX.2.5.4-5` [§1985:IX.2.5.4 GR5](../../../../standard/1985/section-ix/#ix-2-5-4-gr5): If the associated file connector is an external file connector, every file control entry in the run unit which is associated with that file connector must specify the same data description entry for data-name-1, the same relative location within the associated record, the same number of alternate record keys, and the same DUPLICATES phrase.
+The alternate keys are part of the file. Each key's description and position within the record, and the number of
+alternate keys, must be the same as when the file was created ([§1985:IX.2.5.4 GR2](../../../../standard/1985/section-ix/#ix-2-5-4-gr2)).
+
+**External files**
+
+When the file connector is external, every file control entry in the run unit for that connector must specify the same
+data description for data-name-1, at the same position within the record, the same number of alternate keys and the
+same DUPLICATES phrase ([§1985:IX.2.5.4 GR5](../../../../standard/1985/section-ix/#ix-2-5-4-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,7 +80,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range and its smallest size differs from the smallest
+record described, WiseOwl COBOL takes the smaller of the two as the minimum record size of [§1985:IX.2.5.3 SR5](../../../../standard/1985/section-ix/#ix-2-5-3-sr5), so
+an alternate key must end within both. A key that reaches past it is refused
+([COBOL0863](../../../../reference/diagnostics/cobol0863/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -93,8 +103,66 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The alternate key CUST-NAME allows duplicates ([§1985:IX.2.5.4 GR3](../../../../standard/1985/section-ix/#ix-2-5-4-gr3)). The prime key CUST-ID does not, so the fourth
+WRITE fails with I-O status 22 ([§1985:IX.1.3.4](../../../../standard/1985/section-ix/#ix-1-3-4)). A random READ by the alternate key returns the first record
+written with the name SMITH ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). Its I-O status is 02, because the next record in the alternate
+key's order has the same name ([§1985:IX.1.3.4](../../../../standard/1985/section-ix/#ix-1-3-4)). The READ NEXT that follows returns that record, the next duplicate
+in the order the records were written ([§1985:IX.4.5.4 GR14](../../../../standard/1985/section-ix/#ix-4-5-4-gr14)); no record after it repeats its key, so the status is
+00.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "ALTDEMO"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               ALTERNATE RECORD KEY IS CUST-NAME WITH DUPLICATES
+               FILE STATUS IS CUST-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-REC.
+           05  CUST-ID     PIC X(3).
+           05  CUST-NAME   PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  CUST-STATUS     PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT CUST-FILE.
+           MOVE "001SMITH" TO CUST-REC.
+           PERFORM WRITE-CUST.
+           MOVE "002JONES" TO CUST-REC.
+           PERFORM WRITE-CUST.
+           MOVE "003SMITH" TO CUST-REC.
+           PERFORM WRITE-CUST.
+           MOVE "002BROWN" TO CUST-REC.
+           PERFORM WRITE-CUST.
+           CLOSE CUST-FILE.
+           OPEN INPUT CUST-FILE.
+           MOVE "SMITH" TO CUST-NAME.
+           READ CUST-FILE KEY IS CUST-NAME
+               INVALID KEY DISPLAY "NOT FOUND: " CUST-STATUS.
+           DISPLAY "BY NAME: " CUST-ID " " CUST-NAME " " CUST-STATUS.
+           READ CUST-FILE NEXT RECORD
+               AT END DISPLAY "AT END: " CUST-STATUS.
+           DISPLAY "NEXT: " CUST-ID " " CUST-NAME " " CUST-STATUS.
+           CLOSE CUST-FILE.
+           STOP RUN.
+       WRITE-CUST.
+           WRITE CUST-REC
+               INVALID KEY
+                   DISPLAY "DUPLICATE " CUST-ID ": " CUST-STATUS.
+```
+
+```text
+DUPLICATE 002: 22
+BY NAME: 001 SMITH    02
+NEXT: 003 SMITH    00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,18 @@ Defined in Sequential I-O module ([§1985:VII.4.5](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REWRITE statement replaces a record that already exists in a mass storage file. A program uses it to update a
+record in place: it reads the record (or, for a relative or indexed file in random or dynamic access, names it by its
+key), changes the record area, and rewrites it. The file must be open in the I-O mode.
+
+The Sequential I-O, Relative I-O and Indexed I-O modules each define the statement. The three definitions agree on
+most points; the rules below say what they share and then what differs by organization.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-48, VIII-30 and IX-33).
 
 ### Sequential I-O module ([§1985:VII.4.5.2](../../../../standard/1985/section-vii/#vii-4-5-2))
 
@@ -52,96 +52,87 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The REWRITE statement logically replaces a record existing in a mass storage file ([§1985:VII.4.5.1 p1](../../../../standard/1985/section-vii/#vii-4-5-1-p1)). Its
+general format has one form for sequential files and one, with the INVALID KEY phrases, for relative and indexed
+files ([§1985:VII.4.5.2](../../../../standard/1985/section-vii/#vii-4-5-2), [§1985:VIII.4.6.2](../../../../standard/1985/section-viii/#viii-4-6-2), [§1985:IX.4.6.2](../../../../standard/1985/section-ix/#ix-4-6-2)).
 
-### Sequential I-O module ([§1985:VII.4.5](../../../../standard/1985/section-vii/#vii-4-5))
+**The operands**
 
-**General rules**
+Record-name-1 is the name of a logical record in the File Section, and it may be qualified ([§1985:VII.4.5.3 SR2](../../../../standard/1985/section-vii/#vii-4-5-3-sr2),
+[§1985:VIII.4.6.3 SR2](../../../../standard/1985/section-viii/#viii-4-6-3-sr2), [§1985:IX.4.6.3 SR2](../../../../standard/1985/section-ix/#ix-4-6-3-sr2)). Record-name-1 and identifier-1 must not reference the same storage
+area, and an identifier-1 that is a function-identifier must reference an alphanumeric function
+([§1985:VII.4.5.3 SR1](../../../../standard/1985/section-vii/#vii-4-5-3-sr1), [§1985:VIII.4.6.3 SR1](../../../../standard/1985/section-viii/#viii-4-6-3-sr1), [§1985:IX.4.6.3 SR1](../../../../standard/1985/section-ix/#ix-4-6-3-sr1)).
 
-- `1985-GR-VII.4.5.1-p1` [§1985:VII.4.5.1 p1](../../../../standard/1985/section-vii/#vii-4-5-1-p1): The REWRITE statement logically replaces a record existing in a mass storage file.
+**The INVALID KEY phrases**
 
-**General format**
+A REWRITE of a sequential file has no INVALID KEY phrase. For a relative file in sequential access mode, neither
+INVALID KEY nor NOT INVALID KEY may be written ([§1985:VIII.4.6.3 SR3](../../../../standard/1985/section-viii/#viii-4-6-3-sr3)). For a relative file in random or dynamic
+access mode, and for every indexed file, the INVALID KEY phrase is required unless an applicable USE AFTER STANDARD
+EXCEPTION procedure is specified for the file ([§1985:VIII.4.6.3 SR4](../../../../standard/1985/section-viii/#viii-4-6-3-sr4), [§1985:IX.4.6.3 SR3](../../../../standard/1985/section-ix/#ix-4-6-3-sr3)). Which phrase receives
+control after the statement depends on which of INVALID KEY and NOT INVALID KEY are present, by the rules of the
+invalid key condition ([§1985:VIII.4.6.4 GR10](../../../../standard/1985/section-viii/#viii-4-6-4-gr10), [§1985:IX.4.6.4 GR10](../../../../standard/1985/section-ix/#ix-4-6-4-gr10)).
 
-- `1985-FMT-VII.4.5.2` [§1985:VII.4.5.2](../../../../standard/1985/section-vii/#vii-4-5-2): the general format (see Syntax)
+**When a REWRITE may be executed**
 
-**Syntax rules**
+The file must be a mass storage file, open in the I-O mode ([§1985:VII.4.5.4 GR1](../../../../standard/1985/section-vii/#vii-4-5-4-gr1), [§1985:VIII.4.6.4 GR1](../../../../standard/1985/section-viii/#viii-4-6-4-gr1),
+[§1985:IX.4.6.4 GR1](../../../../standard/1985/section-ix/#ix-4-6-4-gr1)). In sequential access mode, the last input-output statement executed for the file before the
+REWRITE must have been a successful READ statement, and the mass storage control system replaces the record that READ
+accessed ([§1985:VII.4.5.4 GR2](../../../../standard/1985/section-vii/#vii-4-5-4-gr2), [§1985:VIII.4.6.4 GR2](../../../../standard/1985/section-viii/#viii-4-6-4-gr2), [§1985:IX.4.6.4 GR2](../../../../standard/1985/section-ix/#ix-4-6-4-gr2)). When this is not so, the REWRITE
+fails with I-O status 43 ([§1985:VII.1.3.5 GRL2.4c](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-4)).
 
-- `1985-SR-VII.4.5.3-1` [§1985:VII.4.5.3 SR1](../../../../standard/1985/section-vii/#vii-4-5-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-VII.4.5.3-2` [§1985:VII.4.5.3 SR2](../../../../standard/1985/section-vii/#vii-4-5-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
+**Which record is replaced**
 
-**General rules**
+- *Sequential files, and any file in sequential access:* the record the last READ made available.
+- *Relative files in random or dynamic access:* the record whose relative record number is the content of the
+  relative key data item. If the file has no such record, the invalid key condition exists
+  ([§1985:VIII.4.6.4 GR13](../../../../standard/1985/section-viii/#viii-4-6-4-gr13)).
+- *Indexed files in sequential access:* the record identified by the prime record key, whose value must equal the
+  prime record key of the last record read ([§1985:IX.4.6.4 GR13](../../../../standard/1985/section-ix/#ix-4-6-4-gr13)).
+- *Indexed files in random or dynamic access:* the record identified by the prime record key
+  ([§1985:IX.4.6.4 GR14](../../../../standard/1985/section-ix/#ix-4-6-4-gr14)).
 
-- `1985-GR-VII.4.5.4-1` [§1985:VII.4.5.4 GR1](../../../../standard/1985/section-vii/#vii-4-5-4-gr1): The file referenced by the file-name associated with record-name-1 must be a mass storage file and must be open in the I-O mode at the time of execution of this statement. (See page VII-39, The OPEN Statement.)
-- `1985-GR-VII.4.5.4-2` [§1985:VII.4.5.4 GR2](../../../../standard/1985/section-vii/#vii-4-5-4-gr2): The last input-output statement executed for the associated file prior to the execution of the REWRITE statement must have been a successfully executed READ statement. The mass storage control system (MSCS) logically replaces the record that was accessed by the READ statement.
-- `1985-GR-VII.4.5.4-3` [§1985:VII.4.5.4 GR3](../../../../standard/1985/section-vii/#vii-4-5-4-gr3): The logical record released by a successful execution of the REWRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause as the associated I-O file, as well as the file associated with record-name-1.
-- `1985-GR-VII.4.5.4-4` [§1985:VII.4.5.4 GR4](../../../../standard/1985/section-vii/#vii-4-5-4-gr4): The result of the execution of a REWRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same REWRITE statement without the FROM phrase.
-- `1985-GR-VII.4.5.4-5` [§1985:VII.4.5.4 GR5](../../../../standard/1985/section-vii/#vii-4-5-4-gr5): After the execution of the REWRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-VII.4.5.4-6` [§1985:VII.4.5.4 GR6](../../../../standard/1985/section-vii/#vii-4-5-4-gr6): The file position indicator is not affected by the execution of a REWRITE statement.
-- `1985-GR-VII.4.5.4-7` [§1985:VII.4.5.4 GR7](../../../../standard/1985/section-vii/#vii-4-5-4-gr7): The execution of the REWRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.5.4-8` [§1985:VII.4.5.4 GR8](../../../../standard/1985/section-vii/#vii-4-5-4-gr8): The execution of the REWRITE statement releases a logical record to the operating system.
-- `1985-GR-VII.4.5.4-9` [§1985:VII.4.5.4 GR9](../../../../standard/1985/section-vii/#vii-4-5-4-gr9): The END-REWRITE phrase delimits the scope of the REWRITE statement. (See page IV-41, Scope of Statements.)
-- `1985-GR-VII.4.5.4-10` [§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10): If the number of character positions specified in the record referenced by record-name-1 is not equal to the number of character positions in the record being replaced, the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, the content of the record area is unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page VII-2, I-O Status.)
+For an indexed file, the invalid key condition exists when, in sequential access, the prime record key is not the one
+of the last record read; when, in random or dynamic access, no record in the file has that prime record key; or when
+an alternate record key that does not allow duplicates would duplicate the key of another record
+([§1985:IX.4.6.4 GR16](../../../../standard/1985/section-ix/#ix-4-6-4-gr16)). If an alternate record key keeps its value, the order of retrieval by that key does not
+change. If it changes, the record may move in that order, and among duplicate values it is placed last
+([§1985:IX.4.6.4 GR15](../../../../standard/1985/section-ix/#ix-4-6-4-gr15)).
 
-### Relative I-O module ([§1985:VIII.4.6](../../../../standard/1985/section-viii/#viii-4-6))
+**The record size**
 
-**General format**
+A sequential file's record is replaced only by a record of the same number of character positions. If the sizes
+differ, the REWRITE fails: nothing is updated, the record area is unaffected, and the I-O status reports the cause
+([§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10)). For relative and indexed files, level 1 requires the same size, and level 2 allows the new
+record to be longer or shorter ([§1985:VIII.4.6.4 GR3](../../../../standard/1985/section-viii/#viii-4-6-4-gr3), [§1985:IX.4.6.4 GR3](../../../../standard/1985/section-ix/#ix-4-6-4-gr3)). The new record must still be within
+the sizes the RECORD IS VARYING clause allows; otherwise the REWRITE fails in the same way
+([§1985:VIII.4.6.4 GR12](../../../../standard/1985/section-viii/#viii-4-6-4-gr12), [§1985:IX.4.6.4 GR12](../../../../standard/1985/section-ix/#ix-4-6-4-gr12)).
 
-- `1985-FMT-VIII.4.6.2` [§1985:VIII.4.6.2](../../../../standard/1985/section-viii/#viii-4-6-2): the general format (see Syntax)
+**The result**
 
-**Syntax rules**
+A REWRITE releases a logical record to the operating system ([§1985:VII.4.5.4 GR8](../../../../standard/1985/section-vii/#vii-4-5-4-gr8), [§1985:VIII.4.6.4 GR9](../../../../standard/1985/section-viii/#viii-4-6-4-gr9),
+[§1985:IX.4.6.4 GR9](../../../../standard/1985/section-ix/#ix-4-6-4-gr9)) and updates the file's I-O status ([§1985:VII.4.5.4 GR7](../../../../standard/1985/section-vii/#vii-4-5-4-gr7), [§1985:VIII.4.6.4 GR8](../../../../standard/1985/section-viii/#viii-4-6-4-gr8),
+[§1985:IX.4.6.4 GR8](../../../../standard/1985/section-ix/#ix-4-6-4-gr8)). It does not move the file position indicator, so a following sequential READ continues from
+the record after the one replaced ([§1985:VII.4.5.4 GR6](../../../../standard/1985/section-vii/#vii-4-5-4-gr6), [§1985:VIII.4.6.4 GR7](../../../../standard/1985/section-viii/#viii-4-6-4-gr7), [§1985:IX.4.6.4 GR7](../../../../standard/1985/section-ix/#ix-4-6-4-gr7)).
 
-- `1985-SR-VIII.4.6.3-1` [§1985:VIII.4.6.3 SR1](../../../../standard/1985/section-viii/#viii-4-6-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-VIII.4.6.3-2` [§1985:VIII.4.6.3 SR2](../../../../standard/1985/section-viii/#viii-4-6-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
-- `1985-SR-VIII.4.6.3-3` [§1985:VIII.4.6.3 SR3](../../../../standard/1985/section-viii/#viii-4-6-3-sr3): The INVALID KEY and the NOT INVALID KEY phrases must not be specified for a REWRITE statement which references a relative file in sequential access mode.
-- `1985-SR-VIII.4.6.3-4` [§1985:VIII.4.6.3 SR4](../../../../standard/1985/section-viii/#viii-4-6-3-sr4): The INVALID KEY phrase must be specified in the REWRITE statement for relative files in the random or dynamic access mode for which an appropriate USE AFTER STANDARD EXCEPTION procedure is not specified.
+When the invalid key condition is recognized, the REWRITE is unsuccessful: nothing is updated, the record area is
+unaffected, and the I-O status reports the cause ([§1985:IX.4.6.4 GR17](../../../../standard/1985/section-ix/#ix-4-6-4-gr17); for relative files,
+[§1985:VIII.4.6.4 GR13](../../../../standard/1985/section-viii/#viii-4-6-4-gr13)).
 
-**General rules**
+After a successful REWRITE the record is no longer available in the record area, unless the file is named in a SAME
+RECORD AREA clause. The clause makes it available as a record of every file it names
+([§1985:VII.4.5.4 GR3](../../../../standard/1985/section-vii/#vii-4-5-4-gr3), [§1985:VIII.4.6.4 GR4](../../../../standard/1985/section-viii/#viii-4-6-4-gr4), [§1985:IX.4.6.4 GR4](../../../../standard/1985/section-ix/#ix-4-6-4-gr4)).
 
-- `1985-GR-VIII.4.6.4-1` [§1985:VIII.4.6.4 GR1](../../../../standard/1985/section-viii/#viii-4-6-4-gr1): The file referenced by the file-name associated with record-name-1 must be a mass storage file and must be open in the I-O mode at the time of execution of this statement. (See page VIII-21, The OPEN Statement.)
-- `1985-GR-VIII.4.6.4-2` [§1985:VIII.4.6.4 GR2](../../../../standard/1985/section-viii/#viii-4-6-4-gr2): For files in the sequential access mode, the last input-output statement executed for the associated file prior to the execution of the REWRITE statement must have been a successfully executed READ statement. The mass storage control system (MSCS) logically replaces the record that was accessed by the READ statement.
-- `1985-GR-VIII.4.6.4-3` [§1985:VIII.4.6.4 GR3](../../../../standard/1985/section-viii/#viii-4-6-4-gr3): In level 1, the number of character positions in the record referenced by record-name-1 must be equal to the number of character positions in the record being replaced. In level 2, the number of character positions in the record referenced by record-name-1 may or may not be equal to the number of character positions in the record being replaced.
-- `1985-GR-VIII.4.6.4-4` [§1985:VIII.4.6.4 GR4](../../../../standard/1985/section-viii/#viii-4-6-4-gr4): The logical record released by a successful execution of the REWRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause as the associated I-O file, as well as the file associated with record-name-1.
-- `1985-GR-VIII.4.6.4-5` [§1985:VIII.4.6.4 GR5](../../../../standard/1985/section-viii/#viii-4-6-4-gr5): The result of the execution of a REWRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same REWRITE statement without the FROM phrase.
-- `1985-GR-VIII.4.6.4-6` [§1985:VIII.4.6.4 GR6](../../../../standard/1985/section-viii/#viii-4-6-4-gr6): After the execution of the REWRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-VIII.4.6.4-7` [§1985:VIII.4.6.4 GR7](../../../../standard/1985/section-viii/#viii-4-6-4-gr7): The file position indicator is not affected by the execution of a REWRITE statement.
-- `1985-GR-VIII.4.6.4-8` [§1985:VIII.4.6.4 GR8](../../../../standard/1985/section-viii/#viii-4-6-4-gr8): The execution of the REWRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.6.4-9` [§1985:VIII.4.6.4 GR9](../../../../standard/1985/section-viii/#viii-4-6-4-gr9): The execution of the REWRITE statement releases a logical record to the operating system.
-- `1985-GR-VIII.4.6.4-10` [§1985:VIII.4.6.4 GR10](../../../../standard/1985/section-viii/#viii-4-6-4-gr10): Transfer of control following the successful or unsuccessful execution of the REWRITE operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the REWRITE statement. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.6.4-11` [§1985:VIII.4.6.4 GR11](../../../../standard/1985/section-viii/#viii-4-6-4-gr11): The END-REWRITE phrase delimits the scope of the REWRITE statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VIII.4.6.4-12` [§1985:VIII.4.6.4 GR12](../../../../standard/1985/section-viii/#viii-4-6-4-gr12): The number of character positions in the record referenced by record-name-1 must not be larger than the largest or smaller than the smallest number of character positions allowed by the RECORD IS VARYING clause associated with the file-name associated with record-name-1. In either of these cases the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, the contents of the record area are unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.6.4-13` [§1985:VIII.4.6.4 GR13](../../../../standard/1985/section-viii/#viii-4-6-4-gr13): For a file accessed in either random or dynamic access mode, the mass storage control system (MSCS) logically replaces the record specified by the content of the relative key data of the file-name associated with record-name-1. If the file does not contain the record specified by the key, the invalid key condition exists. When the invalid key condition is recognized, the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, the contents of the record area are unaffected and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. (See page VIII-2, I-O Status.)
+**The FROM phrase**
 
-### Indexed I-O module ([§1985:IX.4.6](../../../../standard/1985/section-ix/#ix-4-6))
+REWRITE record-name-1 FROM identifier-1 works as `MOVE identifier-1 TO record-name-1`, by the rules of the MOVE
+statement, followed by the same REWRITE without FROM ([§1985:VII.4.5.4 GR4](../../../../standard/1985/section-vii/#vii-4-5-4-gr4), [§1985:VIII.4.6.4 GR5](../../../../standard/1985/section-viii/#viii-4-6-4-gr5),
+[§1985:IX.4.6.4 GR5](../../../../standard/1985/section-ix/#ix-4-6-4-gr5)). Identifier-1 keeps its value afterward, even when record-name-1 does not
+([§1985:VII.4.5.4 GR5](../../../../standard/1985/section-vii/#vii-4-5-4-gr5), [§1985:VIII.4.6.4 GR6](../../../../standard/1985/section-viii/#viii-4-6-4-gr6), [§1985:IX.4.6.4 GR6](../../../../standard/1985/section-ix/#ix-4-6-4-gr6)).
 
-**General format**
+**Scope**
 
-- `1985-FMT-IX.4.6.2` [§1985:IX.4.6.2](../../../../standard/1985/section-ix/#ix-4-6-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.4.6.3-1` [§1985:IX.4.6.3 SR1](../../../../standard/1985/section-ix/#ix-4-6-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-IX.4.6.3-2` [§1985:IX.4.6.3 SR2](../../../../standard/1985/section-ix/#ix-4-6-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
-- `1985-SR-IX.4.6.3-3` [§1985:IX.4.6.3 SR3](../../../../standard/1985/section-ix/#ix-4-6-3-sr3): The INVALID KEY phrase must be specified in the REWRITE statement for indexed files for which an appropriate USE AFTER STANDARD EXCEPTION procedure is not specified.
-
-**General rules**
-
-- `1985-GR-IX.4.6.4-1` [§1985:IX.4.6.4 GR1](../../../../standard/1985/section-ix/#ix-4-6-4-gr1): The file referenced by the file-name associated with record-name-1 must be a mass storage file and must be open in the I-O mode at the time of execution of this statement. (See page IX-23, The OPEN Statement.)
-- `1985-GR-IX.4.6.4-2` [§1985:IX.4.6.4 GR2](../../../../standard/1985/section-ix/#ix-4-6-4-gr2): For files in the sequential access mode, the last input-output statement executed for the associated file prior to the execution of the REWRITE statement must have been a successfully executed READ statement. The mass storage control system (MSCS) logically replaces the record that was accessed by the READ statement.
-- `1985-GR-IX.4.6.4-3` [§1985:IX.4.6.4 GR3](../../../../standard/1985/section-ix/#ix-4-6-4-gr3): In level 1, the number of character positions in the record referenced by record-name-1 must be equal to the number of character positions in the record being replaced. In level 2, the number of character positions in the record referenced by record-name-1 may or may not be equal to the number of character positions in the record being replaced.
-- `1985-GR-IX.4.6.4-4` [§1985:IX.4.6.4 GR4](../../../../standard/1985/section-ix/#ix-4-6-4-gr4): The logical record released by a successful execution of the REWRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is available to the program as a record of other files referenced in the SAME RECORD AREA clause as the associated I-O file, as well as the file associated with record-name-1.
-- `1985-GR-IX.4.6.4-5` [§1985:IX.4.6.4 GR5](../../../../standard/1985/section-ix/#ix-4-6-4-gr5): The result of the execution of a REWRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same REWRITE statement without the FROM phrase.
-- `1985-GR-IX.4.6.4-6` [§1985:IX.4.6.4 GR6](../../../../standard/1985/section-ix/#ix-4-6-4-gr6): After the execution of the REWRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-IX.4.6.4-7` [§1985:IX.4.6.4 GR7](../../../../standard/1985/section-ix/#ix-4-6-4-gr7): The file position indicator is not affected by the execution of a REWRITE statement.
-- `1985-GR-IX.4.6.4-8` [§1985:IX.4.6.4 GR8](../../../../standard/1985/section-ix/#ix-4-6-4-gr8): The execution of the REWRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.6.4-9` [§1985:IX.4.6.4 GR9](../../../../standard/1985/section-ix/#ix-4-6-4-gr9): The execution of the REWRITE statement releases a logical record to the operating system.
-- `1985-GR-IX.4.6.4-10` [§1985:IX.4.6.4 GR10](../../../../standard/1985/section-ix/#ix-4-6-4-gr10): Transfer of control following the successful or unsuccessful execution of the REWRITE operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the REWRITE statement. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.6.4-11` [§1985:IX.4.6.4 GR11](../../../../standard/1985/section-ix/#ix-4-6-4-gr11): The END-REWRITE phrase delimits the scope of the REWRITE statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-IX.4.6.4-12` [§1985:IX.4.6.4 GR12](../../../../standard/1985/section-ix/#ix-4-6-4-gr12): The number of character positions in the record referenced by record-name-1 must not be larger than the largest or smaller than the smallest number of character positions allowed by the RECORD IS VARYING clause associated with the file-name associated with record-name-1. In either of these cases the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, the content of the record area is unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.6.4-13` [§1985:IX.4.6.4 GR13](../../../../standard/1985/section-ix/#ix-4-6-4-gr13): For a file in the sequential access mode, the record to be replaced is specified by the value of the prime record key. When the REWRITE statement is executed the value of the prime record key of the record to be replaced must be equal to the value of the prime record key of the last record read from this file.
-- `1985-GR-IX.4.6.4-14` [§1985:IX.4.6.4 GR14](../../../../standard/1985/section-ix/#ix-4-6-4-gr14): For a file in the random or dynamic access mode, the record to be replaced is specified by the prime record key.
-- `1985-GR-IX.4.6.4-15` [§1985:IX.4.6.4 GR15](../../../../standard/1985/section-ix/#ix-4-6-4-gr15): Execution of the REWRITE statement for a record which has an alternate record key occurs as follows: a. When the value of a specific alternate record key is not changed, the order of retrieval when that key is the key of reference remains unchanged. b. When the value of a specific alternate record key is changed, the subsequent order of retrieval of that record may be changed when that specific alternate record key is the key of reference. When duplicate key values are permitted, the record is logically positioned last within the set of duplicate records containing the same alternate record key value as the alternate record key value that was placed in the record.
-- `1985-GR-IX.4.6.4-16` [§1985:IX.4.6.4 GR16](../../../../standard/1985/section-ix/#ix-4-6-4-gr16): The invalid key condition exists under the following circumstances: a. When the file is open in the sequential access mode, and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of the last record read from the file, or b. When the file is open in the dynamic or random access mode, and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of any record existing in the file, or c. When the value of an alternate record key of the record to be replaced, for which duplicates are not allowed, equals the value of the corresponding data item of a record already existing in the file.
-- `1985-GR-IX.4.6.4-17` [§1985:IX.4.6.4 GR17](../../../../standard/1985/section-ix/#ix-4-6-4-gr17): When the invalid key condition is recognized, the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, the content of the record area is unaffected and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. (See page IX-2, I-O Status.)
+END-REWRITE ends the scope of the statement ([§1985:VII.4.5.4 GR9](../../../../standard/1985/section-vii/#vii-4-5-4-gr9), [§1985:VIII.4.6.4 GR11](../../../../standard/1985/section-viii/#viii-4-6-4-gr11),
+[§1985:IX.4.6.4 GR11](../../../../standard/1985/section-ix/#ix-4-6-4-gr11)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -171,7 +162,19 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-FIXED-REWRITE-SIZE**: when a sequential file has a RECORD CONTAINS integer-1 CHARACTERS clause and the program
+rewrites through a record description shorter than integer-1, WiseOwl COBOL measures the record as integer-1
+characters, the file's one record size, space-filled as a WRITE fills it. The size test of
+[§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10) then passes and the REWRITE succeeds. A file with no RECORD clause is fixed at its largest
+record, and the same holds for it.
 
+**D-WRT1**: when the record written is longer than record-name-1, the standard leaves the extra character positions
+undefined. WiseOwl COBOL writes the record area's content in those positions, and a space where no record
+description of the file reaches.
+
+A REWRITE that fails with I-O status 43 or 44 is a logic error. The standard lets the implementor decide what happens
+after any USE procedure for such an error ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues the run unit at the end of
+the REWRITE statement (DOC-A.1-218).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -200,8 +203,118 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+**A sequential file.** The program reads the first record in the I-O mode and rewrites it. The REWRITE succeeds with
+status 00 ([§1985:VII.4.5.4 GR2](../../../../standard/1985/section-vii/#vii-4-5-4-gr2), [§1985:VII.1.3.5 GRL2.1a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1)) and the file now holds the new record. The program
+then opens the file again and executes a REWRITE before any READ. The last input-output statement was the OPEN, not a
+successful READ, so the REWRITE fails with status 43 ([§1985:VII.1.3.5 GRL2.4c](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-4)) and the USE procedure runs.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REWRSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NAME-FILE ASSIGN TO "REWRSEQ"
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NAME-FILE.
+       01  NAME-REC        PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       NAME-FILE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON NAME-FILE.
+       REPORT-ERROR.
+           DISPLAY "USE PROCEDURE, STATUS " FS.
+       END DECLARATIVES.
+       MAIN-PROGRAM SECTION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NAME-FILE.
+           MOVE "ALPHA" TO NAME-REC.
+           WRITE NAME-REC.
+           MOVE "BRAVO" TO NAME-REC.
+           WRITE NAME-REC.
+           CLOSE NAME-FILE.
+           OPEN I-O NAME-FILE.
+           READ NAME-FILE AT END DISPLAY "EMPTY".
+           MOVE "ADAMS" TO NAME-REC.
+           REWRITE NAME-REC.
+           DISPLAY "REWRITE STATUS " FS.
+           CLOSE NAME-FILE.
+           OPEN INPUT NAME-FILE.
+           READ NAME-FILE AT END DISPLAY "EMPTY".
+           DISPLAY "FIRST RECORD " NAME-REC.
+           CLOSE NAME-FILE.
+           OPEN I-O NAME-FILE.
+           MOVE "ZULU" TO NAME-REC.
+           REWRITE NAME-REC.
+           STOP RUN.
+```
+
+```text
+REWRITE STATUS 00
+FIRST RECORD ADAMS
+USE PROCEDURE, STATUS 43
+```
+
+**An indexed file in random access.** The REWRITE of key 100 finds the record and replaces it. The REWRITE of key 300
+finds none: the invalid key condition exists ([§1985:IX.4.6.4 GR16](../../../../standard/1985/section-ix/#ix-4-6-4-gr16)), the INVALID KEY phrase runs, and the status
+is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)). A READ of key 100 shows the replaced record.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REWRIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "REWRIDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS ITEM-KEY
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-REC.
+           05  ITEM-KEY    PIC X(3).
+           05  ITEM-NAME   PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ITEM-FILE.
+           MOVE "100" TO ITEM-KEY.
+           MOVE "ALPHA" TO ITEM-NAME.
+           WRITE ITEM-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE ITEM-FILE.
+           OPEN I-O ITEM-FILE.
+           MOVE "100" TO ITEM-KEY.
+           MOVE "ADAMS" TO ITEM-NAME.
+           PERFORM REWRITE-ITEM.
+           MOVE "300" TO ITEM-KEY.
+           MOVE "CLARK" TO ITEM-NAME.
+           PERFORM REWRITE-ITEM.
+           MOVE "100" TO ITEM-KEY.
+           READ ITEM-FILE
+               INVALID KEY DISPLAY FS " NOT FOUND"
+               NOT INVALID KEY DISPLAY FS " " ITEM-KEY " " ITEM-NAME
+           END-READ.
+           CLOSE ITEM-FILE.
+           STOP RUN.
+       REWRITE-ITEM.
+           REWRITE ITEM-REC
+               INVALID KEY DISPLAY FS " NOT FOUND " ITEM-KEY
+               NOT INVALID KEY DISPLAY FS " REWRITTEN " ITEM-KEY
+           END-REWRITE.
+```
+
+```text
+00 REWRITTEN 100
+23 NOT FOUND 300
+00 100 ADAMS
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

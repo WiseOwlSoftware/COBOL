@@ -11,8 +11,23 @@ Defined in Sequential I-O module ([§1985:VII.3.1](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The File Section is the part of the Data Division that describes the files a program uses. Each file gets a file
+description entry (FD) or, for a sort or merge file, a sort-merge file description entry (SD), and each entry is
+followed by the record descriptions of its records. The record descriptions name the record area through which the
+program sends records to the file and receives them from it.
+
+The general format of the File Section is a sequence of such entries:
+
+<pre style="line-height:1">
+<u>FILE</u> <u>SECTION</u>.
+[ file-description-entry { record-description-entry } … ] …
+[ sort-merge-file-description-entry { record-description-entry } … ] …
+</pre>
+
+The Sequential I-O module prints the first line of entries ([§1985:VII.3.1 p2](../../../../standard/1985/section-vii/#vii-3-1)) and the Sort-Merge module the second
+([§1985:XI.3.1 p1](../../../../standard/1985/section-xi/#xi-3-1)). The general format of the whole Data Division (see
+[Data Division structure](../data-division-structure/)) puts them, and the report file description entries of the Report
+Writer module, in one group that may repeat, so the entries may come in any order.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,19 +39,27 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The file description entry**
 
-### Sequential I-O module ([§1985:VII.3.1](../../../../standard/1985/section-vii/#vii-3-1))
+An FD entry is the highest level of organization in the File Section. After the File Section header comes the level
+indicator FD, the file-name and a series of independent clauses, and a period ends the entry. The clauses give the
+size of the logical and physical records, whether label records are present, the values of implementor-defined label
+items, the names of the file's records, and the number of lines on a logical printer page
+([§1985:VII.3.1.1 p1](../../../../standard/1985/section-vii/#vii-3-1-1-p1)). See the [file description entry](../file-description-entry/).
 
-**Syntax rules**
+**The sort-merge file description entry**
 
-- `1985-SR-VII.3.1.1-p1` [§1985:VII.3.1.1 p1](../../../../standard/1985/section-vii/#vii-3-1-1-p1): In a COBOL program the file description entry (FD entry) represents the highest level of organization in the File Section. The File Section header is followed by a file description entry consisting of a level indicator (FD), a file-name, and a series of independent clauses. The clauses of a file description entry (FD entry) specify the size of the logical and physical records, the presence or absence of label records, the value of implementor-defined label items, the names of the records which comprise the file, and finally the number of lines to be written on a logical printer page. The entry itself is terminated by a period.
+An SD entry is likewise the highest level of organization in the File Section: the level indicator SD, the file-name
+and a series of independent clauses, ended by a period. Its clauses give the size and the names of the records of a
+sort or merge file. A sort or merge file has no label procedures the program controls, and its blocking and internal
+storage are the business of the SORT and MERGE statements ([§1985:XI.3.1.1 p1](../../../../standard/1985/section-xi/#xi-3-1-1-p1)). See the
+[sort-merge file description entry](../sort-merge-file-description-entry/).
 
-### Sort-Merge module ([§1985:XI.3.1](../../../../standard/1985/section-xi/#xi-3-1))
+**Record descriptions**
 
-**Syntax rules**
-
-- `1985-SR-XI.3.1.1-p1` [§1985:XI.3.1.1 p1](../../../../standard/1985/section-xi/#xi-3-1-1-p1): In a COBOL program, the sort-merge file description entry (SD entry) represents the highest level of organization in the File Section. The File Section header is followed by a sort-merge file description entry consisting of a level indicator (SD), a file-name, and a series of independent clauses. The clauses of a sort-merge file description entry (SD entry) specify the size and the names of the data records associated with a sort file or a merge file. There are no label procedures which the user can control, and the rules for blocking and internal storage are peculiar to the SORT and MERGE statements. The sort-merge file description entry is terminated by a period.
+Each entry is followed by one or more record description entries, written immediately after it. The initial value of
+a data item in the File Section is undefined ([§1985:VII.3.1.3 p1](../../../../standard/1985/section-vii/#vii-3-1-3)): a program gives a record area its content by
+moving data into it or by reading a record.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -46,7 +69,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor-defined determination for the File Section itself. The
+determinations for its entries and clauses are on their own pages.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -59,8 +83,48 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file description entry is followed by its record description. A condition-name in the record description tests
+the record the READ statement placed in the record area.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FSDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ACCOUNTS ASSIGN TO "ACCOUNTS".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ACCOUNTS.
+       01  ACCOUNT-REC.
+           05  ACCT-NAME   PIC X(6).
+           05  ACCT-STATE  PIC X.
+               88  ACCT-CLOSED VALUE "C".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ACCOUNTS.
+           MOVE "JONES" TO ACCT-NAME.
+           MOVE "O" TO ACCT-STATE.
+           WRITE ACCOUNT-REC.
+           MOVE "BROWN" TO ACCT-NAME.
+           MOVE "C" TO ACCT-STATE.
+           WRITE ACCOUNT-REC.
+           CLOSE ACCOUNTS.
+           OPEN INPUT ACCOUNTS.
+           READ ACCOUNTS AT END DISPLAY "END OF FILE".
+           IF ACCT-CLOSED DISPLAY ACCT-NAME " CLOSED"
+           ELSE DISPLAY ACCT-NAME " OPEN".
+           READ ACCOUNTS AT END DISPLAY "END OF FILE".
+           IF ACCT-CLOSED DISPLAY ACCT-NAME " CLOSED"
+           ELSE DISPLAY ACCT-NAME " OPEN".
+           CLOSE ACCOUNTS.
+           STOP RUN.
+```
+
+```text
+JONES  OPEN
+BROWN  CLOSED
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

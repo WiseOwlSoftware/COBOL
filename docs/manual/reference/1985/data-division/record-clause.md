@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.3.8](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RECORD clause states the size of a file's records: one fixed number of character positions, or a range for
+variable-length records. A program writes it in a file description entry or a sort-merge file description entry when
+the size should be stated apart from the record descriptions, or when the records vary in length. With the VARYING
+format and a DEPENDING ON item, the program says how long each record it writes is, and learns how long each record
+it reads was.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-30 to VII-32).
 
 <u>Format 1</u>:
 
@@ -42,41 +41,70 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 <u>RECORD</u> CONTAINS integer-4 <u>TO</u> integer-5 CHARACTERS
 </pre>
+
+Format 2 is a specification of the high level of the module; the standard prints it in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.3.8.2](../../../../standard/1985/section-vii/#vii-3-8-2)).
 
-**General format**
+**Without the clause, and the size of a record**
 
-- `1985-FMT-VII.3.8.2` [§1985:VII.3.8.2](../../../../standard/1985/section-vii/#vii-3-8-2): the general format (see Syntax)
+Without a RECORD clause, the record description entries alone define the size of each record
+([§1985:VII.3.8.4 GR1](../../../../standard/1985/section-vii/#vii-3-8-4-gr1)). A record's size is the number of character positions needed to store it, whatever
+characters represent its items: the sum of its fixed-length elementary items plus the maximum size of each
+variable-length item it contains. That sum can differ from the record's actual storage, because of the usage of its
+items and synchronization ([§1985:VII.3.8.4 GR15](../../../../standard/1985/section-vii/#vii-3-8-4-gr15)).
 
-**Syntax rules**
+**Format 1: fixed-length records**
 
-- `1985-SR-VII.3.8.3-1` [§1985:VII.3.8.3 SR1](../../../../standard/1985/section-vii/#vii-3-8-3-sr1): No record description entry for the file may specify a number of character positions greater than integer-1. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-SR-VII.3.8.3-2` [§1985:VII.3.8.3 SR2](../../../../standard/1985/section-vii/#vii-3-8-3-sr2): Record descriptions for the file must not describe records which contain a lesser number of character positions than that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3.
-- `1985-SR-VII.3.8.3-3` [§1985:VII.3.8.3 SR3](../../../../standard/1985/section-vii/#vii-3-8-3-sr3): Integer-3 must be greater than integer-2.
-- `1985-SR-VII.3.8.3-4` [§1985:VII.3.8.3 SR4](../../../../standard/1985/section-vii/#vii-3-8-3-sr4): Data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section.
+Format 1 specifies fixed-length records: every record of the file has integer-1 character positions
+([§1985:VII.3.8.4 GR3](../../../../standard/1985/section-vii/#vii-3-8-4-gr3)). No record description of the file may be longer than integer-1
+([§1985:VII.3.8.3 SR1](../../../../standard/1985/section-vii/#vii-3-8-3-sr1)).
 
-**General rules**
+**Format 2: variable-length records**
 
-- `1985-GR-VII.3.8.4-1` [§1985:VII.3.8.4 GR1](../../../../standard/1985/section-vii/#vii-3-8-4-gr1): If the RECORD clause is not specified, the size of each data record is completely defined in the record description entry.
-- `1985-GR-VII.3.8.4-2` [§1985:VII.3.8.4 GR2](../../../../standard/1985/section-vii/#vii-3-8-4-gr2): If the associated file connector is an external file connector, all file description entries in the run unit which are associated with that file connector must specify the same values for integer-1 or integer-2 and integer-3. If the RECORD clause is not specified, all record description entries associated with this file connector must be the same length. &lt;u&gt;FORMAT 1&lt;/u&gt;:
-- `1985-GR-VII.3.8.4-3` [§1985:VII.3.8.4 GR3](../../../../standard/1985/section-vii/#vii-3-8-4-gr3): Format 1 is used to specify fixed length records. Integer-1 specifies the number of character positions contained in each record in the file. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-GR-VII.3.8.4-4` [§1985:VII.3.8.4 GR4](../../../../standard/1985/section-vii/#vii-3-8-4-gr4): Format 2 is used to specify variable length records. Integer-2 specifies the minimum number of character positions to be contained in any record of the file. Integer-3 specifies the maximum number of character positions in any record of the file.
-- `1985-GR-VII.3.8.4-5` [§1985:VII.3.8.4 GR5](../../../../standard/1985/section-vii/#vii-3-8-4-gr5): The number of character positions associated with a record description is determined by the sum of the number of character positions in all elementary data items excluding redefinitions and renamings, plus any implicit FILLER due to synchronization. If a table is specified: a. The minimum number of table elements described in the record is used in the summation above to determine the minimum number of character positions associated with the record description. b. The maximum number of table elements described in the record is used in the summation above to determine the maximum number of character positions associated with the record description.
-- `1985-GR-VII.3.8.4-6` [§1985:VII.3.8.4 GR6](../../../../standard/1985/section-vii/#vii-3-8-4-gr6): If integer-2 is not specified, the minimum number of character positions to be contained in any record of the file is equal to the least number of character positions described for a record in that file.
-- `1985-GR-VII.3.8.4-7` [§1985:VII.3.8.4 GR7](../../../../standard/1985/section-vii/#vii-3-8-4-gr7): If integer-3 is not specified, the maximum number of character positions to be contained in any record of the file is equal to the greatest number of character positions described for a record in that file.
-- `1985-GR-VII.3.8.4-8` [§1985:VII.3.8.4 GR8](../../../../standard/1985/section-vii/#vii-3-8-4-gr8): If data-name-1 is specified, the number of character positions in the record must be placed into the data item referenced by data-name-1 before any RELEASE, REWRITE, or WRITE statement is executed for the file.
-- `1985-GR-VII.3.8.4-9` [§1985:VII.3.8.4 GR9](../../../../standard/1985/section-vii/#vii-3-8-4-gr9): If data-name-1 is specified, the execution of a DELETE, RELEASE, REWRITE, START, or WRITE statement or the unsuccessful execution of a READ or RETURN statement does not alter the content of the data item referenced by data-name-1.
-- `1985-GR-VII.3.8.4-10` [§1985:VII.3.8.4 GR10](../../../../standard/1985/section-vii/#vii-3-8-4-gr10): During the execution of a RELEASE, REWRITE, or WRITE statement, the number of character positions in the record is determined by the following conditions: a. If data-name-1 is specified, by the content of the data item referenced by data-name-1. b. If data-name-1 is not specified and the record does not contain a variable occurrence data item, by the number of character positions in the record. c. If data-name-1 is not specified and the record does contain a variable occurrence data item, by the sum of the fixed portion and that portion of the table described by the number of occurrences at the time of execution of the output statement. If the number of character positions in the logical record to be written is less than integer-2 or greater than integer-3, the output statement is unsuccessful and, except during execution of a RELEASE statement, the associated I-O status is set to a value indicating the cause of the condition. (See page VII-2, I-O Status.)
-- `1985-GR-VII.3.8.4-11` [§1985:VII.3.8.4 GR11](../../../../standard/1985/section-vii/#vii-3-8-4-gr11): If data-name-1 is specified, after the successful execution of a READ or RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of character positions in the record just read.
-- `1985-GR-VII.3.8.4-12` [§1985:VII.3.8.4 GR12](../../../../standard/1985/section-vii/#vii-3-8-4-gr12): If the INTO phrase is specified in the READ or RETURN statement, the number of character positions in the current record that participate as the sending data items in the implicit MOVE statement is determined by the following conditions: a. If data-name-1 is specified, by the content of the data item referenced by data-name-1. b. If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1 had data-name-1 been specified. &lt;u&gt;FORMAT 3&lt;/u&gt;:
-- `1985-GR-VII.3.8.4-13` [§1985:VII.3.8.4 GR13](../../../../standard/1985/section-vii/#vii-3-8-4-gr13): It is implementor defined whether format 3 of the RECORD clause produces fixed length records or variable length records.
-- `1985-GR-VII.3.8.4-14` [§1985:VII.3.8.4 GR14](../../../../standard/1985/section-vii/#vii-3-8-4-gr14): When format 3 of the RECORD clause is used, integer-4 and integer-5 refer to the minimum number of characters in the smallest size data record and the maximum number of characters in the largest size data record, respectively. However, in this case, the size of each data record is completely defined in the record description entry.
-- `1985-GR-VII.3.8.4-15` [§1985:VII.3.8.4 GR15](../../../../standard/1985/section-vii/#vii-3-8-4-gr15): The size of each data record is specified in terms of the number of character positions required to store the logical record, regardless of the types of characters used to represent the items within the logical record. The size of a record is determined by the sum of the number of characters in all fixed length elementary items plus the sum of the maximum number of characters in any variable length item subordinate to the record. This sum may be different from the actual size of the record; see page IV-16, Selection of Character Representation and Radix; page VI-44, The SYNCHRONIZED Clause; page VI-46, The USAGE Clause.
+Format 2 specifies variable-length records. Integer-2 is the fewest character positions any record of the file may
+have, and integer-3 the most ([§1985:VII.3.8.4 GR4](../../../../standard/1985/section-vii/#vii-3-8-4-gr4)). Integer-3 must be greater than integer-2
+([§1985:VII.3.8.3 SR3](../../../../standard/1985/section-vii/#vii-3-8-3-sr3)), and no record description may be shorter than integer-2 or longer than integer-3
+([§1985:VII.3.8.3 SR2](../../../../standard/1985/section-vii/#vii-3-8-3-sr2)). Without integer-2, the minimum is the shortest record described for the file
+([§1985:VII.3.8.4 GR6](../../../../standard/1985/section-vii/#vii-3-8-4-gr6)); without integer-3, the maximum is the longest ([§1985:VII.3.8.4 GR7](../../../../standard/1985/section-vii/#vii-3-8-4-gr7)).
+
+To size a record description, add the character positions of all its elementary items, leaving out redefinitions and
+renamings and adding any implicit FILLER that synchronization causes. For a table, its minimum number of elements gives
+the record's minimum size and its maximum number gives the maximum size ([§1985:VII.3.8.4 GR5](../../../../standard/1985/section-vii/#vii-3-8-4-gr5)).
+
+Data-name-1 must be an elementary unsigned integer in the Working-Storage or Linkage Section
+([§1985:VII.3.8.3 SR4](../../../../standard/1985/section-vii/#vii-3-8-3-sr4)). It carries the length of the record:
+
+- **Writing.** Before a RELEASE, REWRITE or WRITE statement for the file, the program places the record's number of
+  character positions in data-name-1 ([§1985:VII.3.8.4 GR8](../../../../standard/1985/section-vii/#vii-3-8-4-gr8)).
+- **The length an output statement uses.** It is the content of data-name-1 when the clause names one. Otherwise it
+  is the size of the record, or, for a record that contains a table with OCCURS DEPENDING ON, its fixed part plus the
+  occurrences the table has at that moment. If the length is less than integer-2 or greater than integer-3, the
+  output statement is unsuccessful and, except for a RELEASE statement, the I-O status says why
+  ([§1985:VII.3.8.4 GR10](../../../../standard/1985/section-vii/#vii-3-8-4-gr10)): the value is `44` ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+- **Reading.** After a successful READ or RETURN, data-name-1 holds the number of character positions of the record
+  just read ([§1985:VII.3.8.4 GR11](../../../../standard/1985/section-vii/#vii-3-8-4-gr11)).
+- **What leaves it alone.** DELETE, RELEASE, REWRITE, START and WRITE statements, and a READ or RETURN that does not
+  succeed, do not change data-name-1 ([§1985:VII.3.8.4 GR9](../../../../standard/1985/section-vii/#vii-3-8-4-gr9)).
+- **READ INTO.** The number of character positions that the implicit MOVE of a READ or RETURN statement with the
+  INTO phrase sends is the content of data-name-1, or, without data-name-1, the value it would have held
+  ([§1985:VII.3.8.4 GR12](../../../../standard/1985/section-vii/#vii-3-8-4-gr12)).
+
+**Format 3: a range that documents the record descriptions**
+
+The implementor defines whether format 3 produces fixed-length or variable-length records ([§1985:VII.3.8.4 GR13](../../../../standard/1985/section-vii/#vii-3-8-4-gr13)).
+Integer-4 is the size of the smallest record description and integer-5 the size of the largest, but the record
+descriptions still define the size of each record ([§1985:VII.3.8.4 GR14](../../../../standard/1985/section-vii/#vii-3-8-4-gr14)).
+
+**External files**
+
+When the file connector is external, every file description entry for it in the run unit must give the same values
+for integer-1, or for integer-2 and integer-3. Without a RECORD clause, all the record descriptions for that connector
+must be the same length ([§1985:VII.3.8.4 GR2](../../../../standard/1985/section-vii/#vii-3-8-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -108,7 +136,25 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**Format 3 makes variable-length records** (DOC-A.1-148, the choice [§1985:VII.3.8.4 GR13](../../../../standard/1985/section-vii/#vii-3-8-4-gr13) leaves open). Each WRITE
+or REWRITE writes the record it names at that record's own size, and a READ returns the size that was written; records
+are never padded to integer-5. At `--std 85` integer-4 and integer-5 only document the sizes
+([§1985:VII.3.8.4 GR14](../../../../standard/1985/section-vii/#vii-3-8-4-gr14)). On the medium a variable-length record of a sequential, relative or indexed file is
+preceded by a 4-byte length.
 
+**No RECORD clause makes fixed-length records** at the size of the largest record description, so a WRITE through a
+shorter description writes the whole record area. Under format 1 (or no clause) a COBOL-85 file has one record size,
+so a sequential REWRITE through a description shorter than integer-1 rewrites a record of the file's size and
+succeeds (D-FIXED-REWRITE-SIZE).
+
+**The key of an indexed file and format 3** (D-85-FORMAT3-KEY-MINIMUM). A record key must lie within the minimum
+record size of the file. When integer-4 and the smallest record description disagree, the compiler takes the smaller
+of the two and refuses a key that reaches past it
+([COBOL0863](../../../../reference/diagnostics/cobol0863/)).
+
+**A RELEASE outside the range** (D-SORT-RELEASE-SIZE-85). COBOL-85 has no exception checking, so a RELEASE whose
+data-name-1 is less than integer-2 or greater than integer-3 releases nothing, sets no status, leaves data-name-1 and
+the record area as they were, and control goes on to the next statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -130,8 +176,61 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Data-name-1 sets the length of each record the program writes ([§1985:VII.3.8.4 GR8](../../../../standard/1985/section-vii/#vii-3-8-4-gr8),
+[§1985:VII.3.8.4 GR10](../../../../standard/1985/section-vii/#vii-3-8-4-gr10)). A length of 25 is greater than integer-3, so that WRITE is unsuccessful with I-O status
+`44` ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). Each successful READ puts the length of the record it read into data-name-1
+([§1985:VII.3.8.4 GR11](../../../../standard/1985/section-vii/#vii-3-8-4-gr11)), and the READ that reaches the end of the file leaves it unchanged
+([§1985:VII.3.8.4 GR9](../../../../standard/1985/section-vii/#vii-3-8-4-gr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT MEMO-FILE ASSIGN TO "MEMOS"
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  MEMO-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON MEMO-LEN.
+       01  MEMO-REC    PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  MEMO-LEN    PIC 99.
+       01  FS          PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT MEMO-FILE.
+           MOVE "SHORT" TO MEMO-REC.
+           MOVE 5 TO MEMO-LEN.
+           WRITE MEMO-REC.
+           MOVE "A LONGER MEMO" TO MEMO-REC.
+           MOVE 13 TO MEMO-LEN.
+           WRITE MEMO-REC.
+           MOVE 25 TO MEMO-LEN.
+           WRITE MEMO-REC.
+           DISPLAY "TOO LONG: " FS.
+           CLOSE MEMO-FILE.
+           OPEN INPUT MEMO-FILE.
+           MOVE 0 TO MEMO-LEN.
+           READ MEMO-FILE AT END DISPLAY "END OF FILE".
+           DISPLAY MEMO-LEN " " MEMO-REC (1:MEMO-LEN).
+           READ MEMO-FILE AT END DISPLAY "END OF FILE".
+           DISPLAY MEMO-LEN " " MEMO-REC (1:MEMO-LEN).
+           READ MEMO-FILE AT END DISPLAY "END OF FILE".
+           DISPLAY "AFTER END: " MEMO-LEN.
+           CLOSE MEMO-FILE.
+           STOP RUN.
+```
+
+```text
+TOO LONG: 44
+05 SHORT
+13 A LONGER MEMO
+END OF FILE
+AFTER END: 13
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

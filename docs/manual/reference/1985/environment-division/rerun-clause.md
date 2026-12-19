@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.2.12](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RERUN clause of the I-O-CONTROL paragraph names the points at which the program records rerun information, so
+that an interrupted run could be restarted from the last such point instead of from the beginning. A rerun point can
+be the end of a reel or unit, a count of records, an interval of time or a switch status. The clause is an obsolete
+element of COBOL-85: the standard says it is to be deleted from the next revision.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-17).
 
 <pre style="line-height:1">
                                           ╭ ╭ [<u>END</u> OF] ╭<u>REEL</u>╮   ╮                 ╮
@@ -33,33 +31,54 @@ This general format is the transcription's. A writer has not yet checked it agai
       └    ╰ implementor-name-1 ╯ ┘       │ integer-2 <u>CLOCK-UNITS</u>                 │
                                           ╰ condition-name-1                      ╯
 </pre>
+
+The Relative I-O and Indexed I-O modules allow a subset: `RERUN ON {file-name-1 | implementor-name-1} EVERY
+{integer-1 RECORDS OF file-name-2 | integer-2 CLOCK-UNITS | condition-name-1}`, with the ON phrase required (see the
+[I-O-CONTROL paragraph](../i-o-control-paragraph/)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause specifies the points at which rerun is established, and it is an obsolete element
+([§1985:VII.2.12 p1](../../../../standard/1985/section-vii/#vii-2-12-p1)). The general format is shown under Syntax ([§1985:VII.2.12.2](../../../../standard/1985/section-vii/#vii-2-12-2)).
 
-**General rules**
+**What the operands may be**
 
-- `1985-GR-VII.2.12-p1` [§1985:VII.2.12 p1](../../../../standard/1985/section-vii/#vii-2-12-p1): The RERUN clause specifies the points at which rerun is to be established. The RERUN clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+File-name-1 must be a sequentially organized file ([§1985:VII.2.12.3 SR1](../../../../standard/1985/section-vii/#vii-2-12-3-sr1)). The END OF REEL or END OF UNIT phrase
+may be used only when file-name-2 is a sequentially organized file; each implementor defines what a unit is
+([§1985:VII.2.12.3 SR2](../../../../standard/1985/section-vii/#vii-2-12-3-sr2)). The integer-1 RECORDS and integer-2 CLOCK-UNITS phrases require implementor-name-1 in the
+ON phrase ([§1985:VII.2.12.3 SR3](../../../../standard/1985/section-vii/#vii-2-12-3-sr3)).
 
-**General format**
+A program may write more than one RERUN clause for a file-name-2, but no two integer-1 RECORDS phrases and no two END
+OF REEL or END OF UNIT phrases may name the same file-name-2 ([§1985:VII.2.12.3 SR4](../../../../standard/1985/section-vii/#vii-2-12-3-sr4)). Only one RERUN clause may
+contain the CLOCK-UNITS phrase ([§1985:VII.2.12.3 SR5](../../../../standard/1985/section-vii/#vii-2-12-3-sr5)).
 
-- `1985-FMT-VII.2.12.2` [§1985:VII.2.12.2](../../../../standard/1985/section-vii/#vii-2-12-2): the general format (see Syntax)
+**Where the rerun information goes**
 
-**Syntax rules**
+With file-name-1, the rerun information is written on each reel or unit of that output file, at a place the
+implementor specifies. With implementor-name-1, it is written as a separate file on a device the implementor specifies
+([§1985:VII.2.12.4 GR1](../../../../standard/1985/section-vii/#vii-2-12-4-gr1)).
 
-- `1985-SR-VII.2.12.3-1` [§1985:VII.2.12.3 SR1](../../../../standard/1985/section-vii/#vii-2-12-3-sr1): File-name-1 must be a sequentially organized file.
-- `1985-SR-VII.2.12.3-2` [§1985:VII.2.12.3 SR2](../../../../standard/1985/section-vii/#vii-2-12-3-sr2): The END OF REEL/UNIT phrase may only be used if file-name-2 is a sequentially organized file. The definition of UNIT is determined by each implementor.
-- `1985-SR-VII.2.12.3-3` [§1985:VII.2.12.3 SR3](../../../../standard/1985/section-vii/#vii-2-12-3-sr3): When either the integer-1 RECORDS phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the RERUN clause.
-- `1985-SR-VII.2.12.3-4` [§1985:VII.2.12.3 SR4](../../../../standard/1985/section-vii/#vii-2-12-3-sr4): More than one RERUN clause may be specified for a given file-name-2 subject to the following restrictions: a. When multiple integer-1 RECORDS phrases are specified, no two of them may specify the same file-name-2. b. When multiple END OF REEL or END OF UNIT phrases are specified, no two of them may specify the same file-name-2.
-- `1985-SR-VII.2.12.3-5` [§1985:VII.2.12.3 SR5](../../../../standard/1985/section-vii/#vii-2-12-3-sr5): Only one RERUN clause containing the CLOCK-UNITS phrase may be specified.
+**The seven forms**
 
-**General rules**
+The standard defines seven forms of the clause, and an implementor provides at least one of them
+([§1985:VII.2.12.4 GR2](../../../../standard/1985/section-vii/#vii-2-12-4-gr2)):
 
-- `1985-GR-VII.2.12.4-1` [§1985:VII.2.12.4 GR1](../../../../standard/1985/section-vii/#vii-2-12-4-gr1): The RERUN clause specifies when and where the rerun information is recorded. Rerun information is recorded in the following ways: a. If file-name-1 is specified, the rerun information is written on each reel or unit of an output file and the implementor specifies where, on the reel or file, the rerun information is to be recorded. b. If implementor-name is specified, the rerun information is written as a separate file on a device specified by the implementor.
-- `1985-GR-VII.2.12.4-2` [§1985:VII.2.12.4 GR2](../../../../standard/1985/section-vii/#vii-2-12-4-gr2): There are seven forms of the RERUN clause, based on the several conditions under which rerun points can be established. The implementor must provide at least one of the specified forms of the RERUN clause. a. When either the END OF REEL or END OF UNIT phrase is used without the ON phrase. In this case, the rerun information is written on file-name-2, which must be an output file. b. When either the END OF REEL or END OF UNIT phrase is used and file-name-1 is specified in the ON phrase. In this case, the rerun information is written on file-name-1, which must be an output file. In addition, normal reel, or unit, closing functions for file-name-2 are performed. File-name-2 may either be an input or an output file. c. When either the END OF REEL or END OF UNIT phrase is used and implementor-name is specified in the ON phrase. In this case, the rerun information is written on a separate rerun unit defined by the implementor. File-name-2 may be either an input or output file. d. When the integer-1 RECORDS phrase is used. In this case, the rerun information is written on the device specified by implementor-name-1, which must be specified in the ON phrase, whenever integer-1 records of file-name-2 have been processed. File-name-2 may be either an input or output file with any organization or access. e. When the integer-2 CLOCK-UNITS phrase is used. In this case the rerun information is written on the device specified by implementor-name-1, which must be specified in the ON phrase, whenever an interval of time, calculated by an internal clock, has elapsed. f. When the condition-name-1 phrase is used and implementor-name-1 is specified in the ON phrase. In this case, the rerun information is written on the device specified by implementor-name-1 whenever a switch assumes a particular status as specified by condition-name-1. In this case, the associated switch must be defined in the SPECIAL-NAMES paragraph of the Configuration Section of the Environment Division. The implementor specifies when the switch status is interrogated. g. When the condition-name-1 phrase is used and file-name-1 is specified in the ON phrase. In this case, the rerun information is written on file-name-1, which must be an output file, whenever a switch assumes a particular status as specified by condition-name-1. In this case, as in paragraph f above, the associated switch must be defined in the SPECIAL-NAMES paragraph of the Configuration Section of the Environment Division. The implementor specifies when the switch status is interrogated.
+- END OF REEL or END OF UNIT without the ON phrase: the information is written on file-name-2, an output file.
+- END OF REEL or END OF UNIT with file-name-1: the information is written on file-name-1, an output file, and the
+  normal reel or unit closing functions are performed for file-name-2, which may be an input or an output file.
+- END OF REEL or END OF UNIT with implementor-name-1: the information is written on a separate rerun unit the
+  implementor defines; file-name-2 may be an input or an output file.
+- integer-1 RECORDS: the information is written on the device of implementor-name-1 whenever integer-1 records of
+  file-name-2 have been processed. File-name-2 may be an input or output file of any organization or access.
+- integer-2 CLOCK-UNITS: the information is written on the device of implementor-name-1 whenever an interval of time,
+  measured by an internal clock, has elapsed.
+- condition-name-1 with implementor-name-1: the information is written on that device whenever a switch takes the
+  status condition-name-1 names. The switch is defined in the SPECIAL-NAMES paragraph, and the implementor specifies
+  when its status is interrogated.
+- condition-name-1 with file-name-1: as the previous form, but the information is written on file-name-1, an output
+  file.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,7 +88,22 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL provides the integer-1 RECORDS form and accepts the other six. The conformance statement records this in
+its section on the RERUN clause at COBOL-85:
 
+- **The device.** Implementor-name-1 names a host file the way an ASSIGN target does: `SYSRR` is the file `sysrr.txt`
+  in the current directory. Each rerun point appends to it, and the file is never truncated.
+- **The information.** One line per rerun point: the word RERUN, file-name-2 as the SELECT clause spells it, and the
+  count of records processed since the file was opened. The standard specifies no restart, so nothing reads the line
+  back.
+- **A device the host refuses.** The statement that reached the rerun point gets I-O status '30' for its file; its
+  record stays written.
+- **integer-1 of zero** sets no rerun point.
+- **The other six forms** are accepted with their syntax rules enforced
+  ([COBOL6496](../../../../reference/diagnostics/cobol6496/),
+  [COBOL6529](../../../../reference/diagnostics/cobol6529/) to
+  [COBOL6531](../../../../reference/diagnostics/cobol6531/)) and write no rerun information. A disk file has no reel
+  or unit to end, and WiseOwl COBOL claims no reel device.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -93,8 +127,41 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The clause sets a rerun point every 2 records of OUT-FILE ([§1985:VII.2.12.4 GR2](../../../../standard/1985/section-vii/#vii-2-12-4-gr2), the integer-1 RECORDS form). The
+program writes 4 records, so WiseOwl COBOL appends two lines to `sysrr.txt` in the current directory. The rerun file
+does not change what the program displays.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RERUNDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "RERUNOUT.DAT".
+       I-O-CONTROL.
+           RERUN ON SYSRR EVERY 2 RECORDS OF OUT-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-REC         PIC 9(3).
+       WORKING-STORAGE SECTION.
+       01  WRITTEN         PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT OUT-FILE.
+           PERFORM 4 TIMES
+               ADD 1 TO WRITTEN
+               MOVE WRITTEN TO OUT-REC
+               WRITE OUT-REC
+           END-PERFORM.
+           CLOSE OUT-FILE.
+           DISPLAY "RECORDS WRITTEN: " WRITTEN.
+           STOP RUN.
+```
+
+```text
+RECORDS WRITTEN: 004
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,17 @@ Defined in Sort-Merge module ([§1985:XI.3.2](../../../../standard/1985/section-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The sort-merge file description entry (the SD entry) describes a sort file or a merge file: the work file that a SORT
+or MERGE statement fills, sequences and empties. It names the file, may state its record size and record names, and is
+followed by the record descriptions that the SORT or MERGE statement's keys refer to. A program never opens, reads or
+writes a sort or merge file itself; only the SORT and MERGE statements, and the RELEASE and RETURN statements of their
+procedures, use it.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XI-7).
 
 <pre style="line-height:1">
 <u>SD</u> file-name-1
@@ -41,27 +40,23 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The entry gives the physical structure and the record names of a sort or merge file ([§1985:XI.3.2.1 p1](../../../../standard/1985/section-xi/#xi-3-2-1-p1)). The
+general format is shown under Syntax ([§1985:XI.3.2.2](../../../../standard/1985/section-xi/#xi-3-2-2)).
 
-**General rules**
+**Writing the entry**
 
-- `1985-GR-XI.3.2.1-p1` [§1985:XI.3.2.1 p1](../../../../standard/1985/section-xi/#xi-3-2-1-p1): The sort-merge file description entry furnishes information concerning the physical structure and record-names pertaining to a sort or merge file.
+The level indicator SD begins the entry and comes before file-name-1 ([§1985:XI.3.2.3 SR1](../../../../standard/1985/section-xi/#xi-3-2-3-sr1)). The clauses after
+file-name-1 are optional and may be written in any order ([§1985:XI.3.2.3 SR2](../../../../standard/1985/section-xi/#xi-3-2-3-sr2)). One or more record description
+entries must follow the SD entry, but no input-output statement may be executed for the sort or merge file
+([§1985:XI.3.2.3 SR3](../../../../standard/1985/section-xi/#xi-3-2-3-sr3)): no OPEN, READ, WRITE or CLOSE names it.
 
-**General format**
+**The clauses**
 
-- `1985-FMT-XI.3.2.2` [§1985:XI.3.2.2](../../../../standard/1985/section-xi/#xi-3-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XI.3.2.3-1` [§1985:XI.3.2.3 SR1](../../../../standard/1985/section-xi/#xi-3-2-3-sr1): The level indicator SD identifies the beginning of the sort-merge file description entry and must precede file-name-1.
-- `1985-SR-XI.3.2.3-2` [§1985:XI.3.2.3 SR2](../../../../standard/1985/section-xi/#xi-3-2-3-sr2): The clauses which follow file-name-1 are optional, and their order of appearance is immaterial.
-- `1985-SR-XI.3.2.3-3` [§1985:XI.3.2.3 SR3](../../../../standard/1985/section-xi/#xi-3-2-3-sr3): One or more record description entries must follow the sort-merge file description entry; however, no input-output statements may be executed for this sort or merge file.
-- `1985-SR-XI.3.2.3-4` [§1985:XI.3.2.3 SR4](../../../../standard/1985/section-xi/#xi-3-2-3-sr4): The availability of the VARYING phrase in the RECORD clause is dependent on the level of Sequential I-O module supported by the implementation.
-
-**General rules**
-
-- `1985-GR-XI.3.2.4-1` [§1985:XI.3.2.4 GR1](../../../../standard/1985/section-xi/#xi-3-2-4-gr1): The DATA RECORDS clause for the Sort-Merge module is the same as the DATA RECORDS clause for the Sequential I-O module. Thus the specifications for the DATA RECORDS clause are located on page VII-25. The DATA RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-- `1985-GR-XI.3.2.4-2` [§1985:XI.3.2.4 GR2](../../../../standard/1985/section-xi/#xi-3-2-4-gr2): The RECORD clause for the Sort-Merge module is the same as the RECORD clause for the Sequential I-O module. Thus the specifications for the RECORD clause are located on page VII-30.
+The RECORD clause is the RECORD clause of the Sequential I-O module ([§1985:XI.3.2.4 GR2](../../../../standard/1985/section-xi/#xi-3-2-4-gr2)); see the
+[RECORD clause](../record-clause/). Whether the VARYING format is available depends on the level of the Sequential I-O
+module the implementation supports ([§1985:XI.3.2.3 SR4](../../../../standard/1985/section-xi/#xi-3-2-3-sr4)). The DATA RECORDS clause is the DATA RECORDS clause of the
+Sequential I-O module, and it is an obsolete element ([§1985:XI.3.2.4 GR1](../../../../standard/1985/section-xi/#xi-3-2-4-gr1)); see the
+[DATA RECORDS clause](../data-records-clause/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,7 +68,14 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL implements the VARYING format of the RECORD clause, so it is
+available in an SD entry ([§1985:XI.3.2.3 SR4](../../../../standard/1985/section-xi/#xi-3-2-3-sr4)).
 
+An SD entry without a RECORD clause follows the same rule as a file description entry (DOC-A.1-147): its records are
+fixed-length at the size of the largest record description, unless a record description is variable in length.
+
+Where a sort or merge file keeps its records is the implementor's choice; the [RELEASE statement](../../procedure-division/release-statement/)
+page describes WiseOwl COBOL's in-memory sort with temporary files beyond a memory limit.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -95,8 +97,61 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The SD entry describes the sort file and its key, SORT-QTY. The SORT statement reads every record of UNSORTED into the
+sort file, sequences the records by descending quantity, and writes them to SORTED
+([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2), [§1985:XI.4.4.4 GR9](../../../../standard/1985/section-xi/#xi-4-4-4-gr9), [§1985:XI.4.4.4 GR12](../../../../standard/1985/section-xi/#xi-4-4-4-gr12)). The program never opens the sort file
+([§1985:XI.3.2.3 SR3](../../../../standard/1985/section-xi/#xi-3-2-3-sr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+           SELECT IN-FILE ASSIGN TO "UNSORTED".
+           SELECT OUT-FILE ASSIGN TO "SORTED".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE
+           RECORD CONTAINS 8 CHARACTERS.
+       01  SORT-REC.
+           05  SORT-NAME   PIC X(5).
+           05  SORT-QTY    PIC 999.
+       FD  IN-FILE.
+       01  IN-REC          PIC X(8).
+       FD  OUT-FILE.
+       01  OUT-REC         PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT IN-FILE.
+           MOVE "PEAR 020" TO IN-REC.
+           WRITE IN-REC.
+           MOVE "APPLE015" TO IN-REC.
+           WRITE IN-REC.
+           MOVE "FIG  030" TO IN-REC.
+           WRITE IN-REC.
+           CLOSE IN-FILE.
+           SORT SORT-FILE ON DESCENDING KEY SORT-QTY
+               USING IN-FILE GIVING OUT-FILE.
+           OPEN INPUT OUT-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ OUT-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY OUT-REC
+               END-READ
+           END-PERFORM.
+           CLOSE OUT-FILE.
+           STOP RUN.
+```
+
+```text
+FIG  030
+PEAR 020
+APPLE015
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

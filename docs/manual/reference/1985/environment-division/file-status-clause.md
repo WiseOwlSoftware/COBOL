@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.2.5](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The FILE STATUS clause names a two-character data item that receives the I-O status of every input-output statement
+the program executes on the file. A program tests the item after an OPEN, CLOSE, READ, WRITE, REWRITE, DELETE or START
+to learn whether the statement succeeded and, if not, why. A program that handles its own file errors names a status
+item for every file.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-10).
 
 <pre style="line-height:1">
 FILE <u>STATUS</u> IS data-name-1
@@ -32,21 +30,25 @@ FILE <u>STATUS</u> IS data-name-1
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.2.5.2](../../../../standard/1985/section-vii/#vii-2-5-2)). The Relative I-O and Indexed I-O modules use this
+same clause; their file control entries refer to it ([§1985:VIII.2.3.4 GR6](../../../../standard/1985/section-viii/#viii-2-3-4-gr6), [§1985:IX.2.3.4 GR7](../../../../standard/1985/section-ix/#ix-2-3-4-gr7)).
 
-**General format**
+**The status item**
 
-- `1985-FMT-VII.2.5.2` [§1985:VII.2.5.2](../../../../standard/1985/section-vii/#vii-2-5-2): the general format (see Syntax)
+Data-name-1 may be qualified ([§1985:VII.2.5.3 SR1](../../../../standard/1985/section-vii/#vii-2-5-3-sr1)). It must be a two-character data item of the category
+alphanumeric, defined in the Data Division but not in the File Section, the Report Section or the Communication
+Section ([§1985:VII.2.5.3 SR2](../../../../standard/1985/section-vii/#vii-2-5-3-sr2)). Working storage, or the Linkage Section of a called program, are the usual places.
 
-**Syntax rules**
+**When the item changes**
 
-- `1985-SR-VII.2.5.3-1` [§1985:VII.2.5.3 SR1](../../../../standard/1985/section-vii/#vii-2-5-3-sr1): Data-name-1 may be qualified.
-- `1985-SR-VII.2.5.3-2` [§1985:VII.2.5.3 SR2](../../../../standard/1985/section-vii/#vii-2-5-3-sr2): Data-name-1 must be defined in the Data Division as a two-character data item of the category alphanumeric and must not be defined in the File Section, Report Section, or the Communication Section.
+Whenever an input-output statement sets the file's I-O status, the item receives that value. The value tells how the
+statement ended ([§1985:VII.2.5.4 GR1](../../../../standard/1985/section-vii/#vii-2-5-4-gr1)). The I-O status values and their meanings are listed in the standard for each
+organization: sequential files in [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5), relative files in [§1985:VIII.1.3.4](../../../../standard/1985/section-viii/#viii-1-3-4) and indexed files in
+[§1985:IX.1.3.4](../../../../standard/1985/section-ix/#ix-1-3-4). The first digit gives the class of the result: 0 successful completion, 1 at end, 2 invalid key, 3
+permanent error, 4 logic error, 9 implementor-defined.
 
-**General rules**
-
-- `1985-GR-VII.2.5.4-1` [§1985:VII.2.5.4 GR1](../../../../standard/1985/section-vii/#vii-2-5-4-gr1): If the FILE STATUS clause is specified, the data item referenced by data-name-1 is always updated to contain the value of the I-O status whenever the I-O status is updated. This value indicates the status of execution of the statement. (See page VII-2, I-O Status.)
-- `1985-GR-VII.2.5.4-2` [§1985:VII.2.5.4 GR2](../../../../standard/1985/section-vii/#vii-2-5-4-gr2): The data item referenced by data-name-1 which is updated during the execution of an input-output statement is the one specified in the file control entry associated with that statement.
+The item a statement updates is the one named in the file control entry of the file that statement refers to
+([§1985:VII.2.5.4 GR2](../../../../standard/1985/section-vii/#vii-2-5-4-gr2)). Two files may name two different items, so each file keeps its own status.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -63,7 +65,17 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-85-FILE-STATUS-SIZE**: "two-character" is measured in the character positions of the item's storage. A group item
+that holds a `PIC 99 COMP` item occupies fewer than two character positions and is refused
+([COBOL2455](../../../../reference/diagnostics/cobol2455/)); a group of one `PIC 9(4) COMP` item is accepted.
 
+**D-85-GROUP-CATEGORY**: a group item is of the category alphanumeric, so a two-character group, even one made of two
+numeric items, may be the status item.
+
+**DOC-A.1-103**: the 1985 standard leaves to the implementor what happens after a status that begins with 3 or 4, or a
+9x status the implementor calls critical ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues with the end of the failing
+statement when the file has a FILE STATUS clause or an applicable USE procedure. When the file has neither, the run unit
+ends abnormally with a message that names the status, the file and the statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -76,8 +88,57 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program reads the status item after each statement. The values come from the sequential I-O status list
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)): 35 for an OPEN INPUT of a file that is not present, 00 for each successful statement, 10 for a
+READ at the end of the file, and 42 for a CLOSE of a file that is not open. Because the file has a FILE STATUS clause,
+the program continues after the two errors.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FSDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DATA-FILE ASSIGN TO "FSDEMO"
+               FILE STATUS IS DATA-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DATA-FILE.
+       01  DATA-REC        PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  DATA-STATUS     PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN INPUT DATA-FILE.
+           DISPLAY "OPEN INPUT, NO FILE: " DATA-STATUS.
+           OPEN OUTPUT DATA-FILE.
+           DISPLAY "OPEN OUTPUT: " DATA-STATUS.
+           MOVE "FIRST" TO DATA-REC.
+           WRITE DATA-REC.
+           DISPLAY "WRITE: " DATA-STATUS.
+           CLOSE DATA-FILE.
+           DISPLAY "CLOSE: " DATA-STATUS.
+           OPEN INPUT DATA-FILE.
+           READ DATA-FILE
+               AT END DISPLAY "UNEXPECTED END".
+           DISPLAY "READ: " DATA-STATUS " " DATA-REC.
+           READ DATA-FILE
+               AT END DISPLAY "AT END: " DATA-STATUS.
+           CLOSE DATA-FILE.
+           CLOSE DATA-FILE.
+           DISPLAY "CLOSE A CLOSED FILE: " DATA-STATUS.
+           STOP RUN.
+```
+
+```text
+OPEN INPUT, NO FILE: 35
+OPEN OUTPUT: 00
+WRITE: 00
+CLOSE: 00
+READ: 00 FIRST
+AT END: 10
+CLOSE A CLOSED FILE: 42
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

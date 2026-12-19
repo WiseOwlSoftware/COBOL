@@ -11,92 +11,74 @@ Defined in Relative I-O module ([§1985:VIII.4.3](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DELETE statement removes a record from a relative or an indexed file. In sequential access mode it removes the
+record the program has just read. In random or dynamic access mode it removes the record whose key the program has
+placed in the relative key data item (a relative file) or the prime record key (an indexed file). A program uses
+DELETE to drop records while it updates a file in place.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
-### Relative I-O module ([§1985:VIII.4.3.2](../../../../standard/1985/section-viii/#viii-4-3-2))
+Checked against the printed pages (page VIII-19, Relative I-O module, and page IX-21, Indexed I-O module). The two
+modules print the same general format.
 
 <pre style="line-height:1">
 <u>DELETE</u> file-name-1 RECORD
-[ <u>INVALID</u> KEY imperative-statement-1 ]
-[ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
-[ <u>END-DELETE</u> ]
-</pre>
-
-### Indexed I-O module ([§1985:IX.4.3.2](../../../../standard/1985/section-ix/#ix-4-3-2))
-
-<pre style="line-height:1">
-<u>DELETE</u> file-name-1 RECORD
-[ <u>INVALID</u> KEY imperative-statement-1 ]
-[ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
-[ <u>END-DELETE</u> ]
+    [ <u>INVALID</u> KEY imperative-statement-1 ]
+    [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
+    [ <u>END-DELETE</u> ]
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The DELETE statement logically removes a record from a mass storage file ([§1985:VIII.4.3.1 p1](../../../../standard/1985/section-viii/#viii-4-3-1-p1)). The Relative I-O
+module and the Indexed I-O module give it the same general format ([§1985:VIII.4.3.2](../../../../standard/1985/section-viii/#viii-4-3-2), [§1985:IX.4.3.2](../../../../standard/1985/section-ix/#ix-4-3-2)) and,
+apart from the key that identifies the record, the same rules. Each rule below names both modules' copies.
 
-### Relative I-O module ([§1985:VIII.4.3](../../../../standard/1985/section-viii/#viii-4-3))
+**The INVALID KEY phrases**
 
-**General rules**
+When the file is in sequential access mode, the DELETE statement must not have the INVALID KEY or NOT INVALID KEY
+phrase ([§1985:VIII.4.3.3 SR1](../../../../standard/1985/section-viii/#viii-4-3-3-sr1), [§1985:IX.4.3.3 SR1](../../../../standard/1985/section-ix/#ix-4-3-3-sr1)). When the file is in random or dynamic access mode, the
+statement must have the INVALID KEY phrase unless a USE AFTER STANDARD EXCEPTION procedure applies to the file
+([§1985:VIII.4.3.3 SR2](../../../../standard/1985/section-viii/#viii-4-3-3-sr2), [§1985:IX.4.3.3 SR2](../../../../standard/1985/section-ix/#ix-4-3-3-sr2)).
 
-- `1985-GR-VIII.4.3.1-p1` [§1985:VIII.4.3.1 p1](../../../../standard/1985/section-viii/#viii-4-3-1-p1): The DELETE statement logically removes a record from a mass storage file.
+What happens after the statement depends on these phrases ([§1985:VIII.4.3.4 GR8](../../../../standard/1985/section-viii/#viii-4-3-4-gr8), [§1985:IX.4.3.4 GR8](../../../../standard/1985/section-ix/#ix-4-3-4-gr8)). When the
+record is not found, the invalid key condition exists: control passes to the INVALID KEY phrase if it is written, and
+otherwise to the file's USE procedure. When the record is removed, control passes to the NOT INVALID KEY phrase if it
+is written ([§1985:VIII.1.3.5 GR2](../../../../standard/1985/section-viii/#viii-1-3-5-gr2), [§1985:VIII.1.3.5 GR3](../../../../standard/1985/section-viii/#viii-1-3-5-gr3)). The END-DELETE phrase ends the scope of the statement
+([§1985:VIII.4.3.4 GR9](../../../../standard/1985/section-viii/#viii-4-3-4-gr9), [§1985:IX.4.3.4 GR9](../../../../standard/1985/section-ix/#ix-4-3-4-gr9)).
 
-**General format**
+**Before the statement**
 
-- `1985-FMT-VIII.4.3.2` [§1985:VIII.4.3.2](../../../../standard/1985/section-viii/#viii-4-3-2): the general format (see Syntax)
+The file must be a mass storage file, open in the I-O mode, when the DELETE statement executes
+([§1985:VIII.4.3.4 GR1](../../../../standard/1985/section-viii/#viii-4-3-4-gr1), [§1985:IX.4.3.4 GR1](../../../../standard/1985/section-ix/#ix-4-3-4-gr1)).
 
-**Syntax rules**
+**Which record is removed**
 
-- `1985-SR-VIII.4.3.3-1` [§1985:VIII.4.3.3 SR1](../../../../standard/1985/section-viii/#viii-4-3-3-sr1): The INVALID KEY and the NOT INVALID KEY phrases must not be specified for a DELETE statement which references a file which is in sequential access mode.
-- `1985-SR-VIII.4.3.3-2` [§1985:VIII.4.3.3 SR2](../../../../standard/1985/section-viii/#viii-4-3-3-sr2): The INVALID KEY phrase must be specified for a DELETE statement which references a file which is not in sequential access mode and for which an applicable USE AFTER STANDARD EXCEPTION procedure is not specified.
+In sequential access mode, the last input-output statement executed for the file before the DELETE must be a READ
+statement that succeeded. The DELETE removes the record that READ obtained ([§1985:VIII.4.3.4 GR2](../../../../standard/1985/section-viii/#viii-4-3-4-gr2),
+[§1985:IX.4.3.4 GR2](../../../../standard/1985/section-ix/#ix-4-3-4-gr2)).
 
-**General rules**
+In random or dynamic access mode, the DELETE removes the record that the key identifies. For a relative file the key is
+the content of the relative key data item ([§1985:VIII.4.3.4 GR3](../../../../standard/1985/section-viii/#viii-4-3-4-gr3)); for an indexed file it is the content of the
+prime record key ([§1985:IX.4.3.4 GR3](../../../../standard/1985/section-ix/#ix-4-3-4-gr3)). If the file holds no such record, the invalid key condition exists, the
+statement is unsuccessful and the file is not changed.
 
-- `1985-GR-VIII.4.3.4-1` [§1985:VIII.4.3.4 GR1](../../../../standard/1985/section-viii/#viii-4-3-4-gr1): The file referenced by file-name-1 must be a mass storage file and must be open in the I-O mode at the time of the execution of this statement. (See page VIII-21, The OPEN Statement.)
-- `1985-GR-VIII.4.3.4-2` [§1985:VIII.4.3.4 GR2](../../../../standard/1985/section-viii/#viii-4-3-4-gr2): For files in the sequential access mode, the last input-output statement executed for file-name-1 prior to the execution of the DELETE statement must have been a successfully executed READ statement. The mass storage control system (MSCS) logically removes from the file the record that was accessed by that READ statement.
-- `1985-GR-VIII.4.3.4-3` [§1985:VIII.4.3.4 GR3](../../../../standard/1985/section-viii/#viii-4-3-4-gr3): For a relative file in random or dynamic access mode, the mass storage control system (MSCS) logically removes from the file that record identified by the content of the relative key data item associated with file-name-1. If the file does not contain the record specified by the key, the invalid key condition exists. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.3.4-4` [§1985:VIII.4.3.4 GR4](../../../../standard/1985/section-viii/#viii-4-3-4-gr4): After the successful execution of a DELETE statement, the identified record has been logically removed from the file and can no longer be accessed.
-- `1985-GR-VIII.4.3.4-5` [§1985:VIII.4.3.4 GR5](../../../../standard/1985/section-viii/#viii-4-3-4-gr5): The execution of a DELETE statement does not affect the content of the record area or the content of the data item referenced by the data-name specified in the DEPENDING ON phrase of the RECORD clause associated with file-name-1.
-- `1985-GR-VIII.4.3.4-6` [§1985:VIII.4.3.4 GR6](../../../../standard/1985/section-viii/#viii-4-3-4-gr6): The file position indicator is not affected by the execution of a DELETE statement.
-- `1985-GR-VIII.4.3.4-7` [§1985:VIII.4.3.4 GR7](../../../../standard/1985/section-viii/#viii-4-3-4-gr7): The execution of the DELETE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.3.4-8` [§1985:VIII.4.3.4 GR8](../../../../standard/1985/section-viii/#viii-4-3-4-gr8): Transfer of control following the successful or unsuccessful execution of the DELETE operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the DELETE statement. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.3.4-9` [§1985:VIII.4.3.4 GR9](../../../../standard/1985/section-viii/#viii-4-3-4-gr9): The END-DELETE phrase delimits the scope of the DELETE statement. (See page IV-40, Scope of Statements.)
+**After the statement**
 
-### Indexed I-O module ([§1985:IX.4.3](../../../../standard/1985/section-ix/#ix-4-3))
+Once a DELETE succeeds, the record is logically removed from the file and can no longer be accessed
+([§1985:VIII.4.3.4 GR4](../../../../standard/1985/section-viii/#viii-4-3-4-gr4), [§1985:IX.4.3.4 GR4](../../../../standard/1985/section-ix/#ix-4-3-4-gr4)). The statement changes neither the record area nor the data item
+named in the DEPENDING ON phrase of the file's RECORD clause ([§1985:VIII.4.3.4 GR5](../../../../standard/1985/section-viii/#viii-4-3-4-gr5), [§1985:IX.4.3.4 GR5](../../../../standard/1985/section-ix/#ix-4-3-4-gr5)). It
+does not move the file position indicator ([§1985:VIII.4.3.4 GR6](../../../../standard/1985/section-viii/#viii-4-3-4-gr6), [§1985:IX.4.3.4 GR6](../../../../standard/1985/section-ix/#ix-4-3-4-gr6)), so a later sequential
+READ goes on from where it would have gone without the DELETE.
 
-**General format**
-
-- `1985-FMT-IX.4.3.2` [§1985:IX.4.3.2](../../../../standard/1985/section-ix/#ix-4-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.4.3.3-1` [§1985:IX.4.3.3 SR1](../../../../standard/1985/section-ix/#ix-4-3-3-sr1): The INVALID KEY and the NOT INVALID KEY phrases must not be specified for a DELETE statement which references a file which is in sequential access mode.
-- `1985-SR-IX.4.3.3-2` [§1985:IX.4.3.3 SR2](../../../../standard/1985/section-ix/#ix-4-3-3-sr2): The INVALID KEY phrase must be specified for a DELETE statement which references a file which is not in sequential access mode and for which an applicable USE AFTER STANDARD EXCEPTION procedure is not specified.
-
-**General rules**
-
-- `1985-GR-IX.4.3.4-1` [§1985:IX.4.3.4 GR1](../../../../standard/1985/section-ix/#ix-4-3-4-gr1): The file referenced by file-name-1 must be a mass storage file and must be open in the I-O mode at the time of the execution of this statement. (See page IX-23, The OPEN Statement.)
-- `1985-GR-IX.4.3.4-2` [§1985:IX.4.3.4 GR2](../../../../standard/1985/section-ix/#ix-4-3-4-gr2): For files in the sequential access mode, the last input-output statement executed for file-name-1 prior to the execution of the DELETE statement must have been a successfully executed READ statement. The mass storage control system (MSCS) logically removes from the file the record that was accessed by that READ statement.
-- `1985-GR-IX.4.3.4-3` [§1985:IX.4.3.4 GR3](../../../../standard/1985/section-ix/#ix-4-3-4-gr3): For an indexed file in random or dynamic access mode, the mass storage control system (MSCS) logically removes from the file the record identified by the content of the prime record key data item associated with file-name-1. If the file does not contain the record specified by the key, the invalid key condition exists. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.3.4-4` [§1985:IX.4.3.4 GR4](../../../../standard/1985/section-ix/#ix-4-3-4-gr4): After the successful execution of a DELETE statement, the identified record has been logically removed from the file and can no longer be accessed.
-- `1985-GR-IX.4.3.4-5` [§1985:IX.4.3.4 GR5](../../../../standard/1985/section-ix/#ix-4-3-4-gr5): The execution of a DELETE statement does not affect the content of the record area or the content of the data item referenced by the data-name specified in the DEPENDING ON phrase of the RECORD clause associated with file-name-1.
-- `1985-GR-IX.4.3.4-6` [§1985:IX.4.3.4 GR6](../../../../standard/1985/section-ix/#ix-4-3-4-gr6): The file position indicator is not affected by the execution of a DELETE statement.
-- `1985-GR-IX.4.3.4-7` [§1985:IX.4.3.4 GR7](../../../../standard/1985/section-ix/#ix-4-3-4-gr7): The execution of the DELETE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.3.4-8` [§1985:IX.4.3.4 GR8](../../../../standard/1985/section-ix/#ix-4-3-4-gr8): Transfer of control following the successful or unsuccessful execution of the DELETE operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the DELETE statement. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.3.4-9` [§1985:IX.4.3.4 GR9](../../../../standard/1985/section-ix/#ix-4-3-4-gr9): The END-DELETE phrase delimits the scope of the DELETE statement. (See page IV-40, Scope of Statements.)
+The DELETE statement updates the file's I-O status ([§1985:VIII.4.3.4 GR7](../../../../standard/1985/section-viii/#viii-4-3-4-gr7), [§1985:IX.4.3.4 GR7](../../../../standard/1985/section-ix/#ix-4-3-4-gr7)): '00' when the
+record is removed, '23' when no record has the key ([§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)), '43' when a sequential-mode DELETE does
+not follow a successful READ, and '49' when the file is not open in the I-O mode ([§1985:IX.1.3.4 GRL2.5](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-5)). The
+[files](../../concepts/files/) page lists every value.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -109,7 +91,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no entry of its own for the DELETE statement's 1985 rules. What the I-O status values
+mean, and what WiseOwl COBOL does after a critical status, is on the [files](../../concepts/files/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -129,8 +112,70 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program builds an indexed file of three accounts, then opens it in the I-O mode. The first DELETE finds the record
+with key B02 and removes it, so the I-O status is '00' and the NOT INVALID KEY phrase runs. The second DELETE asks for
+the same key, which no longer exists: the invalid key condition exists, the I-O status is '23', and the INVALID KEY
+phrase runs ([§1985:IX.4.3.4 GR3](../../../../standard/1985/section-ix/#ix-4-3-4-gr3), [§1985:IX.4.3.4 GR4](../../../../standard/1985/section-ix/#ix-4-3-4-gr4), [§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3), [§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2)).
+Reading the file afterwards finds the two records that remain, in ascending key order ([§1985:IX.1.3.2 p1](../../../../standard/1985/section-ix/#ix-1-3-2-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DELDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ACCOUNTS ASSIGN TO "ACCOUNTS"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS ACCT-ID
+               FILE STATUS IS ACCT-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ACCOUNTS.
+       01  ACCT-REC.
+           05  ACCT-ID     PIC X(3).
+           05  ACCT-NAME   PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  ACCT-STATUS     PIC XX.
+       01  EOF-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ACCOUNTS.
+           MOVE "A01ADAMS" TO ACCT-REC.
+           WRITE ACCT-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "B02BAKER" TO ACCT-REC.
+           WRITE ACCT-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "C03CLARK" TO ACCT-REC.
+           WRITE ACCT-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE ACCOUNTS.
+           OPEN I-O ACCOUNTS.
+           MOVE "B02" TO ACCT-ID.
+           PERFORM DELETE-ACCOUNT 2 TIMES.
+           CLOSE ACCOUNTS.
+           OPEN INPUT ACCOUNTS.
+           PERFORM UNTIL EOF-FLAG = "Y"
+               READ ACCOUNTS NEXT RECORD
+                   AT END MOVE "Y" TO EOF-FLAG
+                   NOT AT END DISPLAY "REMAINS " ACCT-REC
+               END-READ
+           END-PERFORM.
+           CLOSE ACCOUNTS.
+           STOP RUN.
+       DELETE-ACCOUNT.
+           DELETE ACCOUNTS RECORD
+               INVALID KEY
+                   DISPLAY "NO RECORD B02, STATUS " ACCT-STATUS
+               NOT INVALID KEY
+                   DISPLAY "DELETED B02, STATUS " ACCT-STATUS
+           END-DELETE.
+```
+
+```text
+DELETED B02, STATUS 00
+NO RECORD B02, STATUS 23
+REMAINS A01ADAMS
+REMAINS C03CLARK
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

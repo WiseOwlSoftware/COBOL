@@ -11,18 +11,19 @@ Defined in Section IV ([§1985:IV.6.2](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Environment Division describes the parts of a program that depend on the computer: the computer that compiles it,
+the computer that runs it, the names the program gives to implementor features, and the files the program uses. A
+program that needs none of these may leave the division out.
+
+The division has two sections. The Configuration Section names the source and object computers and holds the
+SPECIAL-NAMES paragraph. The Input-Output Section connects each file of the program to an external medium and states
+special input-output techniques.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page IV-32).
 
 <pre style="line-height:1">
  <u>ENVIRONMENT</u> <u>DIVISION</u>.
@@ -46,31 +47,36 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:IV.6.2.3.1](../../../../standard/1985/section-iv/#iv-6-2-3-1)). The sections and paragraphs appear in the order the
+format shows.
 
-### Section IV ([§1985:IV.6.2](../../../../standard/1985/section-iv/#iv-6-2))
+**What the division is for**
 
-**General rules**
+The Environment Division expresses the aspects of a problem that depend on the physical characteristics of a specific
+computer. It describes the compiling computer and the object computer, and it can give input-output control
+information, special hardware characteristics and control techniques ([§1985:IV.6.2.1 p1](../../../../standard/1985/section-iv/#iv-6-2-1-p1)). The division is optional
+in a source program ([§1985:VI.4.1 p1](../../../../standard/1985/section-vi-4/#vi-4-1-p1)).
 
-- `1985-GR-IV.6.2.1-p1` [§1985:IV.6.2.1 p1](../../../../standard/1985/section-iv/#iv-6-2-1-p1): The Environment Division specifies a standard method of expressing those aspects of a data processing problem that are dependent upon the physical characteristics of a specific computer. This division allows specification of the configuration of the compiling computer and the object computer. In addition, information relative to input-output control, special hardware characteristics, and control techniques can be given.
-- `1985-GR-IV.6.2.2-p2` [§1985:IV.6.2.2 p2](../../../../standard/1985/section-iv/#iv-6-2-2-p2): The Configuration Section deals with the characteristics of the source computer and the object computer. This section is divided into three paragraphs: the SOURCE-COMPUTER paragraph, which describes the computer configuration on which the source program is compiled; the OBJECT-COMPUTER paragraph, which describes the computer configuration on which the object program produced by the compiler is to be run; and the SPECIAL-NAMES paragraph, which provides a means for specifying the currency sign, choosing the decimal point, specifying symbolic-characters, relating implementor-names to user-specified mnemonic-names, relating alphabet-names to character sets or collating sequences, and relating class-names to sets of characters.
-- `1985-GR-IV.6.2.2-p3` [§1985:IV.6.2.2 p3](../../../../standard/1985/section-iv/#iv-6-2-2-p3): The Input-Output Section deals with the information needed to control transmission and handling of data between external media and the object program. This section is divided into two paragraphs: the FILE-CONTROL paragraph which names and associates the files with external media; and the I-O-CONTROL paragraph which defines special control techniques to be used in the object program.
+**The Configuration Section**
 
-**General format**
+The Configuration Section describes the source computer and the object computer. It has three paragraphs
+([§1985:IV.6.2.2 p2](../../../../standard/1985/section-iv/#iv-6-2-2-p2)):
 
-- `1985-FMT-IV.6.2.3.1` [§1985:IV.6.2.3.1](../../../../standard/1985/section-iv/#iv-6-2-3-1): the general format (see Syntax)
+- SOURCE-COMPUTER, the computer on which the program is compiled;
+- OBJECT-COMPUTER, the computer on which the compiled program runs;
+- SPECIAL-NAMES, which specifies the currency sign, chooses the decimal point, defines symbolic characters, relates
+  implementor-names to mnemonic-names, relates alphabet-names to character sets or collating sequences, and relates
+  class-names to sets of characters.
 
-### Nucleus module ([§1985:VI.4.1](../../../../standard/1985/section-vi-4/#vi-4-1))
+A program contained, directly or indirectly, within another program must not have a Configuration Section
+([§1985:VI.4.2 p3](../../../../standard/1985/section-vi-4/#vi-4-2-p3)). The clauses of the containing program's Configuration Section apply to it instead.
 
-**General rules**
+**The Input-Output Section**
 
-- `1985-GR-VI.4.1-p1` [§1985:VI.4.1 p1](../../../../standard/1985/section-vi-4/#vi-4-1-p1): The Environment Division specifies a standard method of expressing those aspects of a data processing problem that are dependent upon the physical characteristics of a specific computer. The Environment Division is optional in a COBOL source program.
-
-### Nucleus module ([§1985:VI.4.2](../../../../standard/1985/section-vi-4/#vi-4-2))
-
-**Syntax rules**
-
-- `1985-SR-VI.4.2-p3` [§1985:VI.4.2 p3](../../../../standard/1985/section-vi-4/#vi-4-2-p3): The Configuration Section must not be stated in a program which is contained directly or indirectly within another program.
+The Input-Output Section controls the transfer of data between external media and the program. It has two paragraphs
+([§1985:IV.6.2.2 p3](../../../../standard/1985/section-iv/#iv-6-2-2-p3)): FILE-CONTROL, which names each file and associates it with an external medium, and
+I-O-CONTROL, which defines special control techniques. When the section is written, the FILE-CONTROL paragraph is
+required and holds at least one file control entry.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -80,7 +86,10 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor-defined determination for the division as a whole. Each paragraph's
+page says what WiseOwl COBOL does where the standard leaves a choice: the computer-names are on the
+[SOURCE-COMPUTER](../source-computer-paragraph/) and [OBJECT-COMPUTER](../object-computer-paragraph/) pages, the
+implementor-names on the [SPECIAL-NAMES](../special-names-paragraph/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -97,8 +106,49 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+This program uses both sections. The DECIMAL-POINT IS COMMA clause exchanges the roles of comma and period in the
+picture and in the numeric literal 12,5 ([§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr12)), so PRICE holds 12.50 and SHOWN prints it with a
+decimal comma. The FILE-CONTROL entry connects NOTE-FILE to the file ENVDEMO.DAT in the current directory; the program
+writes one record and reads it back.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENVDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WORKSTATION.
+       OBJECT-COMPUTER. WORKSTATION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "ENVDEMO.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-REC        PIC X(16).
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12,5.
+       01  SHOWN           PIC ZZ9,99.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NOTE-FILE.
+           MOVE "WRITTEN AND READ" TO NOTE-REC.
+           WRITE NOTE-REC.
+           CLOSE NOTE-FILE.
+           OPEN INPUT NOTE-FILE.
+           READ NOTE-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY NOTE-REC.
+           CLOSE NOTE-FILE.
+           MOVE PRICE TO SHOWN.
+           DISPLAY SHOWN.
+           STOP RUN.
+```
+
+```text
+WRITTEN AND READ
+ 12,50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

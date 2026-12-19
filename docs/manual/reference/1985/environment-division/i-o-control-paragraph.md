@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.2.10](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The I-O-CONTROL paragraph of the Input-Output Section states special input-output techniques for the program's files:
+the points at which rerun information is recorded (the RERUN clause), the storage areas several files share (the SAME
+clause), and the place of each file on a reel of tape that several files share (the MULTIPLE FILE TAPE clause). The
+paragraph is optional. The RERUN and MULTIPLE FILE TAPE clauses are obsolete elements of COBOL-85.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-15, VIII-13, IX-15, XI-3 and XIII-5). The boxed parts of the Sequential
+I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
 ### Sequential I-O module ([§1985:VII.2.10.2](../../../../standard/1985/section-vii/#vii-2-10-2))
 
@@ -89,90 +88,37 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general formats are shown under Syntax, one for each module that describes the paragraph
+([§1985:VII.2.10.2](../../../../standard/1985/section-vii/#vii-2-10-2), [§1985:VIII.2.6.2](../../../../standard/1985/section-viii/#viii-2-6-2), [§1985:IX.2.8.2](../../../../standard/1985/section-ix/#ix-2-8-2), [§1985:XI.2.4.2](../../../../standard/1985/section-xi/#xi-2-4-2), [§1985:XIII.2.4.2](../../../../standard/1985/section-xiii/#xiii-2-4-2)).
 
-### Sequential I-O module ([§1985:VII.2.10](../../../../standard/1985/section-vii/#vii-2-10))
+**What the paragraph specifies**
 
-**General rules**
+The I-O-CONTROL paragraph specifies the points at which rerun is established, the memory area different files share,
+and the location of files on a multiple file reel. The RERUN and MULTIPLE FILE TAPE clauses are obsolete elements
+([§1985:VII.2.10.1 p1](../../../../standard/1985/section-vii/#vii-2-10-1-p1)). For relative and indexed files the paragraph specifies rerun and shared memory areas only,
+and the RERUN clause is likewise obsolete ([§1985:VIII.2.6.1 p1](../../../../standard/1985/section-viii/#viii-2-6-1-p1), [§1985:IX.2.8.1 p1](../../../../standard/1985/section-ix/#ix-2-8-1-p1)). For report files it
+specifies shared memory areas and the location of files on a multiple file reel ([§1985:XIII.2.4.1 p1](../../../../standard/1985/section-xiii/#xiii-2-4-1-p1)). The clauses
+may be written in any order ([§1985:VII.2.10.3 SR1](../../../../standard/1985/section-vii/#vii-2-10-3-sr1), [§1985:XIII.2.4.3 SR1](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr1)).
 
-- `1985-GR-VII.2.10.1-p1` [§1985:VII.2.10.1 p1](../../../../standard/1985/section-vii/#vii-2-10-1-p1): The I-O-CONTROL paragraph specifies the points at which rerun is to be established, the memory area which is to be shared by different files, and the location of files on a multiple file reel. The RERUN clause and the MULTIPLE FILE TAPE clause within the I-O-CONTROL paragraph are obsolete elements in Standard COBOL because they are to be deleted from the next revision of Standard COBOL.
+**Where each clause is described**
 
-**General format**
+Each clause has a page of its own ([§1985:VII.2.10.4 GR1](../../../../standard/1985/section-vii/#vii-2-10-4-gr1)):
 
-- `1985-FMT-VII.2.10.2` [§1985:VII.2.10.2](../../../../standard/1985/section-vii/#vii-2-10-2): the general format (see Syntax)
+- The [RERUN clause](../rerun-clause/). The Relative I-O and Indexed I-O modules allow a subset of the Sequential I-O
+  module's clause, described with it ([§1985:VIII.2.6.3 GR1](../../../../standard/1985/section-viii/#viii-2-6-3-gr1), [§1985:IX.2.8.3 GR1](../../../../standard/1985/section-ix/#ix-2-8-3-gr1)).
+- The [SAME clause](../same-clause/). The Relative I-O and Indexed I-O modules use the Sequential I-O module's clause
+  unchanged ([§1985:VIII.2.6.3 GR2](../../../../standard/1985/section-viii/#viii-2-6-3-gr2), [§1985:IX.2.8.3 GR2](../../../../standard/1985/section-ix/#ix-2-8-3-gr2)), and so does the Report Writer module
+  ([§1985:XIII.2.4.4 GR2](../../../../standard/1985/section-xiii/#xiii-2-4-4-gr2)). The Sort-Merge module adds the SAME SORT AREA and SAME SORT-MERGE AREA forms, described on
+  the same page ([§1985:XI.2.4.4 GR1](../../../../standard/1985/section-xi/#xi-2-4-4-gr1)).
+- The [MULTIPLE FILE TAPE clause](../multiple-file-tape-clause/), which the Report Writer module also uses
+  ([§1985:XIII.2.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-2-4-4-gr1)).
 
-**Syntax rules**
+**Levels and report files**
 
-- `1985-SR-VII.2.10.3-1` [§1985:VII.2.10.3 SR1](../../../../standard/1985/section-vii/#vii-2-10-3-sr1): The order of appearance of the clauses is immaterial.
-
-**General rules**
-
-- `1985-GR-VII.2.10.4-1` [§1985:VII.2.10.4 GR1](../../../../standard/1985/section-vii/#vii-2-10-4-gr1): The MULTIPLE FILE TAPE clause, the RERUN clause, and the SAME clause are presented in alphabetical order on the following pages.
-
-### Relative I-O module ([§1985:VIII.2.6](../../../../standard/1985/section-viii/#viii-2-6))
-
-**General rules**
-
-- `1985-GR-VIII.2.6.1-p1` [§1985:VIII.2.6.1 p1](../../../../standard/1985/section-viii/#viii-2-6-1-p1): The I-O-CONTROL paragraph specifies the points at which rerun is to be established and the memory area which is to be shared by different files. The RERUN clause within the I-O-CONTROL paragraph is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-VIII.2.6.2` [§1985:VIII.2.6.2](../../../../standard/1985/section-viii/#viii-2-6-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-VIII.2.6.3-1` [§1985:VIII.2.6.3 GR1](../../../../standard/1985/section-viii/#viii-2-6-3-gr1): The RERUN clause for the Relative I-O module is a subset of the RERUN clause for the Sequential I-O module. Thus the specifications for the RERUN clause are located on page VII-17.
-- `1985-GR-VIII.2.6.3-2` [§1985:VIII.2.6.3 GR2](../../../../standard/1985/section-viii/#viii-2-6-3-gr2): The SAME clause for the Relative I-O module is the same as the SAME clause for the Sequential I-O module. Thus the specifications for the SAME clause are located on page VII-19.
-
-### Indexed I-O module ([§1985:IX.2.8](../../../../standard/1985/section-ix/#ix-2-8))
-
-**General rules**
-
-- `1985-GR-IX.2.8.1-p1` [§1985:IX.2.8.1 p1](../../../../standard/1985/section-ix/#ix-2-8-1-p1): The I-O-CONTROL paragraph specifies the points at which rerun is to be established and the memory area which is to be shared by different files. The RERUN clause within the I-O-CONTROL paragraph is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-IX.2.8.2` [§1985:IX.2.8.2](../../../../standard/1985/section-ix/#ix-2-8-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-IX.2.8.3-1` [§1985:IX.2.8.3 GR1](../../../../standard/1985/section-ix/#ix-2-8-3-gr1): The RERUN clause for the Indexed I-O module is a subset of the RERUN clause for the Sequential I-O module. Thus the specifications for the RERUN clause are located on page VII-17.
-- `1985-GR-IX.2.8.3-2` [§1985:IX.2.8.3 GR2](../../../../standard/1985/section-ix/#ix-2-8-3-gr2): The SAME clause for the Indexed I-O module is the same as the SAME clause for the Sequential I-O module. Thus the specifications for the SAME clause are located on page VII-19.
-
-### Sort-Merge module ([§1985:XI.2.4](../../../../standard/1985/section-xi/#xi-2-4))
-
-**General format**
-
-- `1985-FMT-XI.2.4.2` [§1985:XI.2.4.2](../../../../standard/1985/section-xi/#xi-2-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XI.2.4.3-1` [§1985:XI.2.4.3 SR1](../../../../standard/1985/section-xi/#xi-2-4-3-sr1): The availability of the RECORD option of the SAME clause is dependent on the level of Sequential I-O module supported by the implementation.
-
-**General rules**
-
-- `1985-GR-XI.2.4.4-1` [§1985:XI.2.4.4 GR1](../../../../standard/1985/section-xi/#xi-2-4-4-gr1): The SAME RECORD/SORT/SORT-MERGE AREA clause for the Sort-Merge module is presented on the next page.
-
-### Report Writer module ([§1985:XIII.2.4](../../../../standard/1985/section-xiii/#xiii-2-4))
-
-**General rules**
-
-- `1985-GR-XIII.2.4.1-p1` [§1985:XIII.2.4.1 p1](../../../../standard/1985/section-xiii/#xiii-2-4-1-p1): The I-O-CONTROL paragraph specifies the memory area which is to be shared by different files and the location of files on a multiple file reel.
-
-**General format**
-
-- `1985-FMT-XIII.2.4.2` [§1985:XIII.2.4.2](../../../../standard/1985/section-xiii/#xiii-2-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.2.4.3-1` [§1985:XIII.2.4.3 SR1](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr1): The order of appearance of the clauses is immaterial.
-- `1985-SR-XIII.2.4.3-2` [§1985:XIII.2.4.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr2): A file-name that represents a report file can appear in a MULTIPLE FILE TAPE clause or in a SAME clause for which the RECORD phrase is not specified.
-- `1985-SR-XIII.2.4.3-3` [§1985:XIII.2.4.3 SR3](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr3): The availability of specific clauses in the I-O-CONTROL paragraph for a report file is dependent on the level of Sequential I-O module supported by the implementation. (See page VII-15 in the Sequential I-O module.)
-
-**General rules**
-
-- `1985-GR-XIII.2.4.4-1` [§1985:XIII.2.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-2-4-4-gr1): The MULTIPLE FILE TAPE clause is presented on page VII-16 in the Sequential I-O module.
-- `1985-GR-XIII.2.4.4-2` [§1985:XIII.2.4.4 GR2](../../../../standard/1985/section-xiii/#xiii-2-4-4-gr2): The SAME clause is presented on page VII-19 in the Sequential I-O module.
+The RECORD phrase of the SAME clause is available only when the implementation supports the level of the Sequential
+I-O module that has it ([§1985:XI.2.4.3 SR1](../../../../standard/1985/section-xi/#xi-2-4-3-sr1)). For a report file, the clauses available depend in the same way on the
+level of the Sequential I-O module supported ([§1985:XIII.2.4.3 SR3](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr3)). A report file may appear in a MULTIPLE FILE
+TAPE clause, or in a SAME clause without the RECORD phrase ([§1985:XIII.2.4.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -186,7 +132,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL implements the high level of the Sequential I-O module, so every clause of the paragraph is available,
+the RECORD phrase of the SAME clause included. What it does where a clause leaves a choice is on the clause's own page:
+the rerun device and the one RERUN form provided on the [RERUN clause](../rerun-clause/) page, the shared storage on the
+[SAME clause](../same-clause/) page, and the null reel facility on the
+[MULTIPLE FILE TAPE clause](../multiple-file-tape-clause/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -216,8 +166,50 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+FIRST-FILE and SECOND-FILE share one storage area through the SAME AREA clause, so the program never has both open at
+once ([§1985:VII.2.13.4 GR1](../../../../standard/1985/section-vii/#vii-2-13-4-gr1)). It writes and then reads each file in turn.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IOCDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FIRST-FILE ASSIGN TO "IOC1.DAT".
+           SELECT SECOND-FILE ASSIGN TO "IOC2.DAT".
+       I-O-CONTROL.
+           SAME AREA FOR FIRST-FILE SECOND-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FIRST-FILE.
+       01  FIRST-REC       PIC X(12).
+       FD  SECOND-FILE.
+       01  SECOND-REC      PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT FIRST-FILE.
+           MOVE "FIRST FILE" TO FIRST-REC.
+           WRITE FIRST-REC.
+           CLOSE FIRST-FILE.
+           OPEN OUTPUT SECOND-FILE.
+           MOVE "SECOND FILE" TO SECOND-REC.
+           WRITE SECOND-REC.
+           CLOSE SECOND-FILE.
+           OPEN INPUT FIRST-FILE.
+           READ FIRST-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY FIRST-REC.
+           CLOSE FIRST-FILE.
+           OPEN INPUT SECOND-FILE.
+           READ SECOND-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY SECOND-REC.
+           CLOSE SECOND-FILE.
+           STOP RUN.
+```
+
+```text
+FIRST FILE
+SECOND FILE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

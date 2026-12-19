@@ -11,50 +11,70 @@ Defined in Sort-Merge module ([§1985:XI.4.3](../../../../standard/1985/section-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RETURN statement obtains the next record from a sort or merge operation. A program uses it in the output
+procedure of a SORT or MERGE statement, when the program processes the sequenced records itself instead of naming a
+file in the GIVING phrase. Each RETURN makes the next record available, in the order the statement's keys define,
+until the AT END phrase reports that no record is left.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XI-14).
 
 <pre style="line-height:1">
 <u>RETURN</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
-AT <u>END</u> imperative-statement-1
-[ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
-[ <u>END-RETURN</u> ]
+    AT <u>END</u> imperative-statement-1
+    [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
+    [ <u>END-RETURN</u> ]
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:XI.4.3.2](../../../../standard/1985/section-xi/#xi-4-3-2)). The AT END phrase comes first and is required.
 
-**General format**
+**Where a RETURN statement may appear**
 
-- `1985-FMT-XI.4.3.2` [§1985:XI.4.3.2](../../../../standard/1985/section-xi/#xi-4-3-2): the general format (see Syntax)
+File-name-1 is described by a sort-merge file description entry (an SD entry) in the Data Division
+([§1985:XI.4.3.3 SR2](../../../../standard/1985/section-xi/#xi-4-3-3-sr2)). A RETURN statement may be used only within the range of an output procedure of a SORT or
+MERGE statement for file-name-1 ([§1985:XI.4.3.3 SR3](../../../../standard/1985/section-xi/#xi-4-3-3-sr3)). The range is everything the output procedure executes,
+including the procedures it performs or transfers to ([§1985:XI.4.4.4 GR10](../../../../standard/1985/section-xi/#xi-4-4-4-gr10), [§1985:XI.4.1.4 GR8](../../../../standard/1985/section-xi/#xi-4-1-4-gr8)).
 
-**Syntax rules**
+**What a RETURN statement does**
 
-- `1985-SR-XI.4.3.3-1` [§1985:XI.4.3.3 SR1](../../../../standard/1985/section-xi/#xi-4-3-3-sr1): The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.
-- `1985-SR-XI.4.3.3-2` [§1985:XI.4.3.3 SR2](../../../../standard/1985/section-xi/#xi-4-3-3-sr2): File-name-1 must be described by a sort-merge file description entry in the Data Division.
-- `1985-SR-XI.4.3.3-3` [§1985:XI.4.3.3 SR3](../../../../standard/1985/section-xi/#xi-4-3-3-sr3): A RETURN statement may only be used within the range of an output procedure associated with a SORT or MERGE statement for file-name-1.
+A RETURN statement makes the next record of file-name-1 available in the file's record area. "Next" means next in the
+order the keys of the SORT or MERGE statement define ([§1985:XI.4.3.4 GR2](../../../../standard/1985/section-xi/#xi-4-3-4-gr2)).
 
-**General rules**
+When the SD entry has more than one record description, the records share one storage area, as if each redefined the
+others. After a RETURN, the content of any data item that lies beyond the end of the record just returned is
+undefined ([§1985:XI.4.3.4 GR1](../../../../standard/1985/section-xi/#xi-4-3-4-gr1)).
 
-- `1985-GR-XI.4.3.4-1` [§1985:XI.4.3.4 GR1](../../../../standard/1985/section-xi/#xi-4-3-4-gr1): When the logical records in a file are described with more than one record description, these records automatically share the same storage area; this is equivalent to an implicit redefinition of the area. The contents of any data items which lie beyond the range of the current data record are undefined at the completion of the execution of the RETURN statement.
-- `1985-GR-XI.4.3.4-2` [§1985:XI.4.3.4 GR2](../../../../standard/1985/section-xi/#xi-4-3-4-gr2): The execution of the RETURN statement causes the next existing record in the file referenced by file-name-1, as determined by the keys listed in the SORT or MERGE statement, to be made available in the record area associated with file-name-1. If no next logical record exists in the file referenced by file-name-1, the at end condition exists and control is transferred to imperative-statement-1 of the AT END phrase. Execution continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred according to the rules for that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the RETURN statement and the NOT AT END phrase is ignored, if specified. When the at end condition occurs, execution of the RETURN statement is unsuccessful and the contents of the record area associated with file-name-1 are undefined. After the execution of imperative-statement-1 in the AT END phrase, no RETURN statement may be executed as part of the current output procedure.
-- `1985-GR-XI.4.3.4-3` [§1985:XI.4.3.4 GR3](../../../../standard/1985/section-xi/#xi-4-3-4-gr3): If an at end condition does not occur during the execution of a RETURN statement, then after the record is made available and after executing any implicit move resulting from the presence of an INTO phrase, control is transferred to imperative-statement-2, if specified; otherwise, control is transferred to the end of the RETURN statement.
-- `1985-GR-XI.4.3.4-4` [§1985:XI.4.3.4 GR4](../../../../standard/1985/section-xi/#xi-4-3-4-gr4): The END-RETURN phrase delimits the scope of the RETURN statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-XI.4.3.4-5` [§1985:XI.4.3.4 GR5](../../../../standard/1985/section-xi/#xi-4-3-4-gr5): The INTO phrase may be specified in a RETURN statement: a. If only one record description is subordinate to the sort-merge file description entry, or b. If all record-names associated with file-name-1 and the data item referenced by identifier-1 describe a group item or an elementary alphanumeric item.
-- `1985-GR-XI.4.3.4-6` [§1985:XI.4.3.4 GR6](../../../../standard/1985/section-xi/#xi-4-3-4-gr6): The result of the execution of a RETURN statement with the INTO phrase is equivalent to the application of the following rules in the order specified: a. The execution of the same RETURN statement without the INTO phrase. b. The current record is moved from the record area to the area specified by identifier-1 according to the rules for the MOVE statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified for the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied move is a group move. The implied MOVE statement does not occur if the execution of the RETURN statement was unsuccessful. Any subscripting associated with identifier-1 is evaluated after the record has been read and immediately before it is moved to the data item. The record is available in both the record area and the data item referenced by identifier-1.
+**The AT END and NOT AT END phrases**
+
+When no next record exists, the at end condition exists. The RETURN is unsuccessful, the record area is undefined,
+and control passes to imperative-statement-1. When imperative-statement-1 ends without an explicit transfer of
+control, control passes to the end of the RETURN statement and the NOT AT END phrase is ignored. After the AT END
+phrase has run, the output procedure must not execute another RETURN statement ([§1985:XI.4.3.4 GR2](../../../../standard/1985/section-xi/#xi-4-3-4-gr2)).
+
+When a record is returned, control passes to imperative-statement-2 if the NOT AT END phrase is written, after the
+record is made available and after the move the INTO phrase implies. Otherwise control passes to the end of the
+RETURN statement ([§1985:XI.4.3.4 GR3](../../../../standard/1985/section-xi/#xi-4-3-4-gr3)). The END-RETURN phrase ends the scope of the statement
+([§1985:XI.4.3.4 GR4](../../../../standard/1985/section-xi/#xi-4-3-4-gr4)), so a RETURN with its phrases can be nested in another conditional statement.
+
+**The INTO phrase**
+
+The INTO phrase may be written only when the SD entry has exactly one record description, or when every record name of
+file-name-1 and identifier-1 are group items or elementary alphanumeric items ([§1985:XI.4.3.4 GR5](../../../../standard/1985/section-xi/#xi-4-3-4-gr5)). Identifier-1
+must not share storage with the record area of file-name-1 ([§1985:XI.4.3.3 SR1](../../../../standard/1985/section-xi/#xi-4-3-3-sr1)).
+
+A RETURN with the INTO phrase works as if the program executed the same RETURN without the INTO phrase, and then moved
+the current record to identifier-1 by the rules of the MOVE statement without CORRESPONDING. The size of the current
+record follows the RECORD clause; when the SD entry has a RECORD IS VARYING clause, the move is a group move. No move
+takes place when the RETURN is unsuccessful. Any subscript of identifier-1 is evaluated after the record is returned
+and just before the move. The record is then available both in the record area and in identifier-1
+([§1985:XI.4.3.4 GR6](../../../../standard/1985/section-xi/#xi-4-3-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,7 +93,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**D-SORT-RELEASE-RETURN-RANGE-85**: the compiler checks the range rule of [§1985:XI.4.3.3 SR3](../../../../standard/1985/section-xi/#xi-4-3-3-sr3) when it compiles the
+program. It follows every path the output procedure can take, through PERFORM, GO TO, fall-through and CALL, and
+refuses a RETURN statement that no such path reaches ([COBOL7081](../../../../reference/diagnostics/cobol7081/)). A
+RETURN in a declarative procedure is accepted only when a statement of the range can cause that declarative to run.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -95,8 +118,68 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program first writes three records to the file NAMES, unsorted. The SORT statement takes them from NAMES through
+the USING phrase and sequences them by the descending key ([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2), [§1985:XI.4.4.4 GR9](../../../../standard/1985/section-xi/#xi-4-4-4-gr9)). The output
+procedure then returns them one at a time, in that order, into WS-REC ([§1985:XI.4.3.4 GR2](../../../../standard/1985/section-xi/#xi-4-3-4-gr2),
+[§1985:XI.4.3.4 GR6](../../../../standard/1985/section-xi/#xi-4-3-4-gr6)). The fourth RETURN finds no record, so the AT END phrase runs and the loop ends
+([§1985:XI.4.3.4 GR2](../../../../standard/1985/section-xi/#xi-4-3-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RETDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NAMES ASSIGN TO "NAMES"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NAMES.
+       01  NAME-REC        PIC X(11).
+       SD  SORT-FILE.
+       01  SORT-REC.
+           05  SORT-KEY    PIC 9(3).
+           05  SORT-NAME   PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  WS-REC.
+           05  WS-KEY      PIC 9(3).
+           05  WS-NAME     PIC X(8).
+       01  COUNTER         PIC 9 VALUE 0.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NAMES.
+           MOVE "200BRAVO" TO NAME-REC.
+           WRITE NAME-REC.
+           MOVE "100ALPHA" TO NAME-REC.
+           WRITE NAME-REC.
+           MOVE "300CHARLIE" TO NAME-REC.
+           WRITE NAME-REC.
+           CLOSE NAMES.
+           SORT SORT-FILE ON DESCENDING KEY SORT-KEY
+               USING NAMES
+               OUTPUT PROCEDURE IS SHOW-RECORDS.
+           STOP RUN.
+       SHOW-RECORDS.
+           PERFORM UNTIL END-FLAG = "Y"
+               RETURN SORT-FILE INTO WS-REC
+                   AT END
+                       MOVE "Y" TO END-FLAG
+                       DISPLAY "RETURNED " COUNTER " RECORDS"
+                   NOT AT END
+                       ADD 1 TO COUNTER
+                       DISPLAY WS-KEY " " WS-NAME
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+300 CHARLIE
+200 BRAVO
+100 ALPHA
+RETURNED 3 RECORDS
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.2.13](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SAME clause of the I-O-CONTROL paragraph lets several files share storage. SAME AREA lets files that are never
+open at the same time share all their storage areas. SAME RECORD AREA lets files share the area that holds the current
+logical record, so a record read from one file is at once a record of the others, without a MOVE. SAME SORT AREA and
+SAME SORT-MERGE AREA let sort and merge files share the storage used for sorting and merging.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-19 and XI-4). In the Sequential I-O module the RECORD phrase is a
+high-level specification: the standard prints it in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
 ### Sequential I-O module ([§1985:VII.2.13.2](../../../../standard/1985/section-vii/#vii-2-13-2))
 
@@ -42,45 +41,57 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general formats are shown under Syntax ([§1985:VII.2.13.2](../../../../standard/1985/section-vii/#vii-2-13-2), [§1985:XI.2.5.2](../../../../standard/1985/section-xi/#xi-2-5-2)). The Relative I-O, Indexed I-O
+and Report Writer modules use the Sequential I-O module's SAME clause (see the
+[I-O-CONTROL paragraph](../i-o-control-paragraph/)).
 
-### Sequential I-O module ([§1985:VII.2.13](../../../../standard/1985/section-vii/#vii-2-13))
+**Which files may be named**
 
-**General format**
+Every file named in a SAME clause must be described in the FILE-CONTROL paragraph of the same program
+([§1985:VII.2.13.3 SR1](../../../../standard/1985/section-vii/#vii-2-13-3-sr1), [§1985:XI.2.5.3 SR1](../../../../standard/1985/section-xi/#xi-2-5-3-sr1)), and none may reference an external file connector
+([§1985:VII.2.13.3 SR2](../../../../standard/1985/section-vii/#vii-2-13-3-sr2), [§1985:XI.2.5.3 SR2](../../../../standard/1985/section-xi/#xi-2-5-3-sr2)). The files need not have the same organization or access
+([§1985:VII.2.13.3 SR4](../../../../standard/1985/section-vii/#vii-2-13-3-sr4), [§1985:XI.2.5.3 SR6](../../../../standard/1985/section-xi/#xi-2-5-3-sr6)). A sort or merge file may appear in a SAME clause only with the
+RECORD, SORT or SORT-MERGE phrase ([§1985:XI.2.5.3 SR4](../../../../standard/1985/section-xi/#xi-2-5-3-sr4)). SORT and SORT-MERGE mean the same thing
+([§1985:XI.2.5.3 SR3](../../../../standard/1985/section-xi/#xi-2-5-3-sr3)).
 
-- `1985-FMT-VII.2.13.2` [§1985:VII.2.13.2](../../../../standard/1985/section-vii/#vii-2-13-2): the general format (see Syntax)
+**More than one SAME clause**
 
-**Syntax rules**
+A program may have several SAME clauses, within these limits ([§1985:VII.2.13.3 SR3](../../../../standard/1985/section-vii/#vii-2-13-3-sr3), [§1985:XI.2.5.3 SR5](../../../../standard/1985/section-xi/#xi-2-5-3-sr5)):
 
-- `1985-SR-VII.2.13.3-1` [§1985:VII.2.13.3 SR1](../../../../standard/1985/section-vii/#vii-2-13-3-sr1): File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.
-- `1985-SR-VII.2.13.3-2` [§1985:VII.2.13.3 SR2](../../../../standard/1985/section-vii/#vii-2-13-3-sr2): File-name-1 and file-name-2 may not reference an external file connector.
-- `1985-SR-VII.2.13.3-3` [§1985:VII.2.13.3 SR3](../../../../standard/1985/section-vii/#vii-2-13-3-sr3): More than one SAME clause may be included in the program, subject to the following restrictions: a. A file-name must not appear in more than one SAME AREA clause. b. A file-name must not appear in more than one SAME RECORD AREA clause. c. If one or more file-names of a SAME AREA clause appear in a SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause. However, additional file-names not appearing in that SAME AREA clause may also appear in that SAME RECORD AREA clause. The rule that only one of the files mentioned in a SAME AREA clause can be open at any given time takes precedence over the rule that all files mentioned in a SAME RECORD AREA clause can be open at any given time.
-- `1985-SR-VII.2.13.3-4` [§1985:VII.2.13.3 SR4](../../../../standard/1985/section-vii/#vii-2-13-3-sr4): The files referenced in the SAME AREA or SAME RECORD AREA clause need not all have the same organization or access.
+- A file-name appears in at most one SAME AREA clause, and in at most one SAME RECORD AREA clause.
+- A sort or merge file appears in at most one SAME SORT AREA or SAME SORT-MERGE AREA clause.
+- When some files of a SAME AREA clause appear in a SAME RECORD AREA clause, all the files of that SAME AREA clause
+  must appear in it; the SAME RECORD AREA clause may name other files too. The rule that only one file of a SAME AREA
+  clause may be open at a time takes precedence over the rule that all files of a SAME RECORD AREA clause may be open
+  together.
+- When a file that is not a sort or merge file appears in a SAME AREA or SAME RECORD AREA clause and in one or more
+  SAME SORT AREA or SAME SORT-MERGE AREA clauses, all the files of the first clause must be named in the sort clauses.
 
-**General rules**
+**SAME AREA**
 
-- `1985-GR-VII.2.13.4-1` [§1985:VII.2.13.4 GR1](../../../../standard/1985/section-vii/#vii-2-13-4-gr1): The SAME AREA clause specifies that two or more files referenced by file-name-1, file-name-2 that do not represent sort or merge files are to use the same memory area during processing. The area being shared includes all storage areas assigned to the files referenced by file-name-1, file-name-2; therefore, it is not valid to have more than one of these files in the open mode at the same time. (See syntax rule 3c above.)
-- `1985-GR-VII.2.13.4-2` [§1985:VII.2.13.4 GR2](../../../../standard/1985/section-vii/#vii-2-13-4-gr2): The SAME RECORD AREA clause specifies that two or more files referenced by file-name-1, file-name-2 are to use the same memory area for processing of the current logical record. All of these files may be in the open mode at the same time. A logical record in the SAME RECORD AREA is considered as a logical record of each file open in the output mode whose file-name appears in this SAME RECORD AREA clause and of the most recently read file open in the input mode whose file-name appears in this SAME RECORD AREA clause. This is equivalent to an implicit redefinition of the area, i.e., records are aligned on the leftmost character position.
+SAME AREA makes the named files, none of them a sort or merge file, use the same memory area during processing. The
+shared area includes all storage areas assigned to the files, so no more than one of them may be open at the same time
+([§1985:VII.2.13.4 GR1](../../../../standard/1985/section-vii/#vii-2-13-4-gr1)).
 
-### Sort-Merge module ([§1985:XI.2.5](../../../../standard/1985/section-xi/#xi-2-5))
+**SAME RECORD AREA**
 
-**General format**
+SAME RECORD AREA makes the named files use the same memory area for the current logical record, and all of them may be
+open at the same time. The record in the area is a logical record of each named file open in the output mode, and of
+the named file open in the input mode that was read most recently. The effect is an implicit redefinition of the area:
+the records are aligned on the leftmost character position ([§1985:VII.2.13.4 GR2](../../../../standard/1985/section-vii/#vii-2-13-4-gr2), [§1985:XI.2.5.4 GR1](../../../../standard/1985/section-xi/#xi-2-5-4-gr1)).
 
-- `1985-FMT-XI.2.5.2` [§1985:XI.2.5.2](../../../../standard/1985/section-xi/#xi-2-5-2): the general format (see Syntax)
+**SAME SORT AREA and SAME SORT-MERGE AREA**
 
-**Syntax rules**
+At least one of the named files must be a sort or merge file ([§1985:XI.2.5.4 GR2](../../../../standard/1985/section-xi/#xi-2-5-4-gr2)). The clause shares storage in
+these ways:
 
-- `1985-SR-XI.2.5.3-1` [§1985:XI.2.5.3 SR1](../../../../standard/1985/section-xi/#xi-2-5-3-sr1): Each file-name specified in the SAME RECORD/SORT/SORT-MERGE AREA clause must be specified in the FILE-CONTROL paragraph of the same program.
-- `1985-SR-XI.2.5.3-2` [§1985:XI.2.5.3 SR2](../../../../standard/1985/section-xi/#xi-2-5-3-sr2): File-name-1 and file-name-2 may not reference an external file connector.
-- `1985-SR-XI.2.5.3-3` [§1985:XI.2.5.3 SR3](../../../../standard/1985/section-xi/#xi-2-5-3-sr3): SORT and SORT-MERGE are equivalent.
-- `1985-SR-XI.2.5.3-4` [§1985:XI.2.5.3 SR4](../../../../standard/1985/section-xi/#xi-2-5-3-sr4): A file-name that represents a sort or merge file must not appear in the SAME clause unless the SORT, SORT-MERGE, or RECORD phrase is used.
-- `1985-SR-XI.2.5.3-5` [§1985:XI.2.5.3 SR5](../../../../standard/1985/section-xi/#xi-2-5-3-sr5): More than one SAME clause may be included in the program, subject to the following restrictions: a. A file-name must not appear in more than one SAME RECORD AREA clause. b. A file-name that represents a sort or merge file must not appear in more than one SAME SORT AREA or SAME SORT-MERGE AREA clause. c. If a file-name that does not represent a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).
-- `1985-SR-XI.2.5.3-6` [§1985:XI.2.5.3 SR6](../../../../standard/1985/section-xi/#xi-2-5-3-sr6): The files referenced in the SAME RECORD/SORT/SORT-MERGE AREA clause need not all have the same organization or access.
-
-**General rules**
-
-- `1985-GR-XI.2.5.4-1` [§1985:XI.2.5.4 GR1](../../../../standard/1985/section-xi/#xi-2-5-4-gr1): The SAME RECORD AREA clause specifies that two or more files referenced by file-name-1, file-name-2 are to use the same memory area for processing of the current logical record. All of these files may be in the open mode at the same time. A logical record in the SAME RECORD AREA is considered as a logical record of each file open in the output mode whose file-name appears in this SAME RECORD AREA clause and of the most recently read file open in the input mode whose file-name appears in this SAME RECORD AREA clause. This is equivalent to an implicit redefinition of the area, i.e., records are aligned on the leftmost character position.
-- `1985-GR-XI.2.5.4-2` [§1985:XI.2.5.4 GR2](../../../../standard/1985/section-xi/#xi-2-5-4-gr2): If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one of the file-names must represent a sort or merge file. This clause specifies that storage is shared as follows: a. The SAME SORT AREA or SAME SORT-MERGE AREA clause specifies a memory area which will be made available for use in sorting or merging each sort or merge file named. Thus any memory area allocated for the sorting or merging of a sort or merge file is available for reuse in sorting or merging any of the other sort or merge files. b. In addition, storage areas assigned to files that do not represent sort or merge files may be allocated as needed for sorting or merging the sort or merge files named in the SAME SORT AREA or SAME SORT-MERGE AREA clause. The extent of such allocation will be specified by the implementor. c. Files other than sort or merge files do not share the same storage area with each other. For these files to share the same storage area with each other, the program must contain a SAME AREA or SAME RECORD AREA clause specifying file-names associated with these files. d. During the execution of a SORT or MERGE statement that refers to a sort or merge file named in this clause, any non sort or merge files associated with file-names named in this clause must not be in the open mode.
+- The memory area used to sort or merge one named sort or merge file may be reused for any other.
+- The storage areas of the named files that are not sort or merge files may be used for sorting or merging, to an
+  extent the implementor specifies.
+- The files that are not sort or merge files do not share storage with each other because of this clause; for that
+  they need a SAME AREA or SAME RECORD AREA clause.
+- While a SORT or MERGE statement for a named sort or merge file runs, no named file that is not a sort or merge file
+  may be open.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -99,7 +110,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-169** (the extent of allocation of [§1985:XI.2.5.4 GR2](../../../../standard/1985/section-xi/#xi-2-5-4-gr2)): none. A file that is not a sort or merge file
+never lends its storage to a SORT or MERGE; sorting uses the run time's own memory. A program that names a file in a
+SAME SORT AREA clause reads and writes it as it would without the clause.
 
+**D-SORT-GIVING-SAME-85**: the SORT statement's rule that its GIVING files may not be named in the same SAME clause
+([§1985:XI.4.4.3 SR9](../../../../standard/1985/section-xi/#xi-4-4-3-sr9)) covers SAME RECORD AREA at COBOL-85, so two GIVING files of one SORT in one SAME RECORD AREA
+clause are refused ([COBOL1757](../../../../reference/diagnostics/cobol1757/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -116,8 +133,48 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+IN-FILE and OUT-FILE share one record area. After the READ, the record read from IN-FILE is also the record of
+OUT-FILE, which is open in the output mode, so OUT-REC shows it with no MOVE ([§1985:VII.2.13.4 GR2](../../../../standard/1985/section-vii/#vii-2-13-4-gr2)). The WRITE then
+writes the same record to OUT-FILE.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMEDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "SAMEIN.DAT".
+           SELECT OUT-FILE ASSIGN TO "SAMEOUT.DAT".
+       I-O-CONTROL.
+           SAME RECORD AREA FOR IN-FILE OUT-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-REC          PIC X(11).
+       FD  OUT-FILE.
+       01  OUT-REC         PIC X(11).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT IN-FILE.
+           MOVE "SHARED AREA" TO IN-REC.
+           WRITE IN-REC.
+           CLOSE IN-FILE.
+           OPEN INPUT IN-FILE OUTPUT OUT-FILE.
+           READ IN-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY OUT-REC.
+           WRITE OUT-REC.
+           CLOSE IN-FILE OUT-FILE.
+           OPEN INPUT OUT-FILE.
+           READ OUT-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY "COPIED: " OUT-REC.
+           CLOSE OUT-FILE.
+           STOP RUN.
+```
+
+```text
+SHARED AREA
+COPIED: SHARED AREA
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

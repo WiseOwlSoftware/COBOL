@@ -11,18 +11,15 @@ Defined in Nucleus module ([§1985:VI.4.3](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SOURCE-COMPUTER paragraph names the computer on which the program is compiled. Its one effective clause is WITH
+DEBUGGING MODE, which decides whether the program's debugging lines (lines with `D` in the indicator area) are compiled
+as source or as comments.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VI-10).
 
 <pre style="line-height:1">
 <u>SOURCE-COMPUTER</u>. [ computer-name [ WITH <u>DEBUGGING</u> <u>MODE</u> ] . ]
@@ -32,27 +29,23 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.4.3.2](../../../../standard/1985/section-vi-4/#vi-4-3-2)). The paragraph describes the computer on which the
+program is to be compiled ([§1985:VI.4.3.1 p1](../../../../standard/1985/section-vi-4/#vi-4-3-1-p1)). Computer-name is a system-name ([§1985:VI.4.3.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-3-3-sr1)).
 
-**General rules**
+**Which computer is the source computer**
 
-- `1985-GR-VI.4.3.1-p1` [§1985:VI.4.3.1 p1](../../../../standard/1985/section-vi-4/#vi-4-3-1-p1): The SOURCE-COMPUTER paragraph provides a means of describing the computer upon which the program is to be compiled.
+The clauses of the paragraph apply to the program that specifies them, explicitly or implicitly, and to every program
+contained within it ([§1985:VI.4.3.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr1)). When neither the program nor a program that contains it has a
+SOURCE-COMPUTER paragraph, the computer that compiles the program is the source computer ([§1985:VI.4.3.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr2)). The
+same holds when the paragraph is written without a source-computer-entry ([§1985:VI.4.3.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr3)).
 
-**General format**
+**Debugging lines**
 
-- `1985-FMT-VI.4.3.2` [§1985:VI.4.3.2](../../../../standard/1985/section-vi-4/#vi-4-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.4.3.3-1` [§1985:VI.4.3.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-3-3-sr1): Computer-name is a system-name.
-
-**General rules**
-
-- `1985-GR-VI.4.3.4-1` [§1985:VI.4.3.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr1): All clauses of the SOURCE-COMPUTER paragraph apply to the program in which they are explicitly or implicitly specified and to any program contained within that program.
-- `1985-GR-VI.4.3.4-2` [§1985:VI.4.3.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr2): When the SOURCE-COMPUTER paragraph is not specified and the program is not contained within a program including a SOURCE-COMPUTER paragraph, the computer on which the source program is being compiled is the source computer.
-- `1985-GR-VI.4.3.4-3` [§1985:VI.4.3.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr3): When the SOURCE-COMPUTER paragraph is specified, but the source-computer-entry is not specified, the computer upon which the source program is being compiled is the source computer.
-- `1985-GR-VI.4.3.4-4` [§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4): If the WITH DEBUGGING MODE clause is specified in a program, all debugging lines are compiled as specified in this presentation of the Nucleus module. (See page VI-141, Debugging in the Nucleus Module.)
-- `1985-GR-VI.4.3.4-5` [§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5): If the WITH DEBUGGING MODE clause is not specified in a program and the program is not contained within a program including a WITH DEBUGGING MODE clause, any debugging lines are compiled as if they were comment lines.
+With the WITH DEBUGGING MODE clause, the program's debugging lines are compiled as source, as the debugging
+presentation of the Nucleus module describes ([§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4), [§1985:VI.7.3](../../../../standard/1985/section-vi-7/#vi-7-3)). Without the clause, in the
+program and in every program that contains it, debugging lines are compiled as comment lines
+([§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)). The [WITH DEBUGGING MODE clause](../with-debugging-mode-clause/) page gives the clause's
+effect on debugging sections.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -64,7 +57,17 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-198** (system-names): a computer-name is any COBOL word of up to 30 characters that is not all digits. It
+identifies nothing: WiseOwl COBOL compiles on whatever computer runs the compiler, whether the name is written or not.
 
+**D-DEBUG**: a debugging line is compiled as source when the SOURCE-COMPUTER paragraph of its program says WITH
+DEBUGGING MODE, and as a comment otherwise. The clause applies to its program and the programs contained in it, never
+to a separate program in the same source file. WiseOwl COBOL also enforces the two rules of [§1985:VI.7.3](../../../../standard/1985/section-vi-7/#vi-7-3): a
+debugging line before the end of the OBJECT-COMPUTER paragraph (or, with no such paragraph, before the Data or
+Procedure Division) is refused ([COBOL7060](../../../../reference/diagnostics/cobol7060/)), and so is a program that
+is not syntactically correct both with and without its debugging lines as comments
+([COBOL7061](../../../../reference/diagnostics/cobol7061/)). The library text of a COPY statement that begins on a
+debugging line is debugging lines too.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -86,8 +89,25 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program has no WITH DEBUGGING MODE clause, so its debugging line, marked `D` in column 7, is a comment line
+([§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)). Only the first DISPLAY runs.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WORKSTATION.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           DISPLAY "ALWAYS SHOWN".
+      D    DISPLAY "DEBUGGING LINE".
+           STOP RUN.
+```
+
+```text
+ALWAYS SHOWN
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

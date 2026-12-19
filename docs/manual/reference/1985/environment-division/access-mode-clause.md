@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.2.4](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ACCESS MODE clause says how the program reaches the records of a file: one after another in the order the file
+organization defines (sequential access), directly by key (random access), or both in the same OPEN (dynamic access). A
+sequential file allows only sequential access. A relative file names its relative key in this clause; an indexed file
+names its keys in the RECORD KEY and ALTERNATE RECORD KEY clauses.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-9, VIII-10 and IX-10). The parts between double bars (║) are boxed in the
+printed standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.2.4.2](../../../../standard/1985/section-vii/#vii-2-4-2))
 
@@ -33,11 +32,11 @@ This general format is the transcription's. A writer has not yet checked it agai
 ### Relative I-O module ([§1985:VIII.2.4.2](../../../../standard/1985/section-viii/#viii-2-4-2))
 
 <pre style="line-height:1">
-               ╭ <u>SEQUENTIAL</u> [ <u>RELATIVE</u> KEY IS data-name-1 ] ╮
-<u>ACCESS</u> MODE IS │                                            │
-               ┤ ╭   <u>RANDOM</u>  ╮                              ├
-               │ ┤           ├ <u>RELATIVE</u> KEY IS data-name-1  │
-               ╰ ╰ ║ <u>DYNAMIC</u> ╯ ║                            ╯
+               ╭ <u>SEQUENTIAL</u> [ <u>RELATIVE</u> KEY IS data-name-1 ]  ╮
+               │                                             │
+<u>ACCESS</u> MODE IS ┤ ╭ <u>RANDOM</u>      ╮                               ├
+               │ ┤             ├ <u>RELATIVE</u> KEY IS data-name-1   │
+               ╰ ╰ ║<u>DYNAMIC</u>║ ╯                               ╯
 </pre>
 
 ### Indexed I-O module ([§1985:IX.2.4.2](../../../../standard/1985/section-ix/#ix-2-4-2))
@@ -45,77 +44,58 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
                ╭ <u>SEQUENTIAL</u> ╮
 <u>ACCESS</u> MODE IS ┤ <u>RANDOM</u>     ├
-               ╰║<u>DYNAMIC</u>║   ╯
+               ╰ ║<u>DYNAMIC</u>║  ╯
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause specifies the order in which the program accesses the records of the file ([§1985:VII.2.4.1 p1](../../../../standard/1985/section-vii/#vii-2-4-1-p1),
+[§1985:VIII.2.4.1 p1](../../../../standard/1985/section-viii/#viii-2-4-1-p1)). Its general format differs by organization, as shown under Syntax ([§1985:VII.2.4.2](../../../../standard/1985/section-vii/#vii-2-4-2),
+[§1985:VIII.2.4.2](../../../../standard/1985/section-viii/#viii-2-4-2), [§1985:IX.2.4.2](../../../../standard/1985/section-ix/#ix-2-4-2)).
 
-### Sequential I-O module ([§1985:VII.2.4](../../../../standard/1985/section-vii/#vii-2-4))
+**When the clause is omitted**
 
-**General rules**
+Without an ACCESS MODE clause the file has sequential access, whatever its organization ([§1985:VII.2.4.3 GR1](../../../../standard/1985/section-vii/#vii-2-4-3-gr1),
+[§1985:VIII.2.4.4 GR1](../../../../standard/1985/section-viii/#viii-2-4-4-gr1), [§1985:IX.2.4.4 GR1](../../../../standard/1985/section-ix/#ix-2-4-4-gr1)).
 
-- `1985-GR-VII.2.4.1-p1` [§1985:VII.2.4.1 p1](../../../../standard/1985/section-vii/#vii-2-4-1-p1): The ACCESS MODE clause specifies the order in which records are to be accessed in the file.
+**Sequential access**
 
-**General format**
+Records are accessed in the sequence the file organization dictates ([§1985:VII.2.4.3 GR2](../../../../standard/1985/section-vii/#vii-2-4-3-gr2), [§1985:VIII.2.4.4 GR2](../../../../standard/1985/section-viii/#viii-2-4-4-gr2),
+[§1985:IX.2.4.4 GR2](../../../../standard/1985/section-ix/#ix-2-4-4-gr2)):
 
-- `1985-FMT-VII.2.4.2` [§1985:VII.2.4.2](../../../../standard/1985/section-vii/#vii-2-4-2): the general format (see Syntax)
+- in a sequential file, the order in which WRITE statements placed the records when the file was created or extended;
+- in a relative file, ascending relative record number, counting only the records that exist;
+- in an indexed file, ascending value of the current key of reference, in the collating sequence of the file.
 
-**General rules**
+**Random and dynamic access**
 
-- `1985-GR-VII.2.4.3-1` [§1985:VII.2.4.3 GR1](../../../../standard/1985/section-vii/#vii-2-4-3-gr1): If the ACCESS MODE clause is not specified, sequential access is assumed.
-- `1985-GR-VII.2.4.3-2` [§1985:VII.2.4.3 GR2](../../../../standard/1985/section-vii/#vii-2-4-3-gr2): Records in the file are accessed in the sequence dictated by the file organization. For sequential files this sequence is specified by predecessor-successor record relationships established by the execution of WRITE statements when the file is created or extended.
-- `1985-GR-VII.2.4.3-3` [§1985:VII.2.4.3 GR3](../../../../standard/1985/section-vii/#vii-2-4-3-gr3): If the associated file connector is an external file connector, every file control entry in the run unit which is associated with that file connector must specify the same access mode.
+With random access, the program chooses the record by a key value: the relative key data item of a relative file
+([§1985:VIII.2.4.4 GR3](../../../../standard/1985/section-viii/#viii-2-4-4-gr3)), or a record key data item of an indexed file ([§1985:IX.2.4.4 GR3](../../../../standard/1985/section-ix/#ix-2-4-4-gr3)). With dynamic access
+the program may use sequential and random access on the same file ([§1985:VIII.2.4.4 GR4](../../../../standard/1985/section-viii/#viii-2-4-4-gr4), [§1985:IX.2.4.4 GR4](../../../../standard/1985/section-ix/#ix-2-4-4-gr4)).
+Dynamic access is a high-level feature.
 
-### Relative I-O module ([§1985:VIII.2.4](../../../../standard/1985/section-viii/#viii-2-4))
+A file named in the USING or GIVING phrase of a SORT or MERGE statement must not have random access
+([§1985:VIII.2.4.3 SR4](../../../../standard/1985/section-viii/#viii-2-4-3-sr4), [§1985:IX.2.4.3 SR1](../../../../standard/1985/section-ix/#ix-2-4-3-sr1)).
 
-**General rules**
+**The relative key**
 
-- `1985-GR-VIII.2.4.1-p1` [§1985:VIII.2.4.1 p1](../../../../standard/1985/section-viii/#viii-2-4-1-p1): The ACCESS MODE clause specifies the order in which records are to be accessed in the file.
+Every record of a relative file has a relative record number: its ordinal position in the file, 1 for the first
+logical record, then 2, 3, 4 and so on ([§1985:VIII.2.4.4 GR5](../../../../standard/1985/section-viii/#viii-2-4-4-gr5)). The RELATIVE KEY phrase names data-name-1, the item
+through which the program and the mass storage control system exchange that number ([§1985:VIII.2.4.4 GR6](../../../../standard/1985/section-viii/#viii-2-4-4-gr6)). It is
+the relative key data item of every input-output statement on the file ([§1985:VIII.2.4.4 GR7](../../../../standard/1985/section-viii/#viii-2-4-4-gr7)).
 
-**General format**
+Data-name-1 may be qualified ([§1985:VIII.2.4.3 SR1](../../../../standard/1985/section-viii/#viii-2-4-3-sr1)). It must be an unsigned integer data item whose picture has no
+symbol P ([§1985:VIII.2.4.3 SR2](../../../../standard/1985/section-viii/#viii-2-4-3-sr2)), and it must not be part of a record description of the same file
+([§1985:VIII.2.4.3 SR3](../../../../standard/1985/section-viii/#viii-2-4-3-sr3)). The phrase is required for random and dynamic access. With sequential access it is
+optional, except that a relative file that a START statement refers to must specify it ([§1985:VIII.2.4.3 SR5](../../../../standard/1985/section-viii/#viii-2-4-3-sr5)).
 
-- `1985-FMT-VIII.2.4.2` [§1985:VIII.2.4.2](../../../../standard/1985/section-viii/#viii-2-4-2): the general format (see Syntax)
+**External files**
 
-**Syntax rules**
-
-- `1985-SR-VIII.2.4.3-1` [§1985:VIII.2.4.3 SR1](../../../../standard/1985/section-viii/#viii-2-4-3-sr1): Data-name-1 may be qualified.
-- `1985-SR-VIII.2.4.3-2` [§1985:VIII.2.4.3 SR2](../../../../standard/1985/section-viii/#viii-2-4-3-sr2): Data-name-1 must reference an unsigned integer data item whose description does not contain the PICTURE symbol 'P'.
-- `1985-SR-VIII.2.4.3-3` [§1985:VIII.2.4.3 SR3](../../../../standard/1985/section-viii/#viii-2-4-3-sr3): Data-name-1 must not be defined in a record description entry associated with that file-name.
-- `1985-SR-VIII.2.4.3-4` [§1985:VIII.2.4.3 SR4](../../../../standard/1985/section-viii/#viii-2-4-3-sr4): The ACCESS MODE IS RANDOM clause must not be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement.
-- `1985-SR-VIII.2.4.3-5` [§1985:VIII.2.4.3 SR5](../../../../standard/1985/section-viii/#viii-2-4-3-sr5): If a relative file is referenced by a START statement, the RELATIVE KEY phrase within the ACCESS MODE clause must be specified for that file.
-
-**General rules**
-
-- `1985-GR-VIII.2.4.4-1` [§1985:VIII.2.4.4 GR1](../../../../standard/1985/section-viii/#viii-2-4-4-gr1): If the ACCESS MODE clause is not specified, sequential access is assumed.
-- `1985-GR-VIII.2.4.4-2` [§1985:VIII.2.4.4 GR2](../../../../standard/1985/section-viii/#viii-2-4-4-gr2): If the access mode is sequential, records in the file are accessed in the sequence dictated by the file organization. For relative files this sequence is the order of ascending relative record numbers of existing records in the file.
-- `1985-GR-VIII.2.4.4-3` [§1985:VIII.2.4.4 GR3](../../../../standard/1985/section-viii/#viii-2-4-4-gr3): If the access mode is random, the value of the relative key data item for relative files indicates the record to be accessed.
-- `1985-GR-VIII.2.4.4-4` [§1985:VIII.2.4.4 GR4](../../../../standard/1985/section-viii/#viii-2-4-4-gr4): If the access mode is dynamic, records in the file may be accessed sequentially and/or randomly.
-- `1985-GR-VIII.2.4.4-5` [§1985:VIII.2.4.4 GR5](../../../../standard/1985/section-viii/#viii-2-4-4-gr5): All records stored in a relative file are uniquely identified by relative record numbers. The relative record number of a given record specifies the record's logical ordinal position in the file. The first logical record has a relative record number of 1, and subsequent logical records have relative record numbers of 2, 3, 4, ... .
-- `1985-GR-VIII.2.4.4-6` [§1985:VIII.2.4.4 GR6](../../../../standard/1985/section-viii/#viii-2-4-4-gr6): The data item specified by data-name-1 is used to communicate a relative record number between the user and the mass storage control system (MSCS).
-- `1985-GR-VIII.2.4.4-7` [§1985:VIII.2.4.4 GR7](../../../../standard/1985/section-viii/#viii-2-4-4-gr7): The relative key data item associated with the execution of an input-output statement is the data item referenced by data-name-1 in the ACCESS MODE clause.
-- `1985-GR-VIII.2.4.4-8` [§1985:VIII.2.4.4 GR8](../../../../standard/1985/section-viii/#viii-2-4-4-gr8): If the associated file connector is an external file connector, every file control entry in the run unit which is associated with that file connector must specify the same access mode. In addition, data-name-1 must reference an external data item and the RELATIVE KEY phrase in each associated file control entry must reference that same external data item in each case.
-
-### Indexed I-O module ([§1985:IX.2.4](../../../../standard/1985/section-ix/#ix-2-4))
-
-**General format**
-
-- `1985-FMT-IX.2.4.2` [§1985:IX.2.4.2](../../../../standard/1985/section-ix/#ix-2-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.2.4.3-1` [§1985:IX.2.4.3 SR1](../../../../standard/1985/section-ix/#ix-2-4-3-sr1): The ACCESS MODE IS RANDOM clause must not be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement.
-
-**General rules**
-
-- `1985-GR-IX.2.4.4-1` [§1985:IX.2.4.4 GR1](../../../../standard/1985/section-ix/#ix-2-4-4-gr1): If the ACCESS MODE clause is not specified, sequential access is assumed.
-- `1985-GR-IX.2.4.4-2` [§1985:IX.2.4.4 GR2](../../../../standard/1985/section-ix/#ix-2-4-4-gr2): If the access mode is sequential, records in the file are accessed in the sequence dictated by the file organization. For indexed files this sequence is ascending within a given key of reference according to the collating sequence of the file.
-- `1985-GR-IX.2.4.4-3` [§1985:IX.2.4.4 GR3](../../../../standard/1985/section-ix/#ix-2-4-4-gr3): If the access mode is random, the value of a record key data item for indexed files indicates the record to be accessed.
-- `1985-GR-IX.2.4.4-4` [§1985:IX.2.4.4 GR4](../../../../standard/1985/section-ix/#ix-2-4-4-gr4): If the access mode is dynamic, records in the file may be accessed sequentially and/or randomly.
-- `1985-GR-IX.2.4.4-5` [§1985:IX.2.4.4 GR5](../../../../standard/1985/section-ix/#ix-2-4-4-gr5): If the associated file connector is an external file connector, every file control entry in the run unit which is associated with that file connector must specify the same access mode.
+When the file connector is external, every file control entry in the run unit for that connector must specify the same
+access mode ([§1985:VII.2.4.3 GR3](../../../../standard/1985/section-vii/#vii-2-4-3-gr3), [§1985:IX.2.4.4 GR5](../../../../standard/1985/section-ix/#ix-2-4-4-gr5)). For a relative file, data-name-1 must also be an
+external data item, and every such entry must name that same item in its RELATIVE KEY phrase ([§1985:VIII.2.4.4 GR8](../../../../standard/1985/section-viii/#viii-2-4-4-gr8)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -131,7 +111,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor choice for this clause. The run unit's rules for an external file
+connector (section 3.6 of the conformance statement) are checked within one compilation group: two entries for one
+external connector that specify different access modes, or a RELATIVE KEY item that is not external or not the same
+item, are refused ([COBOL6847](../../../../reference/diagnostics/cobol6847/),
+[COBOL1624](../../../../reference/diagnostics/cobol1624/),
+[COBOL1575](../../../../reference/diagnostics/cobol1575/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -149,8 +134,71 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A relative file with dynamic access. The program writes records 5 and 2 at the relative record numbers it moves to the
+relative key ([§1985:VIII.2.4.4 GR3](../../../../standard/1985/section-viii/#viii-2-4-4-gr3)), reads record 5 directly, and fails to read record 3, which does not exist:
+I-O status 23, from the relative I-O status list ([§1985:VIII.1.3.4](../../../../standard/1985/section-viii/#viii-1-3-4)). After a new OPEN, sequential reads return the
+existing records in ascending relative record number ([§1985:VIII.2.4.4 GR2](../../../../standard/1985/section-viii/#viii-2-4-4-gr2)), and each sequential READ moves the
+record's number to the relative key ([§1985:VIII.4.5.4 GR14](../../../../standard/1985/section-viii/#viii-4-5-4-gr14)). The third READ finds no next record: status 10.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REL-FILE ASSIGN TO "RELDEMO"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS REL-NUM
+               FILE STATUS IS REL-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REL-FILE.
+       01  REL-REC         PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  REL-NUM         PIC 9(4).
+       01  REL-STATUS      PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT REL-FILE.
+           MOVE 5 TO REL-NUM.
+           MOVE "FIFTH" TO REL-REC.
+           WRITE REL-REC
+               INVALID KEY DISPLAY "WRITE FAILED: " REL-STATUS.
+           MOVE 2 TO REL-NUM.
+           MOVE "SECOND" TO REL-REC.
+           WRITE REL-REC
+               INVALID KEY DISPLAY "WRITE FAILED: " REL-STATUS.
+           CLOSE REL-FILE.
+           OPEN INPUT REL-FILE.
+           MOVE 5 TO REL-NUM.
+           READ REL-FILE
+               INVALID KEY DISPLAY "NOT FOUND: " REL-STATUS.
+           DISPLAY "RANDOM READ OF 5: " REL-REC.
+           MOVE 3 TO REL-NUM.
+           READ REL-FILE
+               INVALID KEY DISPLAY "RANDOM READ OF 3: " REL-STATUS.
+           CLOSE REL-FILE.
+           OPEN INPUT REL-FILE.
+           READ REL-FILE NEXT RECORD
+               AT END DISPLAY "UNEXPECTED END".
+           DISPLAY "NEXT: " REL-NUM " " REL-REC.
+           READ REL-FILE NEXT RECORD
+               AT END DISPLAY "UNEXPECTED END".
+           DISPLAY "NEXT: " REL-NUM " " REL-REC.
+           READ REL-FILE NEXT RECORD
+               AT END DISPLAY "AT END: " REL-STATUS.
+           CLOSE REL-FILE.
+           STOP RUN.
+```
+
+```text
+RANDOM READ OF 5: FIFTH
+RANDOM READ OF 3: 23
+NEXT: 0002 SECOND
+NEXT: 0005 FIFTH
+AT END: 10
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
