@@ -442,37 +442,40 @@ public static partial class CobolIntrinsics
 
     private static byte[] HexDigitsToBytes(string s)
     {
-        // ⛔ ONLY the TRAILING image pad, only SPACE: a LEADING space is
-        // content, not padding, and falls through HexVal to the non-digit raise below — a symmetric
-        // Trim() would silently convert "  41" as if it were "41". ⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS
-        // IN DATA (§2023:8.3.3.1):
-        // "The hexadecimal digits are the basic digits '0' through '9' and the basic letters 'A' through
-        // 'F'" — §2023:8.1.3.1 Table 1 makes basic letters the CAPITALS, and §2023:8.1.3.2 GR3a's case-folding covers
-        // compilation-group TEXT (X"4a" in SOURCE is legal via CobolLiteral's decode), not runtime data.
-        string t = s.TrimEnd(' ');
-        // A malformed HEX source VIOLATES argument rule SR4 (§2023:15.19.3) — that is a FATAL EC-ARGUMENT-FUNCTION
-        // (the §2023:15.3 argument-rule default), NOT the nonfatal EC-DATA-CONVERSION (which is only for an untranslatable
-        // RESULT value, §2023:15.19.4 RV1/r3). ArgumentError throws when checking is on; else the implementor-defined
-        // pad/zero result stands.
-        // An all-space source has NO digits — §2023:15.19.3 AR4's "a valid string of hexadecimal digits" is violated
-        // (NOT r1: the ITEM is not zero length — citing the zero-length rule here would be a mis-citation).
-        if (t.Length == 0)
-        {
-            Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source contains no hexadecimal digits (§2023:15.19.3 rule 4)");
-            return [];
-        }
-        if ((t.Length & 1) != 0)                                     // SR4 — complete bytes ⇒ an even digit count
-        { Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source is not a whole number of bytes (§2023:15.19.3 AR4)"); t += "0"; }
+        // §2023:15.19.3 AR4: argument-1 "shall be a valid string of hexadecimal digits of display or national usage
+        // representing complete bytes". A violation is the FATAL EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), NOT the nonfatal
+        // EC-DATA-CONVERSION (which is only for an untranslatable RESULT value, §2023:15.19.4 RV1/r3). ArgumentError throws
+        // when checking is on; else the documented result stands: a non-digit reads as 0 and an odd final digit is padded
+        // with 0. A zero-length source never reaches here (AR1's screen at the top of Convert).
+        if (ConvertHexSourceViolation(s) is { } bad)
+            Exceptions.ExceptionState.ArgumentError($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
+        string t = (s.Length & 1) != 0 ? s + "0" : s;
         var b = new byte[t.Length / 2];
         for (int i = 0; i < b.Length; i++)
-        {
-            int hi = HexVal(t[2 * i]), lo = HexVal(t[2 * i + 1]);
-            if (hi < 0 || lo < 0)
-            { Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source has a non-hex digit (§2023:15.19.3 AR4)"); hi = hi < 0 ? 0 : hi; lo = lo < 0 ? 0 : lo; }
-            b[i] = (byte)((hi << 4) | lo);
-        }
+            b[i] = (byte)((Math.Max(HexVal(t[2 * i]), 0) << 4) | Math.Max(HexVal(t[2 * i + 1]), 0));
         return b;
     }
+
+    /// <summary>⛔ THE ONE COPY OF §2023:15.19.3 AR4's VALUE HALF: "When the source-format is HEX, argument-1 shall be a valid
+    /// string of hexadecimal digits of display or national usage representing complete bytes." Null when
+    /// <paramref name="source"/> obeys it; otherwise what breaks it, phrased to follow "the HEX source". The binder asks it of a
+    /// literal argument-1 (<c>IntrinsicBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
+    /// time.</summary>
+    /// <remarks><para>⛔ EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
+    /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them
+    /// (FUNCTION TRIM passes the digits alone). A leading space is no digit either.</para>
+    /// <para>⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS IN DATA: "The hexadecimal digits are the basic digits '0' through '9'
+    /// and the basic letters 'A' through 'F'" (§2023:8.3.3.1), and §2023:8.1.3.1 Table 1 makes the basic letters the capitals;
+    /// §2023:8.1.3.2 GR3a's case-folding covers compilation-group TEXT (X"4a" in source is legal), not run-time data.</para>
+    /// <para>"Representing complete bytes": two digits to the byte, so an odd count breaks the rule.</para></remarks>
+    public static string? ConvertHexSourceViolation(string source)
+    {
+        foreach (char ch in source)
+            if (HexVal(ch) < 0)
+                return $"holds '{ch}', which is not a hexadecimal digit";
+        return (source.Length & 1) != 0 ? $"holds {source.Length} hexadecimal digits, which do not represent complete bytes" : null;
+    }
+
     private static int HexVal(char c) => c is >= '0' and <= '9' ? c - '0'
         : c is >= 'A' and <= 'F' ? c - 'A' + 10 : -1;   // capitals only — §2023:8.3.3.1's hexadecimal-digit definition
 

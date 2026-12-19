@@ -182,13 +182,20 @@ internal enum ArgPredicateKind
     /// <summary>"shall be [exactly] N character position(s) in length" (§2023:15.70.3 AR1's "one character position",
     /// §2023:15.96.3 AR2's "a single character"). Same static-width discipline as <see cref="MinWidth"/>.</summary>
     ExactWidth,
-    /// <summary>"shall be an integer data item or integer literal" (§2023:15.37.3 AR3), "data items or literals" (§2023:15.18.3 AR1) and "data
-    /// item or literal" (§2023:15.12.3 AR1's argument-1) — the SHAPE half, the integer-ness being the class kind's. NARROWER than §2023:15.3 type 6:
+    /// <summary>"data items or literals" (§2023:15.18.3 AR1) and "data item or literal" (§2023:15.12.3 AR1's argument-1) — the SHAPE
+    /// half, which <see cref="IntegerDataItemOrLiteralOnly"/> shares for the integer positions. NARROWER than §2023:15.3 type 6:
     /// an arithmetic expression (a parenthesized item or literal included) is barred outright, whatever it
     /// evaluates to; a nested function-identifier is a
     /// data item (<see cref="IntrinsicArgumentRules.IsDataItem"/>) and its integer-ness is the class
     /// kind's test.</summary>
     DataItemOrLiteralOnly,
+    /// <summary>"shall be an integer data item or integer literal" (§2023:15.37.3 AR3) and "numeric integer literals or data
+    /// items" (§2023:15.12.3 AR1's bases): the shape half of <see cref="DataItemOrLiteralOnly"/>, and the FORM of the literal. An
+    /// integer literal "is a fixed-point numeric literal that contains no decimal point" (§2023:8.3.3.3.2), so <c>2.0</c> is
+    /// refused although its value is integral, the one half of "integer literal" the class kind's value test (§2023:15.3 type 6)
+    /// cannot see. A literal whose value is not integral (<c>2.5</c>) or that is floating-point is the class kind's to refuse,
+    /// so each violation is reported once.</summary>
+    IntegerDataItemOrLiteralOnly,
     /// <summary>"shall be a data item" with no literal alternative (§2023:15.48.3 AR3: INTEGER-OF-FORMATTED-DATE's
     /// argument-2). The ONE question is <see cref="IntrinsicArgumentRules.IsDataItem"/>: a literal, a figurative
     /// constant, a boolean expression or an arithmetic expression is not one; a data reference, a counter register
@@ -224,6 +231,7 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
     public static ArgPredicate MinWidth(int n, string clause) => new(ArgPredicateKind.MinWidth, clause, n);
     public static ArgPredicate ExactWidth(int n, string clause) => new(ArgPredicateKind.ExactWidth, clause, n);
     public static ArgPredicate DataItemOrLiteralOnly(string clause) => new(ArgPredicateKind.DataItemOrLiteralOnly, clause);
+    public static ArgPredicate IntegerDataItemOrLiteralOnly(string clause) => new(ArgPredicateKind.IntegerDataItemOrLiteralOnly, clause);
     public static ArgPredicate DataItemOnly(string clause) => new(ArgPredicateKind.DataItemOnly, clause);
     public static ArgPredicate NotStrongGroup(string clause) => new(ArgPredicateKind.NotStrongGroup, clause);
     public static ArgPredicate CharacterCategory(string clause, int since = 85) =>
@@ -1284,8 +1292,13 @@ internal static partial class IntrinsicArgumentRules
         // as the arithmetic one is (kb/Work PB4711): §2023:15.18.3 AR1 says "data items or literals of class ... boolean", and §2023:15.3 type 3's
         // "a boolean expression or literal" belongs to the positions whose class kind is BOOLEAN, which CONCAT's is not; a boolean DATA ITEM or
         // boolean LITERAL is admitted (IsBooleanExpression).
-        ArgPredicateKind.DataItemOrLiteralOnly when (op is BoundComputedOperand && !IsDataItem(op)) || IsBooleanExpression(op) =>
+        ArgPredicateKind.DataItemOrLiteralOnly or ArgPredicateKind.IntegerDataItemOrLiteralOnly
+                when (op is BoundComputedOperand && !IsDataItem(op)) || IsBooleanExpression(op) =>
             $"is {OperandShapeName(op)}, not a data item or literal, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
+        ArgPredicateKind.IntegerDataItemOrLiteralOnly when IsIntegralDecimalPointLiteral(op) =>
+            $"is the literal {((BoundNumericLiteral)op).Text}, which has a decimal point and so is not an integer literal "
+            + "(§2023:8.3.3.3.2; both functions that state the rule are COBOL-2023's), which "
+            + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
         // §2023:15.48.3 AR3 "shall be a data item": the literal that rule was written to exclude, and an arithmetic or
         // boolean expression, are not one; a nested function-identifier IS (§2023:8.4.3.2.4 GR1).
         ArgPredicateKind.DataItemOnly when !IsDataItem(op) =>
@@ -1308,8 +1321,18 @@ internal static partial class IntrinsicArgumentRules
     {
         ArgPredicateKind.DataItemOnly => false,
         ArgPredicateKind.DataItemOrLiteralOnly => rule.Class == ArgClass.Integer && !IsBooleanExpression(op),
+        ArgPredicateKind.IntegerDataItemOrLiteralOnly => !IsBooleanExpression(op),
         _ => true,
     };
+
+    /// <summary>A fixed-point numeric literal the source wrote with a decimal point whose value is integral (<c>2.0</c>, <c>16,00</c>
+    /// under DECIMAL-POINT IS COMMA): not an integer literal by §2023:8.3.3.3.2's form, though the §2023:15.3 type 6 value test admits
+    /// it. A folded function value is no written literal, and a floating-point literal is the value test's.</summary>
+    private static bool IsIntegralDecimalPointLiteral(BoundOperand op) =>
+        op is BoundNumericLiteral { FunctionValue: false } nl
+        && !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(nl.Text)
+        && !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(nl.Text, decimalPointIsComma: true, out _))
+        && nl.Text[(nl.Text.IndexOfAny(['.', ',']) + 1)..].All(c => c == '0');
 
     /// <summary>⛔ THE ONE "IS THIS OPERAND A DATA ITEM" QUESTION of the argument screens. A data
     /// reference (a field operand, its reference-modified view and a user function's synthesized result item included),
@@ -2013,8 +2036,8 @@ internal static partial class IntrinsicArgumentRules
                 // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither.
                 [new("BASECONVERT")] = Schema("§2023:15.12.3 AR1", [ArgClass.Unscreened, ArgClass.Integer, ArgClass.Integer])
                     .WithPredicate(0, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
-                    .WithPredicate(1, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
-                    .WithPredicate(2, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1")),
+                    .WithPredicate(1, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1"))
+                    .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1")),
                 [new("BOOLEAN-OF-INTEGER")] = Uniform(ArgClass.Integer, "§2023:15.13.3 AR1/AR2"),         // both arguments positive integers
                 // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. They are not unscreened "until a kind can express 'category numeric or numeric-edited'": BindAlgebraicFold
                 // enforces §2023:15.43.3 AR1 / §2023:15.58.3 AR1 / §2023:15.83.3 AR1 IN FULL — the category test, the index exclusion,
@@ -2137,7 +2160,7 @@ internal static partial class IntrinsicArgumentRules
                 // integer function-identifier is a data item (§2023:8.4.3.2.4 GR1) and is admitted.
                 [new("FIND-STRING")] = Schema("§2023:15.37.3 AR1/AR2/AR3", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.Integer],
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.37.3 AR2")
-                    .WithPredicate(2, ArgPredicate.DataItemOrLiteralOnly("§2023:15.37.3 AR3")),
+                    .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.37.3 AR3")),
                 // §2023:15.85.3 — STANDARD-COMPARE. r1/r2: argument-1 and argument-2 "shall be of class
                 // alphabetic, alphanumeric, or national"; r3 says they "may be of different classes", so there is
                 // deliberately NO cross-argument rule here — adding MatchArgument1 by analogy with TRIM would reject
