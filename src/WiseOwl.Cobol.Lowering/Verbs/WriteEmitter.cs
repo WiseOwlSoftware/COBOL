@@ -144,11 +144,21 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (<see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
     /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
     /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
-    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para></summary>
+    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para>
+    /// <para>⛔ A RUN-TIME-LENGTH IMPLICIT RECORD IS ITS CURRENT LENGTH, NEVER ITS DESCRIPTION'S BOUND. The FILE format holds a
+    /// function-identifier's returned value and a reference-modified identifier-1 in a dynamic-length carrier
+    /// (<c>SendingValueTemp.CharacterCarrier</c>), and §2002:14.8.33.3 GR8 a) / §2023:14.9.35.4 GR9 a) give implicit-record-1 "the same
+    /// class, category, usage, and length as the returned value of the intrinsic function" — a length known only at run time, and
+    /// §2023:8.5.1.10.4 treats such an item as "a fixed-length data item whose length is the dynamic-length elementary item's current length".
+    /// Its static width is the carrier's §2023:8.5.1.10 LIMIT (32 767 positions), so a 10-character UPPER-CASE result over a 10-byte record was
+    /// refused '44'. The length is the byte count of the image the statement sends (a national image is already in the byte basis).</para></summary>
     private EmitExpr RewriteLengthArg(EmitBuilder b, BoundRewrite rw) =>
-        io.VaryingLength(b, rw.File) ?? b.Constant(Int, rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? -1
-            : RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
-            : RecordLayout.PhysicalWidth(rw.Record.Item));
+        io.VaryingLength(b, rw.File)
+        ?? (rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? b.Constant(Int, -1)
+            : rw.Record.Item is { IsDynamicLength: true, IsGroup: false }
+                ? b.Call(RuntimeRefs.String.get_Length, io.Released.SentRecordImage(rw.File, rw.Record))
+            : b.Constant(Int, RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
+                : RecordLayout.PhysicalWidth(rw.Record.Item)));
 
     public ImmutableArray<EmitStmt> EmitRewrite(BoundRewrite rw)
     {
