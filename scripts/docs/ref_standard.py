@@ -250,6 +250,25 @@ def link(c: citation.Citation | str, from_url: str, repo: Path = REPO, text: str
     return f"[{shown}]({relative(from_url, u)})" if u else shown
 
 
+def linked_text(text: str, from_url: str, repo: Path = REPO) -> str:
+    """`text` made safe for Markdown (`ref_pages.md_escape`), each citation in it a link to its anchor from the page at
+    `from_url`; a malformed citation is kept as written."""
+    def escaped(segment: str) -> str:
+        if not segment.strip():
+            return " " if segment else ""
+        return (" " if segment[0].isspace() else "") + ref_pages.md_escape(segment) + (" " if segment[-1].isspace() else "")
+
+    out: list[str] = []
+    pos = 0
+    for c in citation.scan(text):
+        out.append(escaped(text[pos:c.start]))
+        written = text[c.start:c.end]
+        out.append(written if c.error else link(c, from_url, repo, text=written))
+        pos = c.end
+    out.append(escaped(text[pos:]))
+    return re.sub(r"\s+", " ", "".join(out)).strip()
+
+
 # ── rendering ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def _block_starts(lines: list[str], s: int, e: int) -> dict[int, int]:
