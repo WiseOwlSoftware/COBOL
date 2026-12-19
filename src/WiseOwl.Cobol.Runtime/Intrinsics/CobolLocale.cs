@@ -70,7 +70,9 @@ public static class CobolLocale
     [GeneratedCodeCallable]
     public static string Date(string? argument, string? localeTag)
     {
-        string s = (argument ?? "").TrimEnd(' ');
+        // Every character counts: §2023:15.52.3 AR1 requires exactly 8 character positions, so a run-time-length argument
+        // with trailing spaces breaks it (the compile-time ExactWidth screen sees only a static width).
+        string s = argument ?? "";
         if (s.Length != 8 || !IsDigits(s)
             || !TryDate(int.Parse(s.AsSpan(0, 4), CultureInfo.InvariantCulture), int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture),
                 int.Parse(s.AsSpan(6, 2), CultureInfo.InvariantCulture), out var date))
@@ -91,7 +93,8 @@ public static class CobolLocale
     [GeneratedCodeCallable]
     public static string Time(string? argument, string? localeTag)
     {
-        string s = (argument ?? "").TrimEnd(' ');
+        // Every character counts: §2023:15.53.3 AR1 requires exactly 6 character positions (see Date).
+        string s = argument ?? "";
         if (s.Length != 6 || !IsDigits(s))
         {
             return ExceptionState.ArgumentErrorSpaces(

@@ -483,34 +483,92 @@ public sealed class IntrinsicFunctionDifferentialTests
     }
 
     [Theory]
-    [InlineData("\"FF\", 16, 10", "255")]     // §2023:15.12.4 — base 16 → base 10
-    [InlineData("\"255\", 10, 16", "FF")]     //           base 10 → base 16
-    [InlineData("\"1010\", 2, 16", "A")]      //           base 2  → base 16 (10 = A)
-    [InlineData("\"0\", 10, 2", "0")]         //           zero — one digit CONSUMED (the digitless guard keys on the count, never the accumulator)
-    [InlineData("\"FF  \", 16, 10", "255")]   // The TRAILING fixed-width image pad is not content (TrimEnd(' '))
-    [InlineData("255, 10, 16", "FF")]         // RV-15.12.4-1 — an UNQUOTED numeric literal argument-1 (§2023:15.12.3 AR1
-                                              //   admits "an unsigned integer … literal" below base 11)
+    [InlineData("\"FF\", 16, 10", "255")]     // §2023:15.12.4 RV1 — base 16 → base 10
+    [InlineData("255, 10, 16", "FF")]         //           base 10 → base 16: below base 11 argument-1 is an unsigned integer
+                                              //   literal (§2023:15.12.3 AR1)
+    [InlineData("1010, 2, 16", "A")]          //           base 2  → base 16 (10 = A)
+    [InlineData("0, 10, 2", "0")]             //           zero — one digit CONSUMED (the digitless guard keys on the count, never the accumulator)
+    [InlineData("ZERO, 8, 10", "0")]          //           ZERO is the one figurative a numeric literal position admits (§2023:8.3.3.6.3 SR1a)
+    [InlineData("\"1A\", 11, 10", "21")]      //           base 11 is not below 11: an alphanumeric literal; A is the digit 10
     public void BaseConvert_ReExpressesInTargetBase_2023(string args, string expected)
         => AssertSpec(Program("01 R PIC X(10).",
             $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY R.", "IFBASE"), expected, 2023);
 
     [Theory]
-    [InlineData("\"     \", 16, 10")]         // AR-15.12.3-2 — DIGITLESS: a value-keyed guard would fabricate "0"
-    [InlineData("\"  FF\", 16, 10")]          // §2023:15.12.3 AR2 — a LEADING space is content, not padding
-    [InlineData("\"ff\", 16, 10")]            // §2023:15.12.3 AR2 + §2023:8.1.3.1 Table 1 — lowercase is not a basic letter
-    public void BaseConvert_InvalidDigits_EcArgumentDefault_2023(string args)
+    // §2023:15.12.3 AR1 — "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned integer data
+    // item or literal". Each data item is legal below base 11; the value is §2023:15.12.4 RV1's.
+    [InlineData("01 A PIC 9(3) VALUE 17.", "A, 8, 10", "15")]                      // unsigned integer, usage display: digits "017"
+    [InlineData("01 A PIC X(2) VALUE \"FF\".", "A, 16, 10", "255")]                // base 16: any usage display item
+    [InlineData("01 A PIC X(4) VALUE \"FF\".", "FUNCTION TRIM(A), 16, 10", "255")] //   TRIM passes the digits without the space fill
+    [InlineData("01 A PIC X(2) VALUE \"17\".\n           01 B PIC 99 VALUE 16.", "A, B, 10", "23")]   // data-item base 16: no below-11 rule
+    [InlineData("01 A PIC 9(2) VALUE 17.\n           01 B PIC 99 VALUE 8.", "A, B, 10", "15")]        // data-item base 8, integer item
+    public void BaseConvert_DataItemArgument_ReExpresses_2023(string ws, string args, string expected)
+        => AssertSpec(Program(ws + "\n           01 R PIC X(10).",
+            $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY R.", "IFBASED"), expected, 2023);
+
+    [Theory]
+    // §2023:15.12.3 AR1's below-11 half under a literal base, refused at compile time (COBOL1642): an integer literal is a
+    // NUMERIC literal (§2023:8.3.3.3.2), so an alphanumeric or national literal is not one whatever it holds, and an
+    // unsigned integer data item is of category numeric.
+    [InlineData("01 R PIC X(10).", "\"17\", 8, 10")]                                         // alphanumeric literal
+    [InlineData("01 R PIC X(10).", "\"1010\", 2, 16")]                                       // alphanumeric literal, base 2
+    [InlineData("01 R PIC N(10).", "N\"17\", 8, 10")]                                        // national literal
+    [InlineData("01 A PIC X(2) VALUE \"17\".\n           01 R PIC X(10).", "A, 8, 10")]      // alphanumeric item
+    [InlineData("01 A PIC 9(2) VALUE 17.\n           01 R PIC X(10).", "A(1:2), 8, 10")]     // ref-mod view: class alphanumeric (§2023:8.4.3.3.4 GR6c)
+    [InlineData("01 A PIC 9V9 VALUE 1.7.\n           01 R PIC X(10).", "A, 8, 10")]          // positions right of the decimal point
+    [InlineData("01 A PIC ZZ9 VALUE 17.\n           01 R PIC X(10).", "A, 8, 10")]           // numeric-edited
+    [InlineData("01 R PIC X(10).", "SPACE, 8, 10")]                                          // a figurative other than ZERO
+    [InlineData("01 R PIC X(10).", "FUNCTION UPPER-CASE(\"17\"), 8, 10")]                    // an alphanumeric function's temporary item
+    public void BaseConvert_NotUnsignedIntegerBelowBase11_Refused_2023(string ws, string args)
+        => AssertRejected(Program(ws, $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY R.", "IFBASER"), "COBOL1642", 2023);
+
+    [Theory]
+    // §2023:15.12.3 AR2 over a literal argument-1 under a literal base: the characters are known, so the violation is flagged at
+    // compile time (§2023:4.2.2) by the same digit rule the run time applies.
+    [InlineData("\"1G\", 16, 10")]            // G is no digit of base 16
+    [InlineData("\"ff\", 16, 10")]            // lowercase is not a basic letter (§2023:8.1.3.1 Table 1)
+    [InlineData("\"  FF\", 16, 10")]          // a leading space is a character of the literal
+    [InlineData("\"   \", 16, 10")]           // no digit at all
+    [InlineData("19, 8, 10")]                 // 9 is no digit of base 8
+    [InlineData("\"B\", 11, 10")]             // B (11) is no digit of base 11
+    public void BaseConvert_LiteralDigitsOutsideTheBase_Refused_2023(string args)
+        => AssertRejected(Program("01 R PIC X(10).", $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY R.", "IFBASEG"), "COBOL1642", 2023);
+
+    [Theory]
+    [InlineData("01 A PIC X(5) VALUE SPACES.")]       // AR-15.12.3-2 — DIGITLESS: a value-keyed guard would fabricate "0"
+    [InlineData("01 A PIC X(4) VALUE \"  FF\".")]     // §2023:15.12.3 AR2 — a LEADING space is content, not padding
+    [InlineData("01 A PIC X(2) VALUE \"ff\".")]       // §2023:15.12.3 AR2 + §2023:8.1.3.1 Table 1 — lowercase is not a basic letter
+    [InlineData("01 A PIC X(4) VALUE \"FF\".")]       // §2023:15.12.3 AR2 — the item's space fill is characters of argument-1 too
+    public void BaseConvert_InvalidDigits_EcArgumentDefault_2023(string ws)
         // Checking OFF: EC-ARGUMENT-FUNCTION is set and the §2023:15.3 default (zero-length) stands — the receiver
         // keeps only its space fill, so the display line is empty after Normalize's trailing trim.
-        => AssertSpec(Program("01 R PIC X(10).",
-            $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY \"R=\" R.", "IFBASEE"), "R=", 2023);
+        => AssertSpec(Program(ws + "\n           01 R PIC X(10).",
+            "    MOVE FUNCTION BASECONVERT(A, 16, 10) TO R.\n    DISPLAY \"R=\" R.", "IFBASEE"), "R=", 2023);
 
     [Fact]
     public void BaseConvert_InvalidDigits_FatalWhenChecked_2023()
     {
         // §2023:15.3 + §2023:14.6.13.1.6 — EC-ARGUMENT-FUNCTION is FATAL under enabled checking: the run terminates.
-        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program("01 R PIC X(10).",
-            ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION BASECONVERT(\"  FF\", 16, 10) TO R.\n    DISPLAY R."));
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program("01 A PIC X(4) VALUE \"  FF\".\n           01 R PIC X(10).",
+            ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION BASECONVERT(A, 16, 10) TO R.\n    DISPLAY R."));
         Assert.False(ok, "a leading space in argument-1 violates §2023:15.12.3 r2 and must be fatal under checking");
+        Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
+    }
+
+    [Fact]
+    public void BaseConvert_AlphanumericArgumentUnderDataItemBaseBelow11_EcArgumentDefault_2023()
+        // §2023:15.12.3 AR1 — below base 11 argument-1 shall be an unsigned integer data item or literal. Under a data-item base
+        // the rule is known only at run time, and §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION; checking off, the zero-length default.
+        => AssertSpec(Program("01 A PIC X(2) VALUE \"17\".\n           01 B PIC 99 VALUE 8.\n           01 R PIC X(6).",
+            "    MOVE FUNCTION BASECONVERT(A, B, 10) TO R.\n    DISPLAY \"R=\" R.", "IFBASEB"), "R=", 2023);
+
+    [Fact]
+    public void BaseConvert_AlphanumericArgumentUnderDataItemBaseBelow11_FatalWhenChecked_2023()
+    {
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program(
+            "01 A PIC X(2) VALUE \"17\".\n           01 B PIC 99 VALUE 8.\n           01 R PIC X(6).",
+            ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION BASECONVERT(A, B, 10) TO R.\n    DISPLAY R."));
+        Assert.False(ok, "an alphanumeric argument-1 under a base below 11 violates §2023:15.12.3 r1 and must be fatal under checking");
         Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
     }
 
@@ -523,11 +581,31 @@ public sealed class IntrinsicFunctionDifferentialTests
             "    MOVE FUNCTION BASECONVERT(\"FF\", B2, B3) TO R.\n    DISPLAY \"R=\" R.", "IFBASEQ"), "R=", 2023);
 
     [Fact]
-    public void Convert_HexSource_TrailingPadTrimmed_2023()
-        // The trailing fixed-width image pad is not content; the digits convert (the previously
-        // unpinned padded-but-valid case: every prior golden's HEX item was exactly filled).
-        => AssertSpec(Program("01 H PIC X(4) VALUE \"41  \".\n           01 R PIC X(8).",
-            "    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVP"), "R=A", 2023);
+    public void Convert_HexSource_TrailingSpaceFillIsContent_FatalWhenChecked_2023()
+    {
+        // §2023:15.19.3 AR4 — argument-1 "shall be a valid string of hexadecimal digits": a PIC X(4) item holding "41" holds two
+        // spaces after the digits, and a space is no hexadecimal digit (§2023:8.3.3.1). EC-ARGUMENT-FUNCTION, fatal under checking.
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program(
+            "01 H PIC X(4) VALUE \"41\".\n           01 R PIC X(8).",
+            ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY R."));
+        Assert.False(ok, "the space fill of a HEX source violates §2023:15.19.3 r4 and must be fatal under checking");
+        Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
+    }
+
+    [Fact]
+    public void Convert_HexSource_TrimmedDigits_Convert_2023()
+        // FUNCTION TRIM passes the digits alone (§2023:15.96.4), which then represent one complete byte, 41 = "A".
+        => AssertSpec(Program("01 H PIC X(4) VALUE \"41\".\n           01 R PIC X(8).",
+            "    MOVE FUNCTION CONVERT(FUNCTION TRIM(H) HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVP"), "R=A", 2023);
+
+    [Theory]
+    // §2023:15.19.3 AR4 over a literal HEX source: its characters are known, so the violation is flagged at compile time
+    // (§2023:4.2.2, COBOL1514) by the rule the run time applies.
+    [InlineData("\"41  \"")]     // trailing spaces are characters of the literal
+    [InlineData("\"4a\"")]       // lowercase is not a basic letter (§2023:8.3.3.1, §2023:8.1.3.1 Table 1)
+    [InlineData("\"414\"")]      // three digits do not represent complete bytes
+    public void Convert_HexLiteralSource_NotValidHexDigits_Refused_2023(string literal)
+        => AssertRejected(Program("01 R PIC X(8).", $"    MOVE FUNCTION CONVERT({literal} HEX ANUM) TO R.\n    DISPLAY R.", "IFCONVL"), "COBOL1514", 2023);
 
     [Fact]
     public void Convert_HexSource_LeadingSpaceIsContent_FatalWhenChecked_2023()
