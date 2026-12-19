@@ -128,6 +128,37 @@ def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
         expect("a refusal outside cases/ is an error that names it, never a half-reported GREEN", "a.json" in str(e))
 
 
+def case_03b_an_owed_status_reading_is_recorded_inside_the_loop(expect):
+    root = _suite({
+        "cases/F/io.cob": HEAD.format(id="io", accept="[2002]") + "SELECT F\n",
+        "cases/F/goes_on.cob": HEAD.format(id="goes_on", accept="[2002]") + "SELECT G\n",
+    })
+    files = sorted((root / "cases/F").glob("*.cob"))
+    state = {"recorded": [], "reading": set()}
+    goes_on = root / "cases/F/goes_on.cob"
+
+    def measure(edition):
+        state["recorded"].append(edition)
+        state["reading"] = {p.stem for p in files if "portable: unverified" not in p.read_text(encoding="utf-8")}
+
+    def check():
+        cleared = {p.stem for p in files if "portable: unverified" not in p.read_text(encoding="utf-8")}
+        lines = [f"  REFUSED cases/F/{t}.cob:1: {t} has no current status reading at 2002 (wiseowl/status-reads/2002/); run x"
+                 for t in sorted(cleared - state["reading"])]
+        lines += [f"  REFUSED wiseowl/status-reads/2002/{t}.json:1: 2002 {t}: an entry for a test that is not a portable test"
+                  for t in sorted(state["reading"] - cleared)]
+        if "goes_on" in cleared and "goes_on" in state["reading"]:
+            lines.append("  REFUSED cases/F/goes_on.cob:1: portable test goes on past a critical I-O status at 2002: x")
+        return "\n".join(lines) or "=== GREEN ==="
+
+    cleared, reasons = T.clear(files, root, check, measure)
+    expect.equal("the reading is recorded once the marks are off, again after a restore leaves an entry for an "
+                 "unverified test, and the test whose reading refuses it is restored with that reason",
+                 [state["recorded"], [p.name for p in cleared], list(reasons.values()),
+                  "portable: unverified" in goes_on.read_text(encoding="utf-8")],
+                 [["2002", "2002"], ["io.cob"], ["portable test goes on past a critical I-O status at 2002: x"], True])
+
+
 def case_04_the_refusal_lines_of_the_generator_are_read_with_either_slash(expect):
     out = ("noise\nREFUSED conformance-suite\\cases\\F\\a.cob:12: first\n"
            "  REFUSED cases/F/LIB.cpy:3: second: with a colon\n")
