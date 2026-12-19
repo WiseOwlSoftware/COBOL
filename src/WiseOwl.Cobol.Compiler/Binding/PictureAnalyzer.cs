@@ -585,12 +585,24 @@ public static class PictureAnalyzer
                 + $", not one with USAGE {UsageFamilies.UsageWord(usage)} ("
                 + edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2014: "§2014:12.3.6.2 SR28") + ")");
 
+        // ⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. Below the edition that introduced national or boolean data, the
+        // symbol 'N' or '1' and the words NATIONAL and BIT are not that edition's language at all: COBOL-85's PICTURE symbols
+        // (§1985:VI.5.9.3 SR2, the categories of §1985:VI.5.9.4) and its USAGE clause (§1985:VI.5.14.2) have none of them, so
+        // the one fault is the introduction gate's COBOL0900, which the version pass reports from the item's category or
+        // written usage (VersionConformancePass.UsageConstructId) whenever the registry gives that gate an error here. Asking
+        // SR5, SR12 or SR20 of such an item as well would refuse a rule of an edition the program does not target (kb/Work
+        // PB7360).
+        // Each gated arm returns what keeps the gate's key in place: the national or boolean category, or (for a refused
+        // pair) the recovery profile beside the written NATIONAL or BIT usage the gate reads.
+        bool nationalGated = ConstructRegistry.GateErrorCodeAt(edition.Edition, Constructs.NationalData2002) is not null;
+        bool booleanGated = ConstructRegistry.GateErrorCodeAt(edition.Edition, Constructs.BooleanData2002) is not null;
+
         // ── §2023:13.18.60.3 SR20 ── "Only the NATIONAL phrase may be specified in a USAGE clause associated with an
         // elementary data item whose explicit or implicit picture character-string contains the symbol 'N'."
         // With no clause associated at all, SR13a supplies NATIONAL — so the rule bites only on a written one.
         if (category is PicCategory.National)
         {
-            if (explicitUsage && usage is not Usage.National)
+            if (explicitUsage && usage is not Usage.National && !nationalGated)
             {
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a national PICTURE (symbol N) admits only USAGE "
                     + $"NATIONAL, not {UsageFamilies.UsageWord(usage)} (ISO §2023:13.18.60.3 SR20; SR13a implies NATIONAL "
@@ -613,6 +625,7 @@ public static class PictureAnalyzer
                     // boundary (D-N7).
                     return usage;
                 default:
+                    if (booleanGated) return Usage.Display;
                     edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a boolean PICTURE (symbol 1) admits only USAGE "
                         + $"DISPLAY, BIT, or NATIONAL, not {UsageFamilies.UsageWord(usage)} "
                         + "(ISO §2023:13.18.60.3 SR5/SR12/SR13b)");
@@ -623,6 +636,7 @@ public static class PictureAnalyzer
         // character-string that describes a boolean data item" — and this one describes none.
         if (usage is Usage.Bit)
         {
+            if (booleanGated) return null;
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE BIT requires a boolean PICTURE (symbol 1 only) — "
                 + $"PICTURE {picture} is not boolean (ISO §2023:13.18.60.3 SR5)");
             return null;
@@ -637,6 +651,7 @@ public static class PictureAnalyzer
         {
             if (category is PicCategory.Alphanumeric)
             {
+                if (nationalGated) return null;
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE NATIONAL may not be specified with an "
                     + $"alphabetic or alphanumeric PICTURE ({picture}) — it admits boolean, national, "
                     + "national-edited, numeric, and numeric-edited pictures only (ISO §2023:13.18.60.3 SR12; "

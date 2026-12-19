@@ -119,7 +119,7 @@ public static class EditionSeverityPolicy
     {
         ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,   // both axes: nothing to run
         ConstructAvailability.Removed          => ed.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-        ConstructAvailability.Obsolete         => DiagnosticSeverity.Warning, // always: still conforming
+        ConstructAvailability.Obsolete or ConstructAvailability.Archaic => DiagnosticSeverity.Warning, // always: still conforming
         _                                      => DiagnosticSeverity.Warning,
     };
 }
@@ -182,7 +182,7 @@ plumbing changes (EditionInfo + sink instead of `EditionContext`). This keeps be
 for the migration.
 
 **The window is one type for every catalog.** The verdict and its severity are not the registry's own: a
-row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn` columns are its `EditionWindow` (`src/WiseOwl.Cobol.Editions/EditionWindow.cs`),
+row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn`/`ArchaicIn` columns are its `EditionWindow` (`src/WiseOwl.Cobol.Editions/EditionWindow.cs`),
 whose `StatusAt` is the one availability rule and whose `VerdictAt(edition, codes, construct, display)` is the one report
 verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, the code the catalog passes for that
 availability (`EditionGateCodes`), and the edition flag. `ConstructRegistry.VerdictAt` passes the row's codes; the

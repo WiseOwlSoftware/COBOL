@@ -46,6 +46,7 @@ public sealed class EditionFlagDriftTests
                     EditionFlag? expected = availability switch
                     {
                         ConstructAvailability.Obsolete => new(EditionFlagKind.Obsolete, row.Id, row.Display, row.ObsoleteIn!.Value),
+                        ConstructAvailability.Archaic => new(EditionFlagKind.Archaic, row.Id, row.Display, row.ArchaicIn!.Value),
                         ConstructAvailability.Removed => new(EditionFlagKind.Removed, row.Id, row.Display, row.RemovedIn!.Value),
                         _ => null,
                     };

@@ -629,8 +629,9 @@
             ],
             "properties": {
               "kind": {
-                "description": "Obsolete, removed or extension. Obsolete: The construct is obsolete or archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+                "description": "Archaic, obsolete, removed or extension. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
                 "enum": [
+                  "Archaic",
                   "Obsolete",
                   "Removed",
                   "Extension"
@@ -678,8 +679,9 @@
             "type": "integer"
           },
           "kind": {
-            "description": "Obsolete, removed or extension. Obsolete: The construct is obsolete or archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+            "description": "Archaic, obsolete, removed or extension. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
             "enum": [
+              "Archaic",
               "Obsolete",
               "Removed",
               "Extension"

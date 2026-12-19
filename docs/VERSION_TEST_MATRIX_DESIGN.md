@@ -486,8 +486,9 @@ edition, row `remarks-removed-85`: §1985:VI.3.2.1.1 prints no REMARKS paragraph
 0902) · OPEN REVERSED (CobolIO.g4:193; 0902).
 2014→2023 removals — `Removed` ≥2023: CLOSE WITH LOCK (CobolIO.g4:214; 0902; VCR row 7) · EXIT METHOD / EXIT
 FUNCTION (CobolControlFlow.g4:213; ALSO introduction-gated 0900 <2002; VCR rows 5/6).
-2023 archaic flags — 0903 warnings @≥2023: EXIT PROGRAM (VCR 89) · NEXT SENTENCE (VCR 90). No 85-obsolete
-warnings this wave (NIST noise; the 85 FIPS flagger is future strictness work).
+Archaic flags — 0903 warnings worded "archaic" from each row's `archaicIn` (kb/Work PB7451): EXIT PROGRAM @≥2023 (VCR 89) ·
+NEXT SENTENCE @≥2002 (§2002:G.1 item 3; VCR 90) · the other 2002/2014 archaic elements (§2002:G.1 items 1, 2, 4, 5). The
+85-obsolete warnings are the rows with `obsoleteIn` 85 (§1985:p.XVII-81 Appendix C).
 Binder migrations — `Error`→`Removed` at: AlterSwitches 0810/0811, Call 0882; VERIFY each site still BINDS the
 construct after a permissive warn (permissive @2002 must run ALTER with 85 semantics).
 

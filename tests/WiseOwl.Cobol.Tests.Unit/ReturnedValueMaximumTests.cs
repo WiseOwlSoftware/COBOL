@@ -31,7 +31,7 @@ public sealed class ReturnedValueMaximumTests
     {
         Assert.Equal(8192, CobolIntrinsics.BooleanOfInteger(5, 8192).Length);
         Assert.Equal(10_000, CobolIntrinsics.Concat(new string('a', 5000), new string('b', 5000)).Length);
-        Assert.Equal(8192, CobolIntrinsics.BaseConvert(new string('F', 2048), 16, 2).Length);
+        Assert.Equal(8192, CobolIntrinsics.BaseConvert(new string('F', 2048), 16, 2, integerSource: false).Length);
     }
 
     /// <summary>One position past the maximum is §2023:15.4's EC-ARGUMENT-FUNCTION and row DOC-A.1-93's zero-length value,
