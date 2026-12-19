@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.21.4 GR3: "The INITIATE statement does not open any file connector with which report-name-1
       *> is associated. Therefore, the INITIATE statement may be executed only if the corresponding file

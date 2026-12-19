@@ -32,10 +32,12 @@
        01 KN CONSTANT AS N"Q".
        01 NX PIC N(3) VALUE N"QRQ".
        01 B PIC 1(4) VALUE B"0101".
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT X TALLYING N FOR ALL KA.
-           DISPLAY "T=" N.
+           MOVE N TO N-E
+           DISPLAY "T=" N-E.
            INSPECT X REPLACING ALL KA BY KZ.
            DISPLAY "R=" X.
            INSPECT X CONVERTING KZ TO KA.
@@ -45,11 +47,14 @@
            MOVE "AAXAA" TO X.
            MOVE 0 TO N.
            INSPECT X TALLYING N FOR ALL KA BEFORE KX.
-           DISPLAY "B=" N.
+           MOVE N TO N-E
+           DISPLAY "B=" N-E.
            MOVE 0 TO N.
            INSPECT NX TALLYING N FOR ALL KN.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            MOVE 0 TO N.
            INSPECT B TALLYING N FOR ALL ZERO.
-           DISPLAY "BZ=" N.
+           MOVE N TO N-E
+           DISPLAY "BZ=" N-E.
            STOP RUN.

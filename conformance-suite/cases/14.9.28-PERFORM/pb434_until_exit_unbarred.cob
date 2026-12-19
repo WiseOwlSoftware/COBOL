@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.28.3-8]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB434 - ISO/IEC 1989:2023 14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified in a
       *> PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE

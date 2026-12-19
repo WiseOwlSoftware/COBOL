@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB84 — the STANDARD-DECIMAL twin. Under ARITHMETIC IS
       *> STANDARD-DECIMAL every arithmetic expression is an SDIDI intermediate

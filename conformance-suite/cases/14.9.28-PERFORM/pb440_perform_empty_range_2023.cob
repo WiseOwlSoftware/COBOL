@@ -4,7 +4,6 @@
 *>    GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB440 - PERFORM of an EMPTY procedure range. A section with ZERO paragraphs is legal:
       *> ISO 14.4.2 - "A section consists of a section header followed by zero, one, or more successive

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.44.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.44.3 SR4 (FORMAT 2) — "Identifier-3 shall reference
       *> a numeric data item or a numeric-edited data item."  BOTH

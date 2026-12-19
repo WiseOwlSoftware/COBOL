@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3540 - the recursion arm of 14.9.7.4 GR2 for a METHOD: "If this statement is attempted to be executed under
 *> the control of a recursive runtime element or a file SORT or MERGE statement, then the exception condition

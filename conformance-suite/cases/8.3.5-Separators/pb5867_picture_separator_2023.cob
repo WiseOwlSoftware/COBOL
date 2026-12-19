@@ -33,9 +33,11 @@
        01  G PIC 9,999; VALUE 1234.
        01  J PIC
                ; 9(2) VALUE 66.
+       01  J-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 12.5 TO M.
            DISPLAY "H=" H " M=" M.
-           DISPLAY "E=" E " G=" G " J=" J.
+           MOVE J TO J-E
+           DISPLAY "E=" E " G=" G " J=" J-E.
            STOP RUN.

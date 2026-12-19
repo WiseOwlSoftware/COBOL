@@ -38,32 +38,42 @@ working-storage section.
 01 em-d   pic --T--9 editing T is "-".
 01 ep-d   pic ++T++9 editing T is "-".
 01 n      pic s9(5) sign leading separate.
+01  N-E PIC +99999.
 procedure division.
     move -555 to em-t
     move em-t to n
-    display "A[" em-t "] " n
+    MOVE N TO N-E
+    display "A[" em-t "] " N-E
     move 555 to em-t
     move em-t to n
-    display "B[" em-t "] " n
+    MOVE N TO N-E
+    display "B[" em-t "] " N-E
     move -555 to ep-t
     move ep-t to n
-    display "C[" ep-t "] " n
+    MOVE N TO N-E
+    display "C[" ep-t "] " N-E
     move 555 to ep-t
     move ep-t to n
-    display "D[" ep-t "] " n
+    MOVE N TO N-E
+    display "D[" ep-t "] " N-E
     move -1555 to em-t
     move em-t to n
-    display "E[" em-t "] " n
+    MOVE N TO N-E
+    display "E[" em-t "] " N-E
     move -555 to em-d
     move em-d to n
-    display "F[" em-d "] " n
+    MOVE N TO N-E
+    display "F[" em-d "] " N-E
     move 1555 to em-d
     move em-d to n
-    display "G[" em-d "] " n
+    MOVE N TO N-E
+    display "G[" em-d "] " N-E
     move -555 to ep-d
     move ep-d to n
-    display "H[" ep-d "] " n
+    MOVE N TO N-E
+    display "H[" ep-d "] " N-E
     move -1555 to em-d
     move em-d to n
-    display "I[" em-d "] " n
+    MOVE N TO N-E
+    display "I[" em-d "] " N-E
     stop run.

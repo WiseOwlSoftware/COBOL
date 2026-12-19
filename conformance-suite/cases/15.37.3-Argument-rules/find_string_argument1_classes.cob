@@ -44,45 +44,56 @@
        01 EDH PIC ZZZ9.
        01 EDN PIC Z9.
        01 P  PIC 9(4).
+01  P-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> Class ALPHABETIC (§2023:8.5.2.2, Table 2 row 1) — "ABCABCABC" holds "BC" at 2, 5, 8; first = 2.
       *> r2 admits the alphanumeric literal argument-2 beside an alphabetic argument-1.
            MOVE FUNCTION FIND-STRING(AA "BC") TO P.
-           DISPLAY "ALPHA=" P.
+           MOVE P TO P-E
+           DISPLAY "ALPHA=" P-E.
       *> Class ALPHANUMERIC, category alphanumeric — "CA" at 3 and 6; first = 3.
            MOVE FUNCTION FIND-STRING(AX "CA") TO P.
-           DISPLAY "ANUM=" P.
+           MOVE P TO P-E
+           DISPLAY "ANUM=" P-E.
       *> Class ALPHANUMERIC as an alphanumeric GROUP item (§2023:8.5.2.1) — the group's characters are
       *> "ABCDEFGH", so "DE" straddles the G1/G2 boundary and starts at 4.
            MOVE FUNCTION FIND-STRING(GRP "DE") TO P.
-           DISPLAY "GROUP=" P.
+           MOVE P TO P-E
+           DISPLAY "GROUP=" P-E.
       *> Class ALPHANUMERIC, category ALPHANUMERIC-EDITED (Table 2) — the item holds "AB CD", so the
       *> three characters "B C" start at 2.
            MOVE FUNCTION FIND-STRING(AE "B C") TO P.
-           DISPLAY "ANUMEDIT=" P.
+           MOVE P TO P-E
+           DISPLAY "ANUMEDIT=" P-E.
       *> Class ALPHANUMERIC, category NUMERIC-EDITED with usage display (Table 2 row Alphanumeric:
       *> "Numeric-edited (if usage is display)"). MOVE 15 leaves EDH's four character positions "  15"
       *> and EDN's two "15", so §2023:15.37.4 RV1's first occurrence of "15" within "  15" is at 3.
            MOVE 15 TO EDH.
            MOVE 15 TO EDN.
            MOVE FUNCTION FIND-STRING(EDH EDN) TO P.
-           DISPLAY "NUMED=" P.
+           MOVE P TO P-E
+           DISPLAY "NUMED=" P-E.
       *> Argument-1 as a LITERAL, the species r1 names beside "data item" — "CAB" at 3 and 6; first = 3.
            MOVE FUNCTION FIND-STRING("ABCABCABC" "CAB") TO P.
-           DISPLAY "LITALPH=" P.
+           MOVE P TO P-E
+           DISPLAY "LITALPH=" P-E.
       *> Class NATIONAL as a data item; r2 then requires a national argument-2. The national character
       *> positions hold "ABCABCABC", so "ABC" is at 1, 4, 7 — first = 1, and LAST (r1) = 7.
            MOVE FUNCTION FIND-STRING(NH NN) TO P.
-           DISPLAY "NATITEM=" P.
+           MOVE P TO P-E
+           DISPLAY "NATITEM=" P-E.
            MOVE FUNCTION FIND-STRING(NH NN LAST) TO P.
-           DISPLAY "NATLAST=" P.
+           MOVE P TO P-E
+           DISPLAY "NATLAST=" P-E.
       *> Class NATIONAL as a LITERAL — "BCA" at 2 and 5; first = 2.
            MOVE FUNCTION FIND-STRING(N"ABCABCABC" N"BCA") TO P.
-           DISPLAY "LITNAT=" P.
+           MOVE P TO P-E
+           DISPLAY "LITNAT=" P-E.
       *> A reference-modified alphanumeric item keeps its class (§2023:8.4.3.3.4 GR6) and is still a data
       *> item — AX(4:6) is "ABCABC", in which "CA" starts at 3.
            MOVE FUNCTION FIND-STRING(AX(4:6) "CA") TO P.
-           DISPLAY "REFMOD=" P.
+           MOVE P TO P-E
+           DISPLAY "REFMOD=" P-E.
            STOP RUN.
        END PROGRAM L1FSARG1.

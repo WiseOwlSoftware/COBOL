@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-37, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:12.4.5.3 GR3b and §2023:13.18.34.4 GR6b - THE OPERANDS BELONG TO THE ACTIVATION THAT
       *> EXECUTES THE STATEMENT, not to the last one that ran its prologue. The connector of a RECURSIVE,

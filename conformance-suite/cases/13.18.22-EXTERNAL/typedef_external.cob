@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.22.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> EXTERNAL type declaration (ISO 13.18.22 SR1/GR2/GR3 + 13.18.58.3 SR3, COBOL-2023; 2002 and 2014 forbid it, §2002:13.14.2 SR5,
       *> kb/Work PB5710; P10 Step 16 -

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-1, SR-14.9.5.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3355 - the LEGAL side of ISO 14.9.4.3 SR1 and 14.9.5.3 SR1 ("Identifier-1 shall be defined as an
       *> alphanumeric ... data item", cite.py --check 14.9.5.3 "Identifier-1 shall be defined as an alphanumeric or

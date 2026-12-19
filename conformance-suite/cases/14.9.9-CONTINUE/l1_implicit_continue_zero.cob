@@ -38,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01 L1C-NEG PIC S9V9 VALUE -0.5.
        01 L1C-I   PIC 9(2) VALUE 0.
+01  L1C-I-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            CONTINUE AFTER L1C-NEG SECONDS.
@@ -50,7 +51,8 @@
                ADD 1 TO L1C-I
                IF L1C-I = 3 EXIT PERFORM END-IF
            END-PERFORM.
-           DISPLAY "EXITPFM=" L1C-I.
+           MOVE L1C-I TO L1C-I-E
+           DISPLAY "EXITPFM=" L1C-I-E.
            PERFORM L1C-EXITP.
            DISPLAY "SILENT =[" FUNCTION EXCEPTION-STATUS "]".
            STOP RUN.

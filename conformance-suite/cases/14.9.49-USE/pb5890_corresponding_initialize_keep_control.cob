@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.3 SR11: "A USE BEFORE REPORTING procedure
       *> shall not alter the value of any control data item." CTL, the

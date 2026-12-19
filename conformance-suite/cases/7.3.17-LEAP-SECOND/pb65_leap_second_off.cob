@@ -21,11 +21,15 @@
        01 T  PIC 99.
        01 S  PIC X(15).
        01 C  PIC 9(7)V9(5).
+01  R-E PIC ZZZZZ9.99.
+01  T-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss", "235959").
-           DISPLAY "T2 SFFT(235959)=" R.
+           MOVE R TO R-E
+           DISPLAY "T2 SFFT(235959)=" R-E.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME("hhmmss", "235960").
-           DISPLAY "T3 TFD(235960)=" T.
+           MOVE T TO T-E
+           DISPLAY "T3 TFD(235960)=" T-E.
            MOVE FUNCTION FORMATTED-TIME("hhmmss", 86399) TO S.
            DISPLAY "T6 FT(86399)=[" S "]".
            STOP RUN.

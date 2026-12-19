@@ -102,11 +102,14 @@
        01 W-S1    PIC S9(9).
        01 W-S2    PIC S9(9).
        01 W-EL    PIC S9(9).
+01  W-CDT-E PIC ZZZZZZ9.99999.
+01  W-T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
       *> FMT-15.17.2 — the printed two-argument form; §2023:15.17.4 RV1's EAE.
            COMPUTE W-CDT = FUNCTION COMBINED-DATETIME ( 143951 45296 )
-           DISPLAY "CDT=" W-CDT
+           MOVE W-CDT TO W-CDT-E
+           DISPLAY "CDT=" W-CDT-E
       *> FMT-15.39.2 + AR-15.39.3-3 — both ends of §2023:15.5.2's interval.
            MOVE FUNCTION FORMATTED-DATE ( "YYYYMMDD" 1 ) TO W-FD8
            DISPLAY "FD-MIN=" W-FD8
@@ -117,7 +120,8 @@
                "YYYY-MM-DDThh:mm:ss" ) TO W-DT19
            COMPUTE W-T = FUNCTION TEST-FORMATTED-DATETIME (
                "YYYY-MM-DDThh:mm:ss" W-DT19 )
-           DISPLAY "FCD-VALID=" W-T
+           MOVE W-T TO W-T-E
+           DISPLAY "FCD-VALID=" W-T-E
            IF W-DT19(5:1) = "-" AND W-DT19(8:1) = "-"
                AND W-DT19(11:1) = "T"
                AND W-DT19(14:1) = ":" AND W-DT19(17:1) = ":"

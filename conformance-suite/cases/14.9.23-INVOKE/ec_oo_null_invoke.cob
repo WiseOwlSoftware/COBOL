@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.23.4 GR5: "If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and
       *> execution of the INVOKE statement is terminated." Table 13: Fatal, so the USE declarative runs and

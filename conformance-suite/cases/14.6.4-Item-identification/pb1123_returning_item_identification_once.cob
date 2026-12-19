@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.4-7, GR-14.9.23.4-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1123 (CALL and INVOKE RETURNING arms) - ISO 14.9.23.4 GR7 a): "Arithmetic-expression-1,
       *>   boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item

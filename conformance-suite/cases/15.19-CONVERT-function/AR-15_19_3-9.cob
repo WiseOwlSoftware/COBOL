@@ -3,7 +3,6 @@
       *> rules: [AR-15.19.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.19.3 AR9 (CONVERT function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

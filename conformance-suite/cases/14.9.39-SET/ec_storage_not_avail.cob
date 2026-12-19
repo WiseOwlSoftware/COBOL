@@ -25,24 +25,29 @@
        01 WS-NEG  PIC S9    VALUE -1.
        01 WS-BIG  PIC 99    VALUE 9.
        01 WS-N    PIC 9(2).
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCDE" TO WS-D.
       *> valid resize (5 -> 3): within range, raises nothing (the negative control).
            SET SIZE OF WS-D TO WS-THREE.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "OK LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "OK LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
       *> GR37 fractional negative (-0.5): the evaluated value is negative -> length 0 + EC-STORAGE-NOT-AVAIL.
            SET SIZE OF WS-D TO WS-FRAC.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "FRAC LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "FRAC LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
       *> GR37 integer negative (-1) -> length 0 + EC-STORAGE-NOT-AVAIL.
            SET SIZE OF WS-D TO WS-NEG.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "NEG LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "NEG LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
       *> GR38 above the LIMIT (9 > 5) -> clamp to 5 + EC-STORAGE-NOT-AVAIL.
            MOVE "XY" TO WS-D.
            SET SIZE OF WS-D TO WS-BIG.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "CLAMP LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "CLAMP LEN=" WS-N-E " EC[" FUNCTION EXCEPTION-STATUS "]".
            STOP RUN.

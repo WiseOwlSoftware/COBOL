@@ -27,25 +27,33 @@ working-storage section.
 01 src  pic s9v99.
 01 n    pic s9(5) sign leading separate.
 01 m    pic s9v99 sign leading separate.
+01  N-E PIC +99999.
+01  M-E PIC +9.99.
 procedure division.
     move 5 to fw
     move fw to n
-    display "A[" fw "] " n
+    MOVE N TO N-E
+    display "A[" fw "] " N-E
     move -5 to fw
     move fw to n
-    display "B[" fw "] " n
+    MOVE N TO N-E
+    display "B[" fw "] " N-E
     move 35 to fw
     move fw to n
-    display "C[" fw "] " n
+    MOVE N TO N-E
+    display "C[" fw "] " N-E
     move 4321 to fw
     move fw to n
-    display "D[" fw "] " n
+    MOVE N TO N-E
+    display "D[" fw "] " N-E
     move 0.5 to src
     move src to fz
     move fz to m
-    display "E[" fz "] " m
+    MOVE M TO M-E
+    display "E[" fz "] " M-E
     move -0.5 to src
     move src to fz
     move fz to m
-    display "F[" fz "] " m
+    MOVE M TO M-E
+    display "F[" fz "] " M-E
     stop run.

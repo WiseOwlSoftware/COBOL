@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.26.4-2, GR-14.9.44.4-2, FMT-14.9.2.2, FMT-14.9.12.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB134 - the GIVING forms' SENDING operands (ISO 14.9.2.2 / 14.9.44.2 / 14.9.26.2 /
       *> 14.9.12.2 Format 2: `TO/FROM/BY/INTO {identifier-2 | literal-2}` - a literal or a

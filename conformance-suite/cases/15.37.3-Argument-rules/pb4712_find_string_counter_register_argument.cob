@@ -26,9 +26,11 @@
        WORKING-STORAGE SECTION.
        01 X3    PIC X(3) VALUE "AXA".
        01 N     PIC 9(4).
+01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            COMPUTE N = FUNCTION FIND-STRING(X3 "A" LINAGE-COUNTER)
-           DISPLAY "FIND " N
+           MOVE N TO N-E
+           DISPLAY "FIND " N-E
            CLOSE F
            STOP RUN.

@@ -133,14 +133,23 @@
        01 WA PIC X(4) VALUE "abcd".
        01 WR PIC 9(4).
        01 WS PIC X(4).
+01  WR-E PIC ZZZ9.
+01  WX-E PIC ZZZ9.
+01  CX-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 41 TO WX
            COMPUTE WR = FUNCTION P1418G(WX)
-           DISPLAY "R=" WR " X=" WX
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "R=" WR-E " X=" WX-E
            COMPUTE WR = FUNCTION P1418F(CX)
-           DISPLAY "C=" WR " K=" CX
+           MOVE WR TO WR-E
+           MOVE CX TO CX-E
+           DISPLAY "C=" WR-E " K=" CX-E
            COMPUTE WR = FUNCTION P1418F(WX + 1)
-           DISPLAY "E=" WR " X=" WX
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "E=" WR-E " X=" WX-E
            MOVE FUNCTION P1418B(WB B-AND B"1010") TO WS
            DISPLAY "B=" WS
            MOVE FUNCTION P1418U(FUNCTION UPPER-CASE(WA)) TO WS

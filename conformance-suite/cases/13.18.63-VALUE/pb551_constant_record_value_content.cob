@@ -20,8 +20,10 @@
            05 Y PIC X(2) VALUE "AB".
        01 W PIC 9 VALUE 7.
            88 W-SEVEN VALUE 7.
+01  X-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "CR=[" X Y "]"
+           MOVE X TO X-E
+           DISPLAY "CR=[" X-E Y "]"
            IF W-SEVEN DISPLAY "FLAG=Y" ELSE DISPLAY "FLAG=N" END-IF
            STOP RUN.

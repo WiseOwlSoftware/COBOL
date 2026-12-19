@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3954 - AN EXACT QUOTIENT OR ROOT IS HELD AT THE PLACES THE VALUE HAS, NOT PADDED TO 34 DIGITS.
       *> 8.8.1.5.3: "Addition, subtraction, multiplication and division are performed as specified in ISO/IEC 60559:2020,

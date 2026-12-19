@@ -39,6 +39,7 @@
        WORKING-STORAGE SECTION.
        01 N PIC 99 VALUE 5.
        01 CNT PIC 99 VALUE 0.
+01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -57,5 +58,6 @@
            MOVE "Z" TO U(1)
            MOVE 3 TO N
            DISPLAY "3 " UX(2)
-           DISPLAY "4 CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "4 CNT=" CNT-E
            STOP RUN.

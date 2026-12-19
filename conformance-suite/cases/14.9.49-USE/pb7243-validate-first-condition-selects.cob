@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.4 GR11 (§2002:14.8.45.3 GR11): "The
       *> exception condition that is used to determine which USE

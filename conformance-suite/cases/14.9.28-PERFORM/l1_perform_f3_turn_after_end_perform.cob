@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-22]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.4 GR22 — what checking survives an
       *> exception-checking (Format 3) PERFORM. Three sentences, and

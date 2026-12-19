@@ -40,6 +40,7 @@
        01 W-1  PIC X    VALUE "Z".
        01 W-4  PIC X(4) VALUE "ZZZZ".
        01 W-N  PIC 9(3) VALUE 0.
+01  W-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> GR3b - a figurative other than ALL literal-1 is ONE character. SPACE has
@@ -65,15 +66,19 @@
       *> distinguish GR3b from GR3c, so they are the assertion that the rule - and
       *> not merely "it no longer crashes" - is implemented.
            MOVE FUNCTION LENGTH(SPACE) TO W-N.
-           DISPLAY "7-LENGTH-SPACE=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "7-LENGTH-SPACE=" W-N-E.
            MOVE FUNCTION LENGTH(ALL "ABC") TO W-N.
-           DISPLAY "8-LENGTH-ALL3=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "8-LENGTH-ALL3=" W-N-E.
            MOVE FUNCTION LENGTH(QUOTE) TO W-N.
-           DISPLAY "9-LENGTH-QUOTE=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "9-LENGTH-QUOTE=" W-N-E.
       *> The controls: an ordinary literal and an ordinary data item, which always
       *> worked, so a regression in the shared path shows up here.
            MOVE FUNCTION LOWER-CASE("AB") TO W-4.
            DISPLAY "10-LOWER-LITERAL=[" W-4 "]".
            MOVE FUNCTION LENGTH("ABCD") TO W-N.
-           DISPLAY "11-LENGTH-LITERAL=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "11-LENGTH-LITERAL=" W-N-E.
            STOP RUN.

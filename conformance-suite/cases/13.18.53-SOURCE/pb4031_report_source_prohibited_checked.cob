@@ -60,6 +60,7 @@
        01  WS-STEP   PIC 9     VALUE 0.
        01  WS-I      PIC 99    VALUE 0.
        01  WS-LINE   PIC X(40) VALUE SPACES.
+       01  WS-STEP-E PIC X.
        REPORT SECTION.
        RD  R-PC PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -76,8 +77,9 @@
        SZ SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE-TRUNCATION.
        SZ-1.
+           MOVE WS-STEP TO WS-STEP-E
            DISPLAY "RAISED " FUNCTION EXCEPTION-STATUS
-               " AT STEP " WS-STEP.
+               " AT STEP " WS-STEP-E.
            RESUME NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.

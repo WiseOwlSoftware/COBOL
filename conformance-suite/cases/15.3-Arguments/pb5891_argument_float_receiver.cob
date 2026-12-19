@@ -28,13 +28,17 @@
        01  R  PIC 9(4).
        01  F  FLOAT-LONG.
        01  E  PIC 9(4).
+       01  R-E PIC ZZZ9.
+       01  E-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
-           DISPLAY "R " R.
+           MOVE R TO R-E
+           DISPLAY "R " R-E.
            COMPUTE F = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
            MOVE F TO E.
-           DISPLAY "F " E.
+           MOVE E TO E-E
+           DISPLAY "F " E-E.
            STOP RUN.

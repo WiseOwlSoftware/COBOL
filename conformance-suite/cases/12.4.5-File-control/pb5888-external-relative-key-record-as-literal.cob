@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5888. §2023:13.18.22.4 GR5: "If literal-1 is not
       *> specified, the externalized name of the file connector or record

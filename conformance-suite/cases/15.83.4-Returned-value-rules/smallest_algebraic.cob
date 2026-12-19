@@ -3,7 +3,6 @@
 *> rules: [RV-15.83.4-2, FMT-15.83.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.83 SMALLEST-ALGEBRAIC — the smallest positive value that can increment argument-1 = 10^(-scale),
       *> a compile-time PICTURE fold independent of digit count / sign / container. S999→+1; S9PP→+100 (scale -2);

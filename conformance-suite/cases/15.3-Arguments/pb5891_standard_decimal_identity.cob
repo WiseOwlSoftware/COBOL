@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 - under ARITHMETIC IS STANDARD-DECIMAL the
       *> same pure term cancels exactly, so an argument that is an

@@ -23,6 +23,7 @@
        01 RT        USAGE MESSAGE-TAG.
        01 BUF       PIC X(8) VALUE "UNCHANGD".
        01 LEN       PIC 9(4) VALUE 7.
+       01  LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            >>TURN EC-MCS-NO-REQUESTER CHECKING ON
@@ -31,6 +32,7 @@
                    FUNCTION EXCEPTION-STATUS)
                NOT ON EXCEPTION DISPLAY "OK"
            END-RECEIVE.
-           DISPLAY "BUF=" BUF " LEN=" LEN.
+           MOVE LEN TO LEN-E
+           DISPLAY "BUF=" BUF " LEN=" LEN-E.
            IF RT = NULL DISPLAY "TAG=NULL" END-IF.
            STOP RUN.

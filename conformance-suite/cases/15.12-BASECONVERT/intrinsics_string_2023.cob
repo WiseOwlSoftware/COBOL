@@ -3,7 +3,6 @@
 *> rules: [FMT-15.12.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.18 CONCAT + §2023:15.12 BASECONVERT — 2023 intrinsic additions (VERSION_CHANGE_REFERENCE rows 65/68).
       *> CONCAT: all characters of every argument in order (rules 1/4) — the fixed-width images pad. BASECONVERT:

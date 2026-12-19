@@ -3,7 +3,6 @@
 *> rules: [SR-8.3.2.1-5, FMT-15.43.2, FMT-15.58.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB65 (FMT-15.43.2 / FMT-15.58.2). ISO §2023:8.3.2.1 SR5:
       *> "Intrinsic-function-names may be used as user-defined words and

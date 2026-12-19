@@ -34,21 +34,28 @@
           05 TE PIC 9 OCCURS 3 VALUE 2.
        01 T    PIC 9(4).
        01 CNT  PIC 9 VALUE 0.
+01  T-E PIC ZZZ9.
+01  CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" I2)
-           DISPLAY "ITEM=" T
+           MOVE T TO T-E
+           DISPLAY "ITEM=" T-E
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" 2)
-           DISPLAY "LITERAL=" T
+           MOVE T TO T-E
+           DISPLAY "LITERAL=" T-E
            COMPUTE T = FUNCTION ABS((I2)) + FUNCTION MOD((7) (I2))
                + FUNCTION MAX((I2) (TE(1)))
-           DISPLAY "NUMERIC=" T
+           MOVE T TO T-E
+           DISPLAY "NUMERIC=" T-E
            DISPLAY "BASES=" FUNCTION BASECONVERT("1A" B16 10)
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS((I2)))
-           DISPLAY "INTTYPE=" T
+           MOVE T TO T-E
+           DISPLAY "INTTYPE=" T-E
            PERFORM FUNCTION MAX((I2) 1) TIMES
                ADD 1 TO CNT
            END-PERFORM
-           DISPLAY "TIMES=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "TIMES=" CNT-E
            STOP RUN.
        END PROGRAM PB4635PARENNUM.

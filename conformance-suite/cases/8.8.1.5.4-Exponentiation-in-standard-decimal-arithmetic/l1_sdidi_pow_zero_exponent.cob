@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.1.5.4 1 and §2023:8.8.1.5.4 4 — exponentiation at a ZERO exponent under STANDARD-DECIMAL.
       *> ⚠ CLAUSE IDENTITY: §2023:8.8.1.4.4 (standard-BINARY exponentiation) carries rules 1 and 4 in VERBATIM the

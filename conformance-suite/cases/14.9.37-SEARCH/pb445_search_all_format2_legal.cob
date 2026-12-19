@@ -4,7 +4,6 @@
 *>    SR-14.9.37.3-10, SR-14.9.37.3-11, SR-14.9.37.3-13]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB445 - the LEGAL Format-2 SEARCH ALL shapes (ISO 1989:2023 14.9.37.2 Format 2 and
       *> 14.9.37.3 SR7-SR13). The companion to the fourteen pb445-* negatives: every operand form the

@@ -41,6 +41,7 @@
        FD RB REPORT IS R-B.
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
+01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-A PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -74,5 +75,6 @@
            TERMINATE R-B.
            CLOSE RA.
            CLOSE RB.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

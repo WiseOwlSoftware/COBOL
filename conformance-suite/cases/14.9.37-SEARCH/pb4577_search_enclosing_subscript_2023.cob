@@ -28,6 +28,7 @@
            05  G OCCURS 2 TIMES INDEXED BY GI.
                10  H PIC 9 OCCURS 3 TIMES ASCENDING KEY IS H
                    INDEXED BY HI.
+       01  H-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET GI TO 2.
@@ -35,17 +36,20 @@
            SEARCH H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 7
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            SET HI TO 1.
            SEARCH H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 9
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            SEARCH ALL H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) = 9
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            STOP RUN.

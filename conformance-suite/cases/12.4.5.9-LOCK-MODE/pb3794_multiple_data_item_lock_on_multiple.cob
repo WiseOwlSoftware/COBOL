@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3794 - a data item named MULTIPLE in a program whose LOCK MODE clause writes the MULTIPLE
       *> phrase. ISO 12.4.5.9.2 prints LOCK MODE IS { MANUAL | AUTOMATIC } [ [WITH] LOCK ON [MULTIPLE]

@@ -46,11 +46,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = LOW-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "BZ=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "BZ=" W-N-E.
        END PROGRAM PB152FIGBZ.
 
        IDENTIFICATION DIVISION.
@@ -61,11 +63,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = HIGH-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "HV=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "HV=" W-N-E.
        END PROGRAM PB152FIGHV.
 
        IDENTIFICATION DIVISION.
@@ -76,11 +80,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = LOW-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "LV=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "LV=" W-N-E.
        END PROGRAM PB152FIGLV.
 
        IDENTIFICATION DIVISION.
@@ -91,9 +97,11 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = SPACES MOVE 1 TO W-N END-IF.
-           DISPLAY "SP=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "SP=" W-N-E.
        END PROGRAM PB152FIGSP.

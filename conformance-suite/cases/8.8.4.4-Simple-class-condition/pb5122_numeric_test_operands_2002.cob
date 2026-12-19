@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.4.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5122 - the NUMERIC test over the three operands COBOL-85 barred. §2023:8.8.4.4.3 SR8 (the 2002
       *> text's SR2 the same): "If the NUMERIC phrase is specified, identifier-1 shall reference a data item whose

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3541 - a file connector leaves commit control when the last APPLY COMMIT clause naming it is deactivated.
 *> ISO 14.9.7.4 GR3: "The COMMIT statement also deactivates any APPLY COMMIT clauses in exited initial programs and

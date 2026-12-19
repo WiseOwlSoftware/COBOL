@@ -128,6 +128,8 @@
              10 WS-DV PIC X.
        01 R1 PIC 9.
        01 R2 PIC 9.
+       01  R1-E PIC X.
+       01  R2-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "11A" TO WS-E (1, 1).
@@ -150,17 +152,20 @@
                WHEN WS-K1 (OX, IX) = 2
                 AND WS-K2 (OX, IX) = 7
                    SET R1 TO IX
-                   DISPLAY "G5B-HIT=" R1
+                   MOVE R1 TO R1-E
+                   DISPLAY "G5B-HIT=" R1-E
                    DISPLAY "G5B-D=" WS-D (OX, IX)
            END-SEARCH.
            SET R2 TO OX.
-           DISPLAY "G5B-OX=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "G5B-OX=" R2-E.
            SET DX TO 1.
            SEARCH ALL WS-DE
                AT END DISPLAY "G5A=ATEND"
                WHEN WS-DK (DX) = 3
                    SET R1 TO DX
-                   DISPLAY "G5A-HIT=" R1
+                   MOVE R1 TO R1-E
+                   DISPLAY "G5A-HIT=" R1-E
                    DISPLAY "G5A-V=" WS-DV (DX)
            END-SEARCH.
            STOP RUN.

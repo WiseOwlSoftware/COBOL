@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag as an argument (ISO 14.8.2.3.2, D-MCS-ARG in docs/CONFORMANCE.md).
       *> 14.8.2.3.2 rule 4: "If neither the formal parameter nor the argument is of class message-tag, object, or

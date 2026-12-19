@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-7]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6356. SET condition-name TO FALSE is a COBOL-2002 construct. §2002:14.8.35.2 SR7: "If the FALSE phrase is
 *> specified, the FALSE phrase shall be specified in the VALUE clause of the data description entry for condition-name-1."

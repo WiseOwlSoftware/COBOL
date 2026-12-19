@@ -3,7 +3,6 @@
 *> rules: [RV-15.95.4-1, AR-15.69.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4096 - ISO 15.95.4 r1 b): "Otherwise, if one or more characters are in error, the position of
       *> the first character in error"; r1 c) (LENGTH + 1) is only the "Otherwise" of no character in error. The

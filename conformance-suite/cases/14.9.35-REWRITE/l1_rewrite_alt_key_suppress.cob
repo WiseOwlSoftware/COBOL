@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.35.4 GR24 - the two SUPPRESS WHEN sub-rules of REWRITE's
       *> alternate-key repositioning, and its two closing sentences.  The

@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4794 review R1-1 - ISO §2023:15.3 AR6 (cite.py --check 15.3 OK: "will always result in an integer value") and §2023:15.7.4 RV1a
       *> (FUNCTION ABS of a zero or positive argument is "(argument-1)"). 2 ** -20 is a power to an integer exponent, not a nested

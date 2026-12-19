@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.22.3 SR2 (identifier-3 shall reference an elementary
       *> item of usage national) with 13.18.29.4 GR2b: a national group

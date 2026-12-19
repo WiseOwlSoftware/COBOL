@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-179]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB69 / PB4569 - a native integer power consumed as a VALUE (an argument, a comparison operand, an
       *> arithmetic operand). 8.8.1.3 makes native arithmetic implementor-defined and requires the technique to

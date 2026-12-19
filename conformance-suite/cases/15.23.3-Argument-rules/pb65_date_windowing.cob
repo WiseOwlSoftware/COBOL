@@ -4,7 +4,6 @@
 *>    RV-15.25.4-1, AR-15.100.3-4, AR-15.100.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.100.3 / §2023:15.23 / §2023:15.25 — omitted-ness is the ARITY, never a value (fix-queue PB65).
       *> An EXPLICIT argument-3 of 0 violates r4 ("greater than 1600") and takes the EC-ARGUMENT-

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6232 - EVERY SELECTION SUBJECT IS EVALUATED AT THE BEGINNING OF THE EVALUATE STATEMENT.
       *>

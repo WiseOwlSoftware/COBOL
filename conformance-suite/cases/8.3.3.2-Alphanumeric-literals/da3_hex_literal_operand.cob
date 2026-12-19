@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.2.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DA3HEXOPERAND.

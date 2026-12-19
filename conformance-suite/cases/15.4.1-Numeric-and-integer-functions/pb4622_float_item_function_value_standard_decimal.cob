@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4622 - the STANDARD-DECIMAL twin of pb4622_float_item_function_value_exact: under ARITHMETIC IS STANDARD-DECIMAL
       *> every function equals its equivalent arithmetic expression (15.4.1 r1: "the returned value shall equal the value of the

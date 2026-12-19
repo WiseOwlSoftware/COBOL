@@ -81,6 +81,7 @@
        01 T1 TYPEDEF STRONG.
           05 T1-A PIC X(8).
        01 WS-STRONG TYPE T1.
+01  WS-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -89,7 +90,8 @@
            CLOSE F1
            OPEN INPUT F1
            READ F1 INTO WS-NUM AT END CONTINUE END-READ
-           DISPLAY "A=" WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "A=" WS-NUM-E
            CLOSE F1
            OPEN OUTPUT F2
            MOVE WS-SEND TO A-1

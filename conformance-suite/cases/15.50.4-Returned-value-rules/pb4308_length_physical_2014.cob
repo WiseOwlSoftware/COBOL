@@ -3,7 +3,6 @@
 *> rules: [RV-15.50.4-3, RV-15.14.4-1, FMT-15.50.2, FMT-15.14.2]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PHYSICAL, THE KEYWORD OF FUNCTION LENGTH / BYTE-LENGTH, IS A 2014 INTRODUCTION (kb/Work PB4308).
       *> 15.50.2 prints  FUNCTION LENGTH ( argument-1 [ PHYSICAL ] )  and 15.14.2  FUNCTION BYTE-LENGTH

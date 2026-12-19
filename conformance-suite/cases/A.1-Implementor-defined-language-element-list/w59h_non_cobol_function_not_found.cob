@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3, kb/Work PB5703 - Annex A.1 item 88 is
       *> CONDITIONALLY REQUIRED on support for non-COBOL functions, and

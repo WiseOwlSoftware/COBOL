@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.96.4 RV4 — FUNCTION TRIM RETURNS A ZERO-LENGTH VALUE ON EACH OF THE RULE'S THREE ANTECEDENTS.
       *> r4 word for word: "If argument-1 contains only characters that are argument-2, spaces if argument-2 is

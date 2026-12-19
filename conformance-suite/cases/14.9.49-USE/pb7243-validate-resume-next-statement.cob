@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.12, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A RESUME AT NEXT STATEMENT in the declarative stage five of
       *> VALIDATE selects transfers control to "an implicit CONTINUE

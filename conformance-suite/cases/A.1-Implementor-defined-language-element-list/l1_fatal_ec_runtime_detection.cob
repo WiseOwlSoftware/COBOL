@@ -88,6 +88,7 @@
        01 R PIC X(2) VALUE "??".
        01 N PIC 9(3) VALUE 7.
        01 V PIC 9(3)V9(4) VALUE 0.
+01  V-E PIC ZZ9.9999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -111,6 +112,7 @@
            MOVE E (6) TO R.
            MOVE 5 TO V.
            COMPUTE V = FUNCTION SQRT (-1).
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            DISPLAY "UNCHECKED-DONE".
            STOP RUN.

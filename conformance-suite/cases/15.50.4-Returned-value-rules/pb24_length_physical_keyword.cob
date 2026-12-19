@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PHYSICAL IS A KEYWORD OF FUNCTION LENGTH, NOT A SECOND ARGUMENT.
       *> 15.50.2's general format is  FUNCTION LENGTH ( argument-1 [ PHYSICAL ] ).

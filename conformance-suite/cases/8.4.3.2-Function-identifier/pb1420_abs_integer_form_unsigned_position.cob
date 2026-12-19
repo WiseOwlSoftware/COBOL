@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.2.3-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1420 -- ISO 8.4.3.2.3 SR12 (cite.py --check 8.4.3.2.3 "An integer function other than the
       *> integer form of the ABS function shall not be specified where an unsigned integer is required" -> OK):

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.2.3-1, SR-14.9.2.3-4, GR-14.9.2.4-2, SR-14.9.44.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA4 (CONFORMANCE-FIX-QUEUE): the ADD/SUBTRACT Format-2 composite of operands EXCLUDES the data items that
       *> follow GIVING (ISO 13.18.63... 14.9.2.3 SR1b / 14.9.44.3 SR1b; the superimposition rule 14.7.7 rule 2).

@@ -92,6 +92,10 @@
        01 REP   PIC X(2) VALUE "* ".
        01 FR    PIC X(2) VALUE "A ".
        01 TT    PIC X(2) VALUE "a_".
+       01  N-E PIC Z9.
+       01  N5-E PIC Z9.
+       01  NA-E PIC Z9.
+       01  NB-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
       *> GR1
@@ -102,7 +106,8 @@
            MOVE 2 TO GC.
            MOVE 0 TO N.
            INSPECT G TALLYING N FOR CHARACTERS.
-           DISPLAY "G1=" N.
+           MOVE N TO N-E
+           DISPLAY "G1=" N-E.
            INSPECT G REPLACING ALL "A" BY "B".
            DISPLAY "G2=[" G "]".
            MOVE 1 TO GC.
@@ -119,25 +124,29 @@
            MOVE "XAXAAX" TO X1.
            MOVE 0 TO N.
            INSPECT X1 TALLYING N FOR ALL "A".
-           DISPLAY "A1=" N.
+           MOVE N TO N-E
+           DISPLAY "A1=" N-E.
            INSPECT X1 REPLACING ALL "A" BY "b".
            DISPLAY "A2=[" X1 "]".
       *> GR7
            MOVE "ABCABCAB" TO X2.
            MOVE 0 TO N.
            INSPECT X2 TALLYING N FOR ALL "AB".
-           DISPLAY "P1=" N.
+           MOVE N TO N-E
+           DISPLAY "P1=" N-E.
            INSPECT X2 REPLACING ALL "AB" BY "xy".
            DISPLAY "P2=[" X2 "]".
       *> GR5
            MOVE "A A AA" TO Q.
            MOVE 0 TO N.
            INSPECT Q TALLYING N FOR ALL PAT.
-           DISPLAY "I1=" N.
+           MOVE N TO N-E
+           DISPLAY "I1=" N-E.
            MOVE "ABABB " TO W6.
            MOVE 0 TO N.
            INSPECT W6 TALLYING N FOR CHARACTERS BEFORE INITIAL DL4.
-           DISPLAY "I2=" N.
+           MOVE N TO N-E
+           DISPLAY "I2=" N-E.
            INSPECT Q REPLACING ALL PAT BY REP.
            DISPLAY "I3=[" Q "]".
            MOVE "A A AA" TO Q.
@@ -146,24 +155,30 @@
       *> GR11
            MOVE "AAB" TO X3.
            INSPECT X3 TALLYING N5 FOR ALL "A".
-           DISPLAY "C1=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "C1=" N5-E.
       *> GR9c2
            MOVE "AB12CD12EF" TO X4.
            MOVE 0 TO N.
            INSPECT X4 TALLYING N FOR CHARACTERS AFTER INITIAL "12".
-           DISPLAY "F1=" N.
+           MOVE N TO N-E
+           DISPLAY "F1=" N-E.
            MOVE 0 TO N.
            INSPECT X4 TALLYING N FOR ALL "12" AFTER INITIAL "12".
-           DISPLAY "F2=" N.
+           MOVE N TO N-E
+           DISPLAY "F2=" N-E.
            MOVE 0 TO N.
            INSPECT X4 TALLYING N FOR CHARACTERS AFTER INITIAL "Z".
-           DISPLAY "F3=" N.
+           MOVE N TO N-E
+           DISPLAY "F3=" N-E.
            MOVE "AAXA" TO X5.
            MOVE 0 TO NA.
            MOVE 0 TO NB.
            INSPECT X5 TALLYING NA FOR ALL "A" AFTER INITIAL "X"
                                NB FOR ALL "A".
-           DISPLAY "F4=" NA " " NB.
+           MOVE NA TO NA-E
+           MOVE NB TO NB-E
+           DISPLAY "F4=" NA-E " " NB-E.
            MOVE "ABCXABCX" TO X6.
            INSPECT X6 REPLACING ALL "A" BY "*" AFTER INITIAL "X".
            DISPLAY "F5=[" X6 "]".

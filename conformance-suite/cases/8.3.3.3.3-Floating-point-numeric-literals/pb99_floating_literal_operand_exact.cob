@@ -28,13 +28,18 @@
        01 I1 PIC 9(4).
        01 NE PIC ZZ9.99.
        01 W20 PIC 9(20) VALUE 12345678901234567890.
+01  N1-E PIC ZZZZ9.99999999999999999999.
+01  I1-E PIC ZZZ9.
+01  W20-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE 1.2345678901234567890123E+3 TO N1
-           DISPLAY "MOVE N1=" N1.
+           MOVE N1 TO N1-E
+           DISPLAY "MOVE N1=" N1-E.
            MOVE 1.2345678901234567890123E+3 TO E1
            DISPLAY "MOVE E1=" E1.
            MOVE 1.5E+3 TO F1 I1 NE
-           DISPLAY "F1=" F1 " I1=" I1 " NE=" NE.
+           MOVE I1 TO I1-E
+           DISPLAY "F1=" F1 " I1=" I1-E " NE=" NE.
            IF 1.2345678901234567890123E+3 = 1234.5678901234567890123 DISPLAY "relation exact" END-IF
            IF F1 = 1.5E+3 DISPLAY "float relation" END-IF
            IF 1.5E+3 > I1 - 1 DISPLAY "mixed relation" END-IF
@@ -43,11 +48,14 @@
               WHEN OTHER DISPLAY "EVALUATE FAIL"
            END-EVALUATE
            PERFORM VARYING N1 FROM 1.0E+3 BY 5.0E-1 UNTIL N1 > 1001
-              DISPLAY "VARYING N1=" N1
+              MOVE N1 TO N1-E
+              DISPLAY "VARYING N1=" N1-E
            END-PERFORM
            DISPLAY "ABS=" FUNCTION ABS(-1.5E+3) " SQRT=" FUNCTION SQRT(2.25E+0) " MAX=" FUNCTION MAX(1.5E+3 2000).
            ADD 1.5E+3 TO I1
-           DISPLAY "ADD I1=" I1.
+           MOVE I1 TO I1-E
+           DISPLAY "ADD I1=" I1-E.
            ADD 1.0E+0 TO W20
-           DISPLAY "ADD W20=" W20.
+           MOVE W20 TO W20-E
+           DISPLAY "ADD W20=" W20-E.
            STOP RUN.

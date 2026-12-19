@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR12 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

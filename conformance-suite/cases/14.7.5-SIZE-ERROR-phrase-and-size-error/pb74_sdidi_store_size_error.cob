@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB74 - the SDIDI final transfer under ON SIZE ERROR / EC-SIZE checking (ISO 14.7.5). Case 3: "if,
       *> after radix point alignment and any applicable rounding specifications, the result of an arithmetic

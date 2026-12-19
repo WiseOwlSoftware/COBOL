@@ -3,7 +3,6 @@
 *> rules: [SR-8.3.3.3.2-3, GR-8.3.3.3.2-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1446 - ISO 8.3.3.3.2 / 8.3.5: under DECIMAL-POINT IS COMMA a leftmost-comma
       *>   literal is its own character-string: `,5` is 0.5 and `1 + ,5` is 1.5.

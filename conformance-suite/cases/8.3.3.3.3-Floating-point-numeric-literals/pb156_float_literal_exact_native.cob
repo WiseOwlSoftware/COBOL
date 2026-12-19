@@ -53,32 +53,56 @@
        01 B18 PIC 9(18) VALUE 999999999999999999.
        01 FL USAGE FLOAT-LONG VALUE 12345678901234567890.
        01 FOUT PIC 9(20).
+01  W1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  W2-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  S1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  S2-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  G1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  M1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  D1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  C1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  P1-E PIC Z9.999999999.
+01  P2-E PIC Z9.999999999.
+01  N1-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  N2-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  N3-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  FOUT-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
       *> 14.9.2.4 GR4 - ADD format 1, and the same value written without an exponent.
            ADD 1.0E+0 TO W1
            ADD 1.0 TO W2
-           DISPLAY "ADD-E =" W1
-           DISPLAY "ADD-F =" W2.
+           MOVE W1 TO W1-E
+           DISPLAY "ADD-E =" W1-E
+           MOVE W2 TO W2-E
+           DISPLAY "ADD-F =" W2-E.
       *> 14.9.44.4 GR4 - the SUBTRACT twin.
            SUBTRACT 1.0E+0 FROM S1
            SUBTRACT 1.0 FROM S2
-           DISPLAY "SUB-E =" S1
-           DISPLAY "SUB-F =" S2.
+           MOVE S1 TO S1-E
+           DISPLAY "SUB-E =" S1-E
+           MOVE S2 TO S2-E
+           DISPLAY "SUB-F =" S2-E.
       *> 14.9.2.4 GR2 - the GIVING format carries the same rule.
            ADD 1.0E+0 TO 12345678901234567890 GIVING G1
-           DISPLAY "GIV-E =" G1.
+           MOVE G1 TO G1-E
+           DISPLAY "GIV-E =" G1-E.
       *> The other two arithmetic statements and COMPUTE (14.7.7 - one family, one rule).
            MULTIPLY 1.0E+0 BY M1
-           DISPLAY "MUL-E =" M1.
+           MOVE M1 TO M1-E
+           DISPLAY "MUL-E =" M1-E.
            DIVIDE 1.0E+0 INTO D1
-           DISPLAY "DIV-E =" D1.
+           MOVE D1 TO D1-E
+           DISPLAY "DIV-E =" D1-E.
            COMPUTE C1 = 12345678901234567890 + 1.0E+0
-           DISPLAY "CMP-E =" C1.
+           MOVE C1 TO C1-E
+           DISPLAY "CMP-E =" C1-E.
       *> Exponentiation: the notation of the exponent literal does not select a different development.
            COMPUTE P1 = 2 ** 0.5E+0
            COMPUTE P2 = 2 ** 0.5
-           DISPLAY "POW-E =" P1
-           DISPLAY "POW-F =" P2.
+           MOVE P1 TO P1-E
+           DISPLAY "POW-E =" P1-E
+           MOVE P2 TO P2-E
+           DISPLAY "POW-F =" P2-E.
       *> ...and an INTEGER-VALUED exponent takes the EXACT arm whatever notation it is written in (kb/Work
       *> PB272).  Power's exact Int128 arm used to ask whether the operand was WRITTEN scale-0 and non-Dec, so
       *> 10 ** 30 was the exact power while 10 ** 30.0 (scale 1) and 10 ** 3.0E+1 (a decimal128 operand) both
@@ -87,9 +111,12 @@
            COMPUTE N1 = 10 ** 30
            COMPUTE N2 = 10 ** 3.0E+1
            COMPUTE N3 = 10 ** 30.0
-           DISPLAY "IPOW-F=" N1
-           DISPLAY "IPOW-E=" N2
-           DISPLAY "IPOW-D=" N3.
+           MOVE N1 TO N1-E
+           DISPLAY "IPOW-F=" N1-E
+           MOVE N2 TO N2-E
+           DISPLAY "IPOW-E=" N2-E
+           MOVE N3 TO N3-E
+           DISPLAY "IPOW-D=" N3-E.
       *> ⛔ WHAT NOTATION STILL SELECTS - AND IT IS A DETERMINATION, NOT A DEFECT.  8.8.1.3 leaves "the method
       *> of evaluating an arithmetic statement" to the implementor; WiseOwl COBOL's is that a floating-point
       *> literal operand puts the whole statement on the decimal128 INTERMEDIATE lane, even under native
@@ -119,5 +146,6 @@
       *> once an operand IS described with usage float-long).
            ADD 1.0E+0 TO FL
            MOVE FL TO FOUT
-           DISPLAY "FLOAT =" FOUT.
+           MOVE FOUT TO FOUT-E
+           DISPLAY "FLOAT =" FOUT-E.
            STOP RUN.

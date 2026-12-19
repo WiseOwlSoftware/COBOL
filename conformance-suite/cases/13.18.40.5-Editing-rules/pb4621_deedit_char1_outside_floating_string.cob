@@ -30,23 +30,30 @@ working-storage section.
 01 lp-t   pic T++9 editing T is "-".
 01 rm-t   pic --9T9 editing T is "-".
 01 n      pic s9(5) sign leading separate.
+01  N-E PIC +99999.
 procedure division.
     move 55 to lm-t
     move lm-t to n
-    display "A[" lm-t "] " n
+    MOVE N TO N-E
+    display "A[" lm-t "] " N-E
     move -55 to lm-t
     move lm-t to n
-    display "B[" lm-t "] " n
+    MOVE N TO N-E
+    display "B[" lm-t "] " N-E
     move 55 to lp-t
     move lp-t to n
-    display "C[" lp-t "] " n
+    MOVE N TO N-E
+    display "C[" lp-t "] " N-E
     move -55 to lp-t
     move lp-t to n
-    display "D[" lp-t "] " n
+    MOVE N TO N-E
+    display "D[" lp-t "] " N-E
     move 55 to rm-t
     move rm-t to n
-    display "E[" rm-t "] " n
+    MOVE N TO N-E
+    display "E[" rm-t "] " N-E
     move -55 to rm-t
     move rm-t to n
-    display "F[" rm-t "] " n
+    MOVE N TO N-E
+    display "F[" rm-t "] " N-E
     stop run.

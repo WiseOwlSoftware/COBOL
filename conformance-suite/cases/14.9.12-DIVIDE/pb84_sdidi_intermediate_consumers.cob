@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB84 + PB85. Under NATIVE arithmetic an integer power is an
       *> SDIDI intermediate (PB69 — one `**` arm, Dec-carried), and every

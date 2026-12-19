@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.2.4-2, SR-14.9.22.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1663 - ISO 14.9.22.3 SR3: "Each literal shall be an
       *>   alphanumeric, boolean, or national literal." The hexadecimal-

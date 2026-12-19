@@ -29,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DET TYPE DETAIL.
@@ -58,5 +59,6 @@
                END-READ
            END-PERFORM
            CLOSE IN-FILE
-           DISPLAY "LINES " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "LINES " WS-CNT-E
            STOP RUN.

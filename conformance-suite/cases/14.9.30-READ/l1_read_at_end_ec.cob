@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-24]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR24a — "The I-O status of the file connector
       *> associated with file-name-1 is set to '10' to indicate the at

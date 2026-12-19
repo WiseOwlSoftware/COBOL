@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.4.4 GR3 b)/c) (Annex A.1 item 14) — the runtime
       *> resources a CALL checks: the documented set is EMPTY, so a

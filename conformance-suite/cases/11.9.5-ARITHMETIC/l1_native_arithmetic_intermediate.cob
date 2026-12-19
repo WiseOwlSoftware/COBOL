@@ -3,7 +3,6 @@
       *> rules: [GR-11.9.5.2-1, DOC-A.1-123]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.8.1.3 Native arithmetic - the TECHNIQUES and the
       *> INTERMEDIATE DATA ITEM (Annex A.1 item 123; docs/CONFORMANCE.md

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-13]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB440 - PERFORM ... WITH TEST AFTER VARYING ... AFTER ... over an EMPTY procedure range
       *> (ISO 14.9.28.4 GR13 c) 1-4), beside its INLINE twin and beside the same phrase over a NON-EMPTY range.

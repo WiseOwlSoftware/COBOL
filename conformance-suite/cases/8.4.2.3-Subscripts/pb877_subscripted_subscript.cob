@@ -55,6 +55,9 @@
        01 N             PIC 9(2).
        01 R             PIC X(4).
        01 I             PIC 9.
+       01  Y1-E1 PIC X.
+       01  Y1-E2 PIC X.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
       *> 1. The differential's own shape: a literal subscript and a subscripted-identifier subscript,
       *>    on the SAME receiving operand, in one program. G is 36 positions: three 12-position G2
@@ -81,9 +84,11 @@
            DISPLAY "3 MOVE     " Y2 OF Y-REC (3, 2)
            MOVE 1       TO Y1 OF Y-REC (X(1), 3)
            ADD  4       TO Y1 OF Y-REC (X(1), 3)
-           DISPLAY "4 ADD      " Y1 OF Y-REC (3, 3)
+           MOVE Y1 OF Y-REC (3, 3) TO Y1-E1
+           DISPLAY "4 ADD      " Y1-E1
            COMPUTE Y1 OF Y-REC (X(1), 4) = 7
-           DISPLAY "5 COMPUTE  " Y1 OF Y-REC (3, 4)
+           MOVE Y1 OF Y-REC (3, 4) TO Y1-E2
+           DISPLAY "5 COMPUTE  " Y1-E2
            STRING "S" DELIMITED BY SIZE INTO Y2 OF Y-REC (X(1), 5)
            DISPLAY "6 STRING   " Y2 OF Y-REC (3, 5)
            UNSTRING P DELIMITED BY "B" INTO Y2 OF Y-REC (X(1), 1)
@@ -99,7 +104,8 @@
            MOVE P (X(1):2) TO W
            DISPLAY "A REFMOD   " W
            COMPUTE N = FUNCTION LENGTH (Y OF G2 (X(1)))
-           DISPLAY "B FUNCARG  " N
+           MOVE N TO N-E
+           DISPLAY "B FUNCARG  " N-E
       *> 5. SEARCH ALL reads identifier-1's subscript list as SOURCE TEXT (14.9.37.3 SR8/SR9), through the
       *>    same splitter - so its OUTER subscript may be a subscripted identifier too. T-G(1) carries the
       *>    keys 1..4 against "a".."d" and T-G(2) the same keys against "w".."z"; T-N(1) = 2 selects

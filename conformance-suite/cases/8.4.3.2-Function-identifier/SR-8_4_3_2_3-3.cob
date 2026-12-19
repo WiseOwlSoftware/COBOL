@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.2.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.3 SR3 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

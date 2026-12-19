@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-26]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5707. §2014:12.3.6.2 SR26: "Literal-8 shall be an alphanumeric or national literal consisting of a
       *> single character" (§2023:12.3.7.3 SR26 the same; cite.py --check: OK), so N"U" is a legal PICTURE SYMBOL.

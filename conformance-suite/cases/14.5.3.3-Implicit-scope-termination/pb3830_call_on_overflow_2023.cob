@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830. ISO 14.5.3.3 (its closing paragraph, after list item 4):
       *> "Any phrase encountered is the next phrase of the most-recently

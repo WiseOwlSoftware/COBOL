@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 2023 §2023:14.9.39 Format 16 — SET [SIZE OF] data-name TO n sets the current length of a DYNAMIC LENGTH
       *> elementary item. GR38 sets the length; GR39 initializes the positions ADDED when growing to SPACES (it

@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-1, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB99 - the floating-point numeric literal at its LEGAL extremes: a 36-digit significand and a four-digit
       *> exponent (8.3.3.3.3 SR2/SR3) seeding a floating-point numeric-edited item keep the EXACT value (the VALUE

@@ -3,7 +3,6 @@
       *> rules: [FMT-15.56.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.56.2 general format — FUNCTION LOG10 ( argument-1 )
       *> The transcribed format is "<u>FUNCTION</u> <u>LOG10</u> (

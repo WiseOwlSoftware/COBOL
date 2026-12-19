@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.3.3-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB263 — THE THIRD ARM of the same literal-rendering dispatch: INVOKE's numeric-literal
       *> argument path (OoEmitter), which renders through the same EmitText.UnscaledLit helper the two CALL

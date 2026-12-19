@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3237 - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL and sets '05'
       *>   (EC-I-O-WARNING, 9.1.13.1). With that checking on, 14.6.13.1.4 3): the USE declarative

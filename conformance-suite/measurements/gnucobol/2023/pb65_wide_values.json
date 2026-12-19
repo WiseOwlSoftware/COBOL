@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR5"}

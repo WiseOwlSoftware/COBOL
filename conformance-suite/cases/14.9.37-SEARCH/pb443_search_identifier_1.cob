@@ -65,6 +65,11 @@
                    88  CN VALUE 03.
                10  K2 PIC 99.
                    88  CN VALUE 07.
+       01  K-E1 PIC Z9.
+       01  K-E2 PIC Z9.
+       01  NK-E1 PIC Z9.
+       01  K1-E1 PIC Z9.
+       01  K2-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 91 TO K IN G1 (1).
@@ -92,36 +97,43 @@
            SEARCH E IN G2
                AT END DISPLAY "SERIAL-IN NONE"
                WHEN K IN G2 (IX2) = 13
-                   DISPLAY "SERIAL-IN " K IN G2 (IX2)
+                   MOVE K IN G2 (IX2) TO K-E1
+                   DISPLAY "SERIAL-IN " K-E1
            END-SEARCH.
            SET IX1 TO 1.
            SET IX2 TO 1.
            SEARCH E OF G2
                AT END DISPLAY "SERIAL-OF NONE"
                WHEN K OF G2 (IX2) = 13
-                   DISPLAY "SERIAL-OF " K OF G2 (IX2)
+                   MOVE K OF G2 (IX2) TO K-E2
+                   DISPLAY "SERIAL-OF " K-E2
            END-SEARCH.
            SEARCH ALL E IN G2
                AT END DISPLAY "ALL-IN NONE"
                WHEN K IN G2 (IX2) = 12
-                   DISPLAY "ALL-IN " K IN G2 (IX2)
+                   MOVE K IN G2 (IX2) TO K-E1
+                   DISPLAY "ALL-IN " K-E1
            END-SEARCH.
            SET OX TO 2.
            SET IX3 TO 1.
            SEARCH INNER (OX)
                AT END DISPLAY "NESTED NONE"
                WHEN NK (OX IX3) = 23
-                   DISPLAY "NESTED " NK (OX IX3)
+                   MOVE NK (OX IX3) TO NK-E1
+                   DISPLAY "NESTED " NK-E1
            END-SEARCH.
            SET IX3 TO 1.
            SEARCH INNER
                AT END DISPLAY "NESTBARE NONE"
                WHEN NK (OX IX3) = 23
-                   DISPLAY "NESTBARE " NK (OX IX3)
+                   MOVE NK (OX IX3) TO NK-E1
+                   DISPLAY "NESTBARE " NK-E1
            END-SEARCH.
            SEARCH ALL CE
                AT END DISPLAY "COND NONE"
                WHEN CN OF K2 (IX4)
-                   DISPLAY "COND " K1 (IX4) " " K2 (IX4)
+                   MOVE K1 (IX4) TO K1-E1
+                   MOVE K2 (IX4) TO K2-E1
+                   DISPLAY "COND " K1-E1 " " K2-E1
            END-SEARCH.
            STOP RUN.

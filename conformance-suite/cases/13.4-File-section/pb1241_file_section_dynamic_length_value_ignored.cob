@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1241 - ISO 13.4.4 GR1: "A data-item format or table format
       *>   VALUE clause specified in the file section is ignored except in

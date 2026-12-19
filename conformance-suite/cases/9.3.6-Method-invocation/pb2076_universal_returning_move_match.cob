@@ -72,6 +72,7 @@
        01 DPR TYPE TPR.
        01 DPU USAGE POINTER.
        01 IX USAGE INDEX.
+01  RN-E PIC Z9.99.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -84,7 +85,8 @@
        MAIN-P.
            INVOKE C2076M "NEW" RETURNING U
            INVOKE U "RN" RETURNING RN
-           DISPLAY "rn=" RN
+           MOVE RN TO RN-E
+           DISPLAY "rn=" RN-E
            INVOKE U "RN" RETURNING RX
            INVOKE U "RN" RETURNING RB
            INVOKE U "RL" RETURNING RX
@@ -92,7 +94,8 @@
            IF BL = 42 DISPLAY "bl=42" ELSE DISPLAY "bl=WRONG" END-IF
            INVOKE U "RL" RETURNING N8
            INVOKE U "RX" RETURNING RN
-           DISPLAY "rn=" RN
+           MOVE RN TO RN-E
+           DISPLAY "rn=" RN-E
            INVOKE U "RX" RETURNING SG
            INVOKE U "RX" RETURNING RX
            DISPLAY "rx=" RX

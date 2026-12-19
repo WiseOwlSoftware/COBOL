@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.14.3-6, FMT-14.9.18.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB407 - ISO 14.9.18.2's GENERAL FORMAT, read from the printed figure (PDF page 661 /
       *> printed folio 631, rendered at 300 dpi). The tail bracket carries CHOICE INDICATORS, so per

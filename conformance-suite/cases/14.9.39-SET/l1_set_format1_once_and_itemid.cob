@@ -48,6 +48,11 @@
           05 T PIC 9 OCCURS 9 INDEXED BY IX IY.
        01 N PIC 9 VALUE 1.
        01 M PIC 9 VALUE 0.
+       01  N-E PIC X.
+       01  M-E PIC X.
+       01  T-E1 PIC X.
+       01  T-E2 PIC X.
+       01  T-E3 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 3 TO T(1)
@@ -56,12 +61,18 @@
            SET IX IY TO T(IX) + 1
            SET N TO IX
            SET M TO IY
-           DISPLAY "ONCE N=" N " M=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "ONCE N=" N-E " M=" M-E
            MOVE 0 TO T(1)
            MOVE 0 TO T(2)
            MOVE 0 TO T(3)
            MOVE 1 TO N
            SET IX TO 2
            SET N T(N) TO IX
-           DISPLAY "ITEMID N=" N " T=" T(1) T(2) T(3)
+           MOVE N TO N-E
+           MOVE T (1) TO T-E1
+           MOVE T (2) TO T-E2
+           MOVE T (3) TO T-E3
+           DISPLAY "ITEMID N=" N-E " T=" T-E1 T-E2 T-E3
            STOP RUN.

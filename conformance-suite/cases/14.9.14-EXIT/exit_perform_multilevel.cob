@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-5]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA31 (CONFORMANCE-FIX-QUEUE): EXIT PERFORM (no CYCLE) inside a multi-level inline PERFORM VARYING
       *> leaves the WHOLE PERFORM (every AFTER level), ISO 14.9.14.4 GR5a. A multi-level VARYING lowers to

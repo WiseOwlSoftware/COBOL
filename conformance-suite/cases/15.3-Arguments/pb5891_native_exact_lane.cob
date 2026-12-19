@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R1-3 - the twin of
       *> pb5891-sdidi-lane-identity without the SQRT pair: every

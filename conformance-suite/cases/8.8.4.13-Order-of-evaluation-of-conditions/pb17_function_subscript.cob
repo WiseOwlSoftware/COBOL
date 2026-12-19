@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.13-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.2.3.2 / 8.4.3.3.3 SR4 - a FUNCTION-IDENTIFIER is legal in a
       *> SUBSCRIPT and in a REFERENCE-MODIFIER position (fix-queue PB17; design

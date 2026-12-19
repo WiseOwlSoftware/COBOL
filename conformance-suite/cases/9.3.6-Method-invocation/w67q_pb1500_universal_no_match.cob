@@ -80,11 +80,14 @@
        END METHOD M.
        METHOD-ID. T.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  LN-E PIC ZZ9.
        LINKAGE SECTION.
        01 LN PIC 9(3).
        01 LX PIC X(3).
        PROCEDURE DIVISION USING LN LX.
-           DISPLAY "T:" LN ":" LX.
+           MOVE LN TO LN-E
+           DISPLAY "T:" LN-E ":" LX.
        END METHOD T.
        END OBJECT.
        END CLASS W67QNMC.

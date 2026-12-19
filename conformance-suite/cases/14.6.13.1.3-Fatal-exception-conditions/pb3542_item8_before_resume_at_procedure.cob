@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3542 - ISO 14.6.13.1.3 item 8's ROLLBACK runs AFTER the file's declarative and
       *> BEFORE the RESUME it ends in transfers control:

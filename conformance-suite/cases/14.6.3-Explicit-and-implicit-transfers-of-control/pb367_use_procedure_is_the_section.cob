@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB367 - A USE PROCEDURE IS THE WHOLE REMAINDER OF ITS DECLARATIVE SECTION.
       *> Both declaratives below are written in the shape that used to truncate them: named

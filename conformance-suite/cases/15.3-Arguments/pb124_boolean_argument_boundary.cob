@@ -26,12 +26,17 @@
           05 BT PIC 1 OCCURS 2 TIMES VALUE B"1".
        01 R PIC 9(4).
        01 RS PIC X(6).
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(B1 B-AND B1)
-           IF R = 1 DISPLAY "IOB OK" ELSE DISPLAY "IOB BAD " R END-IF
+           IF R = 1 DISPLAY "IOB OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "IOB BAD " R-E END-IF
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BT(1) B-AND BT(2))
-           IF R = 1 DISPLAY "SUB OK" ELSE DISPLAY "SUB BAD " R END-IF
+           IF R = 1 DISPLAY "SUB OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "SUB BAD " R-E END-IF
            MOVE FUNCTION CONCAT(WS-A B1 B0) TO RS
            IF RS = "ab10  " DISPLAY "CAT OK" ELSE DISPLAY "CAT BAD [" RS "]"
            END-IF

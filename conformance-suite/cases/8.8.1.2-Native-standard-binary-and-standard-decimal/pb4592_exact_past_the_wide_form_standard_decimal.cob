@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4592: the STANDARD-DECIMAL twin of
       *> pb4592_exact_past_the_wide_form. Under ARITHMETIC IS

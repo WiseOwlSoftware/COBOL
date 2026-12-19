@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3237 - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL and sets '05'
       *>   (EC-I-O-WARNING, 9.1.13.1). The exception-checking PERFORM's WHEN EC-I-O-WARNING handles

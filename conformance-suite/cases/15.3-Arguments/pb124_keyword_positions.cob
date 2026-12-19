@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-7, FMT-15.50.2, FMT-15.96.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB124 (AR-15.3-7 / FMT-15.96.2) — the intrinsic phrase keywords bind POSITIONALLY, and a
       *> word in a non-keyword position is the user's own name. ISO 15.50.2: LENGTH(argument-1 [PHYSICAL]) —

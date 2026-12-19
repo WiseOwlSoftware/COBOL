@@ -43,9 +43,11 @@
           05 BB PIC 9 VALUE 1.
           05 CC PIC 9 VALUE 1.
           05 CC PIC 9 OCCURS 2 VALUE 1.
+01  BB-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE CORRESPONDING G1 TO G2
            DISPLAY G2
            ADD CORRESPONDING G1 TO G3
-           DISPLAY BB OF G3
+           MOVE BB OF G3 TO BB-E1
+           DISPLAY BB-E1
            STOP RUN.

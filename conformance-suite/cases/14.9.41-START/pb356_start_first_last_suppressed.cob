@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.41.4 GR18/GR19 meet 12.4.5.6.4 GR6 - START FIRST and
       *> START LAST see EVERY record, including the ones an ALTERNATE

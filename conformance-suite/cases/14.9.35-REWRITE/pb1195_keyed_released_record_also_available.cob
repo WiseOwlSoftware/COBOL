@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.51.4 GR4 (WRITE) and §2023:14.9.35.4 GR6 (REWRITE) on the KEYED organizations - the twin of
       *> pb1195_released_record_also_available_out_of_line, which pins the sequential and sort arms.

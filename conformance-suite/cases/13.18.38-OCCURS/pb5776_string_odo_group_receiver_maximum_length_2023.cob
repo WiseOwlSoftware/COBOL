@@ -21,6 +21,7 @@
           05 HN PIC 9.
           05 HE PIC X OCCURS 1 TO 5 TIMES DEPENDING ON HN.
        01 PTR PIC 99.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 5 TO HN.
@@ -32,7 +33,8 @@
                NOT ON OVERFLOW DISPLAY "A NO OVERFLOW"
            END-STRING.
            MOVE 5 TO HN.
-           DISPLAY "A H=[" H "] PTR=" PTR.
+           MOVE PTR TO PTR-E
+           DISPLAY "A H=[" H "] PTR=" PTR-E.
            MOVE "5*****" TO H.
            MOVE 1 TO HN.
            MOVE 2 TO PTR.
@@ -41,5 +43,6 @@
                NOT ON OVERFLOW DISPLAY "B NO OVERFLOW"
            END-STRING.
            MOVE 5 TO HN.
-           DISPLAY "B H=[" H "] PTR=" PTR.
+           MOVE PTR TO PTR-E
+           DISPLAY "B H=[" H "] PTR=" PTR-E.
            STOP RUN.

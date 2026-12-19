@@ -4,7 +4,6 @@
 *> accept: [2002, 2023]
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.8.3 SR1 — a REPORT SECTION is legal in a program, a
       *> function, a factory and an instance definition (positive half)

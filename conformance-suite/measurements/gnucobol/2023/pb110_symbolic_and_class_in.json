@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.3.3.6-Figurative-constant-values", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.4 GR12a"}

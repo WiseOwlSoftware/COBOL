@@ -6,7 +6,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2638 - an ARITHMETIC store into a FLOATING-POINT
       *>   numeric-edited receiver obeys the receiver's ROUNDED [MODE].

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB138 - CONTINUE AFTER whole. (1) The 14.6.13.1.4 nonfatal DISPATCH: a negative interval
       *> under CHECKING ON runs the matching USE declarative - BOTH handler lines print (the old site

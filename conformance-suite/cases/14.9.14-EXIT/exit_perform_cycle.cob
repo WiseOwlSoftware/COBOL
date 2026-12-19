@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-5]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA32 (CONFORMANCE-FIX-QUEUE): EXIT PERFORM CYCLE inside an inline PERFORM VARYING passes control to
       *> the implicit CONTINUE preceding END-PERFORM (ISO 14.9.14.4 GR5b), so the VARYING augment + re-test

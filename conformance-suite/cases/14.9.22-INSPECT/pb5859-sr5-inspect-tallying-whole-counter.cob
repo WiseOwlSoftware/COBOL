@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb5859-sr5-inspect-tallying-refmod-counter: the
       *> whole numeric item N1 is an elementary numeric data item. N1

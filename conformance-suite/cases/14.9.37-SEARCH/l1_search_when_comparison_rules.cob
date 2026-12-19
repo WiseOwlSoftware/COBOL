@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR2 — "The comparison associated with each WHEN
       *> phrase is executed in accordance with the rules specified for

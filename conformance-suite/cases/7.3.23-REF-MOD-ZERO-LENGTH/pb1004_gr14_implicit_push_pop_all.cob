@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1004 - the implicit PUSH ALL / POP ALL that 14.9.28.4 GR14
       *> places around an exception-checking PERFORM's handlers saves and

@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1046, the control of its negatives. 13.8.6.2.3 admits exactly two accesses to a report item outside
       *> the report section: 1) "Sum counters may be inspected or altered in the procedure division" and 2) "Report

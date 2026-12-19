@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT OUT-FILE
            MOVE "ALPHA" TO OUT-REC
@@ -41,5 +42,6 @@
                END-READ
            END-PERFORM
            CLOSE OUT-FILE
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.

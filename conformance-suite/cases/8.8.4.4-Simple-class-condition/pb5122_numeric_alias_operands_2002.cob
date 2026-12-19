@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.4.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5120 review R1-1 - the positive half of the two alias refusals at 85
       *> (pb5122-numeric-signed-group-alias-at-85, pb5122-numeric-signed-group-thru-alias-at-85).

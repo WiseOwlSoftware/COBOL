@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.25.4 GR6d.2.a and b. MOVE statement — the SIGN rules for a numeric sending
       *> operand ("When the sending operand is numeric, or is the numeric value produced by

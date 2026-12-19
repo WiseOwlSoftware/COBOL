@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.6.3.3 SR10 (APPLY COMMIT clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

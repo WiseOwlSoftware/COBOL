@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5127 review R1-1 - a detail's USE BEFORE REPORTING procedure that COMPUTES the detail's SOURCE
       *> operand runs BEFORE the detail's contribution is added into the control footing's SUM counter.

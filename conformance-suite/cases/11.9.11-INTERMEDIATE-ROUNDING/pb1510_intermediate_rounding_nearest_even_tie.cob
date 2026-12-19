@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1510 (row GR-11.9.11.2-3) - NEAREST-EVEN, 11.9.11.2 GR3 c): "the intermediate data
       *>   item shall be rounded to the nearest value that can be represented exactly in SDIDI form.  If

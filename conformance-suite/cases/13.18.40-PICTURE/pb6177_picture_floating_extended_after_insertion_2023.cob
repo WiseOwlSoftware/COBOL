@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, SR-13.18.40.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6177 - the shape ISO 1989:2023 13.18.40.5 GR6 admits beside the refused
       *> negative/pb6177-picture-floating-extended-after-digit: a floating string of an extended editing sign

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB722 (campaign PB3353): RETURN ... INTO's OWN exception
       *> conditions, with a USE declarative.  ISO §2023:14.9.34.4 GR1: "A

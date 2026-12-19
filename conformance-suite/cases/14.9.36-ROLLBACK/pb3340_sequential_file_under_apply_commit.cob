@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.3-35, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3340 - a SEQUENTIAL file (record sequential, and line sequential) under an APPLY COMMIT clause.
 *> ISO 9.1.18.2: "Apart from sort-merge files and report writer files, any type of file on a mass storage device may be

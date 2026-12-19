@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1184 - ISO 14.9.48.4 GR2: "If the data item referenced by
       *>   identifier-1 is a zero-length item, execution of the UNSTRING

@@ -55,6 +55,7 @@
        01 G-ITEM PIC IS LLL.LL EDITING L FOR NEGATIVE IS "-".
        01 N      PIC 9V99.
        01 SN     PIC S9V99.
+01  N-E PIC Z9.99.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 1 TO C-ITEM.
@@ -84,7 +85,8 @@
            MOVE -1.5 TO G-ITEM.
            DISPLAY "G2 [" G-ITEM "]".
            MOVE G-ITEM TO N.
-           DISPLAY "G2 -> 9V99 " N.
+           MOVE N TO N-E
+           DISPLAY "G2 -> 9V99 " N-E.
            MOVE G-ITEM TO SN.
            IF SN = -1.5 DISPLAY "G2 -> S9V99 is -1.50"
            ELSE DISPLAY "G2 -> S9V99 is wrong".

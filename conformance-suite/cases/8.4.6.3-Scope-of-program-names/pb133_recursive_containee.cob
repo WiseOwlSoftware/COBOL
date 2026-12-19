@@ -26,10 +26,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 DEPTH PIC 9 VALUE 0.
+01  DEPTH-E PIC X.
        PROCEDURE DIVISION.
        P.
            ADD 1 TO DEPTH
-           DISPLAY "C" DEPTH
+           MOVE DEPTH TO DEPTH-E
+           DISPLAY "C" DEPTH-E
            IF DEPTH < 2
                CALL "PB133R"
            END-IF

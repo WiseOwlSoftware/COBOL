@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-4, GR-14.9.8.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.8.1.1: "An arithmetic expression may be an identifier referencing
       *> a numeric data item, a numeric literal, THE FIGURATIVE CONSTANT ZERO

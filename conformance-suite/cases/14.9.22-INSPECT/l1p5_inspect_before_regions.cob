@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.22.4 GR9 a) b) — INSPECT eligibility regions: no
       *> phrase, a zero-length identifier-4, and the BEFORE phrase.

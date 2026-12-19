@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4838 - SORT and MERGE over an SD record that is a strongly-typed group holding a data-pointer and a message-tag
       *> leaf (13.18.60.3 SR14), with USING and GIVING files whose records hold the same leaves.

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> REF-MOD-ZERO-LENGTH directive (ISO/IEC 1989:2023 §2023:7.3.23; §2023:8.4.3.3.4 GR5c;
       *> Annex E.3.3 item 23). When the directive is ON a reference-modification result

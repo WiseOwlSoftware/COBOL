@@ -5,7 +5,6 @@
 *> accept: [2002, 2023]
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB77 - a value wider than the receiver lands its LOW-ORDER digits in a MOVE, and a checked store leaves
       *> the receiver alone. §2002:14.5.8 GR1a: the data "is moved to the receiving digit positions with zero fill or

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.43.3 SR9 — a DELIMITED phrase omitted immediately
       *> preceding INTO implies DELIMITED BY SIZE for that final group.

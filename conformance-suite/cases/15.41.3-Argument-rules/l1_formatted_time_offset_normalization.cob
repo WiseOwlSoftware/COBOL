@@ -3,7 +3,6 @@
       *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.41.4 2)/3) — the UTC adjustment across MIDNIGHT
       *> in both directions, and the DIRECT reflection at both ends of

@@ -20,12 +20,15 @@
           05 E.
        01 S SAME AS E.
        01 N PIC 9(2).
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO E
            MOVE E TO S
            ADD 2 TO S
            MOVE S TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE E TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

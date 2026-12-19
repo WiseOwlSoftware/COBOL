@@ -17,10 +17,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R  PIC 9(6)V99.
+01  R-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME
                ("hhmmss", "235960").
-           DISPLAY "A SFFT(235960)=" R.
+           MOVE R TO R-E
+           DISPLAY "A SFFT(235960)=" R-E.
            CALL "PB1378B".
            STOP RUN.
        END PROGRAM PB1378A.
@@ -30,9 +32,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R  PIC 9(6)V99.
+01  R-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME
                ("hhmmss", "235960").
-           DISPLAY "B SFFT(235960)=" R.
+           MOVE R TO R-E
+           DISPLAY "B SFFT(235960)=" R-E.
            GOBACK.
        END PROGRAM PB1378B.

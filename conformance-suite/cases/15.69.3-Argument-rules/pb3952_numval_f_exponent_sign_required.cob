@@ -28,21 +28,30 @@
        01 A5 PIC X(8) VALUE "1.5e-2".
        01 R  PIC S9(5)V9(3) SIGN LEADING SEPARATE.
        01 T  PIC 9(3).
+01  T-E PIC ZZ9.
+01  R-E PIC +99999.999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A1)
-           DISPLAY "T1=" T
+           MOVE T TO T-E
+           DISPLAY "T1=" T-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A2)
-           DISPLAY "T2=" T
+           MOVE T TO T-E
+           DISPLAY "T2=" T-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A3)
-           DISPLAY "T3=" T
+           MOVE T TO T-E
+           DISPLAY "T3=" T-E
            COMPUTE R = FUNCTION NUMVAL-F(A4)
-           DISPLAY "C1=" R
+           MOVE R TO R-E
+           DISPLAY "C1=" R-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A4)
-           DISPLAY "U1=" T
+           MOVE T TO T-E
+           DISPLAY "U1=" T-E
            COMPUTE R = FUNCTION NUMVAL-F(A5)
-           DISPLAY "C2=" R
+           MOVE R TO R-E
+           DISPLAY "C2=" R-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A5)
-           DISPLAY "U2=" T
+           MOVE T TO T-E
+           DISPLAY "U2=" T-E
            STOP RUN.
        END PROGRAM PB3952NVFEXP.

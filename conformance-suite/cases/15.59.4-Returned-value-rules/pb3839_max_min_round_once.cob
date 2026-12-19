@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3839 (sibling sweep) - MAX AND MIN RETURN THE CONTENT OF AN ARGUMENT, SO THEIR VALUE DOES NOT DEPEND ON THE
       *> RECEIVER EITHER. 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value";

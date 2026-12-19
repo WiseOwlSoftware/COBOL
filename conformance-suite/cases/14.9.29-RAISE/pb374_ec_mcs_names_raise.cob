@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB374, PB4744 - the asynchronous messaging facility's
       *> exception-names are ordinary 2023 level-3 names (Table 13,

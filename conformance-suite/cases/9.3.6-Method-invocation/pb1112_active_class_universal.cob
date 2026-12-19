@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1112 (universal leg) / PB480 - an ACTIVE-CLASS formal reached through a UNIVERSAL object
       *> reference. 9.3.6 match rule 3 d) 4.: "If the parameter in the invoked method is described with the

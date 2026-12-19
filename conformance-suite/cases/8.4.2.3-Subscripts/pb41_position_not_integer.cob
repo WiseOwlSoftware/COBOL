@@ -38,6 +38,7 @@
        01 W-S PIC 9V9 VALUE 2.5.
        01 W-R PIC 9(2) VALUE 77.
        01 W-U PIC X(2) VALUE "??".
+01  W-R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-SUB SECTION.
@@ -56,10 +57,12 @@
            MOVE 22 TO W-E (2).
       *> 1 - a non-integer SCALED DATA-NAME subscript (2.5).
            MOVE W-E (W-S) TO W-R.
-           DISPLAY "AFTER-SUB-NAME=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "AFTER-SUB-NAME=" W-R-E.
       *> 2 - a non-integer NUMERIC FUNCTION subscript (SQRT(2) = 1.414...).
            MOVE W-E (FUNCTION SQRT(2)) TO W-R.
-           DISPLAY "AFTER-SUB-FUNC=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "AFTER-SUB-FUNC=" W-R-E.
       *> 3 - a non-integer scaled ref-mod leftmost-position.
            MOVE W-A (W-S:2) TO W-U.
            DISPLAY "AFTER-RM-NAME=[" W-U "]".

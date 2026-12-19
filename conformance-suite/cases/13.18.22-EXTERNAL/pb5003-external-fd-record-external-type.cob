@@ -26,6 +26,8 @@
           05 RX PIC X(4).
           05 RY PIC 9(2).
        01 W TYPE TG.
+01  RY-E1 PIC Z9.
+01  RY-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCD" TO RX OF W
@@ -38,5 +40,7 @@
            OPEN INPUT F
            READ F
            CLOSE F
-           DISPLAY RX OF R RY OF R " " RX OF W RY OF W
+           MOVE RY OF R TO RY-E1
+           MOVE RY OF W TO RY-E2
+           DISPLAY RX OF R RY-E1 " " RX OF W RY-E2
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [RV-15.4.1-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB251 (row RV-15.4.1-2) - an implementor-defined ARGUMENT flows into the enclosing equivalent
       *> arithmetic expression UNCHANGED, and the enclosing function's own rule then applies to it.

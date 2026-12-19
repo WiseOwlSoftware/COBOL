@@ -65,6 +65,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 12 LINES HEADING 1 FIRST DETAIL 3
               LAST DETAIL 10.
@@ -119,6 +120,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:2) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:2) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

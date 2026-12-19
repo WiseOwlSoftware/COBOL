@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - A COPY OF A GROUP THE COMPILER MEASURED FIRST IS THE GROUP AS WRITTEN.
       *>   13.10.4 GR6 (cite.py: OK  13.10.4 6)) gives LENGTH OF its value "as specified in the LENGTH intrinsic function", which

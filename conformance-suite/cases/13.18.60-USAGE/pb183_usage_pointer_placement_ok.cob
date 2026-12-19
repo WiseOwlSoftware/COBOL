@@ -44,6 +44,7 @@
        77 OBJ77 USAGE OBJECT REFERENCE.
        77 PP77 USAGE PROGRAM-POINTER.
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            SET P01 TO NULL.
@@ -55,9 +56,11 @@
            SET SP IN SREC TO NULL.
            MOVE 0 TO W-N.
            IF P01 = NULL AND P77 = NULL MOVE 1 TO W-N END-IF.
-           DISPLAY "LVL1-AND-77=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "LVL1-AND-77=" W-N-E.
            MOVE 0 TO W-N.
            IF SP IN SREC = NULL MOVE 1 TO W-N END-IF.
-           DISPLAY "STRONG-MEMBER=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "STRONG-MEMBER=" W-N-E.
            DISPLAY "SA=" SA IN SREC.
            STOP RUN.

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-37, A.4.3, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB2306 - a LINAGE file under an APPLY COMMIT clause: a ROLLBACK restores its logical page with its records.
 *> ISO 9.1.18.2: "Apart from sort-merge files and report writer files, any type of file on a mass storage device may be

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB201, THE SECOND EMITTER. The same runtime method, the same bet
       *> on C# overload resolution, and the same CS1503 - but at a site that has

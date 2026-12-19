@@ -21,15 +21,19 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9V9 VALUE 4.
+01  WS-X-E PIC Z9.9.
        PROCEDURE DIVISION.
            COMPUTE WS-X = 2 / 3
                ON SIZE ERROR DISPLAY "INEXACT=" FUNCTION EXCEPTION-STATUS
                NOT ON SIZE ERROR DISPLAY "INEXACT=NOSE"
            END-COMPUTE.
-           DISPLAY "X=" WS-X.
+           MOVE WS-X TO WS-X-E
+           DISPLAY "X=" WS-X-E.
            COMPUTE WS-X = 2 / 4
                ON SIZE ERROR DISPLAY "EXACT=" FUNCTION EXCEPTION-STATUS
-               NOT ON SIZE ERROR DISPLAY "EXACT=NOSE X=" WS-X
+               NOT ON SIZE ERROR
+               MOVE WS-X TO WS-X-E
+               DISPLAY "EXACT=NOSE X=" WS-X-E
            END-COMPUTE.
            STOP RUN.
        END PROGRAM PB74SDINTPROH.

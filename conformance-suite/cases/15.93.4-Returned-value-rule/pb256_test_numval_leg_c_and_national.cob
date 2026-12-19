@@ -57,45 +57,84 @@
        01 NC  PIC N(5) VALUE N"123cr".
        01 NSP PIC N(4) VALUE N"    ".
        01 NFB PIC N(6) VALUE N"1 2E+3".
+01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL("")
-           IF R = 1 DISPLAY "Z OK" ELSE DISPLAY "Z BAD " R END-IF
+           IF R = 1 DISPLAY "Z OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "Z BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(SP4)
-           IF R = 5 DISPLAY "SP OK" ELSE DISPLAY "SP BAD " R END-IF
+           IF R = 5 DISPLAY "SP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "SP BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(" +.")
-           IF R = 4 DISPLAY "INC OK" ELSE DISPLAY "INC BAD " R END-IF
+           IF R = 4 DISPLAY "INC OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "INC BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL("+")
-           IF R = 2 DISPLAY "SGN OK" ELSE DISPLAY "SGN BAD " R END-IF
+           IF R = 2 DISPLAY "SGN OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "SGN BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(".")
-           IF R = 2 DISPLAY "DOT OK" ELSE DISPLAY "DOT BAD " R END-IF
+           IF R = 2 DISPLAY "DOT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "DOT BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL("+ ")
-           IF R = 3 DISPLAY "SGS OK" ELSE DISPLAY "SGS BAD " R END-IF
+           IF R = 3 DISPLAY "SGS OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "SGS BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("")
-           IF R = 1 DISPLAY "FZ OK" ELSE DISPLAY "FZ BAD " R END-IF
+           IF R = 1 DISPLAY "FZ OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "FZ BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(SP4)
-           IF R = 5 DISPLAY "FSP OK" ELSE DISPLAY "FSP BAD " R END-IF
+           IF R = 5 DISPLAY "FSP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "FSP BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(" +.")
-           IF R = 4 DISPLAY "FIN OK" ELSE DISPLAY "FIN BAD " R END-IF
+           IF R = 4 DISPLAY "FIN OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "FIN BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E")
-           IF R = 3 DISPLAY "FE OK" ELSE DISPLAY "FE BAD " R END-IF
+           IF R = 3 DISPLAY "FE OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "FE BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+")
-           IF R = 4 DISPLAY "FES OK" ELSE DISPLAY "FES BAD " R END-IF
+           IF R = 4 DISPLAY "FES OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "FES BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(NA)
-           IF R = 0 DISPLAY "NA OK" ELSE DISPLAY "NA BAD " R END-IF
+           IF R = 0 DISPLAY "NA OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NA BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(NB)
-           IF R = 4 DISPLAY "NB OK" ELSE DISPLAY "NB BAD " R END-IF
+           IF R = 4 DISPLAY "NB OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NB BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(NC)
-           IF R = 0 DISPLAY "NC OK" ELSE DISPLAY "NC BAD " R END-IF
+           IF R = 0 DISPLAY "NC OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NC BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(N"12.5")
-           IF R = 0 DISPLAY "NL OK" ELSE DISPLAY "NL BAD " R END-IF
+           IF R = 0 DISPLAY "NL OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NL BAD " R-E END-IF
            COMPUTE R = FUNCTION LENGTH(NSP)
-           IF R = 4 DISPLAY "LEN OK" ELSE DISPLAY "LEN BAD " R END-IF
+           IF R = 4 DISPLAY "LEN OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "LEN BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(NSP)
-           IF R = 5 DISPLAY "NS OK" ELSE DISPLAY "NS BAD " R END-IF
+           IF R = 5 DISPLAY "NS OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NS BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(N"1.5E+3")
-           IF R = 0 DISPLAY "NF OK" ELSE DISPLAY "NF BAD " R END-IF
+           IF R = 0 DISPLAY "NF OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NF BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(NFB)
-           IF R = 3 DISPLAY "NFB OK" ELSE DISPLAY "NFB BAD " R END-IF
+           IF R = 3 DISPLAY "NFB OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NFB BAD " R-E END-IF
            STOP RUN.
        END PROGRAM PB256LGC.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.14.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.14.3 SR3, second paragraph — the POSITIVE CONTROL for
       *> negative/l1-exit-raising-ecuser-not-in-pd. When the level-3

@@ -39,6 +39,7 @@
        01 F    PIC S9(9)V9(6).
        01 FE   PIC -(9)9.9(6).
        01 T    PIC S9(4).
+01  T-E PIC +9999.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION NUMVAL-C("R123.45CR", "R").
            MOVE R TO RE.
@@ -53,9 +54,11 @@
            MOVE R TO RE.
            DISPLAY "GP=" RE.
            COMPUTE T = FUNCTION TEST-NUMVAL(XTAB).
-           DISPLAY "TT=" T.
+           MOVE T TO T-E
+           DISPLAY "TT=" T-E.
            COMPUTE T = FUNCTION TEST-NUMVAL("-12-").
-           DISPLAY "TM=" T.
+           MOVE T TO T-E
+           DISPLAY "TM=" T-E.
            COMPUTE F = FUNCTION NUMVAL("12.5-").
            MOVE F TO FE.
            DISPLAY "TS=" FE.
@@ -63,7 +66,8 @@
            MOVE F TO FE.
            DISPLAY "CV=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL-F("1 2").
-           DISPLAY "ET=" T.
+           MOVE T TO T-E
+           DISPLAY "ET=" T-E.
            COMPUTE F = FUNCTION NUMVAL-F(" - 35E+0 ").
            MOVE F TO FE.
            DISPLAY "LG=" FE.

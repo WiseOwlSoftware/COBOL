@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> AN ARITHMETIC-EXPRESSION ARGUMENT IS LEGAL IN EVERY INTRINSIC POSITION, IN EVERY ARITHMETIC MODE.
       *> 15.3 type 10 admits "An arithmetic expression or a numeric data item" and ARITHMETIC IS STANDARD-DECIMAL

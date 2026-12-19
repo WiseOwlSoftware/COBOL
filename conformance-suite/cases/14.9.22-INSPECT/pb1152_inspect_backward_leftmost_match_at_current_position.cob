@@ -52,13 +52,19 @@
        01 C0 PIC 9 VALUE 0.
        01 C1 PIC 9 VALUE 0.
        01 C2 PIC 9 VALUE 0.
+01  C0-E PIC X.
+01  C1-E PIC X.
+01  C2-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT BACKWARD ITEM1 TALLYING
                C0 FOR ALL "AB" BEFORE "BC"
                C1 FOR LEADING "B"
                C2 FOR CHARACTERS AFTER "A" BEFORE "C".
-           DISPLAY "E1T=" C0 C1 C2.
+           MOVE C0 TO C0-E
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "E1T=" C0-E C1-E C2-E.
            INSPECT BACKWARD ITEM1 REPLACING
                ALL "AB" BY "XY" BEFORE "BC"
                LEADING "B" BY "V" AFTER "D".
@@ -68,7 +74,10 @@
                C0 FOR ALL "AB" BEFORE "BC"
                C1 FOR LEADING "B"
                C2 FOR CHARACTERS AFTER "A" BEFORE "C".
-           DISPLAY "E2T=" C0 C1 C2.
+           MOVE C0 TO C0-E
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "E2T=" C0-E C1-E C2-E.
            INSPECT BACKWARD ITEM2 REPLACING
                ALL "AB" BY "XY" BEFORE "BC"
                LEADING "B" BY "V" AFTER "D".
@@ -78,14 +87,19 @@
                C0 FOR ALL "AB" BEFORE "BC"
                C1 FOR LEADING "B"
                C2 FOR CHARACTERS AFTER "A" BEFORE "C".
-           DISPLAY "E3T=" C0 C1 C2.
+           MOVE C0 TO C0-E
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "E3T=" C0-E C1-E C2-E.
            INSPECT BACKWARD ITEM3 REPLACING
                ALL "AB" BY "XY" BEFORE "BC"
                LEADING "B" BY "V" AFTER "D".
            DISPLAY "E3R=" ITEM3.
            MOVE 0 TO C0 C1.
            INSPECT BACKWARD W2 TALLYING C0 FOR ALL "AB" C1 FOR ALL "B".
-           DISPLAY "E4=" C0 C1.
+           MOVE C0 TO C0-E
+           MOVE C1 TO C1-E
+           DISPLAY "E4=" C0-E C1-E.
            MOVE "ABXAB" TO W5.
            INSPECT BACKWARD W5 REPLACING FIRST "AB" BY "**".
            DISPLAY "E5=" W5.

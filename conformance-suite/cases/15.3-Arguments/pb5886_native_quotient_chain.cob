@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5886 review R3-1 - the native twin of
       *> pb5886-standard-decimal-intermediate: the same argument

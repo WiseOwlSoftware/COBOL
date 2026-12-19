@@ -67,6 +67,7 @@
        01  WS-BYTES PIC X(6) VALUE "USERWD".
        01  WS-TAB.
            05  BYTES OCCURS 3 TIMES PIC X.
+01  WS-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -89,7 +90,8 @@
            MOVE 99 TO WS-LEN
            OPEN INPUT F2
            READ F2 AT END CONTINUE END-READ
-           DISPLAY "F2 R=" WS-ST " LEN=" WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "F2 R=" WS-ST " LEN=" WS-LEN-E
            CLOSE F2
 
            OPEN OUTPUT F3

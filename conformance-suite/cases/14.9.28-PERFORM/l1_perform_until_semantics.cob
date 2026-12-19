@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.4 GR10 — the until-phrase's four sentences, one
       *> leg each. (FORMATS 1 AND 2.)

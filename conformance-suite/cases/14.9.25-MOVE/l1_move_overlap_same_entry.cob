@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.25.4-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.25.4 GR10 MOVE statement — "Additional rules and explanations relative to this
       *> statement are given in 14.6.10, Overlapping operands."

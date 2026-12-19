@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 2023 14.9.39.2 Format 16 - SET [ SIZE OF ] data-name-3 TO { integer-2 | arithmetic-expression-5 }.
       *> SIZE OF is a BRACKET, so the two arms are ONE format with one set of rules, and 14.9.39.3 SR33 says only

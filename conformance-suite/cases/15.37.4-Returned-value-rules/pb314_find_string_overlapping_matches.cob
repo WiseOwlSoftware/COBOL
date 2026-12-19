@@ -47,23 +47,32 @@
        01 H2 PIC X(5) VALUE "aAaAa".
        01 N  PIC X(2) VALUE "AA".
        01 P  PIC 9(4).
+01  P-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION FIND-STRING(H N) TO P.
-           DISPLAY "FIRST=" P.
+           MOVE P TO P-E
+           DISPLAY "FIRST=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST) TO P.
-           DISPLAY "LAST=" P.
+           MOVE P TO P-E
+           DISPLAY "LAST=" P-E.
            MOVE FUNCTION FIND-STRING(H N 1) TO P.
-           DISPLAY "SKIP1=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP1=" P-E.
            MOVE FUNCTION FIND-STRING(H N 2) TO P.
-           DISPLAY "SKIP2=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP2=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST 1) TO P.
-           DISPLAY "LAST-SKIP1=" P.
+           MOVE P TO P-E
+           DISPLAY "LAST-SKIP1=" P-E.
            MOVE FUNCTION FIND-STRING(H N 4) TO P.
-           DISPLAY "SKIP4=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP4=" P-E.
            MOVE FUNCTION FIND-STRING("AAAA" "AA" 2) TO P.
-           DISPLAY "LIT-SKIP2=" P.
+           MOVE P TO P-E
+           DISPLAY "LIT-SKIP2=" P-E.
            MOVE FUNCTION FIND-STRING(H2 N LAST ANYCASE) TO P.
-           DISPLAY "ANYCASE-LAST=" P.
+           MOVE P TO P-E
+           DISPLAY "ANYCASE-LAST=" P-E.
            STOP RUN.
        END PROGRAM PB314FSO.

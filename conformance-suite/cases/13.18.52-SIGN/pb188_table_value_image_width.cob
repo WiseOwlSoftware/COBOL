@@ -59,10 +59,18 @@
           05 TB PIC S9(3) SIGN IS TRAILING SEPARATE OCCURS 2
              VALUE 45 FROM (1) TO (2).
           05 TC PIC X(2) VALUE "CC".
+01  LB-E1 PIC +999.
+01  LB-E2 PIC +999.
+01  TB-E1 PIC 999+.
+01  TB-E2 PIC 999+.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "L1=[" GL "]"
-           DISPLAY "L2=[" LB(1) "][" LB(2) "][" LC "]"
+           MOVE LB (1) TO LB-E1
+           MOVE LB (2) TO LB-E2
+           DISPLAY "L2=[" LB-E1 "][" LB-E2 "][" LC "]"
            DISPLAY "T1=[" GT "]"
-           DISPLAY "T2=[" TB(1) "][" TB(2) "][" TC "]"
+           MOVE TB (1) TO TB-E1
+           MOVE TB (2) TO TB-E2
+           DISPLAY "T2=[" TB-E1 "][" TB-E2 "][" TC "]"
            STOP RUN.

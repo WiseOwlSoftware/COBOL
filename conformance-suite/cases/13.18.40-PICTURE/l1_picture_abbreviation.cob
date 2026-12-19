@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.40.3 SR5 PICTURE clause — "PIC is an abbreviation
       *> for PICTURE."

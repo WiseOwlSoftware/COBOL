@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - 13.18.49.4 GR1: the SAME AS clause describes the subject as though the description of data-name-1 "had been coded
       *> in place" - the group X of two picture-less BINARY-LONG members (13.18.60.4 GR1; cite.py: OK  13.18.60.4 1)) has subordinate

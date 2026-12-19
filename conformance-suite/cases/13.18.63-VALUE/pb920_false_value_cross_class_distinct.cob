@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-27]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! SR27 IS A DISTINCTNESS SCREEN, NOT A CROSS-CLASS BAN. kb/Work PB920 — the POSITIVE half of
       *> negative/pb920-false-value-crosses-edited-image and its mirrored twin.

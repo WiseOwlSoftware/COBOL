@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-16, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB201 - THE CARRIER axis of a position operand; the twin of
       *> pb170_position_operand_legal_shapes, which pins the CLASS axis.

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The WHEN phrase of an exception-checking PERFORM statement
       *> (§2023:14.9.28.4 GR17; §2023:14.6.13.1.4 GR2) selects as a

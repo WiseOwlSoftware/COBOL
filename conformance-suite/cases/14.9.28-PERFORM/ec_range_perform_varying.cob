@@ -4,7 +4,6 @@
 *> accept: [2002, 2023]
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-RANGE-PERFORM-VARYING (ISO §2023:14.9.28.4 GR3, spec :29222; Table 13 Fatal): when a PERFORM VARYING/AFTER
       *> initializes an INDEX-NAME from an IDENTIFIER FROM operand whose value is NOT POSITIVE (<= 0). NARROW — only

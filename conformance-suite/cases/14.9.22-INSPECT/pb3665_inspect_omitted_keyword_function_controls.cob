@@ -23,12 +23,16 @@
        01 S PIC X(5) VALUE "abBcb".
        01 T PIC 9(4) VALUE 0.
        01 T2 PIC 9(4) VALUE 0.
+01  T-E PIC ZZZ9.
+01  T2-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT FUNCTION UPPER-CASE(S) TALLYING T FOR ALL "B"
-           DISPLAY "M1 [" T "]"
+           MOVE T TO T-E
+           DISPLAY "M1 [" T-E "]"
            INSPECT S TALLYING T2 FOR ALL UPPER-CASE("b")
-           DISPLAY "M2 [" T2 "]"
+           MOVE T2 TO T2-E
+           DISPLAY "M2 [" T2-E "]"
            INSPECT S REPLACING ALL UPPER-CASE("b") BY LOWER-CASE("X")
            DISPLAY "M3 [" S "]"
            STOP RUN.

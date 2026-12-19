@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB2923 - DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 WHEN IDENTIFIER-3 IS A FLOATING-POINT
       *> NUMERIC-EDITED ITEM (PIC +9.99E+99: a three-digit significand and an exponent). ARITHMETIC IS STANDARD-DECIMAL (the SDIDI twin of pb2923_divide_remainder_float_edited; the same values: the quotient and

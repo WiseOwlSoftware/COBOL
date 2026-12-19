@@ -3,7 +3,6 @@
       *> rules: [SR-11.9.7.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.7.3 SR1 (ENTRY-CONVENTION clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.44.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.44.3 SR16 (REDEFINES clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

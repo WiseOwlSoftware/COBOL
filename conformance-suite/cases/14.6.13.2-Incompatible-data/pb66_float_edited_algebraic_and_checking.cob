@@ -33,6 +33,7 @@
        01 XR2 REDEFINES G2 PIC X(6).
        01 NB PIC ZZ9.99 BLANK WHEN ZERO.
        01 N2 PIC S9(5)V9(3).
+01  N2-E PIC +99999.999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -60,14 +61,18 @@
            DISPLAY "after underflow [" E3 "] (zero, no exception)".
            MOVE "1.23E+X" TO XR
            MOVE E4 TO N2
-           DISPLAY "after incompatible [" N2 "] (unchanged)".
+           MOVE N2 TO N2-E
+           DISPLAY "after incompatible [" N2-E "] (unchanged)".
            MOVE 12.5 TO NE2
            MOVE NE2 TO N2
-           DISPLAY "fixed de-edit [" N2 "] from [" NE2 "]".
+           MOVE N2 TO N2-E
+           DISPLAY "fixed de-edit [" N2-E "] from [" NE2 "]".
            MOVE 0 TO NB
            MOVE NB TO N2
-           DISPLAY "blank-when-zero de-edit [" N2 "] from [" NB "]".
+           MOVE N2 TO N2-E
+           DISPLAY "blank-when-zero de-edit [" N2-E "] from [" NB "]".
            MOVE "AB.CDE" TO XR2
            MOVE NE2 TO N2
-           DISPLAY "after fixed incompatible [" N2 "] (unchanged)".
+           MOVE N2 TO N2-E
+           DISPLAY "after fixed incompatible [" N2-E "] (unchanged)".
            STOP RUN.

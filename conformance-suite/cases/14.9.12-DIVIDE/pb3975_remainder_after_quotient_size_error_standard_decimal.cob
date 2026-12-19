@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-3, A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3975 - the standard-decimal twin of
       *> pb3975_remainder_after_quotient_size_error: DIVIDE ... GIVING

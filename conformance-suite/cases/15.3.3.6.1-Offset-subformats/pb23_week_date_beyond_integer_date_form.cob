@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.5.2 - "A value in integer date form ... shall be greater than zero
       *> and shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE

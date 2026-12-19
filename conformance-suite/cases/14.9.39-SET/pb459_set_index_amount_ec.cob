@@ -49,6 +49,7 @@
           05 E PIC 9(2) OCCURS 5 TIMES INDEXED BY IX.
        01 FRAC PIC 9V9 VALUE 1.5.
        01 N PIC S9(19) SIGN IS LEADING SEPARATE.
+01  N-E PIC +9999999999999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HSUB SECTION.
@@ -67,10 +68,12 @@
            SET IX TO 2.
            SET IX UP BY FRAC.
            SET N TO IX.
-           DISPLAY "AFTER-SUB=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-SUB=" N-E.
            SET IX TO 1.
            SET IX UP BY 9223372036854775800.
            SET IX UP BY 100.
            SET N TO IX.
-           DISPLAY "AFTER-RANGE=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-RANGE=" N-E.
            STOP RUN.

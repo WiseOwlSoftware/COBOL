@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.45 SUPPRESS statement. A USE BEFORE REPORTING procedure
       *> (§2023:14.9.49 Format 2) on the detail group executes SUPPRESS PRINTING

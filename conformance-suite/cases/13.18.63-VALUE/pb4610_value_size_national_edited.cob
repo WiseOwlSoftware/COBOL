@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-7]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4610P2.

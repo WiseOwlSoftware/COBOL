@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.4-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1123 (UNSTRING and STRING arms) - ISO 14.6.4 7): "the identifiers within a statement are evaluated in
       *>   left to right order as the first operation of the execution of that statement."

@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R2-2 (a wrong answer on main before
       *> it) - a power whose exponent is an integer BY VALUE is the

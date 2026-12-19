@@ -23,10 +23,12 @@
           05 FILLER   PIC X(2)  VALUE "--".
           05 CFG-NAME PIC X(6)  VALUE "KONST".
        01 W-OUT PIC X(4).
+       01  CFG-VER-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "TAG=" CFG-TAG.
-           DISPLAY "VER=" CFG-VER.
+           MOVE CFG-VER TO CFG-VER-E
+           DISPLAY "VER=" CFG-VER-E.
            DISPLAY "REC=" CFG.
            MOVE CFG-TAG TO W-OUT.
            DISPLAY "MOVED=" W-OUT.

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.

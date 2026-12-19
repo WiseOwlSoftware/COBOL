@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-12, GR-14.9.22.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1124 - ISO 14.9.22.4 GR12 b) / GR17 c): the first LEADING
       *>   occurrence must be "at the point where comparison began in the

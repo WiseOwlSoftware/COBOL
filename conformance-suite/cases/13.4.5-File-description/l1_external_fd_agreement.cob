@@ -4,7 +4,6 @@
 *> accept: [2002, 2023]
 *> requires: [A.3-27, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.4.5.4 GR2 a)-d) — two programs' agreeing EXTERNAL FDs (BLOCK, CODE-SET, LINAGE, record size) share one connector
       *> RULE (§2023:13.4.5.4 GR2, cite.py OK a) b) c) 1. c) 2. d)): "If the

@@ -4,7 +4,6 @@
 *>    RV-15.72.4-2, RV-15.72.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.4.2.4 / §2023:15.59 / §2023:15.63 / §2023:15.71 / §2023:15.72 — comparison and selection at 39 ALIGNED
       *> digits (fix-queue PB65). BIGV (PIC 9(24)) and SMLV (PIC 9V9(15)) align to 24+15 = 39 digits,

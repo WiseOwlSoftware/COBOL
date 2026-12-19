@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - USAGE MESSAGE-TAG (ISO 13.18.60.4 GR9; the message-tag class of 8.5.2.1 Table 2).
       *> GR9: "The MESSAGE-TAG clause specifies that a data item is a message-tag data item and contains an

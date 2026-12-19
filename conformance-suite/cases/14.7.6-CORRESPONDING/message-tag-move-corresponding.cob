@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-5 - 14.7.6 GR4: "Neither data item contains an OCCURS, REDEFINES, or RENAMES clause or is of
       *> class index, message-tag, object, or pointer." (cite.py --check 14.7.6 OK, rule 4.) A pair of subordinate items one

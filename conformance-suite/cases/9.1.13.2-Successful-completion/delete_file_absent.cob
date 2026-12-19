@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DELABS.

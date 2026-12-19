@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PERFORM … UNTIL EXIT (ISO §2023:14.9.28.4 GR11, COBOL-2023): an unconditional infinite loop. The inline loop is
       *> escaped by EXIT PERFORM (NOTE 4). Iterates ADD/DISPLAY until WS-N = 3, then EXIT PERFORM → falls to DONE.

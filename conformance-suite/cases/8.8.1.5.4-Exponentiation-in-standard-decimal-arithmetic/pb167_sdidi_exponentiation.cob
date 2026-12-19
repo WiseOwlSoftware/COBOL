@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-1, A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB167 - owner decision D-C (2026-08-30): FUND the SDIDI exponentiation development.
       *> 8.8.1.5.4 r2e leaves the equivalent arithmetic expression for a non-integer exponent to the

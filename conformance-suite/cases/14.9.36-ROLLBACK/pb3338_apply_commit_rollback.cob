@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3338 - the APPLY COMMIT clause over a RELATIVE file and a data item. ISO 14.9.7.4 GR3: "The execution
 *> of the COMMIT statement permanently applies any changes made to the files specified in all the active APPLY

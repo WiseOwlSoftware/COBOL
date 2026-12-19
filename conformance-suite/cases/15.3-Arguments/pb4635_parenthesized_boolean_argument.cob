@@ -26,24 +26,33 @@
        01 BTAB.
           05 BE PIC 1(4) OCCURS 2 VALUE B"0011".
        01 R PIC 9(6).
+01  R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BB)
-           DISPLAY "BARE=" R
+           MOVE R TO R-E
+           DISPLAY "BARE=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BB))
-           DISPLAY "ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "ITEM=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(((BB)))
-           DISPLAY "NESTED=" R
+           MOVE R TO R-E
+           DISPLAY "NESTED=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BT))
-           DISPLAY "BIT=" R
+           MOVE R TO R-E
+           DISPLAY "BIT=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BE(1)))
-           DISPLAY "SUBSCRIPTED=" R
+           MOVE R TO R-E
+           DISPLAY "SUBSCRIPTED=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN
                ((FUNCTION BOOLEAN-OF-INTEGER(2 4)))
-           DISPLAY "FUNCTION=" R
+           MOVE R TO R-E
+           DISPLAY "FUNCTION=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((B"1001"))
-           DISPLAY "LITERAL=" R
+           MOVE R TO R-E
+           DISPLAY "LITERAL=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BB) B-AND BB)
-           DISPLAY "AND=" R
+           MOVE R TO R-E
+           DISPLAY "AND=" R-E
            STOP RUN.
        END PROGRAM PB4635PARENBOOL.

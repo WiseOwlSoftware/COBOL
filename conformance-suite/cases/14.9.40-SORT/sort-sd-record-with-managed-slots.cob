@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4772 - a SORT whose SD record is a strongly-typed group holding a pointer and a message-tag leaf
       *> (13.18.60.3 SR14 admits both only in a strongly-typed group), sorted on another item of the record.

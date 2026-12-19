@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FCTR154.

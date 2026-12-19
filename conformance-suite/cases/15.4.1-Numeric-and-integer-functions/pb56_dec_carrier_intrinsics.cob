@@ -7,7 +7,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.4.1 r1 under ARITHMETIC IS STANDARD-DECIMAL — the Dec-carrier intrinsic bodies
       *> (fix-queue PB56). "The returned value shall equal the value of the equivalent arithmetic

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1510 (row GR-11.9.11.2-3) - 11.9.11.2 GR3 e): "If the TRUNCATION phrase is specified
       *>   and an intermediate data item cannot be represented exactly in SDIDI form, the value shall be

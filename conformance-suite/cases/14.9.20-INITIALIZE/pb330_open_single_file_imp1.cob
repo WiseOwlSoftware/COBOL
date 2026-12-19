@@ -34,6 +34,8 @@
        01 S2 PIC XX.
        01 N  PIC 9 VALUE 7.
        01 M  PIC 9 VALUE 8.
+01  N-E PIC X.
+01  M-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
@@ -44,6 +46,8 @@
            WHEN EXCEPTION F1
                OPEN OUTPUT F1 F2
            END-PERFORM.
-           DISPLAY "S1=" S1 " S2=" S2 " N=" N " M=" M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "S1=" S1 " S2=" S2 " N=" N-E " M=" M-E.
            CLOSE F1 F2.
            STOP RUN.

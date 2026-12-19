@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.44.4 GR1, SECOND PARAGRAPH — the half of the format
       *> 1 rule that only exists under standard arithmetic: "When

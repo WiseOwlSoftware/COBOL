@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.51.3 SR3 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

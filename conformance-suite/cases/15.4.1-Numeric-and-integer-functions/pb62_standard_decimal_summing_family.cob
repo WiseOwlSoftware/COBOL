@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB62 (RV-15.60.4-1) - the SUMMING statistical family under ARITHMETIC IS STANDARD-DECIMAL evaluates
       *> its equivalent arithmetic expression on the SDIDI carrier, each argument converted INDIVIDUALLY. 15.4.1:

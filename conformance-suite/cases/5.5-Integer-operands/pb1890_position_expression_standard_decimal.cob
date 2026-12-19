@@ -28,6 +28,7 @@
           05 T PIC 9 OCCURS 3.
        01 IX PIC 9 VALUE 2.
        01 R PIC 9(2) VALUE 77.
+01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-SUB SECTION.
@@ -40,9 +41,12 @@
        MAIN-P.
            MOVE "123" TO TB.
            MOVE T (IX + 0.0000000001) TO R.
-           DISPLAY "SD-SUB=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB=" R-E.
            MOVE T (IX / 1) TO R.
-           DISPLAY "SD-SUB-DIV=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB-DIV=" R-E.
            MOVE T (6 / 3 + 1) TO R.
-           DISPLAY "SD-SUB-LIT=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB-LIT=" R-E.
            STOP RUN.

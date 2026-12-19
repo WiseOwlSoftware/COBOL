@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5853c.txt,
       *>    expected: pb5853_unpaged_first_line_zero.exp}
       *>---

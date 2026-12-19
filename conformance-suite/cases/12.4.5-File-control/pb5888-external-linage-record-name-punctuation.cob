@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5888, review R2-1. Both programs describe the external
       *> record externalized AS "A;!|1:B" (§2023:13.18.22.4 GR5: literal-1

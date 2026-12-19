@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-16]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.4.4 GR3 b)/g) (Annex A.1 item 16) — CALL of a
       *> non-COBOL program: the documented determination is that no

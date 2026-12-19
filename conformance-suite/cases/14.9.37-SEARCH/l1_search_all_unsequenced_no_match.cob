@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR6b — "If no such setting of the search index
       *> exists, the final setting of the search index is undefined, the

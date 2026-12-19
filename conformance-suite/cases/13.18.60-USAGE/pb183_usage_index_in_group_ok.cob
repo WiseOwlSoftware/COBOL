@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-4, SR-13.18.60.3-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB183 - THE ANTI-OVER-REJECTION PIN. NON-OPTIONAL.
       *>

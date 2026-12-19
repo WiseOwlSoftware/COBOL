@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.1.2-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.1.2 7 — "Arithmetic expressions allow the user to combine arithmetic operations without the
       *> restrictions on composite of operands and receiving data items."  DERIVED, not observed:

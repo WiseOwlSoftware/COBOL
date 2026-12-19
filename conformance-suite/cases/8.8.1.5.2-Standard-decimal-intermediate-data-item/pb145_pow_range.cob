@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       >>TURN EC-SIZE-UNDERFLOW EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.

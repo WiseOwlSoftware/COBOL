@@ -21,10 +21,14 @@
        01 T PIC 99 VALUE 0.
        01 N PIC 99 VALUE 0.
        01 W PIC X(7) VALUE "abcdefg".
+01  T-E PIC Z9.
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE TOTAL(1 2 3) TO T.
-           DISPLAY T.
+           MOVE T TO T-E
+           DISPLAY T-E.
            MOVE LEN(W) TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.
