@@ -127,7 +127,7 @@ internal static partial class NumericLanes
     /// <summary>The digit bound of the unscaled quotient of two exact operands truncated at <paramref name="scale"/> fraction digits: the
     /// dividend's integer digits, plus the divisor's fraction digits (|divisor| is at least one unit of its last place), plus
     /// <paramref name="scale"/>. The nested quotient (<see cref="NestedQuotient"/>) and DIVIDE ... REMAINDER's native subsidiary quotient
-    /// (<c>ArithmeticEmitter.NativeSubsidiaryQuotient</c>) both state it.</summary>
+    /// (<c>DivideRemainderEmitter.NativeSubsidiaryQuotient</c>) both state it.</summary>
     internal static int QuotientDigitBound(ExactFacts dividend, ExactFacts divisor, int scale) =>
         Math.Max(0, DigitBound(dividend) - dividend.Scale + divisor.Scale) + scale;
 

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The STRING / UNSTRING verb emitter: both statements as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
 /// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. Each statement
 /// returns its nodes; a phrase body or an implicit MOVE is the statements its own emitter returns, placed where it runs.</summary>
-internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move,
+internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, EcEmitter ec, MoveEmitter move,
     ReceiverBracketEmitter brackets, IStatementSink statements, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -152,7 +152,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // An object-property pointer is SET with its store, so the overflow phrases read the new value.
         if (s.Pointer is { } p)
         {
-            var store = brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
+            var store = brackets.Receive(p, null, () => numericStore.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
             body.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
         body.AddRange(EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-STRING", s.OnOverflow, s.NotOnOverflow));   // GR8b
@@ -334,14 +334,14 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // acted upon; without an overlap that is "its value at the beginning plus the count". Stored BEFORE the pointer
         // so that, when both name one item, the pointer is the last value stored (D-UNS3; libcob cob_unstring_finish).
         if (s.Tallying is { } t)
-            body.AddRange(brackets.Receive(t, null, () => arith.StoreArith(t,
+            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreArith(t,
                 new NumX(nodes.Add(NumericRenderer.AlignNode(num.AsNum(new BoundFieldOperand(t), ReceiverContext.None), 0), Load(tly)), 0),
                 CobolRounding.Truncation)));
         // GR13 — stored only when the pointer moved (as in STRING), so a pointer that
         // was out of range before any examination keeps its exact value.
         if (s.Pointer is { } p)
         {
-            var store = brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
+            var store = brackets.Receive(p, null, () => numericStore.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
             body.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
         body.AddRange(EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-UNSTRING", s.OnOverflow, s.NotOnOverflow));   // GR16b
@@ -404,7 +404,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                 area.Add(WriteCharacters(b, s.Delimiting!, Load(delimiter)));
                 area.AddRange(move.Emit(ds));
             }
-            if (r.CountIn is { } ci) area.AddRange(brackets.Receive(ci, null, () => arith.StoreArith(ci, new NumX(Load(count), 0), CobolRounding.Truncation)));   // GR11e
+            if (r.CountIn is { } ci) area.AddRange(brackets.Receive(ci, null, () => numericStore.StoreArith(ci, new NumX(Load(count), 0), CobolRounding.Truncation)));   // GR11e
             // GR14 — per receiver acted upon
             area.Add(b.Do(b.Store(b.LocalAt(tly), new NumNodes(b).Add(Load(tly), b.Constant(Int, 1)))));
             return area.ToImmutable();

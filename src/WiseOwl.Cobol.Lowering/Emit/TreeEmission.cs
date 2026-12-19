@@ -80,7 +80,7 @@ internal sealed class TreeEmission
     /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
     /// <param name="places">The unit's place table: the container items its statements can reach.</param>
     /// <param name="classRegisters">The registers the unit's class declares outside its data: the 1985 DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3 of a debug-active program
-    /// (§1985:XV.3.2.4 GR10; <c>DispatchEmitter.DebugFields</c>), whose profiles are fields of the class.</param>
+    /// (§1985:XV.3.2.4 GR10; <c>DebugRunnerEmitter.Fields</c>), whose profiles are fields of the class.</param>
     public static IReadOnlyDictionary<string, string> ProfileOwners(DataBindResult data, string selfType, IEnumerable<(DataBindResult Data, string Class)> containers,
         PlaceTable? places, IEnumerable<DataItem> classRegisters)
     {

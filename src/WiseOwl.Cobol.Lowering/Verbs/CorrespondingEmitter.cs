@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The MOVE/ADD/SUBTRACT CORRESPONDING emitter (a collaborator over the per-unit
 /// <see cref="EmitContext"/>).</summary>
-internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements)
+internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, SizeErrorScope scope, EcEmitter ec, IStatementSink statements)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
 
@@ -48,7 +48,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         // reduction to separate `SUBTRACT a FROM b` statements settles the operand order over the inverted-looking
         // standard-arithmetic print at GR3).
         string op = c.Verb is CorrVerb.Add ? "+" : "-";
-        return arith.EmitArith(c.SizeError, ise =>
+        return scope.EmitArith(c.SizeError, ise =>
         {
             var hoists = EmitHoists(c.Hoists);
             var pairs = Deferred(() =>

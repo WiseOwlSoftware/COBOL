@@ -14,8 +14,6 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal sealed partial class PlaceTree
 {
-    private const string DebugItemField = "__dbgItem";
-
     /// <summary>The value of a place that is a register or an engine's state; a place no arm states refuses.</summary>
     private EmitExpr ReadRegister(Place p) => p switch
     {
@@ -51,7 +49,7 @@ internal sealed partial class PlaceTree
     /// <summary>The X3.23-1985 DEBUG-ITEM register's member (VCR 7.17), read from the program class's <c>__dbgItem</c>.</summary>
     private EmitExpr DebugRead(DebugRegisterMember m)
     {
-        var item = _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, DebugItemField, RuntimeRefs.Types.DebugItem, false)));
+        var item = _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, DebugRunnerEmitter.DebugItemField, RuntimeRefs.Types.DebugItem, false)));
         var getter = m switch
         {
             DebugRegisterMember.Item => RuntimeRefs.DebugItem.get_Image,
@@ -110,7 +108,7 @@ internal sealed partial class PlaceTree
 
     private EmitStmt DebugWrite(DebugRegisterMember m, EmitExpr image)
     {
-        var item = _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, DebugItemField, RuntimeRefs.Types.DebugItem, false)));
+        var item = _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, DebugRunnerEmitter.DebugItemField, RuntimeRefs.Types.DebugItem, false)));
         return _b.Do(m switch
         {
             DebugRegisterMember.Item => _b.Call(RuntimeRefs.DebugItem.StoreImage, item, image),
