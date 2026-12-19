@@ -11,8 +11,13 @@ Defined in Section IV ([§1985:IV.6.4](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+This entry describes how the Procedure Division is built: procedures made of sections and paragraphs, paragraphs made of
+sentences, and sentences made of statements. It names the kinds of statement (imperative, conditional, compiler
+directing and delimited scope) and the kinds of sentence, and it gives the rules that decide where a nested statement
+ends.
+
+Read it to know which statements may stand where a general format says imperative-statement, why a period ends every
+statement nested in a sentence, and how END-IF, END-ADD and the other scope terminators pair with their statements.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,73 +29,130 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### The Procedure Division and its procedures
 
-### Section IV ([§1985:IV.6.4](../../../../standard/1985/section-iv/#iv-6-4))
+The Procedure Division holds the procedures the object program executes, and it is optional in a source program
+([§1985:VI.6.1 p1](../../../../standard/1985/section-vi-6/#vi-6-1-p1)). The Nucleus module gives its general formats
+([§1985:VI.6.1 p2](../../../../standard/1985/section-vi-6/#vi-6-1-p2)): the division begins with its header
+([§1985:IV.6.4.1.4.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-4-1-p1); see the
+[Procedure Division header](../procedure-division-header/)), and its body takes one of two formats
+([§1985:IV.6.4.1.4.2 p1](../../../../standard/1985/section-iv/#iv-6-4-1-4-2-p1)). Format 1 is a series of sections,
+optionally preceded by declarative sections; format 2 is a series of paragraphs with no sections.
 
-**Syntax rules**
+The division may contain declarative and nondeclarative procedures
+([§1985:IV.6.4.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-p1)). Declarative sections come first, between
+the key word DECLARATIVES and the key words END DECLARATIVES, each beginning with a USE statement
+([§1985:IV.6.4.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-1-p1)).
 
-- `1985-SR-IV.6.4.1-p1` [§1985:IV.6.4.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-p1): The Procedure Division may contain declarative and nondeclarative procedures.
-- `1985-SR-IV.6.4.1.1-p1` [§1985:IV.6.4.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-1-p1): Declarative sections must be grouped at the beginning of the Procedure Division preceded by the key word DECLARATIVES and followed by the key words END DECLARATIVES. (See pages VII-50, VIII-35, IX-39, XIII-76, XIII-78, and XV-5 for the USE statement.)
-- `1985-SR-IV.6.4.1.2-p1` [§1985:IV.6.4.1.2 p1](../../../../standard/1985/section-iv/#iv-6-4-1-2-p1): A procedure is composed of a paragraph, or a group of successive paragraphs, or a section, or a group of successive sections within the Procedure Division. If one paragraph is in a section, all paragraphs must be in sections. A procedure-name is a word used to refer to a paragraph or section in the source program in which it occurs. It consists of a paragraph-name (which may be qualified) or a section-name.
-- `1985-SR-IV.6.4.1.2-p4` [§1985:IV.6.4.1.2 p4](../../../../standard/1985/section-iv/#iv-6-4-1-2-p4): A statement is a syntactically valid combination of words, literals, and separators beginning with a COBOL verb.
+A procedure is a paragraph, a group of successive paragraphs, a section, or a group of successive sections. If one
+paragraph is in a section, every paragraph must be in a section. A procedure-name is a paragraph-name, which may be
+qualified, or a section-name
+([§1985:IV.6.4.1.2 p1](../../../../standard/1985/section-iv/#iv-6-4-1-2-p1)).
 
-**General rules**
+A section is a section header followed by zero or more paragraphs. It ends at the next section header, at the end of
+the division, or, in the declaratives, at END DECLARATIVES
+([§1985:IV.6.4.1.2 p2](../../../../standard/1985/section-iv/#iv-6-4-1-2-p2)). A paragraph is a paragraph-name, a period
+and a space, and zero or more sentences. It ends at the next paragraph-name or section-name, at the end of the division,
+or at END DECLARATIVES. A sentence is one or more statements ended by the separator period
+([§1985:IV.6.4.1.2 p3](../../../../standard/1985/section-iv/#iv-6-4-1-2-p3)). A statement is a syntactically valid
+combination of words, literals and separators that begins with a COBOL verb
+([§1985:IV.6.4.1.2 p4](../../../../standard/1985/section-iv/#iv-6-4-1-2-p4)). An identifier is the word or words that
+make a unique reference to a data item
+([§1985:IV.6.4.1.2 p5](../../../../standard/1985/section-iv/#iv-6-4-1-2-p5); see [identifier](../../concepts/identifier/)).
 
-- `1985-GR-IV.6.4.1.2-p2` [§1985:IV.6.4.1.2 p2](../../../../standard/1985/section-iv/#iv-6-4-1-2-p2): A section consists of a section header followed by zero, one, or more successive paragraphs. A section ends immediately before the next section or at the end of the Procedure Division or, in the declaratives portion of the Procedure Division, at the key words END DECLARATIVES.
-- `1985-GR-IV.6.4.1.2-p3` [§1985:IV.6.4.1.2 p3](../../../../standard/1985/section-iv/#iv-6-4-1-2-p3): A paragraph consists of a paragraph-name followed by a period and a space and by zero, one, or more successive sentences. A paragraph ends immediately before the next paragraph-name or section-name or at the end of the Procedure Division or, in the declaratives portion of the Procedure Division, at the key words END DECLARATIVES. A sentence consists of one or more statements and is terminated by the separator period.
-- `1985-GR-IV.6.4.1.2-p5` [§1985:IV.6.4.1.2 p5](../../../../standard/1985/section-iv/#iv-6-4-1-2-p5): The term 'identifier' is defined as the word or words necessary to make unique reference to a data item.
-- `1985-GR-IV.6.4.1.3-p1` [§1985:IV.6.4.1.3 p1](../../../../standard/1985/section-iv/#iv-6-4-1-3-p1): Execution begins with the first statement of the Procedure Division, excluding declaratives. Statements are then executed in the order in which they are presented for compilation, except where the rules indicate some other order.
+### Execution order
 
-**Syntax rules**
+Execution begins with the first statement of the Procedure Division that is not in the declaratives. Statements then run
+in the order they are written, except where a rule gives another order
+([§1985:IV.6.4.1.3 p1](../../../../standard/1985/section-iv/#iv-6-4-1-3-p1)).
 
-- `1985-SR-IV.6.4.1.4.1-p1` [§1985:IV.6.4.1.4.1 p1](../../../../standard/1985/section-iv/#iv-6-4-1-4-1-p1): The Procedure Division is identified by, and must begin with, the following header:
-- `1985-SR-IV.6.4.1.4.2-p1` [§1985:IV.6.4.1.4.2 p1](../../../../standard/1985/section-iv/#iv-6-4-1-4-2-p1): The body of the Procedure Division must conform to one of the following formats:
+### Kinds of statements and sentences
 
-**General rules**
+There are four kinds of statements: imperative, conditional, compiler directing and delimited scope
+([§1985:IV.6.4.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-p1)). There are three kinds of sentences:
+imperative, conditional and compiler directing
+([§1985:IV.6.4.2 p2](../../../../standard/1985/section-iv/#iv-6-4-2-p2)).
 
-- `1985-GR-IV.6.4.2-p1` [§1985:IV.6.4.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-p1): There are four types of statements: imperative statements, conditional statements, compiler directing statements, and delimited scope statements.
-- `1985-GR-IV.6.4.2-p2` [§1985:IV.6.4.2 p2](../../../../standard/1985/section-iv/#iv-6-4-2-p2): There are three types of sentences: imperative sentences, conditional sentences, and compiler directing sentences.
-- `1985-GR-IV.6.4.2.1.1-p1` [§1985:IV.6.4.2.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-p1): A conditional statement specifies that the truth value of a condition is to be determined and that the subsequent action of the object program is dependent on this truth value.
-- `1985-GR-IV.6.4.2.1.1-1` [§1985:IV.6.4.2.1.1 GR1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr1): An EVALUATE, IF, SEARCH, or RETURN statement.
-- `1985-GR-IV.6.4.2.1.1-2` [§1985:IV.6.4.2.1.1 GR2](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr2): A READ statement that specifies the AT END, NOT AT END, INVALID KEY, or NOT INVALID KEY phrase.
-- `1985-GR-IV.6.4.2.1.1-3` [§1985:IV.6.4.2.1.1 GR3](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr3): A WRITE statement that specifies the INVALID KEY, NOT INVALID KEY, END-OF-PAGE, or NOT END-OF-PAGE phrase.
-- `1985-GR-IV.6.4.2.1.1-4` [§1985:IV.6.4.2.1.1 GR4](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr4): A DELETE, REWRITE, or START statement that specifies the INVALID KEY or NOT INVALID KEY phrase.
-- `1985-GR-IV.6.4.2.1.1-5` [§1985:IV.6.4.2.1.1 GR5](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr5): An arithmetic statement (ADD, COMPUTE, DIVIDE, MULTIPLY, SUBTRACT) that specifies the ON SIZE ERROR or NOT ON SIZE ERROR phrase.
-- `1985-GR-IV.6.4.2.1.1-6` [§1985:IV.6.4.2.1.1 GR6](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr6): A RECEIVE statement that specifies a NO DATA or WITH DATA phrase.
-- `1985-GR-IV.6.4.2.1.1-7` [§1985:IV.6.4.2.1.1 GR7](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr7): A STRING or UNSTRING statement that specifies the ON OVERFLOW or NOT ON OVERFLOW phrase.
-- `1985-GR-IV.6.4.2.1.1-8` [§1985:IV.6.4.2.1.1 GR8](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr8): A CALL statement that specifies the ON OVERFLOW, ON EXCEPTION, or NOT ON EXCEPTION phrase.
-- `1985-GR-IV.6.4.2.1.1.1-p1` [§1985:IV.6.4.2.1.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-p1): A conditional phrase specifies the action to be taken upon determination of the truth value of a condition resulting from the execution of a conditional statement.
-- `1985-GR-IV.6.4.2.1.1.1-1` [§1985:IV.6.4.2.1.1.1 GR1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr1): AT END or NOT AT END phrase when specified within a READ statement.
-- `1985-GR-IV.6.4.2.1.1.1-2` [§1985:IV.6.4.2.1.1.1 GR2](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr2): INVALID KEY or NOT INVALID KEY phrase when specified within a DELETE, READ, REWRITE, START, or WRITE statement.
-- `1985-GR-IV.6.4.2.1.1.1-3` [§1985:IV.6.4.2.1.1.1 GR3](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr3): END-OF-PAGE or NOT END-OF-PAGE phrase when specified within a WRITE statement.
-- `1985-GR-IV.6.4.2.1.1.1-4` [§1985:IV.6.4.2.1.1.1 GR4](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr4): SIZE ERROR or NOT ON SIZE ERROR phrase when specified within an ADD, COMPUTE, DIVIDE, MULTIPLY, or SUBTRACT statement.
-- `1985-GR-IV.6.4.2.1.1.1-5` [§1985:IV.6.4.2.1.1.1 GR5](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr5): NO DATA or WITH DATA phrase when specified within a RECEIVE statement.
-- `1985-GR-IV.6.4.2.1.1.1-6` [§1985:IV.6.4.2.1.1.1 GR6](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr6): ON OVERFLOW or NOT ON OVERFLOW phrase when specified within a STRING or UNSTRING statement.
-- `1985-GR-IV.6.4.2.1.1.1-7` [§1985:IV.6.4.2.1.1.1 GR7](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr7): ON OVERFLOW, ON EXCEPTION, or NOT ON EXCEPTION phrase when specified within a CALL statement.
-- `1985-GR-IV.6.4.2.1.2-p1` [§1985:IV.6.4.2.1.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-2-p1): A conditional sentence is a conditional statement, optionally preceded by an imperative statement, terminated by the separator period.
-- `1985-GR-IV.6.4.2.2.1-p1` [§1985:IV.6.4.2.2.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-2-1-p1): A compiler directing statement consists of a compiler directing verb and its operands. The compiler directing verbs are COPY, ENTER, REPLACE, and USE (see page XII-2, The COPY Statement; page VI-83, The ENTER Statement; page XII-6, The REPLACE Statement; and the USE statement on pages VII-50, VIII-35, IX-39, XIII-76, XIII-78, and XV-5). A compiler directing statement causes the compiler to take a specific action during compilation.
+**Conditional statements.** A conditional statement determines the truth value of a condition, and what the program does
+next depends on it ([§1985:IV.6.4.2.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-p1)). The conditional
+statements are:
 
-**Syntax rules**
+- EVALUATE, IF, SEARCH and RETURN ([§1985:IV.6.4.2.1.1 GR1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr1));
+- READ with AT END, NOT AT END, INVALID KEY or NOT INVALID KEY
+  ([§1985:IV.6.4.2.1.1 GR2](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr2));
+- WRITE with INVALID KEY, NOT INVALID KEY, END-OF-PAGE or NOT END-OF-PAGE
+  ([§1985:IV.6.4.2.1.1 GR3](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr3));
+- DELETE, REWRITE or START with INVALID KEY or NOT INVALID KEY
+  ([§1985:IV.6.4.2.1.1 GR4](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr4));
+- ADD, COMPUTE, DIVIDE, MULTIPLY or SUBTRACT with ON SIZE ERROR or NOT ON SIZE ERROR
+  ([§1985:IV.6.4.2.1.1 GR5](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr5));
+- RECEIVE with NO DATA or WITH DATA
+  ([§1985:IV.6.4.2.1.1 GR6](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr6));
+- STRING or UNSTRING with ON OVERFLOW or NOT ON OVERFLOW
+  ([§1985:IV.6.4.2.1.1 GR7](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr7));
+- CALL with ON OVERFLOW, ON EXCEPTION or NOT ON EXCEPTION
+  ([§1985:IV.6.4.2.1.1 GR8](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr8)).
 
-- `1985-SR-IV.6.4.2.2.2-p1` [§1985:IV.6.4.2.2.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-2-2-p1): A compiler directing sentence is a single compiler directing statement terminated by the separator period.
-- `1985-SR-IV.6.4.2.3.1-p1` [§1985:IV.6.4.2.3.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p1): An imperative statement begins with an imperative verb and specifies an unconditional action to be taken by the object program or is a conditional statement that is delimited by its explicit scope terminator (delimited scope statement). An imperative statement may consist of a sequence of imperative statements, each possibly separated from the next by a separator. The imperative verbs are:
-- `1985-SR-IV.6.4.2.3.1-p2` [§1985:IV.6.4.2.3.1 p2](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p2): &lt;sup&gt;1&lt;/sup&gt;Without the optional ON SIZE ERROR and NOT ON SIZE ERROR phrases&lt;br&gt; &lt;sup&gt;2&lt;/sup&gt;Without the optional INVALID KEY and NOT INVALID KEY phrases&lt;br&gt; &lt;sup&gt;3&lt;/sup&gt;Without the optional ON OVERFLOW and NOT ON OVERFLOW phrases&lt;br&gt; &lt;sup&gt;4&lt;/sup&gt;Without the optional NO DATA and WITH DATA phrases&lt;br&gt; &lt;sup&gt;5&lt;/sup&gt;Without the optional AT END, NOT AT END, INVALID KEY, and NOT INVALID KEY phrases&lt;br&gt; &lt;sup&gt;6&lt;/sup&gt;Without the optional INVALID KEY, NOT INVALID KEY, END-OF-PAGE, and NOT END-OF-PAGE phrases&lt;br&gt; &lt;sup&gt;7&lt;/sup&gt;Without the optional ON OVERFLOW, ON EXCEPTION, and NOT ON EXCEPTION phrases
-- `1985-SR-IV.6.4.2.3.1-p3` [§1985:IV.6.4.2.3.1 p3](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p3): Whenever 'imperative-statement' appears in the general format of statements, 'imperative-statement' refers to that sequence of consecutive imperative statements that must be ended by a period or by any phrase associated with a statement containing that 'imperative-statement'.
-- `1985-SR-IV.6.4.2.3.2-p1` [§1985:IV.6.4.2.3.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-3-2-p1): An imperative sentence is an imperative statement terminated by the separator period.
-- `1985-SR-IV.6.4.2.4-p1` [§1985:IV.6.4.2.4 p1](../../../../standard/1985/section-iv/#iv-6-4-2-4-p1): A delimited scope statement is any statement which includes its explicit scope terminator. (See page IV-27, Explicit and Implicit Scope Terminators.)
+**Conditional phrases.** A conditional phrase gives the action to take once a conditional statement has determined the
+truth value of its condition
+([§1985:IV.6.4.2.1.1.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-p1)). The conditional phrases are:
 
-**General rules**
+- AT END and NOT AT END in a READ statement
+  ([§1985:IV.6.4.2.1.1.1 GR1](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr1));
+- INVALID KEY and NOT INVALID KEY in a DELETE, READ, REWRITE, START or WRITE statement
+  ([§1985:IV.6.4.2.1.1.1 GR2](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr2));
+- END-OF-PAGE and NOT END-OF-PAGE in a WRITE statement
+  ([§1985:IV.6.4.2.1.1.1 GR3](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr3));
+- SIZE ERROR and NOT ON SIZE ERROR in an ADD, COMPUTE, DIVIDE, MULTIPLY or SUBTRACT statement
+  ([§1985:IV.6.4.2.1.1.1 GR4](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr4));
+- NO DATA and WITH DATA in a RECEIVE statement
+  ([§1985:IV.6.4.2.1.1.1 GR5](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr5));
+- ON OVERFLOW and NOT ON OVERFLOW in a STRING or UNSTRING statement
+  ([§1985:IV.6.4.2.1.1.1 GR6](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr6));
+- ON OVERFLOW, ON EXCEPTION and NOT ON EXCEPTION in a CALL statement
+  ([§1985:IV.6.4.2.1.1.1 GR7](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-1-gr7)).
 
-- `1985-GR-IV.6.4.3-p4` [§1985:IV.6.4.3 p4](../../../../standard/1985/section-iv/#iv-6-4-3-p4): When a delimited scope statement is nested within another delimited scope statement with the same verb, each explicit scope terminator terminates the statement begun by the most recently preceding, and as yet unterminated, occurrence of that verb.
-- `1985-GR-IV.6.4.3-p5` [§1985:IV.6.4.3 p5](../../../../standard/1985/section-iv/#iv-6-4-3-p5): When statements are nested within other statements which allow optional conditional phrases, any optional conditional phrase encountered is considered to be the next phrase of the nearest preceding unterminated statement with which that phrase is permitted to be associated according to the general format and the syntax rules for that statement, but with which no such phrase has already been associated. An unterminated statement is one which has not been previously terminated either explicitly or implicitly. (See page IV-27, Explicit and Implicit Scope Terminators.)
+A conditional sentence is a conditional statement, optionally preceded by an imperative statement, ended by the
+separator period ([§1985:IV.6.4.2.1.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-1-2-p1)).
 
-### Nucleus module ([§1985:VI.6.1](../../../../standard/1985/section-vi-6/#vi-6-1))
+**Compiler directing statements.** A compiler directing statement is a compiler directing verb (COPY, ENTER, REPLACE or
+USE) and its operands; it makes the compiler take an action during compilation
+([§1985:IV.6.4.2.2.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-2-1-p1)). A compiler directing sentence is one
+compiler directing statement ended by the separator period
+([§1985:IV.6.4.2.2.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-2-2-p1)).
 
-**Syntax rules**
+**Imperative statements.** An imperative statement either begins with an imperative verb and specifies an unconditional
+action, or is a conditional statement closed by its explicit scope terminator. A sequence of imperative statements is
+itself an imperative statement. The imperative verbs are ACCEPT, ADD, ALTER, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE,
+DELETE, DISABLE, DISPLAY, DIVIDE, ENABLE, EXIT, GENERATE, GO TO, INITIALIZE, INITIATE, INSPECT, MERGE, MOVE, MULTIPLY,
+OPEN, PERFORM, PURGE, READ, RECEIVE, RELEASE, REWRITE, SEND, SET, SORT, START, STOP, STRING, SUBTRACT, SUPPRESS,
+TERMINATE, UNSTRING and WRITE ([§1985:IV.6.4.2.3.1 p1](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p1)). A verb
+that can take a conditional phrase is imperative only without that phrase: ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT
+without the SIZE ERROR phrases; DELETE, REWRITE and START without the INVALID KEY phrases; STRING and UNSTRING without
+the OVERFLOW phrases; RECEIVE without NO DATA and WITH DATA; READ without the AT END and INVALID KEY phrases; WRITE
+without the INVALID KEY and END-OF-PAGE phrases; and CALL without the OVERFLOW and EXCEPTION phrases
+([§1985:IV.6.4.2.3.1 p2](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p2)).
 
-- `1985-SR-VI.6.1-p1` [§1985:VI.6.1 p1](../../../../standard/1985/section-vi-6/#vi-6-1-p1): The Procedure Division contains procedures to be executed by the object program (see page IV-35). The Procedure Division is optional in a COBOL source program.
-- `1985-SR-VI.6.1-p2` [§1985:VI.6.1 p2](../../../../standard/1985/section-vi-6/#vi-6-1-p2): The general formats of the Procedure Division in the Nucleus are shown below.
+Where a general format says imperative-statement, it means the sequence of consecutive imperative statements that ends
+at a period or at a phrase of the statement that contains it
+([§1985:IV.6.4.2.3.1 p3](../../../../standard/1985/section-iv/#iv-6-4-2-3-1-p3)). An imperative sentence is an
+imperative statement ended by the separator period
+([§1985:IV.6.4.2.3.2 p1](../../../../standard/1985/section-iv/#iv-6-4-2-3-2-p1)).
+
+**Delimited scope statements.** A delimited scope statement is a statement written with its explicit scope terminator,
+such as END-IF or END-ADD ([§1985:IV.6.4.2.4 p1](../../../../standard/1985/section-iv/#iv-6-4-2-4-p1); see
+[explicit and implicit specifications](../../concepts/explicit-and-implicit-specifications/)).
+
+### Where a nested statement ends
+
+A separator period that ends a sentence also ends every statement nested in it, and the next phrase of a containing
+statement ends any unterminated statement nested before it
+([§1985:IV.6.4.3](../../../../standard/1985/section-iv/#iv-6-4-3)). When a delimited scope statement is nested in another with
+the same verb, each explicit scope terminator ends the statement begun by the nearest preceding unterminated occurrence
+of that verb ([§1985:IV.6.4.3 p4](../../../../standard/1985/section-iv/#iv-6-4-3-p4)). An optional conditional phrase
+belongs to the nearest preceding unterminated statement that permits that phrase and does not yet have one. An
+unterminated statement is one not yet ended, explicitly or implicitly
+([§1985:IV.6.4.3 p5](../../../../standard/1985/section-iv/#iv-6-4-3-p5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -108,7 +170,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The two signed derivations, **DRV-1985-GR-IV.6.4.2-p1** and **DRV-1985-GR-IV.6.4.2-p2**, record that the lists of
+statement and sentence kinds are definitions with no behavior of their own. **D-DEBUG-PROCEDURE** decides when a USE FOR
+DEBUGGING section for a procedure runs as control enters that procedure; the
+[USE FOR DEBUGGING statement](../../compiler-directing/use-for-debugging-statement/) describes it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -131,8 +196,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The sentence below holds an IF statement and an ADD statement, both delimited by their scope terminators, and one
+period ends it. The ELSE phrase belongs to the inner IF, the nearest unterminated statement that permits it, and the
+first END-IF ends that inner IF ([§1985:IV.6.4.3 p4](../../../../standard/1985/section-iv/#iv-6-4-3-p4),
+[§1985:IV.6.4.3 p5](../../../../standard/1985/section-iv/#iv-6-4-3-p5)). So the outer IF goes on to its second
+DISPLAY. The ADD statement with ON SIZE ERROR is a conditional statement
+([§1985:IV.6.4.2.1.1 GR5](../../../../standard/1985/section-iv/#iv-6-4-2-1-1-gr5)); END-ADD makes it a delimited scope
+statement, so the DISPLAY after it runs whatever the condition. The sum 13 does not fit in Y, so the size error
+phrase runs and Y keeps its value
+([§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCOPEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X  PIC 9 VALUE 5.
+       01  Y  PIC 9 VALUE 8.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           IF X > 3
+               IF Y > 9
+                   DISPLAY "BOTH"
+               ELSE
+                   DISPLAY "X ONLY"
+               END-IF
+               DISPLAY "STILL IN OUTER IF"
+           END-IF
+           ADD 5 TO Y
+               ON SIZE ERROR DISPLAY "Y OVERFLOWS"
+           END-ADD
+           DISPLAY "Y = " Y.
+           STOP RUN.
+```
+
+```text
+X ONLY
+STILL IN OUTER IF
+Y OVERFLOWS
+Y = 8
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

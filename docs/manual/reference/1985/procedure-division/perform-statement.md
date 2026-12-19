@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.21](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PERFORM statement runs a set of statements and then returns control to the statement after the PERFORM. The set is
+either a range of paragraphs or sections named in the statement (an out-of-line PERFORM) or the statements written
+inside the PERFORM itself and closed by END-PERFORM (an in-line PERFORM).
+
+The four formats decide how often the set runs: once (format 1), a fixed number of times (format 2, TIMES), until a
+condition is true (format 3, UNTIL), or while one or more counters step through values (format 4, VARYING). PERFORM is
+how a COBOL program writes subroutines and loops.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -49,9 +48,9 @@ This general format is the transcription's. A writer has not yet checked it agai
 <u>Format 3</u>:
 
 <pre style="line-height:1">
-         ┌                  ┌ ╭ <u>THROUGH</u> ╮                 ┐ ┐
-<u>PERFORM</u>  │ procedure-name-1 │ ┤         ├ procedure-name-2│ │
-         └                  └ ╰ <u>THRU</u>    ╯                 ┘ ┘
+         ┌                  ┌ ╭ <u>THROUGH</u> ╮                  ┐ ┐
+<u>PERFORM</u>  │ procedure-name-1 │ ┤         ├ procedure-name-2 │ │
+         └                  └ ╰ <u>THRU</u>    ╯                  ┘ ┘
 
    ╔ ┌           ╭ <u>BEFORE</u> ╮ ┐ ╗
    ║ │ WITH <u>TEST</u> ┤        ├ │ ║ <u>UNTIL</u> condition-1
@@ -91,50 +90,111 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                                                          ║
 ╚   [imperative-statement-1 <u>END-PERFORM</u>]                   ╝
 </pre>
+
+The boxed parts (║) are the standard's high level ([notation](../../concepts/notation/)): the WITH TEST phrase of
+format 3 and all of format 4. WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Out-of-line and in-line.** The general format is shown under Syntax ([§1985:VI.6.21.2](../../../../standard/1985/section-vi-6/#vi-6-21-2)). A PERFORM that names
+procedure-name-1 is an out-of-line PERFORM; one that omits it is an in-line PERFORM
+([§1985:VI.6.21.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr3)). If procedure-name-1 is omitted,
+imperative-statement-1 and END-PERFORM must be written; if it is written, they must not be
+([§1985:VI.6.21.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr1)). END-PERFORM delimits the scope of an
+in-line PERFORM ([§1985:VI.6.21.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr5)). THROUGH and THRU are
+equivalent ([§1985:VI.6.21.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr6)).
 
-**General format**
+**The specified set of statements.** For an out-of-line PERFORM, the specified set is the statements of
+procedure-name-1, through procedure-name-2 if it is written; for an in-line PERFORM, it is the statements inside the
+PERFORM ([§1985:VI.6.21.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr4)). An in-line PERFORM follows the
+same rules as the out-of-line PERFORM it resembles, with its own statements executed in place of the named range
+([§1985:VI.6.21.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr6)).
 
-- `1985-FMT-VI.6.21.2` [§1985:VI.6.21.2](../../../../standard/1985/section-vi-6/#vi-6-21-2): the general format (see Syntax)
+**Transfer and return.** Executing a PERFORM transfers control once to the first statement of the specified set, and
+sets up an implicit return to the end of the PERFORM
+([§1985:VI.6.21.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr7)). The return point is after the last
+statement of procedure-name-1 when it is a paragraph and procedure-name-2 is absent, and after the last statement of the
+last paragraph of procedure-name-1 when it is a section. When procedure-name-2 is written, the return point is after
+its last statement, or after the last statement of its last paragraph if it is a section. An in-line PERFORM completes
+after its last contained statement.
 
-**Syntax rules**
+Procedure-name-1 and procedure-name-2 need no particular relationship: the PERFORM executes a consecutive sequence of
+operations from the first to the end of the second, and GO TO and PERFORM statements may occur between them. When
+several paths lead to the return point, procedure-name-2 can be a paragraph that holds only an EXIT statement, which
+all the paths reach ([§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8)). If control reaches
+the specified set by any means other than a PERFORM, it passes through the last statement of the set to the next
+statement, as if no PERFORM referred to it
+([§1985:VI.6.21.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr9)).
 
-- `1985-SR-VI.6.21.3-1` [§1985:VI.6.21.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr1): If procedure-name-1 is omitted, imperative-statement-1 and the END-PERFORM phrase must be specified; if procedure-name-1 is specified, imperative-statement-1 and the END-PERFORM phrase must not be specified.
-- `1985-SR-VI.6.21.3-2` [§1985:VI.6.21.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr2): In format 4, if procedure-name-1 is omitted, the AFTER phrase must not be specified.
-- `1985-SR-VI.6.21.3-3` [§1985:VI.6.21.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr3): If neither the TEST BEFORE nor the TEST AFTER phrase is specified, the TEST BEFORE phrase is assumed.
-- `1985-SR-VI.6.21.3-4` [§1985:VI.6.21.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr4): Each identifier represents a numeric elementary item described in the Data Division. In format 2, identifier-1 must be described as a numeric integer.
-- `1985-SR-VI.6.21.3-5` [§1985:VI.6.21.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr5): Each literal represents a numeric literal.
-- `1985-SR-VI.6.21.3-6` [§1985:VI.6.21.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr6): The words THROUGH and THRU are equivalent.
-- `1985-SR-VI.6.21.3-7` [§1985:VI.6.21.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr7): If an index-name is specified in the VARYING or AFTER phrase, then: a. The identifier in the associated FROM and BY phrases must reference an integer data item. b. The literal in the associated FROM phrase must be a positive integer. c. The literal in the associated BY phrase must be a nonzero integer.
-- `1985-SR-VI.6.21.3-8` [§1985:VI.6.21.3 SR8](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr8): If an index-name is specified in the FROM phrase, then: a. The identifier in the associated VARYING or AFTER phrase must reference an integer data item. b. The identifier in the associated BY phrase must reference an integer data item. c. The literal in the associated BY phrase must be an integer.
-- `1985-SR-VI.6.21.3-9` [§1985:VI.6.21.3 SR9](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr9): Literal in the BY phrase must not be zero.
-- `1985-SR-VI.6.21.3-10` [§1985:VI.6.21.3 SR10](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr10): Condition-1, condition-2, ... , may be any conditional expression. (See page VI-54, Conditional Expressions.)
-- `1985-SR-VI.6.21.3-11` [§1985:VI.6.21.3 SR11](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr11): Where procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the declaratives portion of the Procedure Division, both must be procedure-names in the same declarative section.
-- `1985-SR-VI.6.21.3-12` [§1985:VI.6.21.3 SR12](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr12): At least six AFTER phrases must be permitted in format 4 of the PERFORM statement.
+**How each format runs** ([§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10)):
 
-**General rules**
+- Format 1 runs the specified set once.
+- Format 2 runs it integer-1 times, or as many times as the value identifier-1 has when the PERFORM starts. A zero or
+  negative value runs it no times. Changing identifier-1 during the PERFORM does not change the count. Identifier-1
+  must be described as a numeric integer
+  ([§1985:VI.6.21.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr4)).
+- Format 3 runs it until condition-1 is true. With TEST BEFORE, written or assumed, the condition is tested first, so
+  a condition already true runs the set no times. With TEST AFTER, the condition is tested after each execution, so
+  the set runs at least once. When neither phrase is written, TEST BEFORE is assumed
+  ([§1985:VI.6.21.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr3)). Subscripts and reference modifiers in
+  the condition are evaluated each time it is tested.
+- Format 4 varies identifiers or index-names. With TEST BEFORE, the VARYING item is set to its FROM value; while
+  condition-1 is false, the set runs and the item is augmented by its BY value. With AFTER phrases, each inner item
+  goes through a complete cycle (FROM, BY, UNTIL) for each value of the item before it. When an inner condition
+  becomes true, the outer item is augmented first, the inner item is then reset to its FROM value, and the outer
+  condition is tested again. With TEST AFTER, the set runs before each test. The standard's figures 1 to 4 draw these
+  flows and are not meant to dictate an implementation.
+- In format 4, a change the set makes to a VARYING, AFTER, FROM or BY item affects the rest of the PERFORM. At the end,
+  with TEST BEFORE, each AFTER item holds its FROM value and the VARYING item is one increment past its last setting
+  (or holds its FROM value, if condition-1 was true at the start); with TEST AFTER, each item holds the value it had at
+  the end of the last execution of the set. An index-name's starting value must be an occurrence number of its table,
+  and augmenting it must not take it outside the table, except that the VARYING index may end one increment or
+  decrement outside. A subscripted VARYING or AFTER item has its subscripts evaluated each time it is set or
+  augmented; a subscripted FROM or BY item each time it is used.
 
-- `1985-GR-VI.6.21.4-1` [§1985:VI.6.21.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr1): The data items referenced by identifier-4 and identifier-7 must not have a zero value.
-- `1985-GR-VI.6.21.4-2` [§1985:VI.6.21.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr2): If an index-name is specified in the VARYING or AFTER phrase, and an identifier is specified in the associated FROM phrase, the data item referenced by the identifier must have a positive value.
-- `1985-GR-VI.6.21.4-3` [§1985:VI.6.21.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr3): When procedure-name-1 is specified, the PERFORM statement is referred to as an out-of-line PERFORM statement; when procedure-name-1 is omitted, the PERFORM statement is referred to as an in-line PERFORM statement.
-- `1985-GR-VI.6.21.4-4` [§1985:VI.6.21.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr4): The statements contained within the range of procedure-name-1 (through procedure-name-2 if specified) for an out-of-line PERFORM statement or contained within the PERFORM statement itself for an in-line PERFORM statement are referred to as the specified set of statements.
-- `1985-GR-VI.6.21.4-5` [§1985:VI.6.21.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr5): The END-PERFORM phrase delimits the scope of the in-line PERFORM statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.21.4-6` [§1985:VI.6.21.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr6): An in-line PERFORM statement functions according to the following general rules for an otherwise identical out-of-line PERFORM statement, with the exception that the statements contained within the in-line PERFORM statement are executed in place of the statements contained within the range of procedure-name-1 (through procedure-name-2 if specified). Unless specially qualified by the word in-line or out-of-line, all the general rules which apply to the out-of-line PERFORM statement also apply to the in-line PERFORM statement.
-- `1985-GR-VI.6.21.4-7` [§1985:VI.6.21.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr7): When the PERFORM statement is executed, control is transferred to the first statement of the specified set of statements (except as indicated in general rules 10b, 10c, and 10d). This transfer of control occurs only once for each execution of a PERFORM statement. For those cases where a transfer of control to the specified set of statements does take place, an implicit transfer of control to the end of the PERFORM statement is established as follows: a. If procedure-name-1 is a paragraph-name and procedure-name-2 is not specified, the return is after the last statement of procedure-name-1. b. If procedure-name-1 is a section-name and procedure-name-2 is not specified, the return is after the last statement of the last paragraph in procedure-name-1. c. If procedure-name-2 is specified and it is a paragraph-name, the return is after the last statement of the paragraph. d. If procedure-name-2 is specified and it is a section-name, the return is after the last statement of the last paragraph in the section. e. If an in-line PERFORM statement is specified, an execution of the PERFORM statement is completed after the last statement contained within it has been executed.
-- `1985-GR-VI.6.21.4-8` [§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8): There is no necessary relationship between procedure-name-1 and procedure-name-2 except that a consecutive sequence of operations is to be executed beginning at the procedure named procedure-name-1 and ending with the execution of the procedure named procedure-name-2. In particular, GO TO and PERFORM statements may occur between procedure-name-1 and the end of procedure-name-2. If there are two or more logical paths to the return point, then procedure-name-2 may be the name of a paragraph consisting of the EXIT statement, to which all of these paths must lead.
-- `1985-GR-VI.6.21.4-9` [§1985:VI.6.21.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr9): If control passes to the specified set of statements by means other than a PERFORM statement, control will pass through the last statement of the set to the next executable statement as if no PERFORM statement referenced the set.
-- `1985-GR-VI.6.21.4-10` [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10): The PERFORM statements operate as follows: a. Format 1 is the basic PERFORM statement. The specified set of statements referenced by this type of PERFORM statement is executed once and then control passes to the end of the PERFORM statement. b. Format 2 is the PERFORM ... TIMES. The specified set of statements is performed the number of times specified by integer-1 or by the initial value of the data item referenced by identifier-1 for that execution. If at the time of the execution of a PERFORM statement, the value of the data item referenced by identifier-1 is equal to zero or is negative, control passes to the end of the PERFORM statement. Following the execution of the specified set of statements the specified number of times, control is transferred to the end of the PERFORM statement. During execution of the PERFORM statement, reference to identifier-1 cannot alter the number of times the specified set of statements is to be executed from that which was indicated by the initial value of the data item referenced by identifier-1. c. Format 3 is the PERFORM ... UNTIL. The specified set of statements is performed until the condition specified by the UNTIL phrase is true. When the condition is true, control is transferred to the end of the PERFORM statement. If the condition is true when the PERFORM statement is entered, and the TEST BEFORE phrase is specified or implied, no transfer to procedure-name-1 takes place, and control is passed to the end of the PERFORM statement. If the TEST AFTER phrase is specified, the PERFORM statement functions as if the TEST BEFORE phrase were specified except that the condition is tested after the specified set of statements has been executed. Any subscripting or reference modification associated with the operands specified in condition-1 is evaluated each time the condition is tested. d. Format 4 is the PERFORM ... VARYING. This variation of the PERFORM statement is used to augment the values referenced by one or more identifiers or index-names in an orderly fashion during the execution of a PERFORM statement. In the following discussion, every reference to identifier as the object of the VARYING, AFTER, and FROM (current value) phrases also refers to index-names. If index-name-1 is specified, the value of identifier-3, index-name-2, or literal-1 at the beginning of the execution of the PERFORM statement must correspond to an occurrence number of an element in the table associated with index-name-1. If index-name-3 is specified, the value of identifier-6, index-name-4, or literal-3 at the beginning of the execution of the PERFORM statement must correspond to an occurrence number of an element in the table associated with index-name-3. Subsequent augmentation, as described below, of index-name-1 or index-name-3 must not result in the associated index being set to a value outside the range of the table associated with index-name-1 or index-name-3; except that, at the completion of the PERFORM statement, the index associated with index-name-1 may contain a value that is outside the range of the associated table by one increment or decrement value. If identifier-2 or identifier-5 is subscripted, the subscripts are evaluated each time the content of the data item referenced by the identifier is set or augmented. If identifier-3, identifier-4, identifier-6, or identifier-7 is subscripted, the subscripts are evaluated each time the content of the data item referenced by the identifier is used in a setting or augmenting operation. Any subscripting or reference modification associated with the operands specified in condition-1 or condition-2 is evaluated each time the condition is tested. Representations of the actions of several types of format 4 PERFORM statements are given in figures 1 through 4 on pages VI-114 through VI-119. These are not intended to dictate implementation. 1\) If the TEST BEFORE phrase is specified or implied: When the data item referenced by one identifier is varied, the content of the data item referenced by identifier-2 is set to literal-1 or the current value of the data item referenced by identifier-3 at the point of initial execution of the PERFORM statement; then, if the condition of the UNTIL phrase is false, the specified set of statements is executed once. The value of the data item referenced by identifier-2 is augmented by the specified increment or decrement value (literal-2 or the value of the data item referenced by identifier-4) and condition-1 is evaluated again. The cycle continues until this condition is true, at which point control is transferred to the end of the PERFORM statement. If condition-1 is true at the beginning of execution of the PERFORM statement, control is transferred to the end of the PERFORM statement. &lt;pre style="line-height:1"&gt; Entrance │ ▼ ┌────────────────────────────┐ │ Set identifier-2 equal to │ │ current FROM value │ └────────────────────────────┘ │ ▼ ╭───────────────╮ True ┌────────►│ Condition-1 │──────────────────────────────► Exit │ ╰───────────────╯ │ │ │ │ False │ ▼ │ ┌────────────────────────────┐ │ │ Execute specified set │ │ │ of statements │ │ └────────────────────────────┘ │ │ │ ▼ │ ┌────────────────────────────┐ └────│ Augment identifier-2 with │ │ current BY value │ └────────────────────────────┘ &lt;/pre&gt; Figure 1: The VARYING option of a PERFORM statement with the TEST BEFORE phrase having one condition When the data items referenced by two identifiers are varied, the content of the data item referenced by identifier-2 is set to literal-1 or the current value of the data item referenced by identifier-3 and then the content of the data item referenced by identifier-5 is set to literal-3 or the current value of the data item referenced by identifier-6. After the contents of the data items referenced by the identifiers have been set, condition-1 is evaluated; if true, control is transferred to the end of the PERFORM statement; if false, condition-2 is evaluated. If condition-2 is false, the specified set of statements is executed once, then the content of the data item referenced by identifier-5 is augmented by literal-4 or the content of the data item referenced by identifier-7 and condition-2 is evaluated again. This cycle of evaluation and augmentation continues until this condition is true. When condition-2 is true, the content of the data item referenced by identifier-2 is augmented by literal-2 or the content of the data item referenced by identifier-4, the content of the data item referenced by identifier-5 is set to literal-3 or the current value of the data item referenced by identifier-6, and condition-1 is reevaluated. The PERFORM statement is completed if condition-1 is true; if not, the cycle continues until condition-1 is true. &lt;pre style="line-height:1"&gt; Entrance │ ▼ ┌──────────────────────────┐ │ Set identifier-2 to │ │ current FROM value │ └──────────────────────────┘ │ ▼ ┌──────────────────────────┐ │ Set identifier-5 to │ │ its current FROM value │ └──────────────────────────┘ │ ▼ True ┌──────────────► ( Condition-1 ) ──────────────────────────► Exit │ │ │ │ False │ ▼ True │ ┌──────────► ( Condition-2 ) ──────────────────────┐ │ │ │ │ │ │ │ False │ │ │ ▼ ▼ │ │ ┌──────────────────────────┐ ┌──────────────────────────┐ │ │ │ Execute specified set │ │ Augment identifier-2 │ │ │ │ of statements │ │ with current BY value │ │ │ └──────────────────────────┘ └──────────────────────────┘ │ │ │ │ │ │ ▼ ▼ │ │ ┌──────────────────────────┐ ┌──────────────────────────┐ │ │ │ Augment identifier-5 │ │ Set identifier-5 to │ │ └───│ with current BY value │ │ its current FROM value │ │ └──────────────────────────┘ └──────────────────────────┘ │ │ └───────────────────────────────────────────────────────┘ &lt;/pre&gt; Figure 2: The VARYING option of a PERFORM statement with the TEST BEFORE phrase having two conditions At the termination of the PERFORM statement, the data item referenced by identifier-5 contains literal-3 or the current value of the data item referenced by identifier-6. The data item referenced by identifier-2 contains a value that exceeds the last used setting by one increment or decrement value, unless condition-1 was true when the PERFORM statement was entered, in which case, the data item referenced by identifier-2 contains literal-1 or the current value of the data item referenced by identifier-3. 2\) If the TEST AFTER phrase is specified: When the data item referenced by one identifier is varied, the content of the data item referenced by identifier-2 is set to literal-1 or the current value of the data item referenced by identifier-3 at the point of execution of the PERFORM statement; then the specified set of statements is executed once and condition-1 of the UNTIL phrase is tested. If the condition is false, the value of the data item referenced by identifier-2 is augmented by the specified increment or decrement value (literal-2 or the value of the data item referenced by identifier-4) and the specified set of statements is executed again. The cycle continues until condition-1 is tested and found to be true, at which point control is transferred to the end of the PERFORM statement. &lt;pre style="line-height:1"&gt; Entrance │ ▼ ┌──────────────────────────┐ │ Set identifier-2 to │ │ current FROM value │ └────────────┬─────────────┘ ┌────────────────────►│ │ ▼ │ ┌──────────────────────────┐ │ │ Execute specified set │ │ │ of statements │ │ └────────────┬─────────────┘ │ │ │ │ │ ▼ │ ╭───────────────╮ True │ │ Condition-1 ├─────────────────────────────► Exit │ ╰───────┬───────╯ │ │ False │ │ │ ▼ │ ┌──────────────────────────┐ └────────┤ Augment identifier-2 │ │ with current BY value │ └──────────────────────────┘ &lt;/pre&gt; Figure 3: The VARYING option of a PERFORM statement with the TEST AFTER phrase having one condition When the data items referenced by two identifiers are varied, the content of the data item referenced by identifier-2 is set to literal-1 or the current value of the data item referenced by identifier-3, then the content of the data item referenced by identifier-5 is set to literal-3 or the current value of the data item referenced by identifier-6, and the specified set of statements is then executed. Condition-2 is then evaluated; if false, the content of the data item referenced by identifier-5 is augmented by literal-4 or the content of the data item referenced by identifier-7 and the specified set of statements is again executed. The cycle continues until condition-2 is again evaluated and found to be true, at which time condition-1 is evaluated. If false, the content of the data item referenced by identifier-2 is augmented by literal-2 or the content of the data item referenced by identifier-4, the content of the data item referenced by identifier-5 is set to literal-3 or the current value of the data item referenced by identifier-6 and the specified set of statements is again executed. This cycle continues until condition-1 is again evaluated and found to be true, at which time control is transferred to the end of the PERFORM statement. After the completion of the PERFORM statement, each data item varied by an AFTER or VARYING phrase contains the same value it contained at the end of the most recent execution of the specified set of statements. ```mermaid flowchart TD E([Entrance]) --&gt; A["Set identifier-2 to&lt;br/&gt;current FROM value"] A --&gt; B["Set identifier-5 to&lt;br/&gt;current FROM value"] B --&gt; C["Execute specified set&lt;br/&gt;of statements"] C --&gt; D(["Condition-2"]) D -- False --&gt; F["Augment identifier-5&lt;br/&gt;with current BY value"] F --&gt; C D -- True --&gt; G(["Condition-1"]) G -- True --&gt; X([Exit]) G -- False --&gt; H["Augment identifier-2&lt;br/&gt;with current BY value"] H --&gt; B ``` Figure 4: The VARYING option of a PERFORM statement with the TEST AFTER phrase having two conditions During the execution of the specified set of statements associated with the PERFORM statement, any change to the VARYING variable (the data item referenced by identifier-2 and index-name-1), the BY variable (the data item referenced by identifier-4), the AFTER variable (the data item referenced by identifier-5 and index-name-3), or the FROM variable (the data item referenced by identifier-3 and index-name-2) will be taken into consideration and will affect the operation of the PERFORM statement. When the data items referenced by two identifiers are varied, the data item referenced by identifier-5 goes through a complete cycle (FROM, BY, UNTIL) each time the content of the data item referenced by identifier-2 is varied. When the contents of three or more data items referenced by identifiers are varied, the mechanism is the same as for two identifiers except that the data item being varied by each AFTER phrase goes through a complete cycle each time the data item being varied by the preceding AFTER phrase is augmented.
-- `1985-GR-VI.6.21.4-11` [§1985:VI.6.21.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr11): The range of a PERFORM statement consists logically of all those statements that are executed as a result of executing the PERFORM statement through execution of the implicit transfer of control to the end of the PERFORM statement. The range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the PERFORM statement, as well as all statements in declarative procedures that are executed as a result of the execution of statements in the range of the PERFORM statement. The statements in the range of a PERFORM statement need not appear consecutively in the source program.
-- `1985-GR-VI.6.21.4-12` [§1985:VI.6.21.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr12): Statements executed as the result of a transfer of control caused by executing an EXIT PROGRAM statement are not considered to be part of the range of the PERFORM statement when: a. That EXIT PROGRAM statement is specified in the same program in which the PERFORM statement is specified, and b. The EXIT PROGRAM statement is within the range of the PERFORM statement.
-- `1985-GR-VI.6.21.4-13` [§1985:VI.6.21.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr13): Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in the run unit, irrespective of whether or not the other program contains or is contained within the program which includes the PERFORM statement. Statements in other programs in the run unit may only be obeyed as a result of executing a PERFORM statement, if the range of that PERFORM statement includes CALL and EXIT PROGRAM statements. (See page X-4, Scope of Names.)
-- `1985-GR-VI.6.21.4-14` [§1985:VI.6.21.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr14): If the range of a PERFORM statement includes another PERFORM statement, the sequence of procedures associated with the included PERFORM must itself either be totally included in, or totally excluded from, the logical sequence referred to by the first PERFORM. Thus, an active PERFORM statement, whose execution point begins within the range of another active PERFORM statement, must not allow control to pass to the exit of the other active PERFORM statement; furthermore, two or more such active PERFORM statements may not have a common exit. See the following illustrations for examples of legal PERFORM constructs: &lt;pre style="line-height:1"&gt; Nucleus - PERFORM &lt;/pre&gt; &lt;pre style="line-height:1"&gt; x PERFORM a THRU m x PERFORM a THRU m a ──────────────────────┐ a ─────────────────────────┐ │ │ d PERFORM f THRU j │ d PERFORM f THRU j │ │ │ f ───────────┐ │ h │ │ │ │ j ───────────┘ │ m ─────────────────────────┘ │ m ──────────────────────┘ f ───────────┐ │ j ───────────┘ x PERFORM a THRU m a ──────────────────────┐ │ f ───────────┐ │ │ │ m ───────────┼──────────┘ │ j ───────────┘ d PERFORM f THRU j &lt;/pre&gt;
-- `1985-GR-VI.6.21.4-15` [§1985:VI.6.21.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr15): A PERFORM statement that appears in a section that is not in an independent segment can have within its range, in addition to any declarative sections whose execution is caused within that range only one of the following: a. Sections and/or paragraphs wholly contained in one or more non-independent segments. b. Sections and/or paragraphs wholly contained in a single independent segment.
-- `1985-GR-VI.6.21.4-16` [§1985:VI.6.21.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr16): A PERFORM statement that appears in an independent segment can have within its range, in addition to any declarative sections whose execution is caused within that range, only one of the following: a. Sections and/or paragraphs wholly contained in one or more non-independent segments. b. Sections and/or paragraphs wholly contained in the same independent segment as that PERFORM statement.
+**Operands of format 4.** Each identifier is a numeric elementary item
+([§1985:VI.6.21.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr4)), and each literal is a numeric literal
+([§1985:VI.6.21.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr5)). A literal in a BY phrase must not be
+zero ([§1985:VI.6.21.3 SR9](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr9)), and the BY items identifier-4 and
+identifier-7 must not hold zero ([§1985:VI.6.21.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr1)). When an
+index-name is the VARYING or AFTER item, the FROM and BY identifiers must be integer items, a FROM literal a positive
+integer, and a BY literal a nonzero integer
+([§1985:VI.6.21.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr7)); a FROM identifier must then hold a
+positive value ([§1985:VI.6.21.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr2)). When an index-name is
+the FROM item, the VARYING or AFTER identifier and the BY identifier must be integer items, and a BY literal an integer
+([§1985:VI.6.21.3 SR8](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr8)). Each condition may be any conditional
+expression ([§1985:VI.6.21.3 SR10](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr10); see
+[conditional expressions](../conditional-expressions/)). An in-line format 4 PERFORM must not have an AFTER phrase
+([§1985:VI.6.21.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr2)). An implementation must permit at least
+six AFTER phrases ([§1985:VI.6.21.3 SR12](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr12)).
+
+**The range of a PERFORM.** The range is every statement executed from the PERFORM until the implicit return. It
+includes statements reached by CALL, EXIT, GO TO and PERFORM statements in the range, and declarative procedures run
+because of statements in the range. Its statements need not be consecutive in the source
+([§1985:VI.6.21.4 GR11](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr11)). Statements reached by an EXIT
+PROGRAM statement that is in the range and in the same program as the PERFORM are not part of the range
+([§1985:VI.6.21.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr12)).
+
+**Nesting.** If the range of a PERFORM includes another PERFORM, the procedures of the inner PERFORM must lie wholly
+inside or wholly outside the outer one's sequence. An active PERFORM that starts inside the range of another active
+PERFORM must not let control reach the other's exit, and two such PERFORM statements must not share an exit
+([§1985:VI.6.21.4 GR14](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr14)).
+
+**Procedure-names.** Procedure-name-1 and procedure-name-2 must not name a paragraph or section of another program in
+the run unit, whether that program contains or is contained in this one. Another program's statements run within a
+PERFORM only through CALL and EXIT PROGRAM statements in its range
+([§1985:VI.6.21.4 GR13](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr13)). If either procedure-name is in the
+declaratives, both must be in the same declarative section
+([§1985:VI.6.21.3 SR11](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr11)).
+
+**Segmentation.** A PERFORM in a section that is not in an independent segment may have in its range, besides the
+declarative sections it causes to run, either procedures wholly in one or more non-independent segments or procedures
+wholly in a single independent segment
+([§1985:VI.6.21.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr15)). A PERFORM in an independent segment
+may have either procedures wholly in non-independent segments or procedures wholly in its own independent segment
+([§1985:VI.6.21.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr16)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -153,7 +213,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**D-VARYING-AFTER-ORDER**: at `--std 85`, when an inner condition of a format 4 PERFORM with TEST BEFORE becomes true,
+WiseOwl COBOL augments the outer item first and then resets the inner item to its FROM value, the order that
+[§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 and its figure 2 give. When the
+inner FROM value reads the outer item, the inner item therefore starts from the outer item's new value. From the 2002
+edition the order is the other way. The second example below shows the 1985 order.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -180,8 +244,85 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program uses each format once
+([§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10)). The format 1 PERFORM runs GREET
+once. The format 2 PERFORM runs BUMP three times, the value of N. The format 3 PERFORM with TEST AFTER runs BUMP before
+each test, so COUNTER goes from 3 to 5. The next format 3 PERFORM assumes TEST BEFORE
+([§1985:VI.6.21.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-21-3-sr3)); its condition is already true, so BUMP
+does not run. The in-line format 4 PERFORM sets I to 1 and adds 2 after each pass until I exceeds 5.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER  PIC 99 VALUE 0.
+       01  N        PIC 9  VALUE 3.
+       01  I        PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           PERFORM GREET.
+           PERFORM BUMP N TIMES.
+           DISPLAY "COUNTER " COUNTER.
+           PERFORM BUMP WITH TEST AFTER UNTIL COUNTER > 4.
+           DISPLAY "COUNTER " COUNTER.
+           PERFORM BUMP UNTIL COUNTER > 4.
+           DISPLAY "COUNTER " COUNTER.
+           PERFORM VARYING I FROM 1 BY 2 UNTIL I > 5
+               DISPLAY "I = " I
+           END-PERFORM.
+           STOP RUN.
+       GREET.
+           DISPLAY "HELLO".
+       BUMP.
+           ADD 1 TO COUNTER.
+```
+
+```text
+HELLO
+COUNTER 03
+COUNTER 05
+COUNTER 05
+I = 1
+I = 3
+I = 5
+```
+
+With an AFTER phrase and TEST BEFORE, an inner condition that becomes true makes the PERFORM augment the outer item and
+then reset the inner item from its FROM value
+([§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1). Here B starts from A, so it
+starts from A's new value: after the pair (1,3), A becomes 2 and B is set to 2. The body runs six times. At the end, A
+is one step past its last setting and B holds its FROM value, the final value of A.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFNEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A       PIC 9.
+       01  B       PIC 9.
+       01  BODIES  PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           PERFORM COUNT-BODY
+               VARYING A FROM 1 BY 1 UNTIL A > 3
+               AFTER B FROM A BY 1 UNTIL B > 3.
+           DISPLAY "BODIES " BODIES " A " A " B " B.
+           STOP RUN.
+       COUNT-BODY.
+           ADD 1 TO BODIES.
+           DISPLAY A B.
+```
+
+```text
+11
+12
+13
+22
+23
+33
+BODIES 6 A 4 B 4
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
