@@ -13,6 +13,11 @@
       *> type check failed'. The test's SET of a universal sender into a
       *> class-typed receiver is refused by SET SR12; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The TURN precedes the classes (kb/Work PB7261): GR7c sets
+      *> EC-OO-UNIVERSAL only if checking is enabled in both the
+      *> invoked method and the activator (§2002:14.8.22.3 GR7c), and
+      *> a TURN enables what follows it (§2002:7.2.19.3 GR4).
+       >>TURN EC-OO-UNIVERSAL CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. BCLS INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -40,7 +45,6 @@
        END METHOD TAKE.
        END OBJECT.
        END CLASS ACLS.
-       >>TURN EC-OO-UNIVERSAL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECOOUNI.
        ENVIRONMENT DIVISION.

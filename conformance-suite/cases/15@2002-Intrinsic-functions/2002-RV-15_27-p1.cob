@@ -9,7 +9,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>TURN EC-SIZE CHECKING ON
+      *> WITH LOCATION (kb/Work PB7259): without it, whether the
+      *> statement name is saved is the implementor's choice
+      *> (§2002:7.2.19.3 GR5; §2002:15.27.2 RV1 gives 31 spaces when
+      *> it is not), and WiseOwl saves none (B.1 item 168).
+       >>TURN EC-SIZE CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXCSTMT.
        DATA DIVISION.

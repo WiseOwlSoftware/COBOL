@@ -13,6 +13,9 @@
       *> statement in the activated element is as if EXCEPTION
       *> EC-OO-EXCEPTION were specified in the RAISING phrase; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> MAIN1 comes first (kb/Work PB7262): the first program of the
+      *> group is the main program, and a raise from a main program
+      *> is ignored (§2002:14.8.17.3 GR2, §2002:14.8.13.3 GR5).
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. EXC1 INHERITS BASE.
@@ -21,21 +24,6 @@
        REPOSITORY.
            CLASS BASE.
        END CLASS EXC1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUB1.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS EXC1.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 OBJ USAGE OBJECT REFERENCE EXC1.
-       PROCEDURE DIVISION RAISING EXC1.
-       MAIN-PARA.
-           INVOKE EXC1 "NEW" RETURNING OBJ
-           DISPLAY "IN SUB"
-           GOBACK RAISING OBJ.
-       END PROGRAM SUB1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAIN1.
        DATA DIVISION.
@@ -56,3 +44,18 @@
            DISPLAY "AFTER CALL"
            STOP RUN.
        END PROGRAM MAIN1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS EXC1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OBJ USAGE OBJECT REFERENCE EXC1.
+       PROCEDURE DIVISION RAISING EXC1.
+       MAIN-PARA.
+           INVOKE EXC1 "NEW" RETURNING OBJ
+           DISPLAY "IN SUB"
+           GOBACK RAISING OBJ.
+       END PROGRAM SUB1.
