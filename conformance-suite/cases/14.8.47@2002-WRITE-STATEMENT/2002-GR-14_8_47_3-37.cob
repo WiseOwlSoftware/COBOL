@@ -8,17 +8,25 @@
       *> §2002:14.8.47.3 GR37 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR37a: key 'not greater than' the last key written gives '21'.
+      *> Whether '1' < '2' rests on the file's collating sequence, and
+      *> the test names none, so native order decides; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTINV.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IDX-FILE ASSIGN TO "WRTINV.DAT"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS SEQUENTIAL
                RECORD KEY IS IDX-KEY
+               COLLATING SEQUENCE IS STD1
                FILE STATUS IS WS-STAT.
        DATA DIVISION.
        FILE SECTION.

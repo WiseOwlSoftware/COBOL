@@ -8,7 +8,11 @@
       *> §2002:13.16.35.2 SR4 (NEXT GROUP clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Values are right: D1 prints on line 5 and 5+3<18 gives
+      *> LINE-COUNTER 8, then D2 is at 9. But the program DISPLAYs WS-LC
+      *> PIC 99, an unedited numeric item, which the suite forbids; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NGTEST.
@@ -21,7 +25,7 @@
        FD  RPTFILE
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-LC PIC 99.
+       01  WS-LC PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

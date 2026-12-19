@@ -7,8 +7,12 @@
       *>---
       *> §2002:14 p3 (Procedure division). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Suite
+      *> portability rule: DISPLAY V shows an unedited numeric item
+      *> (14.9.11.4 GR 1 leaves its device form to the implementor);
+      *> move V to a numeric-edited item and DISPLAY that; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. I1.
@@ -53,9 +57,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE I1.
        01 V PIC 9(2).
+       01 VE PIC Z9.
        PROCEDURE DIVISION.
            INVOKE C1 "NEW" RETURNING OBJ
            INVOKE OBJ "GETVAL" RETURNING V
-           DISPLAY V
+           MOVE V TO VE
+           DISPLAY VE
            STOP RUN.
        END PROGRAM MAIN.

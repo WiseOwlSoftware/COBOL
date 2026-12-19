@@ -7,24 +7,31 @@
       *>---
       *> §2002:8.1.1 p1 (Character sets). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Does this definition of the computer's coded character set
-      *> require any observable program behavior, given that the 2002
-      *> text leaves to the implementor which characters the set
-      *> contains and how they are encoded? Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WEAK: 8.1.1
+      *> p1: the computer's coded character set is the set of characters
+      *> used in the memory of the computer during compilation or during
+      *> execution; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARSET.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-TEXT PIC X(5) VALUE "HELLO".
-       01 WS-COPY PIC X(5).
+       01 WS-UP PIC X(26) VALUE "ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+       01 WS-LO PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
+       01 WS-DG PIC X(10) VALUE "0123456789".
+       01 WS-SP PIC X(19) VALUE "+-*/=$,;. ""'()><&:_".
+       01 WS-C26 PIC X(26) VALUE SPACES.
+       01 WS-C19 PIC X(19) VALUE SPACES.
        PROCEDURE DIVISION.
-           MOVE WS-TEXT TO WS-COPY
-           DISPLAY WS-COPY
-           IF WS-COPY = "HELLO"
+           MOVE WS-UP TO WS-C26
+           DISPLAY WS-C26
+           MOVE WS-LO TO WS-C26
+           DISPLAY WS-C26
+           DISPLAY WS-DG
+           MOVE WS-SP TO WS-C19
+           DISPLAY WS-C19
+           IF WS-C19 = "+-*/=$,;. ""'()><&:_"
                DISPLAY "SAME"
            ELSE
                DISPLAY "DIFFERENT"

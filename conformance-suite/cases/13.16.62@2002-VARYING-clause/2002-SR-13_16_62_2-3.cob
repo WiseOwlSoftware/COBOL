@@ -8,8 +8,12 @@
       *> §2002:13.16.62.2 SR3 (VARYING clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR3:
+      *> data-name-1 may be referenced in arithmetic-expression-2 of the
+      *> same VARYING clause; GR3 b) gives 1, 1+1=2, 2+2=4. TRIM is not
+      *> a 2002 intrinsic function; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARYTST.
        ENVIRONMENT DIVISION.
@@ -28,6 +32,7 @@
        REPORT SECTION.
        RD  RPT.
        01  DET-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X VALUE "*".
            05  OCCURS 3 TIMES VARYING R-I FROM 1 BY R-I.
                10  COLUMN PLUS 2 PIC 9 SOURCE R-I.
        PROCEDURE DIVISION.
@@ -40,7 +45,7 @@
            OPEN INPUT IN-FILE
            READ IN-FILE
                AT END DISPLAY "NO DATA"
-               NOT AT END DISPLAY FUNCTION TRIM(IN-REC)
+               NOT AT END DISPLAY IN-REC(1:7)
            END-READ
            CLOSE IN-FILE
            STOP RUN.

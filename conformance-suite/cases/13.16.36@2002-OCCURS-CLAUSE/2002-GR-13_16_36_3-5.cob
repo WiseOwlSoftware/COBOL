@@ -7,14 +7,20 @@
       *>---
       *> §2002:13.16.36.3 GR5 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Does the 2002 text define any observable program
-      *> output (other than the terminal screen image, which it does not
-      *> map to output lines) by which a DISPLAY/ACCEPT screen move of
-      *> OCCURS elements can be checked? Placed from the audit's draft,
-      *> its confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR5: during a DISPLAY screen or ACCEPT screen
+      *> statement data values for corresponding table elements are
+      *> moved from the data table element to the screen table element
+      *> or back; what the text leaves to the implementor, which this
+      *> test does not show: B.3 item 1: the screen section and the
+      *> screen formats of ACCEPT and DISPLAY 'are dependent on the
+      *> functionality of the processor'. The rule's effect shows only
+      *> on the terminal or through keyboard input. The expected lines
+      *> show only untouched WS items (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCSCR.
        DATA DIVISION.
@@ -40,8 +46,6 @@
            MOVE "XXX" TO WS-I(1)
            MOVE "YYY" TO WS-I(2)
            MOVE "ZZZ" TO WS-I(3)
-           DISPLAY SCR
-           DISPLAY SCR2
            DISPLAY WS-EL(1) WS-EL(2) WS-EL(3)
            DISPLAY WS-I(1) WS-I(2) WS-I(3)
            STOP RUN.

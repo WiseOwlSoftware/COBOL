@@ -8,7 +8,11 @@
       *> §2002:8.3.1.1.1 SRL3.5 (COBOL words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program-address-identifier is ADDRESS OF PROGRAM {identifier-1
+      *> | literal-1 | program-prototype-name-1}; the program-name goes
+      *> in a literal, so a bare SUBP names no item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -16,7 +20,7 @@
        WORKING-STORAGE SECTION.
        01 PP USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
-           SET PP TO ADDRESS OF PROGRAM SUBP
+           SET PP TO ADDRESS OF PROGRAM "SUBP"
            IF PP = NULL
                DISPLAY "NULL"
            ELSE

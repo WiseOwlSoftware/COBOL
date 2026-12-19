@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.1.7.3 p1 (Organization). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Each
+      *> record may be stored, retrieved, or deleted by providing the
+      *> value of a specified key; key order of READ NEXT after START
+      *> depends on the collating sequence; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXORG.
        ENVIRONMENT DIVISION.
@@ -30,7 +34,6 @@
            05 IDX-DATA PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
-       01  WS-EOF  PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IDX-FILE
@@ -72,16 +75,11 @@
                INVALID KEY DISPLAY "001 NOT FOUND"
                NOT INVALID KEY DISPLAY "001 STILL THERE"
            END-READ
-           MOVE LOW-VALUES TO IDX-KEY
-           START IDX-FILE KEY IS NOT LESS THAN IDX-KEY
-               INVALID KEY DISPLAY "START FAIL"
-                   MOVE "Y" TO WS-EOF
-           END-START
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IDX-FILE NEXT RECORD
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY IDX-KEY " " IDX-DATA
-               END-READ
-           END-PERFORM
+           MOVE "BBBBB" TO IDX-ALT
+           READ IDX-FILE KEY IS IDX-ALT
+               INVALID KEY DISPLAY "READ FAIL BBBBB"
+               NOT INVALID KEY
+                   DISPLAY "BY ALT BBBBB: " IDX-KEY " " IDX-DATA
+           END-READ
            CLOSE IDX-FILE
            STOP RUN.

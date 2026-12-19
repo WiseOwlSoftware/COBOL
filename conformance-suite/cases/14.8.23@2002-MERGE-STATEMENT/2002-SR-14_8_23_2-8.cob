@@ -8,11 +8,20 @@
       *> §2002:14.8.23.2 SR8 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR5b: with no COLLATING SEQUENCE phrase, alphanumeric keys
+      *> compare by the program collating sequence; the test sets none,
+      *> so the order of SW-KEY values rests on the native one; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTHRU.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MTIN1.DAT"

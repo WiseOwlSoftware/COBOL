@@ -7,13 +7,19 @@
       *>---
       *> §2002:12.2.6.3 GR16 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires.
-      *> UNDECIDED: the confirmation pass asked whether the text decides
-      *> the outcome: With no operator keystroke or terminal (batch
-      *> run), what does the 2002 text require an ACCEPT screen to do,
-      *> and what value, if any, must it store in the CRT STATUS item?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SR26: Data-name-2 shall be ... an alphanumeric
+      *> data item 4 characters in length (test uses X(3)); GR16:
+      *> updated during the execution of an ACCEPT screen statement;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: B.3 item 1: the CURSOR and CRT STATUS clauses, the
+      *> screen section, the screen ACCEPT 'are dependent on the
+      *> functionality of the processor'. Whether a screen ACCEPT runs,
+      *> and what it puts in the CRT status, is left open (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1);
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRTSTAT.
        ENVIRONMENT DIVISION.
@@ -22,17 +28,8 @@
            CRT STATUS IS WS-CRT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-CRT PIC X(3) VALUE "XXX".
-       01 WS-IN  PIC X(1) VALUE SPACE.
-       SCREEN SECTION.
-       01 SCR.
-          05 LINE 1 COLUMN 1 PIC X(1) USING WS-IN.
+       01 WS-CRT PIC X(4) VALUE "XXXX".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           ACCEPT SCR
-           IF WS-CRT = "XXX"
-              DISPLAY "NOT UPDATED"
-           ELSE
-              DISPLAY "UPDATED"
-           END-IF
+           DISPLAY WS-CRT
            STOP RUN.

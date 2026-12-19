@@ -7,8 +7,12 @@
       *>---
       *> §2002:13.7.5 p1 (Report section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> expected lines are right, but the test DISPLAYs WS-P and WS-L,
+      *> unedited numeric items whose DISPLAY form the 2002 text leaves
+      *> to the implementor; it breaks the portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTPAGE.
@@ -22,8 +26,8 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N            PIC 99 VALUE 0.
-       01  WS-P            PIC 9.
-       01  WS-L            PIC 99.
+       01  WS-P            PIC Z9.
+       01  WS-L            PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 10 LINES

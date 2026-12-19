@@ -8,7 +8,11 @@
       *> §2002:13.16.62.3 GR6 (VARYING clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR6:
+      *> a non-integer FROM value sets EC-VALIDATE-VARYING and the
+      *> VALIDATE is unsuccessful. If that exception is fatal, no
+      *> declarative means abnormal end, so the IF never runs; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-VALIDATE-VARYING CHECKING ON
        IDENTIFICATION DIVISION.
@@ -19,12 +23,18 @@
           05 ITM PIC X OCCURS 3 TIMES
                 VARYING V-CNT FROM 3 / 2 BY 1.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       VV-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE-VARYING.
+       VV-PARA.
+           DISPLAY "EXCEPTION"
+           RESUME AT AFTER-VAL.
+       END DECLARATIVES.
+       MAIN-SECT SECTION.
        MAIN-PARA.
            MOVE "ABC" TO REC
            VALIDATE REC
-           IF FUNCTION EXCEPTION-STATUS = "EC-VALIDATE-VARYING"
-              DISPLAY "EXCEPTION"
-           ELSE
-              DISPLAY "NO EXCEPTION"
-           END-IF
+           DISPLAY "NO EXCEPTION".
+       AFTER-VAL.
+           DISPLAY "DONE"
            STOP RUN.

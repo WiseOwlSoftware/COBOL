@@ -8,7 +8,11 @@
       *> §2002:13.16.35.2 SR5 (NEXT GROUP clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Expected 1,2 match GR4c and the page advance, but DISPLAY
+      *> WS-PAGE shows an unedited numeric item (PIC 9), which breaks
+      *> the suite's portability rules; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NGPF.
@@ -21,7 +25,7 @@
        FD  REPORT-FILE
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-PAGE PIC 9.
+       01  WS-PAGE PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

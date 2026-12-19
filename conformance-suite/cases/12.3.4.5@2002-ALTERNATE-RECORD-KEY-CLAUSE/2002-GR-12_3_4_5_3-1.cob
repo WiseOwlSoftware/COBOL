@@ -8,7 +8,11 @@
       *> §2002:12.3.4.5.3 GR1 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: GR1: the clause specifies an alternate record key
+      *> for the file. READ KEY IS R-NAME and START KEY EQUAL R-NAME
+      *> retrieve records by it without ordering distinct values; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTKEY.
@@ -48,18 +52,20 @@
                INVALID KEY DISPLAY "NOTFOUND"
                NOT INVALID KEY DISPLAY R-ID
            END-READ
-           MOVE LOW-VALUES TO R-NAME
-           START IDXF KEY IS NOT LESS THAN R-NAME
+           MOVE "CHARLIE" TO R-NAME
+           READ IDXF KEY IS R-NAME
+               INVALID KEY DISPLAY "NOTFOUND"
+               NOT INVALID KEY DISPLAY R-ID
+           END-READ
+           MOVE "DELTA" TO R-NAME
+           READ IDXF KEY IS R-NAME
+               INVALID KEY DISPLAY "NOTFOUND"
+               NOT INVALID KEY DISPLAY R-ID
+           END-READ
+           MOVE "ALPHA" TO R-NAME
+           START IDXF KEY IS EQUAL TO R-NAME
                INVALID KEY DISPLAY "START FAILED"
            END-START
-           READ IDXF NEXT RECORD
-               AT END DISPLAY "EOF"
-               NOT AT END DISPLAY R-ID
-           END-READ
-           READ IDXF NEXT RECORD
-               AT END DISPLAY "EOF"
-               NOT AT END DISPLAY R-ID
-           END-READ
            READ IDXF NEXT RECORD
                AT END DISPLAY "EOF"
                NOT AT END DISPLAY R-ID

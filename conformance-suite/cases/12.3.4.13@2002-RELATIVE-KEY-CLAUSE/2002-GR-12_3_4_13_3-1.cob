@@ -8,7 +8,11 @@
       *> §2002:12.3.4.13.3 GR1 (RELATIVE KEY clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> first logical record has a relative record number of 1, and
+      *> subsequent logical records have relative record numbers of 2,
+      *> 3, 4. The test DISPLAYs WS-KEY, an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELKEY1.
@@ -24,20 +28,24 @@
        FD  REL-FILE.
        01  REL-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  WS-KEY PIC 9(4).
+       01  WS-KEY PIC 9(4) VALUE 0.
+       01  WS-KEY-ED PIC Z(3)9.
        01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
            MOVE "ALPHA" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-ED
+           DISPLAY "W " WS-KEY-ED
            MOVE "BRAVO" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-ED
+           DISPLAY "W " WS-KEY-ED
            MOVE "CHARL" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-ED
+           DISPLAY "W " WS-KEY-ED
            CLOSE REL-FILE
            OPEN INPUT REL-FILE
            MOVE 0 TO WS-KEY
@@ -46,7 +54,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY "R " WS-KEY " " REL-REC
+                       MOVE WS-KEY TO WS-KEY-ED
+                       DISPLAY "R " WS-KEY-ED " " REL-REC
                END-READ
            END-PERFORM
            CLOSE REL-FILE

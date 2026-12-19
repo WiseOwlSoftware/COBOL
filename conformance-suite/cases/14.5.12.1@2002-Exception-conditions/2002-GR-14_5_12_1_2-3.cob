@@ -8,7 +8,11 @@
       *> §2002:14.5.12.1.2 GR3 (Exception conditions). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Table 14: EC-SIZE-TRUNCATION | Fatal | Significant digits
+      *> truncated in store. ADD 1 TO X (PIC 9, 9) stores 10, so the
+      *> status is EC-SIZE-TRUNCATION, not OVERFLOW; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-SIZE CHECKING ON
        >>PROPAGATE ON
@@ -19,8 +23,8 @@
        SIZE-HANDLER SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE.
        SIZE-HANDLER-PARA.
-           IF FUNCTION EXCEPTION-STATUS = "EC-SIZE-OVERFLOW"
-               DISPLAY "PROPAGATED OVERFLOW"
+           IF FUNCTION EXCEPTION-STATUS = "EC-SIZE-TRUNCATION"
+               DISPLAY "PROPAGATED TRUNCATION"
            ELSE
                DISPLAY "OTHER EXCEPTION"
            END-IF

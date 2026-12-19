@@ -8,7 +8,11 @@
       *> §2002:14.8.13.2 SR2 (EXIT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR2:
+      *> "The EXIT statement shall not be specified in a declarative
+      *> procedure for which the GLOBAL phrase is specified"; a
+      *> non-GLOBAL declarative with EXIT is the permitted form; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. EXITDECL.
@@ -23,6 +27,7 @@
 001100 01  IN-REC PIC X(10).
 001200 WORKING-STORAGE SECTION.
 001300 01  WS-COUNT PIC 9 VALUE 0.
+001350 01  WS-COUNT-E PIC Z.
 001400 PROCEDURE DIVISION.
 001500 DECLARATIVES.
 001600 IN-ERR SECTION.
@@ -36,7 +41,8 @@
 002400 MAIN-PARA.
 002500     DISPLAY "START".
 002600     PERFORM STEP-PARA.
-002700     DISPLAY "COUNT " WS-COUNT.
+002650     MOVE WS-COUNT TO WS-COUNT-E.
+002700     DISPLAY "COUNT " WS-COUNT-E.
 002800     DISPLAY "END".
 002900     STOP RUN.
 003000 STEP-PARA.

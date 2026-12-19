@@ -8,7 +8,11 @@
       *> §2002:13.16.36.3 GR13 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR13: with data-name-1 in integer-1 to (integer-2 - 1) the
+      *> OCCURS acts with integer-2 equal to its value, so 3 then 1
+      *> lines; but DISPLAY WS-D shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCDEP.
@@ -25,6 +29,7 @@
        01  WS-L2 PIC 999.
        01  WS-L3 PIC 999.
        01  WS-D  PIC 999.
+       01  WS-E  PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT 60 LINES
@@ -48,7 +53,9 @@
            TERMINATE RPT
            CLOSE RPT-FILE
            SUBTRACT WS-L1 FROM WS-L2 GIVING WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
            SUBTRACT WS-L2 FROM WS-L3 GIVING WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
            STOP RUN.

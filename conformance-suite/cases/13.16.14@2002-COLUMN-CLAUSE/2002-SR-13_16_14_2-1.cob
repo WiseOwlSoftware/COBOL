@@ -8,7 +8,11 @@
       *> §2002:13.16.14.2 SR1 (COLUMN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program calls FUNCTION TRIM, and TRIM is not among the 2002
+      *> intrinsic function names. A 2002 compiler need not accept it.
+      *> SR1: COLUMN, COL, COLUMNS, and COLS are synonyms; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLSYN.
@@ -47,8 +51,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       IF IN-REC NOT = SPACES
-                           DISPLAY FUNCTION TRIM(IN-REC TRAILING)
+                       IF IN-REC(1:1) = "A"
+                           DISPLAY IN-REC(1:15)
                        END-IF
                END-READ
            END-PERFORM

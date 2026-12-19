@@ -8,8 +8,12 @@
       *> §2002:8.5.4 GR3 (Data description and representation). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability: the program DISPLAYs L, an unedited
+      *> numeric PIC 9 item; it must go through a numeric-edited item.
+      *> The zero-length argument rule (8.5.4 GR1, GR3) is otherwise
+      *> witnessed; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -29,11 +33,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 L PIC 9.
+       01 E PIC -9.
        LINKAGE SECTION.
        01 P PIC X ANY LENGTH.
        PROCEDURE DIVISION USING P.
            MOVE FUNCTION LENGTH(P) TO L
-           DISPLAY "LEN=" L
+           MOVE L TO E
+           DISPLAY "LEN=" E
            IF L = 0
               DISPLAY "ZERO-LENGTH"
            ELSE

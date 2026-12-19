@@ -8,32 +8,46 @@
       *> §2002:12.3.4.6.2 SR2 (COLLATING SEQUENCE clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: SR2 governs alphabet-name-2 of the file control
+      *> entry's COLLATING SEQUENCE clause. The test uses only PROGRAM
+      *> COLLATING SEQUENCE, and names its own computer-name
+      *> GENERIC-COMPUTER; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATCOLL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. GENERIC-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS ALNUM-SEQ NAT-SEQ.
        SPECIAL-NAMES.
-           ALPHABET ALNUM-SEQ FOR ALPHANUMERIC IS NATIVE
-           ALPHABET NAT-SEQ FOR NATIONAL IS N"B" N"A".
+           ALPHABET NAT-SEQ FOR NATIONAL IS NATIVE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NFILE ASSIGN TO "NATCOLL.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS NF-KEY
+               COLLATING SEQUENCE FOR NATIONAL IS NAT-SEQ.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 NA PIC N VALUE N"A".
-       01 NB PIC N VALUE N"B".
-       01 NC PIC N VALUE N"C".
+       FILE SECTION.
+       FD NFILE.
+       01 NF-REC.
+          05 NF-KEY PIC N.
+          05 NF-TAG PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF NA > NB
-               DISPLAY "A AFTER B"
-           ELSE
-               DISPLAY "A NOT AFTER B"
-           END-IF
-           IF NC > NA
-               DISPLAY "C AFTER A"
-           ELSE
-               DISPLAY "C NOT AFTER A"
-           END-IF
+           OPEN OUTPUT NFILE
+           MOVE N"A" TO NF-KEY
+           MOVE "ONE" TO NF-TAG
+           WRITE NF-REC
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE NFILE
+           OPEN INPUT NFILE
+           MOVE N"A" TO NF-KEY
+           READ NFILE
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY NF-TAG
+           END-READ
+           CLOSE NFILE
            STOP RUN.

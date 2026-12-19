@@ -8,7 +8,11 @@
       *> §2002:14.7.1.2.1 SR2 (Elementary items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Compilation-group order: program-prototypes shall precede all
+      *> other source units; here SUBPROTO follows INTERFACE IFACE. SR2:
+      *> argument and formal parameter must name the same interface; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IFACE.
@@ -19,29 +23,17 @@
        END METHOD PING.
        END INTERFACE IFACE.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPROTO AS "SUBP" IS PROTOTYPE.
+       PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            INTERFACE IFACE.
        DATA DIVISION.
-       LINKAGE SECTION.
-       01 LS-OBJ USAGE OBJECT REFERENCE IFACE.
-       PROCEDURE DIVISION USING LS-OBJ.
-       END PROGRAM SUBPROTO.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           INTERFACE IFACE
-           PROGRAM SUBPROTO.
-       DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-OBJ USAGE OBJECT REFERENCE IFACE.
        PROCEDURE DIVISION.
            SET WS-OBJ TO NULL
-           CALL SUBPROTO USING WS-OBJ
+           CALL "SUBP" USING WS-OBJ
            IF WS-OBJ = NULL
                DISPLAY "CALLER SEES NULL"
            ELSE

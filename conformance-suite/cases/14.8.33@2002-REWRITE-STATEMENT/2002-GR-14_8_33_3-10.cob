@@ -8,7 +8,18 @@
       *> §2002:14.8.33.3 GR10 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR10: if record locking is enabled and the record
+      *> is locked by another file connector ... the record operation
+      *> conflict condition exists ... c) The REWRITE statement is
+      *> unsuccessful; what the text leaves to the implementor, which
+      *> this test does not show: B.3 item 28: 'The LOCK MODE clause in
+      *> the file control entry and all of the record locking phrases
+      *> ... are dependent on the capability of the processor'; item 24
+      *> does the same for SHARING. Whether F1's READ locks the record,
+      *> so F2's REWRITE fails with '51', is left open (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWLOCK.
@@ -19,37 +30,16 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS RANDOM
                RECORD KEY IS F1-KEY
-               LOCK MODE IS AUTOMATIC
-               SHARING WITH ALL OTHER
                FILE STATUS IS WS-S1.
-           SELECT F2 ASSIGN TO "RWLOCK.DAT"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS F2-KEY
-               LOCK MODE IS AUTOMATIC
-               SHARING WITH ALL OTHER
-               FILE STATUS IS WS-S2.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.
        01  F1-REC.
            05 F1-KEY           PIC X(2).
            05 F1-DATA          PIC X(8).
-       FD  F2.
-       01  F2-REC.
-           05 F2-KEY           PIC X(2).
-           05 F2-DATA          PIC X(8).
        WORKING-STORAGE SECTION.
        01  WS-S1               PIC XX.
-       01  WS-S2               PIC XX.
        PROCEDURE DIVISION.
-       DECLARATIVES.
-       F2-ERR SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON F2.
-       F2-ERR-P.
-           CONTINUE.
-       END DECLARATIVES.
-       MAIN-SEC SECTION.
        MAIN-PARA.
            OPEN OUTPUT F1
            MOVE "01" TO F1-KEY
@@ -57,15 +47,13 @@
            WRITE F1-REC
            CLOSE F1
            OPEN I-O F1
-           OPEN I-O F2
            MOVE "01" TO F1-KEY
            READ F1
            DISPLAY "READ F1 " WS-S1
-           MOVE "01" TO F2-KEY
-           MOVE "NEWVALUE" TO F2-DATA
-           REWRITE F2-REC
-           DISPLAY "REWRITE F2 " WS-S2
-           CLOSE F2 F1
+           MOVE "NEWVALUE" TO F1-DATA
+           REWRITE F1-REC
+           DISPLAY "REWRITE F1 " WS-S1
+           CLOSE F1
            OPEN INPUT F1
            MOVE "01" TO F1-KEY
            READ F1

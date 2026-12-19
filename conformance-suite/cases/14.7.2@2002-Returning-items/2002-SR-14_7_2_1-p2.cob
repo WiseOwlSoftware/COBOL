@@ -8,7 +8,11 @@
       *> §2002:14.7.2.1 p2 (Returning items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item. Line
+      *> 11 DISPLAYs PX OF RES and PY OF RES, both PIC 9(3), so their
+      *> device form is the implementor's choice; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
@@ -18,9 +22,13 @@
           05 PX PIC 9(3).
           05 PY PIC 9(3).
        01 RES TYPE T-PT.
+       01 OX PIC X(3).
+       01 OY PIC X(3).
        PROCEDURE DIVISION.
            CALL "MAKEPT" RETURNING RES
-           DISPLAY PX OF RES " " PY OF RES
+           MOVE PX OF RES TO OX
+           MOVE PY OF RES TO OY
+           DISPLAY OX " " OY
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAKEPT.

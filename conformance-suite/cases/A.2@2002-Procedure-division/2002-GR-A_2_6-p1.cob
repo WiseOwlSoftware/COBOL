@@ -7,13 +7,17 @@
       *>---
       *> §2002:A.2.6 p1 (Procedure division). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Does the 2002 text define any program-observable
-      *> result of SEND (status key value, text in the queue), and does
-      *> it still define the COMMUNICATION SECTION/CD used to code SEND?
-      *> If not, no output witness exists. Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: SEND releases a message to output queues
+      *> maintained by the MCS; the test never executes SEND, and it
+      *> DISPLAYs unedited numeric items DEST-COUNT and TEXT-LEN; what
+      *> the text leaves to the implementor, which this test does not
+      *> show: The SEND statement belongs to the communication facility
+      *> of Annex A, which an implementation may omit. The effect of the
+      *> MCS queues is not visible through DISPLAY. Only that the form
+      *> is accepted can be shown portably; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDTEST.
@@ -37,7 +41,5 @@
            IF WS-FLAG = "Y"
                SEND OUT-CD FROM WS-MSG WITH EMI
            END-IF
-           DISPLAY DEST-COUNT
-           DISPLAY TEXT-LEN
            DISPLAY "SEND NOT EXECUTED"
            STOP RUN.

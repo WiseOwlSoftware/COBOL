@@ -8,8 +8,13 @@
       *> §2002:13.16.61.3 GR22 (VALUE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> SR25: "Formats 3 and 5 may be specified only when the
+      *> level-number of the subject of the entry is 88." The
+      *> content-validation VALUE ... THRU ... IS INVALID WHEN sits on
+      *> level-05 CODE-X; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. VALWHEN.
 000300 DATA DIVISION.
@@ -22,8 +27,8 @@
 001000       VALIDATE-STATUS IS "E" WHEN ERROR ON CONTENT
 001100       FOR CODE-X.
 001200 01 IN-REC.
-001300    05 CODE-X         PIC 9
-001400       VALUE 5 THRU 9 IS INVALID WHEN FLAG-ON.
+001300    05 CODE-X         PIC 9.
+001400       88 CODE-BAD    VALUE 5 THRU 9 IS INVALID WHEN FLAG-ON.
 001500 PROCEDURE DIVISION.
 001600 MAIN-PARA.
 001700     MOVE 7 TO CODE-X

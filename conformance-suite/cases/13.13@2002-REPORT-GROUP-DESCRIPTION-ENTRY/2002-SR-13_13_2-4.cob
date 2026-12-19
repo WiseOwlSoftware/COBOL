@@ -8,8 +8,13 @@
       *> §2002:13.13.2 SR4 (Report group description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: SR4: the first entry that follows a report
+      *> description entry shall be a level 1 entry; the test DISPLAYs
+      *> WS-PC PIC 9, an unedited numeric item, against suite
+      *> portability rules; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDLVL1.
        ENVIRONMENT DIVISION.
@@ -21,7 +26,7 @@
        FD  RPT-FILE
            REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01  WS-PC  PIC 9.
+       01  WS-PC  PIC Z.
        REPORT SECTION.
        RD  R1.
        01  DETAIL-LINE TYPE IS DETAIL LINE PLUS 1.

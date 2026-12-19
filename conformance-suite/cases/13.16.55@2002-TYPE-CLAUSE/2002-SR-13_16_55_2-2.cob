@@ -7,17 +7,21 @@
       *>---
       *> §2002:13.16.55.2 SR2 (TYPE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR2: a
+      *> TYPE entry "shall not be followed immediately by a subordinate
+      *> data description entry or a level 88 entry"; GR1/GR2 make
+      *> FIRST-P a group with PA and PB; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPCHK.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 PAIR-T TYPEDEF.
           05 PA PIC X(3).
-          05 PB PIC 9(2).
-             88 PB-OK VALUE 34.
+          05 PB PIC X(2).
+             88 PB-OK VALUE "34".
        01 REC1.
           05 FIRST-P TYPE PAIR-T.
           05 SECOND-P TYPE PAIR-T.

@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.55.3 GR7 (TYPE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Format-1 limits: HEADING 2, FIRST DETAIL 6; GR7 b) and c) put
+      *> the page heading at line 3 and the detail at line 6, so the
+      *> second GENERATE of absolute line 6 forces a new page; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UPLIM.
        ENVIRONMENT DIVISION.
@@ -20,8 +24,8 @@
        FILE SECTION.
        FD  RFILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-LC PIC 99.
-       01  WS-PC PIC 99.
+       01  WS-LC PIC Z9.
+       01  WS-PC PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

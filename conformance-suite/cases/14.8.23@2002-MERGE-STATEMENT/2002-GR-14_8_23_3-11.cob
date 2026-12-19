@@ -8,11 +8,20 @@
       *> §2002:14.8.23.3 GR11 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR3a
+      *> orders the merge by 'the rules for comparison of operands in a
+      *> relation condition', and for the alphanumeric key SW-KEY GR5b
+      *> applies 'the program collating sequences'; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGUSE.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"

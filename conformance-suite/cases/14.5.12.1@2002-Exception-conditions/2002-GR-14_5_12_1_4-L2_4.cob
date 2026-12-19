@@ -8,8 +8,12 @@
       *> §2002:14.5.12.1.4 GRL2.4 (Exception conditions). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Otherwise, execution of the EXIT or GOBACK
+      *> statement in the activated element is as if EXCEPTION
+      *> EC-OO-EXCEPTION were specified in the RAISING phrase; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. EXC1 INHERITS BASE.
@@ -19,37 +23,33 @@
            CLASS BASE.
        END CLASS EXC1.
        IDENTIFICATION DIVISION.
-       CLASS-ID. OTHER1 INHERITS BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
-       END CLASS OTHER1.
-       IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB1.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS EXC1
-           CLASS OTHER1.
+           CLASS EXC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 OBJ USAGE OBJECT REFERENCE.
+       01 OBJ USAGE OBJECT REFERENCE EXC1.
        PROCEDURE DIVISION RAISING EXC1.
        MAIN-PARA.
-           INVOKE OTHER1 "NEW" RETURNING OBJ
+           INVOKE EXC1 "NEW" RETURNING OBJ
            DISPLAY "IN SUB"
            GOBACK RAISING OBJ.
        END PROGRAM SUB1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAIN1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-X PIC X(15).
        PROCEDURE DIVISION.
        DECLARATIVES.
        OO-ERR SECTION.
            USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
        OO-PARA.
-           DISPLAY FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
-           RESUME AT NEXT STATEMENT.
+           MOVE FUNCTION EXCEPTION-STATUS TO WS-X
+           DISPLAY WS-X
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.

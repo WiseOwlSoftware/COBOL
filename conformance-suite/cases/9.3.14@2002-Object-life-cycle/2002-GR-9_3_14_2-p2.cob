@@ -8,7 +8,11 @@
       *> §2002:9.3.14.2 p2 (Object life cycle). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite rule: never DISPLAY an unedited numeric item. R is PIC
+      *> 9(3) and is DISPLAYed twice; 14.9.11.4 GR 1 leaves its device
+      *> form to the implementor. Use a numeric-edited item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. HOLDER INHERITS FROM BASE.
@@ -52,6 +56,7 @@
        01 H2 USAGE OBJECT REFERENCE HOLDER.
        01 N PIC 9(3).
        01 R PIC 9(3).
+       01 D-R PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE HOLDER "NEW" RETURNING H1
            MOVE 42 TO N
@@ -62,10 +67,12 @@
            SET H2 TO NULL
            MOVE 0 TO R
            INVOKE H1 "GETVAL" RETURNING R
-           DISPLAY R
+           MOVE R TO D-R
+           DISPLAY D-R
            SET H2 TO H1
            MOVE 0 TO R
            INVOKE H2 "GETVAL" RETURNING R
-           DISPLAY R
+           MOVE R TO D-R
+           DISPLAY D-R
            STOP RUN.
        END PROGRAM MAINP.

@@ -8,15 +8,19 @@
       *> §2002:14.8.3.3 GR1 (ALLOCATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: GR1:
+      *> "If arithmetic-expression-1 does not evaluate to an integer,
+      *> the result is rounded up to the next whole number." GR2: 0 or
+      *> negative gives NULL; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 PTR USAGE POINTER.
-       01 N PIC 9V9 VALUE 2.5.
-       01 BUF PIC X(3) BASED.
+       01 N PIC 9V9 VALUE 0.5.
+       01 BUF PIC X BASED.
        PROCEDURE DIVISION.
            ALLOCATE N * 1 CHARACTERS RETURNING PTR
            IF PTR = NULL
@@ -24,7 +28,7 @@
            ELSE
               DISPLAY "ALLOCATED"
               SET ADDRESS OF BUF TO PTR
-              MOVE "ABC" TO BUF
+              MOVE "A" TO BUF
               DISPLAY BUF
               FREE PTR
            END-IF

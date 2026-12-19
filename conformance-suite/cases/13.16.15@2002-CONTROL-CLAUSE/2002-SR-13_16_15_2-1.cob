@@ -8,7 +8,11 @@
       *> §2002:13.16.15.2 SR1 (CONTROL clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: the program DISPLAYs DEPT-TOTAL, an unedited
+      *> numeric sum counter (PIC 999), whose device form is the
+      *> implementor's; it must be MOVEd to a numeric-edited item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTLSYN.
@@ -23,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-DEPT PIC X.
        01  WS-AMT  PIC 99.
+       01  WS-ED   PIC ZZ9.
        REPORT SECTION.
        RD  SALES-RPT
            CONTROLS ARE WS-DEPT.
@@ -36,7 +41,8 @@
        DF-SEC SECTION.
            USE BEFORE REPORTING DEPT-FOOT.
        DF-PARA.
-           DISPLAY "TOTAL " DEPT-TOTAL.
+           MOVE DEPT-TOTAL TO WS-ED
+           DISPLAY "TOTAL " WS-ED.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.7.3 p2 (Report section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Report
+      *> is in the active state after INITIATE and before TERMINATE, and
+      *> inactive at any other time, so R1 can be initiated again after
+      *> TERMINATE. But the test DISPLAYs WS-N, an unedited numeric
+      *> item; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTACT.
        ENVIRONMENT DIVISION.
@@ -22,6 +26,7 @@
            REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-E PIC Z VALUE SPACE.
        REPORT SECTION.
        RD  R1.
        01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -33,7 +38,8 @@
        D1 SECTION.
            USE BEFORE REPORTING DL.
        D1-P.
-           DISPLAY "DETAIL " WS-N.
+           MOVE WS-N TO WS-E
+           DISPLAY "DETAIL " WS-E.
        D2 SECTION.
            USE BEFORE REPORTING RF-G.
        D2-P.

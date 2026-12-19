@@ -7,13 +7,20 @@
       *>---
       *> §2002:13.16.6.2 GR2 (BELL clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Since the BELL clause's only effect is an audible signal when a
-      *> screen is displayed or accepted, what program outcome could
-      *> show that a group-level BELL applies to each elementary item?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR2: "A BELL clause specified at the group level applies to
+      *> each elementary screen item in that group." Its only effect is
+      *> an audio tone during a DISPLAY screen statement; what the text
+      *> leaves to the implementor, which this test does not show: B.3:
+      *> "The rendition of the ... attributes specified by the following
+      *> clauses is dependent upon a terminal device capable of
+      *> supporting them: ... BELL". The screen section also depends on
+      *> processor functionality. No DISPLAYed line shows the tone
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-2); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BELLGRP.
        DATA DIVISION.
@@ -29,6 +36,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY WS-NAME
-           DISPLAY WS-CODE
            DISPLAY "BELL GROUP OK"
            STOP RUN.

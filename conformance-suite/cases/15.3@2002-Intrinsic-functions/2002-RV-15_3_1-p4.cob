@@ -7,25 +7,27 @@
       *>---
       *> §2002:15.3.1 p4 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Under native arithmetic, what precision and
-      *> representation does the implementor give a non-integer
-      *> intrinsic result, e.g. FUNCTION SQRT(2) or FUNCTION MEAN(1 2
-      *> 2)? Placed from the audit's draft, its confirmation UNDECIDED
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: When native arithmetic is in effect, the
+      *> characteristics and representation of the returned value are
+      *> defined by the implementor; what the text leaves to the
+      *> implementor, which this test does not show: 15.3.1 p4 leaves
+      *> the characteristics and representation of a function's returned
+      *> value to the implementor under native arithmetic, the default
+      *> without an ARITHMETIC clause; p5 makes MOD's value an
+      *> implementor approximation; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATFUNC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-MAX PIC 99.
-       01 WS-MOD PIC 99.
-       01 WS-LEN PIC 99.
+       01 WS-MAX PIC -(5)9.
+       01 WS-LEN PIC -(5)9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(3 7 5) TO WS-MAX
            DISPLAY WS-MAX
-           COMPUTE WS-MOD = FUNCTION MOD(17 5)
-           DISPLAY WS-MOD
            MOVE FUNCTION LENGTH("ABCD") TO WS-LEN
            DISPLAY WS-LEN
            IF FUNCTION MIN(9 4 6) = 4

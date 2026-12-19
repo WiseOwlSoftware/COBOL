@@ -7,13 +7,19 @@
       *>---
       *> §2002:9.2.3 GR2 (Screens). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> With no operator, can any program reach status-key-1 value 1
-      *> ('termination by a function key keystroke'), given that the
-      *> 2002 text leaves which keys are function keys to the
-      *> implementor? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: CRT
+      *> status = 1xxx: termination achieved by the operator pressing a
+      *> function key. The rule shows only through operator keystrokes
+      *> during an ACCEPT screen statement; what the text leaves to the
+      *> implementor, which this test does not show: B.3: 'The CURSOR
+      *> and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the
+      *> screen section, the screen format of the ACCEPT statement...
+      *> are dependent on the functionality of the processor';
+      *> keystrokes need an operator (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRTFKEY.
        ENVIRONMENT DIVISION.
@@ -22,7 +28,7 @@
            CRT STATUS IS WS-CRT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-CRT    PIC X(3) VALUE SPACES.
+       01 WS-CRT    PIC X(4) VALUE SPACES.
        01 WS-FLAG   PIC 9 VALUE 0.
        01 WS-NAME   PIC X(5) VALUE SPACES.
        SCREEN SECTION.

@@ -7,9 +7,13 @@
       *>---
       *> §2002:14.7 p1 (Procedure division). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Suite
+      *> portability rule: never DISPLAY an unedited numeric item. WS-R
+      *> is PIC 9(4), and 14.9.11.4 GR 1 leaves its displayed form to
+      *> the implementor; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TRIPLER.
        DATA DIVISION.
@@ -29,9 +33,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 14.
-       01 WS-R PIC 9(4).
+       01 WS-R PIC 9(4) VALUE ZERO.
+       01 WS-X PIC X(4) VALUE SPACES.
        PROCEDURE DIVISION.
            MOVE FUNCTION TRIPLER (WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-X
+           DISPLAY WS-X
            STOP RUN.
        END PROGRAM MAINP.

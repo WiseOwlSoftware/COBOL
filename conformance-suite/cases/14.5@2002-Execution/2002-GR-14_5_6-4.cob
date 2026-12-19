@@ -7,18 +7,23 @@
       *>---
       *> §2002:14.5.6 GR4 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Which LC_COLLATE ordering does the locale tied to an ALPHABET
-      *> ... IS LOCALE name give, so that any unequal comparison has an
-      *> output fixed by the standard rather than by the runtime locale?
-      *> Placed from the audit's draft, its confirmation UNDECIDED by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: an
+      *> alphabet-name in PROGRAM COLLATING SEQUENCE associated with a
+      *> locale: category LC_COLLATE in the associated locale is used
+      *> for comparisons and ordering; what the text leaves to the
+      *> implementor, which this test does not show: LOCALE with no
+      *> locale-name names the current locale, which at activation is
+      *> "the user default locale" (14.5.6 GR1). That locale's
+      *> LC_COLLATE, and so any order of different values, is set by the
+      *> environment and the implementor; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLLLOC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. GENERIC-COMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS LOC-ALPHA.
        SPECIAL-NAMES.
            ALPHABET LOC-ALPHA FOR ALPHANUMERIC IS LOCALE.

@@ -8,7 +8,11 @@
       *> §2002:13.16.2.2 SR3 (ANY LENGTH clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR3:
+      *> in a function the ANY LENGTH subject 'shall be referenced ...
+      *> as a formal parameter with the BY REFERENCE phrase'; GR1 b)
+      *> makes its length that of the argument; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. LENF.
@@ -31,10 +35,13 @@
        01 WS-A PIC X(5) VALUE "HELLO".
        01 WS-B PIC X(12) VALUE "ABCDEFGHIJKL".
        01 WS-N PIC 9(4).
+       01 WS-E PIC Z(3)9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENF(WS-A) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-E
+           DISPLAY WS-E
            MOVE FUNCTION LENF(WS-B) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-E
+           DISPLAY WS-E
            STOP RUN.
        END PROGRAM MAINP.

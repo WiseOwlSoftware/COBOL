@@ -8,8 +8,12 @@
       *> §2002:13.16.15.2 SR5 (CONTROL clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR5:
+      *> data-name-1 'shall not have a variable-occurrence entry
+      *> subordinate'; the fixed OCCURS 2 is permitted. GR3/GR4 make the
+      *> footing sums 30 and 5; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTLCHK.
        ENVIRONMENT DIVISION.
@@ -24,8 +28,9 @@
            05  WS-KEY  PIC X.
            05  WS-TAB  PIC 9 OCCURS 2 TIMES.
        01  WS-AMT      PIC 99.
-       01  WS-OUT      PIC 999.
+       01  WS-OUT      PIC ZZ9.
        01  WS-CF-COUNT PIC 9 VALUE 0.
+       01  WS-CNT-E    PIC Z.
        REPORT SECTION.
        RD  RPT CONTROL IS WS-GROUP.
        01  DET-LINE TYPE IS DETAIL LINE PLUS 1.
@@ -59,5 +64,6 @@
            GENERATE DET-LINE
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "COUNT " WS-CF-COUNT
+           MOVE WS-CF-COUNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.

@@ -8,7 +8,11 @@
       *> §2002:12.3.4.5.2 SR3 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability: START NOT LESS THAN "A " then READ
+      *> NEXT ordering ALFA before ZETA reads the native collating
+      *> sequence; no STANDARD-1 PROGRAM COLLATING SEQUENCE is named; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTKEY1.
@@ -46,17 +50,18 @@
                INVALID KEY DISPLAY "NOT FOUND"
                NOT INVALID KEY DISPLAY "ALFA KEY " REC-KEY
            END-READ
-           MOVE "A" TO REC-ALT
-           START KF KEY IS NOT LESS THAN REC-ALT
+           MOVE "ZETA" TO REC-ALT
+           READ KF KEY IS REC-ALT
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY "ZETA KEY " REC-KEY
+           END-READ
+           MOVE "ZETA" TO REC-ALT
+           START KF KEY IS EQUAL TO REC-ALT
                INVALID KEY DISPLAY "START FAILED"
            END-START
            READ KF NEXT RECORD
                AT END DISPLAY "EOF"
-               NOT AT END DISPLAY "FIRST " REC-KEY " " REC-ALT
-           END-READ
-           READ KF NEXT RECORD
-               AT END DISPLAY "EOF"
-               NOT AT END DISPLAY "SECOND " REC-KEY " " REC-ALT
+               NOT AT END DISPLAY "NEXT " REC-KEY " " REC-ALT
            END-READ
            CLOSE KF
            STOP RUN.

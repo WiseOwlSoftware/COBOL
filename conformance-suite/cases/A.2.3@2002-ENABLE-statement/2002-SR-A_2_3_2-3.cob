@@ -8,8 +8,12 @@
       *> §2002:A.2.3.2 SR3 (ENABLE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> A.2.3.1 format is ENABLE {INPUT [TERMINAL] | I-O TERMINAL |
+      *> OUTPUT} cd-name-1; no WITH KEY phrase. Numeric OUT-COUNT and
+      *> OUT-LEN are DISPLAYed; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENBOUT.
        DATA DIVISION.
@@ -25,14 +29,11 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO OUT-COUNT
-           MOVE 5 TO OUT-LEN
            MOVE "TERM01" TO OUT-DEST
            IF WS-FLAG = "Y"
                PERFORM ENABLE-PARA
            END-IF
-           DISPLAY OUT-COUNT
-           DISPLAY OUT-LEN
            DISPLAY "ENABLE OUTPUT ACCEPTED"
            STOP RUN.
        ENABLE-PARA.
-           ENABLE OUTPUT OUT-CD WITH KEY "SECRET".
+           ENABLE OUTPUT OUT-CD.

@@ -8,7 +8,18 @@
       *> §2002:14.8.29.3 GR9 (READ statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR9: if the record operation conflict condition
+      *> exists... a) The file position indicator is unchanged. b) A
+      *> value is placed into the I-O status... e) The READ statement is
+      *> unsuccessful; what the text leaves to the implementor, which
+      *> this test does not show: B.3: 'The LOCK MODE clause... and all
+      *> of the record locking phrases... are dependent on the
+      *> capability of the processor'; 'The SHARING clause... dependent
+      *> on the capabilities of the processor'. Whether a conflict ever
+      *> arises is open (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDCONF.
@@ -17,31 +28,14 @@
        FILE-CONTROL.
            SELECT FA ASSIGN TO "CONFL.DAT"
                ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
-               SHARING WITH ALL OTHER
                FILE STATUS IS STA.
-           SELECT FB ASSIGN TO "CONFL.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
-               SHARING WITH ALL OTHER
-               FILE STATUS IS STB.
        DATA DIVISION.
        FILE SECTION.
        FD  FA.
        01  RA PIC X(4).
-       FD  FB.
-       01  RB PIC X(4).
        WORKING-STORAGE SECTION.
-       01  STA PIC XX.
-       01  STB PIC XX.
+       01  STA PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
-       DECLARATIVES.
-       FB-ERR SECTION.
-           USE AFTER STANDARD EXCEPTION PROCEDURE ON FB.
-       FB-ERR-P.
-           CONTINUE.
-       END DECLARATIVES.
-       MAIN SECTION.
        MAIN-P.
            OPEN OUTPUT FA
            MOVE "REC1" TO RA
@@ -49,13 +43,11 @@
            MOVE "REC2" TO RA
            WRITE RA
            CLOSE FA
-           OPEN I-O FA
-           OPEN I-O FB
+           OPEN INPUT FA
            READ FA
-           READ FB
-           DISPLAY "FB STATUS " STB
+           DISPLAY "FA STATUS " STA
+           DISPLAY RA
+           READ FA
+           DISPLAY RA
            CLOSE FA
-           READ FB
-           DISPLAY RB
-           CLOSE FB
            STOP RUN.

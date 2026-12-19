@@ -8,7 +8,11 @@
       *> §2002:13.16.15.3 GR6 (CONTROL clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Breaks the portability rules: DISPLAY "FOOTINGS " CF-COUNT
+      *> shows CF-COUNT PIC 9, an unedited numeric item. The data must
+      *> be MOVEd to a numeric-edited item and that DISPLAYed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTLGRP.
@@ -24,6 +28,7 @@
        01  CTL-GRP.
            05  CTL-KEY        PIC X VALUE SPACE.
        01  CF-COUNT           PIC 9 VALUE 0.
+       01  CF-EDIT            PIC Z.
        REPORT SECTION.
        RD  RPT
            CONTROL IS CTL-GRP
@@ -51,5 +56,6 @@
            GENERATE DET
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "FOOTINGS " CF-COUNT
+           MOVE CF-COUNT TO CF-EDIT
+           DISPLAY "FOOTINGS " CF-EDIT
            STOP RUN.

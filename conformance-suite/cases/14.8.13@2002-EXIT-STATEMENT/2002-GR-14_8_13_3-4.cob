@@ -7,12 +7,20 @@
       *>---
       *> §2002:14.8.13.3 GR4 (EXIT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: When a non-COBOL element activates a COBOL program
-      *> that executes EXIT PROGRAM, how does execution continue in the
-      *> activator? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR4: "If the activating runtime element is a
+      *> non-COBOL element, execution continues in the activating
+      *> element in an implementor-defined fashion."; what the text
+      *> leaves to the implementor, which this test does not show: GR4
+      *> "execution continues in the activating element in an
+      *> implementor-defined fashion" leaves open what happens after
+      *> EXIT when a non-COBOL element activated the program. A
+      *> COBOL-only program cannot reach this case; the test's COBOL
+      *> caller is governed by GR6 (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.1-45); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPG.
        DATA DIVISION.
@@ -34,6 +42,5 @@
            MOVE 'Y' TO LS-FLAG
            DISPLAY 'IN SUB'
            EXIT PROGRAM.
-           DISPLAY 'NOT REACHED'.
        END PROGRAM SUBPG.
        END PROGRAM MAINPG.

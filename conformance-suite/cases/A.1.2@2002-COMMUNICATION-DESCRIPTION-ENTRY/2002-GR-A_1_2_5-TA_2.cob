@@ -8,13 +8,17 @@
       *> §2002:A.1.2.5 Table A.2 (Communication description entry). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: The 2002 text does not say which
-      *> symbolic destinations the MCS knows or has enabled. Can any
-      *> program force an error key value (such as 1 for 'Symbolic
-      *> destination unknown') as observable output? Placed from the
-      *> audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: Table A.2: error key values are set by the
+      *> MCS during SEND, PURGE, ENABLE/DISABLE OUTPUT; 7-9 reserved,
+      *> A-Z implementor-defined. The test runs none of these
+      *> statements; what the text leaves to the implementor, which this
+      *> test does not show: The CD entry and the MCS belong to the
+      *> communication facility of Annex A, which an implementation may
+      *> omit. 'A-Z Implementor-defined condition' leaves values open.
+      *> The program's THRU ranges read the native collating sequence;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ERRKEY.
        DATA DIVISION.
@@ -27,46 +31,15 @@
           05 OUT-ERR        PIC X.
              88 ERR-NONE        VALUE "0".
              88 ERR-UNKNOWN     VALUE "1".
-             88 ERR-DISABLED    VALUE "2".
-             88 ERR-NO-PARTIAL  VALUE "4".
-             88 ERR-ALREADY     VALUE "5".
-             88 ERR-CAPACITY    VALUE "6".
-             88 ERR-RESERVED    VALUE "7" THRU "9".
-             88 ERR-IMPL        VALUE "A" THRU "Z".
           05 OUT-SYM-DEST   PIC X(12).
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "0" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "1" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "2" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "4" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "5" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "6" TO OUT-ERR
-           PERFORM SHOW-ERR
-           MOVE "8" TO OUT-ERR
-           PERFORM SHOW-ERR
-           STOP RUN.
-       SHOW-ERR.
-           EVALUATE TRUE
-             WHEN ERR-NONE
+           IF ERR-NONE
                DISPLAY OUT-ERR " NO ERROR"
-             WHEN ERR-UNKNOWN
+           END-IF
+           MOVE "1" TO OUT-ERR
+           IF ERR-UNKNOWN
                DISPLAY OUT-ERR " DESTINATION UNKNOWN"
-             WHEN ERR-DISABLED
-               DISPLAY OUT-ERR " DESTINATION DISABLED"
-             WHEN ERR-NO-PARTIAL
-               DISPLAY OUT-ERR " NO PARTIAL MESSAGE"
-             WHEN ERR-ALREADY
-               DISPLAY OUT-ERR " ALREADY ENABLED/DISABLED"
-             WHEN ERR-CAPACITY
-               DISPLAY OUT-ERR " QUEUE CAPACITY EXCEEDED"
-             WHEN ERR-RESERVED
-               DISPLAY OUT-ERR " RESERVED"
-             WHEN OTHER
-               DISPLAY OUT-ERR " OTHER"
-           END-EVALUATE.
+           END-IF
+           STOP RUN.

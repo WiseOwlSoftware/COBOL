@@ -7,19 +7,26 @@
       *>---
       *> §2002:A.2.6.3 GR15 (SEND statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: Which program-observable outcome, if any, does the
-      *> 2002 text tie to the vertical repositioning a SEND ...
-      *> ADVANCING performs on a communication device, given that the
-      *> device is outside the program? Placed from the audit's draft,
-      *> its confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR15: 'If the ADVANCING phrase is ... specified
+      *> and vertical positioning is applicable' characters are
+      *> repositioned on the communication device; nothing reaches
+      *> DISPLAY; what the text leaves to the implementor, which this
+      *> test does not show: B.3 item 22: SEND ADVANCING 'is dependent
+      *> upon a device capable of vertical positioning'; the Annex A
+      *> communication facility is optional. The test also DISPLAYs an
+      *> unedited signed numeric item, whose form is the implementor's
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-22); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDADV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ADV-LINES      PIC S9(4) VALUE ZERO.
+       01 ADV-ED         PIC -(4)9.
        01 RUN-SEND       PIC X VALUE "N".
        01 MSG            PIC X(10) VALUE "HELLO".
        COMMUNICATION SECTION.
@@ -40,8 +47,7 @@
                SEND OUT-CD FROM MSG WITH EMI
                    BEFORE ADVANCING PAGE
            END-IF
-           IF ADV-LINES NOT NEGATIVE
-               DISPLAY "ADV " ADV-LINES
-           END-IF
+           MOVE ADV-LINES TO ADV-ED
+           DISPLAY "ADV " ADV-ED
            DISPLAY "DONE"
            STOP RUN.

@@ -8,17 +8,23 @@
       *> §2002:8.1 p3 (Language fundamentals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item;
+      *> DISPLAY A (PIC 9(4)) has an implementor-defined device form. A
+      *> goes through Z(3)9: 20 - 3 = 17 -> ' 17'; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARREP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE ZERO.
+       01 E PIC Z(3)9.
        01 B PIC X(10) VALUE "ABCDEFGHIJ".
        PROCEDURE DIVISION.
            COMPUTE A = (2 + 3) * 4 - 6 / 2 ** 1.
-           DISPLAY A.
+           MOVE A TO E.
+           DISPLAY E.
            IF A > 10 AND A < 20 AND A = 17
                DISPLAY "OK1"
            END-IF.

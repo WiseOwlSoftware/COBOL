@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.3.12 p4 (Objects). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: Same
+      *> externalized class-name + same parameterized class + same
+      *> actual parameters "are the same class instance": one factory,
+      *> so the count is shared. But DISPLAY N shows an unedited
+      *> numeric; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Elem INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -55,12 +59,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4).
+       01 NE PIC Z(3)9.
        PROCEDURE DIVISION.
            INVOKE IntBoxA "Bump" RETURNING N
-           DISPLAY "A " N
+           MOVE N TO NE
+           DISPLAY "A " NE
            CALL "SUBP"
            INVOKE IntBoxA "Bump" RETURNING N
-           DISPLAY "A " N
+           MOVE N TO NE
+           DISPLAY "A " NE
            STOP RUN.
        END PROGRAM MAINP.
 
@@ -75,8 +82,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4).
+       01 NE PIC Z(3)9.
        PROCEDURE DIVISION.
            INVOKE IntBoxB "Bump" RETURNING N
-           DISPLAY "B " N
+           MOVE N TO NE
+           DISPLAY "B " NE
            GOBACK.
        END PROGRAM SUBP.

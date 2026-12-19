@@ -8,14 +8,24 @@
       *> §2002:A.2.5.3 GR4 (RECEIVE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR4: when data is available, NO DATA is ignored
+      *> and control goes to imperative-statement-2, then to the end of
+      *> RECEIVE; GR5a: no data runs imperative-statement-1; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> GR5: 'The conditions under which data is not made available are
+      *> defined by the implementor.' Which branch runs is open. The
+      *> Annex A communication facility is optional. The test also
+      *> DISPLAYs unedited numeric WS-CNT (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.1-113); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-MSG            PIC X(80).
-       01 WS-CNT            PIC 9 VALUE 0.
+       01 WS-MSG            PIC X(80) VALUE SPACES.
+       01 WS-FLAG           PIC X VALUE "N".
        COMMUNICATION SECTION.
        CD CD-IN FOR INPUT.
        01 CD-IN-REC.
@@ -36,10 +46,10 @@
            MOVE "INQUEUE" TO CD-QUEUE
            RECEIVE CD-IN MESSAGE INTO WS-MSG
                NO DATA
-                   ADD 1 TO WS-CNT
+                   MOVE "Y" TO WS-FLAG
                WITH DATA
-                   ADD 1 TO WS-CNT
+                   MOVE "Y" TO WS-FLAG
            END-RECEIVE
-           DISPLAY "COUNT " WS-CNT
+           DISPLAY "FLAG " WS-FLAG
            DISPLAY "AFTER RECEIVE"
            STOP RUN.

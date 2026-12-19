@@ -8,28 +8,28 @@
       *> §2002:15.8 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Every expected line is a DISPLAY of an unedited numeric item
+      *> (PIC 9(3)), whose device form the implementor defines; the
+      *> program breaks the suite's portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMFUNC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-R PIC 9(3).
-       01 WS-A PIC 9(3).
-       01 WS-S PIC 9(3).
-       01 WS-T PIC 9(3).
+       01 WS-R PIC 9V99 VALUE 0.
+       01 WS-E PIC 9.99.
+       01 WS-H PIC 9(3) VALUE 0.
+       01 WS-F PIC ZZ9.
        PROCEDURE DIVISION.
-           COMPUTE WS-R = FUNCTION ANNUITY (0 4) * 100
-           DISPLAY WS-R
-           COMPUTE WS-A = FUNCTION ACOS (1) + 7
-           DISPLAY WS-A
-           COMPUTE WS-S = FUNCTION ASIN (0) + 5
-           DISPLAY WS-S
-           COMPUTE WS-T = FUNCTION ATAN (0) + 3
-           DISPLAY WS-T
-           IF FUNCTION ASIN (0) + FUNCTION ATAN (0) + 1 = 1
-               DISPLAY "NUMERIC OK"
-           ELSE
-               DISPLAY "NUMERIC BAD"
-           END-IF
+           COMPUTE WS-R ROUNDED = FUNCTION ANNUITY (0 4)
+           MOVE WS-R TO WS-E
+           DISPLAY WS-E
+           COMPUTE WS-R ROUNDED = FUNCTION ANNUITY (0 2)
+           MOVE WS-R TO WS-E
+           DISPLAY WS-E
+           COMPUTE WS-H ROUNDED = FUNCTION ANNUITY (0 4) * 100
+           MOVE WS-H TO WS-F
+           DISPLAY WS-F
            STOP RUN.

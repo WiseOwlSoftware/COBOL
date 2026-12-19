@@ -8,7 +8,11 @@
       *> §2002:14.8.36.2 SR6 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability: a nonnumeric SORT key without a STANDARD-1 PROGRAM
+      *> COLLATING SEQUENCE reads the native order. SR6e: same byte
+      *> positions are taken as key in all records; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTKEY.
@@ -20,7 +24,7 @@
        FILE SECTION.
        SD  SORT-FILE.
        01  SR-A.
-           05 SR-KEY  PIC X(3).
+           05 SR-KEY  PIC 9(3).
            05 SR-DATA PIC X(5).
        01  SR-B.
            05 SR-TEXT PIC X(8).
@@ -33,11 +37,11 @@
                OUTPUT PROCEDURE IS SHOW-PARA
            STOP RUN.
        LOAD-PARA.
-           MOVE "CCCalpha" TO SR-TEXT
+           MOVE "300alpha" TO SR-TEXT
            RELEASE SR-B
-           MOVE "AAAdelta" TO SR-TEXT
+           MOVE "100delta" TO SR-TEXT
            RELEASE SR-B
-           MOVE "BBBbravo" TO SR-TEXT
+           MOVE "200bravo" TO SR-TEXT
            RELEASE SR-B.
        SHOW-PARA.
            PERFORM UNTIL WS-EOF = "Y"

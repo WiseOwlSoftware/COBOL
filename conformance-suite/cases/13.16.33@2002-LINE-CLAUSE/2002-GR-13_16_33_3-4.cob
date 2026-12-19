@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.33.3 GR4 (LINE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: b) If
+      *> integer-1 is greater than LINE-COUNTER, the page fit is
+      *> declared successful; otherwise the page fit is declared
+      *> unsuccessful; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. PGFIT.
 000300 ENVIRONMENT DIVISION.
@@ -22,6 +26,8 @@
 001000 WORKING-STORAGE SECTION.
 001100 01  WS-PC PIC 99.
 001200 01  WS-LC PIC 99.
+001250 01  WS-PCX PIC XX.
+001260 01  WS-LCX PIC XX.
 001300 REPORT SECTION.
 001400 RD  RPT PAGE LIMIT IS 20 LINES.
 001500 01  DA TYPE IS DETAIL LINE NUMBER IS 5.
@@ -46,4 +52,6 @@
 003400 SHOW-IT.
 003500     MOVE PAGE-COUNTER TO WS-PC
 003600     MOVE LINE-COUNTER TO WS-LC
-003700     DISPLAY "P" WS-PC " L" WS-LC.
+003650     MOVE WS-PC TO WS-PCX
+003660     MOVE WS-LC TO WS-LCX
+003700     DISPLAY "P" WS-PCX " L" WS-LCX.

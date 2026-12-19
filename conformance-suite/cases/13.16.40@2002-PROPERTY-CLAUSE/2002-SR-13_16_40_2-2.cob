@@ -8,7 +8,11 @@
       *> §2002:13.16.40.2 SR2 (PROPERTY clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> PROPERTY on a non-OCCURS elementary item yields implicit
+      *> GET/SET methods (GR1, GR2), but DISPLAY W shows an unedited
+      *> numeric item, which breaks the portability rules; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. PCLS INHERITS BASE.
@@ -33,7 +37,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PCLS.
-       01 W PIC 9(3).
+       01 W PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PCLS "New" RETURNING OBJ
            MOVE CNT OF OBJ TO W

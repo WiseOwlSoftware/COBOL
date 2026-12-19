@@ -8,7 +8,11 @@
       *> §2002:8.4.2.9.2 SR7 (Object property). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program DISPLAYs N, an unedited PIC 9(3) item. The suite's
+      *> portability rule forbids that because its device form is the
+      *> implementor's. Move it to an edited item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. PCLS INHERITS FROM BASE.
@@ -52,14 +56,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PCLS.
-       01 N PIC 9(3).
+       01 N-ED PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PCLS "NEW" RETURNING OBJ
            MOVE 42 TO VAL OF OBJ
-           MOVE VAL OF OBJ TO N
-           DISPLAY N
+           MOVE VAL OF OBJ TO N-ED
+           DISPLAY N-ED
            MOVE 7 TO VAL OF OBJ
-           MOVE VAL OF OBJ TO N
-           DISPLAY N
+           MOVE VAL OF OBJ TO N-ED
+           DISPLAY N-ED
            STOP RUN.
        END PROGRAM PTEST.

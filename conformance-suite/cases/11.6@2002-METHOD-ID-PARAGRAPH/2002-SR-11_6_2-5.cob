@@ -8,8 +8,12 @@
       *> §2002:11.6.2 SR5 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR5
+      *> permits GET PROPERTY cnt when cnt has no PROPERTY clause; the
+      *> method returns cnt+1=43, so 043 is right, but DISPLAY res shows
+      *> an unedited numeric item; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS Base.
        ENVIRONMENT DIVISION.
@@ -44,9 +48,11 @@
        WORKING-STORAGE SECTION.
        01 obj USAGE OBJECT REFERENCE Counter.
        01 res PIC 9(3).
+       01 res-x PIC X(3).
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING obj
            MOVE cnt OF obj TO res
-           DISPLAY res
+           MOVE res TO res-x
+           DISPLAY res-x
            STOP RUN.
        END PROGRAM MAINP.

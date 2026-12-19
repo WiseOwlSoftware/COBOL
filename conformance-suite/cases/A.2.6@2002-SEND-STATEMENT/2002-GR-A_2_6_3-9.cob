@@ -7,31 +7,40 @@
       *>---
       *> §2002:A.2.6.3 GR9 (SEND statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> GR9: content other than 1, 2, or 3 and identifier-1 not
+      *> specified: an error is indicated by the value in the status key
+      *> data item ... and no data is transferred; what the text leaves
+      *> to the implementor, which this test does not show: SEND and the
+      *> CD belong to the Annex A communication facility, which an
+      *> implementation may omit. Where present, the MCS, its
+      *> destinations and the status values it sets depend on the
+      *> implementation. Also, any failure such as an unknown
+      *> destination TERM1 would print ERROR anyway; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SENDIND.
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01 WS-IND PIC 9 VALUE 0.
-000600 COMMUNICATION SECTION.
-000700 CD OUT-CD FOR OUTPUT
-000800     DESTINATION COUNT IS OUT-DC
-000900     TEXT LENGTH IS OUT-TL
-001000     STATUS KEY IS OUT-SK
-001100     DESTINATION TABLE OCCURS 1 TIMES
-001200     ERROR KEY IS OUT-EK
-001300     SYMBOLIC DESTINATION IS OUT-SD.
-001400 PROCEDURE DIVISION.
-001500 MAIN-PARA.
-001600     MOVE 1 TO OUT-DC
-001700     MOVE 0 TO OUT-TL
-001800     MOVE "TERM1" TO OUT-SD (1)
-001900     SEND OUT-CD WITH WS-IND
-002000     IF OUT-SK = "00"
-002100         DISPLAY "NO ERROR"
-002200     ELSE
-002300         DISPLAY "ERROR"
-002400     END-IF
-002500     STOP RUN.
+000600 01 WS-GO  PIC 9 VALUE 0.
+000700 COMMUNICATION SECTION.
+000800 CD OUT-CD FOR OUTPUT
+000900     DESTINATION COUNT IS OUT-DC
+001000     TEXT LENGTH IS OUT-TL
+001100     STATUS KEY IS OUT-SK
+001200     DESTINATION TABLE OCCURS 1 TIMES
+001300     ERROR KEY IS OUT-EK
+001400     SYMBOLIC DESTINATION IS OUT-SD.
+001500 PROCEDURE DIVISION.
+001600 MAIN-PARA.
+001700     IF WS-GO = 1
+001800         MOVE 1 TO OUT-DC
+001900         MOVE 0 TO OUT-TL
+002000         MOVE "TERM1" TO OUT-SD (1)
+002100         SEND OUT-CD WITH WS-IND
+002200     END-IF
+002300     DISPLAY "COMPILED"
+002400     STOP RUN.

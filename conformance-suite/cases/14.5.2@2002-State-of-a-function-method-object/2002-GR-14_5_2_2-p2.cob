@@ -8,13 +8,18 @@
       *> §2002:14.5.2.2 p2 (State of a function, method, object, or
       *> program). An output test: the program must translate and run at
       *> 2002 and DISPLAY exactly the lines its .out holds, the outcome
-      *> the rule requires. Placed from the audit's draft, confirmed by
+      *> the rule requires. Placed from written and run by the review
+      *> pass of the suite-2002 stage 1 (kb/Work PB7257), its verdict on
+      *> the earlier test WRONG: Line 5 names its own computer-name
+      *> MY-COMPUTER. A 2002 implementation may refuse a computer-name
+      *> it does not define, so the program breaks the portability rule;
+      *> it must write SUITE-COMPUTER; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLLSEQ.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. MY-COMPUTER
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS MYSEQ.
        SPECIAL-NAMES.
            ALPHABET MYSEQ IS "B" "A".

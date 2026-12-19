@@ -7,9 +7,13 @@
       *>---
       *> §2002:14.4 p3 (Procedure division). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability: the test DISPLAYs WS-COUNT, an unedited numeric
+      *> item (PIC 9). It must be MOVEd to a numeric-edited item before
+      *> DISPLAY. The USE logic itself is correct; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. USEDECL.
        ENVIRONMENT DIVISION.
@@ -25,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01 WS-STAT PIC XX.
        01 WS-COUNT PIC 9 VALUE 0.
+       01 WS-COUNT-ED PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        F1-ERR SECTION.
@@ -43,6 +48,7 @@
            READ F1
            DISPLAY "READ " F1-REC(1:4)
            READ F1
-           DISPLAY "AFTER EOF " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-ED
+           DISPLAY "AFTER EOF" WS-COUNT-ED
            CLOSE F1
            STOP RUN.

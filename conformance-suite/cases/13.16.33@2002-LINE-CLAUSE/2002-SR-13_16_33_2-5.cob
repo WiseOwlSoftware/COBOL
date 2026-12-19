@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.33.2 SR5 (LINE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: SR5:
+      *> 'If the report is not divided into pages, all its LINE clauses
+      *> shall be relative.' The RD has no PAGE clause and both LINE
+      *> clauses are relative, which the rule permits; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELLINE.
        ENVIRONMENT DIVISION.
@@ -46,6 +50,14 @@
            END-PERFORM
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "COUNT " WS-COUNT
-           DISPLAY "N " WS-N
+           IF WS-COUNT = 3
+               DISPLAY "COUNT OK"
+           ELSE
+               DISPLAY "COUNT BAD"
+           END-IF
+           IF WS-N = 3
+               DISPLAY "N OK"
+           ELSE
+               DISPLAY "N BAD"
+           END-IF
            STOP RUN.

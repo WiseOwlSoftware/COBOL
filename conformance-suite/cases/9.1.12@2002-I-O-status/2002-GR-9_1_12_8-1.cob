@@ -7,9 +7,19 @@
       *>---
       *> §2002:9.1.12.8 GR1 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> 9.1.12.8: status 61 exists when an OPEN conflicts with another
+      *> file connector's sharing mode; B.3 item 24 leaves sharing to
+      *> the processor; what the text leaves to the implementor, which
+      *> this test does not show: B.3 24: 'The SHARING clause in the
+      *> file control entry and the SHARING phrase on the OPEN statement
+      *> are dependent on the capabilities of the processor.' Whether
+      *> sharing conflicts are detected and 61 is returned is left open
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-24); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHR61.
        ENVIRONMENT DIVISION.
@@ -18,42 +28,21 @@
            SELECT A-FILE ASSIGN TO "SHRTEST.DAT"
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS A-STAT.
-           SELECT B-FILE ASSIGN TO "SHRTEST.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS B-STAT.
        DATA DIVISION.
        FILE SECTION.
        FD  A-FILE.
        01  A-REC PIC X(10).
-       FD  B-FILE.
-       01  B-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01  A-STAT PIC XX.
-       01  B-STAT PIC XX.
+       01  A-STAT PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
-       DECLARATIVES.
-       B-ERR SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON B-FILE.
-       B-ERR-PARA.
-           CONTINUE.
-       END DECLARATIVES.
-       MAIN-SECTION SECTION.
        MAIN-PARA.
            OPEN OUTPUT A-FILE
            MOVE "RECORD0001" TO A-REC
            WRITE A-REC
            CLOSE A-FILE
-           OPEN INPUT SHARING WITH NO OTHER A-FILE
-           OPEN INPUT SHARING WITH ALL OTHER B-FILE
-           DISPLAY "CASE A " B-STAT
-           CLOSE A-FILE
-           OPEN INPUT SHARING WITH ALL OTHER A-FILE
-           OPEN INPUT SHARING WITH ALL OTHER B-FILE
-           DISPLAY "CASE OK " B-STAT
-           CLOSE B-FILE
-           CLOSE A-FILE
-           OPEN INPUT SHARING WITH ALL OTHER A-FILE
-           OPEN OUTPUT SHARING WITH ALL OTHER B-FILE
-           DISPLAY "CASE E " B-STAT
+           OPEN INPUT A-FILE
+           DISPLAY "OPEN " A-STAT
+           READ A-FILE
+           DISPLAY "READ " A-STAT " " A-REC
            CLOSE A-FILE
            STOP RUN.

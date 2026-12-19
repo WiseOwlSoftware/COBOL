@@ -8,7 +8,11 @@
       *> §2002:14.8.45.3 GR10 (USE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR10: GENERATE executed within range of a BEFORE REPORTING
+      *> declarative is unsuccessful and the state of the report is
+      *> unchanged, so the declarative is not re-invoked; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWFLOW.
@@ -17,22 +21,14 @@
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "RWFLOW.DAT"
                ORGANIZATION IS SEQUENTIAL.
-           SELECT IN-FILE ASSIGN TO "RWFLOW.DAT"
-               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
            RECORD CONTAINS 80 CHARACTERS
            REPORT IS RPT.
-       FD  IN-FILE
-           RECORD CONTAINS 80 CHARACTERS.
-       01  IN-REC.
-           05 IN-TAG          PIC X(3).
-           05 FILLER          PIC X(77).
        WORKING-STORAGE SECTION.
        01  WS-DECL            PIC 9 VALUE 0.
-       01  WS-COUNT           PIC 9 VALUE 0.
-       01  WS-EOF             PIC X VALUE "N".
+       01  WS-DECL-E          PIC Z9.
        REPORT SECTION.
        RD  RPT.
        01  DET-LINE TYPE IS DETAIL LINE PLUS 1.
@@ -45,7 +41,7 @@
            ADD 1 TO WS-DECL
            PERFORM AUX-PARA.
        AUX-DECL SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+           USE AFTER STANDARD ERROR PROCEDURE ON RPT-FILE.
        AUX-PARA.
            GENERATE DET-LINE.
        END DECLARATIVES.
@@ -57,18 +53,6 @@
            GENERATE DET-LINE
            TERMINATE RPT
            CLOSE RPT-FILE
-           OPEN INPUT IN-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IN-FILE
-                   AT END
-                       MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       IF IN-TAG = "DET"
-                           ADD 1 TO WS-COUNT
-                       END-IF
-               END-READ
-           END-PERFORM
-           CLOSE IN-FILE
-           DISPLAY "DECL " WS-DECL
-           DISPLAY "LINES " WS-COUNT
+           MOVE WS-DECL TO WS-DECL-E
+           DISPLAY "DECL" WS-DECL-E
            STOP RUN.

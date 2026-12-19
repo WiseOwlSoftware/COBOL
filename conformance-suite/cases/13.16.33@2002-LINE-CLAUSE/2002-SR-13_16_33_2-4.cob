@@ -7,9 +7,13 @@
       *>---
       *> §2002:13.16.33.2 SR4 (LINE clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Each
+      *> DISPLAY shows WS-LC PIC 99, an unedited numeric item, which the
+      *> suite's portability rules forbid. The LINE nesting is valid
+      *> under SR4: LINE on 01 D1 alone, LINE on 05 under D2; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LINETEST.
        ENVIRONMENT DIVISION.
@@ -20,7 +24,7 @@
        FILE SECTION.
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-LC PIC 99.
+       01  WS-LC PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

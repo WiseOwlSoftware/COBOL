@@ -8,8 +8,19 @@
       *> §2002:14.8.29.3 GR10 (READ statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR10 d) If lock mode is manual, the record lock
+      *> ... is set only if the LOCK phrase is specified; b) NO LOCK
+      *> releases a lock already held by that file connector; what the
+      *> text leaves to the implementor, which this test does not show:
+      *> B.3 says 'The LOCK MODE clause in the file control entry and
+      *> all of the record locking phrases on the input-output
+      *> statements are dependent on the capability of the processor',
+      *> and the SHARING phrase likewise. Whether 51 is seen is left
+      *> open (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-28); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDLOCK.
        ENVIRONMENT DIVISION.
@@ -21,23 +32,13 @@
                RELATIVE KEY IS KA
                LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS
                FILE STATUS IS SA.
-           SELECT LKB ASSIGN TO "RLOCKF"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS KB
-               LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS
-               FILE STATUS IS SB.
        DATA DIVISION.
        FILE SECTION.
        FD  LKA.
        01  LKA-REC PIC X(6).
-       FD  LKB.
-       01  LKB-REC PIC X(6).
        WORKING-STORAGE SECTION.
-       01  KA PIC 9(4).
-       01  KB PIC 9(4).
-       01  SA PIC XX.
-       01  SB PIC XX.
+       01  KA PIC 9(4) VALUE 1.
+       01  SA PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LKA
@@ -45,23 +46,13 @@
            MOVE "REC001" TO LKA-REC
            WRITE LKA-REC
            CLOSE LKA
-           OPEN SHARING WITH ALL OTHER I-O LKA
-           OPEN SHARING WITH ALL OTHER I-O LKB
+           OPEN I-O LKA
            MOVE 1 TO KA
-           MOVE 1 TO KB
-           READ LKA
-           DISPLAY "A1 " SA
-           READ LKB WITH LOCK
-           DISPLAY "B1 " SB
-           UNLOCK LKB RECORDS
            READ LKA WITH LOCK
-           DISPLAY "A2 " SA
-           READ LKB WITH LOCK
-           DISPLAY "B2 " SB
+           DISPLAY "A1 " SA
+           DISPLAY LKA-REC
            READ LKA WITH NO LOCK
-           DISPLAY "A3 " SA
-           READ LKB WITH LOCK
-           DISPLAY "B3 " SB
-           UNLOCK LKB RECORDS
-           CLOSE LKA LKB
+           DISPLAY "A2 " SA
+           UNLOCK LKA RECORDS
+           CLOSE LKA
            STOP RUN.

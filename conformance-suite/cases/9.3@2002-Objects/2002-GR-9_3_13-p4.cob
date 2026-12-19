@@ -7,8 +7,12 @@
       *>---
       *> §2002:9.3.13 p4 (Objects). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: INTERFACE-ID
+      *> PIntf USING T: each parameter-name must be named by a
+      *> class-specifier or interface-specifier in the interface's
+      *> REPOSITORY paragraph (11.5.2 SR4); T is not; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Box INHERITS FROM Base.
@@ -19,6 +23,10 @@
        END CLASS Box.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. PIntf USING T.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS T.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. GetName.

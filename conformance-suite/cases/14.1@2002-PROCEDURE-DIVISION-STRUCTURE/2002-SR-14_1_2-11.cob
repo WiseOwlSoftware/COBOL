@@ -8,8 +8,12 @@
       *> §2002:14.1.2 SR11 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: The interface and its method prototype are valid
+      *> 2002 COBOL, but DISPLAY W shows an unedited numeric item. The
+      *> portability rules forbid that; MOVE W to a numeric-edited item
+      *> first; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. ICALC.
        PROCEDURE DIVISION.
@@ -27,9 +31,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 41.
+       01 W-ED PIC ZZZ9.
        PROCEDURE DIVISION.
            ADD 1 TO W
            DISPLAY "PROTOTYPE OK"
-           DISPLAY W
+           MOVE W TO W-ED
+           DISPLAY W-ED
            STOP RUN.
        END PROGRAM MAINP.

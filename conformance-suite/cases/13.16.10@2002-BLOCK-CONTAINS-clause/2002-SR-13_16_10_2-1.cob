@@ -8,7 +8,11 @@
       *> §2002:13.16.10.2 SR1 (BLOCK CONTAINS clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program DISPLAYs WS-COUNT, an unedited numeric item (PIC 9),
+      *> whose display form the portability rules forbid relying on.
+      *> BLOCK CONTAINS 2 TO 5 meets SR1: integer-2 > integer-1; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BLKTEST.
@@ -25,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-ED PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -45,5 +50,6 @@
                END-READ
            END-PERFORM
            CLOSE F1
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-ED
+           DISPLAY "COUNT " WS-COUNT-ED
            STOP RUN.

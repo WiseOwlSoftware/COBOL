@@ -8,7 +8,11 @@
       *> §2002:14.8.47.3 GR25 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR25a: output mode, first record released is 1; extend: one
+      *> greater than highest existing; relative number moved into
+      *> relative key; b) a matching record gives '22'; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRREL.
@@ -36,21 +40,25 @@
        01  WS-KEY2 PIC 9(4).
        01  WS-ST1  PIC XX.
        01  WS-ST2  PIC XX.
+       01  WS-ED   PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SEQ-FILE
            MOVE 9 TO WS-KEY1
            MOVE "REC-A" TO SEQ-REC
            WRITE SEQ-REC
-           DISPLAY WS-KEY1
+           MOVE WS-KEY1 TO WS-ED
+           DISPLAY WS-ED
            MOVE "REC-B" TO SEQ-REC
            WRITE SEQ-REC
-           DISPLAY WS-KEY1
+           MOVE WS-KEY1 TO WS-ED
+           DISPLAY WS-ED
            CLOSE SEQ-FILE
            OPEN EXTEND SEQ-FILE
            MOVE "REC-C" TO SEQ-REC
            WRITE SEQ-REC
-           DISPLAY WS-KEY1
+           MOVE WS-KEY1 TO WS-ED
+           DISPLAY WS-ED
            CLOSE SEQ-FILE
            OPEN I-O RND-FILE
            MOVE 2 TO WS-KEY2

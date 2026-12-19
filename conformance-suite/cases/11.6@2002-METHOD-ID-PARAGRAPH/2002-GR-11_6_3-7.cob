@@ -8,8 +8,12 @@
       *> §2002:11.6.3 GR7 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SET
+      *> phrase: 'this method is a set property method for
+      *> property-name-1'; MOVE 21 TO Amount OF OBJ runs the set method
+      *> (doubling), so the get returns 042. But WS-N is unedited
+      *> numeric; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. PropCls INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -53,10 +57,12 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PropCls.
        01 WS-N PIC 9(3).
+       01 WS-A PIC X(3).
        PROCEDURE DIVISION.
            INVOKE PropCls "New" RETURNING OBJ
            MOVE 21 TO Amount OF OBJ
            MOVE Amount OF OBJ TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-A
+           DISPLAY WS-A
            STOP RUN.
        END PROGRAM MAINPROG.

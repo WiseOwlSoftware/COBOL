@@ -8,7 +8,11 @@
       *> §2002:8.8.4.1.1.6.1 GR2 (Comparison of alphanumeric operands).
       *> An output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: "A relation condition shall contain at least one
+      *> reference to an operand that is not a literal" (8.8.4.1.1); T4
+      *> compares "ABC" with "ABC ", two literals; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CMPUNEQ.
@@ -35,7 +39,7 @@
            ELSE
                DISPLAY "T3 NOT EQUAL"
            END-IF
-           IF "ABC" = "ABC   "
+           IF SHORT-C = "ABC   "
                DISPLAY "T4 EQUAL"
            ELSE
                DISPLAY "T4 NOT EQUAL"

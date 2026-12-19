@@ -8,7 +8,11 @@
       *> §2002:8.4.2.9.2 SR2 (Object property). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.4.2.9.1 format is 'property-name-1 OF identifier-1' with no
+      *> PROPERTY keyword; SR1: property-name-1 shall be an object
+      *> property specified in the REPOSITORY paragraph; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. CNTCLS INHERITS FROM BASE.
@@ -29,17 +33,18 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS CNTCLS.
+           CLASS CNTCLS
+           PROPERTY CNT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CNTCLS.
-       01 WS-N PIC 9(3).
+       01 WS-X PIC X(3).
        PROCEDURE DIVISION.
            INVOKE CNTCLS "NEW" RETURNING OBJ
-           MOVE PROPERTY CNT OF OBJ TO WS-N
-           DISPLAY WS-N
-           MOVE 7 TO PROPERTY CNT OF OBJ
-           MOVE PROPERTY CNT OF OBJ TO WS-N
-           DISPLAY WS-N
+           MOVE CNT OF OBJ TO WS-X
+           DISPLAY WS-X
+           MOVE 7 TO CNT OF OBJ
+           MOVE CNT OF OBJ TO WS-X
+           DISPLAY WS-X
            STOP RUN.
        END PROGRAM MAINPROG.

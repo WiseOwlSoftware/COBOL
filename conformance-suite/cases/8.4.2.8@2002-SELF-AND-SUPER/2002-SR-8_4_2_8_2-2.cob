@@ -8,7 +8,11 @@
       *> §2002:8.4.2.8.2 SR2 (SELF and SUPER). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR2:
+      *> 'This identifier format shall not be specified as a receiving
+      *> operand.' SELF used only as sending/invoking object; but the
+      *> program DISPLAYs unedited numeric CNT; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. DEMO INHERITS FROM BASE.
@@ -25,7 +29,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. HELLO.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 W-REF USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            INVOKE SELF "GREET"
@@ -35,9 +39,13 @@
        END METHOD HELLO.
        IDENTIFICATION DIVISION.
        METHOD-ID. GREET.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 CNT-E PIC Z.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "GREET " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "GREET " CNT-E
            GOBACK.
        END METHOD GREET.
        END OBJECT.

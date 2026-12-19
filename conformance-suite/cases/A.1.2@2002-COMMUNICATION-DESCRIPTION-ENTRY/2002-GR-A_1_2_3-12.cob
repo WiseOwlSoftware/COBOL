@@ -8,17 +8,23 @@
       *> §2002:A.1.2.3 GR12 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: With no means in the 2002 text for a
-      *> program to make the MCS queue a message or segment, which
-      *> outcome can a program show from data-name-9 being set to 3, 2,
-      *> 1 or 0? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: GR12: data-name-9 'is set only by the MCS as
+      *> part of the execution of a RECEIVE statement'; the program has
+      *> no RECEIVE, and DISPLAY WS-LEN shows an unedited numeric item;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: The communication facility of Annex A (CD entries,
+      *> RECEIVE, the MCS) is an optional element an implementation may
+      *> omit. The END KEY values come only from an MCS during RECEIVE,
+      *> so no portable program can show them; only acceptance of the
+      *> form; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENDKEY9.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-LEN PIC 9(4).
+       01 WS-LEN PIC 9(4) VALUE 0.
+       01 WS-LEN-ED PIC Z(3)9.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT
            END KEY IS CD-END-KEY
@@ -26,7 +32,8 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION LENGTH (CD-END-KEY) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-ED
+           DISPLAY WS-LEN-ED
            IF WS-LEN = 1
                DISPLAY "END KEY ONE POSITION"
            ELSE

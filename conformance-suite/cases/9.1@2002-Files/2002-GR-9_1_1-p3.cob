@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.1.1 p3 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: Portability
+      *> rule: no group holding numerics MOVEd and read back as
+      *> characters; READ INTO moves R1 (holds R-ID PIC 9(2)) to WS-REC
+      *> and DISPLAYs its bytes; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOGREC2.
        ENVIRONMENT DIVISION.
@@ -21,7 +25,7 @@
        FILE SECTION.
        FD F1.
        01 R1.
-          05 R-ID   PIC 9(2).
+          05 R-ID   PIC X(2).
           05 R-NAME PIC X(5).
        WORKING-STORAGE SECTION.
        01 WS-REC PIC X(7).
@@ -29,10 +33,10 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
-           MOVE 1 TO R-ID
+           MOVE "01" TO R-ID
            MOVE "ALPHA" TO R-NAME
            WRITE R1
-           MOVE 2 TO R-ID
+           MOVE "02" TO R-ID
            MOVE "BRAVO" TO R-NAME
            WRITE R1
            CLOSE F1

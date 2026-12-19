@@ -7,8 +7,12 @@
       *>---
       *> §2002:9.1.1 p1 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WRONG: Portability
+      *> rule: never DISPLAY an unedited numeric item. DISPLAY "COUNT="
+      *> WS-CNT shows PIC 9 WS-CNT directly; its displayed form is the
+      *> implementor's (14.9.11.4 GR1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FILEPHYS.
@@ -25,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT DATA-FILE
@@ -45,5 +50,6 @@
                END-READ
            END-PERFORM
            CLOSE DATA-FILE
-           DISPLAY "COUNT=" WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT=" WS-CNT-E
            STOP RUN.

@@ -8,7 +8,11 @@
       *> §2002:13.16.15.2 SR6 (CONTROL clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Overlapping operands are allowed: "may, however, refer to ...
+      *> overlapping data items". But the test DISPLAYs MIN-CNT and
+      *> MAJ-CNT, unedited numeric items, against the suite's rules; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTLOVL.
@@ -27,6 +31,7 @@
        01  KEY-ALL REDEFINES KEYREC PIC XX.
        01  MIN-CNT          PIC 9 VALUE 0.
        01  MAJ-CNT          PIC 9 VALUE 0.
+       01  CNT-ED           PIC Z.
        REPORT SECTION.
        RD  RPT
            CONTROLS ARE K-MAJ KEY-ALL.
@@ -42,12 +47,14 @@
            USE BEFORE REPORTING CF-MIN.
        MIN-PARA.
            ADD 1 TO MIN-CNT
-           DISPLAY "MIN " MIN-CNT.
+           MOVE MIN-CNT TO CNT-ED
+           DISPLAY "MIN " CNT-ED.
        MAJ-SEC SECTION.
            USE BEFORE REPORTING CF-MAJ.
        MAJ-PARA.
            ADD 1 TO MAJ-CNT
-           DISPLAY "MAJ " MAJ-CNT.
+           MOVE MAJ-CNT TO CNT-ED
+           DISPLAY "MAJ " CNT-ED.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

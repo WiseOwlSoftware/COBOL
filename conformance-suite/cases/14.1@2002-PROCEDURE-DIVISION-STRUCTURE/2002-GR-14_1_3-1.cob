@@ -8,7 +8,11 @@
       *> §2002:14.1.3 GR1 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Execution begins with the first statement of the
+      *> procedure division, excluding declaratives. Statements are then
+      *> executed in the order in which they are presented; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       * EXECUTION ORDER TEST
        IDENTIFICATION DIVISION.
@@ -23,6 +27,7 @@
        01 R PIC X.
        WORKING-STORAGE SECTION.
        01 W PIC 9 VALUE 1.
+       01 E PIC Z.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -34,7 +39,8 @@
        P1.
            DISPLAY "FIRST".
            ADD 1 TO W.
-           DISPLAY "SECOND " W.
+           MOVE W TO E.
+           DISPLAY "SECOND " E.
        P2.
            DISPLAY "THIRD".
            STOP RUN.

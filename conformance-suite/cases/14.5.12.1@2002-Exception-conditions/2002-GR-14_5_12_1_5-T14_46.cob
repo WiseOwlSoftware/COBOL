@@ -8,8 +8,13 @@
       *> §2002:14.5.12.1.5 Table 14 row 46 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: 14.5.12.1.4 p2: an object raised by RAISE runs 'the
+      *> associated declarative' (one for its class); EC-OO-EXCEPTION
+      *> arises per GRL2.1/GRL2.4 from EXIT/GOBACK RAISING; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. ERRCLS INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -17,29 +22,45 @@
        REPOSITORY.
            CLASS BASE.
        END CLASS ERRCLS.
-       >>TURN EC-ALL CHECKING ON
+       IDENTIFICATION DIVISION.
+       CLASS-ID. THROWER INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS ERRCLS.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. THROW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 ERR USAGE OBJECT REFERENCE ERRCLS.
+       PROCEDURE DIVISION RAISING ERRCLS.
+           INVOKE ERRCLS "NEW" RETURNING ERR
+           EXIT METHOD RAISING ERR.
+       END METHOD THROW.
+       END FACTORY.
+       END CLASS THROWER.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOEXC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS ERRCLS.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 OBJ USAGE OBJECT REFERENCE ERRCLS.
+           CLASS THROWER.
        PROCEDURE DIVISION.
        DECLARATIVES.
        EC-HANDLER SECTION.
            USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
        EC-PARA.
-           DISPLAY FUNCTION EXCEPTION-STATUS
+           DISPLAY "EC-OO-EXCEPTION"
            STOP RUN.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
-           INVOKE ERRCLS "NEW" RETURNING OBJ
-           DISPLAY "BEFORE RAISE"
-           RAISE OBJ
+           DISPLAY "BEFORE INVOKE"
+           INVOKE THROWER "THROW"
            DISPLAY "NOT RAISED"
            STOP RUN.
        END PROGRAM OOEXC.

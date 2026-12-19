@@ -7,25 +7,27 @@
       *>---
       *> §2002:8.3.1.1.2 p3 (COBOL words). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Which device-names, feature-names and switch-names does the
-      *> implementation define? Without them, how could a conforming
-      *> program observe that no system-name belongs to more than one of
-      *> these types? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> Within an implementation, a given system-name shall not belong
+      *> to more than one of the following types of system-names:
+      *> device-name, feature-name, and switch-name; what the text
+      *> leaves to the implementor, which this test does not show: The
+      *> rule binds only names 'within an implementation'. Which
+      *> device-, feature- and switch-names exist is the implementor's
+      *> choice (8.3.1.1.2 p1). A portable program names none, so it can
+      *> show no effect. Also, DISPLAY WS-N shows an unedited numeric
+      *> item; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYSNAME1.
-      * No device-name, feature-name or switch-name is written, so
-      * no system-name here can belong to more than one type.
-      * DISPLAY without UPON uses the implementor's default device.
+      * Device-, feature- and switch-names are the implementor's;
+      * a portable program names none, so it shows only acceptance.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5) VALUE 'HELLO'.
-       01 WS-N PIC 9(2) VALUE 42.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY WS-A
-           DISPLAY WS-N
            DISPLAY 'DONE'
            STOP RUN.

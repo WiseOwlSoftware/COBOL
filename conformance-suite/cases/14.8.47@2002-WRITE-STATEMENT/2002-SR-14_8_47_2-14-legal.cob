@@ -8,7 +8,11 @@
       *> §2002:14.8.47.2 SR14 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule: never DISPLAY an unedited numeric item.
+      *> DISPLAY "LINES " WS-LINES shows PIC 9(2), whose display form
+      *> the 2002 text leaves to the implementor (14.9.11.4 GR1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTADV.
@@ -23,9 +27,10 @@
        FD  PRT-FILE.
        01  PRT-REC            PIC X(20).
        WORKING-STORAGE SECTION.
-       01  WS-STAT            PIC XX.
+       01  WS-STAT            PIC XX VALUE SPACES.
        01  WS-LINES           PIC 9(2) VALUE 2.
        01  WS-SKIP            PIC S9(4) BINARY VALUE 1.
+       01  WS-LINES-ED        PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
@@ -42,5 +47,6 @@
            DISPLAY "WRITE3 " WS-STAT
            CLOSE PRT-FILE
            DISPLAY "CLOSE " WS-STAT
-           DISPLAY "LINES " WS-LINES
+           MOVE WS-LINES TO WS-LINES-ED
+           DISPLAY "LINES " WS-LINES-ED
            STOP RUN.

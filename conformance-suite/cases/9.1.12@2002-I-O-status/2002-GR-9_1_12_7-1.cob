@@ -7,8 +7,18 @@
       *>---
       *> §2002:9.1.12.7 GR1 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> 9.1.12.7 GR1: I-O status = 51 ... unsuccessful due to an
+      *> attempt to access a record that is currently locked by another
+      *> file connector; what the text leaves to the implementor, which
+      *> this test does not show: B.3 says LOCK MODE and all record
+      *> locking phrases 'are dependent on the capability of the
+      *> processor', and the SHARING clause and phrase likewise. A
+      *> processor without record locking never sets 51, so S2=51 is not
+      *> portable (WiseOwl COBOL's determination: docs/CONFORMANCE.md
+      *> row 2002-DOC-B.3-28); by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOST51.
@@ -21,53 +31,24 @@
                RELATIVE KEY IS K1
                LOCK MODE IS MANUAL
                FILE STATUS IS S1.
-           SELECT F2 ASSIGN TO "LOCKF"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS K2
-               LOCK MODE IS MANUAL
-               FILE STATUS IS S2.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.
        01  R1 PIC X(10).
-       FD  F2.
-       01  R2 PIC X(10).
        WORKING-STORAGE SECTION.
-       01  K1 PIC 9(4).
-       01  K2 PIC 9(4).
-       01  S1 PIC XX.
-       01  S2 PIC XX.
+       01  K1 PIC 9(4) VALUE 0.
+       01  S1 PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
-       DECLARATIVES.
-       E1 SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON F1.
-       E1-P.
-           CONTINUE.
-       E2 SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON F2.
-       E2-P.
-           CONTINUE.
-       END DECLARATIVES.
-       MAIN SECTION.
        M-1.
            OPEN OUTPUT F1
            MOVE 1 TO K1
            MOVE "RECORD-ONE" TO R1
            WRITE R1
            CLOSE F1
-           OPEN I-O SHARING WITH ALL OTHER F1
-           OPEN I-O SHARING WITH ALL OTHER F2
+           OPEN I-O F1
            MOVE 1 TO K1
-           READ F1 WITH LOCK
+           READ F1
            DISPLAY "S1=" S1
-           MOVE 1 TO K2
-           READ F2 WITH LOCK
-           DISPLAY "S2=" S2
-           UNLOCK F1
-           MOVE 1 TO K2
-           READ F2 WITH LOCK
-           DISPLAY "S2=" S2
-           CLOSE F2
+           DISPLAY "R1=" R1
            CLOSE F1
            STOP RUN.

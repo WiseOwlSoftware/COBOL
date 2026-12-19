@@ -7,13 +7,20 @@
       *>---
       *> §2002:14.8.1 p2 (Statements). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> With no operator input, what does the 2002 text require an
-      *> executed ACCEPT screen statement to move to its destination
-      *> fields and CURSOR item, so that a run gives a fixed DISPLAY
-      *> output? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: ACCEPT
+      *> screen: the operator is given the opportunity to modify the
+      *> input items; inconsistent data: the implementation may prompt
+      *> the operator or set an exception condition; what the text
+      *> leaves to the implementor, which this test does not show: B.3
+      *> item 1: the screen section and the screen ACCEPT/DISPLAY 'are
+      *> dependent on the functionality of the processor'. The run needs
+      *> a terminal and an operator, and the reaction to bad input is
+      *> the implementation's. Only acceptance of the form is portable
+      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ACCSCR.
        ENVIRONMENT DIVISION.
@@ -24,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01 WS-NAME PIC X(10) VALUE "INITIAL".
        01 WS-CUR  PIC 9(4) VALUE 0.
+       01 WS-CUR-E PIC Z(3)9.
        01 WS-FLAG PIC 9 VALUE 0.
        SCREEN SECTION.
        01 SCR.
@@ -38,7 +46,8 @@
                        DISPLAY "OK"
                END-ACCEPT
            END-IF
+           MOVE WS-CUR TO WS-CUR-E
            DISPLAY "NAME=" WS-NAME "."
-           DISPLAY "CUR=" WS-CUR
+           DISPLAY "CUR=" WS-CUR-E
            DISPLAY "DONE"
            STOP RUN.

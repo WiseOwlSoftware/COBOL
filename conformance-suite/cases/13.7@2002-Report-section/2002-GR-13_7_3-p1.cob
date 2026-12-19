@@ -7,8 +7,12 @@
       *>---
       *> §2002:13.7.3 p1 (Report section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: RD
+      *> gives a name to the report and defines its physical
+      *> subdivisions; LINE NUMBER 5 places the detail on line 5 of page
+      *> 1. The test DISPLAYs unedited numeric items WS-PC and WS-LC; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDTEST2.
@@ -20,8 +24,8 @@
        FILE SECTION.
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-PC PIC 99.
-       01  WS-LC PIC 99.
+       01  WS-PC PIC Z9.
+       01  WS-LC PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

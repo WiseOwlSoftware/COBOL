@@ -8,16 +8,24 @@
       *> §2002:A.1.2.3 GR15 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: Without an MCS and a SEND, what
-      *> observable program outcome could show that output CD fields are
-      *> not sent to the terminal, given that MOVE/DISPLAY of them
-      *> prints the same whatever GR15 says? Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test IMPLEMENTOR: GR15: output CD information is not sent to
+      *> the terminal but is communication between program and MCS; GR16
+      *> gives data-name-1 and data-name-2 as 9(4) and data-name-5 as
+      *> X(12); what the text leaves to the implementor, which this test
+      *> does not show: The CD entry belongs to the communication
+      *> facility of Annex A, an optional element an implementation may
+      *> omit. GR15 governs only what the MCS sends, so no portable
+      *> program can observe it. Separately, the test DISPLAYs unedited
+      *> numerics OC-COUNT and OC-LEN; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDOUT15.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-COUNT PIC X(4).
+       01 WS-LEN PIC X(4).
        COMMUNICATION SECTION.
        CD OUT-CD FOR OUTPUT
            DESTINATION COUNT IS OC-COUNT
@@ -30,7 +38,9 @@
            MOVE 1 TO OC-COUNT
            MOVE 5 TO OC-LEN
            MOVE "TERM1" TO OC-DEST
-           DISPLAY OC-COUNT
-           DISPLAY OC-LEN
+           MOVE OC-COUNT TO WS-COUNT
+           MOVE OC-LEN TO WS-LEN
+           DISPLAY WS-COUNT
+           DISPLAY WS-LEN
            DISPLAY "[" OC-DEST "]"
            STOP RUN.

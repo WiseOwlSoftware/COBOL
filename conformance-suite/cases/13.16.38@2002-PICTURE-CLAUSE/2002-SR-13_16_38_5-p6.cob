@@ -8,7 +8,11 @@
       *> §2002:13.16.38.5 p6 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability: E3 PIC 999 is an unedited numeric item and the
+      *> program DISPLAYs it; its device form is the implementor's.
+      *> Making E3 numeric-edited (ZZ9) keeps the P-position check; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PICPOS.
@@ -19,7 +23,7 @@
        01 B  PIC VPP9 VALUE .007.
        01 E2 PIC 9.999.
        01 C  PIC 9PP VALUE 300.
-       01 E3 PIC 999.
+       01 E3 PIC ZZ9.
        01 D  PIC S99V99 VALUE -1.25.
        01 E4 PIC ---.--.
        PROCEDURE DIVISION.

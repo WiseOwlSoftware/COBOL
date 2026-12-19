@@ -8,8 +8,30 @@
       *> §2002:8.5.3 p6 (Data description and representation). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Equivalent: same type-name and each elementary item
+      *> at the same relative byte position and length, same PICTURE and
+      *> USAGE; but the test DISPLAYs unedited numeric PT-X; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PT-TYPE TYPEDEF STRONG.
+           05  PT-X  PIC 9(3).
+           05  PT-Y  PIC X(4).
+       01  MY-PT TYPE PT-TYPE.
+       01  ED-X  PIC ZZ9.
+       PROCEDURE DIVISION.
+           MOVE 123 TO PT-X OF MY-PT
+           MOVE "ABCD" TO PT-Y OF MY-PT
+           CALL "SUBPROG" USING MY-PT
+           MOVE PT-X OF MY-PT TO ED-X
+           DISPLAY ED-X
+           DISPLAY PT-Y OF MY-PT
+           STOP RUN.
+       END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.
        DATA DIVISION.
@@ -17,32 +39,14 @@
        01  PT-TYPE TYPEDEF STRONG.
            05  PT-X  PIC 9(3).
            05  PT-Y  PIC X(4).
+       01  ED-X  PIC ZZ9.
        LINKAGE SECTION.
        01  LK-PT TYPE PT-TYPE.
        PROCEDURE DIVISION USING LK-PT.
-           DISPLAY PT-X OF LK-PT
+           MOVE PT-X OF LK-PT TO ED-X
+           DISPLAY ED-X
            DISPLAY PT-Y OF LK-PT
            MOVE 456 TO PT-X OF LK-PT
            MOVE "WXYZ" TO PT-Y OF LK-PT
            GOBACK.
        END PROGRAM SUBPROG.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           PROGRAM SUBPROG.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  PT-TYPE TYPEDEF STRONG.
-           05  PT-X  PIC 9(3).
-           05  PT-Y  PIC X(4).
-       01  MY-PT TYPE PT-TYPE.
-       PROCEDURE DIVISION.
-           MOVE 123 TO PT-X OF MY-PT
-           MOVE "ABCD" TO PT-Y OF MY-PT
-           CALL SUBPROG USING MY-PT
-           DISPLAY PT-X OF MY-PT
-           DISPLAY PT-Y OF MY-PT
-           STOP RUN.
-       END PROGRAM MAINPROG.

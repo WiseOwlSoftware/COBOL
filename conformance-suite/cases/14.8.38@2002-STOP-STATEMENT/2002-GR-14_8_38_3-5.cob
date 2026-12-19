@@ -7,13 +7,19 @@
       *>---
       *> §2002:14.8.38.3 GR5 (STOP statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: How, if at all, does the value of
-      *> identifier-1/literal-1 passed to the operating system become
-      *> observable (e.g. as the process exit code), and with what
-      *> mapping of a PIC 9(4) value 0000? Placed from the audit's
-      *> draft, its confirmation UNDECIDED by
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR5: literal-1 or the contents of identifier-1 are
+      *> passed to the operating system; the program cannot DISPLAY
+      *> that, only show that the form is accepted and that the run unit
+      *> ends; what the text leaves to the implementor, which this test
+      *> does not show: "Any constraints on the value of literal-1 or
+      *> the contents of the data item referenced by identifier-1 are
+      *> defined by the implementor." Which values are legal, and what
+      *> the OS receives, are open. The test also DISPLAYs unedited
+      *> numeric WS-CODE (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.1-156); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPST.
@@ -23,7 +29,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "BEFORE STOP"
-           MOVE 0 TO WS-CODE
-           DISPLAY "STATUS " WS-CODE
            STOP RUN WITH NORMAL STATUS WS-CODE.
-           DISPLAY "AFTER STOP".
+       NEXT-PARA.
+           DISPLAY "AFTER STOP"
+           STOP RUN.

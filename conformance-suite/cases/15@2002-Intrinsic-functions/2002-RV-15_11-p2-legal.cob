@@ -8,7 +8,11 @@
       *> §2002:15.11 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Function type is boolean, but the suite forbids DISPLAY of a
+      *> boolean item. DISPLAY WS-B and DISPLAY WS-C show boolean data
+      *> whose device form the implementor chooses; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BOOLFN.
@@ -19,12 +23,20 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION BOOLEAN-OF-INTEGER (5, 4) TO WS-B
-           DISPLAY WS-B
            IF WS-B = B"0101"
                DISPLAY "BOOLEAN EQUAL"
            ELSE
                DISPLAY "BOOLEAN NOT EQUAL"
            END-IF
            MOVE FUNCTION BOOLEAN-OF-INTEGER (200, 8) TO WS-C
-           DISPLAY WS-C
+           IF WS-C = B"11001000"
+               DISPLAY "BOOLEAN 8 EQUAL"
+           ELSE
+               DISPLAY "BOOLEAN 8 NOT EQUAL"
+           END-IF
+           IF FUNCTION BOOLEAN-OF-INTEGER (3, 2) = B"11"
+               DISPLAY "DIRECT EQUAL"
+           ELSE
+               DISPLAY "DIRECT NOT EQUAL"
+           END-IF
            STOP RUN.

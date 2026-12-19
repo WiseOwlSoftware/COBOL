@@ -8,8 +8,12 @@
       *> §2002:13.13.2 SR2 (Report group description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Entry-name clause shall immediately follow the
+      *> level-number; all other clauses may be written in any order.
+      *> The program is valid, but it DISPLAYs unedited numeric WS-AMT;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RGTEST.
        ENVIRONMENT DIVISION.
@@ -21,6 +25,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(3) VALUE 0.
+       01  WS-ED  PIC ZZ9.
        REPORT SECTION.
        RD  RPT.
        01  DET-LINE LINE PLUS 1 TYPE IS DETAIL.
@@ -31,7 +36,8 @@
        DET-SEC SECTION.
            USE BEFORE REPORTING DET-LINE.
        DET-PARA.
-           DISPLAY "DET " WS-AMT.
+           MOVE WS-AMT TO WS-ED
+           DISPLAY "DET " WS-ED.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

@@ -8,7 +8,11 @@
       *> §2002:11.5.2 SR3 (INTERFACE-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Portability rule (4): the test DISPLAYs N, an unedited numeric
+      *> item (PIC 9(3)), twice. Also 2002 writes the OBJECT paragraph
+      *> as 'OBJECT.' then 'IMPLEMENTS interface-name.'; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       * Interface IBASE: declares the method GETVAL.
        IDENTIFICATION DIVISION.
@@ -47,7 +51,8 @@
            CLASS BASE
            INTERFACE IDERIV.
        IDENTIFICATION DIVISION.
-       OBJECT IMPLEMENTS IDERIV.
+       OBJECT.
+       IMPLEMENTS IDERIV.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. GETVAL.
@@ -80,12 +85,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE IDERIV.
-       01 N PIC 9(3).
+       01 N PIC 9(3) VALUE ZERO.
+       01 A PIC X(3) VALUE SPACES.
        PROCEDURE DIVISION.
            INVOKE CIMPL "NEW" RETURNING OBJ
            INVOKE OBJ "GETVAL" RETURNING N
-           DISPLAY N
+           MOVE N TO A
+           DISPLAY A
            INVOKE OBJ "GETTWO" RETURNING N
-           DISPLAY N
+           MOVE N TO A
+           DISPLAY A
            STOP RUN.
        END PROGRAM MAINPROG.

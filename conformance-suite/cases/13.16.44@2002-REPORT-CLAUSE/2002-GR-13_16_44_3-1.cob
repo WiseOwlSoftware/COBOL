@@ -8,8 +8,12 @@
       *> §2002:13.16.44.3 GR1 (REPORT clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Lines 28 and 30 DISPLAY WS-N, an unedited numeric PIC 9 item,
+      *> which the portability rule forbids. Fix: make WS-N
+      *> numeric-edited PIC Z; LINE-COUNTER values 1 and 2 still show;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTTWO.
        ENVIRONMENT DIVISION.
@@ -21,7 +25,7 @@
        FD  PRT-FILE
            REPORTS ARE RPT-A RPT-B.
        WORKING-STORAGE SECTION.
-       01  WS-N PIC 9.
+       01  WS-N PIC Z.
        REPORT SECTION.
        RD  RPT-A.
        01  DET-A TYPE DETAIL LINE PLUS 1.

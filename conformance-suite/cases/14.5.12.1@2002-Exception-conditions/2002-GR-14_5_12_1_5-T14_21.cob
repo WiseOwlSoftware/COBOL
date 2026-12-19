@@ -8,8 +8,12 @@
       *> §2002:14.5.12.1.5 Table 14 row 21 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: §2002:14.8.45.2 SR10 (quoted by WiseOwl):
+      *> "GENERATE, INITIATE, or TERMINATE statements shall not appear
+      *> in a paragraph within a USE BEFORE REPORTING procedure"; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. FLOWRPT.
 000300 ENVIRONMENT DIVISION.
@@ -40,14 +44,18 @@
 002800     USE BEFORE REPORTING RH-GRP.
 002900 RH-PARA.
 003000     DISPLAY "IN RH".
-003100     TERMINATE RPT.
-003200 END DECLARATIVES.
-003300 MAIN-SEC SECTION.
-003400 M1.
-003500     OPEN OUTPUT RPT-FILE.
-003600     INITIATE RPT.
-003700     DISPLAY "START".
-003800     GENERATE DET-GRP.
-003900     DISPLAY "NOT REACHED".
-004000     CLOSE RPT-FILE.
-004100     STOP RUN.
+003100     PERFORM TERM-PARA.
+003200 TERM-SEC SECTION.
+003300     USE AFTER EXCEPTION CONDITION EC-SIZE-ZERO-DIVIDE.
+003400 TERM-PARA.
+003500     TERMINATE RPT.
+003600 END DECLARATIVES.
+003700 MAIN-SEC SECTION.
+003800 M1.
+003900     OPEN OUTPUT RPT-FILE.
+004000     INITIATE RPT.
+004100     DISPLAY "START".
+004200     GENERATE DET-GRP.
+004300     DISPLAY "NOT REACHED".
+004400     CLOSE RPT-FILE.
+004500     STOP RUN.

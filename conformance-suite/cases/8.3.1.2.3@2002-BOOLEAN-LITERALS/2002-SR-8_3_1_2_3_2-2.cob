@@ -8,7 +8,11 @@
       *> §2002:8.3.1.2.3.2 SR2 (Boolean literals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Boolean-character-1 shall be a boolean character, '0' or '1'.
+      *> The test DISPLAYs boolean items WS-BOOL and WS-ONE, which the
+      *> suite's portability rules forbid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. BOOLLIT.
@@ -19,17 +23,20 @@
 000700 PROCEDURE DIVISION.
 000800 MAIN-PARA.
 000900     MOVE B"1011" TO WS-BOOL
-001000     DISPLAY WS-BOOL
-001100     IF WS-BOOL = B"1011"
-001200         DISPLAY "EQUAL"
-001300     ELSE
-001400         DISPLAY "NOT EQUAL"
-001500     END-IF
-001600     MOVE B"0" TO WS-ONE
-001700     DISPLAY WS-ONE
-001800     IF WS-ONE = B"1"
-001900         DISPLAY "WRONG"
-002000     ELSE
-002100         DISPLAY "ZERO OK"
-002200     END-IF
-002300     STOP RUN.
+001000     IF WS-BOOL = B"1011"
+001100         DISPLAY "EQUAL"
+001200     ELSE
+001300         DISPLAY "NOT EQUAL"
+001400     END-IF
+001500     IF WS-BOOL = B"0011"
+001600         DISPLAY "WRONG 1"
+001700     ELSE
+001800         DISPLAY "DISTINCT OK"
+001900     END-IF
+002000     MOVE B"0" TO WS-ONE
+002100     IF WS-ONE = B"1"
+002200         DISPLAY "WRONG 2"
+002300     ELSE
+002400         DISPLAY "ZERO OK"
+002500     END-IF
+002600     STOP RUN.

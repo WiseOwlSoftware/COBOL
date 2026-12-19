@@ -8,8 +8,12 @@
       *> §2002:9.3.7.1.2 GR5 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: GR5 a): universal returning item in interface-2 →
+      *> interface-1 'is an object reference'; C's GETIT RETURNING
+      *> OBJECT REFERENCE C conforms, so the program runs and shows 7
+      *> and SAME; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. I2.
        PROCEDURE DIVISION.
@@ -67,13 +71,15 @@
        01 OI USAGE OBJECT REFERENCE I2.
        01 OU USAGE OBJECT REFERENCE.
        01 OC USAGE OBJECT REFERENCE C.
-       01 N PIC 9.
+       01 N PIC 9 VALUE 0.
+       01 NE PIC Z.
        PROCEDURE DIVISION.
            INVOKE C "NEW" RETURNING OC
            SET OI TO OC
            INVOKE OI "GETIT" RETURNING OU
            INVOKE OU "GETVAL" RETURNING N
-           DISPLAY N
+           MOVE N TO NE
+           DISPLAY NE
            IF OU = OC
                DISPLAY "SAME"
            ELSE

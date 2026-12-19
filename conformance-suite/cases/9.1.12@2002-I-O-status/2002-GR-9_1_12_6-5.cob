@@ -7,8 +7,18 @@
       *>---
       *> §2002:9.1.12.6 GR5 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> I-O status = 45 ... no record description entry was selected
+      *> for processing with the FORMAT clause or the CODE-SET clause;
+      *> what the text leaves to the implementor, which this test does
+      *> not show: B.3: 'The CODE-SET clause is dependent upon a device
+      *> capable of supporting the specified code.' Whether a CODE-SET
+      *> file can be written and read at all, with status 00 rather than
+      *> a failure, is left to the processor. No portable program can
+      *> force status 45 (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-11); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOS45.
@@ -27,22 +37,8 @@
            CODE-SET IS A1.
        01  TF-REC PIC X(3).
        WORKING-STORAGE SECTION.
-       01  WS-ST PIC XX.
+       01  WS-ST PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT TF
-           MOVE "ABC" TO TF-REC
-           WRITE TF-REC
-           DISPLAY "WRITE " WS-ST
-           CLOSE TF
-           OPEN INPUT TF
-           READ TF
-           DISPLAY "READ " WS-ST
-           IF WS-ST = "45"
-               DISPLAY "STATUS 45"
-           ELSE
-               DISPLAY "NOT 45"
-           END-IF
-           DISPLAY TF-REC
-           CLOSE TF
+           DISPLAY "CODE-SET ACCEPTED"
            STOP RUN.

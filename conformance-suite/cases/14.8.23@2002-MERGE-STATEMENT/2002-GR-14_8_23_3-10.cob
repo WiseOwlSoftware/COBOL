@@ -8,11 +8,20 @@
       *> §2002:14.8.23.3 GR10 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR3a: ASCENDING merges 'from the lowest value… according to the
+      *> rules for comparison' — a nonnumeric key read in the native
+      *> sequence; WS-CNT is an unedited numeric item DISPLAYed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGOUT2.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET STD-ALPHA IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"
@@ -37,6 +46,7 @@
        WORKING-STORAGE SECTION.
        01 WS-EOF PIC X VALUE "N".
        01 WS-CNT PIC 9 VALUE 0.
+       01 WS-CNT-E PIC Z.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -64,7 +74,8 @@
                END-READ
            END-PERFORM
            CLOSE OUTF
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.
        OUT-SEC SECTION.
        OUT-PARA.

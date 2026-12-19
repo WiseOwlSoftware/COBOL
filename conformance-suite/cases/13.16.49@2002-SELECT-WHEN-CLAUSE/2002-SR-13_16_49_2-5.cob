@@ -8,7 +8,11 @@
       *> §2002:13.16.49.2 SR5 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> FORMAT form SR5 permits is used rightly: TYPE-CODE is R1's
+      *> first elementary item. But line 42 DISPLAYs R2-NUM, an unedited
+      *> numeric item, which the portability rules forbid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SELWHEN.
@@ -32,6 +36,7 @@
            05  R2-NUM      PIC 9(7).
        WORKING-STORAGE SECTION.
        01  EOF-FLAG        PIC X VALUE "N".
+       01  NUM-ED          PIC Z(6)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -51,7 +56,8 @@
                        IF IS-A
                            DISPLAY "A " R1-DATA
                        ELSE
-                           DISPLAY "OTHER " R2-NUM
+                           MOVE R2-NUM TO NUM-ED
+                           DISPLAY "OTHER " NUM-ED
                        END-IF
                END-READ
            END-PERFORM

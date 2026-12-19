@@ -7,9 +7,13 @@
       *>---
       *> §2002:9.1.7.2 p2 (Organization). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: Each
+      *> logical record in a relative file is identified by the relative
+      *> record number of its storage area; the tenth record is in the
+      *> tenth record area whatever is in areas 1-9; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELORG.
        ENVIRONMENT DIVISION.
@@ -26,6 +30,7 @@
        01  RREC PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
+       01  WS-KEY-E PIC ZZZ9.
        01  WS-FS  PIC XX.
        01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
@@ -62,7 +67,8 @@
                        MOVE "Y" TO WS-EOF
                        DISPLAY "END OF FILE"
                    NOT AT END
-                       DISPLAY "NEXT " WS-KEY " " RREC
+                       MOVE WS-KEY TO WS-KEY-E
+                       DISPLAY "NEXT " WS-KEY-E " " RREC
                END-READ
            END-PERFORM
            CLOSE RFILE

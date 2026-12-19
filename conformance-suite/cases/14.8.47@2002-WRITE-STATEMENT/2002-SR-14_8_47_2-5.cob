@@ -8,7 +8,11 @@
       *> §2002:14.8.47.2 SR5 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Suite rule: never DISPLAY an unedited numeric item. WS-COUNT
+      *> PIC 9 is DISPLAYed directly in two places; 14.9.11.4 GR1 leaves
+      *> its device form to the implementor; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRT01.
@@ -25,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF   PIC X VALUE "N".
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-CNT-ED PIC Z.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
@@ -42,9 +47,11 @@
                        MOVE "Y" TO WS-EOF
                    NOT AT END
                        ADD 1 TO WS-COUNT
-                       DISPLAY "REC " WS-COUNT " " OUT-TEXT(1:5)
+                       MOVE WS-COUNT TO WS-CNT-ED
+                       DISPLAY "REC " WS-CNT-ED " " OUT-TEXT(1:5)
                END-READ
            END-PERFORM
            CLOSE OUT-FILE
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-CNT-ED
+           DISPLAY "COUNT " WS-CNT-ED
            STOP RUN.

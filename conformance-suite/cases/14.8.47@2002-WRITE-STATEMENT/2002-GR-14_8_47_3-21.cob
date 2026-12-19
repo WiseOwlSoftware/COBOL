@@ -8,7 +8,18 @@
       *> §2002:14.8.47.3 GR21 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR21: "If the physical file does not support
+      *> vertical positioning, the ADVANCING and END-OF-PAGE phrases are
+      *> ignored." Also, WS-LC PIC 99 is an unedited numeric item
+      *> DISPLAYed; what the text leaves to the implementor, which this
+      *> test does not show: GR21 "If the physical file does not support
+      *> vertical positioning, the ADVANCING and END-OF-PAGE phrases are
+      *> ignored" leaves open whether a file ASSIGNed to "PRTOUT"
+      *> advances at all. So the LINAGE-COUNTER values after each
+      *> ADVANCING are not fixed by the 2002 text (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-21); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADVTEST.
@@ -16,7 +27,8 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT-FILE ASSIGN TO "PRTOUT"
-               ORGANIZATION IS SEQUENTIAL.
+               ORGANIZATION IS SEQUENTIAL
+               FILE STATUS IS WS-ST.
        DATA DIVISION.
        FILE SECTION.
        FD  PRT-FILE
@@ -24,31 +36,25 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N    PIC 9 VALUE 3.
-       01  WS-LC   PIC 99.
+       01  WS-ST   PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "OPEN " WS-LC
+           DISPLAY "OPEN " WS-ST
            MOVE "LINE A" TO PRT-REC
            WRITE PRT-REC AFTER ADVANCING 2 LINES
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "AFT2 " WS-LC
+           DISPLAY "AFT2 " WS-ST
            MOVE "LINE B" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING 0 LINES
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "BEF0 " WS-LC
+           DISPLAY "BEF0 " WS-ST
            MOVE "LINE C" TO PRT-REC
            WRITE PRT-REC
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "DFLT " WS-LC
+           DISPLAY "DFLT " WS-ST
            MOVE "LINE D" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING WS-N LINES
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "BEFN " WS-LC
+           DISPLAY "BEFN " WS-ST
            MOVE "LINE E" TO PRT-REC
            WRITE PRT-REC AFTER ADVANCING PAGE
-           MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "PAGE " WS-LC
+           DISPLAY "PAGE " WS-ST
            CLOSE PRT-FILE
            STOP RUN.

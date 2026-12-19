@@ -7,26 +7,31 @@
       *>---
       *> §2002:8.1.1 p5 (Character sets). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Does this implementation recognize mixed alphanumeric and
-      *> national data in alphanumeric items, and what general rules
-      *> (MOVE, comparison, length) has the implementor specified for
-      *> such content? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> an implementor may recognize a combination of characters from
+      *> the computer's alphanumeric ... and national coded character
+      *> set in ... data items of category alphanumeric; what the text
+      *> leaves to the implementor, which this test does not show: 8.1.1
+      *> p5: 'an implementor may recognize' mixed alphanumeric and
+      *> national data and 'the implementor shall specify any applicable
+      *> general rules': whether mixed data exists, and its rules, are
+      *> the implementor's; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MIXCHR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-ALNUM   PIC X(5) VALUE "ABCDE".
-       01  WS-COPY    PIC X(5).
-       01  WS-LEN     PIC 9(2).
+       01  WS-COPY    PIC X(5) VALUE SPACES.
+       01  WS-LEN-ED  PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE WS-ALNUM TO WS-COPY
-           MOVE FUNCTION LENGTH(WS-COPY) TO WS-LEN
+           MOVE FUNCTION LENGTH(WS-COPY) TO WS-LEN-ED
            DISPLAY WS-COPY
-           DISPLAY WS-LEN
+           DISPLAY WS-LEN-ED
            IF WS-COPY = "ABCDE"
                DISPLAY "EQUAL"
            ELSE

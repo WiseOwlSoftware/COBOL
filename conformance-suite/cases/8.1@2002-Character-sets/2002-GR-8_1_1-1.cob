@@ -7,8 +7,17 @@
       *>---
       *> §2002:8.1.1 GR1 (Character sets). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> confirmation pass's redraft (WEAK original) by
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the review pass of the suite-2002 stage 1
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> 8.1.1 GR1: bytes to represent characters in the alphanumeric
+      *> coded character set shall be the same for all characters in
+      *> that coded character set; what the text leaves to the
+      *> implementor, which this test does not show: 8.1.1 p2 lets
+      *> literals hold characters 'consistent with the characters the
+      *> implementor allows'; the coded character set and its byte width
+      *> are the implementor's. '%' is not in Table 2, so only
+      *> repertoire characters are portable; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARSZ2.
@@ -20,10 +29,10 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE N1 = FUNCTION BYTE-LENGTH("A")
-           COMPUTE N2 = FUNCTION BYTE-LENGTH("%")
-           COMPUTE N3 = FUNCTION BYTE-LENGTH("A%Z")
+           COMPUTE N2 = FUNCTION BYTE-LENGTH("*")
+           COMPUTE N3 = FUNCTION BYTE-LENGTH("A*Z")
            IF N1 = N2
-               DISPLAY "SAME BYTES FOR A AND %"
+               DISPLAY "SAME BYTES FOR A AND *"
            ELSE
                DISPLAY "DIFFERENT BYTES"
            END-IF

@@ -8,7 +8,11 @@
       *> §2002:13.16.41.3 GR18 (RECORD clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> GR18: 'the size of each record is completely defined in the
+      *> record description entry'; LENGTH gives 5 and 20, but WS-LEN
+      *> PIC 99 is unedited numeric and is DISPLAYed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECFMT3.
@@ -24,7 +28,7 @@
        01  SHORT-REC        PIC X(5).
        01  LONG-REC         PIC X(20).
        WORKING-STORAGE SECTION.
-       01  WS-LEN           PIC 99.
+       01  WS-LEN           PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT TFILE

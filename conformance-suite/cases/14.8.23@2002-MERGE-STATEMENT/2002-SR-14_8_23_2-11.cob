@@ -8,8 +8,12 @@
       *> §2002:14.8.23.2 SR11 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> SR11: file-names in the same SAME RECORD AREA clause may be
+      *> those of the GIVING phrase. The test DISPLAYs unedited numeric
+      *> WS-CNT and merges on an alphanumeric key in native collating
+      *> sequence; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGSRA.
        ENVIRONMENT DIVISION.
@@ -38,23 +42,24 @@
        01 OUT2-REC PIC X(2).
        SD SW.
        01 SW-REC.
-          05 SW-KEY PIC X.
+          05 SW-KEY PIC 9.
           05 SW-DATA PIC X.
        WORKING-STORAGE SECTION.
        01 WS-EOF PIC X VALUE "N".
        01 WS-CNT PIC 9 VALUE 0.
+       01 WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1
-           MOVE "A1" TO IN1-REC
+           MOVE "1A" TO IN1-REC
            WRITE IN1-REC
-           MOVE "C3" TO IN1-REC
+           MOVE "3C" TO IN1-REC
            WRITE IN1-REC
            CLOSE IN1
            OPEN OUTPUT IN2
-           MOVE "B2" TO IN2-REC
+           MOVE "2B" TO IN2-REC
            WRITE IN2-REC
-           MOVE "D4" TO IN2-REC
+           MOVE "4D" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
            MERGE SW ON ASCENDING KEY SW-KEY
@@ -78,5 +83,6 @@
                END-READ
            END-PERFORM
            CLOSE OUT2
-           DISPLAY "OUT2 COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "OUT2 COUNT " WS-CNT-E
            STOP RUN.

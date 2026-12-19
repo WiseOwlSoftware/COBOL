@@ -8,7 +8,11 @@
       *> §2002:12.3.4.4.3 GR4 (ACCESS MODE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Dynamic: records may be accessed sequentially, randomly, or
+      *> both. But the test DISPLAYs WS-KEY, an unedited numeric item,
+      *> which breaks the portability rule; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNACC.
@@ -26,6 +30,7 @@
        01  RREC PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-KEY  PIC 9(4).
+       01  WS-KEY-E PIC ZZZ9.
        01  WS-STAT PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -45,11 +50,13 @@
            READ RFILE
            DISPLAY "RANDOM " RREC
            READ RFILE NEXT RECORD
-           DISPLAY "NEXT " RREC " " WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "NEXT " RREC " " WS-KEY-E
            MOVE 1 TO WS-KEY
            READ RFILE
            DISPLAY "RANDOM " RREC
            READ RFILE NEXT RECORD
-           DISPLAY "NEXT " RREC " " WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "NEXT " RREC " " WS-KEY-E
            CLOSE RFILE
            STOP RUN.

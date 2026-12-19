@@ -8,13 +8,17 @@
       *> §2002:12.2.5.2 SR2 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> program names its own computer-name NATSEQ-MACHINE, which
+      *> breaks the portability rule. 8.3.1.1.2: computer-name formation
+      *> is the implementor's. Expected lines are otherwise right; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATSEQ.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. NATSEQ-MACHINE
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NAT-ALPHA.
        SPECIAL-NAMES.
            ALPHABET NAT-ALPHA FOR NATIONAL IS N"B" N"A".

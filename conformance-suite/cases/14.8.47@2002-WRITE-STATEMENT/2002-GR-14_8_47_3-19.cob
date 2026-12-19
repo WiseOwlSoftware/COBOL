@@ -7,14 +7,18 @@
       *>---
       *> §2002:14.8.47.3 GR19 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: What standard-defined means, if any, lets a 2002
-      *> program establish the externally-defined boundaries of a
-      *> sequential physical file so that a WRITE portably exceeds them
-      *> and yields '34'? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR19: an attempt to write beyond the
+      *> externally-defined boundaries of the physical file is
+      *> unsuccessful and the I-O status is set to '34'; what the text
+      *> leaves to the implementor, which this test does not show:
+      *> 'externally-defined boundaries of the physical file' leaves the
+      *> file's size limit to the environment. No portable program can
+      *> reach that limit to show '34'. Separately, the test DISPLAYs
+      *> WS-CNT, an unedited numeric item; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRT34.
        ENVIRONMENT DIVISION.
@@ -30,6 +34,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX VALUE SPACES.
        01  WS-CNT  PIC 9 VALUE 0.
+       01  WS-CNT-E PIC Z9.
        01  WS-EOF  PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -51,5 +56,6 @@
                END-READ
            END-PERFORM
            CLOSE OUT-FILE
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.

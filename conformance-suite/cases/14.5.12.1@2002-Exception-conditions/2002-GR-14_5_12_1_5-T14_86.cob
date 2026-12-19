@@ -8,8 +8,12 @@
       *> §2002:14.5.12.1.5 Table 14 row 86 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Suite rule 4: never DISPLAY an unedited numeric
+      *> item. WS-LINE is PIC 9 and is DISPLAYed twice; the program must
+      *> MOVE it to a numeric-edited item and DISPLAY that; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-REPORT-LINE-OVERLAP CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RLOVLP.
@@ -22,7 +26,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-TEXT     PIC X(5) VALUE "ALPHA".
-       01  WS-LINE     PIC 9.
+       01  WS-LINE     PIC Z.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 20 LINES.
        01  DETAIL-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.

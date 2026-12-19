@@ -8,7 +8,11 @@
       *> §2002:14.8.28.2 SR1 (RAISE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR1:
+      *> "the associated exception condition is raised".
+      *> EC-SIZE-TRUNCATION is fatal, so after its declarative ends
+      *> without RESUME the run unit stops and no main line runs; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-SIZE-TRUNCATION CHECKING ON
        IDENTIFICATION DIVISION.
@@ -21,19 +25,16 @@
        SZ-ERR SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE-TRUNCATION.
        SZ-PARA.
-           MOVE "Y" TO WS-FLAG
            IF FUNCTION EXCEPTION-STATUS = "EC-SIZE-TRUNCATION"
                DISPLAY "STATUS OK"
            ELSE
                DISPLAY "STATUS BAD"
-           END-IF.
+           END-IF
+           DISPLAY "DECLARATIVE RAN"
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
            RAISE EXCEPTION EC-SIZE-TRUNCATION
-           IF WS-FLAG = "Y"
-               DISPLAY "DECLARATIVE RAN"
-           ELSE
-               DISPLAY "DECLARATIVE NOT RUN"
-           END-IF
+           DISPLAY "DECLARATIVE NOT RUN"
            STOP RUN.

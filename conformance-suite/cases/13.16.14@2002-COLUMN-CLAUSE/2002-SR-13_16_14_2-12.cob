@@ -8,48 +8,29 @@
       *> §2002:13.16.14.2 SR12 (COLUMN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: Format 1 (report-writer) admits only
+      *> integer-1/integer-2; identifier-1 is only in Format 2
+      *> (screen-item). SR12: identifier-1 ... elementary unsigned
+      *> integer data item; what the text leaves to the implementor,
+      *> which this test does not show: Identifier-1 exists only for
+      *> screen items. B.3 item 1: 'the screen section, the screen
+      *> format of the ACCEPT statement, and the screen format of the
+      *> DISPLAY statement are dependent on the functionality of the
+      *> processor' (WiseOwl COBOL's determination: docs/CONFORMANCE.md
+      *> row 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLID.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO "RPTOUT".
-           SELECT IN-FILE ASSIGN TO "RPTOUT".
        DATA DIVISION.
-       FILE SECTION.
-       FD  RPT-FILE
-           RECORD CONTAINS 20 CHARACTERS
-           REPORT IS RPT.
-       FD  IN-FILE
-           RECORD CONTAINS 20 CHARACTERS.
-       01  IN-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-COL PIC 99 VALUE 7.
-       01  WS-EOF PIC X VALUE "N".
-       01  WS-FOUND PIC X VALUE "N".
-       REPORT SECTION.
-       RD  RPT.
-       01  DTL TYPE DETAIL LINE PLUS 1.
-           05 COLUMN WS-COL PIC X(3) VALUE "ABC".
+       SCREEN SECTION.
+       01  SCR.
+           05 LINE 1 COLUMN WS-COL VALUE "ABC".
+           05 COLUMN PLUS WS-COL VALUE "DEF".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT RPT-FILE
-           INITIATE RPT
-           GENERATE DTL
-           TERMINATE RPT
-           CLOSE RPT-FILE
-           OPEN INPUT IN-FILE
-           PERFORM UNTIL WS-EOF = "Y" OR WS-FOUND = "Y"
-               READ IN-FILE
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       IF IN-REC NOT = SPACES
-                           MOVE "Y" TO WS-FOUND
-                           DISPLAY "[" IN-REC(1:12) "]"
-                       END-IF
-               END-READ
-           END-PERFORM
-           CLOSE IN-FILE
+           DISPLAY "COLUMN IDENTIFIER ACCEPTED"
            STOP RUN.

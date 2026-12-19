@@ -8,7 +8,17 @@
       *> §2002:14.8.47.3 GR15 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test
+      *> IMPLEMENTOR: GR15: RETRY controls WRITE "for files opened for
+      *> file sharing for the case where resources needed to write a
+      *> record are locked by another run unit"; what the text leaves to
+      *> the implementor, which this test does not show: B.3 items 24
+      *> and 28: SHARING and LOCK MODE "are dependent on the
+      *> capabilities of the processor". Whether sharing or locking
+      *> exists at all is open, and no lock by another run unit can
+      *> arise in one program (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-24); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRRETRY.
@@ -17,8 +27,6 @@
        FILE-CONTROL.
            SELECT SF ASSIGN TO "WRRETRY.DAT"
                ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
-               SHARING WITH ALL OTHER
                FILE STATUS IS WS-ST.
        DATA DIVISION.
        FILE SECTION.
@@ -28,8 +36,6 @@
        01 WS-ST PIC XX.
        PROCEDURE DIVISION.
            OPEN OUTPUT SF
-           CLOSE SF
-           OPEN EXTEND SF
            MOVE "FIRST" TO SF-REC
            WRITE SF-REC RETRY 3 TIMES
            DISPLAY "WRITE " WS-ST

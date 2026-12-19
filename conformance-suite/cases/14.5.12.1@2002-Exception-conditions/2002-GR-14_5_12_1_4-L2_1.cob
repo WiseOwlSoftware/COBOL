@@ -8,8 +8,13 @@
       *> §2002:14.5.12.1.4 GRL2.1 (Exception conditions). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WEAK: THROW's header says RAISING MyExc and raises a
+      *> MyExc, so case a) holds and GRL2.1 never applies; GRL2.2 (USE
+      *> in the activating element) decides the output; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. MyExc INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -34,9 +39,18 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. THROW.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 EXC USAGE OBJECT REFERENCE MyExc.
-       PROCEDURE DIVISION RAISING MyExc.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       OO-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
+       OO-ERR-PARA.
+           DISPLAY "CAUGHT EC-OO-EXCEPTION"
+           STOP RUN.
+       END DECLARATIVES.
+       THROW-MAIN SECTION.
+       THROW-PARA.
            INVOKE MyExc "New" RETURNING EXC
            EXIT METHOD RAISING EXC.
        END METHOD THROW.

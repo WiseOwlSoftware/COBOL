@@ -8,8 +8,12 @@
       *> §2002:9.3.7.1.2 GR10 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability rule: never DISPLAY an unedited numeric
+      *> item. DISPLAY V shows PIC 9(3) V directly. GR10: explicit COBOL
+      *> entry convention conforms to implicit; SET OI TO OC needs it;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. Ifc.
        OPTIONS.
@@ -54,11 +58,13 @@
        WORKING-STORAGE SECTION.
        01 OC USAGE OBJECT REFERENCE Cls.
        01 OI USAGE OBJECT REFERENCE Ifc.
-       01 V PIC 9(3).
+       01 V PIC 9(3) VALUE ZERO.
+       01 E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Cls "NEW" RETURNING OC
            SET OI TO OC
            INVOKE OI "GetVal" RETURNING V
-           DISPLAY V
+           MOVE V TO E
+           DISPLAY E
            STOP RUN.
        END PROGRAM MainP.

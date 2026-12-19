@@ -8,11 +8,11 @@
       *> §2002:7 Table 2 row 4 (Compiler directing facility). An output
       *> test: the program must translate and run at 2002 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
-      *> requires. UNDECIDED: the confirmation pass asked whether the
-      *> text decides the outcome: What observable program behaviour, if
-      *> any, does the 2002 standard tie to FLAG-85 being processed at
-      *> the compilation stage rather than at text manipulation? Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: Portability rule: never DISPLAY an unedited numeric
+      *> item. Line 11 DISPLAYs WS-C (PIC 9(3)), whose device form the
+      *> implementor defines (14.9.11.4 GR1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>FLAG-85 ON
        IDENTIFICATION DIVISION.
@@ -22,8 +22,10 @@
        01 WS-A PIC 9(2) VALUE 12.
        01 WS-B PIC 9(2) VALUE 30.
        01 WS-C PIC 9(3) VALUE 0.
+       01 WS-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD WS-A WS-B GIVING WS-C
-           DISPLAY "SUM " WS-C
+           MOVE WS-C TO WS-E
+           DISPLAY "SUM " WS-E
            DISPLAY "FLAG-85 DONE"
            STOP RUN.

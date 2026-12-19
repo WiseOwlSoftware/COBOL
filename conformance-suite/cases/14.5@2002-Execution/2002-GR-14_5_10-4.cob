@@ -7,12 +7,12 @@
       *>---
       *> §2002:14.5.10 GR4 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Does the 2002 text define any effect of destroying instance
-      *> objects at run unit termination (a finalizer, or the state of a
-      *> file closed by it) that a program could observe? Placed from
-      *> the audit's draft, its confirmation UNDECIDED by
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
+      *> PB7257), its verdict on the earlier test WEAK: 14.5.10 GR4:
+      *> 'All instance objects are destroyed.' This happens at run unit
+      *> termination, after STOP RUN, so no later DISPLAY can show
+      *> whether objects were destroyed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. GREETER INHERITS FROM BASE.
@@ -42,6 +42,7 @@
        01 OBJ USAGE OBJECT REFERENCE GREETER.
        PROCEDURE DIVISION.
            INVOKE GREETER "NEW" RETURNING OBJ
+           INVOKE OBJ "GREET"
            INVOKE OBJ "GREET"
            DISPLAY "BEFORE STOP RUN"
            STOP RUN.
