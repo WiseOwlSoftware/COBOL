@@ -198,6 +198,12 @@ internal sealed class ObjectClassNames
     /// paragraph, a definition of the group not declared there, or no definition. The one reporter,
     /// <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, words each with its caller's site, code and rule; the table reports
     /// nothing (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    /// <summary>The interface of the compilation group named <paramref name="name"/>, whatever source element asks: the recovery of
+    /// a refused INHERITS or IMPLEMENTS operand that names an interface the group defines but the element's REPOSITORY does not
+    /// declare (<see cref="OoNameUnresolved.DefinedNotDeclared"/>). The refusal was reported; the definition takes the interface the
+    /// programmer wrote, so no conformance rule refuses the same mistake again at each use of the class (kb/Work PB7362).</summary>
+    internal OoInterfaceSymbol? DefinedInterface(string name) => InterfaceKeyed(name);
+
     internal OoNameUnresolved WhyUnresolved(string name, OoNameWant want)
     {
         var cls = want is OoNameWant.Class or OoNameWant.Either ? ClassKeyed(name) : null;

@@ -7,7 +7,7 @@
       *> kb/Work PB5789. §1985:XIII.3.20.3 SR4: "Data-name-1, data-name-2, and FINAL,
       *>   if present, must be specified in the CONTROL clause of the
       *>   corresponding report description entry". WS-OTH is not
-      *>   a CONTROL operand: refused with COBOL0899.
+      *>   a CONTROL operand: refused with COBOL9503.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5789NC.
        ENVIRONMENT DIVISION.

@@ -6,7 +6,7 @@
       *>---
       *> §1985:XIII.4.3.3 SR2 (THE GENERATE STATEMENT). A refusal: the
       *> rule forbids line 22 of the program below, and WiseOwl refuses
-      *> it at 85 with COBOL0899 there; a compiler that accepts it
+      *> it at 85 with COBOL9506 there; a compiler that accepts it
       *> fails. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.

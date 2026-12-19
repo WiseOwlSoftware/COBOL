@@ -146,16 +146,38 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
-/// <summary>The kind of a REPOSITORY specifier whose <c>AS literal-n</c> was refused (§2023:12.3.8.3 SR2) and reported where it is
-/// written: the key of <c>EditionContext.NoteSpecifierRefusalReported</c> / <c>NoteCauseReportedEarlier</c>, so a reference through
-/// the refused word is a silent cascade. The next kind that needs it (class, interface and property specifiers) is a member here and a method on <c>ConfigurationSlice</c>.</summary>
-internal enum RefusedSpecifierKind
+/// <summary>⛔ THE KIND OF A REFUSED DECLARATION OF A NAME: a declaration the binder refused and reported where it is written, so it
+/// declares nothing a reference can resolve to. The key of <c>EditionContext.NoteDeclarationRefusalReported</c> /
+/// <c>NoteCauseReportedEarlier</c>: a reference through the refused word is the declaration's cascade and reports nothing more (one
+/// mistake, one diagnostic). A refused DATA description is the other half of the same rule and binds as a recovery profile
+/// (<c>PicInfo.Recovery</c>), which no later rule reads as a description; a NAME that a refusal left undeclared has no profile to
+/// carry, so its references ask this ledger. The next kind that needs it is a member here and one call at its refusal.</summary>
+internal enum RefusedDeclarationKind
 {
-    /// <summary>A PROGRAM specifier whose <c>AS literal-3</c> was refused.</summary>
+    /// <summary>A PROGRAM specifier whose <c>AS literal-3</c> was refused (§2023:12.3.8.3 SR2).</summary>
     Program,
 
-    /// <summary>A FUNCTION specifier whose <c>AS literal-5</c> was refused.</summary>
+    /// <summary>A FUNCTION specifier whose <c>AS literal-5</c> was refused (§2023:12.3.8.3 SR2), or that names no function
+    /// (§2023:12.3.8.3 SR10, REPO-1).</summary>
     Function,
+
+    /// <summary>A CLASS specifier that names no class (§2023:12.3.8.3 SR6, REPO-1).</summary>
+    Class,
+
+    /// <summary>An INTERFACE specifier that names no interface (§2023:12.3.8.3 SR9, REPO-1).</summary>
+    Interface,
+
+    /// <summary>A function definition or prototype written without its RETURNING phrase (§2023:14.2.2 SR3), keyed by its
+    /// externalized name: its activations deliver no result and report nothing more.</summary>
+    FunctionDefinition,
+
+    /// <summary>A constant entry refused by a rule of §2023:13.10.3, keyed by its constant-name.</summary>
+    Constant,
+
+    /// <summary>A data description entry whose SAME AS or TYPE clause was refused (§2023:13.18.49.3, §2023:13.18.57.3), keyed by
+    /// its data-name: it binds as a recovery item and declares none of the subordinates the clause would have copied, so a reference
+    /// qualified by its name is the refusal's cascade.</summary>
+    DataComposition,
 }
 
 /// <summary>Why a WRITTEN program-specifier registers no program prototype although it declares its word:
