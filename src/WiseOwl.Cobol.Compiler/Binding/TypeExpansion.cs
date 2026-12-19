@@ -190,7 +190,10 @@ internal sealed class TypeExpansion(DataBinder data)
         // N, compiled clean and stored a truncated value. A COPIED value (ValueCopiedFrom) is the template's, which
         // its own entry already answered for; a GROUP subject's own VALUE is the group-value screen's
         // (CheckGroupValueDeclarations), which reads the composed forest already.
-        if (item.ValueCopiedFrom is null && item.Pic is { } composedPic && !composedPic.IsRecovery)
+        // Below COBOL-2002 the TYPE clause is its gate's alone (kb/Work PB7430), so GR3 does not compose the subject's literal
+        // with a description the edition cannot give it.
+        if (item.ValueCopiedFrom is null && item.Pic is { } composedPic && !composedPic.IsRecovery
+            && !data.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.TypeClause2002))
         {
             string valueWhere = $"data item '{subject}'";
             if (item.RawValue is { } ownValue)

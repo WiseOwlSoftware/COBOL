@@ -67,7 +67,8 @@ public sealed partial class DataBinder
     private DataClauseKind ScreenReferenceComposition(DataClauseKind written, string entryWhere)
     {
         var refused = DataClauseKind.None;
-        if ((written & DataClauseKind.SameAs) != 0
+        // A clause the edition lacks is its gate's alone (kb/Work PB7430): its composition rule is not asked.
+        if ((written & DataClauseKind.SameAs) != 0 && !Edition.GateRefuses(Constructs.SameAsClause2002)
             && (written & ~(DataClauseKind.SameAs | DataClauseKinds.SameAsCoPermitted)) is var sameAsBad
             && sameAsBad != DataClauseKind.None)
         {
@@ -77,7 +78,7 @@ public sealed partial class DataBinder
                 + $"specifies {DataClauseKinds.Name(sameAsBad)}");
             refused |= sameAsBad & ~DataClauseKinds.EntryRoleClauses;   // reported whole, dropped as DESCRIPTION clauses only
         }
-        if ((written & DataClauseKind.Type) != 0
+        if ((written & DataClauseKind.Type) != 0 && !Edition.GateRefuses(Constructs.TypeClause2002)
             && (written & ~(DataClauseKind.Type | DataClauseKinds.TypeCoPermitted)) is var typeBad
             && typeBad != DataClauseKind.None)
         {

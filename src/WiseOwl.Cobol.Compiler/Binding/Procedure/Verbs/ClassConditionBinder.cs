@@ -250,7 +250,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             // the edition: §1985:VI.6.3.1.2 prints NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name only),
             // that error is the one report: the operand rules of the edition that introduced the test are not asked of it
             // (ConstructRegistry.GateErrorCodeAt; kb/Work PB7384).
-            if (ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.ClassConditionAlphabetName2002) is null)
+            if (!ctx.Edition.GateRefuses(Constructs.ClassConditionAlphabetName2002))
                 CheckClassConditionOperand(opnd, ClassConditionModel.AlphabetName);
             string setKind = set.Phrase switch
             {

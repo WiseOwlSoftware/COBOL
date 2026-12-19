@@ -52,6 +52,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The targeted ISO edition year (85 / 2002 / 2014 / 2023) — delegated to <see cref="Edition"/>.</summary>
     public int DialectLevel => Edition.Year;
 
+    /// <summary>⛔ THE GATE FIRST AND ALONE (kb/Work PB7384, PB7430): whether construct <paramref name="construct"/>'s edition
+    /// gate reports an ERROR at the edition in force — the construct is not the targeted edition's language, so its gate's
+    /// report is the one report, and no rule of the edition that introduced it is asked of it. The gate's own reading
+    /// (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so a stage that stands down never disagrees with the report.</summary>
+    public bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Edition, construct) is not null;
+
 
     /// <summary>The severity axis (VERSION_TEST_MATRIX_DESIGN §10 #1): strict (default) rejects removed
     /// constructs; permissive accepts them with a warning and the pre-removal semantics (the migration mode).

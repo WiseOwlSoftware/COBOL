@@ -187,7 +187,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             // reported ONCE, at the entry carrying the clause the programmer must change — not once per leaf.
             // (Screened before arm B so the group's own header, which sheds its synthesized profile in
             // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
-            if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA)
+            // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused; kb/Work PB7430).
+            if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA
+                && !DataDescriptionGates.UsageRefused(item.OwnUsage!.Value, binder.Edition))
             {
                 binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
                     + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
@@ -303,6 +305,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// (a TYPE spelling is judged there too).</summary>
     private static void ScreenSr14ElementaryPlacement(DataBinder binder, DataItem item, string name)
     {
+        // A refused description declares no usage this rule can place (a usage its edition gate refused, kb/Work PB7430).
+        if (item.Pic is { IsRecovery: true }) return;
         if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
         if (Sr14PermittedLevel(item.Level) || item.IsUnderStrongTypeDeclaration) return;
 

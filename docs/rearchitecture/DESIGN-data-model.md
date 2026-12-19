@@ -774,9 +774,18 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
   category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
   the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
-  **Below the edition of the construct a USAGE × PICTURE pair uses** (a national or boolean PICTURE, USAGE NATIONAL or
-  BIT at COBOL-85), the screen does not speak: the construct's introduction gate is the one report
-  (`ConstructRegistry.GateErrorCodeAt`), and the item binds with the category that gate keys on.
+  **A description its edition gate refuses is a refused description** (kb/Work PB7384, PB7430). Below the edition that
+  introduced a national or boolean PICTURE, the floating-point edited PICTURE or a 2002/2014 usage, the entry is no
+  description of the targeted edition, so its introduction gate (COBOL0900) is its one report.
+  `DataDescriptionGates` holds the one mapping from a description to its construct (read by
+  `VersionConformancePass.GateDataItem` to report the gate, and by the binder to stand down). `PictureAnalyzer.Analyze`
+  and the picture-less usage synthesis bind such a description as `PicInfo.RefusedByGate`: the analysed profile marked
+  `IsRecovery`, naming the gate (`RefusingGate`, which `PicInfo.ConstructId` answers), so every screen above treats it as
+  having no category and no size, while statements that dispatch on its kind (a pointer, an object reference) still bind
+  it. The rules written about the construct are not asked: the §2023:13.16.3 SR8/SR10 usage screens
+  (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
+  DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
+  `EditionContext.GateRefuses`.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 

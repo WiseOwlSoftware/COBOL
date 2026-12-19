@@ -1455,6 +1455,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         var quoted = QuotedLiteral.In(nn);
         if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)
         {
+            // Below COBOL-2002 the literal is no literal of the edition: its format gate (LiteralScreen.GateFormat, an error
+            // wherever GateRefuses answers true) is its one report, and that refusal is carried into this value channel
+            // without a rule of its own; no rule about the operand it would be is asked (the gate first and alone; kb/Work
+            // PB7430).
+            if (ctx.Edition.GateRefuses(other.Class is LiteralClass.National
+                    ? WiseOwl.Cobol.Editions.Constructs.NationalLiteral2002 : WiseOwl.Cobol.Editions.Constructs.BooleanLiteral2002))
+                return BoundFailure.Carry<BoundExprError>($"literal '{text}' in a numeric context", unbuilt: false);
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
                 + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
