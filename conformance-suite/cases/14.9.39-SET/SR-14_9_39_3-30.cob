@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: Format 14 sets the capacity data item
+      *> itself: "Data-name-2 shall reference a data item defined in the
+      *> CAPACITY phrase of a dynamic-capacity-table format OCCURS
+      *> clause" (§2023:14.9.39.3 SR29), so SET WS-CAP TO n, not SET
+      *> TAB-ENTRY CAPACITY TO n.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETCAP.
        DATA DIVISION.
@@ -22,10 +27,10 @@
        PROCEDURE DIVISION.
            MOVE WS-CAP TO WS-OUT
            DISPLAY WS-OUT
-           SET TAB-ENTRY CAPACITY TO 5
+           SET WS-CAP TO 5
            MOVE WS-CAP TO WS-OUT
            DISPLAY WS-OUT
-           SET TAB-ENTRY CAPACITY TO 2
+           SET WS-CAP TO 2
            MOVE WS-CAP TO WS-OUT
            DISPLAY WS-OUT
            STOP RUN.

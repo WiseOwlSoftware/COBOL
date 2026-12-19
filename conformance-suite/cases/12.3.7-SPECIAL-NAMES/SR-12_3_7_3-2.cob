@@ -2,6 +2,7 @@
       *> id: SR-12_3_7_3-2
       *> rules: [SR-12.3.7.3-2]
       *> accept: {from: 2023}
+      *> requires: [A.4.2]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -10,6 +11,10 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the CURSOR and CRT STATUS clauses belong to
+      *> the optional screen handling module (Annex A.4.2), so the test
+      *> requires it: a compiler that does not claim the module is NOT
+      *> APPLICABLE.
        IDENTIFICATION DIVISION.
        CLASS-ID. GREETER.
        ENVIRONMENT DIVISION.

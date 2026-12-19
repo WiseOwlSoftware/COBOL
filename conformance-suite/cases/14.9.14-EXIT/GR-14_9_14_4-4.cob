@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: in Format 3 of PERFORM the phrase WHEN
+      *> EXCEPTION is followed by file-names or INPUT, OUTPUT, IO,
+      *> EXTEND; an exception-name follows WHEN directly
+      *> (§2023:14.9.28.2 Format 3), so WHEN EXCEPTION EC-SIZE named a
+      *> file.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. EXITPX.
 000300 DATA DIVISION.
@@ -23,7 +28,7 @@
 001100             EXIT PERFORM
 001200         END-IF
 001300         DISPLAY "B"
-001400     WHEN EXCEPTION EC-SIZE
+001400     WHEN EC-SIZE
 001500         DISPLAY "X"
 001600     FINALLY
 001700         DISPLAY "C"

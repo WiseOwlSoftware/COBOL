@@ -10,6 +10,12 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: "The VALUE clause shall not be specified if
+      *> a USAGE clause with a phrase of FUNCTION-POINTER ... is also
+      *> specified" (§2023:13.18.63.3 SR9), and the phrase is
+      *> FUNCTION-POINTER TO function-prototype-name-1
+      *> (§2023:13.18.60.2); the pointer starts null (§2023:13.18.63.4
+      *> GR4).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DOUBLEIT.
        DATA DIVISION.
@@ -27,7 +33,7 @@
            FUNCTION DOUBLEIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 FP USAGE FUNCTION-POINTER VALUE NULL.
+       01 FP USAGE FUNCTION-POINTER TO DOUBLEIT.
        01 W-IN PIC 9(3) VALUE 21.
        01 W-OUT PIC 9(3).
        PROCEDURE DIVISION.

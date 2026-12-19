@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: in Format 3 of PERFORM the phrase WHEN
+      *> EXCEPTION is followed by file-names or INPUT, OUTPUT, IO,
+      *> EXTEND; an exception-name follows WHEN directly
+      *> (§2023:14.9.28.2 Format 3), so WHEN EXCEPTION EC-I-O named a
+      *> file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSPERF.
        ENVIRONMENT DIVISION.
@@ -37,7 +42,7 @@
            PERFORM
                CLOSE F1
                CLOSE F2
-           WHEN EXCEPTION EC-I-O
+           WHEN EC-I-O
                DISPLAY "EXCEPTION"
            FINALLY
                DISPLAY "FINALLY"

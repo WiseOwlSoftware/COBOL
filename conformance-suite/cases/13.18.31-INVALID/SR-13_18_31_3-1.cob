@@ -10,15 +10,20 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the clause is INVALID WHEN condition-1
+      *> (§2023:13.18.31.2), and it sets the indicator invalid on
+      *> relation (§2023:13.18.31.4 GR3), so the status is reported ON
+      *> RELATION; the VALIDATE-STATUS entry lies outside the validated
+      *> record (§2023:14.9.50.3 SR3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 REC.
-          05 ITEM PIC 9 INVALID WHEN 5.
-          05 FLAG PIC X
-             VALIDATE-STATUS IS "B" WHEN ERROR ON CONTENT FOR ITEM
-             VALIDATE-STATUS IS "G" WHEN NO ERROR ON CONTENT
+          05 ITEM PIC 9 INVALID WHEN ITEM = 5.
+       01 FLAG PIC X
+             VALIDATE-STATUS IS "B" WHEN ERROR ON RELATION FOR ITEM
+             VALIDATE-STATUS IS "G" WHEN NO ERROR ON RELATION
              FOR ITEM.
        PROCEDURE DIVISION.
            MOVE 5 TO ITEM

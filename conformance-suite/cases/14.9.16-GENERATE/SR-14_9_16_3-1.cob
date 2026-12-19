@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: "The sum counter is signed, whether or not
+      *> the corresponding PICTURE clause has an operational sign"
+      *> (§2023:13.18.54.4 GR1), and the form a signed item takes on the
+      *> device is the implementor's (§2023:14.9.11.4 GR1): the total is
+      *> moved to an unsigned item before it is displayed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GENTEST.
        ENVIRONMENT DIVISION.
@@ -22,6 +27,7 @@
            REPORT IS RPT1.
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(3) VALUE 0.
+       01  WS-TOT PIC 9(4).
        REPORT SECTION.
        RD  RPT1
            CONTROL IS FINAL.
@@ -37,7 +43,8 @@
            GENERATE DET-LINE IN RPT1
            MOVE 7 TO WS-AMT
            GENERATE DET-LINE OF RPT1
-           DISPLAY TOT
+           MOVE TOT TO WS-TOT
+           DISPLAY WS-TOT
            TERMINATE RPT1
            CLOSE RPT-FILE
            DISPLAY "DONE"

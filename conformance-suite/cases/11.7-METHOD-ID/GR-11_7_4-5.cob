@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: "Within a class definition, the
+      *> working-storage section may be specified only in a factory
+      *> definition or an instance definition, but not in a method
+      *> definition" (§2023:13.5.3 SR1): the method's own ITEM-X is
+      *> declared in its LOCAL-STORAGE SECTION.
        IDENTIFICATION DIVISION.
        CLASS-ID. SHADOWC INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -25,7 +30,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOWX.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 ITEM-X PIC X(6) VALUE "METHOD".
        PROCEDURE DIVISION.
            DISPLAY ITEM-X

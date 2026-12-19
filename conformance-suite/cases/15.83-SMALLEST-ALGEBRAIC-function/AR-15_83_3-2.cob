@@ -10,6 +10,11 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the expected output. "The value returned is
+      *> equal to the positive algebraic value of smallest finite
+      *> magnitude that may be used to increment argument-1"
+      *> (§2023:15.83.4 RV2): +1 for S9(3) and +0.1 for S99V9, edited by
+      *> -9(3) and -99.9.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SMALG.
        OPTIONS.

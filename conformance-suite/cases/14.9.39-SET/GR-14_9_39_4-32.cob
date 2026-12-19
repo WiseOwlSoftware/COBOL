@@ -10,6 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the SET statement's numeric-content form is
+      *> Format 15, SET CONTENT OF identifier-14 TO ... (§2023:14.9.39.2
+      *> Format 15); without CONTENT OF the word is a reserved word
+      *> where an identifier is required.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETFFZ.
        DATA DIVISION.
@@ -19,8 +23,8 @@
        01 EA PIC +999.
        01 EB PIC 999.99.
        PROCEDURE DIVISION.
-           SET A TO FARTHEST-FROM-ZERO
-           SET B TO FARTHEST-FROM-ZERO
+           SET CONTENT OF A TO FARTHEST-FROM-ZERO
+           SET CONTENT OF B TO FARTHEST-FROM-ZERO
            MOVE A TO EA
            MOVE B TO EB
            DISPLAY EA

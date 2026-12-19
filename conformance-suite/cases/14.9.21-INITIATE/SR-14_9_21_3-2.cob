@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the report is global only when its RD says
+      *> so: "If GLOBAL is specified, report-name-1 and all its
+      *> constituent report groups ... are global" (§2023:13.14.4 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERPRG.
        ENVIRONMENT DIVISION.
@@ -21,7 +24,7 @@
        FD  RPT-FILE IS GLOBAL
            REPORT IS RPT1.
        REPORT SECTION.
-       RD  RPT1.
+       RD  RPT1 IS GLOBAL.
        01  DTL TYPE IS DETAIL LINE PLUS 1.
            05 COLUMN 1 PIC X(5) VALUE "HELLO".
        PROCEDURE DIVISION.

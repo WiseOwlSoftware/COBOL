@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: the SET statement's numeric-content form is
+      *> Format 15, SET CONTENT OF identifier-14 TO ... (§2023:14.9.39.2
+      *> Format 15); without CONTENT OF the word is a reserved word
+      *> where an identifier is required. Its SIGN phrase is SIGN
+      *> NEGATIVE, with no IS.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETINF.
        DATA DIVISION.
@@ -18,7 +23,7 @@
        01 G USAGE FLOAT-BINARY-64.
        PROCEDURE DIVISION.
            MOVE 1.0E+30 TO G
-           SET F TO FLOAT-INFINITY
+           SET CONTENT OF F TO FLOAT-INFINITY
            IF F IS POSITIVE
               DISPLAY "PLAIN POSITIVE"
            ELSE
@@ -29,7 +34,7 @@
            ELSE
               DISPLAY "PLAIN NOT GREATER"
            END-IF
-           SET F TO FLOAT-INFINITY SIGN IS NEGATIVE
+           SET CONTENT OF F TO FLOAT-INFINITY SIGN NEGATIVE
            IF F IS NEGATIVE
               DISPLAY "SIGNED NEGATIVE"
            ELSE

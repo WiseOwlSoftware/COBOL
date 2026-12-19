@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Corrected by hand: BY VALUE is an argument of Format 2
+      *> (program-prototype) only (§2023:14.9.4.2); the directly
+      *> contained program is called AS NESTED (§2023:14.9.4.3 SR15).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -17,7 +20,7 @@
        01 WS-NUM BINARY-LONG VALUE 5.
        01 WS-SHOW PIC 999.
        PROCEDURE DIVISION.
-           CALL "SUBP" USING BY VALUE WS-NUM
+           CALL "SUBP" AS NESTED USING BY VALUE WS-NUM
            MOVE WS-NUM TO WS-SHOW
            DISPLAY WS-SHOW
            STOP RUN.
