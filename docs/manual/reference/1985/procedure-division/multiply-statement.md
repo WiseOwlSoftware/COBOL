@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.6.20](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MULTIPLY statement multiplies numeric operands and stores the products. Format 1 multiplies each receiving item by
+one value and replaces the item with the product. Format 2 multiplies two values and stores the product in each item
+after GIVING, which may be a numeric edited item.
+
+The ROUNDED phrase rounds a result instead of truncating it, and the SIZE ERROR phrases let the program act when a
+result does not fit its receiving item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -53,23 +51,24 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.20.2](../../../../standard/1985/section-vi-6/#vi-6-20-2)). Every identifier refers to an elementary
+numeric item, except that in format 2 an identifier after GIVING may also be an elementary numeric edited item
+([§1985:VI.6.20.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr1)). Every literal is a numeric literal ([§1985:VI.6.20.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr2)).
 
-**General format**
+**The 18-digit limit.** For MULTIPLY the composite of operands is the item you get by lining up all the receiving items
+of the statement on their decimal points. It may hold no more than 18 digits ([§1985:VI.6.20.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr3)).
 
-- `1985-FMT-VI.6.20.2` [§1985:VI.6.20.2](../../../../standard/1985/section-vi-6/#vi-6-20-2): the general format (see Syntax)
+**What each format computes.**
 
-**Syntax rules**
+- Format 1 keeps literal-1 or the value of identifier-1 in a temporary item. It multiplies the first identifier-2 by
+  that value and replaces identifier-2 with the product, then does the same for each identifier-2 from left to right
+  ([§1985:VI.6.20.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr1)).
+- Format 2 multiplies literal-1 or identifier-1 by literal-2 or identifier-2 and stores the product in each
+  identifier-3 ([§1985:VI.6.20.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr2)). Neither factor changes.
 
-- `1985-SR-VI.6.20.3-1` [§1985:VI.6.20.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr1): Each identifier must refer to a numeric elementary item, except that in format 2 each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item.
-- `1985-SR-VI.6.20.3-2` [§1985:VI.6.20.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr2): Each literal must be a numeric literal.
-- `1985-SR-VI.6.20.3-3` [§1985:VI.6.20.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-20-3-sr3): The composite of operands, which is the hypothetical data item resulting from the superimposition of all receiving data items of a given statement aligned on their decimal points, must not contain more than 18 digits.
-
-**General rules**
-
-- `1985-GR-VI.6.20.4-1` [§1985:VI.6.20.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr1): When format 1 is used, literal-1 or the value of the data item referenced by identifier-1 is stored in a temporary data item. The value in this temporary data item is then multiplied by the value of the data item referenced by identifier-2. The value of the multiplier (the value of the data item referenced by identifier-2) is replaced by this product; similarly, the temporary data item is multiplied by each successive occurrence of identifier-2 in the left-to-right order in which identifier-2 is specified.
-- `1985-GR-VI.6.20.4-2` [§1985:VI.6.20.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr2): When format 2 is used, literal-1 or the value of the data item referenced by identifier-1 is multiplied by literal-2 or the value of the data item referenced by identifier-2 and the result is stored in the data items referenced by each identifier-3.
-- `1985-GR-VI.6.20.4-3` [§1985:VI.6.20.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr3): Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69 Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements.)
+**Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, overlapping operands, multiple
+results and the scope of END-MULTIPLY are described once for all statements ([§1985:VI.6.20.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr3)). See
+[Common phrases and rules for statements](../common-phrases/) and [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -81,7 +80,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The 1985 rules of MULTIPLY leave no point open that WiseOwl COBOL decides on its own. How a result that does not fit
+is stored when no SIZE ERROR phrase is written is on the [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -99,8 +99,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Format 1 multiplies Q1 and Q2 by RATE in turn ([§1985:VI.6.20.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr1)).
+Q1 becomes 15. The product for Q2 is 10.5; Q2 has no decimal places, and ROUNDED adds one to the low-order digit
+because the first excess digit is 5, so Q2 becomes 11
+([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)). Format 2 stores 3.75 × 3 in TOTAL and
+leaves COST unchanged ([§1985:VI.6.20.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MULDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE        PIC 9V9 VALUE 1.5.
+       01  Q1          PIC 999 VALUE 10.
+       01  Q2          PIC 999 VALUE 7.
+       01  COST        PIC 9V99 VALUE 3.75.
+       01  TOTAL       PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       SHOW-MULTIPLY.
+           MULTIPLY RATE BY Q1 Q2 ROUNDED.
+           DISPLAY "Q1=" Q1 " Q2=" Q2.
+           MULTIPLY COST BY 3 GIVING TOTAL.
+           DISPLAY "TOTAL=" TOTAL.
+           STOP RUN.
+```
+
+```text
+Q1=015 Q2=011
+TOTAL= 11.25
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

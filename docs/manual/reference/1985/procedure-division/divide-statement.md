@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.11](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DIVIDE statement divides one numeric operand into or by another and stores the quotient, and in formats 4 and 5
+the remainder too. Format 1 divides each receiving item by one value and replaces it with the quotient. Formats 2 and
+3 store the quotient of two values in each item after GIVING: format 2 is written divisor INTO dividend, format 3
+dividend BY divisor. Formats 4 and 5 are formats 2 and 3 with a single quotient and a REMAINDER item.
+
+The ROUNDED phrase rounds a quotient instead of truncating it, and the SIZE ERROR phrases let the program act when a
+result does not fit its receiving item or the divisor is zero.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -39,17 +38,14 @@ This general format is the transcription's. A writer has not yet checked it agai
 <u>Format 2</u>:
 
 <pre style="line-height:1">
-       ╭identifier-1╮        ╭identifier-2╮
-<u>DIVIDE</u> ┤            ├ <u>INTO</u>   ┤            ├
-       ╰literal-1   ╯        ╰literal-2   ╯
+       ╭ identifier-1 ╮      ╭ identifier-2 ╮
+<u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├
+       ╰ literal-1    ╯      ╰ literal-2    ╯
 
-    <u>GIVING</u>  {identifier-3 [<u>ROUNDED</u>]} …
-
-    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]
-
-    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]
-
-    [<u>END-DIVIDE</u>]
+<u>GIVING</u> { identifier-3 [ <u>ROUNDED</u> ] } …
+[ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]
+[ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]
+[ <u>END-DIVIDE</u> ]
 </pre>
 
 <u>Format 3</u>:
@@ -65,69 +61,80 @@ This general format is the transcription's. A writer has not yet checked it agai
 [ <u>END-DIVIDE</u> ]
 </pre>
 
-<pre style="line-height:1">
-Nucleus - DIVIDE
-</pre>
+║<u>Format 4</u>:║
 
 <pre style="line-height:1">
-╔<u>Format 4</u>:                                                               ╗
-║                                                                        ║
-║<u>DIVIDE</u> ╭identifier-1╮ <u>INTO</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║
-║       ┤            ├      ┤            ├                               ║
-║       ╰literal-1   ╯      ╰literal-2   ╯                               ║
-║                                                                        ║
-║    <u>REMAINDER</u> identifier-4                                              ║
-║                                                                        ║
-║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                              ║
-║                                                                        ║
-║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                          ║
-║                                                                        ║
-╚    [<u>END-DIVIDE</u>]                                                        ╝
+╔        ╭ identifier-1 ╮      ╭ identifier-2 ╮                                  ╗
+║ <u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
+║        ╰ literal-1    ╯      ╰ literal-2    ╯                                  ║
+║                                                                               ║
+║ <u>REMAINDER</u> identifier-4                                                       ║
+║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                      ║
+║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                  ║
+╚ [ <u>END-DIVIDE</u> ]                                                               ╝
 </pre>
 
+║<u>Format 5</u>:║
+
 <pre style="line-height:1">
-╔<u>Format 5</u>:                                                             ╗
-║                                                                      ║
-║<u>DIVIDE</u> ╭identifier-1╮ <u>BY</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║
-║       ┤            ├    ┤            ├                               ║
-║       ╰literal-1   ╯    ╰literal-2   ╯                               ║
-║                                                                      ║
-║    <u>REMAINDER</u> identifier-4                                            ║
-║                                                                      ║
-║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                            ║
-║                                                                      ║
-║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                        ║
-║                                                                      ║
-╚    [<u>END-DIVIDE</u>]                                                      ╝
+╔        ╭ identifier-1 ╮    ╭ identifier-2 ╮                                  ╗
+║ <u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
+║        ╰ literal-1    ╯    ╰ literal-2    ╯                                  ║
+║                                                                             ║
+║ <u>REMAINDER</u> identifier-4                                                     ║
+║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                    ║
+║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                ║
+╚ [ <u>END-DIVIDE</u> ]                                                             ╝
 </pre>
+
+Formats 4 and 5 are boxed: they belong to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so the REMAINDER phrase is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.11.2](../../../../standard/1985/section-vi-6/#vi-6-11-2)). Every identifier refers to an elementary
+numeric item, except that an identifier in the GIVING or REMAINDER phrase may also be an elementary numeric edited item
+([§1985:VI.6.11.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr1)). Every literal is a numeric literal ([§1985:VI.6.11.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr2)).
 
-**General format**
+**The 18-digit limit.** For DIVIDE the composite of operands is the item you get by lining up all the receiving items
+of the statement, except the REMAINDER item, on their decimal points. It may hold no more than 18 digits
+([§1985:VI.6.11.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr3)).
 
-- `1985-FMT-VI.6.11.2` [§1985:VI.6.11.2](../../../../standard/1985/section-vi-6/#vi-6-11-2): the general format (see Syntax)
+**What each format computes.**
 
-**Syntax rules**
+- Format 1 keeps literal-1 or the value of identifier-1 in a temporary item. It divides that value into the first
+  identifier-2 and replaces identifier-2 with the quotient, then does the same for each identifier-2 from left to
+  right ([§1985:VI.6.11.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr1)).
+- Format 2 divides literal-1 or identifier-1 into literal-2 or identifier-2 and stores the quotient in each
+  identifier-3 ([§1985:VI.6.11.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr2)).
+- Format 3 divides literal-1 or identifier-1 by literal-2 or identifier-2 and stores the quotient in each identifier-3
+  ([§1985:VI.6.11.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr3)).
+- Format 4 divides as format 2 does and stores the quotient in identifier-3. It then calculates the remainder and
+  stores it in identifier-4. A subscript of identifier-4 is evaluated immediately before the remainder is stored
+  ([§1985:VI.6.11.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr4)).
+- Format 5 divides as format 3 does and then continues as format 4 ([§1985:VI.6.11.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr5)).
 
-- `1985-SR-VI.6.11.3-1` [§1985:VI.6.11.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr1): Each identifier must refer to an elementary numeric item, except that any identifier associated with the GIVING or REMAINDER phrase must refer to either an elementary numeric item or an elementary numeric edited item.
-- `1985-SR-VI.6.11.3-2` [§1985:VI.6.11.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr2): Each literal must be a numeric literal.
-- `1985-SR-VI.6.11.3-3` [§1985:VI.6.11.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-11-3-sr3): The composite of operands, which is the hypothetical data item resulting from the superimposition of all receiving data items (except the REMAINDER data item) of a given statement aligned on their decimal points, must not contain more than 18 digits.
+**The remainder.** The remainder is the dividend minus the product of the quotient and the divisor
+([§1985:VI.6.11.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr6)). The quotient in that product is an intermediate item with the same number of digits, the
+same decimal point position and the same sign or lack of sign as identifier-3. When identifier-3 is numeric edited,
+the intermediate item holds the unedited quotient. When ROUNDED is written, the intermediate item holds the quotient
+truncated, not rounded, so ROUNDED changes identifier-3 but not the remainder. The remainder is then aligned on its
+decimal point and truncated, never rounded, to fit identifier-4 ([§1985:VI.6.11.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr7)).
 
-**General rules**
+**Size errors with a remainder.** With ON SIZE ERROR in format 4 or 5 ([§1985:VI.6.11.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr8)):
 
-- `1985-GR-VI.6.11.4-1` [§1985:VI.6.11.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr1): When format 1 is used, literal-1 or the value of the data item referenced by identifier-1 is stored in a temporary data item. The value in this temporary data item is then divided into the value of the data item referenced by identifier-2. The value of the dividend (the value of the data item referenced by identifier-2) is replaced by this quotient; similarly, the temporary data item is divided into each successive occurrence of identifier-2 in the left-to-right order in which identifier-2 is specified.
-- `1985-GR-VI.6.11.4-2` [§1985:VI.6.11.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr2): When format 2 is used, literal-1 or the value of the data item referenced by identifier-1 is divided into literal-2 or the value of the data item referenced by identifier-2 and the result is stored in each data item referenced by identifier-3.
-- `1985-GR-VI.6.11.4-3` [§1985:VI.6.11.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr3): When format 3 is used, literal-1 or the value of the data item referenced by identifier-1 is divided by literal-2 or the value of the data item referenced by identifier-2 and the result is stored in each data item referenced by identifier-3.
-- `1985-GR-VI.6.11.4-4` [§1985:VI.6.11.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr4): When format 4 is used, literal-1 or the value of the data item referenced by identifier-1 is divided into literal-2 or the value of the data item referenced by identifier-2 and the result is stored in the data item referenced by identifier-3. The remainder is then calculated and the result is stored in the data item referenced by identifier-4. If identifier-4 is subscripted, the subscript is evaluated immediately before the remainder is stored in the data item referenced by identifier-4.
-- `1985-GR-VI.6.11.4-5` [§1985:VI.6.11.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr5): When format 5 is used, literal-1 or the value of the data item referenced by identifier-1 is divided by literal-2 or the value of the data item referenced by identifier-2 and the division operation continues as specified for format 4 above.
-- `1985-GR-VI.6.11.4-6` [§1985:VI.6.11.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr6): Formats 4 and 5 are used when a remainder from the division operation is desired, namely identifier-4. The remainder in COBOL is defined as the result of subtracting the product of the quotient (identifier-3) and the divisor from the dividend. If identifier-3 is defined as a numeric edited item, the quotient used to calculate the remainder is an intermediate field which contains the unedited quotient. If ROUNDED is specified, the quotient used to calculate the remainder is an intermediate field which contains the quotient of the DIVIDE statement, truncated rather than rounded. This intermediate field is defined as a numeric field which contains the same number of digits, the same decimal point location, and the same presence or absence of a sign as the quotient (identifier-3).
-- `1985-GR-VI.6.11.4-7` [§1985:VI.6.11.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr7): In formats 4 and 5, the accuracy of the REMAINDER data item (identifier-4) is defined by the calculation described above. Appropriate decimal alignment and truncation (not rounding) will be performed for the value of the data item referenced by identifier-4, as needed.
-- `1985-GR-VI.6.11.4-8` [§1985:VI.6.11.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr8): When the ON SIZE ERROR phrase is used in formats 4 and 5, the following rules pertain: a. If the size error occurs on the quotient, no remainder calculation is meaningful. Thus, the contents of the data items referenced by both identifier-3 and identifier-4 will remain unchanged. b. If the size error occurs in the remainder, the content of the data item referenced by identifier-4 remains unchanged. However, as with other instances of multiple results of arithmetic statements, the user will have to do his own analysis to recognize which situation has actually occurred.
-- `1985-GR-VI.6.11.4-9` [§1985:VI.6.11.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr9): Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements. See also general rules 6 through 8 for a presentation of the ROUNDED phrase and the ON SIZE ERROR phrase as they pertain to formats 4 and 5.)
+- If the size error is in the quotient, no remainder is calculated, and identifier-3 and identifier-4 both keep their
+  values.
+- If the size error is in the remainder, identifier-4 keeps its value. The program cannot tell from the phrase alone
+  which of the two cases happened, as with other statements that have more than one result.
+
+**Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, overlapping operands, multiple
+results and the scope of END-DIVIDE are described once for all statements ([§1985:VI.6.11.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr9)). See
+[Common phrases and rules for statements](../common-phrases/), where division by zero is a size error condition, and
+[Statements and sentences](../statements-and-sentences/). For formats 4 and 5, GR9 points to the remainder rules
+above for ROUNDED and ON SIZE ERROR.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -147,7 +154,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The 1985 rules of DIVIDE leave no point open that WiseOwl COBOL decides on its own. How a result that does not fit is
+stored when no SIZE ERROR phrase is written is on the [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -166,8 +174,45 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Format 1 divides 4 into AMOUNT, which becomes 2.5
+([§1985:VI.6.11.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr1)). WiseOwl COBOL displays a numeric item
+with its decimal point, so DISPLAY shows `02.5` (the conformance entry DOC-A.1-56 describes the form). Format 5
+divides 19 by 5. The quotient 3.8 is rounded to 4 in QUOTIENT, but the remainder is computed with the truncated
+quotient 3: 19 − 3 × 5 = 4 ([§1985:VI.6.11.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr6)). Division
+by zero is a size error condition, so the ON SIZE ERROR phrase runs and AMOUNT keeps its value
+([§1985:VI.6.4.2 GR2](../../../../standard/1985/section-vi-6/#vi-6-4-2-gr2),
+[§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2-p2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIVDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT      PIC 99V9 VALUE 10.
+       01  DIVISOR     PIC 9 VALUE 0.
+       01  QUOTIENT    PIC 99.
+       01  REMAINING   PIC 99.
+       PROCEDURE DIVISION.
+       SHOW-DIVIDE.
+           DIVIDE 4 INTO AMOUNT.
+           DISPLAY "AMOUNT=" AMOUNT.
+           DIVIDE 19 BY 5 GIVING QUOTIENT ROUNDED
+               REMAINDER REMAINING.
+           DISPLAY "QUOTIENT=" QUOTIENT " REMAINDER=" REMAINING.
+           DIVIDE DIVISOR INTO AMOUNT
+               ON SIZE ERROR DISPLAY "DIVISION BY ZERO"
+               NOT ON SIZE ERROR DISPLAY "DIVIDED"
+           END-DIVIDE.
+           DISPLAY "AMOUNT=" AMOUNT.
+           STOP RUN.
+```
+
+```text
+AMOUNT=02.5
+QUOTIENT=04 REMAINDER=04
+DIVISION BY ZERO
+AMOUNT=02.5
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

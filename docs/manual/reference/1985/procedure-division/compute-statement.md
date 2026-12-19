@@ -11,53 +11,48 @@ Defined in Nucleus module ([§1985:VI.6.8](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The COMPUTE statement evaluates an [arithmetic expression](../arithmetic-expressions/) and stores its value in one or
+more data items. Use it when a calculation combines several operations, or when the result goes to a numeric edited
+item, without the intermediate items that ADD, SUBTRACT, MULTIPLY and DIVIDE would need.
+
+The ROUNDED phrase rounds a result instead of truncating it, and the SIZE ERROR phrases let the program act when a
+result does not fit its receiving item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
-╔<u>COMPUTE</u> {identifier-1 [<u>ROUNDED</u>]} …    =  arithmetic-expression-1 ╗
+╔ <u>COMPUTE</u> { identifier-1 [ <u>ROUNDED</u> ] } … = arithmetic-expression-1 ╗
 ║                                                                 ║
-║   [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                        ║
-║                                                                 ║
-║   [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                    ║
-║                                                                 ║
-╚   [<u>END-COMPUTE</u>]                                                 ╝
+║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                        ║
+║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                    ║
+╚ [ <u>END-COMPUTE</u> ]                                                 ╝
 </pre>
+
+The whole COMPUTE statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)).
+WiseOwl COBOL implements the high level, so COMPUTE is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What COMPUTE does.** The COMPUTE statement assigns the value of an arithmetic expression to one or more data items
+([§1985:VI.6.8.1 p1](../../../../standard/1985/section-vi-6/#vi-6-8-1-p1)). The general format is shown under Syntax ([§1985:VI.6.8.2](../../../../standard/1985/section-vi-6/#vi-6-8-2)). Each identifier-1 refers to an
+elementary numeric item or an elementary numeric edited item ([§1985:VI.6.8.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-8-3-sr1)).
 
-**General rules**
+**Evaluation and storing.** An expression that is a single identifier or literal sets each identifier-1 to that value
+([§1985:VI.6.8.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr1)). When more than one identifier-1 is written before the equal sign, the expression is evaluated
+once and that value is stored in each of them ([§1985:VI.6.8.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr2)). Each receiver is rounded or truncated on its
+own, by its own ROUNDED phrase.
 
-- `1985-GR-VI.6.8.1-p1` [§1985:VI.6.8.1 p1](../../../../standard/1985/section-vi-6/#vi-6-8-1-p1): The COMPUTE statement assigns to one or more data items the value of an arithmetic expression.
+**No composite limit.** COMPUTE combines operations without the composite-of-operands and receiving-item limits of
+ADD, SUBTRACT, MULTIPLY and DIVIDE ([§1985:VI.6.8.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr3)). The implementor states the techniques it uses to evaluate
+arithmetic expressions, such as the precision of intermediate results.
 
-**General format**
-
-- `1985-FMT-VI.6.8.2` [§1985:VI.6.8.2](../../../../standard/1985/section-vi-6/#vi-6-8-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.8.3-1` [§1985:VI.6.8.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-8-3-sr1): Identifier-1 must reference either an elementary numeric item or an elementary numeric edited item.
-
-**General rules**
-
-- `1985-GR-VI.6.8.4-1` [§1985:VI.6.8.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr1): An arithmetic expression consisting of a single identifier or literal provides a method of setting the value of the data item referenced by identifier-1 equal to the literal or the value of the data item referenced by the single identifier.
-- `1985-GR-VI.6.8.4-2` [§1985:VI.6.8.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr2): If more than one identifier is specified for the result of the operation, that is preceding =, the value of the arithmetic expression is developed, and then this value is stored as the new value of each of the data items referenced by identifier-1.
-- `1985-GR-VI.6.8.4-3` [§1985:VI.6.8.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr3): The COMPUTE statement allows the user to combine arithmetic operations without the restrictions on composite of operands and/or receiving data items imposed by the arithmetic statements ADD, SUBTRACT, MULTIPLY, and DIVIDE. Thus, each implementor will indicate the techniques used in handling arithmetic expressions.
-- `1985-GR-VI.6.8.4-4` [§1985:VI.6.8.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr4): Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements.)
+**Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, overlapping operands, multiple
+results and the scope of END-COMPUTE are described once for all statements ([§1985:VI.6.8.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr4)). See
+[Common phrases and rules for statements](../common-phrases/) and [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,7 +66,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no COBOL-85 entry of its own for COMPUTE. The decisions that apply to every
+arithmetic expression are on the [arithmetic expressions](../arithmetic-expressions/) page, and those for the ROUNDED
+and SIZE ERROR phrases on the [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +86,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The expression (7 + 3) × 2 / 3 is evaluated once and its value, 6.666…, is stored in both receivers
+([§1985:VI.6.8.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-8-4-gr2)). EXACT has two decimal places and
+ROUNDED, so the excess 666… rounds it up to 6.67. WHOLE has no ROUNDED phrase, so the fraction is truncated and it
+holds 6 ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMPDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A           PIC 99 VALUE 7.
+       01  B           PIC 99 VALUE 3.
+       01  EXACT       PIC Z9.99.
+       01  WHOLE       PIC Z9.
+       PROCEDURE DIVISION.
+       SHOW-COMPUTE.
+           COMPUTE EXACT ROUNDED WHOLE = (A + B) * 2 / 3.
+           DISPLAY "EXACT=" EXACT " WHOLE=" WHOLE.
+           STOP RUN.
+```
+
+```text
+EXACT= 6.67 WHOLE= 6
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
