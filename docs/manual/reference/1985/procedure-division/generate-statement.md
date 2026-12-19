@@ -11,18 +11,16 @@ Defined in Report Writer module ([§1985:XIII.4.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The GENERATE statement drives a report. Each execution gives the RWCS one more set of data: the RWCS checks the
+control data items for a control break, presents the footings and headings the break calls for, adds into the sum
+counters, and presents a detail line. GENERATE data-name presents the named detail report group. GENERATE report-name
+does all of that except presenting a detail; a report produced only that way is a summary report.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
          ╭ data-name-1   ╮
@@ -34,26 +32,38 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is above ([§1985:XIII.4.3.2](../../../../standard/1985/section-xiii/#xiii-4-3-2)).
 
-**General format**
+**The operand.** Data-name-1 must name a detail report group, and may be qualified by a report-name
+([§1985:XIII.4.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr1)). Report-name-1 may be used only if its report description has a CONTROL
+clause, not more than one detail report group, and at least one body group
+([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)).
 
-- `1985-FMT-XIII.4.3.2` [§1985:XIII.4.3.2](../../../../standard/1985/section-xiii/#xiii-4-3-2): the general format (see Syntax)
+**Detail and summary processing.** GENERATE data-name-1 makes the RWCS perform detail processing for the named detail
+report group, which normally presents it ([§1985:XIII.4.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr2)). GENERATE report-name-1 makes the
+RWCS perform summary processing. If every GENERATE statement executed for a report names the report, the result is a
+summary report, in which no detail report group is presented ([§1985:XIII.4.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr1)).
 
-**Syntax rules**
+**Control values.** The first GENERATE statement for a report saves the values of the control data items. Later
+GENERATE statements compare the control data items with the saved values to find a control break; at each break the RWCS
+saves the new values and compares with those from then on ([§1985:XIII.4.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr3)).
 
-- `1985-SR-XIII.4.3.3-1` [§1985:XIII.4.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr1): Data-name-1 must name a type detail report group and may be qualified by a report-name.
-- `1985-SR-XIII.4.3.3-2` [§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2): Report-name-1 may be used only if the referenced report description contains: a. A CONTROL clause, and b. Not more than one detail report group, and c. At least one body group.
+**The first GENERATE.** The first GENERATE statement for a report processes, in this order and where the report defines
+them, the report heading, the page heading, every control heading from major to minor, and then the detail (or, for
+GENERATE report-name-1, the detail steps that summary processing performs)
+([§1985:XIII.4.3.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr5)).
 
-**General rules**
+**Each later GENERATE.** A later GENERATE statement first tests for a control break, by the rules of the relation
+condition. If there is a break, the RWCS lets the control footing USE procedures and SOURCE clauses see the control
+values that caused the break, processes the control footings from minor to major, and then the control headings from
+major to minor. It processes only the footings and headings that are not more major than the highest level of the
+break. Then it processes the detail as for the first GENERATE ([§1985:XIII.4.3.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr6)).
 
-- `1985-GR-XIII.4.3.4-1` [§1985:XIII.4.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr1): In response to a GENERATE report-name-1 statement, the report writer control system performs summary processing. If all of the GENERATE statements that are executed for a report are of the form GENERATE report-name-1, then the report that is produced is called a summary report. A summary report is one in which no detail report group is presented.
-- `1985-GR-XIII.4.3.4-2` [§1985:XIII.4.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr2): In response to a GENERATE data-name-1 statement, the report writer control system performs detail processing that includes certain processing that is specific for the detail report group designated by the GENERATE statement. Normally, the execution of a GENERATE data-name-1 statement causes the report writer control system to present the designated detail report group.
-- `1985-GR-XIII.4.3.4-3` [§1985:XIII.4.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr3): During the execution of the chronologically first GENERATE statement for a given report, the report writer control system saves the values within the control data items. During the execution of the second and subsequent GENERATE statements for the same report, and until a control break is detected, the report writer control system utilizes this set of control values to determine whether a control break has occurred. When a control break occurs, the report writer control system saves the new set of control values, which it thereafter uses to sense for a control break until another control break occurs.
-- `1985-GR-XIII.4.3.4-4` [§1985:XIII.4.3.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr4): During report presentation, an automatic function of the report writer control system is to process page heading and page footing report groups, if defined, when the report writer control system must advance the report to a new page for the purpose of presenting a body group. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.4.3.4-5` [§1985:XIII.4.3.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr5): When the chronologically first GENERATE statement for a given report is executed, the report writer control system processes, in order, the report groups that are named below, provided that such report groups are defined within the report description. The report writer control system also processes page heading and page footing report groups as described in general rule 4. The actions taken by the report writer control system when it processes each type of report group are explained under the appropriate paragraph. (See page XIII-55, The TYPE Clause.) a. The report heading report group is processed. b. The page heading report group is processed. c. ALL control heading report groups are processed from major to minor. d. If a GENERATE data-name-1 statement is being executed, the processing for the designated detail report group is performed. If a GENERATE report-name-1 statement is being executed, certain of the steps that are involved in the processing of a detail report group are performed. (See page XIII-55, The TYPE Clause.)
-- `1985-GR-XIII.4.3.4-6` [§1985:XIII.4.3.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr6): When a GENERATE statement other than the chronologically first is executed for a given report, the report writer control system performs the steps enumerated below, as applicable. The report writer control system also processes page heading and page footing report groups as described in general rule 4. The actions taken by the report writer control system when it processes each type of report group are explained under the appropriate paragraph. (See page XIII-55, The TYPE Clause.) a. Sense for control break. The rules for determining the equality of control data items are the same as those specified for relation conditions. If a control break has occurred then: 1\) Enable the control footing USE procedures and control footing SOURCE clauses to access the control data item values that the report writer control system used to detect a given control break. (See page XIII-55, The TYPE Clause.) 2\) Process the control footing report groups in the order minor to major. Only control footing report groups that are not more major than the highest level at which a control break occurred are processed. 3\) Process the control heading report groups in the order major to minor. Only the control heading report groups that are not more major than the highest level at which a control break occurred are processed. b. If a GENERATE data-name-1 statement is being executed, the processing for the designated detail report group is performed. If a GENERATE report-name-1 statement is being executed, certain of the steps that are involved in the processing of a detail report group are performed. (See page XIII-55, The TYPE Clause.)
-- `1985-GR-XIII.4.3.4-7` [§1985:XIII.4.3.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr7): GENERATE statements for a report can be executed only after an INITIATE statement for the report has been executed and before a TERMINATE statement for the report has been executed.
+**Pages.** When the RWCS must advance to a new page to present a body group, it also processes the page footing and
+page heading report groups, if the report defines them ([§1985:XIII.4.3.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr4)).
+
+**When GENERATE may run.** GENERATE statements for a report may be executed only after an INITIATE statement for it and
+before the TERMINATE statement for it ([§1985:XIII.4.3.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr7)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -70,7 +80,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+The 1985 text processes GENERATE report-name for a report with exactly one detail report group "as though a GENERATE
+data-name statement were being executed" ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)), so the RWCS adds into the sum counters for that detail and runs its USE BEFORE
+REPORTING procedure, without presenting it. For a report with several detail groups GENERATE report-name names none:
+only the SUM operands without an UPON phrase are added, and no detail's USE procedure runs (**D-RW-85**, item d).
 
+At `--std 85`, a detail report group whose presentation a SUPPRESS statement inhibits does not use up its GROUP INDICATE
+occasion: only a GENERATE that presents the detail does (**D-RW-85**, item c).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -88,8 +104,91 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+This is the region report of the [Report Writer concepts](../../concepts/report-writer-concepts/) page with one change:
+each GENERATE names the report instead of the detail. The report has a CONTROL clause, one detail group and body groups,
+so GENERATE report-name is allowed ([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)). The RWCS still detects the control
+breaks and adds each amount into the region total, but presents no detail lines: the result is a summary report
+([§1985:XIII.4.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr1), [§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWSUMM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWSUMM.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWSUMM.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  SALES-DATA.
+           05  FILLER         PIC X(20) VALUE "N100N250S075S300S025".
+       01  SALES-TABLE REDEFINES SALES-DATA.
+           05  SALE OCCURS 5 TIMES.
+               10  SALE-REGION    PIC X.
+               10  SALE-AMOUNT    PIC 999.
+       01  WS-REGION          PIC X.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL WS-REGION.
+       01  TYPE CONTROL HEADING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "REGION".
+           05  COLUMN 8  PIC X     SOURCE WS-REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC ZZ9   SOURCE WS-AMOUNT.
+       01  TYPE CONTROL FOOTING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "TOTAL".
+           05  REGION-TOTAL COLUMN 7 PIC ZZZ9 SUM WS-AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "GRAND".
+           05  COLUMN 7  PIC ZZZ9  SUM REGION-TOTAL.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE SALE-REGION (I) TO WS-REGION
+               MOVE SALE-AMOUNT (I) TO WS-AMOUNT
+               GENERATE SALES-REPORT
+           END-PERFORM.
+           TERMINATE SALES-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+REGION N
+TOTAL  350
+REGION S
+TOTAL  400
+GRAND  750
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

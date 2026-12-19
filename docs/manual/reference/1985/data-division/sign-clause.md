@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.12](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SIGN clause states where the operational sign of a signed numeric DISPLAY item sits and how it is stored. A program
+uses it when the sign's position matters outside the program: in a record exchanged with another system, or in a field
+a person reads. Without the clause the implementor chooses the position and the representation.
+
+With SEPARATE CHARACTER the sign takes a character position of its own and is a `+` or a `-`. Without it the sign
+shares the first or last digit position.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ### Nucleus module ([§1985:VI.5.12.2](../../../../standard/1985/section-vi-5/#vi-5-12-2))
 
 <pre style="line-height:1">
@@ -35,56 +33,75 @@ This general format is the transcription's. A writer has not yet checked it agai
 ### Report Writer module ([§1985:XIII.3.17.2](../../../../standard/1985/section-xiii/#xiii-3-17-2))
 
 <pre style="line-height:1">
-[<u>SIGN</u> IS]  {<u>LEADING</u>  } <u>SEPARATE</u> CHARACTER
-         { <u>TRAILING</u> }
+            ╭ <u>LEADING</u>  ╮
+[ <u>SIGN</u> IS ] ┤          ├ <u>SEPARATE</u> CHARACTER
+            ╰ <u>TRAILING</u> ╯
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
-
 ### Nucleus module ([§1985:VI.5.12](../../../../standard/1985/section-vi-5/#vi-5-12))
 
-**General format**
+The general format is [§1985:VI.5.12.2](../../../../standard/1985/section-vi-5/#vi-5-12-2) (see Syntax).
 
-- `1985-FMT-VI.5.12.2` [§1985:VI.5.12.2](../../../../standard/1985/section-vi-5/#vi-5-12-2): the general format (see Syntax)
+**Where the clause may appear.** You write the SIGN clause on a numeric entry whose PICTURE contains `S`, or on a group
+item that contains at least one such entry
+([§1985:VI.5.12.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr1)). Every numeric entry the clause applies
+to must have usage DISPLAY, written or by default
+([§1985:VI.5.12.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr2)). When a file description entry has a
+CODE-SET clause, every signed numeric entry of that file must have SIGN IS SEPARATE
+([§1985:VI.5.12.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr3)).
 
-**Syntax rules**
+**What the clause applies to.** The clause states the position and representation of the operational sign of the entry
+it is written on, or of each numeric entry subordinate to the group it is written on. It affects only entries whose
+PICTURE contains `S`. The `S` says that a sign is present, not where it is or how it looks
+([§1985:VI.5.12.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr1)). A SIGN clause on a subordinate group
+takes precedence over its containing group's clause for that subordinate group
+([§1985:VI.5.12.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr2)), and a SIGN clause on a subordinate
+elementary entry takes precedence for that entry
+([§1985:VI.5.12.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr3)).
 
-- `1985-SR-VI.5.12.3-1` [§1985:VI.5.12.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr1): The SIGN clause may be specified only for a numeric data description entry whose PICTURE contains the character 'S', or a group item containing at least one such numeric data description entry.
-- `1985-SR-VI.5.12.3-2` [§1985:VI.5.12.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr2): The numeric data description entries to which the SIGN clause applies must be described, implicitly or explicitly, as USAGE IS DISPLAY.
-- `1985-SR-VI.5.12.3-3` [§1985:VI.5.12.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-12-3-sr3): If the CODE-SET clause is specified in a file description entry, any signed numeric data description entries associated with that file description entry must be described with the SIGN IS SEPARATE clause.
+**Without a SIGN clause.** A signed entry that no SIGN clause reaches still has an operational sign, but the implementor
+defines its position and representation, and the rules below for LEADING, TRAILING and SEPARATE do not apply
+([§1985:VI.5.12.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr4)).
 
-**General rules**
+**LEADING or TRAILING without SEPARATE CHARACTER**
+([§1985:VI.5.12.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr5)):
 
-- `1985-GR-VI.5.12.4-1` [§1985:VI.5.12.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr1): The optional SIGN clause, if present, specifies the position and the mode of representation of the operational sign for the numeric data description entry to which it applies, or for each numeric data description entry subordinate to the group to which it applies. The SIGN clause applies only to numeric data description entries whose PICTURE contains the character 'S'; the 'S' indicates the presence of, but neither the representation nor, necessarily, the position of the operational sign.
-- `1985-GR-VI.5.12.4-2` [§1985:VI.5.12.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr2): If a SIGN clause is specified in a group item subordinate to a group item for which a SIGN clause is specified, the SIGN clause specified in the subordinate group item takes precedence for that subordinate group item.
-- `1985-GR-VI.5.12.4-3` [§1985:VI.5.12.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr3): If a SIGN clause is specified in an elementary numeric data description entry subordinate to a group item for which a SIGN clause is specified, the SIGN clause specified in the subordinate elementary numeric data description entry takes precedence for that elementary numeric data item.
-- `1985-GR-VI.5.12.4-4` [§1985:VI.5.12.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr4): A numeric data description entry whose PICTURE contains the character 'S', but to which no optional SIGN clause applies, has an operational sign, but neither the representation, nor, necessarily, the position of the operational sign is specified by the character 'S'. In this (default) case, the implementor will define the position and representation of the operational sign. General rules 5 through 7 do not apply to such signed numeric data items.
-- `1985-GR-VI.5.12.4-5` [§1985:VI.5.12.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr5): If the optional SEPARATE CHARACTER phrase is not present, then: a. The operational sign will be presumed to be associated with the leading (or, respectively, trailing) digit position of the elementary numeric data item. b. The letter 'S' in a PICTURE character-string is not counted in determining the size of the item (in terms of standard data format characters). c. The implementor defines what constitutes valid sign(s) for data items.
-- `1985-GR-VI.5.12.4-6` [§1985:VI.5.12.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr6): If the optional SEPARATE CHARACTER phrase is present, then: a. The operational sign will be presumed to be the leading (or, respectively, trailing) character position of the elementary numeric data item; this character position is not a digit position. b. The letter 'S' in a PICTURE character-string is counted in determining the size of the item (in terms of standard data format characters). c. The operational signs for positive and negative are the standard data format characters '+' and '-', respectively.
-- `1985-GR-VI.5.12.4-7` [§1985:VI.5.12.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr7): Every numeric data description entry whose PICTURE contains the character 'S' is a signed numeric data description entry. If a SIGN clause applies to such an entry and conversion is necessary for purposes of computation or comparisons, conversion takes place automatically.
+- The sign is associated with the leading or trailing digit position.
+- The `S` does not count in the size of the item, so `PIC S9(3) SIGN LEADING` is three characters.
+- The implementor defines which signs are valid.
+
+**LEADING or TRAILING with SEPARATE CHARACTER**
+([§1985:VI.5.12.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr6)):
+
+- The sign is the leading or trailing character position, and that position holds no digit.
+- The `S` counts in the size of the item, so `PIC S9(3) SIGN LEADING SEPARATE` is four characters.
+- The sign is `+` for positive and `-` for negative.
+
+**Computation.** Every entry whose PICTURE contains `S` is signed. When a SIGN clause applies and an operation needs
+another representation for computing or comparing, the conversion is automatic
+([§1985:VI.5.12.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr7)).
 
 ### Report Writer module ([§1985:XIII.3.17](../../../../standard/1985/section-xiii/#xiii-3-17))
 
-**General format**
+In a report group description entry the general format is
+[§1985:XIII.3.17.2](../../../../standard/1985/section-xiii/#xiii-3-17-2), and SEPARATE CHARACTER is required
+([§1985:XIII.3.17.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr3)). The entry must be numeric with `S`
+in its PICTURE ([§1985:XIII.3.17.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr1)); this module's rule
+does not admit a group SIGN clause. Its usage must be DISPLAY
+([§1985:XIII.3.17.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr2)).
 
-- `1985-FMT-XIII.3.17.2` [§1985:XIII.3.17.2](../../../../standard/1985/section-xiii/#xiii-3-17-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.17.3-1` [§1985:XIII.3.17.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr1): The SIGN clause may be specified only for a numeric data description entry whose PICTURE contains the character 'S'.
-- `1985-SR-XIII.3.17.3-2` [§1985:XIII.3.17.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr2): The numeric data description entries to which the SIGN clause applies must be described, implicitly or explicitly, as USAGE IS DISPLAY.
-- `1985-SR-XIII.3.17.3-3` [§1985:XIII.3.17.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-17-3-sr3): When the SIGN clause is included in a report group description entry, the SEPARATE CHARACTER phrase must be specified.
-
-**General rules**
-
-- `1985-GR-XIII.3.17.4-1` [§1985:XIII.3.17.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr1): The optional SIGN clause, if present, specifies the position and the mode of representation of the operational sign for the numeric data description entry to which it applies. The SIGN clause applies only to numeric data description entries whose PICTURE contains the character 'S'; the 'S' indicates the presence of, but neither the representation nor, necessarily, the position of the operational sign.
-- `1985-GR-XIII.3.17.4-2` [§1985:XIII.3.17.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr2): A numeric data description entry whose PICTURE contains the character 'S', but to which no optional SIGN clause applies, has an operational sign, but neither the representation nor, necessarily, the position of the operational sign is specified by the character 'S'. In this (default) case, the implementor will define the position and representation of the operational sign. General rule 3 does not apply to such signed numeric data items.
-- `1985-GR-XIII.3.17.4-3` [§1985:XIII.3.17.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr3): Since a SIGN clause in a report group description entry must specify the SEPARATE CHARACTER phrase, then: a. The operational sign will be presumed to be the leading (or, respectively, trailing) character position of the elementary numeric data item; this character position is not a digit position. b. The letter 'S' in a PICTURE character-string is counted in determining the size of the item (in terms of standard data format characters.) c. The operational signs for positive and negative are the standard data format characters '+' and '-', respectively.
-- `1985-GR-XIII.3.17.4-4` [§1985:XIII.3.17.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr4): Every numeric data description entry whose PICTURE contains the character 'S' is a signed numeric data description entry. If a SIGN clause applies to such an entry and conversion is necessary for purposes of computation or comparisons, conversion takes place automatically.
+The clause states the sign's position and representation for the entry it is written on
+([§1985:XIII.3.17.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr1)). A signed entry without the clause
+has a sign whose position and representation the implementor defines
+([§1985:XIII.3.17.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr2)). Because SEPARATE CHARACTER is
+always present, the sign is its own leading or trailing character position, `S` counts in the size, and the signs are
+`+` and `-` ([§1985:XIII.3.17.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr3)). Conversion for
+computing and comparing is automatic
+([§1985:XIII.3.17.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -106,7 +123,20 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**The default sign (GR4).** An entry with `S` and no SIGN clause carries its sign on the trailing digit, overpunched,
+exactly as if it said SIGN IS TRAILING (**DOC-A.1-177**). Which characters the overpunch uses is the compile option
+`--sign-encoding`. The default, `ibm`, writes a positive 0 to 9 as `{` and `A` to `I`, and a negative 0 to 9 as `}` and
+`J` to `R`, so `PIC S9(3)` holding -123 is `12L`. The option `ascii` leaves a positive digit alone and writes a negative
+digit as `p` to `y`. The choice is made when the program is compiled, so programs that share signed data should be
+compiled with the same option.
 
+**Valid signs without SEPARATE (GR5).** At the sign position a plain digit, which means positive, and both overpunch
+tables of the program's convention are valid. Any other character there makes the item not numeric
+(**DOC-A.1-178**).
+
+**Group SIGN clauses (D-SIGN2).** At `--std 85` WiseOwl COBOL refuses a group SIGN clause when the group contains no
+signed numeric entry (SR1), or when a numeric entry it reaches is not DISPLAY (SR2). In a report group description
+entry it refuses a SIGN clause without SEPARATE CHARACTER, and one written on a group.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -132,8 +162,63 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+With SEPARATE CHARACTER the sign is its own character, `+` or `-`, at the leading or trailing end, and each item is
+four characters for three digits ([§1985:VI.5.12.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr6)).
+DISPLAY of the group `AMOUNTS` shows the characters as stored. The ADD converts the signed values automatically
+([§1985:VI.5.12.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr7)): 45 + (-12) is 33.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNTS.
+           05  LEAD-SEP  PIC S9(3) SIGN LEADING SEPARATE.
+           05  FILLER    PIC X VALUE "/".
+           05  TRAIL-SEP PIC S9(3) SIGN TRAILING SEPARATE.
+       01  TOTAL         PIC S9(4) SIGN LEADING SEPARATE.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE -12 TO LEAD-SEP.
+           MOVE 45 TO TRAIL-SEP.
+           DISPLAY AMOUNTS.
+           ADD LEAD-SEP TRAIL-SEP GIVING TOTAL.
+           DISPLAY TOTAL.
+           STOP RUN.
+```
+
+```text
+-012/045+
++0033
+```
+
+Without SEPARATE the sign shares a digit position
+([§1985:VI.5.12.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr5)), and what it looks like is the
+implementor's choice ([§1985:VI.5.12.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr4)). This example
+shows WiseOwl COBOL's default `ibm` overpunch (**DOC-A.1-177**): `PLAIN` has no SIGN clause and carries its sign on the
+last digit, and `LEADING-S` carries it on the first.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNDFLT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHOWN.
+           05  PLAIN     PIC S9(3).
+           05  LEADING-S PIC S9(3) SIGN LEADING.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE -123 TO PLAIN LEADING-S.
+           DISPLAY SHOWN.
+           MOVE 123 TO PLAIN LEADING-S.
+           DISPLAY SHOWN.
+           STOP RUN.
+```
+
+```text
+12LJ23
+12CA23
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,17 @@ Defined in Inter-Program Communication module ([§1985:X.4.5](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The EXTERNAL clause makes a record, or a file connector, belong to the run unit instead of to one program. Every
+program in the run unit that describes an external record works on the same storage, so programs can share data
+without passing it in a CALL statement.
+
+The EXTERNAL clause is an element of level 2 of the Inter-Program Communication module. It is written in a level 01
+entry of the Working-Storage Section, or in a file description entry.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ║ IS <u>EXTERNAL</u> ║
 </pre>
@@ -32,24 +30,28 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Where it is written.** The general format is in Syntax ([§1985:X.4.5.2](../../../../standard/1985/section-x/#x-4-5-2)). EXTERNAL appears only in a file description
+entry or in a record description entry of the Working-Storage Section ([§1985:X.4.5.3 SR1](../../../../standard/1985/section-x/#x-4-5-3-sr1)); in a record description
+entry it is a level 01 entry (see the [data description entry](../data-description-entry/)).
 
-**General format**
+**Names.** In one program, the data-name of a level 01 entry with EXTERNAL is not the data-name of any other entry
+with EXTERNAL ([§1985:X.4.5.3 SR2](../../../../standard/1985/section-x/#x-4-5-3-sr2)).
 
-- `1985-FMT-X.4.5.2` [§1985:X.4.5.2](../../../../standard/1985/section-x/#x-4-5-2): the general format (see Syntax)
+**No VALUE clause.** No entry that has EXTERNAL, or is subordinate to one that has it, has a VALUE clause. Condition-name
+entries of those items may have one ([§1985:X.4.5.3 SR3](../../../../standard/1985/section-x/#x-4-5-3-sr3)).
 
-**Syntax rules**
+**What it means.** The data of the record named by the data-name clause is external: any program in the run unit that
+describes the record, and optionally redefines it, can access and process it ([§1985:X.4.5.4 GR1](../../../../standard/1985/section-x/#x-4-5-4-gr1)). Every program that
+describes the same external record uses the same record-name, and every description has the same number of standard
+data format characters. A program may also redefine the complete external record with a REDEFINES entry, and that
+redefinition need not be the same in other programs ([§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)).
 
-- `1985-SR-X.4.5.3-1` [§1985:X.4.5.3 SR1](../../../../standard/1985/section-x/#x-4-5-3-sr1): The EXTERNAL clause may be specified only in file description entries (see pages X-15 through X-18) or in record description entries in the Working-Storage Section (see pages X-19 through X-21).
-- `1985-SR-X.4.5.3-2` [§1985:X.4.5.3 SR2](../../../../standard/1985/section-x/#x-4-5-3-sr2): In the same program, the data-name specified as the subject of the entry whose level-number is 01 that includes the EXTERNAL clause must not be the same data-name specified for any other data description entry which includes the EXTERNAL clause.
-- `1985-SR-X.4.5.3-3` [§1985:X.4.5.3 SR3](../../../../standard/1985/section-x/#x-4-5-3-sr3): The VALUE clause must not be used in any data description entry that includes, or is subordinate to an entry that includes, the EXTERNAL clause. The VALUE clause may be specified for condition-name entries associated with such data description entries.
+**External is not global.** EXTERNAL does not make the file-name or data-name a global name ([§1985:X.4.5.4 GR3](../../../../standard/1985/section-x/#x-4-5-4-gr3)): a
+contained program that uses the record describes it itself. For a name that contained programs share without
+describing it again, see the [GLOBAL clause](../global-clause/).
 
-**General rules**
-
-- `1985-GR-X.4.5.4-1` [§1985:X.4.5.4 GR1](../../../../standard/1985/section-x/#x-4-5-4-gr1): The data contained in the record named by the data-name clause is external and may be accessed and processed by any program in the run unit which describes and, optionally, redefines it subject to the following general rules.
-- `1985-GR-X.4.5.4-2` [§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2): Within a run unit, if two or more programs describe the same external data record, each record-name of the associated record description entries must be the same and the records must define the same number of standard data format characters. However, a program which describes an external record may contain a data description entry including the REDEFINES clause which redefines the complete external record, and this complete redefinition need not occur identically in other programs in the run unit. (See page VI-38, The REDEFINES Clause.)
-- `1985-GR-X.4.5.4-3` [§1985:X.4.5.4 GR3](../../../../standard/1985/section-x/#x-4-5-4-gr3): Use of the EXTERNAL clause does not imply that the associated file-name or data-name is a global name. (See page X-24, The GLOBAL Clause.)
-- `1985-GR-X.4.5.4-4` [§1985:X.4.5.4 GR4](../../../../standard/1985/section-x/#x-4-5-4-gr4): The file connector associated with this description entry is an external file connector.
+**Files.** The file connector of a file description entry with EXTERNAL is an external file connector
+([§1985:X.4.5.4 GR4](../../../../standard/1985/section-x/#x-4-5-4-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -68,7 +70,15 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL checks that the descriptions of one external record agree, in size, where both descriptions are in one
+compilation group ([COBOL7735](../../../diagnostics/cobol7735/), for
+[§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)), and does the same for the entries that
+describe one external file connector ([COBOL6847](../../../diagnostics/cobol6847/)). It does not compare the
+descriptions of separately compiled programs at `--std 85`: a run unit whose programs describe one external record
+with different sizes has undefined results, as the standard says (entry **D-85-EXTERNAL-FD-AGREEMENT**).
 
+External items belong to one run unit. A .NET host shares no external item with the COBOL programs it calls; see
+[.NET interoperability](../../../../dotnet-interop/) and [run units](../../../../user-guide/run-units/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +99,52 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+EXTDEMO and the program it contains, REPORTER, both describe the external record SHARED-AREA, with the same
+record-name and the same eight characters ([§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)). They work on one storage area ([§1985:X.4.5.4 GR1](../../../../standard/1985/section-x/#x-4-5-4-gr1)): REPORTER
+sees what EXTDEMO moved, through its own item names, and EXTDEMO sees REPORTER's ADD. REPORTER also redefines the
+complete external record as WHOLE-AREA, which EXTDEMO does not. LOCAL-AREA is not external, so each program has its
+own.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     IS EXTERNAL.
+           05  SHARED-NAME PIC X(5).
+           05  SHARED-QTY  PIC 9(3).
+       01  LOCAL-AREA      PIC X(8) VALUE "OUTER".
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           MOVE "BOLTS" TO SHARED-NAME.
+           MOVE 25 TO SHARED-QTY.
+           CALL "REPORTER".
+           DISPLAY "BACK " SHARED-QTY.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     IS EXTERNAL.
+           05  ITEM-NAME   PIC X(5).
+           05  ITEM-QTY    PIC 9(3).
+       01  WHOLE-AREA REDEFINES SHARED-AREA PIC X(8).
+       01  LOCAL-AREA      PIC X(5) VALUE "INNER".
+       PROCEDURE DIVISION.
+       SHOW-SHARED.
+           DISPLAY ITEM-NAME " " ITEM-QTY.
+           DISPLAY "[" WHOLE-AREA "] " LOCAL-AREA.
+           ADD 1 TO ITEM-QTY.
+           EXIT PROGRAM.
+       END PROGRAM REPORTER.
+       END PROGRAM EXTDEMO.
+```
+
+```text
+BOLTS 025
+[BOLTS025] INNER
+BACK 026
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

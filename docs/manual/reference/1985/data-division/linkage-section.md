@@ -11,35 +11,51 @@ Defined in Inter-Program Communication module ([§1985:X.4.1](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Linkage Section describes data that a called program receives from the program that calls it. The CALL
+statement's USING phrase and the called program's Procedure Division header pair each linkage item with an item of the
+caller, and the called program then works on that data through the Linkage Section's description.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+The section's text gives its format ([§1985:X.4.1](../../../../standard/1985/section-x/#x-4-1)):
+
+<pre style="line-height:1">
+<u>LINKAGE</u> <u>SECTION</u>.
+
+┌ 77-level-description-entry ┐
+│                            │
+└ record-description-entry   ┘ …
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What it is for.** The Linkage Section is in the Data Division of a called program. It describes data items that
+the calling program and the called program both refer to ([§1985:X.4.1 p1](../../../../standard/1985/section-x/#x-4-1-p1)). The section has meaning only when the
+program runs under the control of a CALL statement whose USING phrase names the caller's items ([§1985:X.4.1 p2](../../../../standard/1985/section-x/#x-4-1-p2)).
 
-**General rules**
+**How the items correspond.** The data is available through the calling program. The
+[Procedure Division header](../../procedure-division/procedure-division-header/) and the
+[CALL statement](../../procedure-division/call-statement/) establish which caller item each linkage item stands for.
+Index-names are never shared: an index-name in the called program and one in the calling program always refer to
+separate indices ([§1985:X.4.1 p3](../../../../standard/1985/section-x/#x-4-1-p3)). The procedure division of the called program may refer only to a linkage item that is an operand of the USING phrase of its header, an item subordinate to one, a redefinition or renaming of one and the items under it, or a condition-name or index-name of any of these ([§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4)). A program that is not a called program and accesses a linkage item has an undefined
+effect ([§1985:X.4.1 p6](../../../../standard/1985/section-x/#x-4-1-p6)).
 
-- `1985-GR-X.4.1-p1` [§1985:X.4.1 p1](../../../../standard/1985/section-x/#x-4-1-p1): The Linkage Section is located in the Data Division of a source program. The Linkage Section appears in the called program and describes data items that are to be referred to by the calling program and the called program.
-- `1985-GR-X.4.1-p2` [§1985:X.4.1 p2](../../../../standard/1985/section-x/#x-4-1-p2): The Linkage Section in a program is meaningful if and only if the object program is to function under the control of a CALL statement, and the CALL statement in the calling program contains a USING phrase.
-- `1985-GR-X.4.1-p3` [§1985:X.4.1 p3](../../../../standard/1985/section-x/#x-4-1-p3): The Linkage Section is used for describing data that is available through the calling program but is to be referred to in both the calling and the called program. The mechanism by which a correspondence is established between the data items described in the Linkage Section of a called program and data items described in the calling program is described elsewhere in these specifications. (See page X-25, Procedure Division Header, and page X-27, The CALL Statement.) In the case of index-names, no such correspondence is established and index-names in the called and calling programs always refer to separate indices.
-- `1985-GR-X.4.1-p6` [§1985:X.4.1 p6](../../../../standard/1985/section-x/#x-4-1-p6): If a data item in the Linkage Section is accessed in a program which is not a called program, the effect is undefined.
+**Noncontiguous items (level 77).** Linkage items that bear no hierarchical relationship to one another need not be
+grouped into records. Each is a noncontiguous elementary item in its own entry that begins with level-number 77
+([§1985:X.4.1.1 p1](../../../../standard/1985/section-x/#x-4-1-1-p1)). Such an entry requires three things ([§1985:X.4.1.1 p2](../../../../standard/1985/section-x/#x-4-1-1-p2)): the level-number 77; a data-name
+([§1985:X.4.1.1 SR2](../../../../standard/1985/section-x/#x-4-1-1-sr2)); and the PICTURE clause or the USAGE IS INDEX clause. Other clauses are optional and complete the
+description as needed ([§1985:X.4.1.1 p3](../../../../standard/1985/section-x/#x-4-1-1-p3)).
 
-**Syntax rules**
+**Records.** Linkage items that bear a definite hierarchical relationship to one another are grouped into records by
+the rules for record descriptions. An item that is related to no other may be a record that is a single elementary
+item ([§1985:X.4.1.2 p1](../../../../standard/1985/section-x/#x-4-1-2-p1)).
 
-- `1985-SR-X.4.1.1-p1` [§1985:X.4.1.1 p1](../../../../standard/1985/section-x/#x-4-1-1-p1): Items in the Linkage Section that bear no hierarchical relationship to one another need not be grouped into records and are classified and defined as noncontiguous elementary items. Each of these items is defined in a separate data description entry which begins with the special level-number 77.
-- `1985-SR-X.4.1.1-p2` [§1985:X.4.1.1 p2](../../../../standard/1985/section-x/#x-4-1-1-p2): The following data clauses are required in each data description entry:
-- `1985-SR-X.4.1.1-2` [§1985:X.4.1.1 SR2](../../../../standard/1985/section-x/#x-4-1-1-sr2): 2. data-name
-- `1985-SR-X.4.1.1-p3` [§1985:X.4.1.1 p3](../../../../standard/1985/section-x/#x-4-1-1-p3): Other data description clauses are optional and can be used to complete the description of the item if necessary.
-- `1985-SR-X.4.1.2-p1` [§1985:X.4.1.2 p1](../../../../standard/1985/section-x/#x-4-1-2-p1): Data elements in the Linkage Section which bear a definite hierarchical relationship to one another must be grouped into records according to the rules for formation of record descriptions. Data elements in the Linkage Section which bear no hierarchical relationship to any other data item may be described as records which are single elementary items.
+**No initial values.** A Linkage Section entry has no VALUE clause, except a condition-name entry (level 88)
+([§1985:X.4.1.3](../../../../standard/1985/section-x/#x-4-1-3)): the data is the caller's.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -51,7 +67,13 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+A program whose Procedure Division header has no USING phrase cannot refer to a linkage item at all: WiseOwl COBOL
+refuses the reference with [COBOL2746](../../../diagnostics/cobol2746/), which enforces
+[§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4). The undefined effect of
+[§1985:X.4.1 p6](../../../../standard/1985/section-x/#x-4-1-p6) is entry **DRV-1985-GR-X.4.1-p6** of the conformance statement.
 
+A WiseOwl COBOL program called from a .NET host receives its BY REFERENCE linkage items as C# `ref` parameters; see
+[.NET interoperability](../../../../dotnet-interop/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -64,8 +86,47 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+PRICEIT describes three linkage items and names them in its Procedure Division header. The CALL passes ORDER-REC,
+PRICE and AMOUNT by reference, the default, so each linkage item occupies the same storage as the caller's item
+([§1985:X.5.2.4 GR13](../../../../standard/1985/section-x/#x-5-2-4-gr13)). PRICEIT adds 1 to the quantity, giving 6, and
+stores 6 times 12 in RESULT. Back in the caller, ORDER-QTY shows 006 and AMOUNT shows 00072.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINKDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  ORDER-QTY   PIC 9(3) VALUE 5.
+           05  ORDER-ITEM  PIC X(5) VALUE "BOLTS".
+       77  PRICE           PIC 9(3) VALUE 12.
+       77  AMOUNT          PIC 9(5) VALUE ZERO.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           CALL "PRICEIT" USING ORDER-REC PRICE AMOUNT.
+           DISPLAY ORDER-ITEM " " ORDER-QTY " " AMOUNT.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRICEIT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AN-ORDER.
+           05  QTY         PIC 9(3).
+           05  ITEM        PIC X(5).
+       77  UNIT-PRICE      PIC 9(3).
+       77  RESULT          PIC 9(5).
+       PROCEDURE DIVISION USING AN-ORDER UNIT-PRICE RESULT.
+       COMPUTE-AMOUNT.
+           ADD 1 TO QTY.
+           MULTIPLY QTY BY UNIT-PRICE GIVING RESULT.
+           EXIT PROGRAM.
+       END PROGRAM PRICEIT.
+       END PROGRAM LINKDEMO.
+```
+
+```text
+BOLTS 006 00072
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

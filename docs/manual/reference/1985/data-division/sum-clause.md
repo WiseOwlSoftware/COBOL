@@ -11,19 +11,15 @@ Defined in Report Writer module ([§1985:XIII.3.19](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SUM clause keeps a running total in a control footing report group. It establishes a sum counter, names the items
+to add into it, and prints the counter in the footing. The report writer control system (RWCS) adds the items at each
+GENERATE statement, adds totals of lower levels into higher ones, and resets each counter after its footing prints. A
+program uses SUM for the subtotals and grand totals of a report without writing the arithmetic itself.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 { <u>SUM</u> { identifier-1 } … [ <u>UPON</u> { data-name-1 } … ] } …
 
@@ -36,34 +32,59 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.19.2](../../../../standard/1985/section-xiii/#xiii-3-19-2).
 
-**General format**
+**Where SUM may appear.** A SUM clause appears only in the description of a control footing report group
+([§1985:XIII.3.19.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr3)).
 
-- `1985-FMT-XIII.3.19.2` [§1985:XIII.3.19.2](../../../../standard/1985/section-xiii/#xiii-3-19-2): the general format (see Syntax)
+**The operands.** The entry that holds the SUM clause must not be alphabetic. Each identifier-1 must reference a numeric
+data item, and an identifier-1 defined in the Report Section must be a sum counter. Without the UPON phrase, an
+identifier-1 that is a sum counter must be defined in the same control footing group or in a group at a lower level
+of the control hierarchy of the report. With the UPON phrase, no identifier-1 may be a sum counter
+([§1985:XIII.3.19.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr1)). Each data-name-1 of the UPON phrase names a detail report group of the same report as the
+control footing group, and may be qualified by the report-name ([§1985:XIII.3.19.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr2)). Data-name-2 of the RESET phrase
+must be one of the controls of the report's CONTROL clause, at the level of the group's own control or higher; RESET ON
+FINAL requires FINAL in the CONTROL clause ([§1985:XIII.3.19.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr4)). The highest qualifier of a sum counter is the
+report-name ([§1985:XIII.3.19.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr5)).
 
-**Syntax rules**
+**The sum counter.** The clause establishes a sum counter: a numeric data item with an operational sign that the
+compiler generates. Its size and decimal point follow the entry's category ([§1985:XIII.3.19.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr1)):
 
-- `1985-SR-XIII.3.19.3-1` [§1985:XIII.3.19.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): The data item that is the subject of the report group description entry in which the SUM clause appears must not be defined as alphabetic. Identifier-1 must reference a numeric data item. If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter. If the UPON phrase is omitted, any identifiers in the associated SUM clause which are themselves sum counters must be defined either in the same report group that contains this SUM clause or in a report group which is at a lower level in the control hierarchy of this report. If the UPON phrase is specified, any identifiers in the associated SUM clause must not be sum counters.
-- `1985-SR-XIII.3.19.3-2` [§1985:XIII.3.19.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr2): Data-name-1 must be the name of a detail report group described in the same report as the control footing report group in which the SUM clause appears. Data-name-1 may be qualified by a report-name.
-- `1985-SR-XIII.3.19.3-3` [§1985:XIII.3.19.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr3): A SUM clause can appear only in the description of a control footing report group.
-- `1985-SR-XIII.3.19.3-4` [§1985:XIII.3.19.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr4): Data-name-2 must be one of the data-names specified in the CONTROL clause for this report. Data-name-2 must not be a lower level control than the associated control for the report group in which the RESET phrase appears. FINAL, if specified in the RESET phrase, must also appear in the CONTROL clause for this report.
-- `1985-SR-XIII.3.19.3-5` [§1985:XIII.3.19.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-19-3-sr5): The highest permissible qualifier of a sum counter is the report-name.
+| Category of the entry | Size of the sum counter | Decimal point |
+|---|---|---|
+| numeric | the size of the entry | that of the entry |
+| numeric edited | the number of digit positions of the entry | that of the entry |
+| alphanumeric or alphanumeric edited | the size of the entry without editing characters, at most 18 | an integer |
 
-**General rules**
+An entry has one sum counter however many SUM clauses it holds ([§1985:XIII.3.19.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr3)). When the entry has a data-name,
+that name is the name of the sum counter, not of the printable item the entry may also define
+([§1985:XIII.3.19.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr5)). Procedure Division statements may change a sum counter ([§1985:XIII.3.19.4 GR6](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr6)). When the entry
+is printable, the sum counter is its source: the report writer control system (RWCS) moves the counter to the printable
+item by the rules of the MOVE statement when it presents the group ([§1985:XIII.3.19.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr4)).
 
-- `1985-GR-XIII.3.19.4-1` [§1985:XIII.3.19.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr1): The SUM clause establishes a sum counter. The sum counter is a compiler-generated numeric data item with an operational sign. The size and decimal point location of the sum counter depend on the category of the data item specified by the report group description entry in which the SUM clause is specified. They are determined as follows: a. If the associated data item is numeric, the size and decimal point location of the sum counter are the same as those of that data item. b. If the associated data item is numeric edited, the size of the sum counter is the number of digit positions of that data item and the decimal point location is the same as that of the associated data item. c. If the associated data item is alphanumeric or alphanumeric edited, the size of the sum counter is the size of that data item, excluding any editing characters, or 18 characters, whichever is smaller, and the sum counter is an integer.
-- `1985-GR-XIII.3.19.4-2` [§1985:XIII.3.19.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr2): At object time, the report writer control system adds into the sum counter the value in each data item referenced by identifier-1. This addition is consistent with the rules for arithmetic statements. (See page VI-69, The Arithmetic Statements; and page VI-69, Overlapping Operands.)
-- `1985-GR-XIII.3.19.4-3` [§1985:XIII.3.19.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr3): Only one sum counter exists for an elementary report entry regardless of the number of SUM clauses specified in the elementary report entry.
-- `1985-GR-XIII.3.19.4-4` [§1985:XIII.3.19.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr4): If the elementary report entry for a printable item contains a SUM clause, the sum counter serves as a source data item. The report writer control system moves the data contained in the sum counter, according to the rules of the MOVE statement, to the printable item for presentation.
-- `1985-GR-XIII.3.19.4-5` [§1985:XIII.3.19.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr5): If a data-name appears as the subject of an elementary report entry that contains a SUM clause, the data-name is the name of the sum counter; the data-name is not the name of the printable item that the entry may also define.
-- `1985-GR-XIII.3.19.4-6` [§1985:XIII.3.19.4 GR6](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr6): It is permissible for Procedure Division statements to alter the contents of sum counters.
-- `1985-GR-XIII.3.19.4-7` [§1985:XIII.3.19.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr7): Addition of the values of the data items referenced by identifiers into sum counters is performed by the report writer control system during the execution of GENERATE and TERMINATE statements. There are three categories of sum counter incrementing called subtotalling, crossfooting, and rolling forward. Subtotalling is accomplished only during execution of GENERATE statements and after any control break processing but before processing of the detail report group. (See page XIII-66, The GENERATE Statement.) Crossfooting and rolling forward are accomplished during the processing of control footing report groups. (See page XIII-55, The TYPE Clause.)
-- `1985-GR-XIII.3.19.4-8` [§1985:XIII.3.19.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr8): The UPON phrase provides the capability to accomplish selective subtotalling for the detail report groups named in the phrase.
-- `1985-GR-XIII.3.19.4-9` [§1985:XIII.3.19.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr9): The report writer control system adds each individual addend into the sum counter at a time that depends upon the characteristics of the addend. a. When the addend is a sum counter defined in the same control footing report group, then the accumulation of that addend into the sum counter is termed crossfooting. Crossfooting occurs when a control break takes place and at the time the control footing report group is processed. Crossfooting is performed according to the sequence in which sum counters are defined within the control footing report group. That is, all crossfooting into the first sum counter defined in the control footing report group is completed, and then all crossfooting into the second sum counter defined in the control footing report group is completed. This procedure is repeated until all crossfooting operations are completed. When one of the addends is the sum counter defined by the data description entry in which that SUM clause appears, the initial value of that sum counter at the time of summation is used in the summing operation. b. When the addend is a sum counter defined in a lower level control footing report group, then the accumulation of that addend into the sum counter is termed rolling forward. A sum counter in a lower level control footing report group is rolled forward when a control break occurs and at the time that the lower level control footing report group is processed. c. When the addend is not a sum counter the accumulation into a sum counter of such an addend is called subtotalling. If the SUM clause contains the UPON phrase, the addends are subtotalled when a GENERATE statement for the designated detail report group is executed. If the SUM clause does not contain the UPON phrase, the addends which are not sum counters are subtotalled when any GENERATE data-name statement is executed for the report in which the SUM clause appears.
-- `1985-GR-XIII.3.19.4-10` [§1985:XIII.3.19.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr10): If two or more of the identifiers specify the same addend, then the addend is added into the sum counter as many times as the addend is referenced in the SUM clause. It is permissible for two or more of the data-names to specify the same detail report group. When a GENERATE data-name statement for such a detail report group is given, the incrementing occurs repeatedly, as many times as data-name appears in the UPON phrase.
-- `1985-GR-XIII.3.19.4-11` [§1985:XIII.3.19.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr11): The subtotalling that occurs when a GENERATE report-name statement is executed is discussed in the appropriate paragraph. (See page XIII-66, The GENERATE Statement.)
-- `1985-GR-XIII.3.19.4-12` [§1985:XIII.3.19.4 GR12](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr12): In the absence of an explicit RESET phrase, the report writer control system will set a sum counter to zero at the time that the report writer control system is processing the control footing report group within which the sum counter is defined. If an explicit RESET phrase is specified, then the report writer control system will set the sum counter to zero at the time that the report writer control system is processing the designated level of the control hierarchy. (See page XIII-55, The TYPE Clause.) Sum counters are initially set to zero by the report writer control system during the execution of the INITIATE statement for the report containing the sum counter.
+**How the RWCS adds.** At run time the RWCS adds the value of each identifier-1 into the sum counter by the rules of
+the arithmetic statements ([§1985:XIII.3.19.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr2)). It adds only during GENERATE and TERMINATE statements, in three ways
+([§1985:XIII.3.19.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr7), [§1985:XIII.3.19.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr9)):
+
+- *Subtotalling* adds an operand that is not a sum counter. It happens during a GENERATE statement, after any control
+  break processing and before the detail report group is processed. Without UPON, every GENERATE data-name statement of
+  the report subtotals the operand; with UPON, only a GENERATE of a detail group the phrase names does.
+- *Crossfooting* adds a sum counter of the same control footing group. It happens when a control break takes place and
+  the group is processed, counter by counter in the order the counters are defined. When a counter is one of its own
+  addends, the value it had before the summation is used.
+- *Rolling forward* adds a sum counter of a lower level control footing group. It happens when a control break takes
+  place and the lower level group is processed.
+
+The UPON phrase gives selective subtotalling: the operands are added only for the detail groups it names
+([§1985:XIII.3.19.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr8)). An addend written twice is added twice, and a detail group named twice in UPON adds the
+operands twice at each of its GENERATE statements ([§1985:XIII.3.19.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr10)). The subtotalling of a GENERATE report-name
+statement is set out on the [GENERATE statement](../../procedure-division/generate-statement/) page
+([§1985:XIII.3.19.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr11)).
+
+**When a sum counter is reset.** The INITIATE statement sets every sum counter of the report to zero. After that, the
+RWCS resets a counter to zero when it processes the control footing group that defines it, or, with a RESET phrase,
+when it processes the level of the control hierarchy that the phrase names ([§1985:XIII.3.19.4 GR12](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr12)). The
+[TYPE clause](../type-clause/) gives the order of these steps within control footing processing.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -85,7 +106,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` a GENERATE report-name statement of a report with exactly one detail report group subtotals for that
+detail, as a GENERATE of the detail would; a report with several detail groups subtotals only the SUM clauses without
+UPON (**D-RW-85**, point (d)). When a sum counter overflows, the printable item shows what the MOVE of the counter puts
+there, and no condition is raised: the 1985 text has no size error indicator for a sum counter (**D-RW-85**, point (a)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -111,8 +135,202 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+REGION-TOTAL subtotals AMOUNT at each GENERATE; the final footing sums REGION-TOTAL, so its counter receives each region
+total by rolling forward ([§1985:XIII.3.19.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr9)). When REGION changes from `N` to `S`, the RWCS processes the `N` footing
+before the `S` detail: it rolls 30 forward into the final counter, prints 30, and resets REGION-TOTAL to zero
+([§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10)). Only then does it subtotal the
+5 of the `S` detail ([§1985:XIII.3.19.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr7)). TERMINATE prints the `S` footing (5) and then the final footing (35). The
+report has no PAGE clause, so each line follows the one before.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "sumdemo.rpt".
+           SELECT PRINTED ASSIGN TO "sumdemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  REGION        PIC X.
+       01  AMOUNT        PIC 999.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  SALES
+           CONTROLS ARE FINAL REGION.
+       01  SALE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X SOURCE REGION.
+           05  COLUMN 4 PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  REGION-TOTAL COLUMN 4 PIC ZZZ9 SUM AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1 PIC X(3) VALUE "ALL".
+           05  COLUMN 4 PIC ZZZZ9 SUM REGION-TOTAL.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES.
+           MOVE "N" TO REGION.
+           MOVE 10 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 20 TO AMOUNT.
+           GENERATE SALE.
+           MOVE "S" TO REGION.
+           MOVE 5 TO AMOUNT.
+           GENERATE SALE.
+           TERMINATE SALES.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|N   10
+02|N   20
+03|     30
+04|S    5
+05|      5
+06|ALL   35
+```
+
+With UPON, each sum counter adds only for the detail groups it names ([§1985:XIII.3.19.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr8)). The sales column of the
+total adds the two SALE-LINE amounts and the returns column adds the one RETURN-LINE amount.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UPONDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "upondemo.rpt".
+           SELECT PRINTED ASSIGN TO "upondemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS LEDGER.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT        PIC 999.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  LEDGER
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(4) VALUE "SALE".
+           05  COLUMN 8  PIC ZZ9 SOURCE AMOUNT.
+       01  RETURN-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(6) VALUE "RETURN".
+           05  COLUMN 12 PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(6) VALUE "TOTALS".
+           05  COLUMN 8  PIC ZZ9 SUM AMOUNT UPON SALE-LINE.
+           05  COLUMN 12 PIC ZZ9 SUM AMOUNT UPON RETURN-LINE.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE LEDGER.
+           MOVE 10 TO AMOUNT.
+           GENERATE SALE-LINE.
+           MOVE 3 TO AMOUNT.
+           GENERATE RETURN-LINE.
+           MOVE 20 TO AMOUNT.
+           GENERATE SALE-LINE.
+           TERMINATE LEDGER.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|SALE    10
+02|RETURN       3
+03|SALE    20
+04|TOTALS  30   3
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

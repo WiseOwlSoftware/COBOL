@@ -11,19 +11,14 @@ Defined in Report Writer module ([§1985:XIII.3.16](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The NEXT GROUP clause says where the page stands after a report group prints, and so where the next group can start.
+An absolute integer names a line, PLUS leaves a number of lines, and NEXT PAGE sends the next body group to a new page.
+A program uses it to leave space after a control footing or to start each control group on a page of its own.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
               ╭ integer-1      ╮
               │                │
@@ -36,26 +31,25 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.16.2](../../../../standard/1985/section-xiii/#xiii-3-16-2).
 
-**General format**
+**Where the clause may appear.** A report group with a NEXT GROUP clause has at least one LINE NUMBER clause
+([§1985:XIII.3.16.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr1)). Integer-1 and integer-2 have at most three significant digits ([§1985:XIII.3.16.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr2)). A report
+without a PAGE clause has only relative NEXT GROUP clauses ([§1985:XIII.3.16.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr3)). A page footing must not have NEXT
+GROUP NEXT PAGE ([§1985:XIII.3.16.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr4)), and a report footing or page heading must not have a NEXT GROUP clause at all
+([§1985:XIII.3.16.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr5)).
 
-- `1985-FMT-XIII.3.16.2` [§1985:XIII.3.16.2](../../../../standard/1985/section-xiii/#xiii-3-16-2): the general format (see Syntax)
+**What the clause does.** The positioning takes place after the group with the clause is presented
+([§1985:XIII.3.16.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr1)). The report writer control system (RWCS) uses the clause, the TYPE and PAGE clauses and the value
+of LINE-COUNTER to set a new value of LINE-COUNTER ([§1985:XIII.3.16.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr2)); the final LINE-COUNTER setting rules of the
+[presentation rules](../report-group-presentation-rules/) give that value for each type of group. The NEXT GROUP
+clause of a body group affects where the next body group is presented; that of a report heading affects where the
+page heading is presented; that of a page footing affects where the report footing is presented
+([§1985:XIII.3.16.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr4)).
 
-**Syntax rules**
-
-- `1985-SR-XIII.3.16.3-1` [§1985:XIII.3.16.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr1): A report group entry must not contain a NEXT GROUP clause unless the description of that report group contains at least one LINE NUMBER clause.
-- `1985-SR-XIII.3.16.3-2` [§1985:XIII.3.16.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr2): Integer-1 and integer-2 must not exceed three significant digits in length.
-- `1985-SR-XIII.3.16.3-3` [§1985:XIII.3.16.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr3): If the PAGE clause is omitted from the report description entry only a relative NEXT GROUP clause may be specified in any report group description entry within that report.
-- `1985-SR-XIII.3.16.3-4` [§1985:XIII.3.16.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr4): The NEXT PAGE phrase of the NEXT GROUP clause must not be specified in a page footing report group.
-- `1985-SR-XIII.3.16.3-5` [§1985:XIII.3.16.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-16-3-sr5): The NEXT GROUP clause must not be specified in a report footing report group or in a page heading report group.
-
-**General rules**
-
-- `1985-GR-XIII.3.16.4-1` [§1985:XIII.3.16.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr1): Any positioning of the page specified by the NEXT GROUP clause takes place after the presentation of the report group in which the clause appears. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.16.4-2` [§1985:XIII.3.16.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr2): The report writer control system uses the vertical positioning information supplied by the NEXT GROUP clause along with information from the TYPE and PAGE clauses, and the value in LINE-COUNTER, to determine a new value for LINE-COUNTER. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.16.4-3` [§1985:XIII.3.16.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr3): The NEXT GROUP clause is ignored by the report writer control system when it is specified on a control footing report group that is at a level other than the highest level at which a control break is detected.
-- `1985-GR-XIII.3.16.4-4` [§1985:XIII.3.16.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr4): The NEXT GROUP clause of a body group refers to the next body group to be presented, and therefore can affect the location at which the next body group is presented. The NEXT GROUP clause of a report heading report group can affect the location at which the page heading report group is presented. The NEXT GROUP clause of a page footing report group can affect the location at which the report footing report group is presented. (See page XIII-24, Presentation Rules Tables.)
+**Control footings below the top of a break.** When a control break processes several control footings, the RWCS
+ignores the NEXT GROUP clause of each control footing that is not at the highest level of the break
+([§1985:XIII.3.16.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr3)). Only the footing of the highest level positions the page.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,7 +69,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+When an absolute NEXT GROUP integer cannot be honored on the current page, the RWCS saves it for the next page. At
+`--std 85`, if the report ends before another body group uses the saved integer, the first control footing that
+TERMINATE produces meets the saved integer in its fit test (**D-RW-85**, point (b)); from the 2002 edition on, TERMINATE
+discards it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -97,8 +94,114 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The control footing for REGION has NEXT GROUP NEXT PAGE. When REGION changes, the footing prints the `N` total on
+line 5 and, as the footing of the highest level of the break, sets LINE-COUNTER to the FOOTING line, 6
+([§1985:XIII.3.10.8 GR6](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr6)). The `S` detail then cannot fit
+below line 6, so the RWCS advances the page and prints it on page 2, below the page heading. FOOTING is omitted, so it
+takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NEXTGRP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "nextgrp.rpt".
+           SELECT PRINTED ASSIGN TO "nextgrp.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  REGION        PIC X.
+       01  AMOUNT        PIC 999.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  SALES
+           CONTROL IS REGION
+           PAGE LIMIT IS 8 LINES
+               HEADING 1 FIRST DETAIL 3 LAST DETAIL 6.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(15) VALUE "SALES BY REGION".
+       01  SALE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X SOURCE REGION.
+           05  COLUMN 4 PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE CONTROL FOOTING REGION
+               LINE PLUS 1 NEXT GROUP NEXT PAGE.
+           05  COLUMN 4 PIC ZZZ9 SUM AMOUNT.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES.
+           MOVE "N" TO REGION.
+           MOVE 10 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 20 TO AMOUNT.
+           GENERATE SALE.
+           MOVE "S" TO REGION.
+           MOVE 5 TO AMOUNT.
+           GENERATE SALE.
+           TERMINATE SALES.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|SALES BY REGION
+02|
+03|N   10
+04|N   20
+05|     30
+-- new page --
+01|SALES BY REGION
+02|
+03|S    5
+04|      5
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

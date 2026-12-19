@@ -11,19 +11,19 @@ Defined in Nucleus module ([§1985:VI.5.8](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The OCCURS clause defines a table: one data description entry that stands for a number of repeated items, each
+referenced by a subscript or an index. A program uses it for any list of like items, such as the lines of an invoice or
+a table of rates.
+
+Format 1 gives a fixed number of occurrences. Format 2, with DEPENDING ON, gives a number that varies at run time
+between a minimum and a maximum. Both formats can name the keys the table is ordered by, for SEARCH ALL, and the index
+names used to index it. The concepts of tables, subscripts and indexes are on the [tables](../../concepts/tables/) and
+[subscripting](../../concepts/subscripting/) pages.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1:</u>
 
 <pre style="line-height:1">
@@ -52,40 +52,71 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The OCCURS clause removes the need for separate entries for repeated items and supplies what subscripts need
+([§1985:VI.5.8.1 p1](../../../../standard/1985/section-vi-5/#vi-5-8-1-p1)). The general format is
+[§1985:VI.5.8.2](../../../../standard/1985/section-vi-5/#vi-5-8-2) (see Syntax).
 
-**General rules**
+**Where the clause may appear.** The clause must not be written in an entry whose level-number is 01, 66, 77 or 88, or
+in an entry that has a variable occurrence data item subordinate to it
+([§1985:VI.5.8.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr1)). An entry with format 2 may be followed,
+within its record description, only by entries subordinate to it
+([§1985:VI.5.8.3 SR10](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr10)): the variable part of a record comes
+last.
 
-- `1985-GR-VI.5.8.1-p1` [§1985:VI.5.8.1 p1](../../../../standard/1985/section-vi-5/#vi-5-8-1-p1): The OCCURS clause eliminates the need for separate entries for repeated data items and supplies information required for the application of subscripts.
+**What applies to each occurrence.** Every clause of the entry other than OCCURS itself applies to each occurrence
+([§1985:VI.5.8.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr1)).
 
-**General format**
+**How many occurrences**
+([§1985:VI.5.8.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr2)):
 
-- `1985-FMT-VI.5.8.2` [§1985:VI.5.8.2](../../../../standard/1985/section-vi-5/#vi-5-8-2): the general format (see Syntax)
+- In format 1, integer-2 is the exact number.
+- In format 2, the current value of data-name-1 is the number. Integer-1 is the minimum and integer-2 the maximum.
+  Integer-1 must be zero or more, and integer-2 must be greater than integer-1
+  ([§1985:VI.5.8.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr5)). The number of occurrences varies, not
+  the length of the entry. Whenever the program references the table, an item in it or a group that contains it, the
+  value of data-name-1 must lie between integer-1 and integer-2. The contents of occurrences past that value are
+  undefined.
 
-**Syntax rules**
+**The DEPENDING ON item.** Data-name-1 may be qualified
+([§1985:VI.5.8.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr2)) and must describe an integer
+([§1985:VI.5.8.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr6)). It must not occupy any character
+position from the first position of the entry with the OCCURS clause to the last position of its record
+([§1985:VI.5.8.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr7)). In a record with the EXTERNAL clause,
+data-name-1 must be an external item described in the same Data Division
+([§1985:VI.5.8.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr8)). Under an entry with the GLOBAL clause,
+data-name-1 must be a global name of an item described in the same Data Division
+([§1985:VI.5.8.3 SR9](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr9)).
 
-- `1985-SR-VI.5.8.3-1` [§1985:VI.5.8.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr1): The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88, or b. Has a variable occurrence data item subordinate to it.
-- `1985-SR-VI.5.8.3-2` [§1985:VI.5.8.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr2): Data-name-1 and data-name-2 may be qualified.
-- `1985-SR-VI.5.8.3-3` [§1985:VI.5.8.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr3): The first specification of data-name-2 must be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause. Subsequent specification of data-name-2 must be subordinate to the entry containing the OCCURS clause.
-- `1985-SR-VI.5.8.3-4` [§1985:VI.5.8.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr4): Data-name-2 must be specified without the subscripting normally required.
-- `1985-SR-VI.5.8.3-5` [§1985:VI.5.8.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr5): Where both integer-1 and integer-2 are used, integer-1 must be greater than or equal to zero and integer-2 must be greater than integer-1.
-- `1985-SR-VI.5.8.3-6` [§1985:VI.5.8.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr6): Data-name-1 must describe an integer.
-- `1985-SR-VI.5.8.3-7` [§1985:VI.5.8.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr7): In format 2, the data item defined by data-name-1 must not occupy a character position within the range of the first character position defined by the data description entry containing the OCCURS clause and the last character position defined by the record description entry containing that OCCURS clause.
-- `1985-SR-VI.5.8.3-8` [§1985:VI.5.8.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr8): If the OCCURS clause is specified in a data description entry included in a record description entry containing the EXTERNAL clause, data-name-1, if specified, must reference a data item possessing the external attribute which is described in the same Data Division.
-- `1985-SR-VI.5.8.3-9` [§1985:VI.5.8.3 SR9](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr9): If the OCCURS clause is specified in a data description entry subordinate to one containing the GLOBAL clause, data-name-1, if specified, must be a global name and must reference a data item which is described in the same Data Division.
-- `1985-SR-VI.5.8.3-10` [§1985:VI.5.8.3 SR10](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr10): A data description entry that contains format 2 of the OCCURS clause may only be followed, within that record description, by data description entries which are subordinate to it.
-- `1985-SR-VI.5.8.3-11` [§1985:VI.5.8.3 SR11](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr11): The data item identified by data-name-2 must not contain an OCCURS clause except when data-name-2 is the subject of the entry.
-- `1985-SR-VI.5.8.3-12` [§1985:VI.5.8.3 SR12](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr12): There must not be any entry that contains an OCCURS clause between the descriptions of the data items identified by the data-names in the KEY IS phrase and the subject of the entry.
-- `1985-SR-VI.5.8.3-13` [§1985:VI.5.8.3 SR13](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr13): An INDEXED BY phrase is required if the subject of this entry, or an entry subordinate to this entry, is to be referenced by indexing. The index-name identified by this phrase is not defined` elsewhere since its allocation and format are dependent on the hardware and, not being data, cannot be associated with any data hierarchy.
-- `1985-SR-VI.5.8.3-14` [§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr14): Index-name-1 must be a unique word within the program.
+**A group that contains a variable table.** When a statement references a group that contains a format 2 entry, the
+part of the table it uses is decided this way
+([§1985:VI.5.8.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr3)):
 
-**General rules**
+- If data-name-1 is outside the group, the statement uses the occurrences given by data-name-1's value at the start of
+  the operation, whether the group sends or receives.
+- If data-name-1 is inside the group, a sending group uses the occurrences given by data-name-1's value at the start of
+  the operation, and a receiving group uses its maximum length.
 
-- `1985-GR-VI.5.8.4-1` [§1985:VI.5.8.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr1): Except for the OCCURS clause itself, all data description clauses associated with an item whose description includes an OCCURS clause apply to each occurrence of the item described.
-- `1985-GR-VI.5.8.4-2` [§1985:VI.5.8.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr2): The number of occurrences of the subject entry is defined as follows: a. In format 1, the value of integer-2 represents the exact number of occurrences. b. In format 2, the current value of the data item referenced by data-name-1 represents the number of occurrences. This format specifies that the subject of this entry has a variable number of occurrences. The value of integer-2 represents the maximum number of occurrences and the value of integer-1 represents the minimum number of occurrences. This does not imply that the length of the subject of the entry is variable, but that the number of occurrences is variable. At the time the subject of entry is referenced or any data item subordinate or superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 must fall within the range integer-1 through integer-2. The contents of the data items whose occurrence numbers exceed the value of the data item referenced by data-name-1 are undefined.
-- `1985-GR-VI.5.8.4-3` [§1985:VI.5.8.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr3): When a group data item, having subordinate to it an entry that specifies format 2 of the OCCURS clause, is referenced, the part of the table area used in the operation is determined as follows: a. If the data item referenced by data-name-1 is outside the group, only that part of the table area that is specified by the value of the data item referenced by data-name-1 at the start of the operation will be used. b. If the data item referenced by data-name-1 is included in the same group and the group data item is referenced as a sending item, only that part of the table area that is specified by the value of the data item referenced by data-name-1 at the start of the operation will be used in the operation. If the group is a receiving item, the maximum length of the group will be used.
-- `1985-GR-VI.5.8.4-4` [§1985:VI.5.8.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr4): When the KEY IS phrase is specified, the repeated data must be arranged in ascending or descending order according to the values contained in data-name-2. The ascending or descending order is determined according to the rules for the comparison of operands. (See page VI-55, Comparison of Numeric Operands, and page VI-55, Comparison of Nonnumeric Operands.) The data-names are listed in their descending order of significance.
-- `1985-GR-VI.5.8.4-5` [§1985:VI.5.8.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr5): If format 2 is specified in a record description entry and the associated file description or sort-merge description entry contains the VARYING phrase of the RECORD clause, the records are variable length. If the DEPENDING ON phrase of the RECORD clause is not specified, the content of the data item referenced by data-name-1 of the OCCURS clause must be set to the number of occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement.
+In a file whose description or sort-merge description has the VARYING phrase of the RECORD clause, a record with a
+format 2 entry is variable length. If the RECORD clause has no DEPENDING ON phrase, the program must set data-name-1 to
+the number of occurrences to be written before each RELEASE, REWRITE or WRITE
+([§1985:VI.5.8.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr5)).
+
+**Keys.** The KEY IS phrase states that the occurrences are in ascending or descending order of the values of the
+data-name-2 items, compared by the rules for comparing operands. The keys are listed from most to least significant
+([§1985:VI.5.8.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr4)). The program is responsible for that
+order: SEARCH ALL relies on it. Data-name-2 may be qualified
+([§1985:VI.5.8.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr2)) and is written without subscripts
+([§1985:VI.5.8.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr4)). The first key is the entry itself or an
+entry subordinate to it; every later key is subordinate to it
+([§1985:VI.5.8.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr3)). A key must not contain an OCCURS clause
+unless it is the entry itself ([§1985:VI.5.8.3 SR11](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr11)), and no
+entry with an OCCURS clause may come between a key and the entry
+([§1985:VI.5.8.3 SR12](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr12)).
+
+**Index names.** The INDEXED BY phrase is required if the entry, or an entry subordinate to it, is to be referenced by
+indexing. An index name is defined nowhere else: its allocation and format depend on the hardware, and it is not data
+([§1985:VI.5.8.3 SR13](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr13)). Index-name-1 must be a unique word in
+the program ([§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr14)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -106,7 +137,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+An index name holds the occurrence number itself, not a byte offset, in a signed 64-bit integer (**DOC-A.1-128**). A
+table may have at most 2^30 - 1 occurrences.
 
+The other entries listed above decide points of later editions (2023 dynamic-length records, INITIALIZE of a variable
+table, bit data). At `--std 85` a variable table follows GR2 and GR3 as written above.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -127,8 +162,76 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A table loaded by redefining a group of literals, in ascending order of `STATE-CODE`. A subscript selects the second
+entry. SEARCH ALL finds the entry whose key is `NY`, which it may do because the KEY IS phrase declares the order
+([§1985:VI.5.8.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr4)), and the index `RX` is declared by
+INDEXED BY ([§1985:VI.5.8.3 SR13](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr13)). Each occurrence has
+the PICTURE of its entry ([§1985:VI.5.8.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-VALUES.
+           05  FILLER       PIC X(6) VALUE "AL0400".
+           05  FILLER       PIC X(6) VALUE "CA0725".
+           05  FILLER       PIC X(6) VALUE "NY0400".
+       01  RATE-TABLE REDEFINES RATE-VALUES.
+           05  RATE-ENTRY   OCCURS 3 TIMES
+                            ASCENDING KEY IS STATE-CODE
+                            INDEXED BY RX.
+               10  STATE-CODE   PIC XX.
+               10  TAX-RATE     PIC 9V999.
+       01  SHOWN            PIC 9.999.
+       PROCEDURE DIVISION.
+       FIND-RATE.
+           MOVE TAX-RATE (2) TO SHOWN.
+           DISPLAY STATE-CODE (2) " " SHOWN.
+           SEARCH ALL RATE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN STATE-CODE (RX) = "NY"
+                   MOVE TAX-RATE (RX) TO SHOWN
+                   DISPLAY "NY " SHOWN.
+           STOP RUN.
+```
+
+```text
+CA 0.725
+NY 0.400
+```
+
+`ITEM-COUNT` is outside the group `ITEM-LIST`, so every reference to the group uses only the occurrences `ITEM-COUNT`
+holds at the start of the operation ([§1985:VI.5.8.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-8-4-gr3)).
+With `ITEM-COUNT` at 2 the group is 4 characters long. As a sender it sends `AABB`, which the MOVE pads with spaces. As
+a receiver it takes only `XXYY` of the six characters sent.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODODEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT       PIC 9.
+       01  ITEM-LIST.
+           05  ITEM-CODE    PIC XX OCCURS 1 TO 5 TIMES
+                            DEPENDING ON ITEM-COUNT.
+       01  TARGET           PIC X(10).
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE 5 TO ITEM-COUNT.
+           MOVE "AABBCCDDEE" TO ITEM-LIST.
+           MOVE 2 TO ITEM-COUNT.
+           MOVE ITEM-LIST TO TARGET.
+           DISPLAY "[" TARGET "]".
+           MOVE "XXYYZZ" TO ITEM-LIST.
+           DISPLAY "[" ITEM-LIST "]".
+           STOP RUN.
+```
+
+```text
+[AABB      ]
+[XXYY]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

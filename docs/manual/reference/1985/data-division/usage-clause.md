@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.14](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The USAGE clause states how a data item is represented in storage. DISPLAY, the default, holds one character per
+character position in a standard data format. BINARY, COMPUTATIONAL and PACKED-DECIMAL hold a numeric value in a form
+chosen for arithmetic. INDEX makes the item an index data item, which holds a table occurrence number for SEARCH and SET.
+
+A program chooses a usage for space or speed, or to match the layout of a record another program writes. The usage does
+not change what the item means: a `PIC S9(4)` item holds the same values whatever its usage.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ### Nucleus module ([§1985:VI.5.14.2](../../../../standard/1985/section-vi-5/#vi-5-14-2))
 
 <pre style="line-height:1">
@@ -45,54 +43,64 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
-
 ### Nucleus module ([§1985:VI.5.14](../../../../standard/1985/section-vi-5/#vi-5-14))
 
-**General format**
+The general format is [§1985:VI.5.14.2](../../../../standard/1985/section-vi-5/#vi-5-14-2) (see Syntax). COMP is an
+abbreviation for COMPUTATIONAL ([§1985:VI.5.14.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr4)).
 
-- `1985-FMT-VI.5.14.2` [§1985:VI.5.14.2](../../../../standard/1985/section-vi-5/#vi-5-14-2): the general format (see Syntax)
+**Where the clause may appear.** You may write the clause in any data description entry except a level 66 or level 88
+entry ([§1985:VI.5.14.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr1)). Written on a group, it applies to
+every elementary item in the group ([§1985:VI.5.14.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr1)). A
+subordinate entry may repeat the clause, but only with the same usage
+([§1985:VI.5.14.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr2)). When no entry of the item or its groups
+has the clause, the usage is DISPLAY
+([§1985:VI.5.14.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr6)).
 
-**Syntax rules**
+**What usage means.** The clause states how the item is represented in storage, and may affect the radix or the kind
+of character representation. It does not change how the item is used, although some statements restrict the usages of
+their operands ([§1985:VI.5.14.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr2)).
 
-- `1985-SR-VI.5.14.3-1` [§1985:VI.5.14.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr1): The USAGE clause may be written in any data description entry with a level-number other than 66 or 88.
-- `1985-SR-VI.5.14.3-2` [§1985:VI.5.14.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr2): If the USAGE clause is written in the data description entry for a group item, it may also be written in the data description entry for any subordinate elementary item or group item, but the same usage must be specified in both entries.
-- `1985-SR-VI.5.14.3-3` [§1985:VI.5.14.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr3): An elementary data item whose declaration contains, or an elementary data item subordinate to a group item whose declaration contains, a USAGE clause specifying BINARY, COMPUTATIONAL, or PACKED-DECIMAL must be declared with a PICTURE character-string that describes a numeric item, i.e., a PICTURE character-string that contains only the symbols 'P', 'S', 'V', and '9'. (See page VI-29, The PICTURE Clause.)
-- `1985-SR-VI.5.14.3-4` [§1985:VI.5.14.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr4): COMP is an abbreviation for COMPUTATIONAL.
-- `1985-SR-VI.5.14.3-5` [§1985:VI.5.14.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr5): An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement.
-- `1985-SR-VI.5.14.3-6` [§1985:VI.5.14.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr6): The BLANK WHEN ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED, and VALUE clauses must not be specified for data items whose usage is INDEX.
-- `1985-SR-VI.5.14.3-7` [§1985:VI.5.14.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr7): An elementary data item described with a USAGE IS INDEX clause must not be a conditional variable.
+**DISPLAY.** The item is in a standard data format and aligned on a character boundary
+([§1985:VI.5.14.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr5)).
 
-**General rules**
+**BINARY, COMPUTATIONAL and PACKED-DECIMAL.** An item of one of these usages, or an item subordinate to a group of one
+of them, must have a numeric PICTURE, one with only the symbols `P`, `S`, `V` and `9`
+([§1985:VI.5.14.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr3)).
 
-- `1985-GR-VI.5.14.4-1` [§1985:VI.5.14.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr1): If the USAGE clause is written at a group level, it applies to each elementary item in the group.
-- `1985-GR-VI.5.14.4-2` [§1985:VI.5.14.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr2): The USAGE clause specifies the manner in which a data item is represented in the storage of a computer. It does not affect the use of the data item, although the specifications for some statements in the Procedure Division may restrict the USAGE clause of the operands referred to. The USAGE clause may affect the radix or type of character representation of the item.
-- `1985-GR-VI.5.14.4-3` [§1985:VI.5.14.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr3): The USAGE IS BINARY clause specifies that a radix of 2 is used to represent a numeric item in the storage of the computer. Each implementor specifies the precise effect of the USAGE IS BINARY clause upon the alignment and representation of the data item in the storage of the computer, including the representation of any algebraic sign. Sufficient computer storage must be allocated by the implementor to contain the maximum range of values implied by the associated decimal PICTURE character-string.
-- `1985-GR-VI.5.14.4-4` [§1985:VI.5.14.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr4): The USAGE IS COMPUTATIONAL clause specifies that a radix and format specified by the implementor is used to represent a numeric item in the storage of the computer. Each implementor specifies the precise effect of the USAGE IS COMPUTATIONAL clause upon the alignment and representation of the data item in the storage of the computer, including the representation of any algebraic sign, and upon the range of values that the data item can hold.
-- `1985-GR-VI.5.14.4-5` [§1985:VI.5.14.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr5): The USAGE IS DISPLAY clause (whether specified explicitly or implicitly) specifies that a standard data format is used to represent a data item in the storage of the computer, and that the data item is aligned on a character boundary.
-- `1985-GR-VI.5.14.4-6` [§1985:VI.5.14.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr6): If the USAGE clause is not specified for an elementary item, or for any group to which the item belongs, the usage is implicitly DISPLAY.
-- `1985-GR-VI.5.14.4-7` [§1985:VI.5.14.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr7): The USAGE IS INDEX clause specifies that a data item is an index data item and contains a value which must correspond to an occurrence number of a table element. Each implementor specifies the precise effect of the USAGE IS INDEX clause upon the alignment and representation of the data item in the storage of the computer, including the actual value assigned for any given occurrence number.
-- `1985-GR-VI.5.14.4-8` [§1985:VI.5.14.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr8): When a MOVE statement or an input-output statement that references a group item that contains an index data item is executed, no conversion of the index data item takes place.
-- `1985-GR-VI.5.14.4-9` [§1985:VI.5.14.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr9): The USAGE IS PACKED-DECIMAL clause specifies that a radix of 10 is used to represent a numeric item in the storage of the computer. Furthermore, this clause specifies that each digit position must occupy the minimum possible configuration in computer storage. Each implementor specifies the precise effect of the USAGE IS PACKED-DECIMAL clause upon the alignment and representation of the data item in the storage of the computer, including the representation of any algebraic sign. Sufficient computer storage must be allocated by the implementor to contain the maximum range of values implied by the associated decimal PICTURE character-string.
+- BINARY uses radix 2. The implementor specifies alignment and representation, including the sign, and must allocate
+  enough storage for every value the PICTURE allows
+  ([§1985:VI.5.14.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr3)).
+- COMPUTATIONAL uses a radix and format the implementor specifies, together with alignment, the sign and the range of
+  values the item can hold ([§1985:VI.5.14.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr4)).
+- PACKED-DECIMAL uses radix 10, with each digit in the smallest possible space. The implementor specifies alignment and
+  representation, including the sign, and must allocate enough storage for every value the PICTURE allows
+  ([§1985:VI.5.14.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr9)).
+
+**INDEX.** An index data item holds a value that corresponds to an occurrence number of a table element. The
+implementor specifies its alignment and representation, including the value it holds for a given occurrence number
+([§1985:VI.5.14.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr7)). A program may reference an index data
+item explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division
+header, or the USING phrase of a CALL statement
+([§1985:VI.5.14.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr5)). The item must not have a BLANK WHEN
+ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED or VALUE clause
+([§1985:VI.5.14.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr6)), and it must not be a conditional
+variable ([§1985:VI.5.14.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-14-3-sr7)). When a MOVE or an
+input-output statement references a group that contains an index data item, the index data item is not converted
+([§1985:VI.5.14.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr8)).
 
 ### Report Writer module ([§1985:XIII.3.21](../../../../standard/1985/section-xiii/#xiii-3-21))
 
-**General format**
-
-- `1985-FMT-XIII.3.21.2` [§1985:XIII.3.21.2](../../../../standard/1985/section-xiii/#xiii-3-21-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.21.3-1` [§1985:XIII.3.21.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr1): The USAGE clause may be written in any data description entry.
-- `1985-SR-XIII.3.21.3-2` [§1985:XIII.3.21.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr2): If the USAGE clause is written in the data description entry for a group item, it may also be written in the data description entry for a subordinate elementary item or group item.
-- `1985-SR-XIII.3.21.3-3` [§1985:XIII.3.21.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr3): The USAGE clause for a report group item can specify only USAGE IS DISPLAY.
-
-**General rules**
-
-- `1985-GR-XIII.3.21.4-1` [§1985:XIII.3.21.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr1): If the USAGE clause is written at a group level, it applies to each elementary item in the group.
-- `1985-GR-XIII.3.21.4-2` [§1985:XIII.3.21.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr2): The USAGE clause specifies the manner in which a data item is represented in the storage of a computer. It does not affect the use of the data item, although the specifications for some statements in the Procedure Division may restrict the USAGE clause of the operands referred to. The USAGE clause may affect the radix or type of character representation of the item.
-- `1985-GR-XIII.3.21.4-3` [§1985:XIII.3.21.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr3): The USAGE IS DISPLAY clause indicates that the format of the data is a standard data format.
-- `1985-GR-XIII.3.21.4-4` [§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr4): If the USAGE clause is not specified for an elementary item, or for any group to which the item belongs, the usage is implicitly DISPLAY.
+In the Report Section the general format is
+[§1985:XIII.3.21.2](../../../../standard/1985/section-xiii/#xiii-3-21-2): the only usage is DISPLAY
+([§1985:XIII.3.21.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr3)). You may write the clause in any
+report group description entry ([§1985:XIII.3.21.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr1)), on
+a group and again on a subordinate entry
+([§1985:XIII.3.21.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-21-3-sr2)). Written on a group, it applies to
+each elementary item in the group ([§1985:XIII.3.21.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr1)).
+The clause states the item's representation and does not change its use
+([§1985:XIII.3.21.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr2)). DISPLAY means a standard data
+format ([§1985:XIII.3.21.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr3)), and it is the usage when no
+clause is written ([§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -129,7 +137,22 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL fixes each representation the rules leave to the implementor. None of them pads for alignment.
 
+- **DISPLAY** (**DOC-A.1-209**): one byte per character position. A numeric DISPLAY item is one byte per digit; an
+  unseparated sign shares a digit position, so `PIC S9(5)` is 5 bytes.
+- **BINARY** (**DOC-A.1-205**): a two's-complement integer of the unscaled value, most significant byte first. The width
+  follows the number of digits in the PICTURE: 1 byte for 1 or 2 digits, 2 for 3 or 4, 4 for 5 to 9, 8 for 10 to 18.
+  `PIC S9(4) BINARY` holding -1234 is the two bytes `FB 2E`. The implied decimal point takes no storage, and there is no
+  separate sign byte.
+- **COMPUTATIONAL** (**DOC-A.1-208**): the same as BINARY, in representation, width and truncation to the PICTURE's
+  digits.
+- **PACKED-DECIMAL** (**DOC-A.1-215**): two digits per byte, most significant first, with the sign in the low half of the
+  last byte: `C` positive, `D` negative, `F` for an unsigned item. The width is the number of digits divided by 2, plus 1.
+  `PIC S9(4) PACKED-DECIMAL` holding -1234 is `01 23 4D`. On input, `B` and `D` read as negative and every other sign
+  as positive, so files written by other COBOL systems read correctly.
+- **INDEX** (**DOC-A.1-211**): an occurrence number, never a byte offset. Its image in a group is 8 bytes, a big-endian
+  two's-complement integer.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -151,8 +174,51 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The usage changes how a value is stored, not the value
+([§1985:VI.5.14.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr2)). The program moves -1234 from a
+DISPLAY item to a BINARY item, adds 1, and doubles it into a PACKED-DECIMAL item; each result is what decimal
+arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
+([§1985:VI.5.14.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr3),
+[§1985:VI.5.14.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr9)): four digits take 4 bytes as DISPLAY,
+2 as BINARY (**DOC-A.1-205**) and 3 as PACKED-DECIMAL (**DOC-A.1-215**).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USAGEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AS-DISPLAY.
+           05  D-NUM    PIC S9(4) VALUE -1234.
+       01  AS-BINARY.
+           05  B-NUM    PIC S9(4) BINARY.
+       01  AS-PACKED.
+           05  P-NUM    PIC S9(4) PACKED-DECIMAL.
+       01  SHOWN        PIC -9(4).
+       01  SIZES.
+           05  D-SIZE   PIC 9.
+           05  B-SIZE   PIC 9.
+           05  P-SIZE   PIC 9.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE D-NUM TO B-NUM.
+           ADD 1 TO B-NUM.
+           COMPUTE P-NUM = B-NUM * 2.
+           MOVE B-NUM TO SHOWN.
+           DISPLAY SHOWN.
+           MOVE P-NUM TO SHOWN.
+           DISPLAY SHOWN.
+           COMPUTE D-SIZE = FUNCTION LENGTH (AS-DISPLAY).
+           COMPUTE B-SIZE = FUNCTION LENGTH (AS-BINARY).
+           COMPUTE P-SIZE = FUNCTION LENGTH (AS-PACKED).
+           DISPLAY SIZES.
+           STOP RUN.
+```
+
+```text
+-1233
+-2466
+423
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,15 @@ Defined in Report Writer module ([§1985:XIII.4.6](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SUPPRESS statement, in a USE BEFORE REPORTING procedure, stops the RWCS from presenting the report group the
+procedure is for, this one time. Use it to leave out a heading, detail or footing when the data calls for it, for
+example a total line for a group with a single entry.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
 <u>SUPPRESS</u> PRINTING
@@ -32,21 +29,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is above ([§1985:XIII.4.6.2](../../../../standard/1985/section-xiii/#xiii-4-6-2)). SUPPRESS may appear only in a USE BEFORE REPORTING
+procedure ([§1985:XIII.4.6.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-6-3-sr1)).
 
-**General format**
+SUPPRESS inhibits the presentation only of the report group named in the USE statement of the procedure that holds it
+([§1985:XIII.4.6.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr1)). It works once: the program must execute it each time the group is to be
+left out ([§1985:XIII.4.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr2)).
 
-- `1985-FMT-XIII.4.6.2` [§1985:XIII.4.6.2](../../../../standard/1985/section-xiii/#xiii-4-6-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.4.6.3-1` [§1985:XIII.4.6.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-6-3-sr1): The SUPPRESS statement may only appear in a USE BEFORE REPORTING procedure.
-
-**General rules**
-
-- `1985-GR-XIII.4.6.4-1` [§1985:XIII.4.6.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr1): The SUPPRESS statement inhibits presentation only for the report group named in the USE procedure within which the SUPPRESS statement appears.
-- `1985-GR-XIII.4.6.4-2` [§1985:XIII.4.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr2): The SUPPRESS statement must be executed each time the presentation of the report group is to be inhibited.
-- `1985-GR-XIII.4.6.4-3` [§1985:XIII.4.6.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr3): When the SUPPRESS statement is executed, the report writer control system is instructed to inhibit the processing of the following report group functions: a. The presentation of the print lines of the report group. b. The processing of all LINE clauses in the report group. c. The processing of the NEXT GROUP clause in the report group. d. The adjustment of LINE-COUNTER.
+When SUPPRESS is executed, the RWCS does not present the print lines of the group, does not process its LINE clauses or
+its NEXT GROUP clause, and does not change LINE-COUNTER ([§1985:XIII.4.6.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr3)). The rest of the
+group's processing still happens: for a control footing, its sum counters are still added forward and reset
+([§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,8 +62,103 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The USE BEFORE REPORTING procedure runs just before each region footing is produced. It suppresses the footing when
+the region total is below 400. By then the RWCS has already added the region total into the final total
+([§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10)), so the final total still counts region N. The footing for N is left
+out ([§1985:XIII.4.6.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr3)); the footing for S is printed, because SUPPRESS is not executed for it
+([§1985:XIII.4.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWSUPP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWSUPP.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWSUPP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  SALES-DATA.
+           05  FILLER         PIC X(20) VALUE "N100N250S075S300S025".
+       01  SALES-TABLE REDEFINES SALES-DATA.
+           05  SALE OCCURS 5 TIMES.
+               10  SALE-REGION    PIC X.
+               10  SALE-AMOUNT    PIC 999.
+       01  WS-REGION          PIC X.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL WS-REGION.
+       01  TYPE CONTROL HEADING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "REGION".
+           05  COLUMN 8  PIC X     SOURCE WS-REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC ZZ9   SOURCE WS-AMOUNT.
+       01  REGION-FOOT TYPE CONTROL FOOTING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "TOTAL".
+           05  REGION-TOTAL COLUMN 7 PIC ZZZ9 SUM WS-AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "GRAND".
+           05  COLUMN 7  PIC ZZZ9  SUM REGION-TOTAL.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       SMALL-REGIONS SECTION.
+           USE BEFORE REPORTING REGION-FOOT.
+       SKIP-SMALL-TOTAL.
+           IF REGION-TOTAL < 400
+               SUPPRESS PRINTING.
+       END DECLARATIVES.
+       MAIN SECTION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE SALE-REGION (I) TO WS-REGION
+               MOVE SALE-AMOUNT (I) TO WS-AMOUNT
+               GENERATE SALE-LINE
+           END-PERFORM.
+           TERMINATE SALES-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+REGION N
+  100
+  250
+REGION S
+   75
+  300
+   25
+TOTAL  400
+GRAND  750
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

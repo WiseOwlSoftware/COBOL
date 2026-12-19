@@ -11,19 +11,17 @@ Defined in Report Writer module ([§1985:XIII.3.12](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+In the Report Section, the data-name clause names a report group or an item of a report group. Most report items need
+no name: the Report Writer prints them from their SOURCE, SUM or VALUE clauses. A name is needed only where something
+else refers to the item: a GENERATE or USE statement, a reference to a sum counter, or the UPON phrase of a SUM clause.
+
+For the data-name or FILLER clause of the other sections, see the
+[data-name or FILLER clause](../data-name-or-filler-clause/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 data-name-1
 </pre>
@@ -32,23 +30,19 @@ data-name-1
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What it does.** A data-name names the data item being described ([§1985:XIII.3.12.1 p1](../../../../standard/1985/section-xiii/#xiii-3-12-1-p1)). The general format is in Syntax
+([§1985:XIII.3.12.2](../../../../standard/1985/section-xiii/#xiii-3-12-2)).
 
-**General rules**
+**When it may be left out.** In the Report Section an entry need not have a data-name ([§1985:XIII.3.12.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-12-3-sr1)); an entry
+without one is unnamed.
 
-- `1985-GR-XIII.3.12.1-p1` [§1985:XIII.3.12.1 p1](../../../../standard/1985/section-xiii/#xiii-3-12-1-p1): A data-name specifies the name of the data item being described.
+**When it is required.** An entry of the Report Section has a data-name in four cases ([§1985:XIII.3.12.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-12-4-gr1)):
 
-**General format**
-
-- `1985-FMT-XIII.3.12.2` [§1985:XIII.3.12.2](../../../../standard/1985/section-xiii/#xiii-3-12-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.12.3-1` [§1985:XIII.3.12.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-12-3-sr1): In the Report Section data-name-1 need not appear in a data description entry.
-
-**General rules**
-
-- `1985-GR-XIII.3.12.4-1` [§1985:XIII.3.12.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-12-4-gr1): In the Report Section, data-name-1 must be given in the following cases: a. When data-name-1 represents a report group to be referred to by a GENERATE or a USE statement in the Procedure Division. b. When reference is to be made to the sum counter in the Procedure Division or Report Section. c. When a detail report group is referenced in the UPON phrase of the SUM clause. d. When data-name-1 is required to provide sum counter qualification.
+- the entry is a report group that a [GENERATE](../../procedure-division/generate-statement/) or a
+  [USE BEFORE REPORTING](../../compiler-directing/use-before-reporting-statement/) statement refers to;
+- the Procedure Division or the Report Section refers to the entry's sum counter;
+- the entry is a detail report group named in the UPON phrase of a [SUM clause](../sum-clause/);
+- the data-name is needed to qualify a sum counter.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -78,8 +72,21 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+In this report description, SALE-LINE needs its name because GENERATE refers to it, and SALES-TOTAL names its sum
+counter so that the Procedure Division can refer to it ([§1985:XIII.3.12.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-12-4-gr1)). The other entries have no name ([§1985:XIII.3.12.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-12-3-sr1)). The
+fragment shows the Report Section only.
+
+```cobol
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5) VALUE "SALE".
+           05  COLUMN 7  PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5) VALUE "TOTAL".
+           05  SALES-TOTAL COLUMN 7  PIC ZZ9 SUM SALE-AMOUNT.
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
