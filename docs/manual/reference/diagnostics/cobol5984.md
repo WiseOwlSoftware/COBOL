@@ -24,13 +24,53 @@ The VALUE literal of a numeric-edited item is of the wrong class. [§2023:13.18.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric-edited item has a VALUE clause whose alphanumeric or national literal is not of the item's class. A
+numeric-edited item of usage DISPLAY is of class alphanumeric, and one of usage NATIONAL is of class national.
+[§2023:13.18.63.3 SR7](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7): "If the item is of category
+numeric-edited and the literal is of class alphanumeric or national, the class of the literal shall conform to that of
+the data item". So `N"012.50"` cannot initialize `PIC 999.99`, and `"012.50"` cannot initialize
+`PIC 999.99 USAGE NATIONAL`.
+
+To fix it, write the literal in the item's class: an alphanumeric literal for a usage DISPLAY item, a national literal
+(`N"..."`) for a usage NATIONAL item. Or write a numeric literal, which
+[§2023:13.18.63.3 SR6](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr6) converts to its edited form as a MOVE
+would.
+
+COBOL-85 has neither national literals nor national items, so the rule cannot be broken at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program initializes a usage DISPLAY numeric-edited item with a national literal:
+
+```cobol edition=2023 format=fixed expect=COBOL5984
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC 999.99 VALUE N"012.50".
+       PROCEDURE DIVISION.
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+The corrected program writes an alphanumeric literal. An alphanumeric literal is not edited
+([§2023:13.18.63.3 SR11](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr11)), so the item holds the six
+characters as written:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC 999.99 VALUE "012.50".
+       PROCEDURE DIVISION.
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+012.50
+```
 <!-- /hand:example -->

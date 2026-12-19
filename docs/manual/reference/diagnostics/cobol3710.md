@@ -24,13 +24,64 @@ NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. ISO [�
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A selection object of an EVALUATE statement writes NOT before ANY, TRUE or FALSE. The general format of the EVALUATE
+statement ([§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2)) prints the bracketed NOT only before an
+identifier, a literal or an arithmetic expression, with the THROUGH phrase that may follow it; the alternatives ANY,
+condition, TRUE and FALSE stand alone. [§2023:14.9.13.2](../../../standard/2023/clause-14-9-13/#14-9-13-2) adds the
+boolean expression and the range expression to the alternatives that take NOT, and still gives none to ANY, TRUE or
+FALSE.
+
+`WHEN NOT ANY` could never be selected. `WHEN NOT TRUE` against a condition, or against TRUE or FALSE as the selection
+subject, means the other truth value.
+
+To fix it, write the other word: `FALSE` in place of `NOT TRUE`, `TRUE` in place of `NOT FALSE`. Delete a `WHEN NOT ANY`
+phrase. A NOT that begins a condition, as in `WHEN NOT AMOUNT > 100` against the subject TRUE, is part of the condition
+and is valid.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program evaluates a condition and writes `NOT TRUE` as a selection object:
+
+```cobol edition=85 format=fixed expect=COBOL3710
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALNOT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 75.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE AMOUNT > 100
+               WHEN NOT TRUE
+                   DISPLAY "SMALL ORDER"
+               WHEN OTHER
+                   DISPLAY "LARGE ORDER"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program writes `FALSE`. `AMOUNT` is 75, so the subject `AMOUNT > 100` is false and the first WHEN phrase
+is selected:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALNOT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 75.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE AMOUNT > 100
+               WHEN FALSE
+                   DISPLAY "SMALL ORDER"
+               WHEN OTHER
+                   DISPLAY "LARGE ORDER"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+SMALL ORDER
+```
 <!-- /hand:example -->

@@ -24,13 +24,72 @@ A coded character set is named in the wrong branch of the ALPHABET clause: the n
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ALPHABET clause names a coded character set in the branch that does not take it. The general format of
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) has two branches. An alphabet for alphanumeric data,
+`alphabet-name-1 [FOR ALPHANUMERIC] IS`, takes LOCALE, NATIVE, STANDARD-1, STANDARD-2, a code-name or literals. An
+alphabet for national data, `alphabet-name-2 FOR NATIONAL IS`, takes LOCALE, NATIVE, UCS-4, UTF-8, UTF-16, a code-name
+or literals. So STANDARD-1 and STANDARD-2, which name the ISO/IEC 646 coded character set, cannot follow FOR NATIONAL,
+and UCS-4, UTF-8 and UTF-16 cannot follow FOR ALPHANUMERIC or an ALPHABET clause with no FOR phrase.
+
+To fix it, move the alphabet to the branch its coded character set belongs to: `FOR ALPHANUMERIC IS STANDARD-1`,
+`FOR NATIONAL IS UTF-16`. COBOL-85's ALPHABET clause has one branch, with no FOR phrase and none of the national coded
+character sets, so the rule cannot be broken at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names STANDARD-1 in the national branch:
+
+```cobol edition=2023 format=fixed expect=COBOL5986
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHBR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER FOR NATIONAL IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORD-1          PIC X(6) VALUE "apple".
+       01  WORD-2          PIC X(6) VALUE "Banana".
+       PROCEDURE DIVISION.
+           IF WORD-1 > WORD-2
+               DISPLAY "apple SORTS AFTER Banana"
+           ELSE
+               DISPLAY "apple SORTS BEFORE Banana"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program declares the alphabet FOR ALPHANUMERIC and makes it the program collating sequence. In the
+ISO/IEC 646 order every uppercase letter comes before every lowercase letter, so `apple` compares greater than
+`Banana`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHBR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER FOR ALPHANUMERIC IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORD-1          PIC X(6) VALUE "apple".
+       01  WORD-2          PIC X(6) VALUE "Banana".
+       PROCEDURE DIVISION.
+           IF WORD-1 > WORD-2
+               DISPLAY "apple SORTS AFTER Banana"
+           ELSE
+               DISPLAY "apple SORTS BEFORE Banana"
+           END-IF
+           STOP RUN.
+```
+
+```text
+apple SORTS AFTER Banana
+```
 <!-- /hand:example -->

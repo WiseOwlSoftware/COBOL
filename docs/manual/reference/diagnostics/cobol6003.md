@@ -24,13 +24,53 @@ A NUMERIC class condition is written over a data item whose usage is neither dis
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A NUMERIC class condition tests a data item whose usage is neither display nor national and whose category is not
+numeric. In practice this is a boolean item of usage bit, such as `PIC 1(4) USAGE BIT`. Such an item holds bits, not
+characters, so a test for decimal digits has no meaning on it.
+[§2023:8.8.4.4.3 SR8](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr8): "If the NUMERIC phrase is specified,
+identifier-1 shall reference a data item whose usage is display or national or whose category is numeric."
+
+To fix it, apply the NUMERIC test to the item that holds the characters: test an alphanumeric or numeric item of usage
+display before you convert its content. To test the bits of a boolean item, compare it for equality with a boolean
+literal. A class condition over an index, pointer, object reference or message-tag item is reported as
+[COBOL2200](../cobol2200/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a boolean item of usage bit for digits:
+
+```cobol edition=2023 format=fixed expect=COBOL6003
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMBIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) USAGE BIT VALUE B"0101".
+       PROCEDURE DIVISION.
+           IF FLAGS IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests the alphanumeric item that holds the flags as characters. Each of its four characters is a
+digit, so the test is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMTEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-TEXT       PIC X(4) VALUE "0101".
+       PROCEDURE DIVISION.
+           IF FLAG-TEXT IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+DIGITS
+```
 <!-- /hand:example -->

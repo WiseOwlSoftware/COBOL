@@ -24,13 +24,55 @@ ISO [§2023:13.18.63.3 SR26](../../../standard/2023/clause-13-18-63/#13-18-63-3-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A condition-name's VALUE clause writes a range with THROUGH (or THRU) whose first value is not less than its second:
+`VALUE 100 THROUGH 50`, or the same value twice. A range names the values from the first literal up to the second,
+so a reversed range names no value at all.
+[§1985:VI.5.15.5 GR2](../../../standard/1985/section-vi-5/#vi-5-15-5-gr2) says: "Wherever the THRU phrase is used,
+literal-2 must be less than literal-3." COBOL-2023 states the same rule for every class of literal, and for
+alphanumeric and national literals orders them by the collating sequence in force
+([§2023:13.18.63.3 SR26](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr26)).
+
+To fix it, write the lower value first. If the two values are equal, write the value once, without THROUGH.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the range of passing scores high value first:
+
+```cobol edition=85 format=fixed expect=COBOL2961
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALTHRU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 999 VALUE 75.
+           88  PASSING     VALUE 100 THROUGH 50.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF PASSING
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the range low value first. A score of 75 lies in the range, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALTHRU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE           PIC 999 VALUE 75.
+           88  PASSING     VALUE 50 THROUGH 100.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF PASSING
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+PASS
+```
 <!-- /hand:example -->

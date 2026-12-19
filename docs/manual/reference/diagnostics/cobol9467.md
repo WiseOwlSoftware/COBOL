@@ -24,13 +24,24 @@ A class that inherits from more than one class derives from one class of its lin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class inherits from more than one class, and one of the classes in its lineage comes from the external repository,
+compiled into a module that does not carry the class's definition. A subclass of several superclasses derives from one
+class of its lineage and holds every other class of the lineage as a copy, since it has all the data definitions of
+each class it inherits from: [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) says that "Each instance object has
+its own copy of inherited data". WiseOwl COBOL makes the copy from the class's definition. A module carries the
+definitions of its classes only when it is compiled with `--repository-definitions on`, and a class that writes a
+compiler directive inside it is published without its definition even then ([COBOL9437](../cobol9437/)).
+
+To fix it, recompile the module that defines the imported class with `--repository-definitions on` (see
+[Command line](../../../user-guide/command-line/)), move any directive inside that class before its definition, and
+then compile the subclass again. Or define the class in the same compilation group as the subclass.
+
+The code is drawn only by a compilation that imports a class from a module compiled earlier, so no single source file
+draws it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a second compilation unit, a class module compiled earlier without --repository-definitions on -->
 <!-- /hand:example -->

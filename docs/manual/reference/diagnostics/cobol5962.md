@@ -24,13 +24,77 @@ A REPOSITORY specifier names a program, function or class that neither this comp
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A specifier in the REPOSITORY paragraph names a program, function or class that the compiler cannot find. The name must
+be one of these ([§2023:12.3.8.3 SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10) for a function,
+[SR14](../../../standard/2023/clause-12/#12-3-8-3-sr14) for a program):
+
+- a prototype specified in this compilation group;
+- a definition specified earlier in this compilation group. SR10 says "the name of a function definition specified
+  previously in this compilation group", so a definition that follows the program does not count;
+- a program or function for which information exists in the external repository.
+
+A class needs information in the external repository
+([SR6](../../../standard/2023/clause-12/#12-3-8-3-sr6)); a class that the compilation group defines, and the standard
+class BASE, are there. WiseOwl COBOL's external repository is the compiled assemblies in the `--repository` directories
+(by default the output directory), then the `--reference` files. The message lists every place it searched.
+
+To fix it, check the spelling against the definition. Then make the definition visible:
+
+- place the definition ahead of the program in the same source, or write a prototype for it;
+- or compile the unit that defines it first, and point `--repository` at the directory of its assembly, or pass the
+  assembly with `--reference` (see [Separately compiled units](../../../separately-compiled-units/)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names the function `DOUBLE-IT` in its REPOSITORY paragraph, and nothing defines it:
+
+```cobol edition=2023 format=fixed expect=COBOL5962
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEFUNC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+           DISPLAY N
+           STOP RUN.
+       END PROGRAM USEFUNC.
+```
+
+The corrected source defines the function ahead of the program, so the specifier names a function definition specified
+previously in the compilation group. The program then calls it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  ARG             PIC 9(3).
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING ARG RETURNING RESULT.
+           COMPUTE RESULT = ARG * 2.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEFUNC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION DOUBLE-IT(N)
+           STOP RUN.
+       END PROGRAM USEFUNC.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

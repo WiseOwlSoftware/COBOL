@@ -24,13 +24,53 @@ The type-name of a TYPE clause is defined by no TYPEDEF entry ([§2023:13.18.57]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes `TYPE type-name-1`, and no entry with a TYPEDEF clause declares that type-name: usually
+a misspelling, or a type declared in another program. The TYPE clause takes its description from a type declaration.
+[§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1): "The TYPE clause specifies that the
+data description of the subject of the entry is specified by type-name-1." A type declaration is an entry with the
+TYPEDEF clause, and
+[§2023:13.18.58.4 GR1](../../../standard/2023/clause-13-18-58/#13-18-58-4-gr1) says: "The data-name specified in the
+entry is the type-name."
+
+To fix it, spell the type-name as its TYPEDEF entry declares it, or add the type declaration. A type declared in
+another program is visible only if its TYPEDEF entry has the GLOBAL clause and the program that uses it is contained in
+the one that declares it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares the type `AMOUNT-T` and uses the name `AMOUNT-TYPE`:
+
+```cobol edition=2023 format=fixed expect=COBOL5999
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEUNDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF PIC 9(5).
+       01  INVOICE-TOTAL   TYPE AMOUNT-TYPE.
+       PROCEDURE DIVISION.
+           DISPLAY "TOTAL DEFINED"
+           STOP RUN.
+```
+
+The corrected program names the declared type, so `INVOICE-TOTAL` is described as `PIC 9(5)` and displays its five
+digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEDEFD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF PIC 9(5).
+       01  INVOICE-TOTAL   TYPE AMOUNT-T.
+       PROCEDURE DIVISION.
+           MOVE 125 TO INVOICE-TOTAL
+           DISPLAY INVOICE-TOTAL
+           STOP RUN.
+```
+
+```text
+00125
+```
 <!-- /hand:example -->

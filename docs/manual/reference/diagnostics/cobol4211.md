@@ -24,13 +24,123 @@ The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GOBACK or EXIT statement has a RAISING phrase whose identifier, the object to raise as an exception, does not match
+what the procedure division header declares. The header's RAISING phrase lists the exception objects a program or
+method may raise to its caller, and the identifier must fit that list:
+
+- it is an object reference, and not a universal object reference (one described with no class or interface);
+- when its description names a class, that class or one of its superclasses is listed in the header's RAISING phrase
+  ([§2023:14.9.18.3 SR4](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr4) a): "the class identified by that
+  object-class-name or one of the superclasses of that class shall be specified in the RAISING phrase of the procedure
+  division header of the source element containing this GOBACK statement");
+- when it names an interface, that interface conforms to one listed in the header;
+- when it is described ACTIVE-CLASS, the class of the containing object, or a superclass, is listed;
+- the FACTORY phrase is written in both places or in neither.
+
+[§2023:14.9.14.3 SR5](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr5) states the same rule for EXIT. The message
+names the sub-rule that the identifier breaks. Object orientation is new in COBOL-2002, so the rule has no COBOL-85 form.
+
+To fix it, list the identifier's class or interface, with FACTORY if its description has FACTORY, in the RAISING
+phrase of the procedure division header. Or describe the identifier with a class that the header already lists.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The subprogram `CHECKER` raises a `BAD-DATA` object at GOBACK, but its procedure division header has no RAISING phrase:
+
+```cobol edition=2002 format=fixed expect=COBOL4211
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BAD-DATA.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       BAD-DATA-SECTION SECTION.
+           USE AFTER EXCEPTION OBJECT BAD-DATA.
+       BAD-DATA-PARAGRAPH.
+           DISPLAY "BAD DATA REPORTED".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           CALL "CHECKER"
+           DISPLAY "AFTER CHECKER"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHECKER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BAD-DATA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ERROR-OBJ       USAGE OBJECT REFERENCE BAD-DATA.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE BAD-DATA "NEW" RETURNING ERROR-OBJ
+           GOBACK RAISING ERROR-OBJ.
+       END PROGRAM CHECKER.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. BAD-DATA INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS BAD-DATA.
+```
+
+The corrected subprogram lists `BAD-DATA` in the RAISING phrase of its header. The object it raises becomes the
+exception object in `MAINPROG`, whose USE AFTER EXCEPTION OBJECT declarative runs; then execution continues after the
+CALL statement:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BAD-DATA.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       BAD-DATA-SECTION SECTION.
+           USE AFTER EXCEPTION OBJECT BAD-DATA.
+       BAD-DATA-PARAGRAPH.
+           DISPLAY "BAD DATA REPORTED".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           CALL "CHECKER"
+           DISPLAY "AFTER CHECKER"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHECKER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BAD-DATA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ERROR-OBJ       USAGE OBJECT REFERENCE BAD-DATA.
+       PROCEDURE DIVISION RAISING BAD-DATA.
+       MAIN-PARAGRAPH.
+           INVOKE BAD-DATA "NEW" RETURNING ERROR-OBJ
+           GOBACK RAISING ERROR-OBJ.
+       END PROGRAM CHECKER.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. BAD-DATA INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS BAD-DATA.
+```
+
+```text
+BAD DATA REPORTED
+AFTER CHECKER
+```
 <!-- /hand:example -->

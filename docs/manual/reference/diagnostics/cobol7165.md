@@ -23,13 +23,47 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A comment-entry of the Identification Division (the text after AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or
+SECURITY) runs onto a second line that has a hyphen in the indicator area.
+[§1985:VI.3.2.1.2 SR1](../../../standard/1985/section-vi-3/#vi-3-2-1-2-sr1): "The continuation of the comment-entry by the
+use of the hyphen in the indicator area is not permitted; however, the comment-entry may be contained on one or more
+lines." [§1985:VI.3.4.3 SR1](../../../standard/1985/section-vi-3/#vi-3-4-3-sr1) says the same of DATE-COMPILED. A
+comment-entry is free text, so it has no word or literal to continue.
+
+To fix it, write the rest of the entry on the next line with a space in the indicator area, in area B. The five comment
+paragraphs are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/), and COBOL-2002 deletes them. A
+comment line (an asterisk in the indicator area) carries the same text in every edition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program continues the AUTHOR comment-entry with a hyphen:
+
+```cobol edition=85 format=fixed expect=COBOL7165
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTHCONT.
+       AUTHOR. JANE Q. PROGRAM
+      -    MER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program moves the author's name into a comment line, which needs no continuation and is not obsolete:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTHCONT.
+      * AUTHOR: JANE Q. PROGRAMMER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

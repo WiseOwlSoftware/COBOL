@@ -24,13 +24,66 @@ COBOL-85 fixed-form reference format reserves area A (character positions 8-11) 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+In fixed-form source compiled at `--std 85`, a sentence, a statement, or the continuation of an entry or clause
+begins in area A (character positions 8 through 11). COBOL-85 reserves area A for division, section and paragraph
+headers, level indicators, level-numbers, DECLARATIVES, END DECLARATIVES and the end program header
+(see [COBOL3734](../cobol3734/)). Everything else goes in area B, position 12 or later.
+[§1985:IV.7.3.3](../../../standard/1985/section-iv/#iv-7-3-3): "Successive sentences or entries either begin in area B
+of the same line as the preceding sentence or entry or in area B of the next nonblank line that is not a comment line."
+[§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2) continues a sentence, entry, phrase or clause "by
+starting subsequent line(s) in area B", and adds: "Area A of a continuation line must be blank." From COBOL-2002 the
+program-text area has no area A and area B ([§2023:6.3.1](../../../standard/2023/clause-6/#6-3-1),
+[§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5)), so the same source compiles at `--std 2002` and later.
+
+To fix it, indent the text to column 12 or beyond. Or compile at `--std 2002` or later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program begins its second DISPLAY statement in column 8, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL3735
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAB.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FIRST"
+       DISPLAY "SECOND"
+           STOP RUN.
+```
+
+The corrected program indents the statement into area B:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAB.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FIRST"
+           DISPLAY "SECOND"
+           STOP RUN.
+```
+
+```text
+FIRST
+SECOND
+```
+
+The original program compiles unchanged at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAB.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "FIRST"
+       DISPLAY "SECOND"
+           STOP RUN.
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

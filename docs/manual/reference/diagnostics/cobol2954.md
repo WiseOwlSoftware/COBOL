@@ -24,13 +24,68 @@ The UNTIL EXIT phrase is specified in a PERFORM statement with, or under, a PERF
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PERFORM statement writes UNTIL EXIT (COBOL-2023), the loop that runs until an EXIT PERFORM leaves it, together with
+a VARYING phrase or a TEST BEFORE or TEST AFTER phrase, or it runs under a PERFORM statement that has one. "Under"
+covers an inline PERFORM nested inside such a loop and a procedure that such a loop reaches through an out-of-line
+PERFORM, at any depth.
+[§2023:14.9.28.3 SR8](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr8) says: "The UNTIL EXIT phrase shall not be
+specified in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or
+TEST AFTER phrase." A PERFORM written with TIMES, or with an UNTIL condition and no TEST phrase, does not bar it.
+
+To fix it, give the inner loop an UNTIL condition that states when it ends, in place of UNTIL EXIT and its EXIT
+PERFORM. Or write the outer loop without VARYING and without a TEST phrase: a TIMES loop, or an UNTIL loop that
+updates its own counter.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program nests a PERFORM UNTIL EXIT inside a PERFORM VARYING:
+
+```cobol edition=2023 format=fixed expect=COBOL2954
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNTILEX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ROW-NO          PIC 9 VALUE 0.
+       01  STEPS           PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+           PERFORM VARYING ROW-NO FROM 1 BY 1 UNTIL ROW-NO > 2
+               MOVE 0 TO STEPS
+               PERFORM UNTIL EXIT
+                   ADD 1 TO STEPS
+                   IF STEPS = ROW-NO
+                       EXIT PERFORM
+                   END-IF
+               END-PERFORM
+               DISPLAY "ROW " ROW-NO " STEPS " STEPS
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program states the inner loop's end as its UNTIL condition. The condition is tested before each pass, so
+the inner loop adds 1 to `STEPS` until it equals `ROW-NO`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNTILEX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ROW-NO          PIC 9 VALUE 0.
+       01  STEPS           PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+           PERFORM VARYING ROW-NO FROM 1 BY 1 UNTIL ROW-NO > 2
+               MOVE 0 TO STEPS
+               PERFORM UNTIL STEPS = ROW-NO
+                   ADD 1 TO STEPS
+               END-PERFORM
+               DISPLAY "ROW " ROW-NO " STEPS " STEPS
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+ROW 1 STEPS 1
+ROW 2 STEPS 2
+```
 <!-- /hand:example -->

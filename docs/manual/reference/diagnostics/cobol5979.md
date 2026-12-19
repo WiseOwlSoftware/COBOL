@@ -24,13 +24,71 @@ The subject of an ANY LENGTH clause is not referenced in the procedure division 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A linkage section entry carries the ANY LENGTH clause, and the procedure division header does not name it, or names it
+in a way the rule does not allow. An ANY LENGTH item takes its length from the argument that corresponds to it, so it
+must be one of the parameters. In a contained program or a method,
+[§2023:13.18.2.3 SR3](../../../standard/2023/clause-13-18-2/#13-18-2-3-sr3) requires the item to be referenced in the
+header as "a formal parameter with the BY REFERENCE phrase", or as "the returning item". In a function,
+[§2023:13.18.2.3 SR4](../../../standard/2023/clause-13-18-2/#13-18-2-3-sr4) allows only "a formal parameter with the BY
+REFERENCE phrase".
+
+To fix it, name the item in the USING phrase of the procedure division header, BY REFERENCE (the default), or, in a
+contained program or method, in its RETURNING phrase. If the item is not a parameter, give it a fixed-size PICTURE and
+drop the ANY LENGTH clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This contained program declares `TEXT-ANY` with ANY LENGTH but receives only `TEXT-IN`:
+
+```cobol edition=2023 format=fixed expect=COBOL5979
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X(6).
+       01  TEXT-ANY        PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY TEXT-IN
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+The corrected program receives the ANY LENGTH item as its BY REFERENCE parameter. It takes the six characters of
+`CITY`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-ANY        PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-ANY.
+           DISPLAY TEXT-ANY
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+```text
+BOSTON
+```
 <!-- /hand:example -->

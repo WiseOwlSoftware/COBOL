@@ -23,13 +23,54 @@ STOP is followed by a word that is not RUN and names no symbolic-character. The 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A STOP statement is followed by a word that is neither RUN nor a symbolic-character, such as a data-name. The COBOL-85
+STOP statement has two forms, STOP RUN and STOP literal-1. A data-name is not a literal. The only word that stands for a
+literal is a figurative constant, and the only figurative constant you define yourself is a symbolic-character
+([§1985:IV.4.2.2.2.3 GR7](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr7)). So `STOP MSG` is neither form, whatever
+`MSG` holds.
+
+The program also draws the warning [COBOL0903](../cobol0903/): the STOP literal form is obsolete in COBOL-85, and
+COBOL-2002 deletes it.
+
+To fix it, show the message with a DISPLAY statement and end the run with STOP RUN. If you meant to stop the run here,
+write STOP RUN.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a data-name after STOP. It draws the obsolete-element warning as well:
+
+```cobol edition=85 format=fixed expect=COBOL7558,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPWRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MSG             PIC X(5) VALUE "PAUSE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP MSG
+           STOP RUN.
+```
+
+The corrected program displays the message and ends with STOP RUN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPWRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MSG             PIC X(5) VALUE "PAUSE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           DISPLAY MSG
+           STOP RUN.
+```
+
+```text
+STARTED
+PAUSE
+```
 <!-- /hand:example -->

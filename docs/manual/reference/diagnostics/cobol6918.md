@@ -23,13 +23,55 @@ At COBOL-85, a class condition is written over an item whose usage is not DISPLA
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition tests an item whose usage is not DISPLAY, such as a COMPUTATIONAL or INDEX item, or a function that is
+not an alphanumeric function. A class test examines an item character by character.
+[§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2): "Identifier-1 must
+reference a data item whose usage is explicitly or implicitly DISPLAY. If identifier-1 is a function-identifier, it
+must reference an alphanumeric function." A numeric function such as `FUNCTION LENGTH` breaks the second sentence.
+
+To fix it, test an item of usage DISPLAY: describe the item without a USAGE clause, or move the value to a DISPLAY item
+and test that. A COMPUTATIONAL item always holds a binary value, so a NUMERIC test of it adds nothing; drop the test if
+that is all it checks. COBOL-2002 lets NUMERIC test any item of category numeric, whatever its usage
+([§2023:8.8.4.4.3 SR8](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr8)), so the program compiles at `--std 2002` and
+later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a COMPUTATIONAL item for NUMERIC:
+
+```cobol edition=85 format=fixed expect=COBOL6918
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(4) COMP VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ITEM-COUNT IS NUMERIC
+               DISPLAY "VALID"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program describes the item with usage DISPLAY. It holds the digits `0012`, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(4) VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ITEM-COUNT IS NUMERIC
+               DISPLAY "VALID"
+           END-IF
+           STOP RUN.
+```
+
+```text
+VALID
+```
 <!-- /hand:example -->

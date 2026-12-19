@@ -23,13 +23,55 @@ A relational operator (each of its words and relation characters) or a logical o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A condition writes a relational operator or a logical operator with no space on one side of it, such as `QTY>10` or
+`(A = 1)AND(B = 2)`. COBOL-85 asks for a space on both sides of each.
+[§1985:VI.6.3.1.1](../../../standard/1985/section-vi-6/#vi-6-3-1-1): "A space must precede and follow each reserved word
+comprising the relational operator." The relation characters `>`, `<`, `=`, `>=` and `<=` are reserved words of their own,
+special character words ([§1985:IV.4.2.2.1.3.1 SR2](../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr2)), so the rule
+covers them too. [§1985:VI.6.3.2](../../../standard/1985/section-vi-6/#vi-6-3-2) says the same of AND, OR and NOT:
+"The logical operators must be preceded by a space and followed by a space."
+
+The code is reported at `--std 85`.
+
+To fix it, write a space before and after each operator: `QTY > 10`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the relation character `>` with no space on either side, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL7672
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPSPACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 99 VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF QTY>10
+               DISPLAY "LARGE ORDER"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program puts a space on both sides of the operator:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPSPACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 99 VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF QTY > 10
+               DISPLAY "LARGE ORDER"
+           END-IF
+           STOP RUN.
+```
+
+```text
+LARGE ORDER
+```
 <!-- /hand:example -->

@@ -23,13 +23,84 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The INTO phrase of a READ or RETURN statement, or the FROM phrase of a WRITE, REWRITE or RELEASE statement, names the
+file's own record area: a record description of the file, or an item that covers the whole area. Those phrases move a
+record between the record area and a separate data item, so the two must be different storage.
+[§1985:VII.4.4.3 SR1](../../../standard/1985/section-vii/#vii-4-4-3-sr1): "The storage area associated with
+identifier-1 and the record area associated with file-name-1 must not be the same storage area." For WRITE FROM,
+[§1985:VII.4.7.3 SR1](../../../standard/1985/section-vii/#vii-4-7-3-sr1): "Record-name-1 and identifier-1 must not
+reference the same storage area." All the record descriptions of one file redefine the same area, so naming another
+record of the same file breaks the rule too. The relative, indexed and sort-merge modules state the same rules, and
+COBOL-2002 keeps them.
+
+To fix it, name a data item outside the record area, such as a Working-Storage item, in the INTO or FROM phrase. Or
+leave the phrase out: after a READ the record is already in the record area, and WRITE record-name writes what the
+record area holds. COBOL-2014 drops the rule ([§2014:E.3](../../../standard/2014/annex-e/#e-3): "Identifier-1 may now
+reference the same storage area as record-name-1"), so the program compiles at `--std 2014` and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a record into the file's own record:
+
+```cobol edition=85 format=fixed expect=COBOL6827
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READINTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "READINTO.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE INTO LOG-RECORD
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program reads into a Working-Storage item, which receives a copy of the record:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READINTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "READINTO.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  LOG-COPY        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE INTO LOG-COPY
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-COPY
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+```
 <!-- /hand:example -->

@@ -23,13 +23,100 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GENERATE statement names a report, and that report's description has more than one detail report group. GENERATE
+report-name produces a summary report: it runs control break processing and subtotalling, and presents no detail
+report group. [§1985:XIII.3.20.3 SR6](../../../standard/1985/section-xiii/#xiii-3-20-3-sr6): "When a GENERATE report-name
+statement is specified in the Procedure Division, the corresponding report description entry must include no more than
+one detail report group." The GENERATE statement states the same limit
+([§1985:XIII.4.3.3 SR2](../../../standard/1985/section-xiii/#xiii-4-3-3-sr2) b).
+
+To fix it, name a detail report group in each GENERATE statement (GENERATE data-name), or reduce the report to one
+detail report group. COBOL-2002 drops the limit, so the program compiles unchanged at `--std 2002` and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program generates a report by its name, and the report has two detail groups:
+
+```cobol edition=85 format=fixed expect=COBOL6823
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GENRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "GENRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  RETURN-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+           05  COLUMN 5 PIC X(6) VALUE "RETURN".
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  SALE-TOTAL  COLUMN 1 PIC ZZZ9 SUM SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALES-REPORT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program names the detail group in each GENERATE statement. The SUM clause has no UPON phrase, so each
+GENERATE data-name statement subtotals `SALE-AMOUNT` into the counter
+([§1985:XIII.3.19.4 GR9](../../../standard/1985/section-xiii/#xiii-3-19-4-gr9) c): 25 + 10.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GENRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "GENRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-AMOUNT     PIC 9(3).
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  RETURN-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+           05  COLUMN 5 PIC X(6) VALUE "RETURN".
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  SALE-TOTAL  COLUMN 1 PIC ZZZ9 SUM SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE 10 TO SALE-AMOUNT
+           GENERATE RETURN-LINE
+           MOVE SALE-TOTAL TO TOTAL-OUT
+           DISPLAY "TOTAL SO FAR: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+TOTAL SO FAR:   35
+```
 <!-- /hand:example -->

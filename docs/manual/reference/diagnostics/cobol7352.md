@@ -24,13 +24,87 @@ With the FILE phrase the FROM operand becomes the record, so it is restricted: l
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM operand of a WRITE or REWRITE statement with the FILE phrase is a kind of value that cannot be a record. With the
+FILE phrase the FROM operand is the record, so the standard restricts it:
+
+- a literal "shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant"
+  ([§2023:14.9.51.3 SR7](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr7) b),
+  [§2023:14.9.35.3 SR10](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr10) b)). A numeric literal such as `12`, and
+  a figurative constant such as SPACE, are refused;
+- an identifier, with its subordinate items, "shall not contain a data item described with a USAGE OBJECT REFERENCE
+  clause" ([§2023:14.9.51.3 SR8](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr8),
+  [§2023:14.9.35.3 SR12](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr12)).
+
+COBOL-2002 has the same rules ([§2002:14.8.47.2 SR7](../../../standard/2002/clause-14-8-47/#14-8-47-2-sr7) b),
+[§2002:14.8.47.2 SR8](../../../standard/2002/clause-14-8-47/#14-8-47-2-sr8) and the REWRITE twins).
+
+To fix it, write the value as an alphanumeric literal (`"12"`), or move it to a data item of the record's size and write
+that item. Take object references out of the item that you write.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a numeric literal with the FILE phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL7352
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "WRLIT.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  LOG-LINE        PIC X(10) VALUE "STARTED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE FILE LOG-FILE FROM 12
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program writes a data item and an alphanumeric literal, and reads both back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "WRLIT.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  LOG-LINE        PIC X(10) VALUE "STARTED".
+       01  READ-LINE       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE FILE LOG-FILE FROM LOG-LINE
+           WRITE FILE LOG-FILE FROM "STOPPED"
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE INTO READ-LINE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY READ-LINE
+           READ LOG-FILE INTO READ-LINE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY READ-LINE
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+STARTED
+STOPPED
+```
 <!-- /hand:example -->

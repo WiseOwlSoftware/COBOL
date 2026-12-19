@@ -24,13 +24,56 @@ Both operands of a relation condition are literals. ISO [§2023:8.8.4.2.1](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Both operands of a relation condition are literals, so the condition has the same value on every run.
+[§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1): "A relation condition shall contain at least one
+reference to an operand that is not a literal." Literals here include the figurative constants
+([§2023:8.3.3.6](../../../standard/2023/clause-8-3/#8-3-3-6)) and constant-names: by
+[§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1), writing a constant-name has the effect of writing
+its literal. So `IF 1 = 1`, `IF "A" = SPACE` and `IF RUN-MODE = "T"` with `RUN-MODE` a constant each compare two literals.
+WiseOwl COBOL compiles the program and evaluates the relation as written; the warning tells you that the source is
+outside the standard. A constant condition is often a debugging switch left in place.
+
+To fix it, compare a data item: hold the switch in a data item with a VALUE clause and test that. At `--std 85` the same
+rule, in the 1985 wording, is reported as [COBOL7609](../cobol7609/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program keeps its switch in a constant entry, so the relation compares two literals. It compiles, with the
+warning:
+
+```cobol edition=2002 format=fixed expect=COBOL3146
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-MODE        CONSTANT AS "T".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF RUN-MODE = "T"
+               DISPLAY "TEST RUN"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program holds the switch in a data item, so the relation references an operand that is not a literal:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-MODE        PIC X VALUE "T".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF RUN-MODE = "T"
+               DISPLAY "TEST RUN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+TEST RUN
+```
 <!-- /hand:example -->

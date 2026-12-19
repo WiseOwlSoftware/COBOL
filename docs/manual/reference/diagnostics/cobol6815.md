@@ -23,13 +23,112 @@ A MERGE statement names two files that one MULTIPLE FILE TAPE clause places on t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MERGE statement names two files, in its USING phrase or as its GIVING file, that one MULTIPLE FILE TAPE clause places
+on the same reel of tape. A merge reads all its input files at once and writes its output file as it goes, and one tape
+reel cannot be positioned at two files at the same time.
+[§1985:XI.4.1.3 SR6](../../../standard/1985/section-xi/#xi-4-1-3-sr6): "No two files specified in any one MERGE
+statement may reside on the same multiple file reel." The SORT statement has no such rule:
+[§1985:XI.4.4.3 SR7](../../../standard/1985/section-xi/#xi-4-4-3-sr7) says "The files referenced by file-name-2 and
+file-name-3 may reside on the same multiple file reel."
+
+The MULTIPLE FILE TAPE clause is an obsolete element of COBOL-85, so the program also draws the warning
+[COBOL0903](../cobol0903/).
+
+To fix it, put the files on separate reels: take them out of the MULTIPLE FILE TAPE clause, or name only one of the
+merge's files in any one clause. If the files must share a reel, copy one of them to a file on another reel before the
+MERGE statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program merges two files that one MULTIPLE FILE TAPE clause puts on the same reel:
+
+```cobol edition=85 format=fixed expect=COBOL6815,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MRGREEL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EAST-FILE ASSIGN TO "EAST.DAT".
+           SELECT WEST-FILE ASSIGN TO "WEST.DAT".
+           SELECT ALL-FILE ASSIGN TO "ALL.DAT".
+           SELECT MERGE-WORK ASSIGN TO "MERGE.TMP".
+       I-O-CONTROL.
+           MULTIPLE FILE TAPE CONTAINS EAST-FILE WEST-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EAST-FILE.
+       01  EAST-RECORD     PIC X(5).
+       FD  WEST-FILE.
+       01  WEST-RECORD     PIC X(5).
+       FD  ALL-FILE.
+       01  ALL-RECORD      PIC X(5).
+       SD  MERGE-WORK.
+       01  MERGE-RECORD.
+           05  MERGE-KEY   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MERGE MERGE-WORK ON ASCENDING KEY MERGE-KEY
+               USING EAST-FILE WEST-FILE
+               GIVING ALL-FILE
+           STOP RUN.
+```
+
+The corrected program has no MULTIPLE FILE TAPE clause, so each file has a reel of its own. It writes two ordered input
+files, merges them, and reads the merged file back. The MERGE statement merges all the records of both files
+([§1985:XI.4.1.4 GR1](../../../standard/1985/section-xi/#xi-4-1-4-gr1)) in ascending order of the key:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MRGREEL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EAST-FILE ASSIGN TO "EAST.DAT".
+           SELECT WEST-FILE ASSIGN TO "WEST.DAT".
+           SELECT ALL-FILE ASSIGN TO "ALL.DAT".
+           SELECT MERGE-WORK ASSIGN TO "MERGE.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EAST-FILE.
+       01  EAST-RECORD     PIC X(5).
+       FD  WEST-FILE.
+       01  WEST-RECORD     PIC X(5).
+       FD  ALL-FILE.
+       01  ALL-RECORD      PIC X(5).
+       SD  MERGE-WORK.
+       01  MERGE-RECORD.
+           05  MERGE-KEY   PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  AT-END          PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT EAST-FILE WEST-FILE
+           MOVE "ADAMS" TO EAST-RECORD
+           WRITE EAST-RECORD
+           MOVE "CLARK" TO EAST-RECORD
+           WRITE EAST-RECORD
+           MOVE "BAKER" TO WEST-RECORD
+           WRITE WEST-RECORD
+           CLOSE EAST-FILE WEST-FILE
+           MERGE MERGE-WORK ON ASCENDING KEY MERGE-KEY
+               USING EAST-FILE WEST-FILE
+               GIVING ALL-FILE
+           OPEN INPUT ALL-FILE
+           PERFORM UNTIL AT-END = "Y"
+               READ ALL-FILE
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END DISPLAY ALL-RECORD
+               END-READ
+           END-PERFORM
+           CLOSE ALL-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+BAKER
+CLARK
+```
 <!-- /hand:example -->

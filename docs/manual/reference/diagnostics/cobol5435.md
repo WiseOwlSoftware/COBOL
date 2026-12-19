@@ -24,13 +24,22 @@ A source or library text file has no byte-order mark and is not well-formed UTF-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A source file, or a library text file that a COPY statement reads, has no byte-order mark and is not well-formed UTF-8.
+Most often the file was saved in a single-byte code page, such as Windows-1252 or ISO/IEC 8859-1, and holds an accented
+letter in a literal or a comment (`CAFÉ` with `É` as the one byte `C9`).
+
+The standard leaves the mapping of source bytes to characters to the implementor
+([§2023:8.1.3.2 GR1](../../../standard/2023/clause-8-1/#8-1-3-2-gr1), and Annex A.1 item 25 requires it documented).
+WiseOwl COBOL reads a file with no mark as UTF-8. When the file is not well-formed UTF-8, it reads it as ISO/IEC 8859-1:
+each byte is the character with that code point. The program compiles, and the warning tells you which reading was
+used and the byte offset of the first byte that is not UTF-8. The characters are right if the file is Latin-1; they are
+wrong for another code page, where the bytes `80` to `9F` and many letters stand for other characters.
+
+To fix it, save the file as UTF-8, with or without a byte-order mark. A file saved as UTF-16 or UTF-32 needs its mark.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a file whose bytes are not well-formed UTF-8, and an example block is UTF-8 text -->
 <!-- /hand:example -->

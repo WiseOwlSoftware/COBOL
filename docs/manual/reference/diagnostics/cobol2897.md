@@ -24,13 +24,80 @@ The RESERVE clause asks for more input-output areas than this implementation can
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RESERVE clause asks for more input-output areas than WiseOwl COBOL can allocate. Each area is one buffer of 4,096
+bytes, and the limit is 524,287 areas for one file. [§1985:VII.2.9.3 GR1](../../../standard/1985/section-vii/#vii-2-9-3-gr1)
+says: "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
+integer-1." The compiler therefore cannot quietly allocate fewer areas than you ask for. The standard lets an
+implementation set such limits ([§2023:4.2.15](../../../standard/2023/clause-4/#4-2-15)), and COBOL-2023 keeps the
+rule ([§2023:12.4.5.14.3 GR1](../../../standard/2023/clause-12/#12-4-5-14-3-gr1)). The
+[RESERVE clause](../../1985/environment-division/reserve-clause/) page describes how WiseOwl COBOL uses the areas.
+
+To fix it, write a smaller integer-1, or leave the RESERVE clause out and let the implementation choose the number of
+areas.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for 600,000 areas:
+
+```cobol edition=85 format=fixed expect=COBOL2897
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESLIMIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT"
+               RESERVE 600000 AREAS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "LOGGED" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program asks for two areas. It writes one record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESLIMIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT"
+               RESERVE 2 AREAS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "LOGGED" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+LOGGED
+```
 <!-- /hand:example -->

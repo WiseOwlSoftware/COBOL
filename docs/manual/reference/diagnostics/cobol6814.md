@@ -23,13 +23,90 @@ An OPEN statement's EXTEND phrase names a file that a MULTIPLE FILE TAPE clause 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement opens with the EXTEND phrase a file that the MULTIPLE FILE TAPE clause of the I-O-CONTROL paragraph
+names. The clause says that the file shares one physical reel of tape with other files, and a file on such a reel
+cannot be extended: writing past its end would overwrite the file that follows it on the reel.
+[§1985:VII.4.3.3 SR2](../../../standard/1985/section-vii/#vii-4-3-3-sr2): "The EXTEND phrase must not be specified for
+a multiple file reel." The rule belongs to the OPEN statement, so it holds whatever the processor does with tape reels.
+
+The MULTIPLE FILE TAPE clause is an obsolete element of COBOL-85, so the program also draws the warning
+[COBOL0903](../cobol0903/).
+
+To fix it, give the file a reel of its own: take it out of the MULTIPLE FILE TAPE clause (and drop the clause when no
+other files share a reel), and then OPEN EXTEND adds records after the last one. Or, if the file must stay on the shared
+reel, open it with OUTPUT and write the whole file again.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `LOG-FILE` in a MULTIPLE FILE TAPE clause and opens it to extend it:
+
+```cobol edition=85 format=fixed expect=COBOL6814,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTREEL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOGTAPE.DAT".
+           SELECT ARCHIVE-FILE ASSIGN TO "ARCTAPE.DAT".
+       I-O-CONTROL.
+           MULTIPLE FILE TAPE CONTAINS LOG-FILE ARCHIVE-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       FD  ARCHIVE-FILE.
+       01  ARCHIVE-RECORD  PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN EXTEND LOG-FILE
+           MOVE "ENTRY 2" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program gives `LOG-FILE` a reel of its own. It writes one record, opens the file again with EXTEND, which
+positions it after the last record ([§1985:VII.4.3.4 GR15](../../../standard/1985/section-vii/#vii-4-3-4-gr15)), writes
+a second record and reads both back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTREEL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOGTAPE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN EXTEND LOG-FILE
+           MOVE "ENTRY 2" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-RECORD
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+ENTRY 2
+```
 <!-- /hand:example -->

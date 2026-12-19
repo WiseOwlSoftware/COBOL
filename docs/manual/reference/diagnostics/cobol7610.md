@@ -23,13 +23,53 @@ The arithmetic expression of a sign condition references no variable. [§1985:VI
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The arithmetic expression of a sign condition (`IS POSITIVE`, `IS NEGATIVE`, `IS ZERO`, with or without `NOT`) is built
+only of literals, so the condition has the same value on every run.
+[§1985:VI.6.3.1.5](../../../standard/1985/section-vi-6/#vi-6-3-1-5) says: "Arithmetic-expression-1 must contain at least
+one reference to a variable." WiseOwl COBOL compiles the program and evaluates the condition as written; the warning
+tells you that the source is outside the 1985 standard. A constant sign test is often a data-name typed as a literal,
+or a switch left in place after testing.
+
+The rule is COBOL-85's alone. The sign condition of COBOL-2002 has no such rule
+([§2002:8.8.4.1.6](../../../standard/2002/clause-8/#8-8-4-1-6)), so the same condition compiles with no warning at
+`--std 2002` and later.
+
+To fix it, test a data item, or an expression that references one. Or compile at `--std 2002` or later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests the sign of an expression of literals. It compiles, with the warning:
+
+```cobol edition=85 format=fixed expect=COBOL7610
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITSIGN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF 2 * 2 IS POSITIVE
+               DISPLAY "POSITIVE"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests an expression that references a data item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S9(3) VALUE -5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF BALANCE * 2 IS NEGATIVE
+               DISPLAY "OVERDRAWN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+OVERDRAWN
+```
 <!-- /hand:example -->

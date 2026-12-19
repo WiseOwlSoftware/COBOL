@@ -24,13 +24,24 @@ Two assemblies of the external repository publish the program or function a REPO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY specifier names a program or function that two assemblies of the external repository both publish, and the
+two signatures differ: different parameters, a different returning item, or a different description of one of them.
+WiseOwl COBOL searches the external repository in a documented order: the `--repository` directories in the order you
+give them (by default the output directory), then the `--reference` files. It uses the first entry it finds and ignores
+the later one. The warning names both assemblies.
+
+[§2023:8.13](../../../standard/2023/clause-8-13/#8-13) makes the repository the information "required for activating
+programs, functions, or methods and for checking conformance". With two different signatures under one name, a program
+compiled against the other entry is not checked against this one, and at run time the program is activated by its name
+from the run unit's application directory, whichever assembly that is.
+
+To fix it, keep one current assembly for each program or function. Delete or rebuild the stale assembly, or drop its
+directory or file from `--repository` and `--reference`. If both versions must exist, give them different names. See
+[Separately compiled units](../../../separately-compiled-units/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs two separately compiled assemblies in the external repository, passed with --repository or --reference -->
 <!-- /hand:example -->

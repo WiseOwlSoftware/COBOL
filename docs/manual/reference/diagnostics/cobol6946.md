@@ -23,13 +23,61 @@ A procedure-name defined within a debugging section is referenced by a statement
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement outside the debugging sections, such as a PERFORM or GO TO, names a procedure of a debugging section, or a
+USE FOR DEBUGGING statement names one as its subject. A debugging section (a declarative section with a USE FOR
+DEBUGGING statement) runs only when the debugging facility triggers it, so nothing else may name its procedures:
+
+- [§1985:XV.3.2.3 SR3](../../../standard/1985/section-xv/#xv-3-2-3-sr3): "Statements appearing outside of the set of
+  debugging sections must not reference procedure-names defined within the set of debugging sections." The rule makes no
+  exception for PERFORM.
+- [§1985:XV.3.2.3 SR5](../../../standard/1985/section-xv/#xv-3-2-3-sr5): "Procedure-names defined within debugging
+  sections must not appear within USE FOR DEBUGGING statements."
+
+To fix it, put the code you want to call from the program in an ordinary paragraph outside the declaratives, and
+PERFORM that paragraph. Name only procedures outside the debugging sections as
+subjects of USE FOR DEBUGGING. The debugging facility (the WITH DEBUGGING MODE clause and USE FOR DEBUGGING) is an
+obsolete element of COBOL-85, deleted by COBOL-2002, and each of those draws the warning [COBOL0903](../cobol0903/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program performs a paragraph of its debugging section from the main program:
+
+```cobol edition=85 format=fixed expect=COBOL6946,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGREF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-SECTION SECTION.
+           USE FOR DEBUGGING ON MAIN-PARAGRAPH.
+       TRACE-PARAGRAPH.
+           DISPLAY "TRACE: " DEBUG-NAME.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM TRACE-PARAGRAPH
+           STOP RUN.
+```
+
+The corrected program moves the trace into an ordinary paragraph and performs it. It no longer needs the debugging
+facility:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGREF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM TRACE-PARAGRAPH
+           STOP RUN.
+       TRACE-PARAGRAPH.
+           DISPLAY "TRACE: MAIN-PARAGRAPH".
+```
+
+```text
+TRACE: MAIN-PARAGRAPH
+```
 <!-- /hand:example -->

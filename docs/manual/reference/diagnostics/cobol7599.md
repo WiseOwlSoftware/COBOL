@@ -23,13 +23,82 @@ A RECORD DELIMITER clause is specified for a file whose records are fixed-length
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file control entry writes a RECORD DELIMITER clause for a file whose records all have one length.
+[§1985:VII.2.8.3 SR1](../../../standard/1985/section-vii/#vii-2-8-3-sr1): "The RECORD DELIMITER clause may be specified
+only for variable length records." The clause says how the length of each record is found on the medium, and a
+fixed-length record has no length to find. [§2023:12.4.5.11.3 SR1](../../../standard/2023/clause-12/#12-4-5-11-3-sr1)
+keeps the rule.
+
+A file has fixed-length records when its file description entry writes `RECORD CONTAINS integer CHARACTERS`
+([§1985:VII.3.8.4 GR3](../../../standard/1985/section-vii/#vii-3-8-4-gr3): "Format 1 is used to specify fixed length
+records."), or when it writes no RECORD clause and none of its record descriptions varies in length. Its records are
+variable-length when the entry writes `RECORD CONTAINS integer TO integer CHARACTERS` or `RECORD IS VARYING IN SIZE`,
+when a record description is itself variable-length, or when the file is line sequential.
+
+To fix it, either remove the RECORD DELIMITER clause and keep the records fixed-length, or make the records
+variable-length with one of the RECORD clauses above.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a file fixed-length records of 20 characters and a RECORD DELIMITER clause:
+
+```cobol edition=85 format=fixed expect=COBOL7599
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FIXDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT"
+               RECORD DELIMITER IS BINARY-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD CONTAINS 20 CHARACTERS.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program makes the records variable-length, from 1 to 20 characters. It writes a record and reads it
+back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT"
+               RECORD DELIMITER IS BINARY-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD CONTAINS 1 TO 20 CHARACTERS.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           MOVE SPACES TO NOTE-RECORD
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->

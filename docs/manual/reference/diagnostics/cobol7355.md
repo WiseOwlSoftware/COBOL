@@ -24,13 +24,73 @@ An integer-literal subscript on a clause's data-name-n operand selects no occurr
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The data-name operand of a clause, such as FILE STATUS, RECORD KEY, RELATIVE KEY or CONTROL, is subscripted with an
+integer literal that selects no occurrence of the table.
+[§2002:8.4.1.2.3 GR2](../../../standard/2002/clause-8/#8-4-1-2-3-gr2) sets the lowest occurrence number at 1 and the
+highest at the maximum number of occurrences in the table's OCCURS clause. The subscript is a literal, so the compiler
+checks it against that range. A dynamic-capacity table has no fixed maximum, so no literal subscript names a location
+the compiler can fix.
+
+To fix it, write a subscript from 1 to the table's number of occurrences, or enlarge the table. Clause subscripts are a
+COBOL-2002 rule: COBOL-85 takes no subscript on a clause's data-name, and a subscript that is not an integer literal is
+[COBOL7354](../cobol7354/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names element 3 of a table of 2 in its FILE STATUS clause, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL7355
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STATRNG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "STATRNG.DAT"
+               FILE STATUS IS STATUS-ENTRY (3).
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  STATUS-TABLE.
+           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
+       01  FILE-INDEX      PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program names element 2. The OPEN and CLOSE statements set the status in that element:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STATRNG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "STATRNG.DAT"
+               FILE STATUS IS STATUS-ENTRY (2).
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  STATUS-TABLE.
+           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "--" TO STATUS-ENTRY (1)
+           OPEN OUTPUT LOG-FILE
+           CLOSE LOG-FILE
+           DISPLAY STATUS-ENTRY (1) " " STATUS-ENTRY (2)
+           STOP RUN.
+```
+
+```text
+-- 00
+```
 <!-- /hand:example -->

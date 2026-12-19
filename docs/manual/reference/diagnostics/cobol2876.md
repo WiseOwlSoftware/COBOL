@@ -24,13 +24,51 @@ A reference modifier is written with nothing before the colon — X (:2) or X (:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference modifier starts with the colon: `PART-CODE (:2)` or `PART-CODE (:)`. The general format of reference
+modification, [§1985:IV.4.3.8.4.2](../../../standard/1985/section-iv/#iv-4-3-8-4-2), is
+`(leftmost-character-position:[length])`. Only the length is in brackets, so the leftmost character position is
+required and the colon cannot come first. COBOL-2023 prints the same format
+([§2023:8.4.3.3.2](../../../standard/2023/clause-8-4/#8-4-3-3-2)).
+
+To fix it, write the leftmost position. To take the first characters of the item, start at 1: `PART-CODE (1:2)`. To take
+everything from a position to the end of the item, write the position and leave out the length: `PART-CODE (3:)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves out the leftmost position:
+
+```cobol edition=85 format=fixed expect=COBOL2876
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC X(6) VALUE "AB1234".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PART-CODE (:2)
+           STOP RUN.
+```
+
+The corrected program starts the first reference at position 1, and shows the second form, which runs from position 3
+to the end of the item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-CODE       PIC X(6) VALUE "AB1234".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PART-CODE (1:2)
+           DISPLAY PART-CODE (3:)
+           STOP RUN.
+```
+
+```text
+AB
+1234
+```
 <!-- /hand:example -->

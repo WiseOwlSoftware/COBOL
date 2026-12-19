@@ -24,13 +24,70 @@ The data description entries of identifier-1 of SEND or RECEIVE, or of any data 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The message area of an asynchronous-messaging SEND or RECEIVE statement, identifier-1 of `SEND ... FROM identifier-1`
+or of `RECEIVE ... GIVING identifier-1`, is described with a clause that a message cannot carry. The message carries
+the bytes of the area, and another run unit reads them with its own description, so the area holds no address, no
+object reference and no length that lives outside it. The forbidden clauses are ANY LENGTH, BASED, DYNAMIC-LENGTH,
+OBJECT-REFERENCE, POINTER, FUNCTION-POINTER and PROGRAM-POINTER, on identifier-1 or on any item subordinate to it, and
+an OCCURS clause whose DEPENDING ON item lies outside identifier-1. RECEIVE also forbids the CONSTANT RECORD clause.
+[§2023:14.9.38.3 SR3](../../../standard/2023/clause-14-9-38/#14-9-38-3-sr3) lists among them "the OCCURS clause with
+the DEPENDING ON phrase where the depending on data item is not within identifier-1";
+[§2023:14.9.31.3 SR2](../../../standard/2023/clause-14-9-31/#14-9-31-3-sr2) gives RECEIVE's list.
+
+To fix it, describe the message area with fixed-size, self-contained data: move the DEPENDING ON item into the area,
+and send the data an address or object reference points to, not the reference itself.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sends a table whose DEPENDING ON item lies outside the message area:
+
+```cobol edition=2023 format=fixed expect=COBOL6266
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDODO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9 VALUE 2.
+       01  REQUEST-AREA.
+           05  REQUEST-ITEM    PIC X(10)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       01  REPLY-TAG       USAGE MESSAGE-TAG.
+       PROCEDURE DIVISION.
+           MOVE "BOLTS" TO REQUEST-ITEM(1)
+           MOVE "NUTS" TO REQUEST-ITEM(2)
+           SEND TO "PRICESRV" FROM REQUEST-AREA
+               RETURNING REPLY-TAG
+               ON EXCEPTION DISPLAY "SEND FAILED"
+           END-SEND
+           STOP RUN.
+```
+
+The corrected program moves the count into the message area, so the message carries its own length. No message server
+named `PRICESRV` runs, so the SEND is unsuccessful and runs its ON EXCEPTION phrase
+([§2023:14.9.38.4 GR5](../../../standard/2023/clause-14-9-38/#14-9-38-4-gr5)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDODO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REQUEST-AREA.
+           05  ITEM-COUNT      PIC 9 VALUE 2.
+           05  REQUEST-ITEM    PIC X(10)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       01  REPLY-TAG       USAGE MESSAGE-TAG.
+       PROCEDURE DIVISION.
+           MOVE "BOLTS" TO REQUEST-ITEM(1)
+           MOVE "NUTS" TO REQUEST-ITEM(2)
+           SEND TO "PRICESRV" FROM REQUEST-AREA
+               RETURNING REPLY-TAG
+               ON EXCEPTION DISPLAY "SEND FAILED"
+           END-SEND
+           STOP RUN.
+```
+
+```text
+SEND FAILED
+```
 <!-- /hand:example -->

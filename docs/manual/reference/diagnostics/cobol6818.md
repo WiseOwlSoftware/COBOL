@@ -23,13 +23,56 @@ An X3.23-1985 GO TO statement without a procedure-name is written beside another
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A paragraph holds a GO TO statement with no procedure-name, and another statement or sentence besides. A GO TO with no
+procedure-name has no target of its own: an ALTER statement supplies one when it runs, and the ALTER statement names the
+paragraph, not the statement. So the paragraph must hold that GO TO statement alone.
+[§1985:VI.6.15.3 SR3](../../../standard/1985/section-vi-6/#vi-6-15-3-sr3): "A format 1 GO TO statement, without
+procedure-name-1, can only appear in a single statement paragraph." When an ALTER statement names such a paragraph, the
+ALTER statement draws [COBOL1757](../cobol1757/) as well.
+
+To fix it, move the other statements out of the paragraph, so that the GO TO stands alone in a paragraph of its own.
+Both the ALTER statement and the GO TO statement with no procedure-name are obsolete elements of COBOL-85, deleted by
+COBOL-2002, and each draws the warning [COBOL0903](../cobol0903/). The better fix is to name the target in the GO TO
+statement, or to choose it with GO TO ... DEPENDING ON and a data item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a GO TO statement with no procedure-name after a DISPLAY statement in the same paragraph:
+
+```cobol edition=85 format=fixed expect=COBOL6818,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAREGO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO SWITCH-PARAGRAPH.
+       SWITCH-PARAGRAPH.
+           DISPLAY "SWITCHING"
+           GO TO.
+       DONE-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the target in the GO TO statement, so control passes to `DONE-PARAGRAPH`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAREGO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO SWITCH-PARAGRAPH.
+       SWITCH-PARAGRAPH.
+           DISPLAY "SWITCHING"
+           GO TO DONE-PARAGRAPH.
+       DONE-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+SWITCHING
+DONE
+```
 <!-- /hand:example -->

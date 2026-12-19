@@ -23,13 +23,73 @@ The X3.23-1985 MULTIPLE FILE clause of the I-O-CONTROL paragraph names no file. 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MULTIPLE FILE clause in the I-O-CONTROL paragraph lists no file, as in `MULTIPLE FILE TAPE.` The general format
+([§1985:VII.2.11.2](../../../standard/1985/section-vii/#vii-2-11-2)) prints
+`MULTIPLE FILE TAPE CONTAINS { file-name-1 [ POSITION integer-1 ] } ...`: the file-names stand in braces followed by an
+ellipsis, so the clause names at least one file. TAPE and CONTAINS are optional words. The clause says which files share
+one reel of tape ([§1985:VII.2.11.3 GR1](../../../standard/1985/section-vii/#vii-2-11-3-gr1): "The MULTIPLE FILE TAPE
+clause is required when more than one file shares the same physical reel of tape."), and without a file it says
+nothing.
+
+To fix it, list the files that share the reel, each with `POSITION` and its place on the reel if the list skips any.
+The clause is obsolete in COBOL-85 (it draws the warning [COBOL0903](../cobol0903/)) and COBOL-2002 removed it. Files on
+disk share no reel, so for them the usual fix is to delete the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a MULTIPLE FILE clause with no file-name. The clause also draws the obsolete-element warning
+COBOL0903:
+
+```cobol edition=85 format=fixed expect=COBOL5944,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MULTFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       I-O-CONTROL.
+           MULTIPLE FILE TAPE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-REC        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-REC
+           WRITE NOTE-REC
+           CLOSE NOTE-FILE
+           DISPLAY "WROTE " NOTE-REC
+           STOP RUN.
+```
+
+The file is on disk and shares no reel, so the corrected program deletes the clause and the I-O-CONTROL paragraph that
+held it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MULTFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-REC        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-REC
+           WRITE NOTE-REC
+           CLOSE NOTE-FILE
+           DISPLAY "WROTE " NOTE-REC
+           STOP RUN.
+```
+
+```text
+WROTE FIRST NOTE
+```
 <!-- /hand:example -->

@@ -24,13 +24,88 @@ A CALL statement's argument or returning item is described with the ANY LENGTH c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes, as an argument or as its RETURNING item, an item described with the ANY LENGTH clause. In a
+CALL without a program-prototype,
+[§2023:14.9.4.3 SR11](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr11) says: "Identifier-2 and identifier-3 shall
+not be described with the ANY LENGTH clause." Identifier-2 is an argument of the USING phrase, BY REFERENCE or BY
+CONTENT, and identifier-3 is the RETURNING item. In a CALL through a program-prototype, SR18 says: "Identifier-4 shall
+not be described with the ANY LENGTH clause." Identifier-4 is an argument passed BY CONTENT or BY VALUE.
+
+To fix it, move the ANY LENGTH item into a working-storage item of a fixed size and pass that item. In a CALL through a
+program-prototype, an ANY LENGTH item may be passed BY REFERENCE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This contained program passes its ANY LENGTH parameter on to another program:
+
+```cobol edition=2023 format=fixed expect=COBOL5981
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           CALL "PRINT-IT" USING TEXT-IN
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINT-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LINE-IN         PIC X(6).
+       PROCEDURE DIVISION USING LINE-IN.
+           DISPLAY LINE-IN
+           GOBACK.
+       END PROGRAM PRINT-IT.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+The corrected program moves the parameter into a fixed-size item and passes that item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TEXT-COPY       PIC X(6).
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           MOVE TEXT-IN TO TEXT-COPY
+           CALL "PRINT-IT" USING TEXT-COPY
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINT-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LINE-IN         PIC X(6).
+       PROCEDURE DIVISION USING LINE-IN.
+           DISPLAY LINE-IN
+           GOBACK.
+       END PROGRAM PRINT-IT.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+```text
+BOSTON
+```
 <!-- /hand:example -->

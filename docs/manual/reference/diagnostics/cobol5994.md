@@ -24,13 +24,69 @@ An OPEN statement shares a file with all others although the file has no LOCK MO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement shares a file with every other run unit, and the file control entry for that file has no LOCK MODE
+clause. The file is shared with all others when the OPEN statement writes `SHARING WITH ALL OTHER`, or when it writes
+no sharing phrase and the file control entry has the clause `SHARING WITH ALL OTHER`. Other run units may then update
+the file at the same time, and the standard requires the program to say how records are locked.
+[§2023:14.9.27.3 SR8](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr8) ends: "the LOCK MODE clause shall be
+specified in the file control entry for file-name-1."
+
+To fix it, add a LOCK MODE clause to the file control entry: `LOCK MODE IS AUTOMATIC` to let the run time lock
+records, or `LOCK MODE IS MANUAL` to lock them with the lock phrases of the I-O statements. Or share the file less:
+`SHARING WITH READ ONLY` or `SHARING WITH NO OTHER` need no LOCK MODE clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a file shared with all others, and its file control entry has no LOCK MODE clause:
+
+```cobol edition=2023 format=fixed expect=COBOL5994
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAREALL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCK.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT SHARING WITH ALL OTHER STOCK-FILE
+           MOVE "BOLTS" TO STOCK-RECORD
+           WRITE STOCK-RECORD
+           CLOSE STOCK-FILE
+           DISPLAY "WRITTEN: " STOCK-RECORD
+           STOP RUN.
+```
+
+The corrected program declares automatic locking, so the file may be shared with all others:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAREALL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCK.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT SHARING WITH ALL OTHER STOCK-FILE
+           MOVE "BOLTS" TO STOCK-RECORD
+           WRITE STOCK-RECORD
+           CLOSE STOCK-FILE
+           DISPLAY "WRITTEN: " STOCK-RECORD
+           STOP RUN.
+```
+
+```text
+WRITTEN: BOLTS
+```
 <!-- /hand:example -->

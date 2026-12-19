@@ -24,13 +24,24 @@ A class of the external repository is published in an assembly whose module name
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class or interface this compilation needs from the external repository is published in an assembly whose simple
+name is also the simple name of another assembly the compilation needs, or of the assembly this compilation produces.
+Every type a WiseOwl COBOL assembly emits lives in the namespace `Cobol.<assembly simple name>`, and .NET loads one
+assembly per simple name, so two assemblies of one simple name share one namespace, and the compiled code could reach
+either. [§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6) leaves the choice to the implementor: "It
+is implementor-defined how the information in the class specifier and the external repository are used to determine
+which class is used". WiseOwl COBOL takes each class from one assembly per namespace, and refuses an entry that would
+make the choice ambiguous.
+
+To fix it, give one of the two assemblies another name (the `-o` file name of its compilation), compile it again, and
+compile again the programs that use it. See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs two assemblies of one simple name in the external repository, or a
+repository class published in an assembly of the same simple name as this compilation's output.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs two assemblies of one simple name, compiled apart -->
 <!-- /hand:example -->

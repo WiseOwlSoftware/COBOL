@@ -23,13 +23,70 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement references an index data item, an item described with USAGE IS INDEX, in a place where COBOL-85 does not
+allow it, such as an argument of an intrinsic function. An index data item holds a saved index value whose form the
+implementor chooses, so COBOL-85 lets only a few statements use it.
+[§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5): "An index data item can be referenced
+explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or
+the USING phrase of a CALL statement."
+
+To fix it, turn the saved value into an occurrence number first, and use that number. SET an index-name of the table
+to the index data item, then SET an integer data item to that index-name: the integer receives the occurrence number
+([§1985:VI.6.23.4 GR3](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3) c). COBOL-2002 adds intrinsic function
+arguments to the list ([§2002:13.16.58.2 SR9](../../../standard/2002/clause-13-16-58/#13-16-58-2-sr9)), but the
+function's own rules still apply there: MAX takes arguments of one class, so `FUNCTION MAX (SAVED-POSITION 2)`, an
+index and a number, is still refused at `--std 2002`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an index data item to the MAX function:
+
+```cobol edition=85 format=fixed expect=COBOL6979
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXFUNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE     VALUE "102030".
+           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       01  LARGER          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET PRICE-IX TO 3
+           SET SAVED-POSITION TO PRICE-IX
+           COMPUTE LARGER = FUNCTION MAX (SAVED-POSITION 2)
+           DISPLAY LARGER
+           STOP RUN.
+```
+
+The corrected program sets the index-name from the index data item, and an integer item from the index-name, and passes
+the integer to MAX. The saved position is 3, the larger of 3 and 2 is 3, and `PRICE (3)` is 30:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXFUNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE     VALUE "102030".
+           05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       01  POSITION-NUMBER PIC 9.
+       01  LARGER          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET PRICE-IX TO 3
+           SET SAVED-POSITION TO PRICE-IX
+           SET PRICE-IX TO 1
+           SET PRICE-IX TO SAVED-POSITION
+           SET POSITION-NUMBER TO PRICE-IX
+           COMPUTE LARGER = FUNCTION MAX (POSITION-NUMBER 2)
+           DISPLAY LARGER " " PRICE (PRICE-IX)
+           STOP RUN.
+```
+
+```text
+3 30
+```
 <!-- /hand:example -->

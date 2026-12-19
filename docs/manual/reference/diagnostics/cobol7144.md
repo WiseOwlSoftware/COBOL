@@ -23,13 +23,89 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A READ statement of a relative or indexed file in dynamic access mode writes the AT END or NOT AT END phrase, the phrases
+of a sequential read, but omits the NEXT phrase.
+[§1985:IX.4.5.3 SR5](../../../standard/1985/section-ix/#ix-4-5-3-sr5): "The NEXT phrase must be specified for files in
+dynamic access mode, when records are to be retrieved sequentially."
+[§1985:VIII.4.5.3 SR3](../../../standard/1985/section-viii/#viii-4-5-3-sr3) gives the relative file the same rule. In
+dynamic access the program can read either way, and at COBOL-85 only NEXT selects the sequential read. A READ without
+NEXT is the random read by key, which takes INVALID KEY, not AT END.
+
+To fix it, write `READ file-name NEXT RECORD` to read the next record in sequence. To read the record whose key is in the
+key data item, keep the READ without NEXT and write INVALID KEY in place of AT END. COBOL-2002 and later imply NEXT from
+AT END or NOT AT END ([§2023:14.9.30.3 SR9](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr9)), so the original
+statement compiles at `--std 2002` and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a dynamic-access relative file with AT END and no NEXT:
+
+```cobol edition=85 format=fixed expect=COBOL7144
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNREAD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS ITEM-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  ITEM-NUMBER     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT ITEM-FILE
+           READ ITEM-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+The corrected program writes one record and reads it back with READ NEXT. The sequential read also sets the relative key
+to the number of the record it read:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNREAD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "ITEMS.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS ITEM-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  ITEM-NUMBER     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ITEM-FILE
+           MOVE 1 TO ITEM-NUMBER
+           MOVE "BOLTS" TO ITEM-RECORD
+           WRITE ITEM-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE ITEM-FILE
+           OPEN INPUT ITEM-FILE
+           READ ITEM-FILE NEXT RECORD
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY ITEM-NUMBER " " ITEM-RECORD
+           CLOSE ITEM-FILE
+           STOP RUN.
+```
+
+```text
+1 BOLTS
+```
 <!-- /hand:example -->

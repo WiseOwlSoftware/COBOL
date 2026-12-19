@@ -24,13 +24,55 @@ A strongly-typed item is renamed in whole or in part. [§2023:13.18.57.3 SR3](..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level 66 entry renames a data item described with a TYPE clause that names a strong type (a TYPEDEF with the STRONG
+phrase), or a part of such an item. [§2023:13.18.57.3 SR3](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr3):
+"If type-name-1 is described with the STRONG phrase, the subject of the entry shall not be renamed in whole or in
+part." A strongly-typed item must be a level 1 item (SR6), so the RENAMES clause that draws the code names one of its
+subordinate items, such as `66 PRICE-DOLLARS RENAMES DOLLARS` after `01 PRICE TYPE MONEY-T`.
+
+To fix it, delete the RENAMES entry and refer to the subordinate item by its own name, qualified by the strongly-typed
+item: `DOLLARS OF PRICE`. Or declare the type without the STRONG phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program renames a subordinate item of a strongly-typed record:
+
+```cobol edition=2023 format=fixed expect=COBOL5992
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  DOLLARS     PIC 9(5).
+           05  CENTS       PIC 99.
+       01  PRICE           TYPE MONEY-T.
+       66  PRICE-DOLLARS   RENAMES DOLLARS.
+       PROCEDURE DIVISION.
+           MOVE 12 TO DOLLARS OF PRICE
+           DISPLAY PRICE-DOLLARS
+           STOP RUN.
+```
+
+The corrected program drops the RENAMES entry and qualifies the subordinate item by the record:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  DOLLARS     PIC 9(5).
+           05  CENTS       PIC 99.
+       01  PRICE           TYPE MONEY-T.
+       PROCEDURE DIVISION.
+           MOVE 12 TO DOLLARS OF PRICE
+           DISPLAY DOLLARS OF PRICE
+           STOP RUN.
+```
+
+```text
+00012
+```
 <!-- /hand:example -->

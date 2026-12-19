@@ -24,13 +24,120 @@ The object-view general format gives interface-name-1 its own alternative, writt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An object-view names an interface and also writes FACTORY OF or ONLY: `ANY-OBJECT AS DESCRIBABLE ONLY`, where
+`DESCRIBABLE` is an interface. The general format of the object-view
+([§2023:8.4.3.5.2](../../../standard/2023/clause-8-4/#8-4-3-5-2)) offers three alternatives after AS:
+`[FACTORY OF] object-class-name-1 [ONLY]`, `interface-name-1` and `UNIVERSAL`. FACTORY OF and ONLY belong to the class
+alternative alone; an interface-name stands by itself.
+[§2023:8.4.3.5.4 GR6](../../../standard/2023/clause-8-4/#8-4-3-5-4-gr6) says: "If interface-name-1 is specified,
+identifier-1 is treated as though it were described as USAGE OBJECT REFERENCE interface-name-1." Any object whose
+class implements the interface conforms, so there is no exact-class or factory form to ask for.
+
+To fix it, remove FACTORY OF and ONLY after the interface-name. If you need an object of exactly one class, or its
+factory object, name the class instead of the interface.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program views an object reference as the interface `DESCRIBABLE` with the ONLY phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL2872
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. DESCRIBABLE.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+       END METHOD DESCRIBE.
+       END INTERFACE DESCRIBABLE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE DESCRIBABLE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS DESCRIBABLE.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VIEWDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           INTERFACE DESCRIBABLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  A-DESCRIBABLE   USAGE OBJECT REFERENCE DESCRIBABLE.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING ANY-OBJECT
+           SET A-DESCRIBABLE TO ANY-OBJECT AS DESCRIBABLE ONLY
+           INVOKE A-DESCRIBABLE "DESCRIBE"
+           STOP RUN.
+       END PROGRAM VIEWDEMO.
+```
+
+The corrected program writes the interface-name alone. `ACCOUNT` implements `DESCRIBABLE`, so the view conforms and
+the method runs:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. DESCRIBABLE.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+       END METHOD DESCRIBE.
+       END INTERFACE DESCRIBABLE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE DESCRIBABLE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS DESCRIBABLE.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VIEWDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           INTERFACE DESCRIBABLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  A-DESCRIBABLE   USAGE OBJECT REFERENCE DESCRIBABLE.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING ANY-OBJECT
+           SET A-DESCRIBABLE TO ANY-OBJECT AS DESCRIBABLE
+           INVOKE A-DESCRIBABLE "DESCRIBE"
+           STOP RUN.
+       END PROGRAM VIEWDEMO.
+```
+
+```text
+AN ACCOUNT
+```
 <!-- /hand:example -->

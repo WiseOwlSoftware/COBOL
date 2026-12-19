@@ -24,13 +24,59 @@ A clause or paragraph is written ahead of one its general format prints before i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program writes a paragraph, clause or phrase ahead of one that its general format prints before it, in a format
+whose rules do not free the order. [§1985:IV.2.1](../../../standard/1985/section-iv/#iv-2-1): "Clauses must be written
+in the sequence given in the general formats." [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) says the same of
+every element of a format: they "shall be written in the compilation group in the sequence given in the general
+format, unless otherwise specified by the rules of that format". Many formats have a rule that frees the order (the
+clauses of a data description entry, for example); these do not:
+
+- the CONFIGURATION SECTION: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES and, from COBOL-2002, REPOSITORY, in that
+  order;
+- the OPTIONS paragraph of COBOL-2002 and later, whose clauses follow the order printed in
+  [§2023:11.9.2](../../../standard/2023/clause-11/#11-9-2);
+- the WRITE statement's retry and WITH LOCK phrases, which come before its INVALID KEY phrases
+  ([§2023:14.9.51.2](../../../standard/2023/clause-14-9-51/#14-9-51-2)).
+
+The message names the element written too late and the one it follows.
+
+To fix it, reorder the elements into the sequence the general format prints.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the OBJECT-COMPUTER paragraph before the SOURCE-COMPUTER paragraph:
+
+```cobol edition=85 format=fixed expect=COBOL2987
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONFORDER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL.
+       SOURCE-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CONFIGURED"
+           STOP RUN.
+```
+
+The corrected program writes the paragraphs in the order of the general format:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONFORDER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL.
+       OBJECT-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CONFIGURED"
+           STOP RUN.
+```
+
+```text
+CONFIGURED
+```
 <!-- /hand:example -->

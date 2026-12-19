@@ -24,13 +24,50 @@ A condition-name entry whose conditional variable is boolean specifies THROUGH. 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level 88 entry whose conditional variable is a boolean item gives its values as a range with THROUGH (or THRU).
+[§2023:13.18.63.3 SR29](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr29): "If the category of the subject of
+the entry is boolean, the THROUGH phrase shall not be specified."
+
+To fix it, list every value the condition-name stands for, one boolean literal after another:
+`VALUE B"01" B"10" B"11"` in place of `VALUE B"01" THROUGH B"11"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a boolean condition-name a range of values:
+
+```cobol edition=2023 format=fixed expect=COBOL5983
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLTHRU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(2) VALUE B"10".
+           88  ANY-SET     VALUE B"01" THROUGH B"11".
+       PROCEDURE DIVISION.
+           IF ANY-SET
+               DISPLAY "A FLAG IS SET"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program lists the three values. `FLAGS` holds `B"10"`, one of them, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLTHRU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(2) VALUE B"10".
+           88  ANY-SET     VALUE B"01" B"10" B"11".
+       PROCEDURE DIVISION.
+           IF ANY-SET
+               DISPLAY "A FLAG IS SET"
+           END-IF
+           STOP RUN.
+```
+
+```text
+A FLAG IS SET
+```
 <!-- /hand:example -->

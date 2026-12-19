@@ -24,13 +24,36 @@ A program or function this compilation group defines or prototypes differs in si
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program or function that this compilation group defines or prototypes has a signature that differs from what the
+external repository already holds for it: either the previous build of the same output assembly, or another entry of
+the same name that the compilation read. Usually you changed a formal parameter, the returning item or the manner of
+passing since the last build. [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor shall provide a
+mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation
+group from the information in the external repository." In WiseOwl COBOL that mechanism is `--repository-check on`
+(the default) or `off`. The message names the entry and the first difference.
+
+The compilation succeeds. Programs compiled against the old entry still pass the old arguments: when checking is
+enabled in both programs, the activation sets EC-PROGRAM-ARG-MISMATCH
+([§2023:14.9.4.4 GR3](../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3)); otherwise the callee takes the arguments
+by position.
+
+The same code reports a stale expansion of a parameterized class or interface
+([§2023:9.3.12](../../../standard/2023/clause-9/#9-3-12), [§2023:9.3.13](../../../standard/2023/clause-9/#9-3-13)): the
+repository holds an expansion of the same name and actual parameters, made before the skeleton's source, its compile
+state or a class it names changed. The compiler does not use it, makes the expansion again, and names the assemblies
+compiled against the old one.
+
+To fix it, if the change is the one you meant, compile every caller again against the new build; the message names the
+callers of a stale expansion. If it is not, restore the signature the callers expect. `--repository-check off` stops
+the comparison.
+
+No single source file draws the code: it needs a second compilation, a previous build of the same output or another
+entry of the same name. For example, compile `PAY` to `PAY.dll`, change the PICTURE of its formal parameter, and
+compile it to `PAY.dll` again.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a previous build of the same output with another signature -->
 <!-- /hand:example -->
