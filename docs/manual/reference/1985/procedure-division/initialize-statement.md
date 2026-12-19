@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.6.17](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The INITIALIZE statement sets data items to starting values by category. Without a REPLACING phrase it sets
+alphabetic, alphanumeric and alphanumeric edited items to spaces, and numeric and numeric edited items to zeros. With
+a REPLACING phrase it stores a value of your choosing only in the items of the categories you name.
+
+A program uses INITIALIZE to clear a record or a table before it builds new contents, in place of a series of MOVE
+statements, one per elementary item. FILLER items, index data items and redefining items keep their contents.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔<u>INITIALIZE</u> {identifier-1} …                                            ╗
 ║                                                                       ║
@@ -33,35 +31,45 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║  │           │ │ <u>ALPHANUMERIC-EDITED</u> │         ╰ literal-1    ╯ │   │ ║
 ╚  └           ╰ ╰ <u>NUMERIC-EDITED</u>      ╯                          ╯   ┘ ╝
 </pre>
+
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax ([§1985:VI.6.17.2](../../../../standard/1985/section-vi-6/#vi-6-17-2)). Identifier-1 names the receiving
+area; identifier-2 or literal-1 is the sending area ([§1985:VI.6.17.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr1)). Identifier-1, and every item
+subordinate to it, must not be described with the DEPENDING phrase of the OCCURS clause
+([§1985:VI.6.17.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr4)), and the entry of identifier-1 must not contain a RENAMES clause
+([§1985:VI.6.17.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr6)). No operand of the statement may be an index data item
+([§1985:VI.6.17.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr5)).
 
-**General format**
+**The REPLACING phrase.** Each key word after REPLACING names a category of data
+([§1985:VI.6.17.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr1)), and a category may appear only once in the phrase
+([§1985:VI.6.17.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr3)). Each category must be one that a MOVE statement may receive into when that
+category's identifier-2 or literal-1 is the sender ([§1985:VI.6.17.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr2)). The legal moves are those of
+the MOVE statement ([§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3)): REPLACING
+ALPHABETIC DATA BY 5 is refused, for example, because a numeric literal must not be moved to an alphabetic item.
 
-- `1985-FMT-VI.6.17.2` [§1985:VI.6.17.2](../../../../standard/1985/section-vi-6/#vi-6-17-2): the general format (see Syntax)
+**What is initialized.** The statement acts as a series of MOVE statements, each with one elementary item as its
+receiver ([§1985:VI.6.17.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr2)). With REPLACING, an elementary item is initialized only if it belongs to a
+category the phrase names, and identifier-2 or literal-1 of that category is the sender of its implicit MOVE. Every
+elementary item of a group identifier-1 is affected, including every occurrence of a table, with two exceptions:
 
-**Syntax rules**
+- index data items and elementary FILLER items are left as they are ([§1985:VI.6.17.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr3));
+- an item subordinate to identifier-1 that has a REDEFINES clause, and every item under it, is left as it is. Identifier-1
+  itself may have a REDEFINES clause or be subordinate to an item that has one ([§1985:VI.6.17.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr4)).
 
-- `1985-SR-VI.6.17.3-1` [§1985:VI.6.17.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr1): Literal-1 and the data item referenced by identifier-2 represent the sending area; the data item referenced by identifier-1 represents the receiving area.
-- `1985-SR-VI.6.17.3-2` [§1985:VI.6.17.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr2): Each category stated in the REPLACING phrase must be a permissible category as a receiving operand in a MOVE statement where the corresponding data item referenced by identifier-2 or literal-1 is used as the sending operand. (See page VI-103, The MOVE Statement.)
-- `1985-SR-VI.6.17.3-3` [§1985:VI.6.17.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr3): The same category cannot be repeated in a REPLACING phrase.
-- `1985-SR-VI.6.17.3-4` [§1985:VI.6.17.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr4): The description of the data item referenced by identifier-1 or any items subordinate to identifier-1 may not contain the DEPENDING phrase of the OCCURS clause.
-- `1985-SR-VI.6.17.3-5` [§1985:VI.6.17.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr5): An index data item may not appear as an operand of an INITIALIZE statement.
-- `1985-SR-VI.6.17.3-6` [§1985:VI.6.17.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-17-3-sr6): The data description entry for the data item referenced by identifier-1 must not contain a RENAMES clause.
+Without REPLACING, alphabetic, alphanumeric and alphanumeric edited items are set to spaces, and numeric and numeric
+edited items to zeros, each as the receiver of an elementary MOVE of SPACES or ZEROS
+([§1985:VI.6.17.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr5)).
 
-**General rules**
-
-- `1985-GR-VI.6.17.4-1` [§1985:VI.6.17.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr1): The key word following the word REPLACING corresponds to a category of data as defined elsewhere in this document. (See page IV-15, Concept of Classes of Data.)
-- `1985-GR-VI.6.17.4-2` [§1985:VI.6.17.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr2): Whether identifier-1 references an elementary item or a group item, all operations are performed as if a series of MOVE statements had been written, each of which has an elementary item as its receiving field, subject to the following rules: If the REPLACING phrase is specified: a. If identifier-1 references a group item, any elementary item within the data item referenced by identifier-1 is initialized only if it belongs to the category specified in the REPLACING phrase. b. If identifier-1 references an elementary item, that item is initialized only if it belongs to the category specified in the REPLACING phrase. This initialization takes place as follows: The data item referenced by identifier-2 or literal-1 acts as the sending operand in an implicit MOVE statement to the identified item. All such elementary receiving fields, including all occurrences of table items within the group, are affected; the only exceptions are those fields specified in general rules 3 and 4.
-- `1985-GR-VI.6.17.4-3` [§1985:VI.6.17.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr3): Index data items and elementary FILLER data items are not affected by the execution of an INITIALIZE statement.
-- `1985-GR-VI.6.17.4-4` [§1985:VI.6.17.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr4): Any item that is subordinate to a receiving area identifier and which contains the REDEFINES clause or any item that is subordinate to such an item is excluded from this operation. However, a receiving area identifier may itself have a REDEFINES clause or be subordinate to a data item with a REDEFINES clause.
-- `1985-GR-VI.6.17.4-5` [§1985:VI.6.17.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr5): When the statement is written without the REPLACING phrase, data items of the categories alphabetic, alphanumeric, and alphanumeric edited are set to spaces; data items of the categories numeric and numeric edited are set to zeros. In this case, the operation is as if each affected data item is the receiving area in an elementary MOVE statement with the indicated source literal (i.e., spaces or zeros).
-- `1985-GR-VI.6.17.4-6` [§1985:VI.6.17.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr6): In all cases, the content of the data item referenced by identifier-1 is set to the indicated value in the order (left to right) of the appearance of identifier-1 in the INITIALIZE statement. Within this sequence, where identifier-1 references a group item, affected elementary items are initialized in the sequence of their definition within the group.
-- `1985-GR-VI.6.17.4-7` [§1985:VI.6.17.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr7): If identifier-1 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)
+**Order.** The operands are initialized left to right, in the order identifier-1 appears in the statement. Within a
+group, the affected elementary items are initialized in the order of their definition
+([§1985:VI.6.17.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr6)). If identifier-1 and identifier-2 share storage, the result is undefined, even when
+they are defined by the same data description entry ([§1985:VI.6.17.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr7)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -83,7 +91,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-INIT85.** Each identifier-1 is identified, subscripts and reference modifier included, immediately before its own
+store, as the series of MOVE statements of GR2 requires. So in `INITIALIZE K W(K:1) REPLACING NUMERIC DATA BY 2
+ALPHANUMERIC DATA BY "Z"`, the reference modifier of W uses the value 2 that the statement has just stored in K.
 
+**DRV-1985-GR-VI.6.17.4-7.** When identifier-1 and identifier-2 share storage the standard leaves the result
+undefined; WiseOwl COBOL gives no guarantee for such a statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -105,8 +118,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Without REPLACING, the alphanumeric item becomes spaces and the numeric and numeric edited items become zeros, edited by
+their pictures ([§1985:VI.6.17.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr5)). The elementary FILLER keeps its asterisks
+([§1985:VI.6.17.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr3)). With REPLACING NUMERIC, only the numeric item receives the 7, and the name moved in
+before the statement stays ([§1985:VI.6.17.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr2)). ITEM-PRICE is numeric edited, a category the phrase does
+not name, so it keeps its zeros.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-REC.
+           05  ITEM-NAME   PIC X(5)    VALUE "ABCDE".
+           05  ITEM-QTY    PIC 9(3)    VALUE 123.
+           05  ITEM-PRICE  PIC ZZ9.99  VALUE "  1.50".
+           05  FILLER      PIC X(3)    VALUE "***".
+       PROCEDURE DIVISION.
+       SHOW-INITIALIZE.
+           INITIALIZE ITEM-REC.
+           DISPLAY "[" ITEM-REC "]".
+           MOVE "XYZ" TO ITEM-NAME.
+           INITIALIZE ITEM-REC REPLACING NUMERIC DATA BY 7.
+           DISPLAY "[" ITEM-REC "]".
+           STOP RUN.
+```
+
+```text
+[     000  0.00***]
+[XYZ  007  0.00***]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
