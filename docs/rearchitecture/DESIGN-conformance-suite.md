@@ -1877,7 +1877,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
-   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet, or does not yet measure the edition (its `measures(edition)` says so: `coverage.py` for an edition with no general-format catalog, such as 2023), prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
    inputs. The line's figures at a tree are what `python conformance-suite/harness/suite_status.py --edition 85` prints there; this document keeps none.
    THE LINE IS EDITION-GENERAL: `--edition 2002` measures every term at 2002 from the 2002 text and 2002 catalog.
