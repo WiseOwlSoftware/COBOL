@@ -11,47 +11,37 @@ Defined in Nucleus module ([§1985:VI.5.5](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The data-name or FILLER clause names the item a data description entry describes. A program names every item it
+refers to. It writes FILLER, or no name at all, for an item it never refers to by name, such as the literal text
+between the fields of a print line.
+
+In the Report Section, see the [data-name clause](../data-name-clause/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
-┌ data-name-1 ┐
-│ FILLER      │
-└             ┘
+┌data-name-1┐
+└FILLER     ┘
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What it does.** A data-name names the item being described. The key word FILLER describes an item that is not
+referred to explicitly ([§1985:VI.5.5.1 p1](../../../../standard/1985/section-vi-5/#vi-5-5-1-p1)). The general format is in Syntax ([§1985:VI.5.5.2](../../../../standard/1985/section-vi-5/#vi-5-5-2)).
 
-**General rules**
+**Where it is written.** In the File, Working-Storage, Communication and Linkage Sections, data-name-1 or FILLER, when
+written, is the first word after the level-number ([§1985:VI.5.5.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-5-3-sr1)).
 
-- `1985-GR-VI.5.5.1-p1` [§1985:VI.5.5.1 p1](../../../../standard/1985/section-vi-5/#vi-5-5-1-p1): A data-name specifies the name of the data item being described. The key word FILLER may be used to specify a data item which is not referenced explicitly.
+**Leaving it out.** An entry with neither a data-name nor FILLER describes its item as if FILLER were written
+([§1985:VI.5.5.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr1)).
 
-**General format**
-
-- `1985-FMT-VI.5.5.2` [§1985:VI.5.5.2](../../../../standard/1985/section-vi-5/#vi-5-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.5.5.3-1` [§1985:VI.5.5.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-5-3-sr1): In the File, Working-Storage, Communication, and Linkage Sections, data-name-1 or the key word FILLER, if either is specified, must be the first word following the level-number in each data description entry.
-
-**General rules**
-
-- `1985-GR-VI.5.5.4-1` [§1985:VI.5.5.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr1): If this clause is omitted, the data item being described is treated as though FILLER had been specified.
-- `1985-GR-VI.5.5.4-2` [§1985:VI.5.5.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr2): The key word FILLER may be used to name a data item. Under no circumstances can a FILLER item be referred to explicitly. However, the key word FILLER may be used to name a conditional variable because such use does not require explicit reference to the data item itself, but only to the value contained therein.
+**Using FILLER.** FILLER may name any data item, but a FILLER item is never referred to explicitly. A FILLER item may
+still be a conditional variable, because a condition-name refers only to the value the item holds, not to the item
+itself ([§1985:VI.5.5.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr2)). A FILLER item is still part of its group: a reference to the group includes it.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -81,8 +71,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The FILLER items of PHONE hold the punctuation between its fields, and the last entry has no name at all, which is the
+same as FILLER ([§1985:VI.5.5.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr1)). None of them is referred to, but displaying PHONE shows them. ANSWER's only item is
+a FILLER item that is a conditional variable, tested through its condition-name SAID-YES ([§1985:VI.5.5.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILLERS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PHONE.
+           05  FILLER      PIC X VALUE "(".
+           05  AREA-CODE   PIC 9(3) VALUE 512.
+           05  FILLER      PIC X(2) VALUE ") ".
+           05  LOCAL-NUM   PIC 9(4) VALUE 5550.
+           05              PIC X VALUE "*".
+       01  ANSWER.
+           05  FILLER      PIC X VALUE "Y".
+               88  SAID-YES    VALUE "Y".
+       PROCEDURE DIVISION.
+       SHOW-FILLER.
+           DISPLAY PHONE.
+           IF SAID-YES DISPLAY "YES".
+           STOP RUN.
+```
+
+```text
+(512) 5550*
+YES
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

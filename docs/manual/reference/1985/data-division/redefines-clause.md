@@ -11,19 +11,14 @@ Defined in Nucleus module ([§1985:VI.5.10](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REDEFINES clause describes one storage area in a second way. A program uses it to look at the same characters
+with a different structure or category: a date as one number and as year, month and day, or a record that holds
+different layouts at different times.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
              ┌ data-name-1 ┐
 level-number │             │ <u>REDEFINES</u> data-name-2
@@ -36,31 +31,33 @@ NOTE: Level-number, data-name-1, and FILLER are shown in the above format to imp
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Writing the clause.** The general format is in Syntax ([§1985:VI.5.10.2](../../../../standard/1985/section-vi-5/#vi-5-10-2)). REDEFINES comes right after the subject of
+the entry, the data-name or FILLER ([§1985:VI.5.10.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr1)). Data-name-2, the item redefined, is never qualified, even when
+its name is not unique: the clause's position already says which item it is ([§1985:VI.5.10.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr7)).
 
-**General format**
+**Which entries can redefine.** The redefining entry and data-name-2 have the same level-number, and it is not 66 or
+88 ([§1985:VI.5.10.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr2)). A level 01 entry in the File Section ([§1985:VI.5.10.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr3)) or the Communication Section
+([§1985:VI.5.10.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr4)) has no REDEFINES clause: several records there already share one area. In level 1, data-name-2
+must not be subordinate to an entry with a REDEFINES clause; in level 2 it may be ([§1985:VI.5.10.3 SR12](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr12)).
 
-- `1985-FMT-VI.5.10.2` [§1985:VI.5.10.2](../../../../standard/1985/section-vi-5/#vi-5-10-2): the general format (see Syntax)
+**Tables and variable items.** Data-name-2 has no OCCURS clause of its own, but it may be subordinate to an item that
+has one; the reference to data-name-2 is then not subscripted. Neither the original description nor the redefinition
+may contain a variable occurrence data item ([§1985:VI.5.10.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr5)).
 
-**Syntax rules**
+**Size.** When data-name-2 is an external data record, or has a level-number other than 01, the redefinition must not
+be larger than data-name-2. A level 01 item that is not external has no such limit ([§1985:VI.5.10.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr6)).
 
-- `1985-SR-VI.5.10.3-1` [§1985:VI.5.10.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr1): The REDEFINES clause, when specified, must immediately follow the subject of the entry.
-- `1985-SR-VI.5.10.3-2` [§1985:VI.5.10.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr2): The level-numbers of data-name-2 and the subject of the entry must be identical, but must not be 66 or 88.
-- `1985-SR-VI.5.10.3-3` [§1985:VI.5.10.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr3): This clause must not be used in level 01 entries in the File Section.
-- `1985-SR-VI.5.10.3-4` [§1985:VI.5.10.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr4): This clause must not be used in level 01 entries in the Communication Section.
-- `1985-SR-VI.5.10.3-5` [§1985:VI.5.10.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr5): The data description entry for data-name-2 cannot contain an OCCURS clause. However, data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause. In this case, the reference to data-name-2 in the REDEFINES clause may not be subscripted. Neither the original definition nor the redefinition can include a variable occurrence data item.
-- `1985-SR-VI.5.10.3-6` [§1985:VI.5.10.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr6): If the data item referenced by data-name-2 is either declared to be an external data record or is specified with a level-number other than 01, the number of character positions it contains must be greater than or equal to the number of character positions in the data item referenced by the subject of this entry. If the data item referenced by data-name-2 is specified with a level-number of 01 and is not declared to be an external data record, there is no such constraint.
-- `1985-SR-VI.5.10.3-7` [§1985:VI.5.10.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr7): Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this case because of the required placement of the REDEFINES clause within the source program.
-- `1985-SR-VI.5.10.3-8` [§1985:VI.5.10.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr8): Multiple redefinitions of the same character positions are permitted. Multiple redefinitions of the same character positions must all use the data-name of the entry that originally defined the area.
-- `1985-SR-VI.5.10.3-9` [§1985:VI.5.10.3 SR9](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr9): The entries giving the new description of the character positions must not contain any VALUE clauses, except in condition-name entries.
-- `1985-SR-VI.5.10.3-10` [§1985:VI.5.10.3 SR10](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr10): No entry having a level-number numerically lower than the level-number of data-name-2 and the subject of the entry may occur between the data description entries of data-name-2 and the subject of the entry.
-- `1985-SR-VI.5.10.3-11` [§1985:VI.5.10.3 SR11](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr11): The entries giving the new descriptions of the character positions must follow the entries defining the area of data-name-2, without intervening entries that define new character positions.
-- `1985-SR-VI.5.10.3-12` [§1985:VI.5.10.3 SR12](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr12): In level 1, data-name-2 cannot be subordinate to an entry which contains a REDEFINES clause. In level 2, data-name-2 may be subordinate to an entry which contains a REDEFINES clause.
+**Placement.** No entry with a level-number lower than that of data-name-2 and the subject may come between the two
+entries ([§1985:VI.5.10.3 SR10](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr10)). The redefining entries follow the entries of data-name-2 with no entries between them
+that describe new character positions ([§1985:VI.5.10.3 SR11](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr11)). The same positions may be redefined several times, and
+every redefinition names the entry that first described the area ([§1985:VI.5.10.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr8)).
 
-**General rules**
+**No initial values.** The redefining entries have no VALUE clause, except in condition-name entries
+([§1985:VI.5.10.3 SR9](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr9)). The area's initial value comes from the original description.
 
-- `1985-GR-VI.5.10.4-1` [§1985:VI.5.10.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr1): Storage allocation starts at data-name-2 and continues over a storage area sufficient to contain the number of character positions in the data item referenced by the data-name-1 or FILLER clause.
-- `1985-GR-VI.5.10.4-2` [§1985:VI.5.10.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr2): When the same character position is defined by more than one data description entry, the data-name associated with any of those data description entries can be used to reference that character position.
+**What it does at run time.** Storage for the redefinition starts at data-name-2 and extends over as many character
+positions as the subject needs ([§1985:VI.5.10.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr1)). A character position described by several entries can be
+referenced by the data-name of any of them ([§1985:VI.5.10.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,7 +72,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A redefinition shows the storage of the item it redefines character by character. What it shows of a BINARY,
+COMPUTATIONAL or INDEX item therefore depends on how WiseOwl COBOL represents that usage: see entries **DOC-A.1-208**
+and **DOC-A.1-211** of the conformance statement, and the [USAGE clause](../usage-clause/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -92,8 +91,56 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+DATE-PARTS describes the eight digits of DATE-NUM again, as three items. Both names reference the same positions
+([§1985:VI.5.10.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr2)), so a MOVE to DATE-MONTH changes DATE-NUM. The VALUE clause is on the original description,
+not on the redefinition ([§1985:VI.5.10.3 SR9](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-AREA.
+           05  DATE-NUM        PIC 9(8) VALUE 19851231.
+           05  DATE-PARTS REDEFINES DATE-NUM.
+               10  DATE-YEAR   PIC 9(4).
+               10  DATE-MONTH  PIC 99.
+               10  DATE-DAY    PIC 99.
+       PROCEDURE DIVISION.
+       SPLIT-DATE.
+           DISPLAY DATE-YEAR "/" DATE-MONTH "/" DATE-DAY.
+           MOVE 7 TO DATE-MONTH.
+           DISPLAY DATE-NUM.
+           STOP RUN.
+```
+
+```text
+1985/12/31
+19850731
+```
+
+A level 01 item that is not external may be redefined by a larger item ([§1985:VI.5.10.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-10-3-sr6)). The storage then extends
+over the six positions LONG-REC needs ([§1985:VI.5.10.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr1)). SHORT-REC sees the first three of them, and NEXT-REC, a
+separate record, is untouched.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGREDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHORT-REC       PIC X(3) VALUE "ABC".
+       01  LONG-REC REDEFINES SHORT-REC PIC X(6).
+       01  NEXT-REC        PIC X(3) VALUE "XYZ".
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE "123456" TO LONG-REC.
+           DISPLAY SHORT-REC " " LONG-REC " " NEXT-REC.
+           STOP RUN.
+```
+
+```text
+123 123456 XYZ
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

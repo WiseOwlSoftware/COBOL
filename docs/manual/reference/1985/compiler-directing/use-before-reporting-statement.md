@@ -11,18 +11,16 @@ Defined in Inter-Program Communication module ([§1985:X.5.6](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The USE BEFORE REPORTING statement begins a declarative section whose procedures the RWCS runs just before it produces
+a named report group. Use it to compute a value the group prints, to count groups, or to leave a group out with
+SUPPRESS.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages. The GLOBAL phrase belongs to level 2 of the Inter-Program Communication module (the
+double bars mark it).
 
 ### Inter-Program Communication module ([§1985:X.5.6.2](../../../../standard/1985/section-x/#x-5-6-2))
 
@@ -40,43 +38,47 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### Writing the declarative
 
-### Inter-Program Communication module ([§1985:X.5.6](../../../../standard/1985/section-x/#x-5-6))
+The general format is above ([§1985:XIII.4.9.2](../../../../standard/1985/section-xiii/#xiii-4-9-2)). A USE BEFORE REPORTING statement must come right after
+a section header in the declaratives of the Procedure Division, in a sentence by itself. The rest of the section is zero
+or more paragraphs that hold the procedures ([§1985:XIII.4.9.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr1)). The statement itself is never
+executed; it states when the procedures run ([§1985:XIII.4.9.3 SR5](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr5)).
 
-**General format**
+Identifier-1 must refer to a report group. The same identifier-1 must not appear in more than one USE BEFORE REPORTING
+statement of the same Procedure Division ([§1985:XIII.4.9.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr2)). This is the wording of
+Amendment 2 (X3.23b-1993); the printed 1985 rule omits "the same" and "within the same Procedure Division".
 
-- `1985-FMT-X.5.6.2` [§1985:X.5.6.2](../../../../standard/1985/section-x/#x-5-6-2): the general format (see Syntax)
+### What the procedures may do
 
-**Syntax rules**
+A USE BEFORE REPORTING procedure must not contain a GENERATE, INITIATE or TERMINATE statement, and must not PERFORM a
+range that contains one ([§1985:XIII.4.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr3)). It must not change the value of any control data
+item ([§1985:XIII.4.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)). A declarative procedure must not refer to any nondeclarative
+procedure ([§1985:XIII.4.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr2)). Its procedure-names may be referenced from another declarative
+section or from a nondeclarative procedure only by a PERFORM statement
+([§1985:XIII.4.9.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr3)). A USE procedure must not execute a statement that would invoke a USE
+procedure that has been invoked and has not yet returned ([§1985:XIII.4.9.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr5)).
 
-- `1985-SR-X.5.6.3-1` [§1985:X.5.6.3 SR1](../../../../standard/1985/section-x/#x-5-6-3-sr1): The availability of the USE BEFORE REPORTING statement is dependent on whether the Report Writer module is supported by the implementation. (See page XIII-78 in the Report Writer module.)
+### When the procedures run
 
-**General rules**
+Any program may have these declaratives, whether or not it contains or is contained in another program. The RWCS
+invokes the procedures just before it produces the report group that identifier-1 names
+([§1985:XIII.4.9.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr1), [§1985:XIII.4.9.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr4)). The
+[TYPE clause](../../data-division/type-clause/) page gives the exact step for each type of report group: for a control
+footing, after its sum counters are added forward and before it is presented.
 
-- `1985-GR-X.5.6.4-1` [§1985:X.5.6.4 GR1](../../../../standard/1985/section-x/#x-5-6-4-gr1): Special precedence rules are followed when programs are contained within other programs. In applying these rules, only the first qualifying declarative will be selected for execution. The declarative which is selected for execution must satisfy the rules for execution of that declarative. The order of precedence for selecting a declarative is: a. The declarative within the program that contains the statement which caused the qualifying condition. b. The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the program which was last examined for a qualifying declarative. c. Any declarative selected by applying rule 1b to each more inclusive containing program until rule 1b is applied to the outermost program. If no qualifying declarative is found, none is executed. &lt;!-- This page is blank in the printed standard; it contains no text to transcribe. --&gt;
+### GLOBAL declaratives
 
-### Report Writer module ([§1985:XIII.4.9](../../../../standard/1985/section-xiii/#xiii-4-9))
+The Inter-Program Communication module adds the GLOBAL phrase ([§1985:X.5.6.2](../../../../standard/1985/section-x/#x-5-6-2)). The statement is
+available only where the implementation supports the Report Writer module
+([§1985:X.5.6.3 SR1](../../../../standard/1985/section-x/#x-5-6-3-sr1)). When programs are nested, the RWCS runs only the first qualifying declarative it
+finds, in this order ([§1985:X.5.6.4 GR1](../../../../standard/1985/section-x/#x-5-6-4-gr1)):
 
-**General format**
+1. the declarative in the program that holds the statement that caused the condition;
+2. a declarative with the GLOBAL phrase in the program that directly contains the program last examined;
+3. the same search, repeated outward through each containing program up to the outermost.
 
-- `1985-FMT-XIII.4.9.2` [§1985:XIII.4.9.2](../../../../standard/1985/section-xiii/#xiii-4-9-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.4.9.3-1` [§1985:XIII.4.9.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr1): A USE BEFORE REPORTING statement, when present, must immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a sentence by itself. The remainder of the section must consist of zero, one, or more procedural paragraphs that define the procedures to be used.
-- `1985-SR-XIII.4.9.3-2` [§1985:XIII.4.9.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr2): Identifier-1 must reference a report group. The same identifier-1 must not appear in more than one USE BEFORE REPORTING statement within the same Procedure Division.
-- `1985-SR-XIII.4.9.3-3` [§1985:XIII.4.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr3): The GENERATE, INITIATE, or TERMINATE statements must not appear in a paragraph within a USE BEFORE REPORTING procedure. A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range.
-- `1985-SR-XIII.4.9.3-4` [§1985:XIII.4.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr4): A USE BEFORE REPORTING procedure must not alter the value of any control data item.
-- `1985-SR-XIII.4.9.3-5` [§1985:XIII.4.9.3 SR5](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr5): The USE BEFORE REPORTING statement itself is never executed; it merely defines the conditions calling for the execution of the USE procedures.
-
-**General rules**
-
-- `1985-GR-XIII.4.9.4-1` [§1985:XIII.4.9.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr1): Declarative procedures may be included in any COBOL source program irrespective of whether the program contains or is contained within another program. A declarative is invoked just before the named report group is produced during the execution of the program. The report group is named by identifier-1 in the USE BEFORE REPORTING statement which prefaces the declaratives.
-- `1985-GR-XIII.4.9.4-2` [§1985:XIII.4.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr2): Within a declarative procedure, there must be no reference to any nondeclarative procedures.
-- `1985-GR-XIII.4.9.4-3` [§1985:XIII.4.9.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr3): Procedure-names associated with a USE BEFORE REPORTING statement may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.
-- `1985-GR-XIII.4.9.4-4` [§1985:XIII.4.9.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr4): In the USE BEFORE REPORTING statement, the designated procedures are executed by the report writer control system (RWCS) just before the named report group is produced. (See page XIII-55, The TYPE Clause.)
-- `1985-GR-XIII.4.9.4-5` [§1985:XIII.4.9.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr5): Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine. &lt;!-- This page is blank apart from the omitted licence stamp. --&gt;
+If no qualifying declarative is found, none is executed.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -93,7 +95,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85`, a GENERATE report-name statement for a report with exactly one detail report group runs that detail's
+USE BEFORE REPORTING procedure, after adding into the sum counters and without presenting the detail. A report with
+several detail groups runs none (**D-RW-85**, item d).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -112,8 +116,104 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The region footing prints the region total and the average sale. The total and the count of sales are sum counters;
+the count adds the constant 1 for each detail and is not printed, because its entry has no COLUMN clause
+([§1985:XIII.3.9.3 SR11](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr11)). The USE BEFORE REPORTING procedure runs just before each region footing
+is produced ([§1985:XIII.4.9.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr4)) and divides the total by the count into the item the footing
+prints. Region N averages 350 / 2 = 175; region S averages 400 / 3, which DIVIDE truncates to 133.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWUSE.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWUSE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  SALES-DATA.
+           05  FILLER         PIC X(20) VALUE "N100N250S075S300S025".
+       01  SALES-TABLE REDEFINES SALES-DATA.
+           05  SALE OCCURS 5 TIMES.
+               10  SALE-REGION    PIC X.
+               10  SALE-AMOUNT    PIC 999.
+       01  WS-REGION          PIC X.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  WS-ONE             PIC 9 VALUE 1.
+       01  WS-AVERAGE         PIC 999.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS WS-REGION.
+       01  TYPE CONTROL HEADING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "REGION".
+           05  COLUMN 8  PIC X     SOURCE WS-REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC ZZ9   SOURCE WS-AMOUNT.
+       01  REGION-FOOT TYPE CONTROL FOOTING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "TOTAL".
+           05  REGION-TOTAL COLUMN 7 PIC ZZZ9 SUM WS-AMOUNT.
+           05  SALE-COUNT PIC 99   SUM WS-ONE.
+           05  COLUMN 13 PIC X(3)  VALUE "AVG".
+           05  COLUMN 17 PIC ZZ9   SOURCE WS-AVERAGE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       REGION-AVERAGE SECTION.
+           USE BEFORE REPORTING REGION-FOOT.
+       COMPUTE-AVERAGE.
+           DIVIDE REGION-TOTAL BY SALE-COUNT GIVING WS-AVERAGE.
+       END DECLARATIVES.
+       MAIN SECTION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE SALE-REGION (I) TO WS-REGION
+               MOVE SALE-AMOUNT (I) TO WS-AMOUNT
+               GENERATE SALE-LINE
+           END-PERFORM.
+           TERMINATE SALES-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+REGION N
+  100
+  250
+TOTAL  350  AVG 175
+REGION S
+   75
+  300
+   25
+TOTAL  400  AVG 133
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

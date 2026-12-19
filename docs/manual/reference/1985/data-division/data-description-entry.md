@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.3](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A data description entry describes one data item: its level in a record, its name, and the clauses that give its
+size, form, position and initial value. Every item in the File, Working-Storage, Linkage and Communication Sections is
+described by one. The entry has three formats: format 1 describes a data item, format 2 (level 66) renames a range of
+items, and format 3 (level 88) names a condition.
+
+In the Inter-Program Communication module, a level 01 entry can also make its record external or its names global.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ### Nucleus module ([§1985:VI.5.3.2](../../../../standard/1985/section-vi-5/#vi-5-3-2))
 
 <u>Format 1</u>:
@@ -91,6 +89,8 @@ level-number ┌data-name-1┐
 ╚                     ╰ <u>VALUES</u> ARE ╯ ╰           └ ╰ <u>THRU</u>    ╯           ┘ ╯     ╝
 </pre>
 
+The format above is the text as Amendment 1 (X3.23a-1989) corrected it: the printed page also draws the level 2 box around the first INDEXED BY phrase, and the amendment deletes that box.
+
 ### Inter-Program Communication module ([§1985:X.4.3.2](../../../../standard/1985/section-x/#x-4-3-2))
 
 <pre style="line-height:1">
@@ -150,53 +150,41 @@ level-number ┌data-name-1┐
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the entry is.** A data description entry specifies the characteristics of one item of data ([§1985:VI.5.3.1 p1](../../../../standard/1985/section-vi-5/#vi-5-3-1-p1)).
+Its formats are in Syntax ([§1985:VI.5.3.2](../../../../standard/1985/section-vi-5/#vi-5-3-2)).
 
-### Nucleus module ([§1985:VI.5.3](../../../../standard/1985/section-vi-5/#vi-5-3))
+**Format 1: a data item.** The level-number is 01 through 49, or 77 ([§1985:VI.5.3.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr1)); see
+[level-number](../level-number/). The data-name or FILLER clause, when written, comes right after the level-number,
+and the REDEFINES clause, when written, comes right after that (or right after the level-number when there is no
+name). The other clauses may be written in any order ([§1985:VI.5.3.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr2)). Every elementary item has a PICTURE clause,
+except an index data item and the subject of a RENAMES clause, which must not have one ([§1985:VI.5.3.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr3)). The
+SYNCHRONIZED, PICTURE, JUSTIFIED and BLANK WHEN ZERO clauses belong only to elementary items ([§1985:VI.5.3.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr1)).
 
-**General rules**
+**Format 2: RENAMES.** A level 66 entry regroups items that are already described; see the
+[RENAMES clause](../renames-clause/).
 
-- `1985-GR-VI.5.3.1-p1` [§1985:VI.5.3.1 p1](../../../../standard/1985/section-vi-5/#vi-5-3-1-p1): A data description entry specifies the characteristics of a particular item of data.
+**Format 3: condition-names.** Each condition-name has its own entry with level-number 88, giving the condition's name
+and the value, values or ranges of values that make it true. The condition-name entries of a conditional variable
+come right after the entry of that variable. A condition-name can belong to any entry that has a level-number, except
+another condition-name, a level 66 item, a group that contains items described with JUSTIFIED, SYNCHRONIZED or a USAGE
+other than DISPLAY, and an index data item ([§1985:VI.5.3.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr2)). THRU and THROUGH mean the same ([§1985:VI.5.3.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr4)).
 
-**General format**
+**Several records under one level indicator.** Two or more level 01 entries under one FD, SD or CD describe the same
+storage area: each is an implicit redefinition of the others. Level 01 entries under an RD are the exception
+([§1985:VI.5.3.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr3)).
 
-- `1985-FMT-VI.5.3.2` [§1985:VI.5.3.2](../../../../standard/1985/section-vi-5/#vi-5-3-2): the general format (see Syntax)
+**The entry in the Inter-Program Communication module.** This module adds two clauses to a level 01 entry
+([§1985:X.4.3.2](../../../../standard/1985/section-x/#x-4-3-2)): the [EXTERNAL clause](../external-clause/) and the [GLOBAL clause](../global-clause/). A level 01 entry
+in the Working-Storage or File Section decides whether the record and its subordinate items have local or global
+names ([§1985:X.4.3.1 p1](../../../../standard/1985/section-x/#x-4-3-1-p1)), and a level 01 entry in the Working-Storage Section decides whether they are internal or
+external ([§1985:X.4.3.1 p2](../../../../standard/1985/section-x/#x-4-3-1-p2)). The other clauses an entry can have depend on the level of the Nucleus module the
+implementation supports ([§1985:X.4.3.3 SR1](../../../../standard/1985/section-x/#x-4-3-3-sr1)), and they are described in the Nucleus module ([§1985:X.4.3.4 GR1](../../../../standard/1985/section-x/#x-4-3-4-gr1)).
 
-**Syntax rules**
-
-- `1985-SR-VI.5.3.3-1` [§1985:VI.5.3.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr1): Level-number in format 1 may be any number from 01 through 49 or 77.
-- `1985-SR-VI.5.3.3-2` [§1985:VI.5.3.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr2): In format 1, the data-name-1 or FILLER clause, if specified, must immediately follow the level-number. The REDEFINES clause, if specified, must immediately follow the data-name-1 or FILLER clause if either is specified; otherwise, it must immediately follow the level-number. The remaining clauses may be written in any order.
-- `1985-SR-VI.5.3.3-3` [§1985:VI.5.3.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr3): The PICTURE clause must be specified for every elementary item except an index data item and the subject of the RENAMES clause, in which case use of this clause is prohibited.
-- `1985-SR-VI.5.3.3-4` [§1985:VI.5.3.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr4): The words THRU and THROUGH are equivalent.
-
-**General rules**
-
-- `1985-GR-VI.5.3.4-1` [§1985:VI.5.3.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr1): The clauses SYNCHRONIZED, PICTURE, JUSTIFIED, and BLANK WHEN ZERO must not be specified except for an elementary data item.
-- `1985-GR-VI.5.3.4-2` [§1985:VI.5.3.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr2): Format 3 is used for each condition-name. Each condition-name requires a separate entry with level-number 88. Format 3 contains the name of the condition and the value, values, or range of values associated with the condition-name. The condition-name entries for a particular conditional variable must immediately follow the entry describing the item with which the condition-name is associated. A condition-name can be associated with any data description entry which contains a level-number except the following: a. Another condition-name. b. A level 66 item. c. A group containing items with descriptions including JUSTIFIED, SYNCHRONIZED, or USAGE (other than USAGE IS DISPLAY). d. An index data item.
-- `1985-GR-VI.5.3.4-3` [§1985:VI.5.3.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr3): Multiple level 01 entries subordinate to any given level indicator other than the level indicator RD for a report description entry, represent implicit redefinitions of the same area.
-
-### Inter-Program Communication module ([§1985:X.4.3](../../../../standard/1985/section-x/#x-4-3))
-
-**General rules**
-
-- `1985-GR-X.4.3.1-p1` [§1985:X.4.3.1 p1](../../../../standard/1985/section-x/#x-4-3-1-p1): Within the Inter-Program Communication module, a level 01 data description entry within the Working-Storage Section or File Section determines whether the data record and its subordinate data items have local names or global names .
-- `1985-GR-X.4.3.1-p2` [§1985:X.4.3.1 p2](../../../../standard/1985/section-x/#x-4-3-1-p2): Within the Inter-Program Communication module, a level 01 data description entry in the Working-Storage Section determines the internal or external attribute of the data record and its subordinate data items.
-
-**General format**
-
-- `1985-FMT-X.4.3.2` [§1985:X.4.3.2](../../../../standard/1985/section-x/#x-4-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.4.3.3-1` [§1985:X.4.3.3 SR1](../../../../standard/1985/section-x/#x-4-3-3-sr1): The availability of specific clauses in the data description entry is dependent on the level of the Nucleus module supported by the implementation. (See page VI-20 in the Nucleus module.)
-- `1985-SR-X.4.3.3-2` [§1985:X.4.3.3 SR2](../../../../standard/1985/section-x/#x-4-3-3-sr2): The EXTERNAL clause may be specified only in data description entries in the Working-Storage Section whose level-number is 01.
-- `1985-SR-X.4.3.3-3` [§1985:X.4.3.3 SR3](../../../../standard/1985/section-x/#x-4-3-3-sr3): The EXTERNAL clause and the REDEFINES clause must not be specified in the same data description entry.
-- `1985-SR-X.4.3.3-4` [§1985:X.4.3.3 SR4](../../../../standard/1985/section-x/#x-4-3-3-sr4): The GLOBAL clause may be specified only in data description entries whose level-number is 01.
-- `1985-SR-X.4.3.3-5` [§1985:X.4.3.3 SR5](../../../../standard/1985/section-x/#x-4-3-3-sr5): Data-name-1 must be specified for any entry containing the GLOBAL or EXTERNAL clause, or for record descriptions associated with a file description entry which contains the EXTERNAL or GLOBAL clause.
-
-**General rules**
-
-- `1985-GR-X.4.3.4-1` [§1985:X.4.3.4 GR1](../../../../standard/1985/section-x/#x-4-3-4-gr1): The EXTERNAL clause is presented on page X-23. The GLOBAL clause is presented on page X-24. All other clauses in the data description entry are presented in the Nucleus module within these specifications.
+- EXTERNAL is written only in a level 01 entry of the Working-Storage Section ([§1985:X.4.3.3 SR2](../../../../standard/1985/section-x/#x-4-3-3-sr2)), and never in the same
+  entry as REDEFINES ([§1985:X.4.3.3 SR3](../../../../standard/1985/section-x/#x-4-3-3-sr3)).
+- GLOBAL is written only in a level 01 entry ([§1985:X.4.3.3 SR4](../../../../standard/1985/section-x/#x-4-3-3-sr4)).
+- An entry with GLOBAL or EXTERNAL must have a data-name, not FILLER, and so must each record description of a file
+  whose file description entry has EXTERNAL or GLOBAL ([§1985:X.4.3.3 SR5](../../../../standard/1985/section-x/#x-4-3-3-sr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -238,8 +226,64 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The entries for SCORE and LETTER are followed directly by their condition-name entries
+([§1985:VI.5.3.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-3-4-gr2)). A condition-name is true when its conditional variable holds one of its values or a value in one
+of its ranges, so a score of 100 makes PASSING and PERFECT true, and 42 makes FAILING true
+([§1985:VI.6.3.1.3](../../../../standard/1985/section-vi-6/#vi-6-3-1-3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE-REC.
+           05  SCORE       PIC 9(3).
+               88  FAILING     VALUE 0 THRU 59.
+               88  PASSING     VALUE 60 THRU 100.
+               88  PERFECT     VALUE 100.
+           05  LETTER      PIC X.
+               88  HONORS      VALUES ARE "A" "B".
+       PROCEDURE DIVISION.
+       CHECK-GRADES.
+           MOVE 100 TO SCORE.
+           MOVE "B" TO LETTER.
+           IF PASSING DISPLAY "PASSING".
+           IF PERFECT DISPLAY "PERFECT".
+           IF HONORS DISPLAY "HONORS".
+           MOVE 42 TO SCORE.
+           IF FAILING DISPLAY "FAILING".
+           IF NOT PERFECT DISPLAY "NOT PERFECT".
+           STOP RUN.
+```
+
+```text
+PASSING
+PERFECT
+HONORS
+FAILING
+NOT PERFECT
+```
+
+After the name, the clauses of an entry may come in any order ([§1985:VI.5.3.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-3-3-sr2)), so these two entries describe the
+same item.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ANYORDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-WAY   PIC 9(3) VALUE 12 USAGE DISPLAY.
+       01  SECOND-WAY  USAGE DISPLAY VALUE 12 PIC 9(3).
+       PROCEDURE DIVISION.
+       COMPARE-THEM.
+           IF FIRST-WAY = SECOND-WAY
+               DISPLAY "SAME " FIRST-WAY " " SECOND-WAY.
+           STOP RUN.
+```
+
+```text
+SAME 012 012
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

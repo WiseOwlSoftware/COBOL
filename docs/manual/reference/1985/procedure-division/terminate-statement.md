@@ -11,18 +11,14 @@ Defined in Report Writer module ([§1985:XIII.4.7](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The TERMINATE statement finishes a report. It presents the last control footings and the report footing, and gives the
+report file back to the program, which then closes it with CLOSE.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
 <u>TERMINATE</u> { report-name-1 } …
@@ -32,24 +28,27 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is above ([§1985:XIII.4.7.2](../../../../standard/1985/section-xiii/#xiii-4-7-2)). Each report-name-1 must be defined by a report
+description entry in the Report Section ([§1985:XIII.4.7.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-7-3-sr1)).
 
-**General format**
+**What TERMINATE presents.** TERMINATE makes the RWCS produce every control footing report group, starting with the
+minor one, and then the report footing report group. The control footing and report footing SOURCE clauses and USE
+procedures see the prior set of control values, as though a control break had been sensed in the most major control
+data-name ([§1985:XIII.4.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr1)). When the RWCS must advance to a new page to present a body group,
+it also processes the page footing and page heading report groups, if defined
+([§1985:XIII.4.7.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr3)).
 
-- `1985-FMT-XIII.4.7.2` [§1985:XIII.4.7.2](../../../../standard/1985/section-xiii/#xiii-4-7-2): the general format (see Syntax)
+**A report with no GENERATE.** If no GENERATE statement was executed for a report between its INITIATE and its
+TERMINATE, TERMINATE produces no report groups and does none of the related processing
+([§1985:XIII.4.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr2)).
 
-**Syntax rules**
+**Several reports.** A TERMINATE statement that names several reports does what one TERMINATE statement for each would
+do, in the order written ([§1985:XIII.4.7.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr5)).
 
-- `1985-SR-XIII.4.7.3-1` [§1985:XIII.4.7.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-7-3-sr1): Report-name-1 must be defined by a report description entry in the Report Section of the Data Division.
-
-**General rules**
-
-- `1985-GR-XIII.4.7.4-1` [§1985:XIII.4.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr1): The TERMINATE statement causes the report writer control system to produce all the control footing report groups beginning with the minor control footing report group. Then the report footing report group is produced. The report writer control system makes the prior set of control data item values available to the control footing and report footing SOURCE clauses and USE procedures, as though a control break has been sensed in the most major control data-name.
-- `1985-GR-XIII.4.7.4-2` [§1985:XIII.4.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr2): If no GENERATE statements have been executed for a report during the interval between the execution of an INITIATE statement and a TERMINATE statement, for that report, the TERMINATE statement does not cause the report writer control system to produce any report groups or perform any of the related processing.
-- `1985-GR-XIII.4.7.4-3` [§1985:XIII.4.7.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr3): During report presentation, an automatic function of the report writer control system is to process page heading and page footing report groups, if defined, when the report writer control system must advance the report to a new page for the purpose of presenting a body group. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.4.7.4-4` [§1985:XIII.4.7.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr4): The TERMINATE statement cannot be executed for a report unless the TERMINATE statement was chronologically preceded by an INITIATE statement for that report and for which no TERMINATE statement has yet been executed.
-- `1985-GR-XIII.4.7.4-5` [§1985:XIII.4.7.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr5): If more than one report-name is specified in a TERMINATE statement, the result of executing this TERMINATE statement is the same as if a separate TERMINATE statement had been written for each report-name in the same order as specified in the TERMINATE statement.
-- `1985-GR-XIII.4.7.4-6` [§1985:XIII.4.7.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr6): The TERMINATE statement does not close the file with which the report is associated; a CLOSE statement for the file must be executed. Every report that is in an initiated condition must be terminated before a CLOSE statement is executed for the associated file.
+**Order of statements.** A report may be terminated only after an INITIATE statement for it and only once for each
+INITIATE ([§1985:XIII.4.7.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr4)). TERMINATE does not close the report file: a CLOSE statement must
+follow, and every initiated report of the file must be terminated before the CLOSE
+([§1985:XIII.4.7.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -68,7 +67,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+At `--std 85`, WiseOwl COBOL takes the control break at TERMINATE to be at the highest level of the control hierarchy:
+FINAL when the CONTROL clause has FINAL, otherwise the major control. A NEXT GROUP clause of a control footing below
+that level is therefore ignored (**D-85-TERMINATE-BREAK**).
 
+At `--std 85`, a NEXT GROUP integer saved by the last group before TERMINATE is met by the first control footing that
+TERMINATE produces in its fit test (**D-RW-85**, item b).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -86,8 +90,85 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The report file holds two reports. The day report had two GENERATE statements, so TERMINATE presents its control
+footings from minor to major, the day and then FINAL, and then its report footing
+([§1985:XIII.4.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr1)). The day footing shows the prior value of its control, MON. The empty report
+had no GENERATE statement, so TERMINATE presents nothing for it, not even its report footing
+([§1985:XIII.4.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr2)). One TERMINATE statement names both reports
+([§1985:XIII.4.7.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWTERM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWTERM.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWTERM.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE DAY-REPORT EMPTY-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-DAY             PIC X(3).
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  DAY-REPORT
+           CONTROLS ARE FINAL WS-DAY.
+       01  DAY-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC X(5)  VALUE "ENTRY".
+       01  TYPE CONTROL FOOTING WS-DAY LINE PLUS 1.
+           05  COLUMN 1  PIC X(7)  VALUE "END DAY".
+           05  COLUMN 9  PIC X(3)  SOURCE WS-DAY.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(10) VALUE "END REPORT".
+       01  TYPE REPORT FOOTING LINE PLUS 1.
+           05  COLUMN 1  PIC X(11) VALUE "DAY REPORT.".
+       RD  EMPTY-REPORT.
+       01  EMPTY-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "EMPTY".
+       01  TYPE REPORT FOOTING LINE PLUS 1.
+           05  COLUMN 1  PIC X(13) VALUE "EMPTY REPORT.".
+       PROCEDURE DIVISION.
+       PRODUCE-REPORTS.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE DAY-REPORT EMPTY-REPORT.
+           MOVE "MON" TO WS-DAY.
+           GENERATE DAY-LINE.
+           GENERATE DAY-LINE.
+           TERMINATE DAY-REPORT EMPTY-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+  ENTRY
+  ENTRY
+END DAY MON
+END REPORT
+DAY REPORT.
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

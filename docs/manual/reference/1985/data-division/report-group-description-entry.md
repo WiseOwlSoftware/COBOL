@@ -11,18 +11,15 @@ Defined in Report Writer module ([§1985:XIII.3.9](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A report group description entry describes one report group, or one line or item within it. A report group is a set
+of print lines that the RWCS presents together: a heading, a detail, a footing. The entry with level-number 01 and a
+TYPE clause begins the group; the entries subordinate to it describe its lines and the printable items on each line.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages.
 
 <u>Format 1</u>:
 
@@ -124,30 +121,78 @@ level-number  [data-name-1]
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### The three formats
 
-**General format**
+The general format is above ([§1985:XIII.3.9.2](../../../../standard/1985/section-xiii/#xiii-3-9-2)). Format 1 is the report group entry: the group is the
+contents of this entry and of all the entries subordinate to it ([§1985:XIII.3.9.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-9-4-gr1)). A format 2
+entry describes a line of the group, and a format 3 entry describes an elementary item.
 
-- `1985-FMT-XIII.3.9.2` [§1985:XIII.3.9.2](../../../../standard/1985/section-xiii/#xiii-3-9-2): the general format (see Syntax)
+A report group description entry can appear only in the Report Section
+([§1985:XIII.3.9.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr1)). The data-name clause, when present, must come right after the level-number;
+the other clauses may be written in any order ([§1985:XIII.3.9.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr2)). A format 2 entry has a
+level-number from 02 to 48; a format 3 entry, from 02 to 49 ([§1985:XIII.3.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr3)).
 
-**Syntax rules**
+A report group has one, two or three levels ([§1985:XIII.3.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr4)):
 
-- `1985-SR-XIII.3.9.3-1` [§1985:XIII.3.9.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr1): The report group description entry can appear only in the Report Section.
-- `1985-SR-XIII.3.9.3-2` [§1985:XIII.3.9.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr2): Except for the data-name clause, which when present must immediately follow the level-number, the clauses may be written in any sequence.
-- `1985-SR-XIII.3.9.3-3` [§1985:XIII.3.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr3): In format 2 the level-number may be any integer from 02 to 48 inclusive. In format 3 the level-number may be any integer from 02 to 49 inclusive.
-- `1985-SR-XIII.3.9.3-4` [§1985:XIII.3.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr4): A description of a report group may consist of one, two, or three hierarchic levels: a. The first entry that describes a report group must be a format 1 entry. b. Both format 2 and format 3 entries may be immediately subordinate to a format 1 entry. c. At least one format 3 entry must be immediately subordinate to a format 2 entry. d. Format 3 entries must define elementary data items.
-- `1985-SR-XIII.3.9.3-5` [§1985:XIII.3.9.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr5): In a format 1 entry, data-name-1 is required only when: a. A detail report group is referenced by a GENERATE statement. b. A detail report group is referenced by the UPON phrase of a SUM clause. c. A report group is referenced in a USE BEFORE REPORTING sentence. d. The name of a control footing report group is used to qualify a reference to a sum counter. If specified, data-name-1 may be referenced only by a GENERATE statement, the UPON phrase of a SUM clause, a USE BEFORE REPORTING sentence, or as a sum counter qualifier.
-- `1985-SR-XIII.3.9.3-6` [§1985:XIII.3.9.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr6): A format 2 entry must contain at least one optional clause.
-- `1985-SR-XIII.3.9.3-7` [§1985:XIII.3.9.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr7): In a format 2 entry, data-name-1 is optional. If present it may be used only to qualify a sum counter reference.
-- `1985-SR-XIII.3.9.3-8` [§1985:XIII.3.9.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr8): In the Report Section, the USAGE clause is used only to declare the usage of printable items. a. If the USAGE clause appears in a format 3 entry, that entry must define a printable item. b. If the USAGE clause appears in a format 1 or format 2 entry, at least one subordinate entry must define a printable item.
-- `1985-SR-XIII.3.9.3-9` [§1985:XIII.3.9.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr9): An entry that contains a LINE NUMBER clause must not have a subordinate entry that also contains a LINE NUMBER clause.
-- `1985-SR-XIII.3.9.3-10` [§1985:XIII.3.9.3 SR10](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr10): In format 3: a. A GROUP INDICATE clause may appear only in a type detail report group. b. A SUM clause may appear only in a type control footing report group. c. An entry that contains a COLUMN NUMBER clause but no LINE NUMBER clause must be subordinate to an entry that contains a LINE NUMBER clause. d. Data-name-1 is optional but may be specified in any entry. Data-name-1 may be referenced only if the entry defines a sum counter. e. An entry that contains a VALUE clause must also have a COLUMN NUMBER clause.
-- `1985-SR-XIII.3.9.3-11` [§1985:XIII.3.9.3 SR11](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr11): Table 1 below shows all permissible clause combinations for a format 3 entry. The table is read from left to right along the selected row. An 'M' indicates that the presence of the clause is mandatory. A 'P' indicates that the presence of the clause is permitted, but not required. A blank indicates that the clause is not permitted. \| PIC \| COLUMN \| SOURCE \| SUM \| VALUE \| JUST \| BLANK WHEN ZERO \| GROUP INDICATE \| USAGE \| SIGN \| LINE \| \|---\|---\|---\|---\|---\|---\|---\|---\|---\|---\|---\| \| M \| \| \| M \| \| \| \| \| \| P \| P \| \| M \| M \| \| M \| \| \| P \| \| P \| P \| P \| \| M \| P \| M \| \| \| P \| \| P \| P \| P \| P \| \| M \| P \| M \| \| \| \| P \| P \| P \| P \| P \| \| M \| M \| \| \| M \| P \| \| P \| P \| P \| P \| Table 1: Permissible Clause Combinations in Format 3 Entries
+- its first entry is a format 1 entry;
+- format 2 and format 3 entries may both be immediately subordinate to the format 1 entry;
+- a format 2 entry has at least one format 3 entry immediately subordinate to it;
+- format 3 entries define elementary items.
 
-**General rules**
+A format 2 entry must contain at least one of its optional clauses
+([§1985:XIII.3.9.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr6)). An entry with a LINE NUMBER clause must not have a subordinate entry with a
+LINE NUMBER clause too ([§1985:XIII.3.9.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr9)).
 
-- `1985-GR-XIII.3.9.4-1` [§1985:XIII.3.9.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-9-4-gr1): Format 1 is the report group entry. The report group is defined by the contents of this entry and all of its subordinate entries.
-- `1985-GR-XIII.3.9.4-2` [§1985:XIII.3.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-9-4-gr2): The BLANK WHEN ZERO clause, the JUSTIFIED clause, and the PICTURE clause for the Report Writer module are the same as the BLANK WHEN ZERO clause, the JUSTIFIED clause, and the PICTURE clause in the Nucleus module. Thus the specifications for these clauses are located on pages VI-22, VI-24, and VI-29, respectively. The other clauses of the report group description entry are presented in alphabetical order beginning on page XIII-42.
+### Data-names
+
+In a format 1 entry, data-name-1 is required only when ([§1985:XIII.3.9.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr5)):
+
+- a GENERATE statement names the detail report group;
+- the UPON phrase of a SUM clause names the detail report group;
+- a USE BEFORE REPORTING sentence names the report group;
+- the name of a control footing report group qualifies a reference to a sum counter.
+
+Those four uses are also the only places the name may be referenced. In a format 2 entry, data-name-1 is optional and
+may be used only to qualify a sum counter reference ([§1985:XIII.3.9.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr7)). In a format 3 entry,
+data-name-1 is optional and may be written in any entry, but may be referenced only if the entry defines a sum counter
+([§1985:XIII.3.9.3 SR10](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr10) d).
+
+### Format 3 entries
+
+These limits apply to format 3 entries ([§1985:XIII.3.9.3 SR10](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr10)):
+
+- a GROUP INDICATE clause may appear only in a detail report group;
+- a SUM clause may appear only in a control footing report group;
+- an entry with a COLUMN NUMBER clause and no LINE NUMBER clause must be subordinate to an entry with a LINE NUMBER
+  clause;
+- an entry with a VALUE clause must also have a COLUMN NUMBER clause.
+
+In the Report Section, the USAGE clause only declares the usage of printable items. In a format 3 entry it requires the
+entry to define a printable item; in a format 1 or format 2 entry it requires at least one subordinate entry to define a
+printable item ([§1985:XIII.3.9.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr8)).
+
+Every format 3 entry must match one row of the table below, read from left to right. M means the clause is required,
+P that it is permitted, and a blank that it is not permitted
+([§1985:XIII.3.9.3 SR11](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr11)).
+
+| PIC | COLUMN | SOURCE | SUM | VALUE | JUST | BLANK WHEN ZERO | GROUP INDICATE | USAGE | SIGN | LINE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| M |   |   | M |   |   |   |   |   | P | P |
+| M | M |   | M |   |   | P |   | P | P | P |
+| M | P | M |   |   | P |   | P | P | P | P |
+| M | P | M |   |   |   | P | P | P | P | P |
+| M | M |   |   | M | P |   | P | P | P | P |
+
+The first row is a sum counter that is not printed: it has a SUM clause and no COLUMN clause.
+
+### The clauses
+
+The BLANK WHEN ZERO, JUSTIFIED and PICTURE clauses are the Nucleus module's
+([BLANK WHEN ZERO](../blank-when-zero-clause/), [JUSTIFIED](../justified-clause/), [PICTURE](../picture-clause/)). The
+other clauses of the entry, [COLUMN NUMBER](../column-number-clause/), [GROUP INDICATE](../group-indicate-clause/),
+[LINE NUMBER](../line-number-clause/), [NEXT GROUP](../next-group-clause/), [SOURCE](../source-clause/),
+[SUM](../sum-clause/), [TYPE](../type-clause/) and the Report Section forms of SIGN, USAGE and VALUE, have pages of their
+own ([§1985:XIII.3.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-9-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -165,7 +210,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85`, WiseOwl COBOL holds every elementary format 3 entry to one row of the table above. A SOURCE entry with
+JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE and no COLUMN clause is accepted (it prints nothing); a VALUE entry with
+BLANK WHEN ZERO and a SUM entry with JUSTIFIED are refused. At every edition SOURCE, SUM and VALUE are alternatives,
+and an entry that writes two of them is refused (**D-RW-85**, item e).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -192,8 +240,93 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The detail report group is a format 1 entry with a LINE clause and two format 3 entries. The control footing is a
+format 1 entry with two format 2 entries, one for each of its lines, and each line has its own format 3 entries
+([§1985:XIII.3.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-9-3-sr4)). The region item has GROUP INDICATE, so it is printed only on the first
+detail of the report and the first detail after each control break
+([§1985:XIII.3.13.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr1)). The program reads the report file back and displays its lines.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWGRP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWGRP.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWGRP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  SALES-DATA.
+           05  FILLER         PIC X(20) VALUE "N100N250S075S300S025".
+       01  SALES-TABLE REDEFINES SALES-DATA.
+           05  SALE OCCURS 5 TIMES.
+               10  SALE-REGION    PIC X.
+               10  SALE-AMOUNT    PIC 999.
+       01  WS-REGION          PIC X.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS WS-REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X     SOURCE WS-REGION GROUP INDICATE.
+           05  COLUMN 4  PIC ZZ9   SOURCE WS-AMOUNT.
+       01  TYPE CONTROL FOOTING WS-REGION.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC X(5)  VALUE "TOTAL".
+               10  COLUMN 7  PIC ZZZ9  SUM WS-AMOUNT.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC X(10) VALUE "----------".
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE SALE-REGION (I) TO WS-REGION
+               MOVE SALE-AMOUNT (I) TO WS-AMOUNT
+               GENERATE SALE-LINE
+           END-PERFORM.
+           TERMINATE SALES-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+N  100
+   250
+TOTAL  350
+----------
+S   75
+   300
+    25
+TOTAL  400
+----------
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,14 @@ Defined in Communication module ([§1985:XIV.3.6](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SEND statement releases a message, a message segment, or a portion of one to the message control system (MCS), for
+the destinations an output CD names or the terminal an input-output CD names. The program marks where a segment, a
+message or a group of messages ends, and may say how the text is to be positioned on the device.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ║<u>Format 1</u>:║
 
 <pre style="line-height:1">
@@ -37,7 +32,6 @@ This general format is the transcription's. A writer has not yet checked it agai
 <u>SEND</u> cd-name-1 [ <u>FROM</u> identifier-1 ] ┤ ║ WITH <u>ESI</u>          ║ ├
                                      │   WITH <u>EMI</u>            │
                                      ╰   WITH <u>EGI</u>            ╯
-
     ┌                      ╭ ╭ identifier-3 ╮ ┌ LINE  ┐ ╮ ┐
     │                      │ ┤              ├ │       │ │ │
     │ ╭ <u>BEFORE</u> ╮           │ ╰ integer-1    ╯ └ LINES ┘ │ │
@@ -47,46 +41,84 @@ This general format is the transcription's. A writer has not yet checked it agai
     └                      ╰ ╰ <u>PAGE</u>                ╯    ╯ ┘
     ║ [ <u>REPLACING</u> LINE ] ║
 </pre>
+
+Checked against the printed page XIV-26. The parts marked ║ are level 2 elements, which the standard prints in boxes.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIV.3.6.2](../../../../standard/1985/section-xiv/#xiv-3-6-2).
 
-**General format**
+**Operands.** Cd-name-1 must name an output CD or an input-output CD
+([§1985:XIV.3.6.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr1)). Identifier-1 is the text; if it is a
+function-identifier, it must reference an alphanumeric function
+([§1985:XIV.3.6.3 SR6](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr6)). Identifier-2 must reference a
+one-character unsigned integer ([§1985:XIV.3.6.3 SR2](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr2)), and
+identifier-3 an integer data item ([§1985:XIV.3.6.3 SR3](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr3)).
+Integer-1 or the value of identifier-3 may be zero
+([§1985:XIV.3.6.3 SR5](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr5)). Mnemonic-name-1 is defined in the
+SPECIAL-NAMES paragraph and identifies a feature the implementor specifies
+([§1985:XIV.3.6.3 SR4](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr4)).
 
-- `1985-FMT-XIV.3.6.2` [§1985:XIV.3.6.2](../../../../standard/1985/section-xiv/#xiv-3-6-2): the general format (see Syntax)
+**How much text is sent.** The CD's TEXT LENGTH field gives the number of leftmost characters of identifier-1 to send.
+Zero sends no characters. A value greater than the size of identifier-1 is an error: the status key reports it (status
+50) and no data is transferred ([§1985:XIV.3.6.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr3)). The MCS
+updates the status key at every SEND ([§1985:XIV.3.6.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr4)).
+Special control characters in identifier-1 have an undefined effect
+([§1985:XIV.3.6.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr5)).
 
-**Syntax rules**
+**Portions, segments, messages and groups.** Format 1 releases one portion of a segment or of a message. Format 2
+releases at most one message or one segment, as identifier-2 or the ESI, EMI or EGI phrase marks it. Either way, the MCS
+sends no part of a message to a device until the whole message has been released
+([§1985:XIV.3.6.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr6)). In Format 2 the value of identifier-2
+attaches an indicator to the text ([§1985:XIV.3.6.4 GR9](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr9)):
 
-- `1985-SR-XIV.3.6.3-1` [§1985:XIV.3.6.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr1): Cd-name-1 must reference an output CD or input-output CD.
-- `1985-SR-XIV.3.6.3-2` [§1985:XIV.3.6.3 SR2](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr2): Identifier-2 must reference a one-character integer without an operational sign.
-- `1985-SR-XIV.3.6.3-3` [§1985:XIV.3.6.3 SR3](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr3): Identifier-3 must reference an integer data item.
-- `1985-SR-XIV.3.6.3-4` [§1985:XIV.3.6.3 SR4](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr4): When the mnemonic-name phrase is used, the name is identified with a particular feature specified by the implementor. The mnemonic-name is defined in the SPECIAL-NAMES paragraph in the Environment Division.
-- `1985-SR-XIV.3.6.3-5` [§1985:XIV.3.6.3 SR5](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr5): Integer-1 or the value of the data item referenced by identifier-3 may be zero.
-- `1985-SR-XIV.3.6.3-6` [§1985:XIV.3.6.3 SR6](../../../../standard/1985/section-xiv/#xiv-3-6-3-sr6): If identifier-1 is a function-identifier, it must reference an alphanumeric function.
+| Identifier-2 | Indicator | Meaning |
+|---|---|---|
+| 0 | none | a portion of a message or of a segment |
+| 1 | end of segment indicator (ESI) | end of the current segment |
+| 2 | end of message indicator (EMI) | end of the current message |
+| 3 | end of group indicator (EGI) | end of the current group of messages |
 
-**General rules**
+Any other character is read as 0. Without identifier-1 only the indicator is sent; then a value other than 1, 2 or 3 is
+an error, reported in the status key, and nothing is transferred. WITH ESI, WITH EMI and WITH EGI tell the MCS that the
+segment, the message or the group is complete
+([§1985:XIV.3.6.4 GR10](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr10)). The indicators rank EGI, EMI, ESI: an
+EGI need not follow an ESI or an EMI, and an EMI need not follow an ESI
+([§1985:XIV.3.6.4 GR11](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr11)).
 
-- `1985-GR-XIV.3.6.4-1` [§1985:XIV.3.6.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr1): When a receiving communication device (printer, display screen, card punch, etc.) is oriented to a fixed line size: a. Each message or message segment begins at the leftmost character position of the physical line. b. A message or message segment that is smaller than the physical line size is released so as to appear space filled to the right. c. Excess characters of a message or message segment are not truncated. Characters are packed to a size equal to that of the physical line and then transmitted to the output device. The process continues on the next line with the excess characters.
-- `1985-GR-XIV.3.6.4-2` [§1985:XIV.3.6.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr2): When a receiving communication device (paper tape punch, another computer, etc.) is oriented to handle variable length messages, each message or message segment will begin on the next available character position of the communication device.
-- `1985-GR-XIV.3.6.4-3` [§1985:XIV.3.6.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr3): As part of the execution of a SEND statement, the MCS will interpret the content of the text length data item of the area referenced by cd-name-1 to be the user's indication of the number of leftmost character positions of the data item referenced by identifier-1 from which data is to be transferred. (See page XIV-3, The Communication Description Entry.) If the content of the text length data item of the area referenced by cd-name-1 is zero, no characters of the data item referenced by identifier-1 are transferred. If the content of the text length data item of the area referenced by cd-name-1 is outside the range of zero through the size of the data item referenced by identifier-1 inclusive, an error is indicated by the value of the status key data item of the area referenced by cd-name-1, and no data is transferred. (See table on page XIV-15.)
-- `1985-GR-XIV.3.6.4-4` [§1985:XIV.3.6.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr4): As part of the execution of a SEND statement, the content of the status key data item of the area referenced by cd-name-1 is updated by the MCS. (See XIV-3, The Communication Description Entry.
-- `1985-GR-XIV.3.6.4-5` [§1985:XIV.3.6.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr5): The effect of having special control characters within the content of the data item referenced by identifier-1 is undefined.
-- `1985-GR-XIV.3.6.4-6` [§1985:XIV.3.6.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr6): A single execution of a SEND statement represented by format 1 releases only a single portion of a message segment or a single portion of a message to the MCS. A single execution of a SEND statement represented by format 2 never releases to the MCS more than a single message or a single message segment as indicated by the content of the data item referenced by identifier-2 or by the specified indicator ESI, EMI, or EGI. However, the MCS will not transmit any portion of a message to a communication device until the entire message has been released to the MCS.
-- `1985-GR-XIV.3.6.4-7` [§1985:XIV.3.6.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr7): During the execution of the run unit, the disposition of a portion of a message which is not terminated by an EMI or EGI or which has not been eliminated by the execution of a PURGE statement is undefined. However, the message does not logically exist for the MCS and hence cannot be sent to a destination.
-- `1985-GR-XIV.3.6.4-8` [§1985:XIV.3.6.4 GR8](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr8): Once the execution of a SEND statement has released a portion of a message to the MCS, only subsequent execution of SEND statements in the same run unit can cause the remaining portion of the message to be released. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-GR-XIV.3.6.4-9` [§1985:XIV.3.6.4 GR9](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr9): The content of the data item referenced by identifier-2 indicates that the content of the data item referenced by identifier-1, when specified, is to have an associated end of segment indicator, end of message indicator, end of group indicator, or no indicator (which implies a portion of a message or a portion of a segment). If identifier-1 is not specified, only the indicator is transmitted to the MCS. \| If the content of the data item referenced by identifier-2 is \| then the content of data item referenced by identifier-1 has an associated \| which means \| \|---\|---\|---\| \| 0 \| no indicator \| portion of message or of a segment \| \| 1 \| end of segment indicator (ESI) \| end of current segment \| \| 2 \| end of message indicator (EMI) \| end of current message \| \| 3 \| end of group indicator (EGI) \| end of current group of messages \| Any character other than 1, 2, or 3 will be interpreted as 0. If the content of the data item referenced by identifier-2 is other than 1, 2, or 3, and identifier-1 is not specified, then an error is indicated by the value in the status key data item of the area referenced by cd-name-1, and no data is transferred.
-- `1985-GR-XIV.3.6.4-10` [§1985:XIV.3.6.4 GR10](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr10): The WITH EGI phrase indicates to the MCS that the group of messages is complete. The WITH EMI phrase indicates to the MCS that the message is complete. The WITH ESI phrase indicates to the MCS that the message segment is complete. The MCS will recognize these indications and establish whatever is necessary to maintain segment, message, or group control.
-- `1985-GR-XIV.3.6.4-11` [§1985:XIV.3.6.4 GR11](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr11): The hierarchy of ending indicators is EGI, EMI, and ESI. An EGI need not be preceded by an ESI or EMI. An EMI need not be preceded by an ESI.
-- `1985-GR-XIV.3.6.4-12` [§1985:XIV.3.6.4 GR12](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr12): The ADVANCING phrase allows control of the vertical positioning of each message or message segment on a communication device where vertical positioning is applicable. If vertical positioning is not applicable on the device, the MCS will ignore the vertical positioning specified or implied.
-- `1985-GR-XIV.3.6.4-13` [§1985:XIV.3.6.4 GR13](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr13): If identifier-2 is specified and the content of the data item referenced by identifier-2 is zero, the ADVANCING phrase and the REPLACING phrase, if specified, are ignored by the MCS.
-- `1985-GR-XIV.3.6.4-14` [§1985:XIV.3.6.4 GR14](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr14): On a device where vertical positioning is applicable and the ADVANCING phrase is not specified, automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE.
-- `1985-GR-XIV.3.6.4-15` [§1985:XIV.3.6.4 GR15](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr15): If the ADVANCING phrase is implicitly or explicitly specified and vertical positioning is applicable, the following rules apply: a. If integer-1 or identifier-3 is specified, characters transmitted to the communication device are repositioned vertically downward the number of lines equal to integer-1 or the value of the data item referenced by identifier-3. b. If the value of the data item referenced by identifier-3 is negative, the results are undefined. c. If mnemonic-name-1 is specified, characters transmitted to the communication device are positioned according to the rules specified by the implementor for that communication device. d. If the BEFORE phrase is used, the message or message segment is represented on the communication device before vertical repositioning according to general rules 15a and 15c above. e. If the AFTER phrase is used, the message or message segment is represented on the communication device after vertical positioning according to general rules 15a and 15c above. f. If PAGE is specified, characters transmitted to the communication device are represented on the device before or after (depending upon the phrase used) the device is repositioned to the next (new) page. If PAGE is specified but page has no meaning in conjunction with a specific device, then advancing is provided by the implementor to act as if the user had specified BEFORE or AFTER (depending upon the phrase used) ADVANCING 1 LINE.
-- `1985-GR-XIV.3.6.4-16` [§1985:XIV.3.6.4 GR16](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr16): When a receiving communication device is a character-imaging device on which it is possible to present two or more characters at the same position and the device permits the choice of either the second or subsequent characters appearing superimposed on characters already displayed at that position or each character appearing in the place of the characters previously transmitted to that line: a. If the REPLACING phrase is specified, the characters transmitted by the SEND statement replace all characters which may have previously been transmitted to the same line beginning with the leftmost character position of the line. b. If the REPLACING phrase is not specified, the characters transmitted by the SEND statement appear superimposed upon the characters which may have previously been transmitted to the same line beginning with the leftmost character position of the line.
-- `1985-GR-XIV.3.6.4-17` [§1985:XIV.3.6.4 GR17](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr17): When a receiving communication device does not support the replacement of characters, regardless of whether or not the REPLACING phrase is specified, the characters transmitted by the SEND statement appear superimposed upon the characters which may have previously been transmitted to the same line, beginning with the leftmost character position of the line.
-- `1985-GR-XIV.3.6.4-18` [§1985:XIV.3.6.4 GR18](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr18): When a receiving communication device does not support the superimposition of two or more characters at the same position, regardless of whether or not the REPLACING phrase is specified, the characters transmitted by the SEND statement replace all characters which may have previously been transmitted to the same line beginning with the leftmost character position of the line.
+Once a SEND has released part of a message, only later SEND statements of the same run unit can release the rest
+([§1985:XIV.3.6.4 GR8](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr8)). What becomes of a portion that no EMI or
+EGI ends and no PURGE removes is undefined, but it is no message for the MCS, which cannot send it to a destination
+([§1985:XIV.3.6.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr7)).
+
+**The receiving device.** On a device with a fixed line size, each message or segment starts at the left of a line, a
+shorter one appears space-filled to the right, and a longer one continues on the next line, with nothing truncated
+([§1985:XIV.3.6.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr1)). On a device that takes variable-length
+messages, each message or segment starts at the next free character position
+([§1985:XIV.3.6.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr2)).
+
+**Vertical positioning.** The ADVANCING phrase positions each message or segment vertically where the device supports
+it; elsewhere the MCS ignores it ([§1985:XIV.3.6.4 GR12](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr12)). When
+identifier-2 is zero, the MCS ignores the ADVANCING and REPLACING phrases
+([§1985:XIV.3.6.4 GR13](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr13)). Without the ADVANCING phrase, a device
+that positions vertically acts as if AFTER ADVANCING 1 LINE were written
+([§1985:XIV.3.6.4 GR14](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr14)). With it
+([§1985:XIV.3.6.4 GR15](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr15)):
+
+- integer-1 or identifier-3 moves the position down that many lines; a negative identifier-3 gives undefined results;
+- mnemonic-name-1 positions the text by the implementor's rules for the device;
+- BEFORE presents the text and then repositions; AFTER repositions and then presents the text;
+- PAGE presents the text before or after the device moves to a new page, or acts as one line when the device has no
+  pages.
+
+**Replacing or superimposing.** On a device that can show two characters at one position and lets the program choose,
+REPLACING LINE makes the text replace what was sent to that line before, from its leftmost position; without the phrase
+the text is superimposed on it ([§1985:XIV.3.6.4 GR16](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr16)). A
+device that cannot replace characters always superimposes
+([§1985:XIV.3.6.4 GR17](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr17)), and a device that cannot superimpose
+always replaces ([§1985:XIV.3.6.4 GR18](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr18)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -101,7 +133,20 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's devices are files. A destination with no `deliverTo` in `mcs.json`, and a terminal, append each complete
+message as one line of the file `<name>.out`; a destination with `deliverTo` places the message in a queue, or with
+`terminal:<name>` on a terminal, which is how one run unit sends to another. The devices take variable-length messages,
+so each message begins on the next line. Vertical positioning does not apply to them: the MCS ignores ADVANCING and
+REPLACING LINE, and no device can show two characters at one position, so the replacing rules have nothing to act on
+(**DRV-1985-GR-XIV.3.6.4-16**, **DRV-1985-GR-XIV.3.6.4-17**, **DRV-1985-GR-XIV.3.6.4-18**). Special control characters
+are carried as data (**DRV-1985-GR-XIV.3.6.4-5**).
 
+A SEND with no FROM phrase sends its indicator as an empty portion: after an EMI, a lone EGI is an empty message that
+ends the group. A destination named in more than one occurrence of the DESTINATION TABLE receives the message once per
+occurrence. A portion left unfinished when the run unit ends is discarded with the run unit.
+
+At `--std 85` the text length counts characters in standard data format: an elementary binary or packed item counts as
+its digits, and a group as its storage image with each such item replaced by its digits.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -142,8 +187,125 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
+from one run to the next). They define a queue `ORDERS` and a destination `ECHO` that delivers to it, so the program can
+receive what it sends.
+
+The first SEND releases six characters with an end of segment indicator; the second releases the four leftmost
+characters of `BODY TEXT`, as its text length says, with an end of message indicator
+([§1985:XIV.3.6.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr3),
+[§1985:XIV.3.6.4 GR10](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr10)). Two RECEIVE statements with the SEGMENT
+phrase return the two segments. The first ends with end key 1, an end of segment; the second with end key 2, an end of
+message ([§1985:XIV.2.2.4 GR12](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr12)). Each segment is shorter than the
+receiving item, so the item's other positions keep their dots
+([§1985:XIV.3.5.4 GR9](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDSEGS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  OUT-TEXT                PIC X(10).
+       01  IN-TEXT                 PIC X(10).
+       COMMUNICATION SECTION.
+       CD  TO-MCS FOR OUTPUT
+           DESTINATION COUNT IS DEST-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS DEST-NAME.
+       CD  FROM-MCS FOR INPUT
+           SYMBOLIC QUEUE IS IN-QUEUE
+           TEXT LENGTH IS IN-LENGTH
+           END KEY IS IN-END.
+       01  IN-AREA                 PIC X(87).
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""queues"": [{""name"": ""ORDERS""}]," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""destinations"": [{""name"": ""ECHO""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""deliverTo"": ""ORDERS""}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       SEND-TWO-SEGMENTS.
+           MOVE 1 TO DEST-COUNT.
+           MOVE "ECHO" TO DEST-NAME.
+           MOVE "HEADER" TO OUT-TEXT.
+           MOVE 6 TO OUT-LENGTH.
+           SEND TO-MCS FROM OUT-TEXT WITH ESI.
+           MOVE "BODY TEXT" TO OUT-TEXT.
+           MOVE 4 TO OUT-LENGTH.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY "SEND STATUS " OUT-STATUS.
+       RECEIVE-THE-SEGMENTS.
+           MOVE SPACES TO IN-AREA.
+           MOVE "ORDERS" TO IN-QUEUE.
+           PERFORM 2 TIMES
+               MOVE ALL "." TO IN-TEXT
+               RECEIVE FROM-MCS SEGMENT INTO IN-TEXT
+               DISPLAY IN-TEXT " " IN-LENGTH " " IN-END
+           END-PERFORM.
+           STOP RUN.
+```
+
+```text
+SEND STATUS 00
+HEADER.... 0006 1
+BODY...... 0004 2
+```
+
+Without `mcs.json` the MCS knows no destination. The first SEND names one: status 20 with error key 1, "Symbolic
+destination unknown." The second has a destination count of 0, outside the range 1 to 1: status 30, and no action
+([§1985:XIV.2.2.4 GR17](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr17)). The third asks for 11 characters of a
+10-character item: status 50, and no data is transferred
+([§1985:XIV.3.6.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr3),
+[§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDERRS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OUT-TEXT                PIC X(10) VALUE "HELLO".
+       COMMUNICATION SECTION.
+       CD  TO-MCS FOR OUTPUT
+           DESTINATION COUNT IS DEST-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS DEST-NAME.
+       PROCEDURE DIVISION.
+       SEND-THREE-WAYS.
+           MOVE 1 TO DEST-COUNT.
+           MOVE "NOWHERE" TO DEST-NAME.
+           MOVE 5 TO OUT-LENGTH.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY "UNKNOWN DESTINATION " OUT-STATUS " " OUT-ERROR.
+           MOVE 0 TO DEST-COUNT.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY "DESTINATION COUNT 0 " OUT-STATUS.
+           MOVE 1 TO DEST-COUNT.
+           MOVE 11 TO OUT-LENGTH.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY "TEXT LENGTH 11      " OUT-STATUS.
+           STOP RUN.
+```
+
+```text
+UNKNOWN DESTINATION 20 1
+DESTINATION COUNT 0 30
+TEXT LENGTH 11      50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,16 @@ Defined in Report Writer module ([§1985:XIII.3.8](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PAGE clause of a [report description entry](../report-description-entry/) divides a report into pages. It gives the
+number of lines on a page and the lines that bound each region: where headings may print, where the body of the report
+starts and ends, and where footings go. When a body group does not fit in its region, the report writer control system
+(RWCS) advances to a new page and prints the page footing and page heading around the break. A report without a PAGE
+clause is one page of any length.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>PAGE</u>  ┌LIMIT IS  ┐  integer-1  ┌LINE ┐  [<u>HEADING</u> integer-2]
       │          │             │     │
@@ -38,30 +35,54 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.8.2](../../../../standard/1985/section-xiii/#xiii-3-8-2).
 
-**General format**
+**The integers.** The HEADING, FIRST DETAIL, LAST DETAIL and FOOTING phrases may be written in any order
+([§1985:XIII.3.8.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr1)). Integer-1 has at most three significant digits ([§1985:XIII.3.8.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr2)). The integers must not
+decrease in the order the page is laid out:
 
-- `1985-FMT-XIII.3.8.2` [§1985:XIII.3.8.2](../../../../standard/1985/section-xiii/#xiii-3-8-2): the general format (see Syntax)
+- integer-2 (HEADING) is at least 1 ([§1985:XIII.3.8.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr3));
+- integer-3 (FIRST DETAIL) is at least integer-2 ([§1985:XIII.3.8.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr4));
+- integer-4 (LAST DETAIL) is at least integer-3 ([§1985:XIII.3.8.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr5));
+- integer-5 (FOOTING) is at least integer-4 ([§1985:XIII.3.8.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr6));
+- integer-1 (the page size) is at least integer-5 ([§1985:XIII.3.8.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr7)).
 
-**Syntax rules**
+**What the integers mean.** Integer-1 is the number of lines on each page. HEADING integer-2 is the first line on which
+a report heading or page heading may be presented. FIRST DETAIL integer-3 is the first line on which a body group may
+be presented; a page heading, and a report heading without NEXT GROUP NEXT PAGE, may not reach it. LAST DETAIL
+integer-4 is the last line on which a control heading or detail may be presented. FOOTING integer-5 is the last line on
+which a control footing may be presented; a page footing, and a report footing without LINE integer NEXT PAGE, must
+come after it ([§1985:XIII.3.8.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr1)).
 
-- `1985-SR-XIII.3.8.3-1` [§1985:XIII.3.8.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr1): The HEADING, FIRST DETAIL, LAST DETAIL, and FOOTING phrases may be written in any order.
-- `1985-SR-XIII.3.8.3-2` [§1985:XIII.3.8.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr2): Integer-1 must not exceed three significant digits in length.
-- `1985-SR-XIII.3.8.3-3` [§1985:XIII.3.8.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr3): Integer-2 must be greater than or equal to one.
-- `1985-SR-XIII.3.8.3-4` [§1985:XIII.3.8.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr4): Integer-3 must be greater than or equal to integer-2.
-- `1985-SR-XIII.3.8.3-5` [§1985:XIII.3.8.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr5): Integer-4 must be greater than or equal to integer-3.
-- `1985-SR-XIII.3.8.3-6` [§1985:XIII.3.8.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr6): Integer-5 must be greater than or equal to integer-4.
-- `1985-SR-XIII.3.8.3-7` [§1985:XIII.3.8.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr7): Integer-1 must be greater than or equal to integer-5.
-- `1985-SR-XIII.3.8.3-8` [§1985:XIII.3.8.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr8): The following rules indicate the vertical subdivision of the page in which each type of report group may appear when the PAGE clause is specified. (See page XIII-19, Page Regions.) a. A report heading report group that is to be presented on a page by itself, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-2 to the line number specified by integer-1, inclusive. A report heading report group that is not to be presented on a page by itself, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-2 to the line number specified by integer-3 minus 1, inclusive. b. A page heading report group, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-2 to the line number specified by integer-3 minus 1, inclusive. c. A control heading or detail report group, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-3 to the line number specified by integer-4, inclusive. d. A control footing report group, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-3 to the line number specified by integer-5, inclusive. e. A page footing report group, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-5 plus 1 to the line number specified by integer-1, inclusive. f. A report footing report group that is to be presented on a page by itself, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-2 to the line number specified by integer-1, inclusive. A report footing report group that is not to be presented on a page by itself, if defined, must be defined such that it can be presented in the vertical subdivision of the page that extends from the line number specified by integer-5 plus 1 to the line number specified by integer-1, inclusive.
-- `1985-SR-XIII.3.8.3-9` [§1985:XIII.3.8.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr9): All report groups must be described such that they can be presented on one page. The report writer control system (RWCS) never splits a multi-line report group across page boundaries.
+**Omitted phrases.** With a PAGE clause, an omitted phrase takes these values ([§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2)):
 
-**General rules**
+| Omitted | Value |
+|---|---|
+| HEADING | integer-2 is 1 |
+| FIRST DETAIL | integer-3 is integer-2 |
+| LAST DETAIL and FOOTING | integer-4 and integer-5 are integer-1 |
+| LAST DETAIL only | integer-4 is integer-5 |
+| FOOTING only | integer-5 is integer-4 |
 
-- `1985-GR-XIII.3.8.4-1` [§1985:XIII.3.8.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr1): The vertical format of a report page is established using the integer values specified in the PAGE clause. a. Integer-1 defines the size of a report page by specifying the number of lines available on each page. b. HEADING integer-2 defines the first line number on which a report heading or page heading report group may be presented. c. FIRST DETAIL integer-3 defines the first line number on which a body group may be presented. Report heading (without NEXT GROUP NEXT PAGE) and page heading report groups may not be presented on or beyond the line number specified by integer-3. d. LAST DETAIL integer-4 defines the last line number on which a control heading or detail report group may be presented. e. FOOTING integer-5 defines the last line number on which a control footing report group may be presented. Report footing (without LINE integer-1 NEXT PAGE) and page footing report groups must follow the line number specified by integer-5.
-- `1985-GR-XIII.3.8.4-2` [§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2): If the PAGE clause is specified the following implicit values are assumed for any omitted phrases: a. If the HEADING phrase is omitted, a value of one is assumed for integer-2. b. If the FIRST DETAIL phrase is omitted, a value equal to integer-2 is given to integer-3. c. If the LAST DETAIL and the FOOTING phrases are both omitted, the value of integer-1 is given to both integer-4 and integer-5. d. If the FOOTING phrase is specified and the LAST DETAIL phrase is omitted, the value of integer-5 is given to integer-4. e. If the LAST DETAIL phrase is specified and the FOOTING phrase is omitted, the value of integer-4 is given to integer-5.
-- `1985-GR-XIII.3.8.4-3` [§1985:XIII.3.8.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr3): If the PAGE clause is omitted, the report consists of a single page of indefinite length.
-- `1985-GR-XIII.3.8.4-4` [§1985:XIII.3.8.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr4): The presentation rules for each type of report group are specified in the appropriate paragraph. (See page XIII-24, Presentation Rules Tables.)
+Without a PAGE clause the report is one page of indefinite length ([§1985:XIII.3.8.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr3)).
+
+**Page regions.** Each type of report group must be defined so that it can be presented within its region of the page
+([§1985:XIII.3.8.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr8)):
+
+| Report group | From line | To line |
+|---|---|---|
+| report heading on a page by itself | integer-2 | integer-1 |
+| report heading sharing its page | integer-2 | integer-3 − 1 |
+| page heading | integer-2 | integer-3 − 1 |
+| control heading or detail | integer-3 | integer-4 |
+| control footing | integer-3 | integer-5 |
+| page footing | integer-5 + 1 | integer-1 |
+| report footing on a page by itself | integer-2 | integer-1 |
+| report footing sharing its page | integer-5 + 1 | integer-1 |
+
+Every report group must fit on one page: the report writer control system never splits a group of several lines across
+pages ([§1985:XIII.3.8.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr9)). Where on the page each group is presented is set by the
+[presentation rules](../report-group-presentation-rules/) of its type ([§1985:XIII.3.8.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -76,7 +97,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL writes a report file as lines of text. A page advance is a form feed character (0x0C) in place of the
+newline after the last line written on the page; the lines are not padded to the page size, so a page ends at its last
+printed line (**DOC-A.1-159**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -97,8 +120,116 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The page has 10 lines. The page heading prints on line 1, details may use lines 3 to 6, and the page footing prints on
+line 10, after the FOOTING line 8 ([§1985:XIII.3.8.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr1)). The first detail prints on line 3, the FIRST DETAIL line, and
+each later one on the next line. The fifth detail would need line 7, past LAST DETAIL 6, so the RWCS ends the page with
+its page footing and starts a new page with its page heading. TERMINATE prints the page footing of the last page.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAGEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "pagedemo.rpt".
+           SELECT PRINTED ASSIGN TO "pagedemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT        PIC 999   VALUE 0.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  SALES
+           PAGE LIMIT IS 10 LINES
+               HEADING 1 FIRST DETAIL 3 LAST DETAIL 6 FOOTING 8.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3 PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE PAGE FOOTING LINE 10.
+           05  COLUMN 1 PIC X(3) VALUE "END".
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES.
+           PERFORM 5 TIMES
+               ADD 10 TO AMOUNT
+               GENERATE SALE
+           END-PERFORM.
+           TERMINATE SALES.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|SALES
+02|
+03|   10
+04|   20
+05|   30
+06|   40
+07|
+08|
+09|
+10|END
+-- new page --
+01|SALES
+02|
+03|   50
+04|
+05|
+06|
+07|
+08|
+09|
+10|END
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,8 +11,17 @@ Defined in Section II ([§1985:II.3](../../../../standard/1985/section-ii/#ii-3)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Report Writer module lets a program describe a printed report in the Data Division and produce it with a few
+Procedure Division statements. You describe the report's page layout and its report groups in the
+[Report Section](../../data-division/report-section/). The Procedure Division then opens the report file, starts the
+report with [INITIATE](../../procedure-division/initiate-statement/), feeds it data with
+[GENERATE](../../procedure-division/generate-statement/) and finishes it with
+[TERMINATE](../../procedure-division/terminate-statement/). The
+[report writer control system](../../../../standard/1985/section-iii/#iii-2-p266) (RWCS) does the rest: it formats each
+print line, keeps the line and page counts, detects control breaks, prints headings and footings, and adds up totals.
+
+This page describes the concepts the Report Writer clauses and statements share: the report file, control groups and
+control breaks, and the two counters every report has.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,27 +33,38 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The report file.** A report is written to a [report file](../../../../standard/1985/section-iii/#iii-2-p258): a file
+named by a file control entry and described by a file description entry that has a
+[REPORT clause](../../data-division/report-clause/). The program refers to a report file only with the OPEN, GENERATE,
+INITIATE, SUPPRESS, TERMINATE, USE AFTER STANDARD EXCEPTION PROCEDURE, USE BEFORE REPORTING and CLOSE statements
+([§1985:XIII.1.2.1 p2](../../../../standard/1985/section-xiii/#xiii-1-2-1-p2)).
 
-### Section II ([§1985:II.3](../../../../standard/1985/section-ii/#ii-3))
+**Control groups and control breaks.** The [CONTROL clause](../../data-division/control-clause/) names the control data
+items of a report, from the most major to the most minor. The detail lines of the report then fall into nested control
+groups. Each control group can begin with a control heading report group and end with a control footing report group.
+A change in the value of a control data item is a control break. When a GENERATE statement detects a control break, every
+control that is minor to the one that changed is treated as changed too, and the RWCS presents, in this order:
 
-**General rules**
+1. every control footing report group from the most minor up to and including the one at the level of the break
+   ([§1985:II.3.2.4.2 GR1](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr1));
+2. every control heading report group from the level of the break down to the most minor control
+   ([§1985:II.3.2.4.2 GR2](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr2));
+3. the detail report group the GENERATE statement names ([§1985:II.3.2.4.2 GR3](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr3)).
 
-- `1985-GR-II.3.2.4.2-1` [§1985:II.3.2.4.2 GR1](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr1): All control footing report groups are presented up to and including the one at the level at which the control break occurred.
-- `1985-GR-II.3.2.4.2-2` [§1985:II.3.2.4.2 GR2](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr2): All control heading report groups are presented from the control break level down to the most minor control.
-- `1985-GR-II.3.2.4.2-3` [§1985:II.3.2.4.2 GR3](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr3): The detail report group named in the GENERATE statement is presented.
+**PAGE-COUNTER.** Each report description entry has its own PAGE-COUNTER special register. It is an unsigned integer
+that holds at least the values 1 through 999999; the implementor chooses its usage. The RWCS maintains it, and the
+program uses it to number the pages of the report. A program may refer to PAGE-COUNTER only in a SOURCE clause of the
+Report Section and in Procedure Division statements ([§1985:XIII.1.2.2 p1](../../../../standard/1985/section-xiii/#xiii-1-2-2-p1)). The rules for setting,
+qualifying and changing it are on the [report description entry](../../data-division/report-description-entry/) page.
 
-### Report Writer module ([§1985:XIII.1.2](../../../../standard/1985/section-xiii/#xiii-1-2))
+**LINE-COUNTER.** Each report description entry also has its own LINE-COUNTER special register: an unsigned integer
+that holds at least the values 0 through 999999, of a usage the implementor chooses. The RWCS maintains it and uses it
+to position the report vertically. A program may refer to LINE-COUNTER only in a SOURCE clause of the Report Section and
+in Procedure Division statements, and only the RWCS may change its value
+([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1)).
 
-**General rules**
-
-- `1985-GR-XIII.1.2.1-p2` [§1985:XIII.1.2.1 p2](../../../../standard/1985/section-xiii/#xiii-1-2-1-p2): A report file is named by a file control entry and is described by a file description entry containing a REPORT clause. A report file is referred to and accessed by the OPEN, GENERATE, INITIATE, SUPPRESS, TERMINATE, USE AFTER STANDARD EXCEPTION PROCEDURE, USE BEFORE REPORTING, and CLOSE statements.
-- `1985-GR-XIII.1.2.2-p1` [§1985:XIII.1.2.2 p1](../../../../standard/1985/section-xiii/#xiii-1-2-2-p1): The reserved word PAGE-COUNTER is a name for a page counter that is generated for each report description entry in the Report Section of the Data Division. The implicit description is that of an unsigned integer that must be capable of representing a range of values from 1 through 999999. The usage is defined by the implementor. The value in PAGE-COUNTER is maintained by the report writer control system (RWCS) and is used by the program to number the pages of a report. PAGE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure Division statements. (See page XIII-12, PAGE-COUNTER Rules.)
-- `1985-GR-XIII.1.2.3-p1` [§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1): The reserved word LINE-COUNTER is a name for a line counter that is generated for each report description entry in the Report Section of the Data Division. The implicit description is that of an unsigned integer that must be capable of representing a range of values from 0 through 999999. The usage is defined by the implementor. The value in LINE-COUNTER is maintained by the report writer control system (RWCS), and is used to determine the vertical positioning of a report. LINE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure Division statements; however, only the report writer control system (RWCS) may change the value of LINE-COUNTER. (See page XIII-13, LINE-COUNTER Rules.)
-
-**Syntax rules**
-
-- `1985-SR-XIII.1.2.4-p1` [§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1): In the Report Section, neither a sum counter nor the special registers LINE-COUNTER and PAGE-COUNTER can be used as a subscript.
+**No counters as subscripts.** In the Report Section, a sum counter, LINE-COUNTER and PAGE-COUNTER cannot be used as a
+subscript ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -57,7 +77,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL describes PAGE-COUNTER and LINE-COUNTER as unsigned 32-bit binary integers: they hold values up to
+4,294,967,295 and a DISPLAY statement shows each as 10 digits (**D-COUNTER-REGISTERS**).
 
+A report file holds one record per print line, written as plain text, one byte per column, with the host's newline
+after each line, and a form feed in place of the newline before a line that begins a new page (**DOC-A.1-159**). The
+examples on the Report Writer pages read the report file back one character at a time and display each line that is
+not blank, so they show the report's lines the same way on every host.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -70,8 +96,99 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The report below has two levels of control: FINAL and the region. When the region changes from N to S, the third
+GENERATE statement detects a control break at the region level. The RWCS presents the region's control footing with the
+prior value N, then the control heading for S, then the detail
+([§1985:II.3.2.4.2 GR1](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr1), [§1985:II.3.2.4.2 GR2](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr2),
+[§1985:II.3.2.4.2 GR3](../../../../standard/1985/section-ii/#ii-3-2-4-2-gr3)). The SUM clause in the region footing adds each amount as its detail is
+generated; the final footing sums the region totals as each region footing is processed
+([§1985:XIII.3.19.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-19-4-gr9)). TERMINATE presents the last region footing and the final footing
+([§1985:XIII.4.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr1)). After CLOSE, the program reads the report file back and displays its lines.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWCTRL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWCTRL.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWCTRL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  SALES-DATA.
+           05  FILLER         PIC X(20) VALUE "N100N250S075S300S025".
+       01  SALES-TABLE REDEFINES SALES-DATA.
+           05  SALE OCCURS 5 TIMES.
+               10  SALE-REGION    PIC X.
+               10  SALE-AMOUNT    PIC 999.
+       01  WS-REGION          PIC X.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL WS-REGION.
+       01  TYPE CONTROL HEADING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "REGION".
+           05  COLUMN 8  PIC X     SOURCE WS-REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC ZZ9   SOURCE WS-AMOUNT.
+       01  TYPE CONTROL FOOTING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "TOTAL".
+           05  REGION-TOTAL COLUMN 7 PIC ZZZ9 SUM WS-AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "GRAND".
+           05  COLUMN 7  PIC ZZZ9  SUM REGION-TOTAL.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE SALE-REGION (I) TO WS-REGION
+               MOVE SALE-AMOUNT (I) TO WS-AMOUNT
+               GENERATE SALE-LINE
+           END-PERFORM.
+           TERMINATE SALES-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+REGION N
+  100
+  250
+TOTAL  350
+REGION S
+   75
+  300
+   25
+TOTAL  400
+GRAND  750
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

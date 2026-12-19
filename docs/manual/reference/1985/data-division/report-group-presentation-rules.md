@@ -11,8 +11,11 @@ Defined in Report Writer module ([§1985:XIII.3.10](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The presentation rules decide where on the page the report writer control system (RWCS) prints each report group, when
+a body group no longer fits and forces a page advance, and what LINE-COUNTER holds after each group. They combine the
+[PAGE clause](../page-clause/), the group's [LINE NUMBER](../line-number-clause/) and
+[NEXT GROUP](../next-group-clause/) clauses and its [TYPE](../type-clause/). Read them when you need to know exactly
+which line a group lands on.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,62 +27,203 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### How the tables are organized
 
-**General rules**
+There is one presentation rules table for each of the report heading, page heading, page footing and report footing;
+control headings, details and control footings share the body group table ([§1985:XIII.3.10.2 p1](../../../../standard/1985/section-xiii/#xiii-3-10-2-p1)). Columns 1 and 2 of a
+table list every permitted combination of LINE NUMBER and NEXT GROUP clauses for the group type. You find the row that
+matches your group and read it from left to right ([§1985:XIII.3.10.2 p2](../../../../standard/1985/section-xiii/#xiii-3-10-2-p2)). The columns of applicable rules are in two
+parts: rules for a report with a PAGE clause and rules for a report without one ([§1985:XIII.3.10.2 p3](../../../../standard/1985/section-xiii/#xiii-3-10-2-p3)). The rules they
+name are of these kinds:
 
-- `1985-GR-XIII.3.10.2-p1` [§1985:XIII.3.10.2 p1](../../../../standard/1985/section-xiii/#xiii-3-10-2-p1): There is an individual presentation rules table for each of the following types of report groups: report heading, page heading, page footing, report footing. In addition, detail report groups, control heading report groups, and control footing report groups are treated jointly in the body group presentation rules table. (See page XIII-32, The Body Group Presentation Rules.)
-- `1985-GR-XIII.3.10.2-p2` [§1985:XIII.3.10.2 p2](../../../../standard/1985/section-xiii/#xiii-3-10-2-p2): Columns 1 and 2 of a presentation rules table list all of the permissible combinations of LINE NUMBER and NEXT GROUP clauses for the designated report group type. Consequently, for the purpose of identifying the set of presentation rules that apply to a particular combination of LINE NUMBER and NEXT GROUP clauses, a presentation rules table is read from left to right, along the selected row.
-- `1985-GR-XIII.3.10.2-p3` [§1985:XIII.3.10.2 p3](../../../../standard/1985/section-xiii/#xiii-3-10-2-p3): The applicable rules columns of a presentation rules table are partitioned into two parts. The first part specifies the rules that apply if the report description contains a PAGE clause, and the second part specifies the rules that apply if the PAGE clause is omitted. The purpose of the rules named in the applicable rules columns is discussed below:
-- `1985-GR-XIII.3.10.2-p4` [§1985:XIII.3.10.2 p4](../../../../standard/1985/section-xiii/#xiii-3-10-2-p4): These rules specify the vertical subdivisions of the page within which the specified report group may be represented.
-- `1985-GR-XIII.3.10.2-p5` [§1985:XIII.3.10.2 p5](../../../../standard/1985/section-xiii/#xiii-3-10-2-p5): In the absence of a PAGE clause the printed report is not considered to be partitioned into vertical subdivisions. Consequently, within the tables no upper limit rule or lower limit rule is specified for a report description in which the PAGE clause is omitted.
-- `1985-GR-XIII.3.10.2-p6` [§1985:XIII.3.10.2 p6](../../../../standard/1985/section-xiii/#xiii-3-10-2-p6): The fit test rules are applicable only to body groups, and hence fit test rules are specified only within the body group presentation rules table. At object time the report writer control system (RWCS) applies the fit test rules to determine whether the designated body group can be presented on the page to which the report is currently positioned.
-- `1985-GR-XIII.3.10.2-p7` [§1985:XIII.3.10.2 p7](../../../../standard/1985/section-xiii/#xiii-3-10-2-p7): However, even for body groups there are no fit test rules when the PAGE clause is omitted from the report description entry.
-- `1985-GR-XIII.3.10.2-p8` [§1985:XIII.3.10.2 p8](../../../../standard/1985/section-xiii/#xiii-3-10-2-p8): The first print line position rules specify where on the report medium the report writer control system (RWCS) shall present the first print line of the given report group.
-- `1985-GR-XIII.3.10.2-p9` [§1985:XIII.3.10.2 p9](../../../../standard/1985/section-xiii/#xiii-3-10-2-p9): The presentation rules tables do not specify where on the report medium the report writer control system (RWCS) shall present the second and subsequent print lines (if any) of a report group. Certain general rules determine where the second and subsequent print lines of a report group shall be presented. Refer to the LINE NUMBER clause general rules for this information. (See page XIII-46, The LINE NUMBER Clause.)
-- `1985-GR-XIII.3.10.2-p10` [§1985:XIII.3.10.2 p10](../../../../standard/1985/section-xiii/#xiii-3-10-2-p10): The next group rules relate to the proper use of the NEXT GROUP clause.
-- `1985-GR-XIII.3.10.2-p11` [§1985:XIII.3.10.2 p11](../../../../standard/1985/section-xiii/#xiii-3-10-2-p11): The terminal values that the report writer control system (RWCS) places in LINE-COUNTER after presenting report groups are specified by the final LINE-COUNTER setting rules.
-- `1985-GR-XIII.3.10.3-p1` [§1985:XIII.3.10.3 p1](../../../../standard/1985/section-xiii/#xiii-3-10-3-p1): Column 1 of the presentation rules table uses a shorthand notation to describe the sequence of LINE NUMBER clauses that may appear in the description of a report group. The meaning of the abbreviations used in column 1 is as follows:
-- `1985-GR-XIII.3.10.3-1` [§1985:XIII.3.10.3 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr1): The letter 'A' represents one or more absolute LINE NUMBER clauses, none of which has the NEXT PAGE phrase, that appear in consecutive order within the sequence of LINE NUMBER clauses in the report group description entry.
-- `1985-GR-XIII.3.10.3-2` [§1985:XIII.3.10.3 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr2): The letter 'R' represents one or more relative LINE NUMBER clauses that appear in consecutive order within the sequence of LINE NUMBER clauses in the report group description entry.
-- `1985-GR-XIII.3.10.3-p2` [§1985:XIII.3.10.3 p2](../../../../standard/1985/section-xiii/#xiii-3-10-3-p2): When two abbreviations appear together, they refer to a sequence of LINE NUMBER clauses that consists of the two specified consecutive sequences. For example 'A R' refers to a report group description entry within which the 'A' sequence (defined in rule 1 above) is immediately followed by the 'R' sequence (defined in rule 2 above.)
-- `1985-GR-XIII.3.10.3-3` [§1985:XIII.3.10.3 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr3): The letters 'NP' represent one or more absolute LINE NUMBER clauses that appear in consecutive order within the sequence of LINE NUMBER clauses in the report group description entry with the phrase NEXT PAGE appearing in the first and only in the first LINE NUMBER clause.
-- `1985-GR-XIII.3.10.4-p1` [§1985:XIII.3.10.4 p1](../../../../standard/1985/section-xiii/#xiii-3-10-4-p1): Where 'A R' is shown to be a permissible sequence in the presentation rules table, 'A' is also permissible and the same presentation rules are applicable.
-- `1985-GR-XIII.3.10.4-p2` [§1985:XIII.3.10.4 p2](../../../../standard/1985/section-xiii/#xiii-3-10-4-p2): Where 'NP R' is shown to be a permissible sequence in the presentation rules table, 'NP' is also permissible and the same presentation rules are applicable.
-- `1985-GR-XIII.3.10.5-p1` [§1985:XIII.3.10.5 p1](../../../../standard/1985/section-xiii/#xiii-3-10-5-p1): Saved next group integer is a data item that is addressable only by the report writer control system (RWCS). When an absolute NEXT GROUP clause specifies a vertical positioning value which cannot be accommodated on the current page, the RWCS stores that value in saved next group integer. After page advance processing, the RWCS positions the next body group using the value stored in saved next group integer.
-- `1985-GR-XIII.3.10.6-p1` [§1985:XIII.3.10.6 p1](../../../../standard/1985/section-xiii/#xiii-3-10-6-p1): Table 1 on page XIII-28 points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clauses in a report heading report group. The report heading group presentation rules are as follows:
-- `1985-GR-XIII.3.10.6-1` [§1985:XIII.3.10.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr1): Upper limit rule: The first line number on which the report heading report group can be presented is the line number specified by the HEADING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.6-2` [§1985:XIII.3.10.6 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr2): Lower limit rules: a. The last line number on which the report heading report group can be presented is the line number that is obtained by subtracting 1 from the value of integer-3 of the FIRST DETAIL phrase of the PAGE clause. b. The last line number on which the report heading report group can be presented is the line number specified by integer-1 of the PAGE clause.
-- `1985-GR-XIII.3.10.6-3` [§1985:XIII.3.10.6 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr3): First print line position rules: a. The first print line of the report heading report group is presented on the line number specified by the integer of its LINE NUMBER clause. b. The first print line of the report heading report group is presented on the line number obtained by adding the integer of the first LINE NUMBER clause and the value obtained by subtracting 1 from the value of integer-2 of the HEADING phrase of the PAGE clause. c. The report heading report group is not presented. d. The first print line of the report heading report group is presented on the line number obtained by adding the content of its LINE-COUNTER (in this case, zero) to the integer of the first LINE NUMBER clause.
-- `1985-GR-XIII.3.10.6-4` [§1985:XIII.3.10.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr4): Next group rules: a. The NEXT GROUP integer must be greater than the line number on which the final print line of the report heading report group is presented. In addition, the NEXT GROUP integer must be less than the line number specified by the value of integer-3 of the FIRST DETAIL phrase of the PAGE clause. b. The sum of the NEXT GROUP integer and the line number on which the final print line of the report heading report group is presented must be less than the value of integer-3 of the FIRST DETAIL phrase of the PAGE clause. c. NEXT GROUP NEXT PAGE signifies that the report heading report group is to be presented entirely by itself on the first page of the report. The report writer control system (RWCS) processes no other report group while positioned to the first page of the report. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th colspan="2" rowspan="2"&gt;\*\*&lt;/th&gt; &lt;th colspan="7"&gt;Applicable Rules \*\*\*&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th colspan="5"&gt;If the PAGE clause is specified.&lt;/th&gt; &lt;th colspan="2"&gt;If the PAGE clause is omitted.&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Sequence of LINE NUMBER clauses\*&lt;/th&gt; &lt;th&gt;NEXT GROUP clause&lt;/th&gt; &lt;th&gt;Upper Limit&lt;/th&gt; &lt;th&gt;Lower Limit&lt;/th&gt; &lt;th&gt;First Print Line Position&lt;/th&gt; &lt;th&gt;Next Group&lt;/th&gt; &lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt; &lt;th&gt;First Print Line Position&lt;/th&gt; &lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;Absolute&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;5a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;Relative&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;5b&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;NEXT PAGE&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2b&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4c&lt;/td&gt;&lt;td&gt;5c&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;5d&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;Absolute&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;5a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;++&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;Relative&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;5b&lt;/td&gt;&lt;td&gt;3d&lt;/td&gt;&lt;td&gt;5b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;NEXT PAGE&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2b&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4c&lt;/td&gt;&lt;td&gt;5c&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;++&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2a&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;5d&lt;/td&gt;&lt;td&gt;3d&lt;/td&gt;&lt;td&gt;5d&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;5e&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;5e&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 1: Report Heading Group Presentation Rules Table. \\* See page XIII-25, LINE NUMBER Clause Notation, for a description of the abbreviations used in column 1. \\*\\* A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry. \\*\\*\\* A blank entry in an applicable rules column indicates the absence of the named rule for the given combination of LINE NUMBER and NEXT GROUP clauses. \+ See page XIII-46, The LINE NUMBER Clause. \+\+ See page XIII-48, The NEXT GROUP Clause.
-- `1985-GR-XIII.3.10.6-5` [§1985:XIII.3.10.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr5): Final LINE-COUNTER setting rules: a. After the report heading report group is presented, the report writer control system (RWCS) places the NEXT GROUP integer into LINE-COUNTER as the final LINE-COUNTER setting. b. After the report heading report group is presented, the report writer control system (RWCS) places the sum of the NEXT GROUP integer and the line number on which the final print line of the report heading report group was presented into LINE-COUNTER as the final LINE-COUNTER setting. c. After the report heading report group is presented, the report writer control system (RWCS) places zero into LINE-COUNTER as the final LINE-COUNTER setting. d. After the report heading report group is presented, the final LINE-COUNTER setting is the line number on which the final print line of the report heading report group was presented. e. LINE-COUNTER is unaffected by the processing of a nonprintable report group.
-- `1985-GR-XIII.3.10.7-p1` [§1985:XIII.3.10.7 p1](../../../../standard/1985/section-xiii/#xiii-3-10-7-p1): Table 2 shown below points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clauses in a page heading report group.
-- `1985-GR-XIII.3.10.7-1` [§1985:XIII.3.10.7 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr1): Upper limit rule: If a report heading report group has been presented on the page on which the page heading report group is to be presented, then the first line number on which the page heading report group can be presented is one greater than the final LINE-COUNTER setting established by the report heading. Otherwise the first line number on which the page heading report group can be presented is the line number specified by the HEADING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.7-2` [§1985:XIII.3.10.7 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr2): Lower limit rule: The last line number on which the page heading report group can be presented is the line number that is obtained by subtracting one from the value of integer-3 of the FIRST DETAIL phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.7-p3` [§1985:XIII.3.10.7 p3](../../../../standard/1985/section-xiii/#xiii-3-10-7-p3): \\*\\* A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry.
-- `1985-GR-XIII.3.10.7-3` [§1985:XIII.3.10.7 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr3): First print line position rules: a. The first print line of the page heading report group is presented on the line number specified by the integer of its LINE NUMBER clause. b. If a report heading report group has been presented on the page on which the page heading report group is to be presented, then the sum of the final LINE-COUNTER setting established by the report heading report group and the integer of the first LINE NUMBER clause of the page heading report group defines the line number on which the first print line of the page heading report group is presented. Otherwise the sum of the integer of the first LINE NUMBER clause of the page heading report group and the value obtained by subtracting one from the value of integer-2 of the HEADING phrase of the PAGE clause defines the line number on which the first print line of the page heading report group is presented. c. The page heading report group is not presented.
-- `1985-GR-XIII.3.10.7-p4` [§1985:XIII.3.10.7 p4](../../../../standard/1985/section-xiii/#xiii-3-10-7-p4): \\*\\*\\* A blank entry in an applicable rules column indicates the absence of the named rule for the given combination of LINE NUMBER and NEXT GROUP clauses.
-- `1985-GR-XIII.3.10.7-4` [§1985:XIII.3.10.7 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr4): Final LINE-COUNTER setting rules: a. The final LINE-COUNTER setting is the line number on which the final print line of the page heading report group was presented. b. LINE-COUNTER is unaffected by the processing of a nonprintable report group.
-- `1985-GR-XIII.3.10.8-p1` [§1985:XIII.3.10.8 p1](../../../../standard/1985/section-xiii/#xiii-3-10-8-p1): Table 3 on page XIII-33 points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clauses in control heading, detail, and control footing report groups. The body group presentation rules are as follows:
-- `1985-GR-XIII.3.10.8-1` [§1985:XIII.3.10.8 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr1): Upper limit rule: The first line number on which a body group can be presented is the line number specified by the FIRST DETAIL phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.8-2` [§1985:XIII.3.10.8 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr2): Lower limit rules: The last line number on which a control heading report group or detail report group can be presented is the line number specified by the LAST DETAIL phrase of the PAGE clause. The last line number on which a control footing report group can be presented is the line number specified by the FOOTING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.8-3` [§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3): Fit test rules: a. If the value in LINE-COUNTER is less than the integer of the first absolute LINE NUMBER clause, then the body group shall be presented on the page to which the report is currently positioned. Otherwise the report writer control system (RWCS) executes page advance processing. After the page heading report group (if defined) has been processed, the RWCS determines whether the saved next group integer location was set when the final body group was presented on the preceding page. (See final LINE-COUNTER setting rule 6a on page XIII-35.) If saved next group integer was not so set, the body group shall be presented on the page to which the report is currently positioned. If saved next group integer was so set, the RWCS moves the saved next group integer into LINE-COUNTER, resets saved next group integer to zero, and reapplies fit test rule 3a. b. If a body group has been presented on the page to which the report is currently positioned, the RWCS computes a trial sum in a work location. The trial sum is computed by adding the content of LINE-COUNTER to the integers of all LINE NUMBER clauses of the report group. If the trial sum is not greater than the body group's lower limit integer, then the report group is presented on the current page. If the trial sum exceeds the body group's lower limit integer, then the RWCS executes page advance processing. After the page heading report group (if defined) has been processed, the RWCS reapplies fit test rule 3b. If no body group has yet been presented on the page to which the report is currently positioned, the RWCS determines whether the saved next group integer location was set when the final body group was presented on the preceding page. (See final LINE-COUNTER setting rule 6a on page XIII-35.) If saved next group integer was not so set, the body group shall be presented on the page to which the report is currently positioned. Table 3: Body Group Presentation Rules &lt;table&gt; &lt;tr&gt;&lt;th colspan="2" rowspan="2"&gt;\*\*&lt;/th&gt;&lt;th colspan="8"&gt;Applicable Rules \*\*\*&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th colspan="6"&gt;If the PAGE clause is specified.&lt;/th&gt;&lt;th colspan="2"&gt;If the PAGE clause is omitted.&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;Sequence of LINE NUMBER clauses\*&lt;/th&gt;&lt;th&gt;NEXT GROUP clause&lt;/th&gt;&lt;th&gt;Upper Limit&lt;/th&gt;&lt;th&gt;Lower Limit&lt;/th&gt;&lt;th&gt;Fit Test&lt;/th&gt;&lt;th&gt;First Print Line Position&lt;/th&gt;&lt;th&gt;Next Group&lt;/th&gt;&lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt;&lt;th&gt;First Print Line Position&lt;/th&gt;&lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;Absolute&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;6a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;Relative&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6b&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;NEXT PAGE&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6c&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6d&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;Absolute&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;6a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;++&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;Relative&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6b&lt;/td&gt;&lt;td&gt;4d&lt;/td&gt;&lt;td&gt;6f&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;NEXT PAGE&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6c&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;++&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6d&lt;/td&gt;&lt;td&gt;4d&lt;/td&gt;&lt;td&gt;6d&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NP R&lt;/td&gt;&lt;td&gt;Absolute&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;6a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NP R&lt;/td&gt;&lt;td&gt;Relative&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6b&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NP R&lt;/td&gt;&lt;td&gt;NEXT PAGE&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6c&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NP R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6d&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;4c&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;6e&lt;/td&gt;&lt;td&gt;4c&lt;/td&gt;&lt;td&gt;6e&lt;/td&gt;&lt;/tr&gt; &lt;/table&gt; \\* See page XIII-25, LINE NUMBER Clause Notation, for a description of the abbreviations used in column 1. \\*\\* A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry. \\*\\*\\* A blank entry in an applicable rules column indicates the absence of the named rule for the given combination of LINE NUMBER and NEXT GROUP clauses. \+ See page XIII-46, The LINE NUMBER Clause. \++ See page XIII-48, The NEXT GROUP Clause. If saved next group integer was so set, the report writer control system (RWCS) moves the saved next group integer into LINE-COUNTER, resets saved next group integer to zero, and computes a trial sum in a work location. The trial sum is computed by adding the content of LINE-COUNTER to the integer one and the integers of all but the first LINE NUMBER clause of the body group. If the trial sum is not greater than the body group's lower limit integer, then the body group is presented on the current page. If the trial sum exceeds the body group's lower limit integer, then the RWCS executes page advance processing. After the page heading report group (if defined) has been processed, the RWCS presents the body group on that page. c. If a body group has been presented on the page to which the report is currently positioned, the report writer control system (RWCS) executes page advance processing. After the page heading report group (if defined) has been processed, the RWCS reapplies fit test rule 3c. If no body group has yet been presented on the page to which the report is currently positioned, the RWCS determines whether the saved next group integer location was set when the final body group was presented on the preceding page. (See final LINE-COUNTER setting rule 6a on page XIII-35.) If saved next group integer was not so set, the body group shall be presented on the page to which the report is currently positioned. If saved next group integer was so set, the RWCS moves the saved next group integer into LINE-COUNTER and resets saved next group integer to zero. If then the value in LINE-COUNTER is less than the integer of the first absolute LINE NUMBER clause, the body group shall be presented on the page to which the report is currently positioned. Otherwise the RWCS executes page advance processing. After the page heading report group (if defined) has been processed, the RWCS presents the body group on that page.
-- `1985-GR-XIII.3.10.8-4` [§1985:XIII.3.10.8 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr4): First print line position rules: a. The first print line of the body group is presented on the line number specified by the integer of its LINE NUMBER clause. b. If the value in LINE-COUNTER is equal to or greater than the line number specified by the FIRST DETAIL phrase of the PAGE clause, and if no body group has previously been presented on the page to which the report is currently positioned, then the first print line of the current body group is presented on the line immediately following the line indicated by the value contained in LINE-COUNTER. If the value in LINE-COUNTER is equal to or greater than the line number specified by the FIRST DETAIL phrase of the PAGE clause, and if a body group has previously been presented on the page to which the report is currently positioned, then the first print line of the current body group is presented on the line that is obtained by adding the content of LINE-COUNTER and the integer of the first LINE NUMBER clause of the current body group. If the value in LINE-COUNTER is less than the line number specified by the FIRST DETAIL phrase of the PAGE clause, then the first print line of the body group is presented on the line specified by the FIRST DETAIL phrase. c. The body group is not presented. d. The sum of the content of LINE-COUNTER and the integer of the first LINE NUMBER clause defines the line number on which the first print line is presented.
-- `1985-GR-XIII.3.10.8-5` [§1985:XIII.3.10.8 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr5): Next group rule: The integer of the absolute NEXT GROUP clause must specify a line number that is not less than that specified in the FIRST DETAIL phrase of the PAGE clause, and that is not greater than that specified in the FOOTING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.8-6` [§1985:XIII.3.10.8 GR6](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr6): Final LINE-COUNTER setting rules: a. If the body group that has just been presented is a control footing report group and if the control footing report group is not associated with the highest level at which the report writer control system (RWCS) detected a control break, then the final LINE-COUNTER setting is the line number on which the final print line of the control footing report group was presented. For all other cases the RWCS makes a comparison of the line number on which the final print line of the body group was presented and the integer of the NEXT GROUP clause. If the former is less than the latter, then the RWCS places the NEXT GROUP integer into LINE-COUNTER as the final LINE-COUNTER setting. If the former is equal to or greater than the latter, then the RWCS places the line number specified by the FOOTING phrase of the PAGE clause into LINE-COUNTER as the final LINE-COUNTER setting; in addition the RWCS places the NEXT GROUP integer into the saved next group integer location. b. If the body group that has just been presented is a control footing report group, and if the control footing report group is not associated with the highest level at which the report writer control system (RWCS) detected a control break, then the final LINE-COUNTER setting is the line number on which the final print line of the control footing report group was presented. For all other cases the RWCS computes a trial sum in a work location. The trial sum is computed by adding the integer of the NEXT GROUP clause to the line number on which the final print line of the body group was presented. If the sum is less than the line number specified by the FOOTING phrase of the PAGE clause, then the RWCS places that sum into LINE-COUNTER as the final LINE-COUNTER setting. If the sum is equal to or greater than the line number specified by the FOOTING phrase of the PAGE clause, then the RWCS places the line number specified by the FOOTING phrase of the PAGE clause into LINE-COUNTER as the final LINE-COUNTER setting. c. If the body group that has just been presented is a control footing report group, and if the control footing report group is not associated with the highest level at which the report writer control system (RWCS) detected a control break, then the final LINE-COUNTER setting is the line number on which the final print line of the control footing report group was presented. For all other cases the RWCS places the line number specified by the FOOTING phrase of the PAGE clause into LINE-COUNTER as the final LINE-COUNTER setting. d. The final LINE-COUNTER setting is the line number on which the final print line of the body group was presented. e. LINE-COUNTER is unaffected by the processing of a nonprintable body group. f. If the body group that has just been presented is a control footing report group, and if the control footing report group is not associated with the highest level at which the report writer control system (RWCS) detected a control break, then the final LINE-COUNTER setting is the line number on which the final print line of the control footing report group was presented. For all other cases the RWCS places the sum of the line number on which the final print line was presented and the NEXT GROUP integer into LINE-COUNTER as the final LINE-COUNTER setting.
-- `1985-GR-XIII.3.10.9-p1` [§1985:XIII.3.10.9 p1](../../../../standard/1985/section-xiii/#xiii-3-10-9-p1): Table 4 shown below points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clauses in a page footing report group.
-- `1985-GR-XIII.3.10.9-1` [§1985:XIII.3.10.9 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr1): Upper limit rule: The first line number on which the page footing report group can be presented is the line number obtained by adding one to the value of integer-5 of the FOOTING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.9-2` [§1985:XIII.3.10.9 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr2): Lower limit rule: The last line number on which the page footing report group can be presented is the line number specified by integer-1 of the PAGE clause.
-- `1985-GR-XIII.3.10.9-p3` [§1985:XIII.3.10.9 p3](../../../../standard/1985/section-xiii/#xiii-3-10-9-p3): \\*\\* A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry.
-- `1985-GR-XIII.3.10.9-3` [§1985:XIII.3.10.9 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr3): First print line position rules: a. The first print line of the page footing report group is presented on the line specified by the integer of its LINE NUMBER clause. b. The page footing report group is not presented.
-- `1985-GR-XIII.3.10.9-p4` [§1985:XIII.3.10.9 p4](../../../../standard/1985/section-xiii/#xiii-3-10-9-p4): \\*\\*\\* A blank entry in an applicable rules column indicates the absence of the named rule for the given combination of LINE NUMBER and NEXT GROUP clauses.
-- `1985-GR-XIII.3.10.9-4` [§1985:XIII.3.10.9 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr4): Next group rules: a. The NEXT GROUP integer must be greater than the line number on which the final print line of the page footing report group is presented. In addition, the NEXT GROUP integer must not be greater than the line number specified by integer-1 of the PAGE clause. b. The sum of the NEXT GROUP integer and the line number on which the final print line of the page footing report group is presented must not be greater than the line number specified by integer-1 of the PAGE clause.
-- `1985-GR-XIII.3.10.9-5` [§1985:XIII.3.10.9 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr5): Final LINE-COUNTER setting rules: a. After the page footing report group is presented, the report writer control system (RWCS) places the NEXT GROUP integer into LINE-COUNTER as the final LINE-COUNTER setting. b. After the page footing report group is presented, the RWCS places the sum of the NEXT GROUP integer and the line number on which the final print line of the page footing report group was presented into LINE-COUNTER as the final LINE-COUNTER setting. c. After the page footing report group is presented, the final LINE-COUNTER setting is the line number on which the final print line of the page footing report group was presented. d. LINE-COUNTER is unaffected by the processing of a nonprintable report group.
-- `1985-GR-XIII.3.10.10-p1` [§1985:XIII.3.10.10 p1](../../../../standard/1985/section-xiii/#xiii-3-10-10-p1): Table 5 on page XIII-40 points to the appropriate presentation rules for all permissible combinations of LINE NUMBER and NEXT GROUP clause in a report footing report group. The report footing presentation rules are as follows:
-- `1985-GR-XIII.3.10.10-1` [§1985:XIII.3.10.10 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr1): Upper limit rules: a. If a page footing report group has been presented on the page to which the report is currently positioned, then the first line number on which the report footing report group can be presented is one greater than the final LINE-COUNTER setting established by the page footing report group. Otherwise the first line number on which the report footing report group can be presented is the last line number obtained by adding one and the value of integer-5 of the PAGE clause. b. The first line number on which the report footing report group can be presented, is the line number specified by the HEADING phrase of the PAGE clause.
-- `1985-GR-XIII.3.10.10-2` [§1985:XIII.3.10.10 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr2): Lower limit rule: The last line number on which the report footing report group can be presented is the line number specified by integer-1 of the PAGE clause.
-- `1985-GR-XIII.3.10.10-3` [§1985:XIII.3.10.10 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr3): First print line position rules: a. The first print line of the report footing report group is presented on the line specified by the integer of its LINE NUMBER clause. b. If a page footing report group has been presented on the page to which the report is currently positioned, then the sum of the final LINE-COUNTER setting established by the page footing report group and the integer of the first LINE NUMBER clause of the report footing report group defines the line number on which the first print line of the report footing report group is presented. Otherwise the sum of the integer of the first LINE NUMBER clause of the report footing report group, and the line number specified by the value of integer-5 of the FOOTING phrase of the PAGE clause defines the line number on which the first print line of the report footing report group is presented. c. The NEXT PAGE phrase in the first absolute LINE NUMBER clause directs that the report footing report group is presented on a page on which no other report group has been presented. The first print line of the report footing report group is presented on the line number specified by the integer of its LINE NUMBER clause. d. The sum of the content of LINE-COUNTER and the integer of the first LINE NUMBER clause defines the line number on which the first print line is presented. e. The report footing report group is not presented. Table 5: Report Footing Presentation Rules &lt;table&gt; &lt;tr&gt;&lt;th colspan="2" rowspan="2"&gt;\*\*&lt;/th&gt;&lt;th colspan="7"&gt;Applicable Rules \*\*\*&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th colspan="5"&gt;If the PAGE clause is specified.&lt;/th&gt;&lt;th colspan="2"&gt;If the PAGE clause is omitted.&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;Sequence of LINE NUMBER clauses\*&lt;/th&gt;&lt;th&gt;NEXT GROUP clause&lt;/th&gt;&lt;th&gt;Upper Limit&lt;/th&gt;&lt;th&gt;Lower Limit&lt;/th&gt;&lt;th&gt;First Print Line Position&lt;/th&gt;&lt;th&gt;Next Group&lt;/th&gt;&lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt;&lt;th&gt;First Print Line Position&lt;/th&gt;&lt;th&gt;Final LINE-COUNTER Setting&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;A R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1a&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3a&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1a&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3b&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td&gt;3d&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NP R&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;1b&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;3c&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;4a&lt;/td&gt;&lt;td colspan="2"&gt;Illegal Combination&lt;sup&gt;+&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;3e&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;td&gt;3e&lt;/td&gt;&lt;td&gt;4b&lt;/td&gt;&lt;/tr&gt; &lt;/table&gt; \\* See page XIII-25, LINE NUMBER Clause Notation, for a description of the abbreviations used in column 1. \\*\\* A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry. \\*\\*\\* A blank entry in an applicable rules column indicates the absence of the named rule for the given combination of LINE NUMBER and NEXT GROUP clauses. \+ See page XIII-46, The LINE NUMBER Clause.
-- `1985-GR-XIII.3.10.10-4` [§1985:XIII.3.10.10 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr4): Final LINE-COUNTER setting rules: a. The final LINE-COUNTER setting is the line number on which the final print line of the report footing report group is presented. b. LINE-COUNTER is unaffected by the processing of a nonprintable report group.
+- *Upper and lower limit rules* give the region of the page in which the group may be presented
+  ([§1985:XIII.3.10.2 p4](../../../../standard/1985/section-xiii/#xiii-3-10-2-p4)). Without a PAGE clause the report has no regions, so no limit rule applies
+  ([§1985:XIII.3.10.2 p5](../../../../standard/1985/section-xiii/#xiii-3-10-2-p5)).
+- *Fit test rules* apply only to body groups. At run time the report writer control system (RWCS) applies them to
+  decide whether the body group can be presented on the current page ([§1985:XIII.3.10.2 p6](../../../../standard/1985/section-xiii/#xiii-3-10-2-p6)). Without a PAGE clause there
+  is no fit test, even for body groups ([§1985:XIII.3.10.2 p7](../../../../standard/1985/section-xiii/#xiii-3-10-2-p7)).
+- *First print line position rules* say where the RWCS presents the first print line of the group
+  ([§1985:XIII.3.10.2 p8](../../../../standard/1985/section-xiii/#xiii-3-10-2-p8)). The tables do not place the second and later lines; the
+  [LINE NUMBER clause](../line-number-clause/) does ([§1985:XIII.3.10.2 p9](../../../../standard/1985/section-xiii/#xiii-3-10-2-p9)).
+- *Next group rules* state the proper use of the NEXT GROUP clause ([§1985:XIII.3.10.2 p10](../../../../standard/1985/section-xiii/#xiii-3-10-2-p10)).
+- *Final LINE-COUNTER setting rules* give the value the RWCS leaves in LINE-COUNTER after it presents the group
+  ([§1985:XIII.3.10.2 p11](../../../../standard/1985/section-xiii/#xiii-3-10-2-p11)).
+
+In every table a blank in column 1 or 2 means the clause is absent from the group, and a blank in a rules column means
+no rule of that kind applies ([§1985:XIII.3.10.7 p3](../../../../standard/1985/section-xiii/#xiii-3-10-7-p3), [§1985:XIII.3.10.7 p4](../../../../standard/1985/section-xiii/#xiii-3-10-7-p4), [§1985:XIII.3.10.9 p3](../../../../standard/1985/section-xiii/#xiii-3-10-9-p3), [§1985:XIII.3.10.9 p4](../../../../standard/1985/section-xiii/#xiii-3-10-9-p4)). A row
+marked *illegal* is a combination the LINE NUMBER or NEXT GROUP clause forbids.
+
+### The notation of column 1
+
+Column 1 abbreviates the sequence of a group's LINE NUMBER clauses ([§1985:XIII.3.10.3 p1](../../../../standard/1985/section-xiii/#xiii-3-10-3-p1)):
+
+- **A** is one or more consecutive absolute LINE NUMBER clauses, none with NEXT PAGE ([§1985:XIII.3.10.3 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr1)).
+- **R** is one or more consecutive relative LINE NUMBER clauses ([§1985:XIII.3.10.3 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr2)).
+- **NP** is one or more consecutive absolute LINE NUMBER clauses, the first of them, and only the first, with NEXT PAGE
+  ([§1985:XIII.3.10.3 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-3-gr3)).
+
+Two abbreviations together mean one sequence followed by the other: **A R** is an A sequence followed by an R sequence
+([§1985:XIII.3.10.3 p2](../../../../standard/1985/section-xiii/#xiii-3-10-3-p2)). Where a table shows **A R**, a group with only **A** is also permitted and follows the same rules
+([§1985:XIII.3.10.4 p1](../../../../standard/1985/section-xiii/#xiii-3-10-4-p1)); where it shows **NP R**, **NP** alone is permitted the same way ([§1985:XIII.3.10.4 p2](../../../../standard/1985/section-xiii/#xiii-3-10-4-p2)).
+
+### The saved next group integer
+
+The *saved next group integer* is a data item only the RWCS can address. When an absolute NEXT GROUP clause gives a
+line that the current page cannot accommodate, the RWCS stores the integer there, and after the page advance it
+positions the next body group by it ([§1985:XIII.3.10.5 p1](../../../../standard/1985/section-xiii/#xiii-3-10-5-p1)).
+
+### Report heading
+
+Table 1 gives the rules for a report heading ([§1985:XIII.3.10.6 p1](../../../../standard/1985/section-xiii/#xiii-3-10-6-p1)):
+
+| LINE NUMBER | NEXT GROUP | Upper | Lower | First line | Next group | Final LINE-COUNTER | No PAGE: first line | No PAGE: final |
+|---|---|---|---|---|---|---|---|---|
+| A R | absolute | 1 | 2a | 3a | 4a | 5a | illegal | illegal |
+| A R | relative | 1 | 2a | 3a | 4b | 5b | illegal | illegal |
+| A R | NEXT PAGE | 1 | 2b | 3a | 4c | 5c | illegal | illegal |
+| A R | | 1 | 2a | 3a | | 5d | illegal | illegal |
+| R | absolute | 1 | 2a | 3b | 4a | 5a | illegal | illegal |
+| R | relative | 1 | 2a | 3b | 4b | 5b | 3d | 5b |
+| R | NEXT PAGE | 1 | 2b | 3b | 4c | 5c | illegal | illegal |
+| R | | 1 | 2a | 3b | | 5d | 3d | 5d |
+| | | | | 3c | | 5e | 3c | 5e |
+
+1. The report heading starts no higher than the HEADING line of the PAGE clause ([§1985:XIII.3.10.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr1)).
+2. It ends (a) no lower than FIRST DETAIL minus 1, or (b), with NEXT GROUP NEXT PAGE, no lower than the last line of
+   the page ([§1985:XIII.3.10.6 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr2)).
+3. Its first line is (a) the line of its first LINE NUMBER integer; (b) for a relative first clause, that integer plus
+   HEADING minus 1; (d) without a PAGE clause, LINE-COUNTER (zero here) plus that integer. (c) A report heading with no
+   LINE NUMBER clause is not presented ([§1985:XIII.3.10.6 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr3)).
+4. NEXT GROUP: (a) an absolute integer must be greater than the report heading's last line and less than FIRST DETAIL;
+   (b) a relative integer plus the last line must be less than FIRST DETAIL; (c) NEXT PAGE puts the report heading
+   alone on the first page, and the RWCS processes no other group on that page ([§1985:XIII.3.10.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr4)).
+5. LINE-COUNTER is then (a) the absolute NEXT GROUP integer; (b) the relative NEXT GROUP integer plus the last line;
+   (c) zero, after NEXT PAGE; (d) the last line, without NEXT GROUP. (e) A report heading that is not printable leaves
+   LINE-COUNTER as it was ([§1985:XIII.3.10.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr5)).
+
+### Page heading
+
+Table 2 gives the rules for a page heading ([§1985:XIII.3.10.7 p1](../../../../standard/1985/section-xiii/#xiii-3-10-7-p1)). A page heading needs a PAGE clause.
+
+| LINE NUMBER | NEXT GROUP | Upper | Lower | First line | Next group | Final LINE-COUNTER |
+|---|---|---|---|---|---|---|
+| A R | | 1 | 2 | 3a | | 4a |
+| R | | 1 | 2 | 3b | | 4a |
+| | | | | 3c | | 4b |
+
+1. The page heading starts no higher than one line below the report heading's final LINE-COUNTER, when a report heading
+   was presented on the page; otherwise no higher than the HEADING line ([§1985:XIII.3.10.7 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr1)).
+2. It ends no lower than FIRST DETAIL minus 1 ([§1985:XIII.3.10.7 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr2)).
+3. Its first line is (a) the line of its first LINE NUMBER integer; (b) for a relative first clause, the report
+   heading's final LINE-COUNTER plus that integer when a report heading was presented on the page, and otherwise that
+   integer plus HEADING minus 1. (c) A page heading with no LINE NUMBER clause is not presented
+   ([§1985:XIII.3.10.7 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr3)).
+4. LINE-COUNTER is then (a) the page heading's last line; (b) unchanged for a page heading that is not printable
+   ([§1985:XIII.3.10.7 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-7-gr4)).
+
+### Body groups
+
+Table 3 gives the rules for control headings, details and control footings ([§1985:XIII.3.10.8 p1](../../../../standard/1985/section-xiii/#xiii-3-10-8-p1)):
+
+| LINE NUMBER | NEXT GROUP | Upper | Lower | Fit test | First line | Next group | Final LINE-COUNTER | No PAGE: first line | No PAGE: final |
+|---|---|---|---|---|---|---|---|---|---|
+| A R | absolute | 1 | 2 | 3a | 4a | 5 | 6a | illegal | illegal |
+| A R | relative | 1 | 2 | 3a | 4a | | 6b | illegal | illegal |
+| A R | NEXT PAGE | 1 | 2 | 3a | 4a | | 6c | illegal | illegal |
+| A R | | 1 | 2 | 3a | 4a | | 6d | illegal | illegal |
+| R | absolute | 1 | 2 | 3b | 4b | 5 | 6a | illegal | illegal |
+| R | relative | 1 | 2 | 3b | 4b | | 6b | 4d | 6f |
+| R | NEXT PAGE | 1 | 2 | 3b | 4b | | 6c | illegal | illegal |
+| R | | 1 | 2 | 3b | 4b | | 6d | 4d | 6d |
+| NP R | absolute | 1 | 2 | 3c | 4a | 5 | 6a | illegal | illegal |
+| NP R | relative | 1 | 2 | 3c | 4a | | 6b | illegal | illegal |
+| NP R | NEXT PAGE | 1 | 2 | 3c | 4a | | 6c | illegal | illegal |
+| NP R | | 1 | 2 | 3c | 4a | | 6d | illegal | illegal |
+| | | | | | 4c | | 6e | 4c | 6e |
+
+1. A body group starts no higher than the FIRST DETAIL line ([§1985:XIII.3.10.8 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr1)).
+2. A control heading or detail ends no lower than the LAST DETAIL line; a control footing ends no lower than the FOOTING
+   line ([§1985:XIII.3.10.8 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr2)).
+3. The fit test ([§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3)):
+   - (a) For a first clause that is absolute: if LINE-COUNTER is less than the first absolute line, the group goes on
+     the current page. Otherwise the RWCS advances the page, processes the page heading, and checks the saved next
+     group integer: if the last body group of the previous page set it, the RWCS moves it into LINE-COUNTER, sets it to
+     zero and applies the test again; if not, the group goes on the new page.
+   - (b) For a first clause that is relative, when a body group is already on the page: the RWCS adds LINE-COUNTER and
+     the integers of all the group's LINE NUMBER clauses. If the sum is not greater than the group's lower limit, the
+     group goes on the current page; if it is, the RWCS advances the page, processes the page heading and applies the
+     test again. When no body group is yet on the page and the saved next group integer is not set, the group goes on
+     the current page. When it is set, the RWCS moves it into LINE-COUNTER, sets it to zero, and adds LINE-COUNTER, 1
+     and the integers of all but the first LINE NUMBER clause; if that sum is not greater than the lower limit the
+     group goes on the current page, and otherwise on the next page after a page advance and the page heading.
+   - (c) For NEXT PAGE, when a body group is already on the page: the RWCS advances the page, processes the page
+     heading and applies the test again. When no body group is yet on the page and the saved next group integer is not
+     set, the group goes on the current page. When it is set, the RWCS moves it into LINE-COUNTER and sets it to zero;
+     if LINE-COUNTER is then less than the first absolute line the group goes on the current page, and otherwise on
+     the next page after a page advance and the page heading.
+4. The first line is ([§1985:XIII.3.10.8 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr4)):
+   - (a) the line of the first absolute LINE NUMBER integer;
+   - (b) for a relative first clause: the FIRST DETAIL line if LINE-COUNTER is less than FIRST DETAIL; otherwise the
+     line after LINE-COUNTER if no body group is yet on the page, or LINE-COUNTER plus the first integer if one is;
+   - (c) none: a body group with no LINE NUMBER clause is not presented;
+   - (d) without a PAGE clause, LINE-COUNTER plus the first integer.
+5. An absolute NEXT GROUP integer names a line from FIRST DETAIL to FOOTING ([§1985:XIII.3.10.8 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr5)).
+6. LINE-COUNTER is then as follows ([§1985:XIII.3.10.8 GR6](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr6)). Under (a), (b), (c) and (f) a control footing below the
+   highest level of the control break is the exception: it leaves LINE-COUNTER at its own last line.
+   - (a) with an absolute NEXT GROUP: the NEXT GROUP integer, if the last line is above it; otherwise the FOOTING line,
+     and the RWCS stores the integer in the saved next group integer;
+   - (b) with a relative NEXT GROUP: the last line plus the integer, if that is less than the FOOTING line; otherwise
+     the FOOTING line;
+   - (c) with NEXT GROUP NEXT PAGE: the FOOTING line;
+   - (d) without NEXT GROUP: the last line of the group;
+   - (e) a body group that is not printable leaves LINE-COUNTER unchanged;
+   - (f) without a PAGE clause and with a relative NEXT GROUP: the last line plus the integer.
+
+### Page footing
+
+Table 4 gives the rules for a page footing ([§1985:XIII.3.10.9 p1](../../../../standard/1985/section-xiii/#xiii-3-10-9-p1)). A page footing needs a PAGE clause, and its first
+LINE NUMBER clause is absolute.
+
+| LINE NUMBER | NEXT GROUP | Upper | Lower | First line | Next group | Final LINE-COUNTER |
+|---|---|---|---|---|---|---|
+| A R | absolute | 1 | 2 | 3a | 4a | 5a |
+| A R | relative | 1 | 2 | 3a | 4b | 5b |
+| A R | | 1 | 2 | 3a | | 5c |
+| | | | | 3b | | 5d |
+
+1. The page footing starts no higher than FOOTING plus 1 ([§1985:XIII.3.10.9 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr1)).
+2. It ends no lower than the last line of the page ([§1985:XIII.3.10.9 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr2)).
+3. Its first line is (a) the line of its first LINE NUMBER integer. (b) A page footing with no LINE NUMBER clause is not
+   presented ([§1985:XIII.3.10.9 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr3)).
+4. NEXT GROUP: (a) an absolute integer must be greater than the page footing's last line and not greater than the last
+   line of the page; (b) a relative integer plus the last line must not be greater than the last line of the page
+   ([§1985:XIII.3.10.9 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr4)).
+5. LINE-COUNTER is then (a) the absolute NEXT GROUP integer; (b) the relative NEXT GROUP integer plus the last line;
+   (c) the last line, without NEXT GROUP; (d) unchanged for a page footing that is not printable
+   ([§1985:XIII.3.10.9 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-9-gr5)).
+
+### Report footing
+
+Table 5 gives the rules for a report footing ([§1985:XIII.3.10.10 p1](../../../../standard/1985/section-xiii/#xiii-3-10-10-p1)):
+
+| LINE NUMBER | NEXT GROUP | Upper | Lower | First line | Next group | Final LINE-COUNTER | No PAGE: first line | No PAGE: final |
+|---|---|---|---|---|---|---|---|---|
+| A R | | 1a | 2 | 3a | | 4a | illegal | illegal |
+| R | | 1a | 2 | 3b | | 4a | 3d | 4a |
+| NP R | | 1b | 2 | 3c | | 4a | illegal | illegal |
+| | | | | 3e | | 4b | 3e | 4b |
+
+1. The report footing starts (a) no higher than one line below the page footing's final LINE-COUNTER, when a page
+   footing was presented on the page, and otherwise no higher than FOOTING plus 1; (b) with NEXT PAGE, no higher than
+   the HEADING line ([§1985:XIII.3.10.10 GR1](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr1)).
+2. It ends no lower than the last line of the page ([§1985:XIII.3.10.10 GR2](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr2)).
+3. Its first line is (a) the line of its first LINE NUMBER integer; (b) for a relative first clause, the page footing's
+   final LINE-COUNTER plus that integer when a page footing was presented on the page, and otherwise FOOTING plus that
+   integer; (c) with NEXT PAGE, the line of its first integer on a page that holds no other report group; (d) without a
+   PAGE clause, LINE-COUNTER plus the first integer. (e) A report footing with no LINE NUMBER clause is not presented
+   ([§1985:XIII.3.10.10 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr3)).
+4. LINE-COUNTER is then (a) the report footing's last line; (b) unchanged for a report footing that is not printable
+   ([§1985:XIII.3.10.10 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-10-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -103,7 +247,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL writes each page of a report as lines of text and marks a page advance with a form feed after the last
+line written on the page (**DOC-A.1-159**). The blank lines the rules leave between groups are written as empty lines,
+so a line's position in the file within its page is its line number. At `--std 85` a saved next group integer that is
+still set when TERMINATE runs takes part in the fit test of the first control footing TERMINATE produces
+(**D-RW-85**, point (b)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -126,8 +274,202 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+Each detail is a group of two relative lines. The page has 6 lines, FIRST DETAIL 2 and LAST DETAIL 5. The first group
+is the first body group on the page and LINE-COUNTER (1, after the page heading) is less than FIRST DETAIL, so it starts
+on line 2 ([§1985:XIII.3.10.8 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr4)). For the second group the fit test adds LINE-COUNTER 3 and the two integers: 5 is not
+greater than the lower limit 5, so it prints on lines 4 and 5. For the third the sum is 7, so the RWCS advances the page
+and prints the whole group on the next page, never one line on each ([§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3),
+[§1985:XIII.3.8.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-8-3-sr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FITDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "fitdemo.rpt".
+           SELECT PRINTED ASSIGN TO "fitdemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS ORDERS.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  ORDER-NO      PIC 9     VALUE 0.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  ORDERS
+           PAGE LIMIT IS 6 LINES FIRST DETAIL 2 LAST DETAIL 5.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(6) VALUE "ORDERS".
+       01  ORDER-GROUP TYPE DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "ORDER".
+               10  COLUMN 7 PIC 9 SOURCE ORDER-NO.
+           05  LINE PLUS 1.
+               10  COLUMN 3 PIC X(7) VALUE "SHIPPED".
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE ORDERS.
+           PERFORM 3 TIMES
+               ADD 1 TO ORDER-NO
+               GENERATE ORDER-GROUP
+           END-PERFORM.
+           TERMINATE ORDERS.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|ORDERS
+02|ORDER 1
+03|  SHIPPED
+04|ORDER 2
+05|  SHIPPED
+-- new page --
+01|ORDERS
+02|ORDER 3
+03|  SHIPPED
+```
+
+A report heading with NEXT GROUP NEXT PAGE is a title page. It prints on the line its LINE NUMBER clause names, the
+RWCS processes no other group on that page, and LINE-COUNTER is set to zero ([§1985:XIII.3.10.6 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr3),
+[§1985:XIII.3.10.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr4), [§1985:XIII.3.10.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-10-6-gr5)). The page heading is not processed on a page that holds only the report
+heading ([§1985:XIII.3.20.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr3)), so the first page holds the
+title alone and the headings start on page 2.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TITLEPG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "titlepg.rpt".
+           SELECT PRINTED ASSIGN TO "titlepg.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS LISTING.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  ITEM-NO       PIC 9     VALUE 0.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  LISTING
+           PAGE LIMIT IS 6 LINES FIRST DETAIL 3.
+       01  TYPE REPORT HEADING LINE 3 NEXT GROUP NEXT PAGE.
+           05  COLUMN 1 PIC X(10) VALUE "TITLE PAGE".
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(7) VALUE "HEADING".
+       01  ITEM-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(4) VALUE "ITEM".
+           05  COLUMN 6 PIC 9 SOURCE ITEM-NO.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE LISTING.
+           PERFORM 2 TIMES
+               ADD 1 TO ITEM-NO
+               GENERATE ITEM-LINE
+           END-PERFORM.
+           TERMINATE LISTING.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|
+02|
+03|TITLE PAGE
+-- new page --
+01|HEADING
+02|
+03|ITEM 1
+04|ITEM 2
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,17 @@ Defined in Communication module ([§1985:XIV.2.2](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A communication description entry (CD entry) defines the interface area between the message control system (MCS) and
+the program. Each communication statement names a CD: RECEIVE and ACCEPT MESSAGE COUNT read through an input CD, SEND
+writes through an output CD, and a program that holds a conversation with one terminal uses an input-output CD for both.
+The MCS reads the CD's fields to learn which queue, destination or terminal a statement means, and writes them to report
+what it did: the length of the text, the end of a segment or message, the number of messages waiting, and the status of
+the statement.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -84,75 +82,234 @@ This general format is the transcription's. A writer has not yet checked it agai
                            │╚    data-name-4 data-name-5 data-name-6]    ╝│
                            └                                              ┘
 </pre>
+
+Checked against the printed pages XIV-3 and XIV-4. The commas the printed page shows between the data-names of the
+second option in Formats 1 and 3 are not part of the format: Amendment 1 (ANSI X3.23a-1989) deletes them as a
+typographical error. The parts marked ║ are level 2 elements, which the standard prints in boxes.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format ([§1985:XIV.2.2.2](../../../../standard/1985/section-xiv/#xiv-2-2-2)) has three formats: Format 1
+describes an input CD (`FOR INPUT`), Format 2 an output CD (`FOR OUTPUT`) and Format 3 an input-output CD (`FOR I-O`).
+A CD entry appears only in the [Communication Section](../communication-section/)
+([§1985:XIV.2.2.3 SR1](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr1)).
 
-**General format**
+### The record area and how a program names it
 
-- `1985-FMT-XIV.2.2.2` [§1985:XIV.2.2.2](../../../../standard/1985/section-xiv/#xiv-2-2-2): the general format (see Syntax)
+Each CD has a record area of fixed layout. The program and the MCS exchange information through it; none of it travels
+to or from a terminal as part of a message ([§1985:XIV.2.2.4 GR1](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr1),
+[§1985:XIV.2.2.4 GR15](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr15),
+[§1985:XIV.2.2.4 GR23](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr23)). A program names the fields of the area in
+one of three ways:
 
-**Syntax rules**
+- with the clauses (`SYMBOLIC QUEUE IS data-name-1` and the rest), each of which names one field;
+- in Formats 1 and 3, with the second option, a series of data-names that correspond, in order, to the fields the clauses
+  would name; or
+- with a record description entry at level 01 after the CD entry, which implicitly redefines the area.
 
-- `1985-SR-XIV.2.2.3-1` [§1985:XIV.2.2.3 SR1](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr1): A CD entry must appear only in the Communication Section. &lt;u&gt;FORMATS 1 AND 3&lt;/u&gt;:
-- `1985-SR-XIV.2.2.3-2` [§1985:XIV.2.2.3 SR2](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr2): Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header. (See page X-25, The Procedure Division Header.)
-- `1985-SR-XIV.2.2.3-3` [§1985:XIV.2.2.3 SR3](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr3): Except for the INITIAL clause, the optional clauses may be written in any order.
-- `1985-SR-XIV.2.2.3-4` [§1985:XIV.2.2.3 SR4](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr4): If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry. Either option may be followed by a level 01 data description entry. &lt;u&gt;FORMAT 1&lt;/u&gt;:
-- `1985-SR-XIV.2.2.3-5` [§1985:XIV.2.2.3 SR5](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr5): Record description entries following an input CD entry implicitly redefine the record area established by the input CD entry and must describe a record of exactly 87 standard data format characters. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The message control system (MCS) always references the record according to the data description defined in general rule 2. (See page VI-48, The VALUE Clause.)
-- `1985-SR-XIV.2.2.3-6` [§1985:XIV.2.2.3 SR6](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr6): Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 must be unique within the CD entry. Within this series any data-name may be replaced by the reserved word FILLER. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-SR-XIV.2.2.3-7` [§1985:XIV.2.2.3 SR7](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr7): The optional clauses may be written in any order.
-- `1985-SR-XIV.2.2.3-8` [§1985:XIV.2.2.3 SR8](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr8): If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.
-- `1985-SR-XIV.2.2.3-9` [§1985:XIV.2.2.3 SR9](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr9): Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The MCS always references the record according to the data description defined in general rule 16. (See page VI-48, The VALUE Clause.)
-- `1985-SR-XIV.2.2.3-10` [§1985:XIV.2.2.3 SR10](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr10): Data-name-1, data-name-2, data-name-3, data-name-4, and data-name-5 must be unique within a CD entry.
-- `1985-SR-XIV.2.2.3-11` [§1985:XIV.2.2.3 SR11](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr11): If the DESTINATION TABLE OCCURS clause is not specified, one error key and one symbolic destination area are assumed. In this case, subscripting is not permitted when referencing these data items.
-- `1985-SR-XIV.2.2.3-12` [§1985:XIV.2.2.3 SR12](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr12): If the DESTINATION TABLE OCCURS clause is specified, data-name-4 and data-name-5 may be referenced only by subscripting.
-- `1985-SR-XIV.2.2.3-13` [§1985:XIV.2.2.3 SR13](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr13): In level 1, the value of the data item referenced by data-name-1 must be 1. In level 2, there is no restriction on the value of the data item referenced by data-name-1. FORMAT 3:
-- `1985-SR-XIV.2.2.3-14` [§1985:XIV.2.2.3 SR14](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr14): Record description entries following an input-output CD entry implicitly redefine the record area established by the input-output CD entry and must describe a record of exactly 33 standard data format characters. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The MCS always references the record according to the data description defined in general rule 24. (See page VI-48, The VALUE Clause.)
-- `1985-SR-XIV.2.2.3-15` [§1985:XIV.2.2.3 SR15](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr15): Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, and data-name-6 must be unique within the CD entry. Within this series, any data-name may be replaced by the reserved word FILLER.
+Formats 1 and 3 name the fields by either option, and a level 01 entry must follow the CD entry when neither option is
+used; either option may also be followed by one
+([§1985:XIV.2.2.3 SR4](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr4)). In Format 2, a level 01 entry must follow
+when no optional clause is written ([§1985:XIV.2.2.3 SR8](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr8)).
 
-**General rules**
+A record description that follows a CD redefines its area. You may write several of them, but only the first may contain
+VALUE clauses, and the MCS always reads and writes the area by the standard layout, whatever names you give it. After an
+input CD each record must describe exactly 87 characters
+([§1985:XIV.2.2.3 SR5](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr5)), after an input-output CD exactly 33
+([§1985:XIV.2.2.3 SR14](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr14)), and after an output CD they redefine
+the area whose size the DESTINATION TABLE clause sets
+([§1985:XIV.2.2.3 SR9](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr9)).
 
-- `1985-GR-XIV.2.2.4-1` [§1985:XIV.2.2.4 GR1](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr1): The input CD information constitutes the communication between the message control system (MCS) and the program about the message being handled. This information does not come from the terminal as part of the message.
-- `1985-GR-XIV.2.2.4-2` [§1985:XIV.2.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr2): For each input CD entry, a record area of 87 contiguous character positions is allocated. This record area is defined to the MCS as follows: a. The SYMBOLIC QUEUE clause defines data-name-1 as the name of an elementary alphanumeric data item of 12 characters occupying positions 1 through 12 in the record. b. The SYMBOLIC SUB-QUEUE-1 clause defines data-name-2 as the name of an elementary alphanumeric data item of 12 characters occupying positions 13 through 24 in the record. c. The SYMBOLIC SUB-QUEUE-2 clause defines data-name-3 as the name of an elementary alphanumeric data item of 12 characters occupying positions 25 through 36 in the record. d. The SYMBOLIC SUB-QUEUE-3 clause defines data-name-4 as the name of an elementary alphanumeric data item of 12 characters occupying positions 37 through 48 in the record. e. The MESSAGE DATE clause defines data-name-5 as the name of a data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 49 through 54 in the record. f. The MESSAGE TIME clause defines data-name-6 as the name of a data item whose implicit description is that of an integer of 8 digits, without an operational sign, occupying character positions 55 through 62 in the record. g. The SYMBOLIC SOURCE clause defines data-name-7 as the name of an elementary alphanumeric data item of 12 characters occupying positions 63 through 74 in the record. h. The TEXT LENGTH clause defines data-name-8 as the name of an elementary data item whose implicit description is that of an integer of 4 digits, without an operational sign, occupying character positions 75 through 78 in the record. i. The END KEY clause defines data-name-9 as the name of an elementary alphanumeric data item of 1 character occupying position 79 in the record. j. The STATUS KEY clause defines data-name-10 as the name of an elementary alphanumeric data item of 2 characters occupying positions 80 and 81 in the record. k. The MESSAGE COUNT clause defines data-name-11 as the name of an elementary data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 82 through 87 in the record. The second option may be used to replace the above clauses by a series of data-names which, taken in order, correspond to the data-names defined by these clauses. Use of either option results in a record whose implicit description is equivalent to the following: \| IMPLICIT DESCRIPTION \| COMMENT \| \|---\|---\| \| 01 data-name-0. \| \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-1 PICTURE X(12). \| SYMBOLIC QUEUE \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-2 PICTURE X(12). \| SYMBOLIC SUB-QUEUE-1 \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-3 PICTURE X(12). \| SYMBOLIC SUB-QUEUE-2 \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-4 PICTURE X(12). \| SYMBOLIC SUB-QUEUE-3 \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-5 PICTURE 9(6). \| MESSAGE DATE \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-6 PICTURE 9(8). \| MESSAGE TIME \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-7 PICTURE X(12). \| SYMBOLIC SOURCE \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-8 PICTURE 9(4). \| TEXT LENGTH \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-9 PICTURE X. \| END KEY \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name 10 PICTURE XX. \| STATUS KEY \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-11 PICTURE 9(6). \| MESSAGE COUNT \| NOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.
-- `1985-GR-XIV.2.2.4-3` [§1985:XIV.2.2.4 GR3](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr3): The contents of the data items referenced by data-name-2, data-name-3, and data-name-4, when not being used must contain spaces.
-- `1985-GR-XIV.2.2.4-4` [§1985:XIV.2.2.4 GR4](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr4): The data items referenced by data-name-1, data-name-2, data-name-3, and data-name-4 contain symbolic names designating queues, sub-queues, ... , respectively. These symbolic names must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS).
-- `1985-GR-XIV.2.2.4-5` [§1985:XIV.2.2.4 GR5](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr5): A RECEIVE statement causes the serial return of the next message or a portion of a message from the queue as specified by the entries in the CD. At the time of execution of a RECEIVE statement, the input CD area must contain, in the content of data-name-1, the name of a symbolic queue. The data items specified by data-name-2, data-name-3, and data-name-4 may contain symbolic sub-queue names or spaces. When a given level of the queue structure is specified all higher levels must also be specified. If less than all the levels of the queue hierarchy are specified, the MCS determines the next message or portion of a message to be accessed within the queue and/or sub-queue specified in the input CD. After the execution of a RECEIVE statement, the contents of the data items referenced by data-name-1 through data-name-4 will contain the symbolic names of all the levels of the queue structure.
-- `1985-GR-XIV.2.2.4-6` [§1985:XIV.2.2.4 GR6](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr6): Whenever a program is scheduled by the message control system (MCS) to process a message, that program establishes a run unit and the symbolic names of the queue structure that demanded this activity will be placed in the data items referenced by data-name-1 through data-name-4 of the CD associated with the INITIAL clause as applicable. In all other cases, the contents of the data items referenced by data-name-1 through data-name-4 of the CD associated with the INITIAL clause are initialized to spaces. The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first Procedure Division statement. The execution of a subsequent RECEIVE statement naming the same contents of the data items referenced by data-name-1 through data-name-4 will return the actual message that caused the program to be scheduled. Only at that time will the remainder of the CD be updated.
-- `1985-GR-XIV.2.2.4-7` [§1985:XIV.2.2.4 GR7](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr7): If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.
-- `1985-GR-XIV.2.2.4-8` [§1985:XIV.2.2.4 GR8](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr8): During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-5, the date on which it recognized that the message was complete in the form 'YYMMDD' (year, month, day). The content of the data item referenced by data-name-5 is not updated by the MCS other than as part of the execution of a RECEIVE statement.
-- `1985-GR-XIV.2.2.4-9` [§1985:XIV.2.2.4 GR9](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr9): During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-6, the time at which it recognized that the message was complete in the form 'HHMMSSTT' (hours, minutes, seconds, hundredths of a second). The content of the data item referenced by data-name-6 is not updated by the MCS other than as part of the execution of a RECEIVE statement.
-- `1985-GR-XIV.2.2.4-10` [§1985:XIV.2.2.4 GR10](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr10): During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-7, the symbolic name of the communication terminal that is the source of the message being transferred. This symbolic name must follow the rules for the formation of system-names. However, if the symbolic name of the communication terminal is not known to the MCS, the content of the data item referenced by data-name-7 will contain spaces.
-- `1985-GR-XIV.2.2.4-11` [§1985:XIV.2.2.4 GR11](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr11): The MCS indicates via the content of the data item referenced by data-name-8 the number of character positions filled as a result of the execution of the RECEIVE statement. (See page XIV-23, The RECEIVE Statement.)
-- `1985-GR-XIV.2.2.4-12` [§1985:XIV.2.2.4 GR12](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr12): The content of the data item referenced by data-name-9 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules: a. When the RECEIVE MESSAGE phrase is specified, then: 1\) If an end of group has been detected, the content of the data item referenced by data-name-9 is set to 3; 2\) If an end of message has been detected, the content of the data item referenced by data-name-9 is set to 2; 3\) If less than a message is transferred, the content of the data item referenced by data-name-9 is set to 0. b. When the RECEIVE SEGMENT phrase is specified, then: 1\) If an end of group has been detected, the content of the data item referenced by data-name-9 is set to 3; 2\) If an end of message has been detected, the content of the data item referenced by data-name-9 is set to 2; 3\) If an end of segment has been detected, the content of the data item referenced by data-name-9 is set to 1; 4\) If less than a message segment is transferred, the content of the data item referenced by data-name-9 is set to 0. c. When more than one of the above conditions is satisfied simultaneously, the rule first satisfied in the order listed determines the content of the data item referenced by data-name-9.
-- `1985-GR-XIV.2.2.4-13` [§1985:XIV.2.2.4 GR13](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr13): The content of the data item referenced by data-name-10 indicates the status condition of the previously executed RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT, or DISABLE INPUT statement. The actual association between the content of the data item referenced by data-name-10 and the status condition itself is defined in table 1 on page XIV-15.
-- `1985-GR-XIV.2.2.4-14` [§1985:XIV.2.2.4 GR14](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr14): The content of the data item referenced by data-name-11 indicates the number of messages that exist in a queue, sub-queue-1, ... . The MCS updates the content of the data item referenced by data-name-11 only as part of the execution of an ACCEPT MESSAGE COUNT statement. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-GR-XIV.2.2.4-15` [§1985:XIV.2.2.4 GR15](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr15): The nature of the output CD information is such that it is not sent to the terminal, but constitutes the communication between the program and the MCS about the message being handled.
-- `1985-GR-XIV.2.2.4-16` [§1985:XIV.2.2.4 GR16](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr16): In level 1 a record area of 23 contiguous character positions is allocated for each output CD. In level 2 a record area of contiguous character positions is allocated for each output CD according to the following formula: (10 plus (13 times integer-1)). The implicit description of this record area is: a. The DESTINATION COUNT clause defines data-name-1 as the name of a data item whose implicit description is that of an integer, without an operational sign, occupying character positions 1 through 4 in the record. b. The TEXT LENGTH clause defines data-name-2 as the name of an elementary data item whose implicit description is that of an integer of 4 digits, without an operational sign, occupying character positions 5 through 8 in the record. c. The STATUS KEY clause defines data-name-3 to be an elementary alphanumeric data item of 2 characters occupying positions 9 and 10 in the record. d. Character positions 11 through 23 and every set of 13 characters thereafter will form table items of the following description: 1\) The ERROR KEY clause defines data-name-4 as the name of an elementary alphanumeric data item of 1 character. 2\) The SYMBOLIC DESTINATION clause defines data-name-5 as the name of an elementary alphanumeric data item of 12 characters. Use of the above clauses results in a record whose implicit description is equivalent to the following: \| &lt;u&gt;IMPLICIT DESCRIPTION&lt;/u&gt; \| &lt;u&gt;COMMENT&lt;/u&gt; \| \|---\|---\| \| 01 data-name-0. \| \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-1 PICTURE 9(4). \| DESTINATION COUNT \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-2 PICTURE 9(4). \| TEXT LENGTH \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name-3 PICTURE XX. \| STATUS KEY \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;02 data-name OCCURS integer-1 TIMES. \| DESTINATION TABLE \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;03 data-name-4 PICTURE X. \| ERROR KEY \| \| &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;03 data-name-5 PICTURE X(12). \| SYMBOLIC DESTINATION \| NOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.
-- `1985-GR-XIV.2.2.4-17` [§1985:XIV.2.2.4 GR17](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr17): During the execution of a SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement, the content of the data item referenced by data-name-1 will indicate to the MCS the number of symbolic destinations that are to be used from the area referenced by data-name-5. The MCS finds the first symbolic destination name in the first occurrence of the area referenced by data-name-5, the second symbolic destination name in the second occurrence of the area referenced by data-name-5, ... , up to and including the occurrence of the area referenced by data-name-5 indicated by the content of data-name-1. If during the execution of a SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement the value of the data item referenced by data-name-1 is outside the range of 1 through integer-1, an error condition is indicated, no action is taken for any destination, and the execution of the SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement is terminated.
-- `1985-GR-XIV.2.2.4-18` [§1985:XIV.2.2.4 GR18](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr18): It is the responsibility of the user to insure that the value of the data item referenced by data-name-1 is valid at the time of execution of the SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement.
-- `1985-GR-XIV.2.2.4-19` [§1985:XIV.2.2.4 GR19](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr19): As part of the execution of a SEND statement, the MCS will interpret the content of the data item referenced by data-name-2 to be the user's indication of the number of leftmost character positions of the data item referenced by the identifier in the associated SEND statement from which data is to be transferred. (See page XIV-26, The SEND Statement.)
-- `1985-GR-XIV.2.2.4-20` [§1985:XIV.2.2.4 GR20](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr20): Each occurrence of the data item referenced by data-name-5 contains a symbolic destination name previously known to the MCS. These symbolic destination names must follow the rules for the formation of system-names.
-- `1985-GR-XIV.2.2.4-21` [§1985:XIV.2.2.4 GR21](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr21): The content of the data item referenced by data-name-3, indicates the status condition of the previously executed SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement. The actual association between the content of the data item referenced by data-name-3 and the status condition itself is defined in the table on page XIV-15.
-- `1985-GR-XIV.2.2.4-22` [§1985:XIV.2.2.4 GR22](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr22): If, during execution of a DISABLE OUTPUT, ENABLE OUTPUT, PURGE, or SEND statement, the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and the content of each occurrence of data-name-4, up to and including the occurrence specified by the content of data-name-1, are updated. The actual association between the content of the data item referenced by data-name-4 and the error condition itself is defined in the table on page XIV-16. &lt;u&gt;FORMAT 3&lt;/u&gt;:
-- `1985-GR-XIV.2.2.4-23` [§1985:XIV.2.2.4 GR23](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr23): The input-output CD information constitutes the communication between the MCS and the program about the message being handled. This information does not come from the terminal as part of the message.
-- `1985-GR-XIV.2.2.4-24` [§1985:XIV.2.2.4 GR24](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr24): For each input-output CD, a record area of 33 contiguous character positions is allocated. This record area is defined to the MCS as follows: a. The MESSAGE DATE clause defines data-name-1 as the name of a data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 1 through 6 in the record. b. The MESSAGE TIME clause defines data-name-2 as the name of a data item whose implicit description is that of an integer of 8 digits, without an operational sign, occupying character positions 7 through 14 in the record. c. The SYMBOLIC TERMINAL clause defines data-name-3 as the name of an elementary alphanumeric data item of 12 characters occupying positions 15 through 26 in the record. d. The TEXT LENGTH clause defines data-name-4 as the name of an elementary data item whose implicit description is that of an integer of 4 digits, without an operational sign, occupying character positions 27 through 30 in the record. e. The END KEY clause defines data-name-5 as the name of an elementary alphanumeric data item of 1 character occupying position 31 in the record. f. The STATUS KEY clause defines data-name-6 as the name of an elementary alphanumeric data item of 2 characters occupying positions 32 and 33 in the record. The second option may be used to replace the above clauses by a series of data-names which, taken in order, correspond to the data-names defined by these clauses. Use of either option results in a record whose implicit description is equivalent to the following: &lt;pre style="line-height:1"&gt; &lt;u&gt;IMPLICIT DESCRIPTION&lt;/u&gt; &lt;u&gt;COMMENT&lt;/u&gt; 01 data-name-0. 02 data-name-1 PICTURE 9(6). MESSAGE DATE 02 data-name-2 PICTURE 9(8). MESSAGE TIME 02 data-name-3 PICTURE X(12). SYMBOLIC TERMINAL 02 data-name-4 PICTURE 9(4). TEXT LENGTH 02 data-name-5 PICTURE X. END KEY 02 data-name-6 PICTURE XX. STATUS KEY &lt;/pre&gt; NOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.
-- `1985-GR-XIV.2.2.4-25` [§1985:XIV.2.2.4 GR25](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr25): When a program is scheduled by the MCS to process a message, the first RECEIVE statement referencing the input-output CD with the INITIAL clause returns the actual message that caused the program to be scheduled.
-- `1985-GR-XIV.2.2.4-26` [§1985:XIV.2.2.4 GR26](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr26): Data-name-1 has the format 'YYMMDD' (year, month, day). Its content represents the date on which the MCS recognizes that the message is complete. The content of the data item referenced by data-name-1 is updated only by the MCS as part of the execution of a RECEIVE statement.
-- `1985-GR-XIV.2.2.4-27` [§1985:XIV.2.2.4 GR27](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr27): Data-name-2 has the format 'HHMMSSTT' (hours, minutes, seconds, hundredths of a second) and its content represents the time at which the MCS recognizes that the message is complete. The content of the data item referenced by data-name-2 is updated only by the MCS as part of the execution of the RECEIVE statement.
-- `1985-GR-XIV.2.2.4-28` [§1985:XIV.2.2.4 GR28](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr28): Whenever a program is scheduled by the MCS to process a message, that program establishes a run unit and the symbolic name of the communication terminal that is the source of the message that invoked this program is placed in the data item referenced by data-name-3 of the input-output CD associated with the INITIAL clause as applicable. This symbolic name must follow the rules for the formation of system-names. In all other cases, the content of the data item referenced by data-name-3 of the input-output CD associated with the INITIAL clause is initialized to spaces. The symbolic name is inserted, or the initialization to spaces is completed, prior to the execution of the first Procedure Division statement.
-- `1985-GR-XIV.2.2.4-29` [§1985:XIV.2.2.4 GR29](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr29): If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.
-- `1985-GR-XIV.2.2.4-30` [§1985:XIV.2.2.4 GR30](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr30): When the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS, the content of the data item referenced by data-name-3 must not be changed by the program. If this content is changed, the execution of any statement referencing cd-name-1 is unsuccessful, and the data item referenced by data-name-6 is set to indicate unknown source or destination, as applicable. (See table on page XIV-15.)
-- `1985-GR-XIV.2.2.4-31` [§1985:XIV.2.2.4 GR31](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr31): For an input-output CD without the INITIAL clause, or for an input-output CD with the INITIAL clause when the program is not scheduled by the MCS, the program must specify the symbolic name of the source or destination in data-name-3 prior to the execution of the first statement referencing cd-name-1. After executing the first statement referencing cd-name-1, the content of the data item referenced by data-name-3 must not be changed by the program. If this content is changed, the execution of any statement referencing cd-name-1 is unsuccessful, and the data item referenced by data-name-6 is set to indicate unknown source or destination, as applicable. (See table on page XIV-15.)
-- `1985-GR-XIV.2.2.4-32` [§1985:XIV.2.2.4 GR32](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr32): The MCS indicates, through the content of the data item referenced by data-name-4, the number of character positions filled as a result of the execution of the RECEIVE statement. (See page XIV-23, The RECEIVE Statement.) As part of the execution of a SEND statement, the MCS interprets the content of the data item referenced by data-name-4 as the user's indication of the number of leftmost character positions of the data item referenced by the associated SEND identifier from which data is transferred. (See page XIV-26, The SEND Statement.)
-- `1985-GR-XIV.2.2.4-33` [§1985:XIV.2.2.4 GR33](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr33): The content of the data item referenced by data-name-5 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules: a. When the RECEIVE MESSAGE phrase is specified: 1\) If an end of group has been detected, the content of the data item referenced by data-name-5 is set to 3; 2\) If an end of message has been detected, the content of the data item referenced by data-name-5 is set to 2; 3\) If less than a message is transferred, the content of the data item referenced by data-name-5 is set to 0. b. When the RECEIVE SEGMENT phrase is specified: 1\) If an end of group has been detected, the content of the data item referenced by data-name-5 is set to 3; 2\) If an end of message has been detected, the content of the data item referenced by data-name-5 is set to 2; 3\) If an end of segment has been detected, the content of the data item referenced by data-name-5 is set to 1; 4\) If less than a message segment is transferred, the content of the data item referenced by data-name-5 is set to 0. c. When more than one of the conditions is satisfied simultaneously, the rule first satisfied in the order listed determines the content of the data item referenced by data-name-5.
-- `1985-GR-XIV.2.2.4-34` [§1985:XIV.2.2.4 GR34](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr34): The content of the data item referenced by data-name-6 indicates the status condition of the previously executed DISABLE, ENABLE, PURGE, RECEIVE, or SEND statement. The actual association between the content of the data item referenced by data-name-6 and the status condition itself is defined in table 1 on page XIV-15.
-- `1985-GR-XIV.2.2.5-T1` [§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5): RECEIVE SEND input-output-cd SEND output-cd PURGE&lt;sup&gt;2&lt;/sup&gt; ACCEPT MESSAGE COUNT ENABLE INPUT&lt;sup&gt;2&lt;/sup&gt; ENABLE INPUT/I-O TERMINAL&lt;sup&gt;2&lt;/sup&gt; ENABLE OUTPUT&lt;sup&gt;2&lt;/sup&gt; DISABLE INPUT&lt;sup&gt;2&lt;/sup&gt; DISABLE INPUT/I-O TERMINAL&lt;sup&gt;2&lt;/sup&gt; DISABLE OUTPUT&lt;sup&gt;2&lt;/sup&gt; Status Key Value X X X X X X X X X X X 00 No error detected. Action completed. X X 10 One or more destinations disabled. Action completed. (See page XIV-16, Error Key Values.) X 10 Destination disabled. No action taken. X X X X X X 15 Symbolic source, or one or more queues or destinations already disabled/enabled.&lt;sup&gt;2&lt;/sup&gt; (See page XIV-16, Error Key Values.) X X X X X 20 One or more destinations unknown. Action completed for known destinations. (See page XIV-16, Error Key Values.) X X X X 20 One or more queues or subqueues unknown. No action taken. X X X 21 Symbolic source is unknown. No action taken. X X X X 30 Destination count invalid. No action taken. X X X X X X 40 Password invalid. No enabling/disabling action taken. X X 50 Text length exceeds size of identifier-1. X X 60 Portion requested to be sent has text length of zero or identifier-1 absent. No action taken. X 65 Output queue capacity exceeded. (See page XIV-16, Error Key Values.) X 70 One or more destinations do not have portions associated with them. Action completed for other destinations.&lt;sup&gt;2&lt;/sup&gt; X X X X X X 80 A combination of at least two status key conditions 10, 15, and 20 have occurred. (See page XIV-16, Error Key Values.) 9x Implementor-defined status
-- `1985-GR-XIV.2.2.5-p1` [§1985:XIV.2.2.5 p1](../../../../standard/1985/section-xiv/#xiv-2-2-5-p1): Table 1 on page XIV-15 indicates the possible contents of the data items referenced by data-name-10 for format 1, by data-name-3 for format 2, and by data-name-6 for format 3 at the completion of each statement shown. An 'X' on a line in a statement column indicates that the associated status key value shown for that line is possible for that statement. The symbol &lt;sup&gt;2&lt;/sup&gt; indicates a level 2 element that is not available in level 1.
-- `1985-GR-XIV.2.2.6-T2` [§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6): SEND PURGE² ENABLE OUTPUT² DISABLE OUTPUT² Error Key Value X X X X 0 No error. X X X X 1 Symbolic destination unknown. X X 2 Symbolic destination disabled. X 4 No partial message with referenced symbolic destination.² X X 5 Symbolic destination already enabled/disabled.² X 6 Output queue capacity exceeded. 7-9 Reserved for future use. A-Z Implementor-defined condition.
-- `1985-GR-XIV.2.2.6-p1` [§1985:XIV.2.2.6 p1](../../../../standard/1985/section-xiv/#xiv-2-2-6-p1): Table 2 below indicates the possible content of the data item referenced by data-name-4 for format 2 at the completion of each statement shown. An 'X' on a line in a statement column indicates that the associated error key value shown for that line is possible for that statement. The symbol ² indicates a level 2 element that is not available in level 1.
+The clauses of Formats 1 and 3 may be written in any order, except the INITIAL clause
+([§1985:XIV.2.2.3 SR3](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr3)), and the clauses of Format 2 in any order
+([§1985:XIV.2.2.3 SR7](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr7)). The data-names a CD entry defines must be
+unique within it ([§1985:XIV.2.2.3 SR6](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr6) for Format 1,
+[§1985:XIV.2.2.3 SR10](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr10) for Format 2,
+[§1985:XIV.2.2.3 SR15](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr15) for Format 3). In the series of
+data-names of Formats 1 and 3, the reserved word FILLER may replace any data-name.
+
+### The INITIAL clause and scheduled programs
+
+The INITIAL clause marks the CD through which a program that the MCS schedules receives the message that caused the
+scheduling. Only one CD entry of a program may carry it, and a program whose Procedure Division header has a USING
+phrase may not use it ([§1985:XIV.2.2.3 SR2](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr2)).
+
+- **Input CD.** When the MCS schedules the program, it places the names of the queue structure that caused the
+  scheduling in the queue and sub-queue fields of the INITIAL CD before the first Procedure Division statement runs; in
+  all other cases those fields are set to spaces. A later RECEIVE that names the same queue structure returns that
+  message, and only then is the rest of the CD updated
+  ([§1985:XIV.2.2.4 GR6](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr6)). If the MCS tries to schedule a program
+  that has no INITIAL clause, the results are undefined
+  ([§1985:XIV.2.2.4 GR7](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr7)).
+- **Input-output CD.** When the MCS schedules the program, it places the name of the terminal that sent the message in
+  the SYMBOLIC TERMINAL field before the first statement runs; in all other cases the field is set to spaces
+  ([§1985:XIV.2.2.4 GR28](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr28)). The first RECEIVE that references the
+  CD returns the message that caused the scheduling
+  ([§1985:XIV.2.2.4 GR25](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr25)). The program must not change the
+  terminal name; if it does, every statement that references the CD is unsuccessful and the status key reports an
+  unknown source or destination ([§1985:XIV.2.2.4 GR30](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr30)). An
+  attempt to schedule a program with no INITIAL clause has undefined results
+  ([§1985:XIV.2.2.4 GR29](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr29)).
+
+For an input-output CD without INITIAL, or with INITIAL when the MCS did not schedule the program, the program moves the
+terminal's symbolic name to the SYMBOLIC TERMINAL field before the first statement that references the CD, and must not
+change it afterwards; a change makes every later statement on the CD unsuccessful with the unknown source or
+destination status ([§1985:XIV.2.2.4 GR31](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr31)).
+
+### Format 1: the input CD
+
+The record area of an input CD has 87 character positions
+([§1985:XIV.2.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr2)). Its implicit description is:
+
+| Positions | Implicit description | Named by | What it holds |
+|---|---|---|---|
+| 1–12 | `02 data-name-1 PICTURE X(12).` | SYMBOLIC QUEUE | the queue |
+| 13–24 | `02 data-name-2 PICTURE X(12).` | SYMBOLIC SUB-QUEUE-1 | the first sub-queue |
+| 25–36 | `02 data-name-3 PICTURE X(12).` | SYMBOLIC SUB-QUEUE-2 | the second sub-queue |
+| 37–48 | `02 data-name-4 PICTURE X(12).` | SYMBOLIC SUB-QUEUE-3 | the third sub-queue |
+| 49–54 | `02 data-name-5 PICTURE 9(6).` | MESSAGE DATE | YYMMDD |
+| 55–62 | `02 data-name-6 PICTURE 9(8).` | MESSAGE TIME | HHMMSSTT |
+| 63–74 | `02 data-name-7 PICTURE X(12).` | SYMBOLIC SOURCE | the source terminal |
+| 75–78 | `02 data-name-8 PICTURE 9(4).` | TEXT LENGTH | characters received |
+| 79 | `02 data-name-9 PICTURE X.` | END KEY | 0, 1, 2 or 3 |
+| 80–81 | `02 data-name-10 PICTURE XX.` | STATUS KEY | the status of the last statement |
+| 82–87 | `02 data-name-11 PICTURE 9(6).` | MESSAGE COUNT | messages in the queue |
+
+The fields work as follows:
+
+- **Queue and sub-queues.** They hold symbolic names of a queue and its sub-queues. Each name follows the rules for
+  system-names and must already be defined to the MCS
+  ([§1985:XIV.2.2.4 GR4](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr4)). A sub-queue field that is not in use
+  must contain spaces ([§1985:XIV.2.2.4 GR3](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr3)). Before a RECEIVE,
+  the queue field must name a queue; the sub-queue fields may name sub-queues or hold spaces, and when a level is named
+  every higher level must be named too. If you name fewer levels than the queue has, the MCS chooses the next message
+  from within what you named. After the RECEIVE, the four fields name every level of the queue structure the message
+  came from ([§1985:XIV.2.2.4 GR5](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr5)).
+- **Message date and time.** A RECEIVE stores the date (YYMMDD) and the time (HHMMSSTT, to hundredths of a second) at
+  which the MCS recognized that the message was complete. Nothing else changes them
+  ([§1985:XIV.2.2.4 GR8](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr8),
+  [§1985:XIV.2.2.4 GR9](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr9)).
+- **Symbolic source.** A RECEIVE stores the symbolic name of the terminal that sent the message, or spaces when the MCS
+  does not know it ([§1985:XIV.2.2.4 GR10](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr10)).
+- **Text length.** A RECEIVE stores the number of character positions it filled
+  ([§1985:XIV.2.2.4 GR11](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr11)).
+- **End key.** Only a RECEIVE sets it ([§1985:XIV.2.2.4 GR12](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr12)).
+  With the MESSAGE phrase it is 3 at the end of a group, 2 at the end of a message, and 0 when less than a message was
+  transferred. With the SEGMENT phrase it is 3 at the end of a group, 2 at the end of a message, 1 at the end of a
+  segment, and 0 when less than a segment was transferred. When several conditions hold at once, the first in that
+  order decides.
+- **Status key.** It reports the status of the last RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT or DISABLE INPUT
+  statement on the CD, with the values of Table 1 below
+  ([§1985:XIV.2.2.4 GR13](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr13)).
+- **Message count.** It holds the number of messages in the queue or sub-queue. The MCS updates it only when an
+  ACCEPT MESSAGE COUNT statement runs ([§1985:XIV.2.2.4 GR14](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr14)).
+
+### Format 2: the output CD
+
+The record area of an output CD has 23 character positions in level 1. In level 2 it has 10 plus 13 times integer-1
+positions, where integer-1 is the number of occurrences that the DESTINATION TABLE clause gives
+([§1985:XIV.2.2.4 GR16](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr16)). Its implicit description is:
+
+| Positions | Implicit description | Named by |
+|---|---|---|
+| 1–4 | `02 data-name-1 PICTURE 9(4).` | DESTINATION COUNT |
+| 5–8 | `02 data-name-2 PICTURE 9(4).` | TEXT LENGTH |
+| 9–10 | `02 data-name-3 PICTURE XX.` | STATUS KEY |
+| 11 onward | `02 data-name OCCURS integer-1 TIMES.` | DESTINATION TABLE |
+| | `03 data-name-4 PICTURE X.` | ERROR KEY |
+| | `03 data-name-5 PICTURE X(12).` | SYMBOLIC DESTINATION |
+
+Without the DESTINATION TABLE clause there is one error key and one symbolic destination, and you reference them without
+subscripts ([§1985:XIV.2.2.3 SR11](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr11)). With it, you reference the
+error key and the symbolic destination only with a subscript
+([§1985:XIV.2.2.3 SR12](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr12)).
+
+- **Destination count.** During a SEND, PURGE, ENABLE OUTPUT or DISABLE OUTPUT it tells the MCS how many occurrences of
+  the symbolic destination to use, from the first. A value outside 1 through integer-1 is an error: no action is taken
+  for any destination and the statement ends
+  ([§1985:XIV.2.2.4 GR17](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr17)). Keeping the value valid is your
+  responsibility ([§1985:XIV.2.2.4 GR18](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr18)). In level 1 the value
+  must be 1; level 2 sets no limit beyond the table's size
+  ([§1985:XIV.2.2.3 SR13](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr13)).
+- **Text length.** A SEND transfers that many leftmost characters of its FROM item
+  ([§1985:XIV.2.2.4 GR19](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr19)).
+- **Symbolic destination.** Each occurrence holds the name of a destination the MCS knows, formed by the rules for
+  system-names ([§1985:XIV.2.2.4 GR20](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr20)).
+- **Status key.** It reports the status of the last SEND, PURGE, ENABLE OUTPUT or DISABLE OUTPUT statement on the CD,
+  with the values of Table 1 ([§1985:XIV.2.2.4 GR21](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr21)).
+- **Error key.** When the MCS finds an error during a DISABLE OUTPUT, ENABLE OUTPUT, PURGE or SEND, it updates the status
+  key and the error key of every occurrence up to the destination count, with the values of Table 2
+  ([§1985:XIV.2.2.4 GR22](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr22)).
+
+### Format 3: the input-output CD
+
+The record area of an input-output CD has 33 character positions
+([§1985:XIV.2.2.4 GR24](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr24)):
+
+| Positions | Implicit description | Named by |
+|---|---|---|
+| 1–6 | `02 data-name-1 PICTURE 9(6).` | MESSAGE DATE |
+| 7–14 | `02 data-name-2 PICTURE 9(8).` | MESSAGE TIME |
+| 15–26 | `02 data-name-3 PICTURE X(12).` | SYMBOLIC TERMINAL |
+| 27–30 | `02 data-name-4 PICTURE 9(4).` | TEXT LENGTH |
+| 31 | `02 data-name-5 PICTURE X.` | END KEY |
+| 32–33 | `02 data-name-6 PICTURE XX.` | STATUS KEY |
+
+- **Message date and time.** A RECEIVE stores them, as for an input CD; nothing else updates them
+  ([§1985:XIV.2.2.4 GR26](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr26),
+  [§1985:XIV.2.2.4 GR27](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr27)).
+- **Symbolic terminal.** It names the one terminal the CD talks to (see the INITIAL clause above).
+- **Text length.** A RECEIVE stores the number of positions it filled; a SEND transfers that many leftmost characters of
+  its FROM item ([§1985:XIV.2.2.4 GR32](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr32)).
+- **End key.** A RECEIVE sets it by the same rules as for an input CD
+  ([§1985:XIV.2.2.4 GR33](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr33)).
+- **Status key.** It reports the status of the last DISABLE, ENABLE, PURGE, RECEIVE or SEND statement on the CD
+  ([§1985:XIV.2.2.4 GR34](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr34)).
+
+### Status key values
+
+Table 1 ([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)) gives the values the status key can
+hold after each statement: data-name-10 of Format 1, data-name-3 of Format 2 and data-name-6 of Format 3. The standard
+prints it with one column per statement and an X where a value is possible
+([§1985:XIV.2.2.5 p1](../../../../standard/1985/section-xiv/#xiv-2-2-5-p1)); the table below lists the same marks by
+value. The statements marked ² are level 2 elements.
+
+| Value | Meaning | Possible after |
+|---|---|---|
+| 00 | No error detected. Action completed. | every statement of the table |
+| 10 | One or more destinations disabled. Action completed. | SEND (output CD), PURGE² |
+| 10 | Destination disabled. No action taken. | SEND (input-output CD) |
+| 15 | Symbolic source, or one or more queues or destinations already disabled/enabled. | ENABLE² and DISABLE² in each form (INPUT, INPUT TERMINAL or I-O TERMINAL, OUTPUT) |
+| 20 | One or more destinations unknown. Action completed for known destinations. | SEND (either CD), PURGE², ENABLE OUTPUT², DISABLE OUTPUT² |
+| 20 | One or more queues or subqueues unknown. No action taken. | RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT², DISABLE INPUT² |
+| 21 | Symbolic source is unknown. No action taken. | RECEIVE, ENABLE and DISABLE INPUT TERMINAL or I-O TERMINAL² |
+| 30 | Destination count invalid. No action taken. | SEND (output CD), PURGE², ENABLE OUTPUT², DISABLE OUTPUT² |
+| 40 | Password invalid. No enabling/disabling action taken. | ENABLE² and DISABLE² in each form |
+| 50 | Text length exceeds size of identifier-1. | SEND (either CD) |
+| 60 | Portion requested to be sent has text length of zero or identifier-1 absent. No action taken. | SEND (either CD) |
+| 65 | Output queue capacity exceeded. | SEND (output CD) |
+| 70 | One or more destinations do not have portions associated with them. Action completed for other destinations. | PURGE² |
+| 80 | A combination of at least two status key conditions 10, 15, and 20 have occurred. | SEND (output CD), PURGE², ENABLE INPUT², ENABLE OUTPUT², DISABLE INPUT², DISABLE OUTPUT² |
+| 9x | Implementor-defined status | (any) |
+
+### Error key values
+
+Table 2 ([§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)) gives the values an error key of
+Format 2 can hold after each statement, in the same form
+([§1985:XIV.2.2.6 p1](../../../../standard/1985/section-xiv/#xiv-2-2-6-p1)):
+
+| Value | Meaning | Possible after |
+|---|---|---|
+| 0 | No error. | SEND, PURGE², ENABLE OUTPUT², DISABLE OUTPUT² |
+| 1 | Symbolic destination unknown. | SEND, PURGE², ENABLE OUTPUT², DISABLE OUTPUT² |
+| 2 | Symbolic destination disabled. | SEND, PURGE² |
+| 4 | No partial message with referenced symbolic destination.² | PURGE² |
+| 5 | Symbolic destination already enabled/disabled.² | ENABLE OUTPUT², DISABLE OUTPUT² |
+| 6 | Output queue capacity exceeded. | SEND |
+| 7–9 | Reserved for future use. | |
+| A–Z | Implementor-defined condition. | |
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -166,7 +323,28 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+How WiseOwl COBOL's MCS fills the fields the standard leaves open:
 
+- **Names.** A queue, source, destination or terminal is known to the MCS when `mcs.json` defines it (see the user
+  guide's [communication facility](../../../../user-guide/communication/) page). With no `mcs.json`, every name is
+  unknown, so a statement reports status 20 or 21.
+- **Status key 9x.** `91` means `mcs.json` cannot be used, `92` that the host refuses the MCS's files or cannot lock
+  them, and `93` that the MCS's store refused the statement and cannot tell whether it took effect. Status 91 and 92 take
+  no action. No error key value A–Z is defined.
+- **Scheduling.** WiseOwl COBOL starts no program itself. A process that starts a program for the MCS sets the
+  environment variable `WISEOWL_COBOL_MCS_SCHEDULED` to the queue's levels separated by `/`, or to the terminal's name;
+  the INITIAL CD then holds those names. A program scheduled without an INITIAL clause runs as any other program, and the
+  message stays queued (**DRV-1985-GR-XIV.2.2.4-7**, **DRV-1985-GR-XIV.2.2.4-29**).
+- **A changed terminal name.** The first statement on an input-output CD fixes its SYMBOLIC TERMINAL, whatever that
+  statement's status. While the program holds a different name there, each statement is unsuccessful (SEND with status
+  20; RECEIVE, PURGE, ENABLE and DISABLE I-O TERMINAL with status 21); moving the fixed name back makes them succeed
+  again.
+- **The source of a message.** The symbolic source is a source or terminal of the definitions; any other name is
+  unknown to the MCS, and the field holds spaces.
+- **FILLER.** FILLER may replace a member of the series of data-names. A clause names a data-name, and FILLER there is
+  refused (COBOL6169); omit the clause instead.
+- **An invalid destination count** is status 30 and names no occurrence, so no error key is written
+  (**DRV-1985-GR-XIV.2.2.4-18**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -232,8 +410,102 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+An output CD with no clauses must be followed by a level 01 entry
+([§1985:XIV.2.2.3 SR8](../../../../standard/1985/section-xiv/#xiv-2-2-3-sr8)). This one names the 23 positions of the
+level 1 layout ([§1985:XIV.2.2.4 GR16](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr16)). The SEND names a
+destination the MCS does not know (no `mcs.json` defines one), so the MCS stores status key 20 and error key 1
+([§1985:XIV.2.2.4 GR22](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr22), Tables 1 and 2). Displaying the whole
+record shows each field in its place: the destination count `0001`, the text length `0005`, the status `20`, the error
+key `1` and the destination name.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CDOUTREC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OUT-TEXT                PIC X(5) VALUE "HELLO".
+       COMMUNICATION SECTION.
+       CD  TO-MCS FOR OUTPUT.
+       01  OUT-AREA.
+           02  DEST-COUNT          PIC 9(4).
+           02  OUT-LENGTH          PIC 9(4).
+           02  OUT-STATUS          PIC XX.
+           02  OUT-ERROR           PIC X.
+           02  DEST-NAME           PIC X(12).
+       PROCEDURE DIVISION.
+       SEND-TO-AN-UNKNOWN-NAME.
+           MOVE 1 TO DEST-COUNT.
+           MOVE 5 TO OUT-LENGTH.
+           MOVE "NOWHERE" TO DEST-NAME.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY OUT-AREA.
+           STOP RUN.
+```
+
+```text
+00010005201NOWHERE
+```
+
+The next program names the fields of an input CD with the second option, a series of eleven data-names in the order of
+the clauses ([§1985:XIV.2.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr2)). Its first paragraph writes
+the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty
+directory: the MCS keeps its state in `mcs.store` from one run to the next). It defines a source `DESK1` and a queue `ORDERS` that holds one message from `DESK1`, completed on 31 December 1986 at
+23:59:59.00. The RECEIVE stores the five characters of the message, the source's name
+([§1985:XIV.2.2.4 GR10](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr10)), the date and time the message was
+complete ([§1985:XIV.2.2.4 GR8](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr8),
+[§1985:XIV.2.2.4 GR9](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr9)), the text length
+([§1985:XIV.2.2.4 GR11](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr11)), end key 2 for the end of a message
+([§1985:XIV.2.2.4 GR12](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr12)) and status 00.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CDSERIES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-AREA            PIC X(5).
+       COMMUNICATION SECTION.
+       CD  FROM-MCS FOR INPUT
+           IN-QUEUE IN-SUB-1 IN-SUB-2 IN-SUB-3 IN-DATE IN-TIME
+           IN-SOURCE IN-LENGTH IN-END IN-STATUS IN-COUNT.
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""sources"": [{""name"": ""DESK1""}]," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""queues"": [{""name"": ""ORDERS""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""messages"": [{""segments"":" TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " [""HELLO""], ""source"": ""DESK1""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""date"": ""861231"", ""time"":" TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""23595900""}]}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       RECEIVE-ONE-MESSAGE.
+           MOVE "ORDERS" TO IN-QUEUE.
+           MOVE SPACES TO IN-SUB-1 IN-SUB-2 IN-SUB-3.
+           RECEIVE FROM-MCS MESSAGE INTO MESSAGE-AREA.
+           DISPLAY MESSAGE-AREA " FROM " IN-SOURCE.
+           DISPLAY "DATE " IN-DATE " TIME " IN-TIME.
+           DISPLAY "LENGTH " IN-LENGTH " END KEY " IN-END
+               " STATUS " IN-STATUS.
+           STOP RUN.
+```
+
+```text
+HELLO FROM DESK1
+DATE 861231 TIME 23595900
+LENGTH 0005 END KEY 2 STATUS 00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

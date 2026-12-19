@@ -11,38 +11,50 @@ Defined in Nucleus module ([§1985:VI.5.2](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Working-Storage Section describes the data a program keeps for itself: counters, switches, work areas, tables and
+constants that are not part of any file. A program uses it for every item it creates and processes internally, and it
+gives each item its starting value with the [VALUE clause](../value-clause/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+The section's text gives its format ([§1985:VI.5.2](../../../../standard/1985/section-vi-5/#vi-5-2)):
+
+<pre style="line-height:1">
+<u>WORKING-STORAGE</u> <u>SECTION</u>.
+
+┌77-level-description-entry ┐
+│                           │ …
+└record-description-entry   ┘
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Where it is and what it holds.** The Working-Storage Section is in the Data Division. It describes records and
+subordinate data items that are not part of data files ([§1985:VI.5.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-p1)). It follows the File Section, when there is
+one (see [Data Division structure](../data-division-structure/)).
 
-**General rules**
+**Noncontiguous items (level 77).** Items that bear no hierarchical relationship to one another and are not
+subdivided need not be grouped into records. Each is a noncontiguous elementary item, defined in its own data
+description entry that begins with the special level-number 77 ([§1985:VI.5.2.1 p1](../../../../standard/1985/section-vi-5/#vi-5-2-1-p1)). Such an entry requires three
+things ([§1985:VI.5.2.1 p2](../../../../standard/1985/section-vi-5/#vi-5-2-1-p2)): the level-number 77; a data-name ([§1985:VI.5.2.1 SR2](../../../../standard/1985/section-vi-5/#vi-5-2-1-sr2)); and the PICTURE clause or
+the USAGE IS INDEX clause. Other clauses are optional.
 
-- `1985-GR-VI.5.2-p1` [§1985:VI.5.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-p1): The Working-Storage Section is located in the Data Division of a source program. The Working-Storage Section describes records and subordinate data items which are not part of data files.
+**Records.** Items that bear a definite hierarchical relationship to one another are grouped into records by the
+rules for record descriptions. An item that is related to no other may be described as a record that is a single
+elementary item. Every clause that a record description in the File Section can use, a record description in the
+Working-Storage Section can use too ([§1985:VI.5.2.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-2-p1)).
 
-**Syntax rules**
+**Record description structure.** A record description is a set of data description entries. Each entry is a
+level-number, then the data-name or FILLER clause if one is written, then the clauses the item needs. Which clauses
+an entry may have depends on whether subordinate entries follow it ([§1985:VI.5.2.3 p1](../../../../standard/1985/section-vi-5/#vi-5-2-3-p1)); see
+[level-number](../level-number/) and the [data description entry](../data-description-entry/).
 
-- `1985-SR-VI.5.2.1-p2` [§1985:VI.5.2.1 p2](../../../../standard/1985/section-vi-5/#vi-5-2-1-p2): The following data clauses are required in each data description entry:
-- `1985-SR-VI.5.2.1-2` [§1985:VI.5.2.1 SR2](../../../../standard/1985/section-vi-5/#vi-5-2-1-sr2): 2. data-name
-
-**General rules**
-
-- `1985-GR-VI.5.2.1-p1` [§1985:VI.5.2.1 p1](../../../../standard/1985/section-vi-5/#vi-5-2-1-p1): Items and constants in working storage which bear no hierarchical relationship to one another need not be grouped into records, provided they do not need to be further subdivided. Instead, they are classified and defined as noncontiguous elementary items. Each of these items is defined in a separate data description entry which begins with the special level-number, 77.
-
-**Syntax rules**
-
-- `1985-SR-VI.5.2.2-p1` [§1985:VI.5.2.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-2-p1): Data elements in working storage which bear a definite hierarchical relationship to one another must be grouped into records according to the rules for formation of record descriptions. Data elements in the Working-Storage Section which bear no hierarchical relationship to any other data item may be described as records which are single elementary items. All clauses which are used in record descriptions in the File Section can be used in record descriptions in the Working-Storage Section.
-- `1985-SR-VI.5.2.3-p1` [§1985:VI.5.2.3 p1](../../../../standard/1985/section-vi-5/#vi-5-2-3-p1): A record description consists of a set of data description entries which describe the characteristics of a particular record. Each data description entry consists of a level-number followed by the data-name or FILLER clause, if specified, followed by a series of independent clauses as required. A record description may have a hierarchical structure and therefore the clauses used within an entry may vary considerably, depending upon whether or not it is followed by subordinate entries. The structure of a record description and the elements allowed in a record description entry are explained on page IV-14, Concept of Levels, and on page VI-20, The Data Description Entry.
+**Initial values.** A VALUE clause gives a working-storage item its initial value. An index data item, or an item with
+no VALUE clause, starts with an undefined value ([§1985:VI.5.2.4](../../../../standard/1985/section-vi-5/#vi-5-2-4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -65,8 +77,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+RATE and COUNTER are level 77 items; CUSTOMER is a record whose subordinate items are described in order
+([§1985:VI.5.2.1 p1](../../../../standard/1985/section-vi-5/#vi-5-2-1-p1), [§1985:VI.5.2.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-2-p1)). Each item starts with the value its VALUE clause gives
+([§1985:VI.5.2.4](../../../../standard/1985/section-vi-5/#vi-5-2-4)). Adding 15 twice to zero gives 30. The
+record displays as its items one after another, and CUST-NAME is padded with a space to its six characters.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WSDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       77  RATE        PIC 99 VALUE 15.
+       77  COUNTER     PIC 9(3) VALUE ZERO.
+       01  CUSTOMER.
+           05  CUST-ID     PIC 9(4) VALUE 1234.
+           05  CUST-NAME   PIC X(6) VALUE "JONES".
+           05  CUST-CODE   PIC X(2) VALUE "NY".
+       PROCEDURE DIVISION.
+       SHOW-STORAGE.
+           ADD RATE TO COUNTER.
+           ADD RATE TO COUNTER.
+           DISPLAY "COUNTER " COUNTER.
+           DISPLAY "[" CUSTOMER "]".
+           DISPLAY "[" CUST-NAME "]".
+           STOP RUN.
+```
+
+```text
+COUNTER 030
+[1234JONES NY]
+[JONES ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

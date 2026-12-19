@@ -11,19 +11,15 @@ Defined in Communication module ([§1985:XIV.3.2](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DISABLE statement tells the message control system (MCS) to stop the transfer of data on a logical path: between
+output queues and destinations (OUTPUT), between sources and input queues (INPUT), or between the program and one
+terminal (I-O TERMINAL). The [ENABLE statement](../enable-statement/) opens the path again. A program uses DISABLE to
+hold messages back, for example while a destination is out of service.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔         ╭ <u>INPUT</u> [ <u>TERMINAL</u> ] ╮                                         ╗
 ║         │                    │           ┌          ╭ identifier-1 ╮ ┐ ║
@@ -31,37 +27,52 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║         │                    │           └          ╰ literal-1    ╯ ┘ ║
 ╚         ╰ <u>OUTPUT</u>             ╯                                         ╝
 </pre>
+
+Checked against the printed page XIV-18. The whole statement is a level 2 element (boxed).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The DISABLE statement inhibits data transfer on the paths it names. Its WITH KEY phrase is an obsolete element, to be
+deleted from the next revision of Standard COBOL
+([§1985:XIV.3.2.1 p1](../../../../standard/1985/section-xiv/#xiv-3-2-1-p1)). The general format is
+[§1985:XIV.3.2.2](../../../../standard/1985/section-xiv/#xiv-3-2-2).
 
-**General rules**
+**The CD each phrase needs.** With INPUT, cd-name-1 must name an input CD
+([§1985:XIV.3.2.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr1)); with I-O TERMINAL, an input-output CD
+([§1985:XIV.3.2.3 SR2](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr2)); with OUTPUT, an output CD
+([§1985:XIV.3.2.3 SR3](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr3)).
 
-- `1985-GR-XIV.3.2.1-p1` [§1985:XIV.3.2.1 p1](../../../../standard/1985/section-xiv/#xiv-3-2-1-p1): The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between specified output queues and destinations for output or between specified sources and input queues for input or between the program and one specified source or destination for input-output. The WITH KEY phrase is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**What is disconnected.**
 
-**General format**
+- INPUT without TERMINAL deactivates the paths between the queue and sub-queues that the CD's SYMBOLIC QUEUE through
+  SYMBOLIC SUB-QUEUE-3 fields name and all their enabled sources
+  ([§1985:XIV.3.2.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr3)).
+- INPUT TERMINAL deactivates the paths between the source that the SYMBOLIC SOURCE field names and all its queues and
+  sub-queues ([§1985:XIV.3.2.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr4)).
+- I-O TERMINAL deactivates the path between the terminal that the SYMBOLIC TERMINAL field names and the program
+  ([§1985:XIV.3.2.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr5)).
+- OUTPUT deactivates the paths to every destination that the symbolic destination occurrences name, up to the
+  destination count ([§1985:XIV.3.2.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr6)).
 
-- `1985-FMT-XIV.3.2.2` [§1985:XIV.3.2.2](../../../../standard/1985/section-xiv/#xiv-3-2-2): the general format (see Syntax)
+**How the disconnection behaves.** DISABLE makes a logical disconnection between the MCS and the sources or destinations.
+A program need not execute it when the disconnection already exists or something outside the program handles it.
+Disabling a source or destination that is already disconnected takes no action, and the status key reports it (status
+15). DISABLE does not affect the logical path between COBOL programs and the MCS
+([§1985:XIV.3.2.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr1)). The MCS disconnects at the earliest time
+the source or destination is inactive, and never cuts off a message in the middle of its transmission to or from a
+terminal ([§1985:XIV.3.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr2)).
 
-**Syntax rules**
+**The password.** Literal-1 or the item identifier-1 references must be alphanumeric
+([§1985:XIV.3.2.3 SR4](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr4)). Its value is matched with a password
+built into the system, and the statement is honored only when they match. When they do not, the MCS updates the status
+key (status 40). The MCS must handle a password of one to ten characters
+([§1985:XIV.3.2.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr7)).
 
-- `1985-SR-XIV.3.2.3-1` [§1985:XIV.3.2.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr1): Cd-name-1 must reference an input CD when the INPUT phrase is specified.
-- `1985-SR-XIV.3.2.3-2` [§1985:XIV.3.2.3 SR2](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr2): Cd-name-1 must reference an input-output CD when the I-O TERMINAL phrase is specified.
-- `1985-SR-XIV.3.2.3-3` [§1985:XIV.3.2.3 SR3](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr3): Cd-name-1 must reference an output CD when the OUTPUT phrase is specified.
-- `1985-SR-XIV.3.2.3-4` [§1985:XIV.3.2.3 SR4](../../../../standard/1985/section-xiv/#xiv-3-2-3-sr4): Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric.
-
-**General rules**
-
-- `1985-GR-XIV.3.2.4-1` [§1985:XIV.3.2.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr1): The DISABLE statement provides a logical disconnection between the MCS and the specified sources or destinations. When this logical disconnection is already in existence, or is to be handled by some other means external to this program, the DISABLE statement is not required in this program. No action is taken when a DISABLE statement is executed which specifies a source or destination which is already disconnected, except that the value in the status key data item indicates this condition. The logical path for the transfer of data between the COBOL programs and the MCS is not affected by the DISABLE statement.
-- `1985-GR-XIV.3.2.4-2` [§1985:XIV.3.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr2): The MCS will insure that the execution of a DISABLE statement will cause the logical disconnection at the earliest time the source or destination is inactive. The execution of the DISABLE statement will never cause the remaining portion of the message to be terminated during transmission to or from a terminal.
-- `1985-GR-XIV.3.2.4-3` [§1985:XIV.3.2.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr3): When the INPUT phrase without the optional word TERMINAL is specified, the logical paths between the queue and sub-queues specified by the contents of data-name-1 (SYMBOLIC QUEUE) through data-name-4 (SYMBOLIC SUB-QUEUE-3) of the area referenced by cd-name-1 and all the associated enabled sources are deactivated.
-- `1985-GR-XIV.3.2.4-4` [§1985:XIV.3.2.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr4): When the INPUT phrase with the optional word TERMINAL is specified, the logical paths between the source (as defined by the content of the data item referenced by data-name-7 (SYMBOLIC SOURCE)) and all of its associated queues and sub-queues are deactivated.
-- `1985-GR-XIV.3.2.4-5` [§1985:XIV.3.2.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr5): When the I-O TERMINAL phrase is specified, the logical path between the source (as defined by the content of the data item referenced by data-name-3 (SYMBOLIC TERMINAL)) and the program is deactivated.
-- `1985-GR-XIV.3.2.4-6` [§1985:XIV.3.2.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr6): When the OUTPUT phrase is specified, the logical paths are deactivated for all destinations specified by the content of each occurrence of data-name-5 up to and including the occurrence specified by the content of data-name-1 of the area referenced by cd-name-1.
-- `1985-GR-XIV.3.2.4-7` [§1985:XIV.3.2.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr7): Literal-1 or the content of the data item referenced by identifier-1 will be matched with a password built into the system. The DISABLE statement will be honored only if literal-1 or the content of the data item referenced by identifier-1 match the system password. When literal-1 or the content of the data item referenced by identifier-1 do not match the system password, the value of the STATUS KEY item in the area referenced by cd-name-1 is updated. The message control system must be capable of handling a password of from one to ten characters inclusive.
+The statement sets the status key of the CD and, for OUTPUT, the error key of each destination
+([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5),
+[§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,7 +84,19 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's MCS keeps a path for each source and queue, so DISABLE INPUT of a queue closes it, and every queue below
+it, against every defined source, and ENABLE INPUT TERMINAL opens a source against every queue. Status 15 means that
+every path the statement names was already as asked.
 
+DISABLE I-O TERMINAL closes the terminal's link to the MCS. A message the MCS already holds for the terminal is still
+received, and a message that `mcs.json` seeds for a terminal it defines disabled is received before any ENABLE
+(**D-85-MCS-SEEDED-DISABLED**). A SEND while the path is inactive is status 10 and is held until ENABLE.
+
+The password of a destination, source, queue or terminal is the `key` that `mcs.json` gives it. The KEY value and the
+password are compared as alphanumeric operands, the shorter extended with spaces. An endpoint with no `key` admits any
+value. A statement without the KEY phrase is honored even against an endpoint with a password; a KEY phrase is always
+matched, so a KEY of spaces against a password that is not spaces is status 40. A wrong KEY takes no action, but still
+writes the error key of each occurrence up to the destination count, as [§1985:XIV.2.2.4 GR22](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr22) requires. The KEY phrase draws the obsolete-element warning COBOL0903.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -101,8 +124,63 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
+from one run to the next). They define one destination, `PRINTER`.
+
+DISABLE OUTPUT disconnects `PRINTER`: status 00, error key 0. A SEND to the disabled destination still completes, but
+reports status 10, "One or more destinations disabled. Action completed.", with error key 2, "Symbolic destination
+disabled." A second DISABLE finds the destination already disabled: status 15 with error key 5
+([§1985:XIV.3.2.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-2-4-gr1),
+[§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5),
+[§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DISABLED.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  OUT-TEXT                PIC X(5) VALUE "HELLO".
+       COMMUNICATION SECTION.
+       CD  TO-MCS FOR OUTPUT
+           DESTINATION COUNT IS DEST-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS DEST-NAME.
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""destinations"": [{""name"":" TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""PRINTER""}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       DISABLE-AND-SEND.
+           MOVE 1 TO DEST-COUNT.
+           MOVE "PRINTER" TO DEST-NAME.
+           MOVE 5 TO OUT-LENGTH.
+           DISABLE OUTPUT TO-MCS.
+           DISPLAY "DISABLE " OUT-STATUS " " OUT-ERROR.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+           DISPLAY "SEND    " OUT-STATUS " " OUT-ERROR.
+           DISABLE OUTPUT TO-MCS.
+           DISPLAY "DISABLE " OUT-STATUS " " OUT-ERROR.
+           STOP RUN.
+```
+
+```text
+DISABLE 00 0
+SEND    10 2
+DISABLE 15 5
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

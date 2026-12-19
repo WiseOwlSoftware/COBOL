@@ -11,19 +11,16 @@ Defined in Section IV ([§1985:IV.6.3](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Data Division describes every data item a program uses: the records it reads and writes, the items it works on
+internally, the items another program passes to it, its interface to the message control system, and the reports it
+produces. The division is divided into sections, and the sections always appear in a fixed order.
+
+A program that needs no data can leave the Data Division out.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>DATA</u> <u>DIVISION</u>.
 
@@ -58,34 +55,28 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the division is.** The Data Division describes the data that the program accepts as input, manipulates,
+creates or produces as output ([§1985:IV.6.3.1 p1](../../../../standard/1985/section-iv/#iv-6-3-1-p1)). It is optional: a source program without one is complete
+([§1985:VI.5.1 p1](../../../../standard/1985/section-vi-5/#vi-5-1-p1)).
 
-### Section IV ([§1985:IV.6.3](../../../../standard/1985/section-iv/#iv-6-3))
+**The order of the sections.** The general format ([§1985:IV.6.3.2.2.1](../../../../standard/1985/section-iv/#iv-6-3-2-2-1)) gives the sections and the order in which they
+appear: File, Working-Storage, Linkage, Communication and Report. Each section is optional, and each begins with its
+section header.
 
-**General rules**
+**What each section holds.**
 
-- `1985-GR-IV.6.3.1-p1` [§1985:IV.6.3.1 p1](../../../../standard/1985/section-iv/#iv-6-3-1-p1): The Data Division describes the data that the object program is to accept as input, to manipulate, to create, or to produce as output.
-
-**Syntax rules**
-
-- `1985-SR-IV.6.3.2.1-p2` [§1985:IV.6.3.2.1 p2](../../../../standard/1985/section-iv/#iv-6-3-2-1-p2): The File Section defines the structure of data files. Each file is defined by a file description entry and one or more record description entries, or by a file description entry and one or more report description entries. Record description entries are written immediately following the file description entry. When the file description entry specifies a file to be used as a report writer output file, no record description entries are permitted for that file. Report description entries appear in a separate section of the Data Division, the Report Section.
-
-**General rules**
-
-- `1985-GR-IV.6.3.2.1-p3` [§1985:IV.6.3.2.1 p3](../../../../standard/1985/section-iv/#iv-6-3-2-1-p3): The Working-Storage Section describes records and subordinate data items which are not part of external data files but are developed and processed internally. It also describes data items whose values are assigned in the source program and do not change during the execution of the object program.
-- `1985-GR-IV.6.3.2.1-p4` [§1985:IV.6.3.2.1 p4](../../../../standard/1985/section-iv/#iv-6-3-2-1-p4): The Linkage Section appears in the called program and describes data items that are to be referred to by the calling program and the called program. Its structure is the same as the Working-Storage Section.
-- `1985-GR-IV.6.3.2.1-p5` [§1985:IV.6.3.2.1 p5](../../../../standard/1985/section-iv/#iv-6-3-2-1-p5): The Communication Section describes the data item in the source program that will serve as the interface between the message control system (MCS) and the program.
-- `1985-GR-IV.6.3.2.1-p6` [§1985:IV.6.3.2.1 p6](../../../../standard/1985/section-iv/#iv-6-3-2-1-p6): The Report Section describes the content and format of reports that are to be generated.
-
-**General format**
-
-- `1985-FMT-IV.6.3.2.2.1` [§1985:IV.6.3.2.2.1](../../../../standard/1985/section-iv/#iv-6-3-2-2-1): the general format (see Syntax)
-
-### Nucleus module ([§1985:VI.5.1](../../../../standard/1985/section-vi-5/#vi-5-1))
-
-**General rules**
-
-- `1985-GR-VI.5.1-p1` [§1985:VI.5.1 p1](../../../../standard/1985/section-vi-5/#vi-5-1-p1): The Data Division describes the data that is to be processed by the object program. The Data Division is optional in a COBOL source program.
+- The [File Section](../file-section/) defines the structure of data files. A file description entry is followed by
+  one or more record description entries, or, for a report file, by none: its reports are described in the Report
+  Section ([§1985:IV.6.3.2.1 p2](../../../../standard/1985/section-iv/#iv-6-3-2-1-p2)).
+- The [Working-Storage Section](../working-storage-section/) describes records and items that are not part of
+  external data files but are developed and processed inside the program, and items whose values the source program
+  assigns ([§1985:IV.6.3.2.1 p3](../../../../standard/1985/section-iv/#iv-6-3-2-1-p3)).
+- The [Linkage Section](../linkage-section/) appears in a called program and describes items that the calling program
+  and the called program both refer to. Its structure is that of the Working-Storage Section ([§1985:IV.6.3.2.1 p4](../../../../standard/1985/section-iv/#iv-6-3-2-1-p4)).
+- The [Communication Section](../communication-section/) describes the items that are the interface between the
+  message control system and the program ([§1985:IV.6.3.2.1 p5](../../../../standard/1985/section-iv/#iv-6-3-2-1-p5)).
+- The [Report Section](../report-section/) describes the content and format of the reports the program generates
+  ([§1985:IV.6.3.2.1 p6](../../../../standard/1985/section-iv/#iv-6-3-2-1-p6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -114,8 +105,56 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A program with no data needs no Data Division ([§1985:VI.5.1 p1](../../../../standard/1985/section-vi-5/#vi-5-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NODATA.
+       PROCEDURE DIVISION.
+       SAY-HELLO.
+           DISPLAY "NO DATA DIVISION".
+           STOP RUN.
+```
+
+```text
+NO DATA DIVISION
+```
+
+Each program has its own Data Division, and its sections come in the order of the general format
+([§1985:IV.6.3.2.2.1](../../../../standard/1985/section-iv/#iv-6-3-2-2-1)). Here the contained program ADDTWO has a Working-Storage Section followed by a Linkage Section.
+The Linkage Section describes the item the caller passes ([§1985:IV.6.3.2.1 p4](../../../../standard/1985/section-iv/#iv-6-3-2-1-p4)); the parameter is passed by reference,
+so the called program works on the caller's storage ([§1985:X.5.2.4 GR13](../../../../standard/1985/section-x/#x-5-2-4-gr13)),
+and 40 plus 2 is displayed in TOTAL's three digits.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DDORDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL       PIC 9(3) VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           CALL "ADDTWO" USING TOTAL.
+           DISPLAY "TOTAL " TOTAL.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDTWO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       77  INCREMENT   PIC 9 VALUE 2.
+       LINKAGE SECTION.
+       01  RUNNING     PIC 9(3).
+       PROCEDURE DIVISION USING RUNNING.
+       ADD-IT.
+           ADD INCREMENT TO RUNNING.
+           EXIT PROGRAM.
+       END PROGRAM ADDTWO.
+       END PROGRAM DDORDER.
+```
+
+```text
+TOTAL 042
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
