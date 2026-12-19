@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.15](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The VALUE clause gives a Working-Storage or Communication Section item its initial value, and gives a condition-name
+(level 88) the values for which its condition is true. In the Report Section it gives a printable item the value it
+prints.
+
+Format 1, VALUE IS literal-1, sets one value. Format 2, with VALUES ARE and THROUGH, lists the values and ranges of a
+condition-name.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ### Nucleus module ([§1985:VI.5.15.2](../../../../standard/1985/section-vi-5/#vi-5-15-2))
 
 <u>Format 1</u>:
@@ -50,48 +48,77 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
-
 ### Nucleus module ([§1985:VI.5.15](../../../../standard/1985/section-vi-5/#vi-5-15))
 
-**General format**
+The general format is [§1985:VI.5.15.2](../../../../standard/1985/section-vi-5/#vi-5-15-2) (see Syntax). THROUGH and
+THRU are equivalent ([§1985:VI.5.15.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr1)).
 
-- `1985-FMT-VI.5.15.2` [§1985:VI.5.15.2](../../../../standard/1985/section-vi-5/#vi-5-15-2): the general format (see Syntax)
+**The literal must fit the item.** A signed numeric literal needs a signed numeric PICTURE
+([§1985:VI.5.15.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr2)). A numeric literal must lie within the
+range the PICTURE allows and must not need truncation of nonzero digits. A nonnumeric literal must not be longer than
+the PICTURE allows ([§1985:VI.5.15.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)).
 
-**Syntax rules**
+**The literal must agree with the item**
+([§1985:VI.5.15.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-4-gr1)):
 
-- `1985-SR-VI.5.15.3-1` [§1985:VI.5.15.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr1): The words THROUGH and THRU are equivalent.
-- `1985-SR-VI.5.15.3-2` [§1985:VI.5.15.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr2): A signed numeric literal must have associated with it a signed numeric PICTURE character-string.
-- `1985-SR-VI.5.15.3-3` [§1985:VI.5.15.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr3): All numeric literals in a VALUE clause of an item must have a value which is within the range of values indicated by the PICTURE clause, and must not have a value which would require truncation of nonzero digits. Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause.
-- `1985-SR-VI.5.15.3-4` [§1985:VI.5.15.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr4): The VALUE clause must not be specified in any entry which is part of the description or redefinition of an external data record. The VALUE clause may be specified for condition-name entries associated with such data description entries.
+- A numeric item takes only numeric literals. In Working-Storage the literal is aligned by the standard alignment rules,
+  on the decimal point, with zero fill.
+- An alphabetic, alphanumeric, alphanumeric edited or numeric edited item takes only nonnumeric literals, aligned as if
+  the item were alphanumeric. Editing characters count in the size of the item but do no editing at initialization, so
+  you write the value of an edited item in its edited form.
+- BLANK WHEN ZERO and JUSTIFIED do not affect initialization.
 
-**General rules**
+**Condition-names.** A condition-name entry must have a VALUE clause, and has no clause but VALUE besides the
+condition-name. It takes its characteristics from its conditional variable
+([§1985:VI.5.15.5 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-5-gr1)). Format 2 is for condition-names only,
+and in each THRU range literal-2 must be less than literal-3
+([§1985:VI.5.15.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-15-5-gr2)).
 
-- `1985-GR-VI.5.15.4-1` [§1985:VI.5.15.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-4-gr1): The VALUE clause must not conflict with other clauses in the data description of the item or in the data description within the hierarchy of the item. The following rules apply: a. If the category of the item is numeric, all literals in the VALUE clause must be numeric. If the literal defines the value of a working storage item, the literal is aligned in the data item according to the standard alignment rules (see page IV-16, Standard Alignment Rules). b. If the category of the item is alphabetic, alphanumeric, alphanumeric edited, or numeric edited, all literals in the VALUE clause must be nonnumeric literals. The literal is aligned in the data item as if the data item had been described as alphanumeric (see page IV-16, Standard Alignment Rules). Editing characters in the PICTURE clause are included in determining the size of the data item but have no effect on initialization of the data item (see page VI-29, The PICTURE Clause). Therefore, the VALUE for an edited item must be specified in an edited form. c. Initialization is not affected by any BLANK WHEN ZERO or JUSTIFIED clause that may be specified.
-- `1985-GR-VI.5.15.5-1` [§1985:VI.5.15.5 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-5-gr1): In a condition-name entry, the VALUE clause is required. The VALUE clause and the condition-name itself are the only two clauses permitted in the entry. The characteristics of a condition-name are implicitly those of its conditional variable.
-- `1985-GR-VI.5.15.5-2` [§1985:VI.5.15.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-15-5-gr2): Format 2 can be used only in connection with condition-names (see page IV-7, Condition-Name). Wherever the THRU phrase is used, literal-2 must be less than literal-3.
-- `1985-GR-VI.5.15.6-1` [§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1): Rules governing the use of the VALUE clause differ with the respective sections of the Data Division: a. In level 1, the VALUE clause cannot be used in the File Section. In the File Section, the VALUE clause may be used only in condition-name entries; therefore, the initial value of the data items in the File Section is undefined. b. In level 1, the VALUE clause cannot be used in the Linkage Section. In the Linkage Section, the VALUE clause may be used only in condition-name entries. c. In the Working-Storage Section and Communication Section, the VALUE clause must be used in condition-name entries. VALUE clauses in the Working-Storage and Communication Sections of a program take effect only when the program is placed into its initial state. If the VALUE clause is used in the description of the data item, the data item is initialized to the defined value. If the VALUE clause is not associated with a data item, the initial value of that data item is undefined.
-- `1985-GR-VI.5.15.6-2` [§1985:VI.5.15.6 GR2](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr2): The VALUE clause must not be stated in a data description entry that contains a REDEFINES clause, or in an entry that is subordinate to an entry containing a REDEFINES clause. This rule does not apply to condition-name entries.
-- `1985-GR-VI.5.15.6-3` [§1985:VI.5.15.6 GR3](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr3): If the VALUE clause is used in an entry at the group level, the literal must be a figurative constant or a nonnumeric literal, and the group area is initialized without consideration for the individual elementary or group items contained within this group. The VALUE clause cannot be stated at the subordinate levels within this group.
-- `1985-GR-VI.5.15.6-4` [§1985:VI.5.15.6 GR4](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr4): The VALUE clause must not be specified for a group item containing items subordinate to it with descriptions including JUSTIFIED, SYNCHRONIZED or USAGE (other than USAGE IS DISPLAY).
-- `1985-GR-VI.5.15.6-5` [§1985:VI.5.15.6 GR5](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr5): If a VALUE clause is specified in a data description entry of a data item which is associated with a variable occurrence data item, the initialization of the data item behaves as if the value of the data item referenced by the DEPENDING ON phrase in the OCCURS clause specified for the variable occurrence data item is set to the maximum number of occurrences as specified by that OCCURS clause. A data item is associated with a variable occurrence data item in any of the following cases: a. It is a group data item which contains a variable occurrence data item. b. It is a variable occurrence data item. c. It is a data item that is subordinate to a variable occurrence data item. If a VALUE clause is associated with the data item referenced by a DEPENDING ON phrase, that value is considered to be placed in the data item after the variable occurrence data item is initialized. (See page VI-26, The OCCURS Clause.)
-- `1985-GR-VI.5.15.6-6` [§1985:VI.5.15.6 GR6](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr6): A format 1 VALUE clause specified in a data description entry that contains an OCCURS clause or in an entry that is subordinate to an OCCURS clause causes every occurrence of the associated data item to be assigned the specified value.
+**Each section of the Data Division**
+([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)):
+
+- File Section: at level 1 the clause is not allowed. Otherwise it is allowed only in condition-name entries, so the
+  initial value of a File Section item is undefined.
+- Linkage Section: at level 1 the clause is not allowed. Otherwise it is allowed only in condition-name entries.
+- Working-Storage and Communication Sections: condition-name entries must have it. A VALUE clause takes effect only
+  when the program is placed in its initial state, and initializes the item to the value. An item without a VALUE
+  clause has an undefined initial value.
+
+**Where the clause may not appear.** The clause must not be in any entry of the description or redefinition of an
+external data record, though condition-names of such entries may have it
+([§1985:VI.5.15.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr4)). It must not be in an entry with a
+REDEFINES clause or subordinate to one, except in a condition-name entry
+([§1985:VI.5.15.6 GR2](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr2)). It must not be on a group whose
+subordinate items have JUSTIFIED, SYNCHRONIZED, or a usage other than DISPLAY
+([§1985:VI.5.15.6 GR4](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr4)).
+
+**Groups.** On a group the literal must be a figurative constant or a nonnumeric literal. It initializes the whole
+group area without regard to the items within it, and no subordinate entry of the group may have a VALUE clause
+([§1985:VI.5.15.6 GR3](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr3)).
+
+**Tables.** A format 1 VALUE clause on an entry with an OCCURS clause, or subordinate to one, gives every occurrence
+the value ([§1985:VI.5.15.6 GR6](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr6)). An item associated with a
+variable occurrence data item (a group that contains one, the item itself, or an item subordinate to it) is initialized
+as if the DEPENDING ON item held the maximum number of occurrences. A VALUE clause on the DEPENDING ON item takes
+effect after the table is initialized
+([§1985:VI.5.15.6 GR5](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr5)).
 
 ### Report Writer module ([§1985:XIII.3.22](../../../../standard/1985/section-xiii/#xiii-3-22))
 
-**General format**
+In a report group description entry the general format is
+[§1985:XIII.3.22.2](../../../../standard/1985/section-xiii/#xiii-3-22-2), format 1 only. A signed numeric literal
+needs a signed numeric PICTURE ([§1985:XIII.3.22.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-22-3-sr1)). A
+numeric literal must lie within the PICTURE's range without truncating nonzero digits, and a nonnumeric literal must
+not be longer than the PICTURE allows
+([§1985:XIII.3.22.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-22-3-sr2)). The literal agrees with the item's
+category in the same way as in the Nucleus: numeric for a numeric item, nonnumeric and in edited form for the other
+categories, with no effect from BLANK WHEN ZERO or JUSTIFIED
+([§1985:XIII.3.22.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-22-4-gr1)).
 
-- `1985-FMT-XIII.3.22.2` [§1985:XIII.3.22.2](../../../../standard/1985/section-xiii/#xiii-3-22-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.22.3-1` [§1985:XIII.3.22.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-22-3-sr1): A signed numeric literal must have associated with it a signed numeric PICTURE character-string.
-- `1985-SR-XIII.3.22.3-2` [§1985:XIII.3.22.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-22-3-sr2): A numeric literal in a VALUE clause of an item must have a value which is within the range of values indicated by the PICTURE clause, and must not have a value which would require truncation of nonzero digits. A nonnumeric literal in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause.
-
-**General rules**
-
-- `1985-GR-XIII.3.22.4-1` [§1985:XIII.3.22.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-22-4-gr1): The VALUE clause must not conflict with other clauses in the data description of the item or in the data description within the hierarchy of the item. The following rules apply: a. If the category of the item is numeric, literal-1 in the VALUE clause must be numeric. b. If the category of the item is alphabetic, alphanumeric, alphanumeric edited, or numeric edited, literal-1 in the VALUE clause must be a nonnumeric literal. The literal is aligned in the data item as if the data item had been described as alphanumeric (see page IV-16, Standard Alignment Rules). Editing characters in the PICTURE clause are included in determining the size of the data item but have no effect on initialization of the data item (see page VI-29, The PICTURE Clause). Therefore, the value for an edited item must be specified in an edited form. c. Initialization is not affected by any BLANK WHEN ZERO or JUSTIFIED clause that may be specified.
-- `1985-GR-XIII.3.22.4-2` [§1985:XIII.3.22.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-22-4-gr2): In the Report Section, if the elementary report entry containing the VALUE clause does not contain a GROUP INDICATE clause, then the printable item will assume the specified value each time its report group is printed. However, when the GROUP INDICATE clause is also present, the specified value will be presented only when certain object time conditions exist (see page XIII-44, The GROUP INDICATE Clause).
+A printable item with a VALUE clause and no GROUP INDICATE clause prints its value each time its report group is
+printed. With GROUP INDICATE it prints the value only under the conditions that clause states
+([§1985:XIII.3.22.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-22-4-gr2); see the
+[GROUP INDICATE clause](../group-indicate-clause/)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -116,7 +143,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+The initial value of a Working-Storage item without a VALUE clause is undefined
+([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)). Whatever WiseOwl COBOL happens to
+place there is not a documented choice, and a conforming program does not rely on it.
 
+The entries listed above decide points of later editions (a level-88 THROUGH range over a collating sequence, the range
+of a COMP-5 or BINARY-LONG item, floating-point literals). At `--std 85` the VALUE clause follows the rules above.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -146,8 +178,76 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Each item starts with the value its VALUE clause gives
+([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)). The numeric 5 is aligned on the
+decimal point with zero fill, and `SALES` is aligned at the left with space fill
+([§1985:VI.5.15.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-4-gr1)). The edited item `PRICE` takes its
+value in edited form, because initialization does no editing. The group `DASHES` is filled with hyphens without regard
+to its two items ([§1985:VI.5.15.6 GR3](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr3)), and every
+occurrence of `SLOT` gets the value `NO`
+([§1985:VI.5.15.6 GR6](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr6)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER      PIC 9(3) VALUE 5.
+       01  TITLE-TEXT   PIC X(8) VALUE "SALES".
+       01  PRICE        PIC $ZZ9.99 VALUE "$ 12.50".
+       01  DASHES       VALUE ALL "-".
+           05  DASH-A   PIC X(3).
+           05  DASH-B   PIC X(3).
+       01  SLOTS.
+           05  SLOT     PIC X(2) VALUE "NO" OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           DISPLAY COUNTER.
+           DISPLAY "[" TITLE-TEXT "]".
+           DISPLAY PRICE.
+           DISPLAY DASHES.
+           DISPLAY SLOTS.
+           STOP RUN.
+```
+
+```text
+005
+[SALES   ]
+$ 12.50
+------
+NONONO
+```
+
+Condition-names use format 2 for a list of values and ranges
+([§1985:VI.5.15.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-15-5-gr2)). A condition is true when its
+conditional variable holds one of the values, or a value within one of the ranges.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VAL88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE        PIC 9(3).
+           88  PASSING  VALUE 60 THRU 100.
+           88  PERFECT  VALUE 100.
+           88  ODD-TEN  VALUES ARE 10 30 50 70 90.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE 70 TO GRADE.
+           IF PASSING DISPLAY "70 PASSING".
+           IF NOT PERFECT DISPLAY "70 NOT PERFECT".
+           IF ODD-TEN DISPLAY "70 ODD-TEN".
+           MOVE 45 TO GRADE.
+           IF NOT PASSING DISPLAY "45 NOT PASSING".
+           STOP RUN.
+```
+
+```text
+70 PASSING
+70 NOT PERFECT
+70 ODD-TEN
+45 NOT PASSING
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

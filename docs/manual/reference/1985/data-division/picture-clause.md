@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.5.9](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PICTURE clause describes an elementary item: its category, its size, and the editing applied when it receives a
+value. A character-string of symbols does this. `9` is a digit, `X` any character, `A` a letter, `V` the assumed
+decimal point and `S` an operational sign. Editing symbols such as `Z`, `*`, `$`, `,`, `.`, `+`, `-`, `CR` and `DB`
+produce a printable form of a number.
+
+Every elementary item has a PICTURE clause except an index data item and the subject of a RENAMES clause. A program
+writes `PIC 9(5)V99` for an amount it computes with, and `PIC $ZZ,ZZ9.99` for the same amount ready to print.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╭ <u>PICTURE</u> ╮
 ┤         ├ IS character-string
@@ -34,51 +33,111 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The PICTURE clause describes the general characteristics and editing requirements of an elementary item
+([§1985:VI.5.9.1 p1](../../../../standard/1985/section-vi-5/#vi-5-9-1-p1)). The general format is
+[§1985:VI.5.9.2](../../../../standard/1985/section-vi-5/#vi-5-9-2) (see Syntax). PIC is an abbreviation for PICTURE
+([§1985:VI.5.9.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr6)).
 
-**General rules**
+**Where the clause may appear.** You write PICTURE only on an elementary item
+([§1985:VI.5.9.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr1)). Every elementary item must have one,
+except an index data item and the subject of a RENAMES clause, which must not
+([§1985:VI.5.9.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr5)). A zero-suppressing asterisk and BLANK
+WHEN ZERO must not be in the same entry
+([§1985:VI.5.9.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr7)).
 
-- `1985-GR-VI.5.9.1-p1` [§1985:VI.5.9.1 p1](../../../../standard/1985/section-vi-5/#vi-5-9-1-p1): The PICTURE clause describes the general characteristics and editing requirements of an elementary item.
+**The character-string.** The character-string is made of COBOL characters used as symbols, and the combination of
+symbols decides the category of the item
+([§1985:VI.5.9.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr2)). It is at most 30 characters long
+([§1985:VI.5.9.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr4)). The lowercase forms of A, B, P, S, V,
+X, Z, CR and DB mean the same as the uppercase forms; no other lowercase letter does
+([§1985:VI.5.9.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr3)). A count in parentheses after `A`, `,`,
+`X`, `9`, `P`, `Z`, `*`, `B`, `/`, `0`, `+`, `-` or the currency symbol repeats the symbol: `X(5)` is `XXXXX`. `S`,
+`V`, `.`, `CR` and `DB` may each appear only once. The size of the item is the number of character positions the
+symbols represent ([§1985:VI.5.9.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr7)).
 
-**General format**
+**Categories.** A PICTURE clause describes one of five categories: alphabetic, numeric, alphanumeric, alphanumeric
+edited and numeric edited ([§1985:VI.5.9.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr1)).
 
-- `1985-FMT-VI.5.9.2` [§1985:VI.5.9.2](../../../../standard/1985/section-vi-5/#vi-5-9-2): the general format (see Syntax)
+- *Alphabetic*: only `A`; the item holds alphabetic characters
+  ([§1985:VI.5.9.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr2)).
+- *Numeric*: only `9`, `P`, `S` and `V`, with 1 to 18 digit positions. An unsigned item holds digits; a signed one may
+  also hold a sign ([§1985:VI.5.9.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr3); see the
+  [SIGN clause](../sign-clause/)).
+- *Alphanumeric*: a combination of `A`, `X` and `9`, treated as if it were all `X`. All `A` or all `9` is not
+  alphanumeric. The item holds any characters of the computer's character set
+  ([§1985:VI.5.9.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr4)).
+- *Alphanumeric edited*: `A`, `X`, `9`, `B`, `0` and `/`, with at least one `A` or `X` and at least one `B`, `0` or
+  `/`. The item holds two or more characters
+  ([§1985:VI.5.9.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr5)).
+- *Numeric edited*: `B`, `/`, `P`, `V`, `Z`, `0`, `9`, `,`, `.`, `*`, `+`, `-`, `CR`, `DB` and the currency symbol, in
+  the combinations the precedence chart and editing rules allow, with 1 to 18 digit positions and at least one editing
+  symbol. Each position's content agrees with its symbol
+  ([§1985:VI.5.9.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr6)).
 
-**Syntax rules**
+**What each symbol means** ([§1985:VI.5.9.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr8)):
 
-- `1985-SR-VI.5.9.3-1` [§1985:VI.5.9.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr1): A PICTURE clause can be specified only at the elementary item level.
-- `1985-SR-VI.5.9.3-2` [§1985:VI.5.9.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr2): A character-string consists of certain allowable combinations of characters in the COBOL character set used as symbols. The allowable combinations determine the category of the elementary item.
-- `1985-SR-VI.5.9.3-3` [§1985:VI.5.9.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr3): The lowercase letters corresponding to the uppercase letters representing the PICTURE symbols A, B, P, S, V, X, Z, CR, and DB are equivalent to their uppercase representations in a PICTURE character-string. All other lowercase letters are not equivalent to their corresponding uppercase representations.
-- `1985-SR-VI.5.9.3-4` [§1985:VI.5.9.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr4): The maximum number of characters allowed in the character-string is 30.
-- `1985-SR-VI.5.9.3-5` [§1985:VI.5.9.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr5): The PICTURE clause must be specified for every elementary item except an index data item or the subject of the RENAMES clause. In these cases the use of this clause is prohibited.
-- `1985-SR-VI.5.9.3-6` [§1985:VI.5.9.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr6): PIC is an abbreviation for PICTURE.
-- `1985-SR-VI.5.9.3-7` [§1985:VI.5.9.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr7): The asterisk when used as the zero suppression symbol and the clause BLANK WHEN ZERO may not appear in the same entry.
+| Symbol | Meaning | Counted in the size |
+|---|---|---|
+| `A` | a position that holds only a letter or space | yes |
+| `X` | a position that holds any character | yes |
+| `9` | a digit position | yes |
+| `V` | the assumed decimal point, written at most once; redundant at the right end | no |
+| `S` | an operational sign; written leftmost | only with SIGN ... SEPARATE |
+| `P` | an assumed scaling position: a zero digit outside the stored digits | no, but counted in the 18 digits |
+| `Z` | a leading digit position replaced by a space when it holds a leading zero | yes |
+| `*` | a leading digit position replaced by `*` when it holds a leading zero | yes |
+| `B`, `0`, `/`, `,` | a position into which a space, zero, slant or comma is inserted | yes |
+| `.` | the actual decimal point, inserted, and used for alignment | yes |
+| `+`, `-`, `CR`, `DB` | editing sign control: the position where the sign goes; one kind per string | yes, `CR` and `DB` count 2 |
+| `cs` | the currency symbol, `$` or the character of the CURRENCY SIGN clause | yes |
 
-**General rules**
+More about `P`: the `P`s are a continuous string at the left or right end of the digit positions, so `V` next to them
+is redundant, and `P` cannot be in the same string as `.`. When a numeric operation, an elementary MOVE from a numeric
+item, a MOVE from a numeric edited item to a numeric or numeric edited item, or a comparison of two numeric operands
+uses the item, its value is the digits with zeros in the `P` positions and the decimal point where the `P`s put it. In
+all other operations the `P` positions are ignored. With DECIMAL-POINT IS COMMA in SPECIAL-NAMES, the period and the
+comma exchange their roles in every PICTURE of the program.
 
-- `1985-GR-VI.5.9.4-1` [§1985:VI.5.9.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr1): There are five categories of data that can be described with a PICTURE clause: alphabetic, numeric, alphanumeric, alphanumeric edited, and numeric edited.
-- `1985-GR-VI.5.9.4-2` [§1985:VI.5.9.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr2): To define an item as alphabetic: a. Its PICTURE character-string can contain only the symbol 'A'; and b. Its content, when represented in standard data format, must be one or more alphabetic characters.
-- `1985-GR-VI.5.9.4-3` [§1985:VI.5.9.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr3): To define an item as numeric: a. Its PICTURE character-string can contain only the symbols '9', 'P', 'S', and 'V'. The number of digit positions that can be described by the PICTURE character-string must range from 1 to 18 inclusive; and b. If unsigned, its content when represented in standard data format must be one or more numeric characters; if signed, the item may also contain a '+', '-', or other representation of an operational sign (see page VI-42, The SIGN Clause).
-- `1985-GR-VI.5.9.4-4` [§1985:VI.5.9.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr4): To define an item as alphanumeric: a. Its PICTURE character-string is restricted to certain combinations of the symbols 'A', 'X', '9', and the item is treated as if the character-string contained all 'X's. A PICTURE character-string which contains all 'A's or all '9's does not define an alphanumeric item, and; b. Its content when represented in standard data format must be one or more characters in the computer's character set.
-- `1985-GR-VI.5.9.4-5` [§1985:VI.5.9.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr5): To define an item as alphanumeric edited: a. Its PICTURE character-string is restricted to certain combinations of the following symbols: 'A', 'X', '9', 'B', '0', and '/'; and must contain at least one 'A' or 'X' and must contain at least one 'B' or '0' (zero) or '/' (slant). b. Its content when represented in standard data format must be two or more characters in the computer's character set.
-- `1985-GR-VI.5.9.4-6` [§1985:VI.5.9.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr6): To define an item as numeric edited: a. Its PICTURE character-string is restricted to certain combinations of the symbols 'B', '/', 'P', 'V', 'Z', '0', '9', ',', '.', '\\*', '+', '-', 'CR', 'DB', and the currency symbol. The allowable combinations are determined from the order of precedence of symbols and the editing rules; and 1\) The number of digit positions that can be represented in the PICTURE character-string must range from 1 to 18 inclusive; and 2\) The character-string must contain at least one '0', 'B', '/', 'Z', '\\*', '+', ',', '.', '-', 'CR', 'DB', or the currency symbol. b. The content of each of the character positions must be consistent with the corresponding PICTURE symbol.
-- `1985-GR-VI.5.9.4-7` [§1985:VI.5.9.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr7): The size of an elementary item, where size means the number of character positions occupied by the elementary item in standard data format, is determined by the number of allowable symbols that represent character positions. An unsigned nonzero integer which is enclosed in parentheses following the symbols 'A', ',', 'X', '9', 'P', 'Z', '\\*', 'B', '/', '0', '+', '-', or the currency symbol indicates the number of consecutive occurrences of the symbol. Note that the following symbols may appear only once in a given PICTURE: 'S', 'V', '.', 'CR', and 'DB'.
-- `1985-GR-VI.5.9.4-8` [§1985:VI.5.9.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr8): The functions of the symbols used to describe an elementary item are explained as follows: A Each 'A' in the character-string represents a character position which can contain only an alphabetic character and is counted in the size of the item. B Each 'B' in the character-string represents a character position into which the space character will be inserted and is counted in the size of the item. P Each 'P' in the character-string indicates an assumed decimal scaling position and is used to specify the location of an assumed decimal point when the point is not within the number that appears in the data item. The scaling position character 'P' is not counted in the size of the data item. Scaling position characters are counted in determining the maximum number of digit positions (18) in numeric edited items or numeric items. The scaling position character 'P' can appear only as a continuous string of 'P's in the leftmost or rightmost digit positions within a PICTURE character-string; since the scaling position character 'P' implies an assumed decimal point (to the left of 'P's if 'P's are leftmost PICTURE symbols and to the right if 'P's are rightmost PICTURE symbols), the assumed decimal point symbol 'V' is redundant as either the leftmost or rightmost character within such a PICTURE description. The symbol 'P' and the insertion symbol '.' (period) cannot both occur in the same PICTURE character-string. In certain operations that reference a data item whose PICTURE character-string contains the symbol 'P', the algebraic value of the data item is used rather than the actual character representation of the data item. This algebraic value assumes the decimal point in the prescribed location and zero in place of the digit position specified by the symbol 'P'. The size of the value is the number of digit positions represented by the PICTURE character-string. These operations are any of the following: a. Any operation requiring a numeric sending operand. b. An elementary MOVE statement where the sending operand is numeric and its PICTURE character-string contains the symbol 'P'. c. A MOVE statement where the sending operand is numeric edited and its PICTURE character-string contains the symbol 'P' and the receiving operand is numeric or numeric edited. d. A comparison operation where both operands are numeric. In all other operations the digit positions specified with the symbol 'P' are ignored and are not counted in the size of the operand. S The 'S' is used in a character-string to indicate the presence, but neither the representation nor, necessarily, the position of an operational sign; it must be written as the leftmost character in the PICTURE. The 'S' is not counted in determining the size (in terms of standard data format characters) of the elementary item unless the entry is subject to a SIGN clause which specifies the optional SEPARATE CHARACTER phrase. (See page VI-42, The SIGN Clause.) V The 'V' is used in a character-string to indicate the location of the assumed decimal point and may only appear once in a character-string. The 'V' does not represent a character position and therefore is not counted in the size of the elementary item. When the assumed decimal point is to the right of the rightmost symbol in the string representing a digit position or scaling position, the 'V' is redundant. X Each 'X' in the character-string is used to represent a character position which contains any allowable character from the computer's character set and is counted in the size of the item. Z Each 'Z' in a character-string may only be used to represent the leftmost leading numeric character positions which will be replaced by a space character when the content of that character position is a leading zero. Each 'Z' is counted in the size of the item. 9 Each '9' in the character-string represents a digit position which contains a numeric character and is counted in the size of the item. 0 Each '0' (zero) in the character-string represents a character position into which the character zero will be inserted. The '0' is counted in the size of the item. / Each '/' (slant) in the character-string represents a character position into which the slant character will be inserted. The '/' is counted in the size of the item. , Each ',' (comma) in the character-string represents a character position into which the character ',' will be inserted. This character position is counted in the size of the item. . When the symbol '.' (period) appears in the character-string it is an editing symbol which represents the decimal point for alignment purposes and, in addition, represents a character position into which the character '.' will be inserted. The character '.' is counted in the size of the item. For a given program the functions of the period and comma are exchanged if the clause DECIMAL-POINT IS COMMA is stated in the SPECIAL-NAMES paragraph. In this exchange the rules for the period apply to the comma and the rules for the comma apply to the period wherever they appear in a PICTURE clause. \+ - CR DB These symbols are used as editing sign control symbols. When used, they represent the character position into which the editing sign control symbol will be placed. The symbols are mutually exclusive in any one character-string and each character used in the symbol is counted in determining the size of the data item. \\* Each '\\*' (asterisk) in the character-string represents a leading numeric character position into which an asterisk will be placed when the content of that position is a leading zero. Each '\\*' is counted in the size of the item. cs The currency symbol in the character-string represents a character position into which a currency symbol is to be placed. The currency symbol in a character-string is represented by either the currency sign or by the single character specified in the CURRENCY SIGN clause in the SPECIAL-NAMES paragraph. The currency symbol is counted in the size of the item.
-- `1985-GR-VI.5.9.5-1` [§1985:VI.5.9.5 GR1](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr1): There are two general methods of performing editing in the PICTURE clause, either by insertion or by suppression and replacement. There are four types of insertion editing available. They are: a. Simple insertion b. Special insertion c. Fixed insertion d. Floating insertion There are two types of suppression and replacement editing: a. Zero suppression and replacement with spaces b. Zero suppression and replacement with asterisks
-- `1985-GR-VI.5.9.5-2` [§1985:VI.5.9.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr2): The type of editing which may be performed upon an item is dependent upon the category to which the item belongs. The following table specifies which type of editing may be performed upon a given category: \| CATEGORY \| TYPE OF EDITING \| \|---\|---\| \| Alphabetic \| None \| \| Numeric \| None \| \| Alphanumeric \| None \| \| Alphanumeric edited \| Simple insertion '0', 'B', and '/' \| \| Numeric edited \| All, subject to rules in rule 3 below \|
-- `1985-GR-VI.5.9.5-3` [§1985:VI.5.9.5 GR3](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr3): Floating insertion editing and editing by zero suppression and replacement are mutually exclusive in a PICTURE clause. Only one type of replacement may be used with zero suppression in a PICTURE clause.
-- `1985-GR-VI.5.9.5-4` [§1985:VI.5.9.5 GR4](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr4): Simple insertion editing. The ',' (comma), 'B' (space), '0' (zero), and '/' (slant) are used as the insertion characters. The insertion characters are counted in the size of the item and represent the position in the item into which the character will be inserted. If the insertion character ',' (comma) is the last symbol in the PICTURE character-string, the PICTURE clause must be the last clause of the data description entry and must be immediately followed by the separator period. This results in the combination of ',.' appearing in the data description entry, or, if the DECIMAL POINT IS COMMA clause is used, in two consecutive periods.
-- `1985-GR-VI.5.9.5-5` [§1985:VI.5.9.5 GR5](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr5): Special insertion editing. The '.' (period) is used as the insertion character. In addition to being an insertion character it also represents the decimal point for alignment purposes. The insertion character used for the actual decimal point is counted in the size of the item. The use of the assumed decimal point, represented by the symbol 'V' and the actual decimal point, represented by the insertion character, in the same PICTURE character-string is disallowed. If the insertion character is the last symbol in the PICTURE character-string, the PICTURE clause must be the last clause of that data description entry and must be immediately followed by the separator period. This results in two consecutive periods appearing in the data description entry, or in the combination of ',.' if the DECIMAL-POINT IS COMMA clause is used. The result of special insertion editing is the appearance of the insertion character in the item in the same position as shown in the character-string.
-- `1985-GR-VI.5.9.5-6` [§1985:VI.5.9.5 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr6): Fixed insertion editing. The currency symbol and the editing sign control symbols '+', '-', 'CR', 'DB' are the insertion characters. Only one currency symbol and only one of the editing sign control symbols can be used in a given PICTURE character-string. When the symbols 'CR' or 'DB' are used they represent two character positions in determining the size of the item and they must represent the rightmost character positions that are counted in the size of the item. If these character positions contain the symbols 'CR' or 'DB', the uppercase letters are the insertion characters. The symbol '+' or '-', when used, must be either the leftmost or rightmost character position to be counted in the size of the item. The currency symbol must be the leftmost character position to be counted in the size of the item except that it can be preceded by either a '+' or a '-' symbol. Fixed insertion editing results in the insertion character occupying the same character position in the edited item as it occupied in the PICTURE character-string. Editing sign control symbols produce the following results depending upon the value of the data item: &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowspan="2"&gt;EDITING SYMBOL IN&lt;br&gt;PICTURE CHARACTER-STRING&lt;/th&gt; &lt;th colspan="2"&gt;RESULT&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;DATA ITEM&lt;br&gt;POSITIVE OR ZERO&lt;/th&gt; &lt;th&gt;DATA ITEM&lt;br&gt;NEGATIVE&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;+&lt;/td&gt;&lt;td&gt;+&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;space&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CR&lt;/td&gt;&lt;td&gt;2 spaces&lt;/td&gt;&lt;td&gt;CR&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DB&lt;/td&gt;&lt;td&gt;2 spaces&lt;/td&gt;&lt;td&gt;DB&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;
-- `1985-GR-VI.5.9.5-7` [§1985:VI.5.9.5 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr7): Floating insertion editing. The currency symbol and editing sign control symbols '+' and '-' are the floating insertion characters and as such are mutually exclusive in a given PICTURE character-string. Floating insertion editing is indicated in a PICTURE character-string by using a string of at least two of the floating insertion characters. This string of floating insertion characters may contain any of the simple insertion characters or have simple insertion characters immediately to the right of this string. These simple insertion characters are part of the floating string. When the floating insertion character is the currency symbol, this string of floating insertion characters may have one of the editing sign control symbols '+', '-', 'CR', or 'DB' immediately to the right of this string. The leftmost character of the floating insertion string represents the leftmost limit of the floating symbols in the data item. The rightmost character of the floating string represents the rightmost limit of the floating symbols in the data item. The second floating character from the left represents the leftmost limit of the numeric data that can be stored in the data item. Nonzero numeric data may replace all the characters at or to the right of this limit. In a PICTURE character-string, there are only two ways of representing floating insertion editing. One way is to represent any or all of the leading numeric character positions on the left of the decimal point by the insertion character. The other way is to represent all of the numeric character positions in the PICTURE character-string by the insertion character. If the insertion character positions are only to the left of the decimal point in the PICTURE character-string, the result is that a single floating insertion character will be placed into the character position immediately preceding either the decimal point or the first nonzero digit in the data represented by the insertion symbol string, whichever is farther to the left in the PICTURE character-string. The character positions preceding the insertion character are replaced with spaces. If all numeric character positions in the PICTURE character-string are represented by the insertion character, at least one of the insertion characters must be to the left of the decimal point. When the floating insertion character is the editing control symbol '+' or '-', the character inserted depends upon the value of the data item: &lt;table&gt; &lt;tr&gt;&lt;th rowspan="2"&gt;EDITING SYMBOL IN&lt;br&gt;PICTURE CHARACTER-STRING&lt;/th&gt;&lt;th colspan="2"&gt;RESULT&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;DATA ITEM&lt;br&gt;POSITIVE OR ZERO&lt;/th&gt;&lt;th&gt;DATA ITEM&lt;br&gt;NEGATIVE&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;+&lt;/td&gt;&lt;td&gt;+&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;-&lt;/td&gt;&lt;td&gt;space&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt; &lt;/table&gt; If all numeric character positions in the PICTURE character-string are represented by the insertion character, the result depends upon the value of the data. If the value is zero the entire data item will contain spaces. If the value is not zero, the result is the same as when the insertion character is only to the left of the decimal point. To avoid truncation, the minimum size of the PICTURE character-string for the receiving data item must be the number of characters in the sending data item, plus the number of nonfloating insertion characters being edited into the receiving data item, plus one for the floating insertion character. If truncation does occur, the value of the data that is used for editing is the value after truncation. (See page IV-16, Standard Alignment Rules.)
-- `1985-GR-VI.5.9.5-8` [§1985:VI.5.9.5 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr8): Zero suppression editing. The suppression of leading zeros in numeric character positions is indicated by the use of the alphabetic character 'Z' or the character '\\*' (asterisk) as suppression symbols in a PICTURE character-string. These symbols are mutually exclusive in a given PICTURE character-string. Each suppression symbol is counted in determining the size of the item. If 'Z' is used the replacement character will be the space and if the asterisk is used, the replacement character will be '\\*'. Zero suppression and replacement is indicated in a PICTURE character-string by using a string of one or more of the allowable symbols to represent leading numeric character positions which are to be replaced when the associated character position in the data contains a leading zero. Any of the simple insertion characters embedded in the string of symbols or to the immediate right of this string are part of the string. In a PICTURE character-string, there are only two ways of representing zero suppression. One way is to represent any or all of the leading numeric character positions to the left of the decimal point by suppression symbols. The other way is to represent all of the numeric character positions in the PICTURE character-string by suppression symbols. If the suppression symbols appear only to the left of the decimal point, any leading zero in the data which corresponds to a symbol in the string is replaced by the replacement character. Suppression terminates at the first nonzero digit in the data represented by the suppression symbol string or at the decimal point, whichever is encountered first. If all numeric character positions in the PICTURE character-string are represented by suppression symbols and the value of the data is not zero the result is the same as if the suppression characters were only to the left of the decimal point. If the value is zero and the suppression symbol is 'Z', the entire data item, including any editing characters, is spaces. If the value is zero and the suppression symbol is '\\*', the entire data item, including any insertion editing symbols except the actual decimal point, will be '\\*'. In this case, the actual decimal point will appear in the data item.
-- `1985-GR-VI.5.9.5-9` [§1985:VI.5.9.5 GR9](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr9): The symbols '+', '-', '\\*', 'Z', and the currency symbol, when used as floating replacement characters, are mutually exclusive within a given character-string.
+**Editing.** There are two methods: insertion (simple, special, fixed and floating) and suppression with replacement
+(by spaces or by asterisks) ([§1985:VI.5.9.5 GR1](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr1)). Alphabetic,
+numeric and alphanumeric items are not edited. An alphanumeric edited item allows only simple insertion of `0`, `B`
+and `/`. A numeric edited item allows every kind
+([§1985:VI.5.9.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr2)), except that floating insertion and zero
+suppression exclude each other, and zero suppression uses one replacement character only
+([§1985:VI.5.9.5 GR3](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr3)). As floating replacement characters,
+`+`, `-`, `*`, `Z` and the currency symbol exclude one another
+([§1985:VI.5.9.5 GR9](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr9)).
 
-**Syntax rules**
+- *Simple insertion* puts a `,`, a space (`B`), a `0` or a `/` in the position the symbol holds. A comma at the end of
+  the string must be followed directly by the entry's separator period
+  ([§1985:VI.5.9.5 GR4](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr4)).
+- *Special insertion* puts the period in its position; it is also the decimal point for alignment. `V` and `.` cannot
+  be in the same string. A period at the end of the string must be followed directly by the separator period
+  ([§1985:VI.5.9.5 GR5](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr5)).
+- *Fixed insertion* puts one currency symbol and one editing sign in their positions. `CR` and `DB` are the rightmost
+  positions; `+` and `-` are the leftmost or the rightmost; the currency symbol is leftmost, or second after a `+` or
+  `-`. For a value that is positive or zero, `+` gives `+`, `-` gives a space, and `CR` and `DB` give two spaces; for a
+  negative value each gives `-`, `-`, `CR` or `DB`
+  ([§1985:VI.5.9.5 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr6)).
+- *Floating insertion* uses a string of two or more currency symbols, `+` or `-`. Simple insertion characters inside or
+  just after the string are part of it, and a floating currency string may be followed by one editing sign. The string
+  covers some or all of the leading digit positions left of the decimal point, or all digit positions. One floating
+  character lands just before the first nonzero digit or the decimal point, whichever is farther left, and spaces fill
+  the positions before it. If the string covers every digit position and the value is zero, the item is all spaces. The
+  first character of the string holds no digit, so the receiving item needs one position more than the digits it shows
+  ([§1985:VI.5.9.5 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr7)).
+- *Zero suppression* uses `Z` (replace with spaces) or `*` (replace with asterisks), never both. Leading zeros under
+  the symbols are replaced until the first nonzero digit or the decimal point; simple insertion characters inside or
+  just after the string are replaced too. If the symbols cover every digit position and the value is zero, a `Z` item is
+  all spaces and a `*` item is all asterisks except the decimal point
+  ([§1985:VI.5.9.5 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr8)).
 
-- `1985-SR-VI.5.9.6-p1` [§1985:VI.5.9.6 p1](../../../../standard/1985/section-vi-5/#vi-5-9-6-p1): The chart on page VI-37 shows the order of precedence when using characters as symbols in a character-string. An 'X' at an intersection indicates that the symbol(s) at the top of the column may precede (but not necessarily immediately), in a given character-string, the symbol(s) at the left of the row. Arguments appearing in braces { } indicate that the symbols are mutually exclusive. The currency symbol is indicated by the symbol 'cs'.
-- `1985-SR-VI.5.9.6-p2` [§1985:VI.5.9.6 p2](../../../../standard/1985/section-vi-5/#vi-5-9-6-p2): At least one of the symbols 'A', 'X', 'Z', '9', or '\\*' or at least two occurrences of one of the symbols '+', '-', or 'cs' must be present in a PICTURE character-string.
-- `1985-SR-VI.5.9.6-p3` [§1985:VI.5.9.6 p3](../../../../standard/1985/section-vi-5/#vi-5-9-6-p3): Nonfloating insertion symbols '+' and '-', floating insertion symbols 'Z', '\\*', '+', '-', and 'cs', and other symbol 'P' appear twice in the PICTURE character precedence chart on page VI-37. The leftmost column and uppermost row for each symbol represents its use to the left of the decimal point position. The second appearance of the symbol in the chart represents its use to the right of the decimal point position.
+**Order of symbols.** The precedence chart on page VI-37 of the standard states which symbols may come before which
+([§1985:VI.5.9.6 p1](../../../../standard/1985/section-vi-5/#vi-5-9-6-p1)). The symbols `+`, `-`, `Z`, `*`, `cs` and
+`P` appear in it twice, once for use left of the decimal point and once for use right of it
+([§1985:VI.5.9.6 p3](../../../../standard/1985/section-vi-5/#vi-5-9-6-p3)). Every character-string contains at least
+one `A`, `X`, `Z`, `9` or `*`, or at least two of `+`, `-` or the currency symbol
+([§1985:VI.5.9.6 p2](../../../../standard/1985/section-vi-5/#vi-5-9-6-p2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -106,7 +165,18 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL stores each category as its PICTURE describes, one byte per character position for a DISPLAY item. How
+the other usages store a numeric item is on the [USAGE clause](../usage-clause/) page, and the representation of an
+unseparated sign on the [SIGN clause](../sign-clause/) page (**DOC-A.1-177**).
 
+**The editing sign of zero (D-EDIT-SIGN-ZERO).** An editing sign follows the value the item holds after alignment and
+truncation. A negative value that truncates to zero edits as zero: `MOVE -0.001` to `PIC -9.99` gives ` 0.00`.
+
+**The currency symbol (DOC-A.1-43).** A currency symbol outside the COBOL character set matches only itself and the
+characters with the same invariant uppercase mapping, so `é` and `É` are the same symbol.
+
+**Size of an item (D-ITEM-SIZE).** The standard sets no maximum size for an item. WiseOwl COBOL allows up to
+134,217,728 character positions.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -139,8 +209,88 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Each item edits the value it receives by its PICTURE. `99/99/99` inserts slants
+([§1985:VI.5.9.5 GR4](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr4)). `***,**9.99` replaces the leading zeros,
+and the comma among them, with asterisks, and stops at the first nonzero digit
+([§1985:VI.5.9.5 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr8)). `$$$,$$9.99` floats one `$` to the
+position just before the first nonzero digit and fills the positions before it with spaces
+([§1985:VI.5.9.5 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr7)). When every digit position is a
+suppression symbol and the value is zero, a `Z` item is all spaces and a `*` item is all asterisks except the decimal
+point (GR8). `XXBXX` inserts a space into an alphanumeric edited item
+([§1985:VI.5.9.5 GR2](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICEDIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-DATE     PIC 99/99/99.
+       01  CHECK-AMT    PIC ***,**9.99.
+       01  FLOAT-AMT    PIC $$$,$$9.99.
+       01  ALL-Z        PIC ZZZ.ZZ.
+       01  ALL-STAR     PIC ***.**.
+       01  PART-CODE    PIC XXBXX.
+       PROCEDURE DIVISION.
+       SHOW-EDITING.
+           MOVE 123199 TO RUN-DATE.
+           MOVE 42.5 TO CHECK-AMT FLOAT-AMT.
+           MOVE ZERO TO ALL-Z ALL-STAR.
+           MOVE "AB12" TO PART-CODE.
+           DISPLAY "[" RUN-DATE "]".
+           DISPLAY "[" CHECK-AMT "]".
+           DISPLAY "[" FLOAT-AMT "]".
+           DISPLAY "[" ALL-Z "][" ALL-STAR "]".
+           DISPLAY "[" PART-CODE "]".
+           STOP RUN.
+```
+
+```text
+[12/31/99]
+[*****42.50]
+[    $42.50]
+[      ][***.**]
+[AB 12]
+```
+
+The editing sign symbols show the sign of the value
+([§1985:VI.5.9.5 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr6)): `-` gives `-` for a negative value and a
+space otherwise, `+` gives `+` or `-`, and `CR` and `DB` give their letters for a negative value and two spaces
+otherwise. A floating `-` lands just before the first nonzero digit (GR7). `99PPP` holds two digits in the thousands
+places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric item
+([§1985:VI.5.9.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-4-gr8)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LEAD-MINUS   PIC -9(3).
+       01  TRAIL-CR     PIC 9(3)CR.
+       01  LEAD-PLUS    PIC +ZZ9.
+       01  TRAIL-DB     PIC ZZ9DB.
+       01  FLOAT-MINUS  PIC ----9.
+       01  THOUSANDS    PIC 99PPP.
+       01  WHOLE        PIC 9(6).
+       PROCEDURE DIVISION.
+       SHOW-SIGNS.
+           MOVE -5 TO LEAD-MINUS TRAIL-CR.
+           MOVE 5 TO LEAD-PLUS TRAIL-DB.
+           MOVE -42 TO FLOAT-MINUS.
+           DISPLAY "[" LEAD-MINUS "][" TRAIL-CR "]".
+           DISPLAY "[" LEAD-PLUS "][" TRAIL-DB "]".
+           DISPLAY "[" FLOAT-MINUS "]".
+           MOVE 12345 TO THOUSANDS.
+           MOVE THOUSANDS TO WHOLE.
+           DISPLAY WHOLE.
+           STOP RUN.
+```
+
+```text
+[-005][005CR]
+[+  5][  5  ]
+[  -42]
+012000
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,42 +11,38 @@ Defined in Communication module ([§1985:XIV.3.4](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PURGE statement discards a partial message: the portions that earlier SEND statements released to the message
+control system (MCS) without an end of message or end of group indicator. A program uses it to abandon a message it has
+begun to send.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ║ <u>PURGE</u> cd-name-1 ║
 </pre>
+
+Checked against the printed page XIV-22. The whole statement is a level 2 element (marked ║).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIV.3.4.2](../../../../standard/1985/section-xiv/#xiv-3-4-2). Cd-name-1 must name an output
+CD or an input-output CD ([§1985:XIV.3.4.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-4-3-sr1)).
 
-**General format**
+The MCS discards any partial message waiting to be sent to the destinations that the CD names
+([§1985:XIV.3.4.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr1)): for an output CD, the symbolic
+destinations up to the destination count. A message that already carries an end of message indicator (EMI) or an end of
+group indicator (EGI) is complete, and PURGE does not affect it
+([§1985:XIV.3.4.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr2)).
 
-- `1985-FMT-XIV.3.4.2` [§1985:XIV.3.4.2](../../../../standard/1985/section-xiv/#xiv-3-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIV.3.4.3-1` [§1985:XIV.3.4.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-4-3-sr1): Cd-name-1 must reference an output CD or input-output CD.
-
-**General rules**
-
-- `1985-GR-XIV.3.4.4-1` [§1985:XIV.3.4.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr1): Execution of a PURGE statement causes the MCS to eliminate any partial message awaiting transmission to the destinations specified in the CD referenced by cd-name-1.
-- `1985-GR-XIV.3.4.4-2` [§1985:XIV.3.4.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr2): Any message that has associated with it an EMI or EGI is not affected by the execution of a PURGE statement.
-- `1985-GR-XIV.3.4.4-3` [§1985:XIV.3.4.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr3): The content of the status key data item and the content of the error key data item (if applicable) of the area referenced by cd-name-1 are updated by the MCS. (See page XIV-3, The Communication Description Entry.)
+The MCS updates the CD's status key and, for an output CD, its error keys
+([§1985:XIV.3.4.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-4-4-gr3)). Status 70 with error key 4 reports a
+destination that had no partial message to discard
+([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5),
+[§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -56,7 +52,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+When one SEND names the same destination in more than one occurrence of the DESTINATION TABLE, WiseOwl COBOL treats each
+occurrence as a destination of its own, and PURGE names the same occurrences: each occurrence purges its own partial
+message.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -77,8 +75,76 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
+from one run to the next). They define a queue `ORDERS` and a destination `ECHO` that delivers to it.
+
+The first SEND has no indicator, so it releases only a portion of a message
+([§1985:XIV.3.6.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr6)). PURGE discards it and reports status 00
+and error key 0. A second PURGE finds no partial message for `ECHO`: status 70, error key 4. The message sent next with
+EMI is the only one that reaches the queue, so the count is 1 and the RECEIVE returns `FINAL`.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PURGEDEM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  OUT-TEXT                PIC X(5).
+       01  IN-TEXT                 PIC X(5).
+       COMMUNICATION SECTION.
+       CD  TO-MCS FOR OUTPUT
+           DESTINATION COUNT IS DEST-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS DEST-NAME.
+       CD  FROM-MCS FOR INPUT
+           SYMBOLIC QUEUE IS IN-QUEUE
+           MESSAGE COUNT IS IN-COUNT.
+       01  IN-AREA                 PIC X(87).
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""queues"": [{""name"": ""ORDERS""}]," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""destinations"": [{""name"": ""ECHO""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""deliverTo"": ""ORDERS""}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       SEND-AND-PURGE.
+           MOVE 1 TO DEST-COUNT.
+           MOVE "ECHO" TO DEST-NAME.
+           MOVE 5 TO OUT-LENGTH.
+           MOVE "DRAFT" TO OUT-TEXT.
+           SEND TO-MCS FROM OUT-TEXT.
+           PURGE TO-MCS.
+           DISPLAY "PURGE " OUT-STATUS " " OUT-ERROR.
+           PURGE TO-MCS.
+           DISPLAY "PURGE " OUT-STATUS " " OUT-ERROR.
+           MOVE "FINAL" TO OUT-TEXT.
+           SEND TO-MCS FROM OUT-TEXT WITH EMI.
+       RECEIVE-WHAT-ARRIVED.
+           MOVE SPACES TO IN-AREA.
+           MOVE "ORDERS" TO IN-QUEUE.
+           ACCEPT FROM-MCS MESSAGE COUNT.
+           RECEIVE FROM-MCS MESSAGE INTO IN-TEXT.
+           DISPLAY IN-COUNT " " IN-TEXT.
+           STOP RUN.
+```
+
+```text
+PURGE 00 0
+PURGE 70 4
+000001 FINAL
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

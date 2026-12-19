@@ -11,25 +11,46 @@ Defined in Communication module ([§1985:XIV.2.1](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Communication Section describes the areas through which a program talks to the message control system (MCS). Each
+area is a [communication description entry](../communication-description-entry/) (a CD entry), optionally followed by
+record descriptions that give the area names of your own. A program that uses the
+[RECEIVE](../../procedure-division/receive-statement/), [SEND](../../procedure-division/send-statement/),
+[ACCEPT MESSAGE COUNT](../../procedure-division/accept-message-count-statement/),
+[ENABLE](../../procedure-division/enable-statement/), [DISABLE](../../procedure-division/disable-statement/) or
+[PURGE](../../procedure-division/purge-statement/) statement names a CD entry of this section.
+
+The Communication Section is part of the Communication module. It follows the Linkage Section and comes before the
+Report Section.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+The general format of the section, as [§1985:XIV.2.1](../../../../standard/1985/section-xiv/#xiv-2-1) prints it
+(checked against the printed page XIV-2):
+
+<pre style="line-height:1">
+<u>COMMUNICATION</u> SECTION.
+
+[communication-description-entry
+
+[record-description-entry] … ] …
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The section header is followed by communication description entries. A CD entry is the highest level of organization in
+the section: the level indicator `CD`, a cd-name and a series of independent clauses, ended by a period
+([§1985:XIV.2.1.1 p1](../../../../standard/1985/section-xiv/#xiv-2-1-1-p1)). The
+[communication description entry](../communication-description-entry/) page gives its formats and clauses.
 
-**Syntax rules**
-
-- `1985-SR-XIV.2.1.1-p1` [§1985:XIV.2.1.1 p1](../../../../standard/1985/section-xiv/#xiv-2-1-1-p1): In a COBOL program the communication description entry (CD entry) represents the highest level of organization in the Communication Section. The Communication Section header is followed by a communication description entry consisting of a level indicator (CD), a cd-name, and a series of independent clauses. The entry itself is terminated by a period.
-- `1985-SR-XIV.2.1.2-p2` [§1985:XIV.2.1.2 p2](../../../../standard/1985/section-xiv/#xiv-2-1-2-p2): A record description consists of a set of data description entries which describe the characteristics of a particular record. Each data description entry consists of a level-number followed by the data-name or FILLER clause, if specified, followed by a series of independent clauses as required. A record description may have a hierarchical structure and therefore the clauses used with an entry may vary considerably, depending upon whether or not it is followed by subordinate entries. The structure of a record description and the elements allowed in a record description entry are explained on page IV-14, Concept of Levels, and on page VI-20, The Data Description Entry. The availability of specific clauses in the data description entry is dependent on the level of Nucleus module supported by the implementation.
+Record description entries may follow a CD entry. They implicitly redefine the CD's record area, so they give your own
+names to the positions the MCS reads and writes. A record description is a set of data description entries with the
+usual hierarchical structure: a level-number, the data-name or FILLER clause, and the clauses the entry needs
+([§1985:XIV.2.1.2 p2](../../../../standard/1985/section-xiv/#xiv-2-1-2-p2)). The
+[data description entry](../data-description-entry/) and [level-number](../level-number/) pages describe those entries.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -39,7 +60,14 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's runtime is the message control system. It keeps its definitions of queues, sources, destinations and
+terminals in `mcs.json`, and its messages in `mcs.store`, in the directory that the environment variable
+`WISEOWL_COBOL_MCS` names (the current directory when it is unset). With no `mcs.json`, every symbolic name is unknown
+to the MCS, and each statement reports that in the CD's status key. The user guide's
+[communication facility](../../../../user-guide/communication/) page describes `mcs.json`.
 
+At `--std 85` the section and its statements compile without a warning, except the obsolete `WITH KEY` phrase of
+ENABLE and DISABLE, which draws the obsolete-element warning COBOL0903.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -52,8 +80,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The Communication Section follows the Working-Storage Section. This program describes one input CD and a record
+description that redefines its 87-character area, so that one MOVE can set the unused sub-queue names to spaces as
+[§1985:XIV.2.2.4 GR3](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr3) requires. No `mcs.json` defines the queue
+`ORDERS`, so the MCS does not know it. A RECEIVE of an unknown queue stores status key 20, "One or more queues or
+subqueues unknown. No action taken." ([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)),
+and control passes on as if data had been made available
+([§1985:XIV.3.5.4 GR5c](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMMSECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-AREA            PIC X(20).
+       COMMUNICATION SECTION.
+       CD  FROM-MCS FOR INPUT
+           SYMBOLIC QUEUE IS IN-QUEUE
+           STATUS KEY IS IN-STATUS.
+       01  IN-AREA                 PIC X(87).
+       PROCEDURE DIVISION.
+       TRY-TO-RECEIVE.
+           MOVE SPACES TO IN-AREA.
+           MOVE "ORDERS" TO IN-QUEUE.
+           RECEIVE FROM-MCS MESSAGE INTO MESSAGE-AREA.
+           DISPLAY "STATUS " IN-STATUS.
+           STOP RUN.
+```
+
+```text
+STATUS 20
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

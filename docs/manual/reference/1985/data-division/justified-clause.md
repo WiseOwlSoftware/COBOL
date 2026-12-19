@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.6](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The JUSTIFIED clause makes an alphabetic or alphanumeric item take a received value at its right end instead of its
+left. A program uses it for a field that should be right-aligned when printed or displayed, such as a name in a column
+that lines up on the right.
+
+Without the clause, an item receives a shorter value at its left and pads it with spaces on the right, and loses the
+excess characters of a longer value on the right. With the clause, both happen at the other end.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╭ <u>JUSTIFIED</u> ╮
 ┤           ├ RIGHT
@@ -34,23 +32,26 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:VI.5.6.2](../../../../standard/1985/section-vi-5/#vi-5-6-2) (see Syntax). JUST is an
+abbreviation for JUSTIFIED ([§1985:VI.5.6.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr2)). RIGHT is
+optional.
 
-**General format**
+**Where the clause may appear.** You write JUSTIFIED only on an elementary item
+([§1985:VI.5.6.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr1)). The item must not be numeric and must not
+be edited ([§1985:VI.5.6.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr3)), and it must not be an index
+data item ([§1985:VI.5.6.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr4)). In practice that leaves
+alphabetic and alphanumeric items.
 
-- `1985-FMT-VI.5.6.2` [§1985:VI.5.6.2](../../../../standard/1985/section-vi-5/#vi-5-6-2): the general format (see Syntax)
+**What the clause does.** The clause changes only how the item is filled when it is the receiving item
+([§1985:VI.5.6.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr1)):
 
-**Syntax rules**
+- When the sending value is longer than the item, the leftmost characters are truncated.
+- When the sending value is shorter, the value is aligned at the rightmost character position and the leftmost
+  positions are filled with spaces.
 
-- `1985-SR-VI.5.6.3-1` [§1985:VI.5.6.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr1): The JUSTIFIED clause can be specified only at the elementary item level.
-- `1985-SR-VI.5.6.3-2` [§1985:VI.5.6.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr2): JUST is an abbreviation for JUSTIFIED.
-- `1985-SR-VI.5.6.3-3` [§1985:VI.5.6.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr3): The JUSTIFIED clause cannot be specified for any data item described as numeric or for which editing is specified.
-- `1985-SR-VI.5.6.3-4` [§1985:VI.5.6.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-6-3-sr4): The JUSTIFIED clause must not be specified for an index data item.
-
-**General rules**
-
-- `1985-GR-VI.5.6.4-1` [§1985:VI.5.6.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr1): When the receiving data item is described with the JUSTIFIED clause and the sending data item is larger than the receiving data item, the leftmost characters are truncated. When the receiving data item is described with the JUSTIFIED clause and it is larger than the sending data item, the data is aligned at the rightmost character position in the data item with space fill for the leftmost character positions.
-- `1985-GR-VI.5.6.4-2` [§1985:VI.5.6.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr2): When the JUSTIFIED clause is omitted, the standard rules for aligning data within an elementary item apply (see page IV-16, Standard Alignment Rules).
+When the clause is omitted, the standard alignment rules apply: alignment at the left, space fill or truncation on the
+right ([§1985:VI.5.6.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr2),
+[§1985:IV.4.3.6](../../../../standard/1985/section-iv/#iv-4-3-6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +63,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The JUSTIFIED clause leaves nothing to the implementor at COBOL-85, and WiseOwl COBOL does what the rules above say.
+The entry listed above is a 2023 determination about overlapping operands of MOVE; it does not change what JUSTIFIED
+does.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -75,8 +78,31 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+`R-NAME` has the JUSTIFIED clause and `L-NAME` does not. A short value lands at the right of `R-NAME` with spaces on the
+left, and at the left of `L-NAME` with spaces on the right. A long value loses its leftmost characters in `R-NAME`
+([§1985:VI.5.6.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr1),
+[§1985:VI.5.6.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. JUSTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  R-NAME   PIC X(8) JUSTIFIED RIGHT.
+       01  L-NAME   PIC X(8).
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE "ABC" TO R-NAME L-NAME.
+           DISPLAY "[" R-NAME "][" L-NAME "]".
+           MOVE "ABCDEFGHIJ" TO R-NAME.
+           DISPLAY "[" R-NAME "]".
+           STOP RUN.
+```
+
+```text
+[     ABC][ABC     ]
+[CDEFGHIJ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

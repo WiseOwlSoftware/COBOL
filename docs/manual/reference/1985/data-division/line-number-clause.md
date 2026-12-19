@@ -11,19 +11,14 @@ Defined in Report Writer module ([§1985:XIII.3.15](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LINE NUMBER clause starts a print line of a report group and says where it goes on the page. An absolute line
+number names the line itself; a relative one (PLUS) counts lines from the line printed before. NEXT PAGE puts a body
+group or report footing on a new page. Every print line of a report group is established by a LINE NUMBER clause.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                ╭ integer-1 [ ON <u>NEXT</u> <u>PAGE</u> ] ╮
 <u>LINE</u> NUMBER IS ┤                            ├
@@ -34,31 +29,35 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.15.2](../../../../standard/1985/section-xiii/#xiii-3-15-2).
 
-**General format**
+**The integers.** Integer-1 and integer-2 have at most three significant digits. Neither may place any line of a report
+group outside the region of the page that the [PAGE clause](../page-clause/) gives its type. Integer-2 may be zero
+([§1985:XIII.3.15.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr1)).
 
-- `1985-FMT-XIII.3.15.2` [§1985:XIII.3.15.2](../../../../standard/1985/section-xiii/#xiii-3-15-2): the general format (see Syntax)
+**How the clauses of a group are arranged.**
 
-**Syntax rules**
+- An entry with a LINE NUMBER clause must not have a subordinate entry that also has one ([§1985:XIII.3.15.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr2)).
+- All absolute LINE NUMBER clauses of a group come before all relative ones ([§1985:XIII.3.15.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr3)).
+- Successive absolute clauses of a group give ascending line numbers, not necessarily consecutive
+  ([§1985:XIII.3.15.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr4)).
+- A report without a PAGE clause has only relative LINE NUMBER clauses ([§1985:XIII.3.15.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr5)).
+- NEXT PAGE appears at most once in a group, and only in its first LINE NUMBER clause ([§1985:XIII.3.15.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr6)), and only
+  in a body group or a report footing ([§1985:XIII.3.15.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr7)).
+- Every entry that defines a printable item has a LINE NUMBER clause or is subordinate to an entry that has one
+  ([§1985:XIII.3.15.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr8)).
+- The first LINE NUMBER clause of a page footing is absolute ([§1985:XIII.3.15.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr9)).
 
-- `1985-SR-XIII.3.15.3-1` [§1985:XIII.3.15.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr1): Integer-1 and integer-2 must not exceed three significant digits in length. Neither integer-1 nor integer-2 may be specified in such a way as to cause any line of a report group to be presented outside the vertical subdivision of the page designated for that report group type, as defined by the PAGE clause. (See page XIII-17, The PAGE Clause.) Integer-2 may be zero.
-- `1985-SR-XIII.3.15.3-2` [§1985:XIII.3.15.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr2): Within a given report group description entry, an entry that contains a LINE NUMBER clause must not contain a subordinate entry that also contains a LINE NUMBER clause.
-- `1985-SR-XIII.3.15.3-3` [§1985:XIII.3.15.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr3): Within a given report group description entry, all absolute LINE NUMBER clauses must precede all relative LINE NUMBER clauses.
-- `1985-SR-XIII.3.15.3-4` [§1985:XIII.3.15.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr4): Within a given report group description entry, successive absolute LINE NUMBER clauses must specify integers that are in ascending order. The integers need not be consecutive.
-- `1985-SR-XIII.3.15.3-5` [§1985:XIII.3.15.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr5): If the PAGE clause is omitted from a given report description entry, only relative LINE NUMBER clauses may be specified in any report group description entry within that report.
-- `1985-SR-XIII.3.15.3-6` [§1985:XIII.3.15.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr6): Within a given report group description entry a NEXT PAGE phrase may appear only once and, if present, must be in the first LINE NUMBER clause in that report group description entry.
-- `1985-SR-XIII.3.15.3-7` [§1985:XIII.3.15.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr7): A LINE NUMBER clause with the NEXT PAGE phrase may appear only in the description of body groups and in a report footing report group.
-- `1985-SR-XIII.3.15.3-8` [§1985:XIII.3.15.3 SR8](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr8): Every entry that defines a printable item (see page XIII-42, The COLUMN NUMBER Clause) must either contain a LINE NUMBER clause, or be subordinate to an entry that contains a LINE NUMBER clause.
-- `1985-SR-XIII.3.15.3-9` [§1985:XIII.3.15.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-15-3-sr9): The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an absolute LINE NUMBER clause.
+**What the clause does.** Each print line of a report group is established by a LINE NUMBER clause
+([§1985:XIII.3.15.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr1)). The report writer control system (RWCS) moves to the line the clause specifies before it
+presents that print line ([§1985:XIII.3.15.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr2)).
 
-**General rules**
-
-- `1985-GR-XIII.3.15.4-1` [§1985:XIII.3.15.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr1): A LINE NUMBER clause must be specified to establish each print line of a report group.
-- `1985-GR-XIII.3.15.4-2` [§1985:XIII.3.15.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr2): The report writer control system (RWCS) effects the vertical positioning specified by a LINE NUMBER clause, before presenting the print line established by that LINE NUMBER clause.
-- `1985-GR-XIII.3.15.4-3` [§1985:XIII.3.15.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr3): Integer-1 specifies an absolute line number. An absolute line number specifies the line number on which the print line is presented.
-- `1985-GR-XIII.3.15.4-4` [§1985:XIII.3.15.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr4): Integer-2 specifies a relative line number. If a relative LINE NUMBER clause is not the first LINE NUMBER clause in the report group description entry, then the line number on which its print line is presented is determined by calculating the sum of the line number on which the previous print line of the report group was presented and integer-2 of the relative LINE NUMBER clause. If integer-2 is zero, the line will be printed on the same line as the previous print line. If a relative LINE NUMBER clause is the first LINE NUMBER clause in the report group description entry, then the line number on which its print line is presented is determined by specified rules. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.15.4-5` [§1985:XIII.3.15.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr5): The NEXT PAGE phrase specifies that the report group is to be presented beginning on the indicated line number on a new page. (See page XIII-24, Presentation Rules Tables.)
+- Integer-1 is an absolute line number: the line is presented on that line of the page ([§1985:XIII.3.15.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr3)).
+- Integer-2 is a relative line number. For a clause that is not the first of its group, the line is presented integer-2
+  lines below the previous print line of the group; PLUS 0 presents it on the same line as the previous one. For the
+  first clause of a group, the [presentation rules](../report-group-presentation-rules/) of the group's type decide
+  the line ([§1985:XIII.3.15.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr4)).
+- NEXT PAGE presents the report group on a new page, starting at the line integer-1 names ([§1985:XIII.3.15.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -76,7 +75,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A print line written with PLUS 0 lands on the line of the previous one. WiseOwl COBOL represents such an overprint in
+the report file by ending the previous line with a carriage return alone, with no line feed, so the next line's
+characters are written over it on a device that honors the carriage return (**ADVANCING-ZERO**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -101,8 +102,109 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The page heading has two absolute lines, 1 and 2 ([§1985:XIII.3.15.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr3)). The detail is LINE PLUS 2. The first detail on
+a page has no body group above it, so the presentation rules put it on the FIRST DETAIL line, 4; the second prints two
+lines lower, on line 6 ([§1985:XIII.3.15.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr4)). The final control footing is LINE 4 ON NEXT PAGE, so TERMINATE starts a
+new page for it and prints it on line 4, below the new page heading ([§1985:XIII.3.15.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "linedemo.rpt".
+           SELECT PRINTED ASSIGN TO "linedemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS STOCK.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  PART-NAME     PIC X(6).
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  STOCK
+           CONTROL IS FINAL
+           PAGE LIMIT IS 10 LINES FIRST DETAIL 4 LAST DETAIL 8.
+       01  TYPE PAGE HEADING.
+           05  LINE 1.
+               10  COLUMN 1 PIC X(9) VALUE "INVENTORY".
+           05  LINE 2.
+               10  COLUMN 1 PIC X(9) VALUE "---------".
+       01  PART-LINE TYPE DETAIL LINE PLUS 2.
+           05  COLUMN 1 PIC X(6) SOURCE PART-NAME.
+       01  TYPE CONTROL FOOTING FINAL LINE 4 ON NEXT PAGE.
+           05  COLUMN 1 PIC X(11) VALUE "END OF LIST".
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE STOCK.
+           MOVE "BOLT" TO PART-NAME.
+           GENERATE PART-LINE.
+           MOVE "NUT" TO PART-NAME.
+           GENERATE PART-LINE.
+           TERMINATE STOCK.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|INVENTORY
+02|---------
+03|
+04|BOLT
+05|
+06|NUT
+-- new page --
+01|INVENTORY
+02|---------
+03|
+04|END OF LIST
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

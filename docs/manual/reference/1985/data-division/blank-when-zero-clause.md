@@ -11,19 +11,13 @@ Defined in Nucleus module ([§1985:VI.5.4](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The BLANK WHEN ZERO clause makes a numeric or numeric edited item show spaces when its value is zero. A report or a
+screen uses it to leave a column empty instead of printing `000` or `0.00`.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>BLANK</u> WHEN <u>ZERO</u>
 </pre>
@@ -32,21 +26,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:VI.5.4.2](../../../../standard/1985/section-vi-5/#vi-5-4-2) (see Syntax).
 
-**General format**
+**Where the clause may appear.** You write BLANK WHEN ZERO only on an elementary item whose picture is numeric or
+numeric edited ([§1985:VI.5.4.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr1)). The item's usage must be
+DISPLAY, whether you write USAGE IS DISPLAY or leave the usage to its default
+([§1985:VI.5.4.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr2)).
 
-- `1985-FMT-VI.5.4.2` [§1985:VI.5.4.2](../../../../standard/1985/section-vi-5/#vi-5-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.5.4.3-1` [§1985:VI.5.4.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr1): The BLANK WHEN ZERO clause can be specified only for an elementary item whose PICTURE is specified as numeric or numeric edited (see page VI-29, The PICTURE Clause).
-- `1985-SR-VI.5.4.3-2` [§1985:VI.5.4.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr2): The numeric or numeric edited data description entry to which the BLANK WHEN ZERO clause applies must be described, either implicitly or explicitly, as USAGE IS DISPLAY.
-
-**General rules**
-
-- `1985-GR-VI.5.4.4-1` [§1985:VI.5.4.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr1): When the BLANK WHEN ZERO clause is used, the item will contain nothing but spaces if the value of the item is zero.
-- `1985-GR-VI.5.4.4-2` [§1985:VI.5.4.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr2): When the BLANK WHEN ZERO clause is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited.
+**What the clause does.** When the value of the item is zero, the item contains nothing but spaces
+([§1985:VI.5.4.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr1)). A numeric picture with the clause makes
+the item numeric edited ([§1985:VI.5.4.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr2)), and every rule
+that names the category numeric edited then applies to it.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -58,7 +48,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The BLANK WHEN ZERO clause leaves nothing to the implementor at COBOL-85, and WiseOwl COBOL does what the rules above
+say. The entry listed above concerns the warning mechanism of a 2023 directive; it does not change what BLANK WHEN
+ZERO does at `--std 85`.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -76,8 +68,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+`QTY` has a numeric picture and `PRICE` a numeric edited one. A nonzero value is stored and edited as usual. A zero value
+leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BWZDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY      PIC 9(3) BLANK WHEN ZERO.
+       01  PRICE    PIC ZZ9.99 BLANK WHEN ZERO.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE 7 TO QTY.
+           MOVE 4.5 TO PRICE.
+           DISPLAY "[" QTY "][" PRICE "]".
+           MOVE 0 TO QTY PRICE.
+           DISPLAY "[" QTY "][" PRICE "]".
+           STOP RUN.
+```
+
+```text
+[007][  4.50]
+[   ][      ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,15 @@ Defined in Report Writer module ([§1985:XIII.3.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REPORT clause, in the file description entry of a report file, names the reports the file holds. A file
+description entry with a REPORT clause describes a report file: the program writes to it only through the Report
+Writer, never with a WRITE statement.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
 ╭ <u>REPORT</u> IS   ╮
@@ -34,27 +31,24 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the clause does.** The REPORT clause specifies the names of the reports that make up a report file
+([§1985:XIII.3.3.1 p1](../../../../standard/1985/section-xiii/#xiii-3-3-1-p1)). The general format is above ([§1985:XIII.3.3.2](../../../../standard/1985/section-xiii/#xiii-3-3-2)).
+When the clause names more than one report, the file holds more than one report
+([§1985:XIII.3.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr1)).
 
-**General rules**
+**Which names it may hold.** Each report-name must be the subject of a report description entry in the Report Section
+of the same program. The order of the report-names does not matter
+([§1985:XIII.3.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr1)). A report-name may appear in only one REPORT clause
+([§1985:XIII.3.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr2)).
 
-- `1985-GR-XIII.3.3.1-p1` [§1985:XIII.3.3.1 p1](../../../../standard/1985/section-xiii/#xiii-3-3-1-p1): The REPORT clause specifies the names of reports that comprise a report file.
+**How the program uses the file.** In the Procedure Division, the file-name of a report file may appear only in a USE
+statement, a CLOSE statement, or an OPEN statement with the OUTPUT or EXTEND phrase
+([§1985:XIII.3.3.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr3)). From the execution of an INITIATE statement until the execution of the
+matching TERMINATE statement, the report file is under the control of the report writer control system, and no
+input-output statement may be executed that refers to the file ([§1985:XIII.3.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr2)).
 
-**General format**
-
-- `1985-FMT-XIII.3.3.2` [§1985:XIII.3.3.2](../../../../standard/1985/section-xiii/#xiii-3-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.3.3-1` [§1985:XIII.3.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr1): Each report-name specified in a REPORT clause must be the subject of a report description entry in the Report Section of the same program. The order of appearance of the report-names is not significant.
-- `1985-SR-XIII.3.3.3-2` [§1985:XIII.3.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr2): A report-name must appear in only one REPORT clause.
-- `1985-SR-XIII.3.3.3-3` [§1985:XIII.3.3.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-3-3-sr3): The subject of a file description entry that specifies a REPORT clause may be referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase.
-
-**General rules**
-
-- `1985-GR-XIII.3.3.4-1` [§1985:XIII.3.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr1): The presence of more than one report-name in a REPORT clause indicates that the file contains more than one report.
-- `1985-GR-XIII.3.3.4-2` [§1985:XIII.3.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr2): After execution of an INITIATE statement and before the execution of a TERMINATE statement for the same report file, the report file is under the control of the report writer control system (RWCS). While a report file is under the control of the RWCS, no input-output statement may be executed which references that report file.
-- `1985-GR-XIII.3.3.4-3` [§1985:XIII.3.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr3): If the associated file connector is an external file connector, every file description entry in the run unit which is associated with that file connector must describe it as a report file.
+**External files.** If the file connector is external, every file description entry in the run unit that is
+associated with it must describe it as a report file ([§1985:XIII.3.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -67,7 +61,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL writes every report of a report file to the one file, each print line as one record in the order the
+RWCS presents the lines (**DOC-A.1-159**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -85,8 +80,76 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+One report file holds two reports ([§1985:XIII.3.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr1)). Each GENERATE statement presents its
+detail group in the file at once, so the lines of the two reports appear in the order the program generates them. One
+INITIATE statement and one TERMINATE statement each name both reports
+([§1985:XIII.4.4.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr4), [§1985:XIII.4.7.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWTWO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWTWO.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWTWO.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE ORDER-REPORT RETURN-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-ITEM            PIC X(6).
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  ORDER-REPORT.
+       01  ORDER-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "ORDER".
+           05  COLUMN 7  PIC X(6)  SOURCE WS-ITEM.
+       RD  RETURN-REPORT.
+       01  RETURN-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "RETURN".
+           05  COLUMN 8  PIC X(6)  SOURCE WS-ITEM.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORTS.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE ORDER-REPORT RETURN-REPORT.
+           MOVE "PENCIL" TO WS-ITEM.
+           GENERATE ORDER-LINE.
+           MOVE "ERASER" TO WS-ITEM.
+           GENERATE RETURN-LINE.
+           MOVE "RULER" TO WS-ITEM.
+           GENERATE ORDER-LINE.
+           TERMINATE ORDER-REPORT RETURN-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+ORDER PENCIL
+RETURN ERASER
+ORDER RULER
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

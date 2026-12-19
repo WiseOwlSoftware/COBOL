@@ -11,18 +11,15 @@ Defined in Report Writer module ([§1985:XIII.4.4](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The INITIATE statement starts the processing of a report. It sets the report's counters to their starting values and
+puts the report file under the control of the RWCS. A program executes OPEN OUTPUT (or OPEN EXTEND) for the report file
+first, then INITIATE, then the GENERATE statements that produce the report.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
 <u>INITIATE</u> { report-name-1 } …
@@ -32,22 +29,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is above ([§1985:XIII.4.4.2](../../../../standard/1985/section-xiii/#xiii-4-4-2)). Each report-name-1 must be defined by a report
+description entry in the Report Section ([§1985:XIII.4.4.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-4-3-sr1)).
 
-**General format**
+**What INITIATE does.** For each report it names, INITIATE sets every sum counter to zero, LINE-COUNTER to zero and
+PAGE-COUNTER to one ([§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)). An INITIATE statement that names several reports does
+what one INITIATE statement for each report would do, in the order written
+([§1985:XIII.4.4.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr4)).
 
-- `1985-FMT-XIII.4.4.2` [§1985:XIII.4.4.2](../../../../standard/1985/section-xiii/#xiii-4-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.4.4.3-1` [§1985:XIII.4.4.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-4-3-sr1): Report-name-1 must be defined by a report description entry in the Report Section of the Data Division.
-
-**General rules**
-
-- `1985-GR-XIII.4.4.4-1` [§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1): The INITIATE statement performs the following initialization functions for each named report: a. All sum counters are set to zero. b. LINE-COUNTER is set to zero. c. PAGE-COUNTER is set to one.
-- `1985-GR-XIII.4.4.4-2` [§1985:XIII.4.4.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr2): The INITIATE statement does not place the file associated with the report in the open mode; therefore, an OPEN statement with either the OUTPUT phrase or the EXTEND phrase for the file must be executed prior to the execution of the INITIATE statement.
-- `1985-GR-XIII.4.4.4-3` [§1985:XIII.4.4.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr3): A subsequent INITIATE statement for report-name-1 must not be executed unless an intervening TERMINATE statement has been executed for report-name-1.
-- `1985-GR-XIII.4.4.4-4` [§1985:XIII.4.4.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr4): If more than one report-name is specified in an INITIATE statement, the result of executing this INITIATE statement is the same as if a separate INITIATE statement had been written for each report-name in the same order as specified in the INITIATE statement.
+**Order of statements.** INITIATE does not open the report file. An OPEN statement with the OUTPUT or EXTEND phrase must
+be executed for the file before INITIATE ([§1985:XIII.4.4.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr2)). A report may be initiated again
+only after a TERMINATE statement for it ([§1985:XIII.4.4.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -64,7 +56,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in WiseOwl COBOL, and a DISPLAY statement shows each as
+10 digits (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -82,8 +75,52 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+After INITIATE, PAGE-COUNTER is one and LINE-COUNTER is zero ([§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)). The report has
+no PAGE clause, so the two details go on lines 1 and 2, and LINE-COUNTER then holds 2
+([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). After TERMINATE the report may be initiated again
+([§1985:XIII.4.4.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr3)), and the second INITIATE resets LINE-COUNTER to zero. Each counter shows as
+10 digits (see WiseOwl COBOL specifics).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWINIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWINIT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS NAME-REPORT.
+       WORKING-STORAGE SECTION.
+       01  WS-NAME            PIC X(5).
+       REPORT SECTION.
+       RD  NAME-REPORT.
+       01  NAME-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  SOURCE WS-NAME.
+       PROCEDURE DIVISION.
+       SHOW-COUNTERS.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE NAME-REPORT.
+           DISPLAY "AFTER INITIATE:  " PAGE-COUNTER " " LINE-COUNTER.
+           MOVE "ALPHA" TO WS-NAME.
+           GENERATE NAME-LINE.
+           MOVE "BETA" TO WS-NAME.
+           GENERATE NAME-LINE.
+           DISPLAY "AFTER GENERATE:  " PAGE-COUNTER " " LINE-COUNTER.
+           TERMINATE NAME-REPORT.
+           INITIATE NAME-REPORT.
+           DISPLAY "INITIATE AGAIN:  " PAGE-COUNTER " " LINE-COUNTER.
+           TERMINATE NAME-REPORT.
+           CLOSE REPORT-FILE.
+           STOP RUN.
+```
+
+```text
+AFTER INITIATE:  0000000001 0000000000
+AFTER GENERATE:  0000000001 0000000002
+INITIATE AGAIN:  0000000001 0000000000
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

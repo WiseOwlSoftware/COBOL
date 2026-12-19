@@ -11,19 +11,16 @@ Defined in Inter-Program Communication module ([§1985:X.4.6](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The GLOBAL clause makes a name available to every program contained in the program that declares it. A contained
+program then refers to the record, file or report without describing it again. Use it to share data among the nested
+programs of one source program.
+
+The GLOBAL clause is an element of level 2 of the Inter-Program Communication module.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ║ IS <u>GLOBAL</u> ║
 </pre>
@@ -32,23 +29,22 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Where it is written.** The general format is in Syntax ([§1985:X.4.6.2](../../../../standard/1985/section-x/#x-4-6-2)). GLOBAL appears only in a level 01 data
+description entry of the File Section or the Working-Storage Section, in a file description entry, or in a report
+description entry ([§1985:X.4.6.3 SR1](../../../../standard/1985/section-x/#x-4-6-3-sr1)). It is not written in the Linkage Section.
 
-**General format**
+**Names.** In one Data Division, two data description entries with the same data-name do not both have GLOBAL
+([§1985:X.4.6.3 SR2](../../../../standard/1985/section-x/#x-4-6-3-sr2)). When the SAME RECORD AREA clause names several files, neither their file description entries nor
+their record description entries have GLOBAL ([§1985:X.4.6.3 SR3](../../../../standard/1985/section-x/#x-4-6-3-sr3)).
 
-- `1985-FMT-X.4.6.2` [§1985:X.4.6.2](../../../../standard/1985/section-x/#x-4-6-2): the general format (see Syntax)
+**What it means.** A data-name, file-name or report-name described with GLOBAL is a global name, and so is every
+data-name subordinate to it and every condition-name associated with it ([§1985:X.4.6.4 GR1](../../../../standard/1985/section-x/#x-4-6-4-gr1)). A statement in any program
+contained, directly or indirectly, in the declaring program may refer to the name without describing it again
+([§1985:X.4.6.4 GR2](../../../../standard/1985/section-x/#x-4-6-4-gr2)). When a contained program describes the same name itself, its own description is the one it uses
+([§1985:X.1.3.8.2 GR3](../../../../standard/1985/section-x/#x-1-3-8-2-gr3)).
 
-**Syntax rules**
-
-- `1985-SR-X.4.6.3-1` [§1985:X.4.6.3 SR1](../../../../standard/1985/section-x/#x-4-6-3-sr1): The GLOBAL clause may be specified only in data description entries whose level-number is 01 in the File Section or the Working-Storage Section, file description entries, or report description entries.
-- `1985-SR-X.4.6.3-2` [§1985:X.4.6.3 SR2](../../../../standard/1985/section-x/#x-4-6-3-sr2): In the same Data Division, the data description entries for any two data items for which the same data-name is specified must not include the GLOBAL clause.
-- `1985-SR-X.4.6.3-3` [§1985:X.4.6.3 SR3](../../../../standard/1985/section-x/#x-4-6-3-sr3): If the SAME RECORD AREA clause is specified for several files, the record description entries or the file description entries for these files must not include the GLOBAL clause.
-
-**General rules**
-
-- `1985-GR-X.4.6.4-1` [§1985:X.4.6.4 GR1](../../../../standard/1985/section-x/#x-4-6-4-gr1): A data-name, file-name, or report-name described using a GLOBAL clause is a global name. All data-names subordinate to a global name are global names. All condition-names associated with a global name are global names.
-- `1985-GR-X.4.6.4-2` [§1985:X.4.6.4 GR2](../../../../standard/1985/section-x/#x-4-6-4-gr2): A statement in a program contained directly or indirectly within a program which describes a global name may reference that name without describing it again. (See page X-4, Scope of Names.)
-- `1985-GR-X.4.6.4-3` [§1985:X.4.6.4 GR3](../../../../standard/1985/section-x/#x-4-6-4-gr3): If the GLOBAL clause is used in a data description entry which contains the REDEFINES clause, it is only the subject of that REDEFINES clause which possesses the global attribute.
+**GLOBAL with REDEFINES.** In an entry that has both GLOBAL and REDEFINES, only the subject of the REDEFINES clause is
+global, not the item it redefines ([§1985:X.4.6.4 GR3](../../../../standard/1985/section-x/#x-4-6-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,8 +71,43 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+TOTALS is global, so LINE-COUNT, which is subordinate to it, and the condition-name NO-LINES are global too
+([§1985:X.4.6.4 GR1](../../../../standard/1985/section-x/#x-4-6-4-gr1)). The contained program COUNTER refers to both without describing them ([§1985:X.4.6.4 GR2](../../../../standard/1985/section-x/#x-4-6-4-gr2)). LOCAL-ONLY
+is not global: COUNTER describes its own and uses it. The first call finds LINE-COUNT at zero; after two calls it is 2.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS          IS GLOBAL.
+           05  LINE-COUNT  PIC 9(3) VALUE ZERO.
+               88  NO-LINES    VALUE ZERO.
+       01  LOCAL-ONLY      PIC X(5) VALUE "OUTER".
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           CALL "COUNTER".
+           CALL "COUNTER".
+           DISPLAY "LINES " LINE-COUNT.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOCAL-ONLY      PIC X(5) VALUE "INNER".
+       PROCEDURE DIVISION.
+       COUNT-ONE.
+           IF NO-LINES DISPLAY "FIRST CALL " LOCAL-ONLY.
+           ADD 1 TO LINE-COUNT.
+           EXIT PROGRAM.
+       END PROGRAM COUNTER.
+       END PROGRAM GLOBDEMO.
+```
+
+```text
+FIRST CALL INNER
+LINES 002
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
