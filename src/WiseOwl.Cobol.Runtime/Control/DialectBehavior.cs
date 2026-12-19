@@ -83,7 +83,7 @@ public enum DialectBehavior
     /// SECOND. §1985:VI.6.21.4 GR10d 1 (Figure 2 draws the same) has the opposite order: it augments the outer
     /// variable and THEN sets the inner one, so at <c>--std 85</c> an AFTER level whose FROM reads the level to its
     /// left starts from the augmented value. Both editions are QUOTED (VCR row 7.53), the
-    /// 2002 text being worded as 2023 is. The consumer is <c>ControlFlowBinder.BindVarying</c>, which sets
+    /// 2002 text being worded as 2023 is. The consumer is <c>PerformVaryingBinder.BindVarying</c>, which sets
     /// <c>PerformVarying.AugmentOuterFirst</c> for the emitter.</summary>
     PerformVaryingInitInnerBeforeAugmentOuter = 3,
 
