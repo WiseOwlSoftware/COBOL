@@ -1807,7 +1807,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
-    for rel, message in measurements.check_tree(measured, held_populations):
+    for rel, message in measurements.check_tree(measured, held_populations, measurements.failure_editions(inputs.schema)):
         reader.refuse(rel, 1, message)
     for rel, message in measurements.cleared_non_portable(measured, reader.cases):
         reader.refuse(rel, 1, message)

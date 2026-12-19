@@ -323,15 +323,27 @@ def load_all(root: Path) -> Measured:
     return {name: load(root, name) for name in names}
 
 
-def check_tree(measured: Measured, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+def failure_editions(schema: Any) -> frozenset[str]:
+    """The editions a failures-only compiler records its own failures at: every held edition, the newest included. WiseOwl
+    is judged at each edition it supports against each test's own expectation (`failure_population`, the module
+    docstring), so a test of the newest edition it fails lands with its failure recorded as an older edition's does
+    (DESIGN-conformance-suite.md section 8, the owner's order of work step 1); the second compiler's measured populations
+    (`populations`) stop short of the newest edition, whose catalog is no older text's."""
+    return frozenset(ed.spelling for ed in schema.all_editions if ed.held)
+
+
+def check_tree(measured: Measured, populations: dict[str, set[str]],
+               failure_eds: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """Every problem of every measurement (`load_all`), as `(relative path, message)`: its shape and an edition with no
-    population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
-    `stale_records`, and a test of a complete edition with no verdict is `unrecorded_verdicts`."""
+    population (`populations`: edition -> the ids of that edition's population; for a failures-only compiler
+    `failure_eds`, `failure_editions`). A test no population holds any more is `stale_records`, and a test of a complete
+    edition with no verdict is `unrecorded_verdicts`."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, problems) in measured.items():
         out += problems
+        known = failure_eds if compiler in FAILURES_ONLY else populations
         out += [(f"{DIRECTORY}/{compiler}/{edition}", f"edition {edition!r} has no population")
-                for edition in ((raw or {}).get("editions") or {}) if edition not in populations]
+                for edition in ((raw or {}).get("editions") or {}) if edition not in known]
     return out
 
 
@@ -622,7 +634,11 @@ def main(argv: list[str]) -> int:
         print(f"{VERDICT}ERROR — generate.py refuses the tree ===")
         return 2
     held = populations(reader.cases, inputs.schema)
-    if args.edition not in held:
+    own = failure_editions(inputs.schema)
+    if args.compiler in FAILURES_ONLY and args.edition not in own:
+        print(f"{VERDICT}ERROR — {args.edition} is no held edition ({', '.join(sorted(own))}) ===")
+        return 2
+    if args.compiler not in FAILURES_ONLY and args.edition not in held:
         print(f"{VERDICT}ERROR — {args.edition} is no held edition older than the newest ({', '.join(held)}) ===")
         return 2
     if args.compiler in FAILURES_ONLY:

@@ -443,6 +443,27 @@ def case_16_a_whole_population_edition_holds_every_test_judged_there(expect):
                  T.population(cases, "85", {"1985-GR-VI.1.2-p2"}), ["only85", "shared85"])
 
 
+def case_17_wiseowl_records_its_failures_at_the_newest_edition_too(expect):
+    class Ed:
+        def __init__(self, spelling, held):
+            self.spelling, self.held = spelling, held
+
+    class Schema:
+        all_editions = [Ed("85", True), Ed("2002", True), Ed("2014", False), Ed("2023", True)]
+
+    own = T.failure_editions(Schema())
+    expect.equal("a failures-only compiler records at every held edition, the newest included", own,
+                 frozenset({"85", "2002", "2023"}))
+    root = scratch_dir("measure-own-newest-")
+    _plant_own(root, "a", {"verdict": "FAIL", "bucket": "output-differs: c", "cause": "wiseowl-defect", "note": "PB1"},
+               edition="2023")
+    measured = T.load_all(root)
+    expect.equal("WiseOwl's failure at the newest edition is no refusal of the tree", T.check_tree(measured, {"85": set()}, own), [])
+    expect("while a second compiler's record at an edition with no measured population still is",
+           [m for _, m in T.check_tree({"stub": ({"editions": {"2023": {"verdicts": {}}}}, [])}, {"85": set()}, own)]
+           == ["edition '2023' has no population"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
