@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// table. The held enumeration then ranges over the copy exactly as the source's did over the table.</para>
 /// <para>When the held table is a dynamic-capacity table (a source level has no allocated maximum), the walk runs twice: the first
 /// counts the elements and sets the capacity to the count (§2023:14.9.39 Format 14's <c>SET capacity TO</c>), the second stores them.</para></summary>
-internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith, IStatementSink statements)
+internal sealed class TableHoldEmitter(EmitContext ctx, NumericStoreEmitter numericStore, IStatementSink statements)
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -61,7 +61,7 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
         body.Add(Walk(b, places, hold, 0, source, [b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(held)), b.Constant(Int, 0)), Next())), .. copy]));
         // the count is a numeric data item, stored through its PICTURE
         if (hold.Count is { } countItem)
-            body.AddRange(arith.StoreArith(countItem, new NumX(Stored(), 0), CobolRounding.Truncation));
+            body.AddRange(numericStore.StoreArith(countItem, new NumX(Stored(), 0), CobolRounding.Truncation));
         // §2023:15.3 AR14: an ALL that yields no argument is EC-ARGUMENT-FUNCTION, raised where the argument is evaluated (GR2).
         body.Add(b.Do(b.Call(RuntimeRefs.IntrinsicArguments.RequireOccurrences, null, Stored())));
         return b.Commented(b.Block(body.ToImmutable()), "hold the table(ALL) argument at its place in the argument list (ISO §2023:8.4.3.2.4 GR2, §2023:15.3)",

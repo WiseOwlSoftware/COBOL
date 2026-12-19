@@ -317,7 +317,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   suppress rule 3's wrap and NOT rule 2's. **EC-DATA-OVERFLOW (§2023:14.9.25.4 GR6d.4.a)** is MOVE-only: `CobolFloat.StoreSingleChecked` at the
   single-precision-float MOVE receiver raises when a FINITE source casts to ±Inf (cast-based, `double.IsFinite(src)
   && float.IsInfinity((float)src)` — never a MaxValue compare, since a double in `(float.MaxValue, ~3.4028e38]`
-  rounds to a finite `float.MaxValue`). An arithmetic ±Inf store (`ArithmeticEmitter.StoreArith`) stays a bare cast
+  rounds to a finite `float.MaxValue`). An arithmetic ±Inf store (`NumericStoreEmitter.StoreArith`) stays a bare cast
   (a valid §2023:14.6.8.3 GR1 result, never this EC); a double receiver cannot overflow from a finite double. Both ECs
   apply to EVERY floating-point usage in the typed-native model (all map to IEEE binary) — mandatory for the standard
   usages (FLOAT-BINARY/-DECIMAL), an implementor determination for FLOAT-SHORT/-LONG/-EXTENDED and COMP-1/COMP-2 (see

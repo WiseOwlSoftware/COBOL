@@ -409,7 +409,7 @@ off-by-one through every later counter check.
   only truncates; `SOURCE IS WS-F ROUNDED` printed 1.55 as 1 into Z9) and the floating-point edited store
   (`NumericMove.EditedFloat` with the mode, never the MOVE's truncation). **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3
   rule 7 — "the content of the resultant identifier is unchanged") is kept by the ONE rule-7 catch the arithmetic
-  statements use (`ArithmeticEmitter.ProhibitedInexactKeep`, called from `ReportSectionEmitter.FieldImage`): while
+  statements use (`SizeErrorScope.ProhibitedInexactKeep`, called from `ReportSectionEmitter.FieldImage`): while
   the presenting statement does not enable EC-SIZE-TRUNCATION, the item's image is formed inside that try over a
   local holding the item's unchanged content, which is SPACES — a printable item is a horizontal division of a line
   composed afresh from a space-filled buffer each presentation, its value "determined solely by a SOURCE, SUM, or

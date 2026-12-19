@@ -9,18 +9,47 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-internal sealed partial class ArithmeticEmitter
+/// <summary>
+/// ⛔ THE ONE STORE OF AN ARITHMETIC VALUE INTO A RECEIVER (ISO §2023:14.7.4, §2023:14.7.5, §2023:14.7.7), by the receiver's category: a floating-point numeric-edited,
+/// a locale-edited, a masked numeric-edited, a binary floating-point or a fixed-point resultant. Every arithmetic statement stores through it, and so does every verb that
+/// stores a count or a length into a receiver of its own (SET, READ, STRING, INSPECT, SORT, the messaging and table-hold verbs). The landing is CHECKED while the statement
+/// being built takes EC-SIZE-TRUNCATION (<see cref="SizeScope.LandingFlag"/> of <see cref="EcState.SizeScope"/>, the statement scratch the size-error scope writes), the
+/// plain one otherwise; the store reads nothing else of that scope (DESIGN-architecture-review §8.3 (22)).
+/// </summary>
+internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, EcState ecState)
 {
-    /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
-    /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), for the verbs that store a count or a length into a receiver of
-    /// theirs (<c>SET</c>, <c>READ</c>, <c>STRING</c>, <c>INSPECT</c>…). Outside an ON SIZE ERROR statement it is the plain <c>Store</c>.</summary>
-    public ImmutableArray<EmitStmt> StoreArith(Place target, NumX value, CobolRounding mode) => Entry(() => StoreNodes(target, value, mode));
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
+
+    private EmitBuilder B => ctx.NodeBuilder;
+    private NumNodes K => new(B);
+
+    private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
+    private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
+    private EmitStmt Assign(Local local, EmitExpr value) => B.Do(B.Store(B.LocalAt(local), value));
+    private EmitExpr Not(EmitExpr e) => B.Unary(UnaryOp.Not, e);
+    private EmitExpr Mode(CobolRounding mode) => B.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
+    private EmitExpr Int(int value) => B.Constant(new PrimitiveType(Primitive.Int32), value);
+    private EmitExpr Str(string? value) => B.Constant(Text, value);
+    private EmitExpr Flag(bool value) => B.Constant(Bool, value);
 
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
-    /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4). Inside an ON SIZE ERROR statement
+    /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), for the verbs that store a count or a length into a receiver of
+    /// theirs (<c>SET</c>, <c>READ</c>, <c>STRING</c>, <c>INSPECT</c>…): <see cref="StoreNodes"/>, built in the arithmetic family's scope. Outside an ON SIZE ERROR
+    /// statement it is the plain <c>Store</c>.</summary>
+    public ImmutableArray<EmitStmt> StoreArith(Place target, NumX value, CobolRounding mode)
+    {
+        using var family = B.Family(EmitFamily.Arithmetic);
+        return StoreNodes(target, value, mode);
+    }
+
+    /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
+    /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), in the family scope its caller has open (an arithmetic statement's receiver store,
+    /// which may stand inside a receiver's object-property accessors). Inside an ON SIZE ERROR statement
     /// (<see cref="SizeScope.LandingFlag"/> set) it uses the checked <c>TryStore</c> — on overflow / PROHIBITED-inexact
     /// it sets the flag and leaves the receiver unchanged (§2023:14.7.5); otherwise the plain <c>Store</c>.</summary>
-    private ImmutableArray<EmitStmt> StoreNodes(Place target, NumX value, CobolRounding mode)
+    internal ImmutableArray<EmitStmt> StoreNodes(Place target, NumX value, CobolRounding mode)
     {
         var item = target.Item;
         // ⛔ A LONE FLOATING-POINT OPERAND IS AN SDIDI TOO. Under a standard-decimal mode every operation
@@ -105,7 +134,7 @@ internal sealed partial class ArithmeticEmitter
         // through the SDIDI overloads (the §2023:14.7 final transfer). The ONE carrier switch; the landing's form is the statement's —
         // CHECKED under ON SIZE ERROR / EC-SIZE checking (the branch below), the low-order digits for the no-phrase store.
         int recvScale = item.Pic!.Scale;
-        if (_scope is { LandingFlag: not null } scope)
+        if (ecState.SizeScope is { LandingFlag: not null } scope)
         {
             // Intermediate long-engine overflow is detected upstream by the checked multiply the renderer emits in a size-error
             // context (the checked multiply → OverflowException, caught by the statement's try, §2023:14.7.5 case 5). The value is not
@@ -138,7 +167,7 @@ internal sealed partial class ArithmeticEmitter
     private EmitStmt WritePlace(Place target, EmitExpr value) => Places.Write(target, value);
 
     /// <summary>The places of the unit's tree, which every arithmetic store writes through.</summary>
-    private PlaceTree Places => ctx.RequiredTree("ArithmeticEmitter").Places;
+    private PlaceTree Places => ctx.RequiredTree("NumericStoreEmitter").Places;
 
     // ── a floating-point receiver ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -149,18 +178,11 @@ internal sealed partial class ArithmeticEmitter
         var carrier = new PrimitiveType(floatPic.IsSingle ? Primitive.Single : Primitive.Double);
         EmitStmt Store(EmitExpr landed) =>
             WriteCarrier(target, B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked));
-        var (entry, tryEntry, leading) = FloatResultantEntry(value);
-        if (_scope is { LandingFlag: not null } scope)
+        var (entry, tryEntry, _, leading) = K.FloatResultantEntry(value);
+        if (ecState.SizeScope is { LandingFlag: not null } scope)
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), new PrimitiveType(Primitive.Double)),
                 landed => B.Call(tryEntry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle), landed]), Store);
         return [Store(B.Call(entry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle)]))];
-    }
-
-    /// <summary>The <c>FloatResultant</c> entry (unchecked, checked and its leading value arguments) for a value's carrier: the ONE choice (<see cref="NumNodes.FloatResultantEntry"/>).</summary>
-    private (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatResultantEntry(NumX value)
-    {
-        var (store, attempt, _, leading) = new NumNodes(B).FloatResultantEntry(value);
-        return (store, attempt, leading);
     }
 
     // ── a numeric-edited receiver ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -176,7 +198,7 @@ internal sealed partial class ArithmeticEmitter
     /// pinned image, underflow → zero) stands, rounded, and an inexact PROHIBITED keeps the receiver (rule 7).</summary>
     private ImmutableArray<EmitStmt> FloatEditedStore(Place target, PicInfo pic, NumX value, CobolRounding mode)
     {
-        if (_scope is { LandingFlag: not null } scope)
+        if (ecState.SizeScope is { LandingFlag: not null } scope)
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text),
                 landed => NumericMove.TryEditedFloat(B, value, target.Item, mode, landed), image => WritePlace(target, image));
         return [WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode))];
@@ -189,11 +211,18 @@ internal sealed partial class ArithmeticEmitter
     {
         var item = target.Item;
         var pic = item.Pic!;
-        if (_scope is { LandingFlag: not null } scope)
+        if (ecState.SizeScope is { LandingFlag: not null } scope)
         {
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
         }
         return [WritePlace(target, NumericMove.Edited(B, new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale), item))];
     }
+
+    /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed
+    /// mask has PicInfo.Scale 0 — the point lives in the mask, not in V); a LOCALE-edited or numeric item's is its PIC
+    /// scale. The edited landing of the store aligns at it.</summary>
+    internal static int ScaleOf(Place p) =>
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with MoveEmitter's SenderContext, so a LOCALE item does not fall to pic.Scale = 0).
+        p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;
 }

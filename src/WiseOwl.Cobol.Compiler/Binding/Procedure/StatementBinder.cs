@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
@@ -91,6 +91,12 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal IntrinsicBinder Intrinsic => _intrinsicBinder ??= new IntrinsicBinder(Ctx, this);
     private ControlFlowBinder? _controlFlowBinder;
     internal ControlFlowBinder ControlFlow => _controlFlowBinder ??= new ControlFlowBinder(Ctx, this);
+    private PerformBinder? _performBinder;
+    /// <summary>The PERFORM statement (its three formats, the control phrase, the VARYING phrase).</summary>
+    private PerformBinder Perform => _performBinder ??= new PerformBinder(Ctx, this);
+    private TerminationStatusBinder? _terminationStatusBinder;
+    /// <summary>The termination status of STOP RUN and GOBACK, asked by both statements' binders.</summary>
+    internal TerminationStatusBinder TerminationStatus => _terminationStatusBinder ??= new TerminationStatusBinder(Ctx, this);
     private SetBinder? _setBinder;
     internal SetBinder Set => _setBinder ??= new SetBinder(Ctx, this);
     private SearchBinder? _searchBinder;
@@ -721,7 +727,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         _ when s.divideStatement() is { } div => Arith.BindDivide(div),
         _ when s.computeStatement() is { } c => Arith.BindCompute(c),
         _ when s.ifStatement() is { } iff => ControlFlow.BindIf(iff),
-        _ when s.performStatement() is { } p => ControlFlow.BindPerform(p),
+        _ when s.performStatement() is { } p => Perform.BindPerform(p),
         _ when s.setStatement() is { } set => Set.BindSet(set),
         _ when s.searchStatement() is { } se => Search.BindSearch(se),
         _ when s.evaluateStatement() is { } ev => Evaluate.Bind(ev),

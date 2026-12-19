@@ -656,7 +656,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <para>⚠ THE STOP RUN / GOBACK STATUS OPERAND IS NOT ONE OF THIS METHOD'S CALLERS, AND IS NOT
     /// "a true arithmetic position". §2023:14.9.42.2 writes
     /// the slot <c>{identifier-1 | literal-1}</c>, not <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 does not govern
-    /// it; <c>ControlFlowBinder.BindTerminationStatus</c> binds it as the position's own operand and screens
+    /// it; <c>TerminationStatusBinder.BindTerminationStatus</c> binds it as the position's own operand and screens
     /// r7 there through R16's <see cref="ScreenIndexNameOperand"/> — an IDENTIFIER-slot posture (unconditional
     /// Error, no coercion to offer), not this one. The slot is named here only to say it is not a caller.</para>
     /// <para>The lane split across r7's four sites is written down once, in

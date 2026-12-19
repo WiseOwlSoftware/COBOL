@@ -1747,7 +1747,7 @@ public sealed record Receiver(Place Place, CobolRounding Rounding, bool Rounded)
 public sealed record SizeErrorPhrase(IReadOnlyList<BoundStatement>? OnError, IReadOnlyList<BoundStatement>? NotOnError);
 
 /// <summary>An ARITHMETIC statement (ISO §2023:14.7.5's ADD / COMPUTE / DIVIDE / MULTIPLY / SUBTRACT, incl. CORRESPONDING)
-/// — the statements that OWN their size error condition: <c>ArithmeticEmitter.EmitArith</c> wraps their evaluation
+/// — the statements that OWN their size error condition: <c>SizeErrorScope.EmitArith</c> wraps their evaluation
 /// and stores in the §2023:14.7.5 shape (the SIZE ERROR phrase, the EC-SIZE handling, the fatal default), so the generic
 /// EC-SIZE statement guard skips them (otherwise a size error dispatched by the statement would be
 /// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it beside

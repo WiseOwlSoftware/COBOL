@@ -325,9 +325,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     private EmitStmt GuardedRun(EmitBuilder b, EmitExpr? phraseGuard, int line, EmitExpr name, EmitExpr contents, int start, int end, ImmutableArray<EmitExpr> occurrences)
     {
         var self = Tree.Self;
-        EmitExpr ready = b.Call(new MethodRef(self, "get___DebugReady", [], new PrimitiveType(Primitive.Boolean), false, 0, MethodRole.Getter, [], false), b.Load(b.ThisAt(self)));
-        var runRef = new MethodRef(self, "__RunDebugRef", [Int, Str, Str, Int, Int, new ArrayType(Long)], new PrimitiveType(Primitive.Void), false, 0, MethodRole.Ordinary, [], true);
-        EmitExpr call = b.Call(runRef, b.Load(b.ThisAt(self)), b.Constant(Int, line), name, contents, b.Constant(Int, start), b.Constant(Int, end), b.ArrayInit(Long, occurrences));
+        EmitExpr ready = b.Call(DebugRunnerEmitter.DebugReady(self), b.Load(b.ThisAt(self)));
+        EmitExpr call = b.Call(DebugRunnerEmitter.RunDebugRef(self), b.Load(b.ThisAt(self)), b.Constant(Int, line), name, contents, b.Constant(Int, start), b.Constant(Int, end), b.ArrayInit(Long, occurrences));
         return b.If(phraseGuard is null ? ready : b.Logical(LogicalOp.AndAlso, ready, phraseGuard), b.Block(b.Do(call)));
     }
 

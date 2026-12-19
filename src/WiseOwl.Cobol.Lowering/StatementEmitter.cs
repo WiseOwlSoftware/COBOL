@@ -256,7 +256,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundMultiplyGiving n) => Lowered.Through(_arith.EmitMultiplyGiving(n.Targets, n.A, n.B, n.SizeError));
     public Lowered Visit(BoundDivideInto n) => Lowered.Through(_arith.EmitDivide(n.Targets, null, n.Divisor, n.SizeError));
     public Lowered Visit(BoundDivideGiving n) => Lowered.Through(_arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.SizeError));
-    public Lowered Visit(BoundDivideRemainder n) => Lowered.Through(_arith.EmitDivideRemainder(n));
+    public Lowered Visit(BoundDivideRemainder n) => Lowered.Through(_u.DivideRemainder.EmitDivideRemainder(n));
     public Lowered Visit(BoundCompute n) => Lowered.Through(_arith.EmitCompute(n));
     public Lowered Visit(BoundComputeBoolean n) => Lowered.Through(_arith.EmitComputeBoolean(n));
     public Lowered Visit(BoundPositionValue n) => Lowered.Through(_arith.EmitPositionValue(n));
