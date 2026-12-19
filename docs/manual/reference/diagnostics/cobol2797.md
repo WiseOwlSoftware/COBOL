@@ -24,13 +24,52 @@ The procedure division body is neither [§2023:14.2.1 Format 1](../../../standar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The procedure division mixes its two shapes: some paragraphs are in sections and others are not. Most often the first
+paragraphs come straight after the PROCEDURE DIVISION header and a section header follows later.
+[§1985:IV.6.4.1.2](../../../standard/1985/section-iv/#iv-6-4-1-2) says: "If one paragraph is in a section, all paragraphs
+must be in sections." The procedure division body therefore takes one of two forms
+([§1985:IV.6.4.1.4.2](../../../standard/1985/section-iv/#iv-6-4-1-4-2)): sections only, each holding its paragraphs,
+or paragraphs only, with no section header. COBOL-2023 keeps both forms
+([§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1), [§2023:14.4.1](../../../standard/2023/clause-14-4/#14-4-1)).
+
+To fix it, give the leading paragraphs a section header of their own, or remove every section header so that the
+division holds only paragraphs. Declaratives need sections, so a program with a DECLARATIVES portion takes the first
+fix.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes its first paragraph before any section header, and a section after it:
+
+```cobol edition=85 format=fixed expect=COBOL2797
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIXSECT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM REPORT-SECTION
+           STOP RUN.
+       REPORT-SECTION SECTION.
+       REPORT-PARAGRAPH.
+           DISPLAY "REPORTING".
+```
+
+The corrected program puts the first paragraph in a section too. The PERFORM runs the second section:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIXSECT.
+       PROCEDURE DIVISION.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM REPORT-SECTION
+           STOP RUN.
+       REPORT-SECTION SECTION.
+       REPORT-PARAGRAPH.
+           DISPLAY "REPORTING".
+```
+
+```text
+REPORTING
+```
 <!-- /hand:example -->

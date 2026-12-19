@@ -24,13 +24,23 @@ A REPOSITORY specifier resolves to an assembly compiled with --repository-update
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function, and the assembly the compiler finds for it was compiled with
+`--repository-update off`. Such an assembly carries the names of its units, so it runs and is found by name at run
+time, but it does not carry their signatures. [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor
+shall provide a mechanism that allows the user to specify whether to update the external repository when a
+compilation unit is compiled." A compilation that did not update the repository left nothing to check a CALL against,
+so the REPOSITORY specifier cannot be satisfied by it.
+
+To fix it, compile that unit again with `--repository-update on`, which is the default, into the repository directory.
+See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs a second compilation. For example, compile `PAY` with
+`cobol pay.cob -o lib/PAY.dll --repository-update off`, then compile a program whose REPOSITORY paragraph names
+`PROGRAM PAY` with `--repository lib`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a second compilation, made with --repository-update off -->
 <!-- /hand:example -->

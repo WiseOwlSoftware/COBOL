@@ -23,13 +23,24 @@ The word COPY, the compiler directive indicator or the floating debug indicator 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPLACING phrase of a COPY statement writes the word COPY as word-1 or word-2, the operand that is matched in the
+library text or the operand that replaces it. [§1985:XII.2.3 SR6](../../../standard/1985/section-xii/#xii-2-3-sr6):
+"Word-1 or word-2 may be any single COBOL word except 'COPY'." COBOL-2002 also excludes the compiler directive indicator,
+the floating debug indicator and the comment indicator
+([§2002:7.1.2.2 SR10](../../../standard/2002/clause-7/#7-1-2-2-sr10)), and COBOL-2014 the compiler directive indicator
+and the comment indicator ([§2014:7.2.2.2 SR10](../../../standard/2014/clause-7/#7-2-2-2-sr10)).
+
+To fix it, write a word other than COPY on both sides of BY. If the word to replace in the library text is COPY,
+change the library text: give it a word of its own where the replacement goes, and replace that word. COBOL-2023 removes the word, literal and identifier operands of REPLACING and keeps only pseudo-text (see
+[COBOL0902](../cobol0902/)).
+
+A COPY statement needs library text, a second source file that the example tests cannot supply, so this page has no
+example program. A COPY statement such as `COPY CUSTREC REPLACING COPY BY CUSTOMER.` draws the error at `--std 85`,
+`--std 2002` and `--std 2014`, when the library text CUSTREC is on the copybook search path.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: a COPY statement needs library text, a second source file -->
 <!-- /hand:example -->

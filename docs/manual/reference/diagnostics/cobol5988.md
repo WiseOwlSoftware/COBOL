@@ -24,13 +24,58 @@ An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LOCALE clause or the ORDER TABLE clause of the SPECIAL-NAMES paragraph gives, as its literal, a zero-length literal
+(`""`) or a symbolic-character, a name the SYMBOLIC CHARACTERS clause defines.
+[§2023:12.3.7.3 SR11](../../../standard/2023/clause-12/#12-3-7-3-sr11): "Literal-1, literal-2, literal-3, literal-4,
+literal-5, literal-6, and literal-9 shall specify neither a symbolic-character figurative constant nor a zero-length
+literal." Literal-4 names a locale and literal-9 a cultural ordering table, and an empty literal names neither. The
+same rule applied to the literals of an ALPHABET clause is reported as [COBOL1906](../cobol1906/), and to those of a
+CLASS clause as [COBOL1671](../cobol1671/).
+
+To fix it, write the name of the locale or the ordering table as an alphanumeric literal that is not empty:
+`ORDER TABLE WORD-ORDER IS "ISO14651_2020_TABLE1"`.
+
+Neither clause is in COBOL-85, so the rule cannot be broken at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its cultural ordering table by a zero-length literal:
+
+```cobol edition=2023 format=fixed expect=COBOL5988
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDEMPTY.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE WORD-ORDER IS "".
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the default table of ISO/IEC 14651:2020 and compares two words with it. The table orders
+letters alphabetically before it considers case, so `apple` is less than `Banana` and STANDARD-COMPARE returns `<`
+([§2023:15.85.4 RV6](../../../standard/2023/clause-15/#15-85-4-rv6)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDEMPTY.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE WORD-ORDER IS "ISO14651_2020_TABLE1".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORD-1          PIC X(6) VALUE "apple".
+       01  WORD-2          PIC X(6) VALUE "Banana".
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION STANDARD-COMPARE (WORD-1 WORD-2 WORD-ORDER)
+           STOP RUN.
+```
+
+```text
+<
+```
 <!-- /hand:example -->

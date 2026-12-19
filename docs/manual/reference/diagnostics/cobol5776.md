@@ -24,13 +24,57 @@ A FUNCTION names an intrinsic function that a &gt;&gt;COBOL-WORDS directive of t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FUNCTION reference names an intrinsic function whose name a `>>COBOL-WORDS` directive at the top of the compilation
+group withdrew. The function exists, but this compilation group no longer knows it by that name:
+
+- `>>COBOL-WORDS UNDEFINE "name"` withdraws the word outright.
+  [§2023:7.3.10.4 GR3](../../../standard/2023/clause-7/#7-3-10-4-gr3) says that "any syntax requiring the use of the
+  COBOL word that is the content of literal-3 shall not be available for use in this compilation group".
+- `>>COBOL-WORDS SUBSTITUTE "name" BY "other"` hands the role to the second word.
+  [§2023:7.3.10.4 GR4](../../../standard/2023/clause-7/#7-3-10-4-gr4) says that "the content of literal-4 shall no
+  longer be a reserved word, a context-sensitive word, nor an intrinsic function name within this compilation group".
+
+The message names the directive and its line.
+
+To fix it, write the substitute name where you want the function (`FUNCTION UPCASE` after
+`SUBSTITUTE "UPPER-CASE" BY "UPCASE"`). Or, if the program needs the standard name, remove the directive, or for UNDEFINE
+replace it with a SUBSTITUTE that gives the function a name you can use.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program substitutes `UPCASE` for the intrinsic function name `UPPER-CASE`, and then calls the function by its old
+name:
+
+```cobol edition=2023 format=fixed expect=COBOL5776
+       >>COBOL-WORDS SUBSTITUTE "UPPER-CASE" BY "UPCASE"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CWORDS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "Boston".
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION UPPER-CASE(CITY)
+           STOP RUN.
+```
+
+The corrected program calls the function by its substitute name. `UPCASE` is the UPPER-CASE function, so it returns the
+value in upper case:
+
+```cobol edition=2023 format=fixed
+       >>COBOL-WORDS SUBSTITUTE "UPPER-CASE" BY "UPCASE"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CWORDS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "Boston".
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION UPCASE(CITY)
+           STOP RUN.
+```
+
+```text
+BOSTON
+```
 <!-- /hand:example -->

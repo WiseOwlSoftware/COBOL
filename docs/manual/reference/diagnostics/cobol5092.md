@@ -24,13 +24,92 @@ A reference names a report group description entry where the standard admits non
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement or clause names a data-name of the report section where the standard admits no reference to it. The
+report writer owns the report items: it fills them from their SOURCE, SUM and VALUE clauses when it presents a report
+group, and the procedure division does not read or write them. The names you may write are few:
+
+- the name of a report group (a level-01 entry) only in a GENERATE statement, the UPON phrase of a SUM clause, a USE
+  BEFORE REPORTING sentence, or as the qualifier of a sum counter
+  ([§1985:XIII.3.9.3 SR5](../../../standard/1985/section-xiii/#xiii-3-9-3-sr5));
+- the name of a format 2 entry (a group inside a report group) only to qualify a sum counter
+  ([§1985:XIII.3.9.3 SR7](../../../standard/1985/section-xiii/#xiii-3-9-3-sr7));
+- the name of an elementary entry only if the entry defines a sum counter. SR10d says: "Data-name-1 may be referenced
+  only if the entry defines a sum counter"
+  ([§1985:XIII.3.9.3 SR10d](../../../standard/1985/section-xiii/#xiii-3-9-3-sr10)).
+
+COBOL-2023 states the same restriction in [§2023:13.8.6.2.3](../../../standard/2023/clause-13-8/#13-8-6-2-3) and
+[§2023:13.15.3 SR7](../../../standard/2023/clause-13-15/#13-15-3-sr7).
+
+To fix it, reference the data the report item takes its value from. A printable item with `SOURCE WS-AMOUNT` shows
+`WS-AMOUNT`, so read or change `WS-AMOUNT`. To accumulate a total that the procedure division can read, define the
+item with a SUM clause in a control footing group: a sum counter may be referenced.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays `LINE-AMOUNT`, a printable item of a detail report group:
+
+```cobol edition=85 format=fixed expect=COBOL5092
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTREF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPTREF.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  WS-AMOUNT       PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  LINE-AMOUNT COLUMN 1 PIC ZZ9 SOURCE WS-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY LINE-AMOUNT
+           STOP RUN.
+```
+
+The corrected program displays `WS-AMOUNT`, the SOURCE of the report item, and the report writer still prints the
+detail line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTREF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPTREF.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  WS-AMOUNT       PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  LINE-AMOUNT COLUMN 1 PIC ZZ9 SOURCE WS-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY WS-AMOUNT
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

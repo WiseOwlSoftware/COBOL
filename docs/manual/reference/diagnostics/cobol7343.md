@@ -24,13 +24,107 @@ A SELECT WHEN clause breaks one of its syntax rules: it is not at the 01 level o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SELECT WHEN clause breaks one of its syntax rules. The message names the rule. The clause says which record description
+entry of a file describes a record, so its rules keep that choice certain:
+
+- it stands below the 01 level (SR1);
+- some record description entries of the file carry one and some do not (SR2);
+- one condition-name appears in the clauses of two entries (SR3);
+- the conditional variables of the condition-names are not at one position in the record, with one usage and one size
+  (SR4), or, with a FORMAT clause, are not the first elementary item of the record (SR5);
+- OTHER is written on an entry that is not the last one of the file.
+  [§2023:13.18.51.3 SR6](../../../standard/2023/clause-13-18-51/#13-18-51-3-sr6): "The OTHER phrase may be specified only
+  in the last record description entry associated with a given file." The clauses are tested in the order of the
+  entries, and OTHER is always true, so no entry after it could ever be chosen;
+- the condition-name names no level-88 entry of a record of the file.
+
+To fix it, follow the rule the message names. In the example, move the entry with OTHER to the end of the file
+description. The FORMAT and SELECT WHEN clauses are COBOL-2002 and later; at `--std 85` they draw
+[COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes SELECT WHEN OTHER on the first of two record description entries:
+
+```cobol edition=2023 format=fixed expect=COBOL7343
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SELOTH.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TRANS-FILE ASSIGN TO "SELOTH.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TRANS-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  NOTE-RECORD SELECT WHEN OTHER.
+           05  NOTE-TAG        PIC X.
+           05  NOTE-TEXT       PIC X(10).
+       01  SALE-RECORD SELECT WHEN IS-SALE.
+           05  SALE-TAG        PIC X.
+               88  IS-SALE     VALUE "S".
+           05  SALE-AMOUNT     PIC S9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TRANS-FILE
+           CLOSE TRANS-FILE
+           STOP RUN.
+```
+
+The corrected program puts the OTHER entry last. A READ tests `IS-SALE` first and falls to the note record when it is
+false ([§2023:13.18.51.4 GR3](../../../standard/2023/clause-13-18-51/#13-18-51-4-gr3)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SELOTH.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TRANS-FILE ASSIGN TO "SELOTH.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TRANS-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  SALE-RECORD SELECT WHEN IS-SALE.
+           05  SALE-TAG        PIC X.
+               88  IS-SALE     VALUE "S".
+           05  SALE-AMOUNT     PIC S9(4).
+       01  NOTE-RECORD SELECT WHEN OTHER.
+           05  NOTE-TAG        PIC X.
+           05  NOTE-TEXT       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TRANS-FILE
+           MOVE "S" TO SALE-TAG
+           MOVE -125 TO SALE-AMOUNT
+           WRITE SALE-RECORD
+           MOVE "N" TO NOTE-TAG
+           MOVE "PAID" TO NOTE-TEXT
+           WRITE NOTE-RECORD
+           CLOSE TRANS-FILE
+           OPEN INPUT TRANS-FILE
+           READ TRANS-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           IF IS-SALE AND SALE-AMOUNT = -125
+               DISPLAY "SALE RECORD RESTORED"
+           END-IF
+           READ TRANS-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           IF NOTE-TAG = "N" AND NOTE-TEXT = "PAID"
+               DISPLAY "NOTE RECORD RESTORED"
+           END-IF
+           CLOSE TRANS-FILE
+           STOP RUN.
+```
+
+```text
+SALE RECORD RESTORED
+NOTE RECORD RESTORED
+```
 <!-- /hand:example -->

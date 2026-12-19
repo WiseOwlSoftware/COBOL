@@ -24,13 +24,69 @@ A statement in the FINALLY phrase (imperative-statement-5) of an exception-check
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement in the FINALLY phrase of an exception-checking PERFORM statement (COBOL-2023) transfers control out of the
+PERFORM statement: a GO TO, an EXIT PARAGRAPH or EXIT SECTION, a GOBACK, a STOP RUN or a similar statement. The
+FINALLY phrase is the end of the PERFORM statement, and it must run to its end.
+[§2023:14.9.28.4 GR16](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr16) says: "There shall be no statements that
+include a transfer of control out of the PERFORM statement within imperative-statement-5." The same rule adds: "Any
+EXIT PERFORM statement within imperative-statement-5 transfers control to an implicit CONTINUE statement following the
+END-PERFORM."
+
+To fix it, put the statements you want to run in a paragraph and PERFORM that paragraph from the FINALLY phrase, since
+control returns to the FINALLY phrase when it ends. To leave the FINALLY phrase early, write EXIT PERFORM. Place a GO
+TO after END-PERFORM, outside the exception-checking PERFORM.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves the FINALLY phrase with GO TO:
+
+```cobol edition=2023 format=fixed expect=COBOL2927
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FINALGO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               ADD 1 TO N
+           WHEN EC-SIZE
+               DISPLAY "SIZE ERROR"
+           FINALLY
+               GO TO REPORT-PARAGRAPH
+           END-PERFORM
+           STOP RUN.
+       REPORT-PARAGRAPH.
+           DISPLAY "N IS " N
+           STOP RUN.
+```
+
+The corrected program performs the paragraph from the FINALLY phrase, so control comes back and the PERFORM statement
+ends normally. The ADD statement raises no exception, and the FINALLY phrase runs after it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FINALGO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               ADD 1 TO N
+           WHEN EC-SIZE
+               DISPLAY "SIZE ERROR"
+           FINALLY
+               PERFORM REPORT-PARAGRAPH
+           END-PERFORM
+           STOP RUN.
+       REPORT-PARAGRAPH.
+           DISPLAY "N IS " N.
+```
+
+```text
+N IS 2
+```
 <!-- /hand:example -->

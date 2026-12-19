@@ -24,13 +24,84 @@ Two source elements of the compilation group describe the same external data rec
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Two programs in one compilation group each describe the same external data record, a record whose entry writes the
+EXTERNAL clause under the same name, and the two descriptions differ in size. From COBOL-2002 a difference in the record
+name's VALUE clause draws the code too.
+
+All the programs that name an external record share one area of storage, so they must agree on its shape.
+[§1985:X.4.5.4 GR2](../../../standard/1985/section-x/#x-4-5-4-gr2): "Within a run unit, if two or more programs describe
+the same external data record, each record-name of the associated record description entries must be the same and the
+records must define the same number of standard data format characters."
+[§2002:13.16.20.3 GR4](../../../standard/2002/clause-13-16-20/#13-16-20-3-gr4) and
+[§2014:13.18.22.3 GR4](../../../standard/2014/clause-13-18-22/#13-18-22-3-gr4) add that "the VALUE clause specification,
+if any, for each record name of the associated record description entries shall be identical". A REDEFINES that covers
+the whole record may describe it differently. At COBOL-85 the size of the records of an external file is the rule of
+the file description entry, [COBOL6847](../cobol6847/).
+
+At COBOL-2023 the rule ([§2023:13.18.22.4 GR6](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr6)) is checked when
+the program runs, with the exception condition EC-EXTERNAL-FORMAT-CONFLICT, and the compiler does not report it.
+
+To fix it, describe the record the same way in every program: the same size and, from COBOL-2002, the same VALUE clause.
+A copybook that each program copies keeps the descriptions in step.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program and the one it calls describe the external record `SHARED-AREA` with 10 and 20 characters:
+
+```cobol edition=85 format=fixed expect=COBOL7735
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(10) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "FROM MAIN" TO SHARED-AREA
+           CALL "SUBPROG"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(20) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SHARED-AREA
+           EXIT PROGRAM.
+       END PROGRAM SUBPROG.
+```
+
+The corrected program describes the record with 10 characters in both programs. The called program displays what the
+calling program moved to the shared area:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(10) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "FROM MAIN" TO SHARED-AREA
+           CALL "SUBPROG"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(10) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SHARED-AREA
+           EXIT PROGRAM.
+       END PROGRAM SUBPROG.
+```
+
+```text
+FROM MAIN
+```
 <!-- /hand:example -->

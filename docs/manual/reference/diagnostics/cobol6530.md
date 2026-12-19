@@ -23,13 +23,79 @@ An X3.23-1985 RERUN clause omits the ON operand its EVERY phrase requires. Synta
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RERUN clause leaves out the ON phrase that its EVERY phrase requires, or names a file in it where an
+implementor-name is required:
+
+- with `EVERY integer-1 RECORDS` or `EVERY integer-2 CLOCK-UNITS`, the ON phrase names implementor-name-1.
+  [§1985:VII.2.12.3 SR3](../../../standard/1985/section-vii/#vii-2-12-3-sr3): "When either the integer-1 RECORDS
+  phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the RERUN clause." No ON
+  phrase, or `ON file-name-1`, breaks the rule.
+- with `EVERY condition-name-1`, the clause has an ON phrase that names implementor-name-1 or file-name-1. The seven
+  forms of the clause ([§1985:VII.2.12.4 GR2](../../../standard/1985/section-vii/#vii-2-12-4-gr2)) include no
+  condition-name-1 form without one.
+
+To fix it, write the ON phrase with an implementor-name: `RERUN ON SYSRR EVERY 100 RECORDS OF ORDER-FILE`. WiseOwl
+COBOL takes the implementor-name as the name of the host file that receives the rerun information.
+
+The RERUN clause is an obsolete element of COBOL-85 and COBOL-2002 deletes it, so every RERUN clause draws the warning
+[COBOL0903](../cobol0903/), a correct one too. To leave the warning behind as well, remove the clause: the standard
+defines no restart from the rerun information, and the program's results do not depend on it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts the records of a file and gives the clause no ON phrase. It also draws COBOL0903 for the obsolete
+RERUN clause:
+
+```cobol edition=85 format=fixed expect=COBOL6530,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RERUNON.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       I-O-CONTROL.
+           RERUN EVERY 100 RECORDS OF ORDER-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+Written as `RERUN ON SYSRR EVERY 100 RECORDS OF ORDER-FILE`, the clause is valid and draws only COBOL0903. The
+corrected program removes the clause, and writes its record as before:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORERUN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

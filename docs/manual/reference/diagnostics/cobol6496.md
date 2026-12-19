@@ -23,13 +23,74 @@ The X3.23-1985 RERUN clause's integer-1 RECORDS phrase names no file. The printe
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RERUN clause writes `EVERY integer-1 RECORDS` without the file whose records it counts, for example
+`RERUN ON SYSRR EVERY 100 RECORDS`. In the general format
+([§1985:VII.2.12.2](../../../standard/1985/section-vii/#vii-2-12-2)) one pair of braces encloses the END OF REEL/UNIT
+phrase and the integer-1 RECORDS phrase, and `OF file-name-2` follows it outside any brackets. The word OF is optional;
+file-name-2 is not. The RECORDS form writes rerun information whenever integer-1 records of file-name-2 have been
+processed ([§1985:VII.2.12.4 GR2](../../../standard/1985/section-vii/#vii-2-12-4-gr2) d), so it has nothing to count
+without a file.
+
+To fix it, name the file after the phrase: `RERUN ON SYSRR EVERY 100 RECORDS OF ORDER-FILE`.
+
+The RERUN clause is an obsolete element of COBOL-85 and COBOL-2002 deletes it, so every RERUN clause draws the warning
+[COBOL0903](../cobol0903/), a correct one too. To leave the warning behind as well, remove the clause: the standard
+defines no restart from the rerun information, and the program's results do not depend on it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts records without saying of which file. It also draws COBOL0903 for the obsolete RERUN clause:
+
+```cobol edition=85 format=fixed expect=COBOL6496,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RERUNREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       I-O-CONTROL.
+           RERUN ON SYSRR EVERY 100 RECORDS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+Written with `OF ORDER-FILE`, the clause is valid and draws only COBOL0903. The corrected program removes the clause,
+and writes its record as before:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORERUN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

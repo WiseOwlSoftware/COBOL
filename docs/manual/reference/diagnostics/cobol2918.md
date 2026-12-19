@@ -24,13 +24,106 @@ The object of an object-property reference (property-name OF identifier) selects
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An object property reference, `property-name OF identifier`, names as its object a universal object reference (one
+described as `USAGE OBJECT REFERENCE` with no class or interface) or the predefined NULL. The compiler finds the GET or
+SET property method through the class or interface the object reference is described with, and these name none.
+[§2023:8.4.3.9.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr2) says: "Identifier-1 shall be an object
+reference; neither a universal object reference nor the predefined object reference NULL shall be specified."
+
+To fix it, describe the object reference with the class (`USAGE OBJECT REFERENCE ACCOUNT`), or give a universal
+reference a class with an object-view: `BALANCE OF ANY-OBJECT AS ACCOUNT`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads the property `BALANCE` through a universal object reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2918
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(4) VALUE 250.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LS-BALANCE      PIC 9(4).
+       PROCEDURE DIVISION RETURNING LS-BALANCE.
+           MOVE BALANCE-VALUE TO LS-BALANCE
+           GOBACK.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWBAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING ANY-OBJECT
+           DISPLAY BALANCE OF ANY-OBJECT
+           STOP RUN.
+       END PROGRAM SHOWBAL.
+```
+
+The corrected program views the reference as an `ACCOUNT`, so the property reference invokes the class's GET method:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(4) VALUE 250.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LS-BALANCE      PIC 9(4).
+       PROCEDURE DIVISION RETURNING LS-BALANCE.
+           MOVE BALANCE-VALUE TO LS-BALANCE
+           GOBACK.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWBAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING ANY-OBJECT
+           DISPLAY BALANCE OF ANY-OBJECT AS ACCOUNT
+           STOP RUN.
+       END PROGRAM SHOWBAL.
+```
+
+```text
+0250
+```
 <!-- /hand:example -->

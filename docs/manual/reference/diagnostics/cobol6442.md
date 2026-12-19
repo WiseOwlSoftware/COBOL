@@ -23,13 +23,69 @@ A reference to the DEBUG-ITEM special register or to one of its members (DEBUG-L
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement outside every debugging section references the special register DEBUG-ITEM or one of its members:
+DEBUG-LINE, DEBUG-NAME, DEBUG-SUB-1, DEBUG-SUB-2, DEBUG-SUB-3 or DEBUG-CONTENTS.
+[§1985:XV.3.2.3 SR11](../../../standard/1985/section-xv/#xv-3-2-3-sr11): "References to the special register
+DEBUG-ITEM are restricted to references from within a debugging section." The register describes the reference that
+triggered a debugging section. It is filled with spaces and updated just before each execution of a debugging section
+([§1985:XV.3.2.4 GR11](../../../standard/1985/section-xv/#xv-3-2-4-gr11)), so outside one it holds nothing the
+program can rely on.
+
+To fix it, move the statement into the debugging section, or keep the value you need in a data item of your own. The
+debugging facility is an obsolete element of COBOL-85 and COBOL-2002 deletes it, so every USE FOR DEBUGGING statement
+and the WITH DEBUGGING MODE clause draw the warning [COBOL0903](../cobol0903/). To leave the warning behind as well,
+record and display the information where the program changes the item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays DEBUG-NAME from its main paragraph. It also draws COBOL0903 for the obsolete debugging facility:
+
+```cobol edition=85 format=fixed expect=COBOL6442,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGITEM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE               PIC 999.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       WATCH-PRICE SECTION.
+           USE FOR DEBUGGING ON PRICE.
+       WATCH-PARAGRAPH.
+           DISPLAY "PRICE CHANGED".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE
+           DISPLAY "LAST NAME " DEBUG-NAME
+           STOP RUN.
+```
+
+The corrected program leaves the debugging facility behind and keeps the name of the changed item in a data item of
+its own:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE               PIC 999.
+       01  LAST-CHANGED        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE
+           MOVE "PRICE" TO LAST-CHANGED
+           DISPLAY "PRICE CHANGED"
+           DISPLAY "LAST NAME " LAST-CHANGED
+           STOP RUN.
+```
+
+```text
+PRICE CHANGED
+LAST NAME PRICE
+```
 <!-- /hand:example -->

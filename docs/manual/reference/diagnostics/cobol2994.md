@@ -24,13 +24,103 @@ An inline method invocation is written with an empty parenthesis pair; the paren
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An inline method invocation, `object :: "method-name"`, is followed by an empty pair of parentheses. The general format
+of [§2023:8.4.3.4.2](../../../standard/2023/clause-8-4/#8-4-3-4-2) makes the parenthesized argument list optional, but
+inside the parentheses it encloses the argument forms in braces, repeated by the ellipsis. By
+[§2023:5.2.6.3](../../../standard/2023/clause-5/#5-2-6-3), one of the alternatives within braces "shall be explicitly
+specified", so a written pair of parentheses holds at least one argument. Inline method invocation is new in COBOL-2002;
+at `--std 85` the edition gate refuses it (see [COBOL0900](../cobol0900/)).
+
+To fix it, delete the empty parentheses when the method takes no arguments. When it takes arguments, write them inside
+the parentheses; write OMITTED for an argument you leave out.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program invokes a method that takes no arguments, and writes an empty parenthesis pair after it:
+
+```cobol edition=2002 format=fixed expect=COBOL2994
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INLINEINV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5).
+       01  GREETER-OBJ     USAGE OBJECT REFERENCE GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "NEW" RETURNING GREETER-OBJ
+           MOVE GREETER-OBJ :: "GREET" () TO GREETING
+           DISPLAY GREETING
+           STOP RUN.
+       END PROGRAM INLINEINV.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. GREET.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC X(5).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO" TO RESULT.
+       END METHOD GREET.
+       END OBJECT.
+       END CLASS GREETER.
+```
+
+The corrected program omits the parentheses. The method returns `HELLO`, which the MOVE statement stores:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INLINEINV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5).
+       01  GREETER-OBJ     USAGE OBJECT REFERENCE GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "NEW" RETURNING GREETER-OBJ
+           MOVE GREETER-OBJ :: "GREET" TO GREETING
+           DISPLAY GREETING
+           STOP RUN.
+       END PROGRAM INLINEINV.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. GREET.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC X(5).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO" TO RESULT.
+       END METHOD GREET.
+       END OBJECT.
+       END CLASS GREETER.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

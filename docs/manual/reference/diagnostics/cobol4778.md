@@ -24,13 +24,65 @@ A VALIDATE operand references a data item of class index, message-tag, object or
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of a VALIDATE statement is an index data item, a message-tag, an object reference or a pointer.
+[§2023:14.9.50.3 SR2](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr2) says: "Identifier-1 shall not reference a
+data item of class index, message-tag, object, or pointer." Data items of these classes have no PICTURE to check their
+content against. Inside a group operand they are allowed: VALIDATE passes over them
+([§2023:14.9.50.4 GR2](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr2)).
+
+To fix it, validate the data items that hold the values you want checked, or a group that contains them, and remove the
+index, message-tag, object or pointer item from the statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program validates a pointer:
+
+```cobol edition=2023 format=fixed expect=COBOL4778
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALID2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  ORDER-QTY       PIC 9(3) VALUE 12.
+           05  ORDER-CODE      PIC X(2) VALUE "AB".
+       01  ORDER-PTR       USAGE POINTER.
+       PROCEDURE DIVISION.
+           VALIDATE ORDER-PTR
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program validates the record, and reports the result for `ORDER-QTY` through a VALIDATE-STATUS clause.
+`ORDER-QTY` first holds `012`, which its PICTURE admits, so the NO ERROR phrase moves "V" to the flag. After the
+group MOVE it holds `1X `, which fails format validation, so the ERROR phrase moves "E"
+([§2023:13.18.62.4 GR2](../../../standard/2023/clause-13-18-62/#13-18-62-4-gr2)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALID2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  ORDER-QTY       PIC 9(3) VALUE 12.
+           05  ORDER-CODE      PIC X(2) VALUE "AB".
+       01  QTY-FLAG        PIC X
+                           VALIDATE-STATUS IS "V" WHEN NO ERROR
+                           FOR ORDER-QTY
+                           VALIDATE-STATUS IS "E" WHEN ERROR
+                           FOR ORDER-QTY.
+       PROCEDURE DIVISION.
+           VALIDATE ORDER-REC
+           DISPLAY "FLAG=" QTY-FLAG
+           MOVE "1X" TO ORDER-REC
+           VALIDATE ORDER-REC
+           DISPLAY "FLAG=" QTY-FLAG
+           STOP RUN.
+```
+
+```text
+FLAG=V
+FLAG=E
+```
 <!-- /hand:example -->

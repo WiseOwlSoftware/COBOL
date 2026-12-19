@@ -24,13 +24,112 @@ A FORMAT clause breaks one of its syntax rules: more than one record description
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description entry with a FORMAT clause breaks one of the rules that let each record be formatted by one known
+description. The message names the rule. The causes are:
+
+- the file has more than one record description entry, and not every one carries a SELECT WHEN clause.
+  [§2023:13.18.24.3 SR1](../../../standard/2023/clause-13-18-24/#13-18-24-3-sr1): "If more than one record description
+  entry is associated with a file description entry in which the FORMAT clause is specified, each of these record
+  description entries shall contain a SELECT WHEN clause." Without them, a READ has no way to choose the description
+  that converts the record back;
+- a record description entry of the file, or the item named in the FROM phrase of a WRITE or REWRITE of the file, holds a
+  REDEFINES or RENAMES clause (SR2), or an item of class index, message-tag, object or pointer (SR3);
+- the records of the file are not variable-length
+  ([§2023:13.4.5.3 SR6](../../../standard/2023/clause-13-4/#13-4-5-3-sr6)): formatting changes the length of a record on
+  the medium;
+- the FORMAT clause has no external form for a record of the file.
+
+To fix the first cause, add a SELECT WHEN clause to each record description entry: a condition-name of the first
+elementary item, which tells the records apart, and OTHER on the last entry. For the others, remove the REDEFINES or
+RENAMES clause or the item the FORMAT clause cannot format, and describe the file's records as variable-length with
+`RECORD IS VARYING IN SIZE`. The FORMAT and SELECT WHEN clauses are COBOL-2002 and later; at `--std 85` they draw
+[COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes two records for a file with a FORMAT clause, and neither has a SELECT WHEN clause. Each entry is
+reported:
+
+```cobol edition=2023 format=fixed expect=COBOL7342
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTSR1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TRANS-FILE ASSIGN TO "FMTSR1.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TRANS-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  SALE-RECORD.
+           05  SALE-TAG        PIC X.
+           05  SALE-AMOUNT     PIC S9(4).
+       01  NOTE-RECORD.
+           05  NOTE-TAG        PIC X.
+           05  NOTE-TEXT       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TRANS-FILE
+           CLOSE TRANS-FILE
+           STOP RUN.
+```
+
+The corrected program selects the sale record by its tag and the note record by OTHER. Each record is written in its
+external form and restored when it is read back
+([§2023:13.18.24.4 GR3](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr3) and following), so the negative amount
+returns intact:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTSR1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TRANS-FILE ASSIGN TO "FMTSR1.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TRANS-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  SALE-RECORD SELECT WHEN IS-SALE.
+           05  SALE-TAG        PIC X.
+               88  IS-SALE     VALUE "S".
+           05  SALE-AMOUNT     PIC S9(4).
+       01  NOTE-RECORD SELECT WHEN OTHER.
+           05  NOTE-TAG        PIC X.
+           05  NOTE-TEXT       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT TRANS-FILE
+           MOVE "S" TO SALE-TAG
+           MOVE -125 TO SALE-AMOUNT
+           WRITE SALE-RECORD
+           MOVE "N" TO NOTE-TAG
+           MOVE "PAID" TO NOTE-TEXT
+           WRITE NOTE-RECORD
+           CLOSE TRANS-FILE
+           OPEN INPUT TRANS-FILE
+           READ TRANS-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           IF IS-SALE AND SALE-AMOUNT = -125
+               DISPLAY "SALE RECORD RESTORED"
+           END-IF
+           READ TRANS-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           IF NOTE-TAG = "N" AND NOTE-TEXT = "PAID"
+               DISPLAY "NOTE RECORD RESTORED"
+           END-IF
+           CLOSE TRANS-FILE
+           STOP RUN.
+```
+
+```text
+SALE RECORD RESTORED
+NOTE RECORD RESTORED
+```
 <!-- /hand:example -->

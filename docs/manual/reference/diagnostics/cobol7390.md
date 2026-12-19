@@ -24,13 +24,61 @@ A construct is flagged by an active &gt;&gt;FLAG-85 option — a 1985-to-2002 in
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program turns on an option of the `>>FLAG-85` directive, and a construct after it is one that the option flags: a
+construct whose meaning can differ between COBOL-85 and COBOL-2002. The program compiles; the warning asks you to check
+that the construct still does what the program needs.
+[§2002:7.2.11.3 GR1](../../../standard/2002/clause-7/#7-2-11-3-gr1): "The implementor shall provide a warning mechanism that
+flags the incompatibilities potentially affecting existing programs for the selected option". The options are
+CORRESPONDING, DE-EDITING, DIVIDE, FUNCTION-ARGUMENT, MOVE, NUMVAL, SET, STANDARD-1, STANDARD-2 and ZERO-LENGTH, or ALL
+of them, and the message names the option and the construct. In the example, `>>FLAG-85 NUMVAL` flags each reference to
+the NUMVAL and NUMVAL-C functions.
+
+To fix it, check the flagged construct against the COBOL-2002 rule, and change it if its result is not the one the
+program needs. Then turn the option off with `>>FLAG-85 NUMVAL OFF`, or remove the directive: flagging is off unless a
+FLAG-85 directive turns it on. The directive is COBOL-2002's; COBOL-2014 makes it obsolete and COBOL-2023 removes it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program turns on the NUMVAL option and then calls FUNCTION NUMVAL. It compiles, with the warning:
+
+```cobol edition=2002 format=fixed expect=COBOL7390
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG85.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-TEXT     PIC X(8) VALUE " 1234.50".
+       01  AMOUNT          PIC 9(4)V99.
+       01  AMOUNT-OUT      PIC Z(3)9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>FLAG-85 NUMVAL
+           COMPUTE AMOUNT = FUNCTION NUMVAL(AMOUNT-TEXT)
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+The corrected program keeps the NUMVAL call, which reads the text as 1234.50, and drops the directive:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG85.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-TEXT     PIC X(8) VALUE " 1234.50".
+       01  AMOUNT          PIC 9(4)V99.
+       01  AMOUNT-OUT      PIC Z(3)9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE AMOUNT = FUNCTION NUMVAL(AMOUNT-TEXT)
+           MOVE AMOUNT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+```text
+1234.50
+```
 <!-- /hand:example -->

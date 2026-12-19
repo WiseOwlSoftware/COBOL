@@ -24,13 +24,53 @@ A compiler directive is written on a debugging line (indicator D, or the floatin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive, such as `>>DEFINE`, `>>IF` or `>>TURN`, is written on a debugging line: a fixed-form line with `D`
+in the indicator area, or a line that starts with the floating debugging indicator `>>D`. A debugging line is compiled
+only when the program asks for debugging mode, and the standard does not let a directive depend on that.
+[§2002:7.2.2 SR8](../../../standard/2002/clause-7/#7-2-2-sr8): "A compiler directive may be specified anywhere in a
+compilation group, in source text or in library text, except", and item d) of its list of exceptions is a debugging
+line.
+
+Debugging lines are an obsolete element of COBOL-2002, so a program that writes one also draws the warning
+[COBOL0903](../cobol0903/). COBOL-2014 removed debugging lines, and at `--std 2014` and later the line itself draws
+[COBOL0902](../cobol0902/).
+
+To fix it, write the directive on a line of its own, with no debugging indicator. To compile text only in a test build,
+define a compilation variable with `>>DEFINE` and bracket the text with `>>IF` and `>>END-IF`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `>>DEFINE` on a debugging line, and is compiled at `--std 2002`. The debugging line draws the
+obsolete-element warning as well:
+
+```cobol edition=2002 format=fixed expect=COBOL8092,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGDIR.
+      D    >>DEFINE TRACE-LEVEL AS 2
+       PROCEDURE DIVISION.
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+The corrected program writes the directive on an ordinary line and tests the compilation variable with `>>IF`. Its value
+is 2, so the text between `>>IF` and `>>END-IF` is compiled:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGDIR.
+           >>DEFINE TRACE-LEVEL AS 2
+       PROCEDURE DIVISION.
+           >>IF TRACE-LEVEL = 2
+           DISPLAY "TRACE ON"
+           >>END-IF
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+```text
+TRACE ON
+RUNNING
+```
 <!-- /hand:example -->

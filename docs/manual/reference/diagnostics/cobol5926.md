@@ -24,13 +24,59 @@ A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS dire
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `>>COBOL-WORDS` directive at the top of the compilation group withdrew a reserved word, and the program still writes
+that word as a keyword. Once withdrawn, the word is a user-defined word, so a statement or phrase that it should begin
+is not available, and the compiler finds a syntax error at the word or right after it. The warning stands beside that
+error and names the directive that explains it:
+
+- `>>COBOL-WORDS UNDEFINE "word"` withdraws the word.
+  [§2023:7.3.10.4 GR3](../../../standard/2023/clause-7/#7-3-10-4-gr3) says that the word "shall no longer be reserved or
+  restricted in any way" and that "any syntax requiring the use of the COBOL word that is the content of literal-3 shall
+  not be available for use in this compilation group".
+- `>>COBOL-WORDS SUBSTITUTE "word" BY "other"` withdraws the word in the same way and gives its role to the second word
+  ([§2023:7.3.10.4 GR4](../../../standard/2023/clause-7/#7-3-10-4-gr4)).
+
+For an intrinsic function name that a directive withdrew, the code is [COBOL5776](../cobol5776/).
+
+To fix it, write the substitute word where you want the keyword (`CALC` after `SUBSTITUTE "COMPUTE" BY "CALC"`), or
+remove the directive.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program substitutes `CALC` for the reserved word COMPUTE, and then writes COMPUTE. The statement no longer parses,
+and the parser reports the syntax error COBOL0001 beside the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL5926,COBOL0001
+       >>COBOL-WORDS SUBSTITUTE "COMPUTE" BY "CALC"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CWORDS2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+           COMPUTE TOTAL = 6 * 7
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program writes `CALC`, which now plays the role of COMPUTE:
+
+```cobol edition=2023 format=fixed
+       >>COBOL-WORDS SUBSTITUTE "COMPUTE" BY "CALC"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CWORDS2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+           CALC TOTAL = 6 * 7
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+042
+```
 <!-- /hand:example -->

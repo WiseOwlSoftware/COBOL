@@ -24,13 +24,111 @@ A CALL whose identifier-1 references a restricted program-pointer names, in its 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement calls through a restricted program-pointer, one whose type declaration says `USAGE PROGRAM-POINTER TO
+program-prototype-name`, and its AS phrase names a program-prototype whose signature differs from the pointer's
+prototype: other parameters, other descriptions of them, or another returning item.
+[§2023:14.9.4.3 SR14](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr14) says: "If identifier-1 references a
+restricted program-pointer, the signature of the program-prototype specified in the definition of that pointer shall
+be the same as the signature of program-prototype-name-1." The pointer can only hold NULL or the address of a program
+with its own prototype's signature
+([§2023:13.18.60.4 GR25](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr25)), so the AS phrase has to describe
+that program.
+
+To fix it, name the pointer's own prototype in the AS phrase, or another prototype with the same signature, and pass
+arguments that match it. To call a program with another signature, use a pointer restricted to that program's
+prototype.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program restricts `NUM-POINTER` to the prototype `SHOWNUM`, which takes a numeric item, but calls through it as
+`SHOWTXT`, which takes an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL2936
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-NUMBER        PIC 9(4).
+       PROCEDURE DIVISION USING L-NUMBER.
+       END PROGRAM SHOWNUM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWTXT IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-TEXT          PIC X(4).
+       PROCEDURE DIVISION USING L-TEXT.
+       END PROGRAM SHOWTXT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRCALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM SHOWNUM
+           PROGRAM SHOWTXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NUM-POINTER-T   IS TYPEDEF
+                           USAGE PROGRAM-POINTER TO SHOWNUM.
+       01  NUM-POINTER     TYPE NUM-POINTER-T.
+       01  WS-TEXT         PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+           SET NUM-POINTER TO ADDRESS OF PROGRAM SHOWNUM
+           CALL NUM-POINTER AS SHOWTXT USING WS-TEXT
+           STOP RUN.
+       END PROGRAM PTRCALL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-NUMBER        PIC 9(4).
+       PROCEDURE DIVISION USING L-NUMBER.
+           DISPLAY "NUMBER " L-NUMBER
+           GOBACK.
+       END PROGRAM SHOWNUM.
+```
+
+The corrected program calls through the pointer as `SHOWNUM` and passes a numeric item. The pointer holds the address
+of `SHOWNUM`, which displays its parameter:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-NUMBER        PIC 9(4).
+       PROCEDURE DIVISION USING L-NUMBER.
+       END PROGRAM SHOWNUM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRCALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM SHOWNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NUM-POINTER-T   IS TYPEDEF
+                           USAGE PROGRAM-POINTER TO SHOWNUM.
+       01  NUM-POINTER     TYPE NUM-POINTER-T.
+       01  WS-NUMBER       PIC 9(4) VALUE 42.
+       PROCEDURE DIVISION.
+           SET NUM-POINTER TO ADDRESS OF PROGRAM SHOWNUM
+           CALL NUM-POINTER AS SHOWNUM USING WS-NUMBER
+           STOP RUN.
+       END PROGRAM PTRCALL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-NUMBER        PIC 9(4).
+       PROCEDURE DIVISION USING L-NUMBER.
+           DISPLAY "NUMBER " L-NUMBER
+           GOBACK.
+       END PROGRAM SHOWNUM.
+```
+
+```text
+NUMBER 0042
+```
 <!-- /hand:example -->

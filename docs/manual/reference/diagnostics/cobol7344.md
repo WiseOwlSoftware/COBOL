@@ -24,13 +24,88 @@ A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FORMAT clause, or the SELECT WHEN clauses of a file with a CODE-SET clause, covers a record that WiseOwl COBOL does not
+translate. The FORMAT clause converts a record item by item:
+[§2023:13.18.24.4 GR3](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr3): "Elementary data description entries of
+the selected record description entry are used to determine the data items to be formatted." WiseOwl COBOL translates
+each item at a fixed place in the record, so it refuses a record where an item has no fixed place:
+
+- a group that holds a dynamic-length item or a dynamic-capacity table, so the items after it move as its length
+  changes;
+- a table whose number of occurrences depends on a data item (OCCURS DEPENDING ON) that the translation cannot read;
+- a file description entry with no record description entry, where the record is the item of a READ INTO or WRITE FROM
+  phrase ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)) and that item is one of the
+  above.
+
+The message names the part of the record that has no layout. The standard allows these records; the refusal is this
+implementation's.
+
+To fix it, give the item a fixed size, as `PIC X(30)` in place of `PIC X DYNAMIC LENGTH LIMIT 30`. A record description
+entry that is itself one elementary dynamic-length item is the whole record, and WiseOwl COBOL formats it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a record whose second item has a dynamic length:
+
+```cobol edition=2023 format=fixed expect=COBOL7344
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTDYN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "FMTDYN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  NOTE-RECORD.
+           05  NOTE-COUNT      PIC 9.
+           05  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 30.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program gives the text a fixed size. The record is written and read back whole:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMTDYN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "FMTDYN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  NOTE-RECORD.
+           05  NOTE-COUNT      PIC 9.
+           05  NOTE-TEXT       PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE 1 TO NOTE-COUNT
+           MOVE "CALL THE SUPPLIER" TO NOTE-TEXT
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           INITIALIZE NOTE-RECORD
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY NOTE-COUNT " " NOTE-TEXT
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+1 CALL THE SUPPLIER
+```
 <!-- /hand:example -->

@@ -24,13 +24,49 @@ A line with a fixed debugging indicator (D in column 7) or the fixed continuatio
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A fixed-form line marks itself twice. It has a D in column 7 (the fixed debugging indicator) or a hyphen in column 7
+(the fixed continuation indicator), and its program text also begins with `>>D`, the floating debugging indicator.
+[§2002:6.1.2.1 SR8](../../../standard/2002/clause-6/#6-1-2-1-sr8) says: "A floating debugging indicator shall not be
+specified on a line that contains a fixed debugging indicator or a fixed continuation indicator." Either debugging
+indicator alone makes the line a debugging line ([§2002:6.2.7](../../../standard/2002/clause-6/#6-2-7)).
+
+To fix it, keep one indicator: the D in column 7, or `>>D` with a space in column 7. Both are obsolete in COBOL-2002,
+so either draws the warning [COBOL0903](../cobol0903/), and COBOL-2014 removed debugging lines
+([COBOL0902](../cobol0902/)). For a program that compiles cleanly at every edition, make the line an ordinary statement,
+or a comment line if it should not run.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program marks a trace line with a D in column 7 and `>>D` as well. The D line also draws the obsolete-element
+warning COBOL0903:
+
+```cobol edition=2002 format=fixed expect=COBOL5770,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGLINE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "START"
+      D    >>D DISPLAY "TRACE"
+           STOP RUN.
+```
+
+The corrected program makes the trace an ordinary statement, with no indicator, so it compiles with no diagnostic and
+always runs:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGLINE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "START"
+           DISPLAY "TRACE"
+           STOP RUN.
+```
+
+```text
+START
+TRACE
+```
 <!-- /hand:example -->

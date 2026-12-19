@@ -23,13 +23,92 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUM clause names, as an addend, an entry of the Report Section that is not a sum counter: an entry with a SOURCE
+clause or a VALUE clause. A SUM clause adds data items into its counter, and inside the Report Section only another sum
+counter may be an addend. [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "If
+identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter."
+
+To fix it, name the data item the SOURCE clause takes its value from, so the counter subtotals that item at each
+GENERATE. To add up the totals of another control footing, name that footing's sum counter instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sums the printable item of the detail line, which takes its value from a SOURCE clause:
+
+```cobol edition=85 format=fixed expect=COBOL6764
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMSRC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SUMSRC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  SALE-COL    COLUMN 1 PIC 999 SOURCE SALE-AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZZ9 SUM SALE-COL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program sums `SALE-AMOUNT`, the item the SOURCE clause names. Each GENERATE subtotals it into the sum
+counter ([§1985:XIII.3.19.4 GR9](../../../standard/1985/section-xiii/#xiii-3-19-4-gr9) c), so before TERMINATE the
+counter holds 25 + 15. The program moves the counter to an edited item and displays it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMSRC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SUMSRC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-AMOUNT     PIC 9(3).
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  SALE-COL    COLUMN 1 PIC 999 SOURCE SALE-AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  SALE-TOTAL  COLUMN 1 PIC ZZZ9 SUM SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE 15 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE SALE-TOTAL TO TOTAL-OUT
+           DISPLAY "TOTAL SO FAR: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+TOTAL SO FAR:   40
+```
 <!-- /hand:example -->

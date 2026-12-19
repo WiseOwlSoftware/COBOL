@@ -24,13 +24,21 @@ The ORDER TABLE clause is specified more than once in a SPECIAL-NAMES paragraph.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The SPECIAL-NAMES paragraph writes the ORDER TABLE clause more than once. In the general format of
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) the clause `[ORDER TABLE ordering-name-1 IS literal-9]`
+stands in brackets with no ellipsis after them, so a paragraph may write it once at most. The clauses beside it that
+may repeat, such as ALPHABET, CLASS, CURRENCY and LOCALE, carry an ellipsis.
+
+To fix it, keep one ORDER TABLE clause and delete the others. A FUNCTION STANDARD-COMPARE reference that names no
+ordering-name uses the default table of ISO/IEC 14651:2020
+([§2023:15.85.3 AR5](../../../standard/2023/clause-15/#15-85-3-ar5)), so a program that needs only that table and one
+other declares the other one.
+
+The ORDER TABLE clause is not in COBOL-85, so the rule cannot be broken at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: the compiler also reports COBOL2423 for the repeated clause, so no program draws COBOL5990 alone (defect kb/Work/PB7390) -->
 <!-- /hand:example -->

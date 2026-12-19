@@ -24,13 +24,22 @@ The argument of FUNCTION CHAR is not an integer. [§2023:15.15.3](../../../stand
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The argument of FUNCTION CHAR is of class national: a national literal such as `N"066"` or a data item of category
+national, such as `PIC N(3)`. FUNCTION CHAR returns the character at an ordinal position of the alphanumeric program
+collating sequence, so its argument is a number.
+[§2023:15.15.3 AR1](../../../standard/2023/clause-15/#15-15-3-ar1): "Argument-1 shall be an integer."
+
+To fix it, pass an integer: a numeric data item with no digits after the decimal point, an integer literal, or an
+integer arithmetic expression. A number held as national characters converts with FUNCTION NUMVAL. If you want a
+character of the national program collating sequence, call FUNCTION CHAR-NATIONAL, which takes the same integer
+argument. A numeric item of usage national, `PIC 9(3) USAGE NATIONAL`, is numeric and is a valid argument.
+
+At `--std 85`, and for alphanumeric or non-integer arguments at every edition, the same rule is reported as
+[COBOL1627](../cobol1627/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: the compiler also reports COBOL1627 for the national argument, so no program draws COBOL5996 alone (defect kb/Work/PB7390) -->
 <!-- /hand:example -->

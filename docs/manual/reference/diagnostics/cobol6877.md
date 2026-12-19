@@ -23,13 +23,69 @@ A statement breaks a restriction on program flow in a segmented program. [§1985
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A segmented program, one whose section headers carry segment-numbers, transfers control in a way the Segmentation
+module forbids. Sections with segment-numbers 50 through 99 are independent segments
+([§1985:XVI.3.2.4 GR3](../../../standard/1985/section-xvi/#xvi-3-2-4-gr3)), and each one may be loaded afresh when
+control enters it, so the procedures one statement names must not straddle two of them:
+
+- [§1985:XVI.3.3.1](../../../standard/1985/section-xvi/#xvi-3-3-1): "A GO TO statement in a section whose
+  segment-number is greater than or equal to 50 must not be referred to by an ALTER statement in a section with a
+  different segment-number."
+- The range of a PERFORM statement ([§1985:XVI.3.3.2](../../../standard/1985/section-xvi/#xvi-3-3-2)), the output
+  procedure of a MERGE statement ([§1985:XVI.3.3.3](../../../standard/1985/section-xvi/#xvi-3-3-3)) and the input or
+  output procedure of a SORT statement ([§1985:XVI.3.3.4](../../../standard/1985/section-xvi/#xvi-3-3-4)) lie wholly in
+  non-independent segments, or wholly in one independent segment. When the statement is itself in an independent
+  segment, that one segment must be its own.
+
+To fix it, move the procedures into one segment: give the sections of a PERFORM range, or of an input or output
+procedure, the same independent segment-number, or segment-numbers below 50. Move an ALTER statement into the segment
+of the GO TO statement it alters. Segment-numbers are an obsolete element of COBOL-85, deleted by COBOL-2002, and each
+one draws the warning [COBOL0903](../cobol0903/); unless the program needs segmentation, delete them, and the
+restrictions no longer apply.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program performs a range that runs from independent segment 50 into independent segment 60:
+
+```cobol edition=85 format=fixed expect=COBOL6877,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEGFLOW.
+       PROCEDURE DIVISION.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM FIRST-SECTION THRU SECOND-SECTION
+           STOP RUN.
+       FIRST-SECTION SECTION 50.
+       FIRST-PARAGRAPH.
+           DISPLAY "FIRST".
+       SECOND-SECTION SECTION 60.
+       SECOND-PARAGRAPH.
+           DISPLAY "SECOND".
+```
+
+The corrected program deletes the segment-numbers, so every section is in segment 0 and the range performs both
+paragraphs:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEGFLOW.
+       PROCEDURE DIVISION.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM FIRST-SECTION THRU SECOND-SECTION
+           STOP RUN.
+       FIRST-SECTION SECTION.
+       FIRST-PARAGRAPH.
+           DISPLAY "FIRST".
+       SECOND-SECTION SECTION.
+       SECOND-PARAGRAPH.
+           DISPLAY "SECOND".
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

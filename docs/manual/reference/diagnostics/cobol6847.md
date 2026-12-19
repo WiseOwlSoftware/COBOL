@@ -23,13 +23,112 @@ Two file control entries of the run unit describe the same external file connect
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Two programs of the run unit describe the same external file, and their file control entries specify a clause
+differently. A file whose file description entry has the EXTERNAL clause has one file connector for the whole run unit,
+so every program that describes it must describe it alike.
+[§1985:VII.2.3.4 GR1](../../../standard/1985/section-vii/#vii-2-3-4-gr1): "If the file connector referenced by
+file-name-1 is an external file connector (see page X-23, The EXTERNAL Clause), all file control entries in the run
+unit which reference this file connector must have:" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD
+DELIMITER clause, the same RESERVE integer, the same organization, the same access mode and the same PADDING CHARACTER
+clause. The relative and indexed modules add the keys
+([§1985:VIII.2.3.4 GR1](../../../standard/1985/section-viii/#viii-2-3-4-gr1),
+[§1985:IX.2.3.4 GR1](../../../standard/1985/section-ix/#ix-2-3-4-gr1)), and COBOL-2023 adds the COLLATING SEQUENCE
+clauses, the sharing mode and the lock mode
+([§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1)). For the ASSIGN and RECORD DELIMITER clauses
+the standard leaves the consistency rule to the implementor; WiseOwl COBOL requires them to be written the same way.
+
+To fix it, write the file control entry the same way in every program that describes the external file. Copying the
+entry from one library text with a COPY statement keeps the programs in step.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+In this program the containing program describes the external file as sequential, and the contained program describes
+it as relative:
+
+```cobol edition=85 format=fixed expect=COBOL6847
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTMAIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SHARED-FILE ASSIGN TO "SHARED.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SHARED-FILE IS EXTERNAL.
+       01  SHARED-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "EXTSUB"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SHARED-FILE ASSIGN TO "SHARED.DAT"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SHARED-FILE IS EXTERNAL.
+       01  SHARED-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       SUB-PARAGRAPH.
+           EXIT PROGRAM.
+       END PROGRAM EXTSUB.
+       END PROGRAM EXTMAIN.
+```
+
+The corrected program describes the file as sequential in both programs. They share one file connector, so the
+contained program reads the record the containing program wrote:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTMAIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SHARED-FILE ASSIGN TO "SHARED.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SHARED-FILE IS EXTERNAL.
+       01  SHARED-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT SHARED-FILE
+           MOVE "ENTRY 1" TO SHARED-RECORD
+           WRITE SHARED-RECORD
+           CLOSE SHARED-FILE
+           CALL "EXTSUB"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SHARED-FILE ASSIGN TO "SHARED.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SHARED-FILE IS EXTERNAL.
+       01  SHARED-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       SUB-PARAGRAPH.
+           OPEN INPUT SHARED-FILE
+           READ SHARED-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY "EXTSUB READ: " SHARED-RECORD
+           CLOSE SHARED-FILE
+           EXIT PROGRAM.
+       END PROGRAM EXTSUB.
+       END PROGRAM EXTMAIN.
+```
+
+```text
+EXTSUB READ: ENTRY 1
+```
 <!-- /hand:example -->

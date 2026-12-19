@@ -24,13 +24,104 @@ A SUM not preceded by the word FUNCTION is written in a report description entry
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A report description entry calls the SUM intrinsic function without the word FUNCTION, in a place where the entry needs
+an operand, such as `SOURCE SUM (NORTH-SALES SOUTH-SALES)`. Inside a report description entry the word SUM on its own is
+the SUM clause of the report writer, which totals items into a sum counter. It is never the intrinsic function, even when
+the REPOSITORY paragraph declares the intrinsic functions so that other statements may omit FUNCTION.
+[§2023:13.18.54.3 SR9](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr9): "Within a report description entry, if
+the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function. Otherwise, SUM
+refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as an intrinsic-function-name
+in the intrinsic format of a function-specifier in the REPOSITORY paragraph." COBOL-2014 has the same rule.
+
+The code is reported from `--std 2014`. At `--std 2002`, without a REPOSITORY paragraph, the same SUM draws
+[COBOL1543](../cobol1543/).
+
+To fix it, write `FUNCTION SUM`. If you want the report writer's running total instead, write the SUM clause as an
+entry of its own, in a control footing.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares every intrinsic function in the REPOSITORY paragraph and writes SUM without FUNCTION in a SOURCE
+clause:
+
+```cobol edition=2023 format=fixed expect=COBOL7933
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION ALL INTRINSIC.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUM.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  NORTH-SALES     PIC 9(3) VALUE 25.
+       01  SOUTH-SALES     PIC 9(3) VALUE 15.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZZ9
+                   SOURCE SUM (NORTH-SALES SOUTH-SALES).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program writes `FUNCTION SUM`. The detail line prints 25 + 15 through the edited picture `ZZZ9`; the
+program reads the printed line back and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION ALL INTRINSIC.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUM.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RPTSUM.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-LINE    PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  NORTH-SALES     PIC 9(3) VALUE 25.
+       01  SOUTH-SALES     PIC 9(3) VALUE 15.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZZ9
+                   SOURCE FUNCTION SUM (NORTH-SALES SOUTH-SALES).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT PRINTED-FILE
+           READ PRINTED-FILE
+               AT END DISPLAY "NO LINE"
+           END-READ
+           DISPLAY "PRINTED: " PRINTED-LINE
+           CLOSE PRINTED-FILE
+           STOP RUN.
+```
+
+```text
+PRINTED:   40
+```
 <!-- /hand:example -->

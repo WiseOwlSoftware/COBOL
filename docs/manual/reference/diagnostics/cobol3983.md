@@ -24,13 +24,83 @@ ISO [§2023:13.4.5.3](../../../standard/2023/clause-13-4/#13-4-5-3) syntax rule 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description entry has no record description entries after it, and a READ statement for that file has no INTO
+phrase. [§2023:13.4.5.3 SR3](../../../standard/2023/clause-13-4/#13-4-5-3-sr3) c) says that when no record description
+entries are specified, "an INTO phrase shall be specified on all READ statements associated with the file". The record
+area of such a file has no name: a READ with INTO proceeds "as though there were one record description entry
+describing an alphanumeric group item of the maximum size established by the RECORD clause"
+([§2023:14.9.30.4 GR6](../../../standard/2023/clause-14-9-30/#14-9-30-4-gr6)), so the INTO phrase is the only way the
+program receives the record. The rule starts in COBOL-2002
+([§2002:13.3.4.2 SR3](../../../standard/2002/clause-13-3/#13-3-4-2-sr3)). COBOL-85 requires one or more record
+description entries after every file description entry
+([§1985:VII.3.1](../../../standard/1985/section-vii/#vii-3-1)), so at `--std 85` the file description entry itself is
+reported as [COBOL1837](../cobol1837/).
+
+To fix it, add an INTO phrase that names a working-storage item to receive the record. Or write a record description
+entry after the file description entry, and use its record-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes `IN-FILE` with no record description entry, and reads it without INTO:
+
+```cobol edition=2002 format=fixed expect=COBOL3983
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "NORECFD.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           READ IN-FILE
+               AT END DISPLAY "END OF FILE"
+           END-READ
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+The corrected program reads `IN-FILE` INTO a working-storage item. A second file connector, `OUT-FILE`, which has a
+record description entry, first writes the record to the same file:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORECFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "NORECFD.DAT".
+           SELECT IN-FILE ASSIGN TO "NORECFD.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       FD  IN-FILE
+           RECORD CONTAINS 10 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  IN-AREA         PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "ADAMS" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT IN-FILE
+           READ IN-FILE INTO IN-AREA
+               AT END DISPLAY "END OF FILE"
+           END-READ
+           DISPLAY "READ: " IN-AREA
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+```text
+READ: ADAMS
+```
 <!-- /hand:example -->

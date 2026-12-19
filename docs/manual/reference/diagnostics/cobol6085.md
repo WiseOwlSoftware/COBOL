@@ -24,13 +24,49 @@ A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS dire
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `>>COBOL-WORDS EQUATE` directive makes a word a synonym for COPY or REPLACE, and the source then writes that word to
+begin a COPY or REPLACE statement. The synonym does not work there. EQUATE makes literal-2 a synonym for literal-1
+([§2023:7.3.10.4 GR2](../../../standard/2023/clause-7/#7-3-10-4-gr2)), but
+[§2023:7.3.10.4 GR6](../../../standard/2023/clause-7/#7-3-10-4-gr6) says: "A COBOL-WORDS directive does not affect any
+Compiler directing statements or Compiler directives." COPY and REPLACE are the compiler directing statements
+([§2023:7.2.2.2](../../../standard/2023/clause-7/#7-2-2-2)), and text manipulation processes them before it applies
+the directive ([§2023:7.2.1](../../../standard/2023/clause-7/#7-2-1)). The synonym is an ordinary word when they are
+processed, so the statement it was meant to begin is a syntax error.
+
+The compiler reports the syntax error, and this warning on the directive tells you the likely cause. To fix it, write
+COPY or REPLACE as the reserved word. If the directive serves no other purpose, remove it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program makes `SWAP` a synonym for REPLACE and uses it to begin a REPLACE statement. The compiler reports the
+syntax errors in the statement, and the warning on the directive:
+
+```cobol edition=2023 format=fixed expect=COBOL6085,COBOL0001
+       >>COBOL-WORDS EQUATE "REPLACE" WITH "SWAP"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLSYN.
+       SWAP ==GREETING== BY =="HELLO"==.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program keeps the directive and writes the reserved word REPLACE. The REPLACE statement replaces
+`GREETING` with the literal `"HELLO"`, and the program displays it:
+
+```cobol edition=2023 format=fixed
+       >>COBOL-WORDS EQUATE "REPLACE" WITH "SWAP"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLSYN.
+       REPLACE ==GREETING== BY =="HELLO"==.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

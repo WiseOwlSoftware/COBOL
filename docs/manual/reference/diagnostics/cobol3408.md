@@ -24,13 +24,63 @@ An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER pa
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph holds entries, and no
+separator period follows its last entry: the next header, or the next division, comes straight after it. Each of these
+general formats prints a period after the paragraph's entries
+([§1985:VI.4.3.2](../../../standard/1985/section-vi-4/#vi-4-3-2) SOURCE-COMPUTER,
+[§1985:VI.4.4.2](../../../standard/1985/section-vi-4/#vi-4-4-2) OBJECT-COMPUTER,
+[§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) SPECIAL-NAMES,
+[§1985:VII.2.10.2](../../../standard/1985/section-vii/#vii-2-10-2) I-O-CONTROL;
+[§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2) REPOSITORY), and
+[§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) binds the punctuation a format prints. The SOURCE-COMPUTER and
+OBJECT-COMPUTER paragraphs may leave out that period only when the paragraph header has no entries after it
+([§2023:12.3.5.3 SR1](../../../standard/2023/clause-12/#12-3-5-3-sr1),
+[§2023:12.3.6.3 SR4](../../../standard/2023/clause-12/#12-3-6-3-sr4)).
+
+To fix it, write a period after the paragraph's last entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends its SPECIAL-NAMES paragraph without a period, and the DATA DIVISION header follows:
+
+```cobol edition=85 format=fixed expect=COBOL3408
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPNAMES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X(2) VALUE "1F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STAR CODE-IN STAR
+           STOP RUN.
+```
+
+The corrected program ends the paragraph with a period. `STAR` is the character in ordinal position 43 of the native
+character set, the asterisk:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPNAMES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X(2) VALUE "1F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STAR CODE-IN STAR
+           STOP RUN.
+```
+
+```text
+*1F*
+```
 <!-- /hand:example -->

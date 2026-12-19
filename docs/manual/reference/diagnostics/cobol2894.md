@@ -24,13 +24,24 @@ The compilation group uses a nonstandard extension (ISO [§2023:4.2.10](../../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses a nonstandard extension: a construct that WiseOwl COBOL accepts but that the standard does not define,
+such as `USAGE COMP-3`, `COMP-1` or `COMP-5`. [§2023:4.2.10](../../../standard/2023/clause-4/#4-2-10) defines
+nonstandard extensions as language elements an implementation documents that the standard does not define, among
+others. At COBOL-85, [§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2) requires an implementation's
+documentation to identify them.
+
+The compiler reports this warning only when you ask for it with the `--flag-extensions` option, once for each use of
+an extension it can tell apart from standard syntax. The program still compiles. The message names the extension, the
+compilers it comes from, and the standard construct to write instead; for `USAGE COMP-3` that is
+`USAGE PACKED-DECIMAL`. [Migrating from IBM, Micro Focus and GnuCOBOL](../../../migrating/) lists the common
+extensions and their standard forms.
+
+To fix it, replace the extension with the standard construct the message names. If you mean to keep the extension,
+compile without `--flag-extensions`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it is reported only under --flag-extensions -->
 <!-- /hand:example -->

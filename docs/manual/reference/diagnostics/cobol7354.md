@@ -24,13 +24,79 @@ A subscript written on a clause's data-name-n operand is not an integer literal.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The data-name operand of a clause, such as FILE STATUS, RECORD KEY, RELATIVE KEY or CONTROL, is subscripted with
+something other than an integer literal: a data-name, an index-name or an arithmetic expression. At COBOL-2002 an operand
+written as a user-defined word may be subscripted
+([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3): "including qualification and subscription if needed"), so these
+clauses can name one element of a table. Such a clause names one data item whose location is fixed when the program is
+compiled. A record key's place in the record must be the one used when the file was created
+([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), and the prior value of a control has the same
+data description as its data item ([§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)). The
+standard does not say whether the subscript may change at run time. WiseOwl COBOL requires each subscript to be an integer
+literal, and records the choice in its conformance notes (D-CLAUSE-SUBSCRIPT).
+
+To fix it, write each subscript as an integer literal: `FILE STATUS IS STATUS-ENTRY (2)`. If the program must pick the
+element at run time, name a separate data item in the clause and move its value into the table after each statement that
+sets it. A literal that selects no occurrence is [COBOL7355](../cobol7355/). COBOL-2014 and COBOL-2023 refuse a subscript
+on most of these clauses altogether, and COBOL-85 on all of them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program subscripts the FILE STATUS item with a data-name, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL7354
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STATSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "STATSUB.DAT"
+               FILE STATUS IS STATUS-ENTRY (FILE-INDEX).
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  STATUS-TABLE.
+           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
+       01  FILE-INDEX      PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program subscripts it with the literal 2. The OPEN and CLOSE statements set the status in the second
+element and leave the first as the program set it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STATSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "STATSUB.DAT"
+               FILE STATUS IS STATUS-ENTRY (2).
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  STATUS-TABLE.
+           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "--" TO STATUS-ENTRY (1)
+           OPEN OUTPUT LOG-FILE
+           CLOSE LOG-FILE
+           DISPLAY STATUS-ENTRY (1) " " STATUS-ENTRY (2)
+           STOP RUN.
+```
+
+```text
+-- 00
+```
 <!-- /hand:example -->

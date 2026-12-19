@@ -24,13 +24,59 @@ The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a rece
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement stores a value into the capacity register of a dynamic-capacity table: the data-name-3 of
+`OCCURS DYNAMIC CAPACITY IN data-name-3`. A MOVE, an arithmetic statement, an INITIALIZE or any other statement that
+writes the item as a receiving operand draws the code. The register holds the table's current capacity
+([§2023:13.18.38.4 GR15](../../../standard/2023/clause-13-18-38/#13-18-38-4-gr15)), and a change of capacity has
+rules of its own. [§2023:13.18.38.3 SR32](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr32): "Data-name-3 shall
+not be referenced as a receiving item, except as the operand of a variable-table format SET statement."
+
+To fix it, change the capacity with the SET statement's dynamic-capacity-table format: `SET data-name-3 TO n`,
+`SET data-name-3 UP BY n` or `SET data-name-3 DOWN BY n`. The register may still be read as a sending operand.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves a value to the capacity register:
+
+```cobol edition=2023 format=fixed expect=COBOL6001
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPMOVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TABLE.
+           05  ORDER-ENTRY     PIC X(8)
+                   OCCURS DYNAMIC CAPACITY IN ORDER-COUNT.
+       PROCEDURE DIVISION.
+           MOVE 3 TO ORDER-COUNT
+           DISPLAY "CAPACITY " ORDER-COUNT
+           STOP RUN.
+```
+
+The corrected program sets the capacity with the SET statement, then stores into the third element. Moving the
+register to a one-digit item shows the new capacity:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPSET.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TABLE.
+           05  ORDER-ENTRY     PIC X(8)
+                   OCCURS DYNAMIC CAPACITY IN ORDER-COUNT.
+       01  SHOW-COUNT      PIC 9.
+       PROCEDURE DIVISION.
+           SET ORDER-COUNT TO 3
+           MOVE "WIDGET" TO ORDER-ENTRY(3)
+           MOVE ORDER-COUNT TO SHOW-COUNT
+           DISPLAY "CAPACITY " SHOW-COUNT
+           DISPLAY "ENTRY 3 " ORDER-ENTRY(3)
+           STOP RUN.
+```
+
+```text
+CAPACITY 3
+ENTRY 3 WIDGET
+```
 <!-- /hand:example -->

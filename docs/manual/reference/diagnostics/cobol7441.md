@@ -23,13 +23,82 @@ The RECORD clause of a report file gives a record shorter than the CODE clause's
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A report file's RECORD clause gives a record too short to hold the characters of the CODE clause of one of its reports.
+[§1985:XIII.3.6.4 GR1](../../../standard/1985/section-xiii/#xiii-3-6-4-gr1): "When the CODE clause is specified,
+literal-1 is automatically placed in the first two character positions of each report writer logical record."
+[§1985:XIII.3.6.4 GR2](../../../standard/1985/section-xiii/#xiii-3-6-4-gr2): "The positions occupied by literal-1 are not
+included in the description of the print line, but are included in the logical record size." So the record must hold
+the code, and in practice the code and the widest print line.
+[§2023:13.18.12.4 GR1](../../../standard/2023/clause-13-18-12/#13-18-12-4-gr1) and GR2 keep the rule.
+
+To fix it, make the record longer: count the CODE characters and add the columns of the longest line. Or drop the RECORD
+clause and let the report description set the record size.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's report file holds 1 character per record, and the CODE clause needs 2:
+
+```cobol edition=85 format=fixed expect=COBOL7441
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTCODE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTCODE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           RECORD CONTAINS 1 CHARACTERS
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CODE "SR".
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X VALUE "X".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program gives a record of 3 characters: the 2 of the code and the 1 column of the detail line. The line it
+writes to the file is `SRX`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTCODE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTCODE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           RECORD CONTAINS 3 CHARACTERS
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CODE "SR".
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X VALUE "X".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

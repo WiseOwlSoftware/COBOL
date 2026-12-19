@@ -24,13 +24,25 @@ A source or library text file begins with a byte-order mark but its content is n
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A source file, or a library text file that a COPY statement reads, begins with a byte-order mark, and the bytes after
+the mark are not well-formed in the encoding the mark names. The marks are UTF-8 (`EF BB BF`), UTF-16 little-endian
+(`FF FE`) or big-endian (`FE FF`), and UTF-32 little-endian (`FF FE 00 00`) or big-endian (`00 00 FE FF`). The usual
+cause is an editor or a tool that wrote a mark and then appended text in another encoding, such as a Latin-1 accented
+letter (byte `E9`) in a file marked UTF-8, or a file cut in the middle of a UTF-16 code unit.
+
+The standard leaves the mapping of source bytes to characters to the implementor
+([§2023:8.1.3.2 GR1](../../../standard/2023/clause-8-1/#8-1-3-2-gr1), and Annex A.1 item 25 requires it documented).
+WiseOwl COBOL reads a marked file in exactly the encoding the mark names. It does not guess and does not substitute a
+replacement character, so it refuses the file. The message names the encoding and the byte offset of the first byte
+that encoding does not define.
+
+To fix it, save the file again in the encoding its mark names, so that every character is encoded the same way. Or
+remove the mark: a file with no mark is read as UTF-8, or as ISO/IEC 8859-1 when it is not well-formed UTF-8 (which
+draws the warning [COBOL5435](../cobol5435/)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a file whose bytes are not well-formed after its byte-order mark, and an example block is UTF-8 text -->
 <!-- /hand:example -->

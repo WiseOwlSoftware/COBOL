@@ -23,13 +23,87 @@ A file of the X3.23-1985 RERUN clause is not a sequentially organized file where
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RERUN clause names a relative or indexed file where it requires a sequentially organized one:
+
+- the file of the ON phrase, file-name-1, which receives the rerun information.
+  [§1985:VII.2.12.3 SR1](../../../standard/1985/section-vii/#vii-2-12-3-sr1): "File-name-1 must be a sequentially
+  organized file."
+- file-name-2 of an END OF REEL or END OF UNIT phrase.
+  [§1985:VII.2.12.3 SR2](../../../standard/1985/section-vii/#vii-2-12-3-sr2): "The END OF REEL/UNIT phrase may only be
+  used if file-name-2 is a sequentially organized file."
+
+A relative or indexed file has no reel or unit to end, and it does not hold rerun information. Only the integer-1
+RECORDS phrase takes a file-name-2 of any organization
+([§1985:VII.2.12.4 GR2](../../../standard/1985/section-vii/#vii-2-12-4-gr2) d).
+
+To fix it, write the rerun information to a sequential file or to an implementor-name, and count the records of a
+relative or indexed file with `EVERY integer-1 RECORDS OF file-name-2`.
+
+The RERUN clause is an obsolete element of COBOL-85 and COBOL-2002 deletes it, so every RERUN clause draws the warning
+[COBOL0903](../cobol0903/), a correct one too. To leave the warning behind as well, remove the clause: the standard
+defines no restart from the rerun information, and the program's results do not depend on it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes a rerun point at the end of each reel of a relative file. It also draws COBOL0903 for the obsolete
+RERUN clause:
+
+```cobol edition=85 format=fixed expect=COBOL6529,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RERUNREL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT"
+               ORGANIZATION IS RELATIVE.
+       I-O-CONTROL.
+           RERUN EVERY END OF REEL OF ORDER-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+`RERUN ON SYSRR EVERY 100 RECORDS OF ORDER-FILE` is valid for the relative file and draws only COBOL0903. The corrected
+program removes the clause, and writes its record as before:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORERUN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE "ORDER 1" TO ORDER-RECORD
+           WRITE ORDER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE ORDER-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

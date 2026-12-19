@@ -24,13 +24,66 @@ An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of an asynchronous-messaging SEND or RECEIVE statement is not of the class its syntax rule requires:
+
+- the literal of `SEND TO literal-1` is not an alphanumeric or national literal
+  ([§2023:14.9.38.3 SR1](../../../standard/2023/clause-14-9-38/#14-9-38-3-sr1));
+- the data-name of SEND's RETURNING phrase, the data-name of `SEND TO data-name-2`, or the data-name of
+  `RECEIVE FROM data-name-1` is not a message-tag data item.
+  [§2023:14.9.38.3 SR4](../../../standard/2023/clause-14-9-38/#14-9-38-3-sr4): "Data-name-1 and data-name-2 shall be
+  the name of a message-tag data item." [§2023:14.9.31.3 SR1](../../../standard/2023/clause-14-9-31/#14-9-31-3-sr1)
+  says the same of RECEIVE;
+- data-name-2 of RECEIVE's GIVING phrase, which receives the length of the message, is not a numeric integer item.
+  [§2023:14.9.31.3 SR3](../../../standard/2023/clause-14-9-31/#14-9-31-3-sr3): "Data-name-2 shall be an integer data
+  item of the class numeric."
+
+A message tag identifies the server or requestor run unit of a message, and only an item of `USAGE MESSAGE-TAG` holds
+one.
+
+To fix it, describe each message-tag operand with `USAGE MESSAGE-TAG`, write the server name as an alphanumeric or
+national literal, and receive the message length into an integer item such as `PIC 9(5)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program receives the message tag of its SEND into an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL6265
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDTAG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REQUEST-TEXT    PIC X(20) VALUE "PRICE BOLTS".
+       01  REPLY-TAG       PIC X(8).
+       PROCEDURE DIVISION.
+           SEND TO "PRICESRV" FROM REQUEST-TEXT
+               RETURNING REPLY-TAG
+               ON EXCEPTION DISPLAY "SEND FAILED"
+           END-SEND
+           STOP RUN.
+```
+
+The corrected program describes the tag with `USAGE MESSAGE-TAG`. No message server named `PRICESRV` runs, so the SEND
+sets EC-MCS-NO-SERVER, is unsuccessful, and runs its ON EXCEPTION phrase
+([§2023:14.9.38.4 GR5](../../../standard/2023/clause-14-9-38/#14-9-38-4-gr5)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDTAG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REQUEST-TEXT    PIC X(20) VALUE "PRICE BOLTS".
+       01  REPLY-TAG       USAGE MESSAGE-TAG.
+       PROCEDURE DIVISION.
+           SEND TO "PRICESRV" FROM REQUEST-TEXT
+               RETURNING REPLY-TAG
+               ON EXCEPTION DISPLAY "SEND FAILED"
+           END-SEND
+           STOP RUN.
+```
+
+```text
+SEND FAILED
+```
 <!-- /hand:example -->

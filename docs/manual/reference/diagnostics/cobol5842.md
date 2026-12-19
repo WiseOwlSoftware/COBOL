@@ -24,13 +24,70 @@ An embedded-language block, EXEC language-name, has no END-EXEC before the separ
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An embedded-language block (`EXEC SQL`, `EXEC CICS` or another `EXEC language-name`) has no `END-EXEC` before the
+separator period that ends its sentence. The period ends the sentence, and the block's text with it.
+[§1985:IV.4.2.1 SR3](../../../standard/1985/section-iv/#iv-4-2-1-sr3) says: "The punctuation character period, when
+followed by a space is a separator. It must be used only to indicate the end of a sentence, or as shown in formats."
+COBOL-2023 says the same in [§2023:8.3.5](../../../standard/2023/clause-8-3/#8-3-5) rule 3. The compiler takes the block
+as running through the text before the period, so COBOL statements that follow a forgotten `END-EXEC` become part of the
+block.
+
+The standard defines no EXEC construct: a vendor's precompiler reads the block
+([§2023:4.2.14](../../../standard/2023/clause-4/#4-2-14)). WiseOwl COBOL has no precompiler, so even a complete block
+draws [COBOL5818](../cobol5818/).
+
+To fix it, write `END-EXEC` after the block's text and before the period, then run the source through the precompiler
+and compile the COBOL it writes. Or replace the block with COBOL statements that do its work.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program forgets the `END-EXEC`, so the block runs on to the period after the DISPLAY statement:
+
+```cobol edition=85 format=fixed expect=COBOL5842
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXECSQL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUST-COUNT      PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EXEC SQL
+               SELECT COUNT(*) INTO :CUST-COUNT FROM CUSTOMER
+           DISPLAY CUST-COUNT.
+           STOP RUN.
+```
+
+The corrected program has no EXEC block, because WiseOwl COBOL compiles none. It reaches the data through a CALL, the
+form a precompiler's output takes; here a contained program stands in for the database interface and returns a count of
+42:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXECSQL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUST-COUNT      PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "COUNT-CUSTOMERS" USING CUST-COUNT
+           DISPLAY CUST-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNT-CUSTOMERS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-COUNT        PIC 9(5).
+       PROCEDURE DIVISION USING LK-COUNT.
+       MAIN-PARAGRAPH.
+           MOVE 42 TO LK-COUNT
+           EXIT PROGRAM.
+       END PROGRAM COUNT-CUSTOMERS.
+       END PROGRAM EXECSQL.
+```
+
+```text
+00042
+```
 <!-- /hand:example -->

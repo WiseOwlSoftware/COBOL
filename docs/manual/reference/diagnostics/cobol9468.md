@@ -24,13 +24,28 @@ A class imported from the external repository is copied into a subclass of sever
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class inherits from more than one class, and the compiler copies a class of its lineage from the definition that the
+class's module in the external repository carries. A subclass of several superclasses holds a copy of the inherited
+classes ([§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9): "Each instance object has its own copy of inherited
+data"), and the copied definition must compile in the subclass's compilation exactly as it compiled in its own module:
+under the same edition, the same options and directives, and with the same classes and interfaces behind each name its
+REPOSITORY paragraph lists. The code says that the carried definition does not compile that way here. The usual causes
+are:
+
+- the subclass is compiled at another `--std` edition, or with other options, than the imported class's module;
+- the subclass's compilation defines or imports a class of the same name as one the carried definition names, but it is
+  a different class.
+
+To fix it, compile the subclass under the same edition, options and directives as the imported class's module, and
+make each name in the carried definition's REPOSITORY paragraph stand for the same class or interface. Or recompile the
+module under the subclass's settings.
+
+The code is drawn only by a compilation that imports a class from a module compiled earlier, so no single source file
+draws it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a second compilation unit, a class module compiled earlier under other settings -->
 <!-- /hand:example -->

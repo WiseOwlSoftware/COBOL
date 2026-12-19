@@ -24,13 +24,23 @@ The compilation was asked to publish the definition of each class that is not FI
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+You compiled with `--repository-definitions on`, and a class definition that is not FINAL writes a compiler directive
+inside it: `>>TURN`, `>>PROPAGATE`, `>>REF-MOD-ZERO-LENGTH`, `>>DEFINE`, or a `>>POP` of one of them. The option asks the
+compiler to publish each such class's definition, its source text after COPY and REPLACE, so that a later compilation
+can copy the class into a subclass of several superclasses. A subclass has all the data definitions of each class it
+inherits from, and [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) says: "Each instance object has its own copy of
+inherited data". A published definition records one compile state for the whole class, the state at its first line, and
+a directive inside the class changes that state for the text after it. The compiler therefore does not publish the
+definition. The class is published with its signatures only, as without the option, and the warning tells you so. A
+later compilation that needs a copy of the class is refused with [COBOL9467](../cobol9467/).
+
+To fix it, move the directive before the class definition, so that it applies to the whole class. Or, if no later
+compilation inherits from this class beside another class, compile without `--repository-definitions on` (see
+[Command line](../../../user-guide/command-line/)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it is reported only under the option --repository-definitions on -->
 <!-- /hand:example -->

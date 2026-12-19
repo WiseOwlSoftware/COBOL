@@ -24,13 +24,18 @@ Internal: no rule of the lexer matches the source text here (a compiler defect: 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+This code reports a defect in the compiler, not in your program. The lexer splits the source into character-strings and
+separators ([§2023:8.3.1](../../../standard/2023/clause-8-3/#8-3-1); at COBOL-85
+[§1985:IV.4.2.2](../../../standard/1985/section-iv/#iv-4-2-2)), and each of its modes has a rule for every character it
+can meet. A text that no rule matches is a gap in the lexer: no source text of any edition is meant to reach it, and a
+character that a program may not use draws a code of its own.
+
+If you see this code, report it to WiseOwl Software with the source line the message points to. Nothing in the
+standard asks you to change the source.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it is an internal guard that no source text reaches -->
 <!-- /hand:example -->

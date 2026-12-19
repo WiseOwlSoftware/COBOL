@@ -24,13 +24,82 @@ A bit data item that is the FROM operand of a WRITE or REWRITE statement with th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM operand of a WRITE or REWRITE statement with the FILE phrase is a bit data item that does not start on a byte
+boundary, or whose subscripts or reference modifier are not fixed at compile time. With the FILE phrase the record
+released is the bytes of the FROM item, so the item must begin at the start of a byte.
+[§2023:14.9.51.3 SR9](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr9) and
+[§2023:14.9.35.3 SR7](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr7) require that it be aligned on a byte boundary,
+and that its subscripting and reference modification consist only of fixed-point numeric literals or arithmetic
+expressions of such literals without exponentiation. COBOL-2002 has the same rules
+([§2002:14.8.47.2 SR9](../../../standard/2002/clause-14-8-47/#14-8-47-2-sr9),
+[§2002:14.8.33.2 SR7](../../../standard/2002/clause-14-8-33/#14-8-33-2-sr7)).
+
+To fix it, place the bit item at the start of a byte: put it first in its group, or let the bits before it fill whole
+bytes. Write its subscripts and reference modifier as literals.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a bit item that follows 3 other bits, so it starts at bit 3 of its byte:
+
+```cobol edition=2023 format=fixed expect=COBOL7353
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRBITS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FLAG-FILE ASSIGN TO "WRBITS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FLAG-FILE
+           RECORD CONTAINS 1 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  FLAG-GROUP.
+           05  FLAG-PREFIX     PIC 1(3) BIT VALUE B"000".
+           05  FLAG-BITS       PIC 1(8) BIT VALUE B"01000001".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT FLAG-FILE
+           WRITE FILE FLAG-FILE FROM FLAG-BITS
+           CLOSE FLAG-FILE
+           STOP RUN.
+```
+
+The corrected program puts the bit item first in its group, so it starts on a byte boundary. The byte it writes reads
+back as the same 8 bits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRBITS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FLAG-FILE ASSIGN TO "WRBITS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FLAG-FILE
+           RECORD CONTAINS 1 CHARACTERS.
+       WORKING-STORAGE SECTION.
+       01  FLAG-GROUP.
+           05  FLAG-BITS       PIC 1(8) BIT VALUE B"01000001".
+           05  FLAG-PREFIX     PIC 1(3) BIT VALUE B"000".
+       01  READ-BITS           PIC 1(8) BIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT FLAG-FILE
+           WRITE FILE FLAG-FILE FROM FLAG-BITS
+           CLOSE FLAG-FILE
+           OPEN INPUT FLAG-FILE
+           READ FLAG-FILE INTO READ-BITS
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY READ-BITS
+           CLOSE FLAG-FILE
+           STOP RUN.
+```
+
+```text
+01000001
+```
 <!-- /hand:example -->

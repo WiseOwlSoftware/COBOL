@@ -24,13 +24,136 @@ A CLASS clause or a content-validation entry breaks a rule of its own: [§2002:1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes a CLASS clause, or a level-88 content-validation entry (a VALUE clause with the VALID or
+INVALID phrase), that breaks a rule of the clause. Three mistakes draw it:
+
+- a CLASS clause on an item that is not of class alphabetic, alphanumeric or national, such as a numeric item.
+  [§2002:13.16.11.2 SR1](../../../standard/2002/clause-13-16-11/#13-16-11-2-sr1): "The subject of the entry shall be of
+  class alphabetic, alphanumeric, or national."
+- content-validation entries of one conditional variable that use both phrases.
+  [§2002:13.16.61.2 SR27](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr27): "The VALID phrase and the INVALID
+  phrase shall not both be specified for the same conditional variable." Name either the valid values or the invalid
+  ones.
+- a WHEN SET TO FALSE phrase in a content-validation entry. The phrase belongs to the condition-name format of the VALUE
+  clause, and the content-validation format has none
+  ([§2002:13.16.61.1](../../../standard/2002/clause-13-16-61/#13-16-61-1)).
+
+To fix them: give the CLASS clause to an alphanumeric, alphabetic or national item, or take it off the numeric item; keep
+only the VALID entries or only the INVALID entries of each conditional variable; and write the WHEN SET TO FALSE value in
+an ordinary condition-name entry of its own, without VALID or INVALID.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `CLASS IS NUMERIC` on a numeric item:
+
+```cobol edition=2002 format=fixed expect=COBOL9446
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLASSNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  IN-QTY          PIC 9(3) CLASS IS NUMERIC.
+       PROCEDURE DIVISION.
+           MOVE 42 TO IN-QTY
+           VALIDATE INPUT-REC
+           DISPLAY "VALIDATED"
+           STOP RUN.
+```
+
+This one names valid and invalid values for the same item:
+
+```cobol edition=2002 format=fixed expect=COBOL9446
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALINV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  IN-CODE         PIC X.
+               88  GOOD-CODE   VALUES "A" THRU "M" VALID.
+               88  BAD-CODE    VALUES "X" "Y" INVALID.
+       PROCEDURE DIVISION.
+           MOVE "B" TO IN-CODE
+           VALIDATE INPUT-REC
+           DISPLAY "VALIDATED"
+           STOP RUN.
+```
+
+This one writes WHEN SET TO FALSE in a content-validation entry:
+
+```cobol edition=2002 format=fixed expect=COBOL9446
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALFALSE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  IN-CODE         PIC X.
+               88  GOOD-CODE   VALUES "A" THRU "M"
+                                   WHEN SET TO FALSE "Z" VALID.
+       PROCEDURE DIVISION.
+           MOVE "B" TO IN-CODE
+           VALIDATE INPUT-REC
+           DISPLAY "VALIDATED"
+           STOP RUN.
+```
+
+The first corrected program puts the CLASS clause on an alphanumeric item. Two VALIDATE-STATUS clauses report the
+result: `SMITH` is all letters and passes, `SM1TH` holds a digit and fails the ALPHABETIC test:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLASSALPHA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  IN-NAME         PIC X(5) CLASS IS ALPHABETIC.
+       01  NAME-STATUS         PIC X(3)
+               VALIDATE-STATUS IS "OK" WHEN NO ERROR FOR IN-NAME
+               VALIDATE-STATUS IS "BAD" WHEN ERROR FOR IN-NAME.
+       PROCEDURE DIVISION.
+           MOVE "SMITH" TO IN-NAME
+           VALIDATE INPUT-REC
+           DISPLAY "SMITH: " NAME-STATUS
+           MOVE "SM1TH" TO IN-NAME
+           VALIDATE INPUT-REC
+           DISPLAY "SM1TH: " NAME-STATUS
+           STOP RUN.
+```
+
+```text
+SMITH: OK
+SM1TH: BAD
+```
+
+The second corrected program keeps one VALID entry, and moves WHEN SET TO FALSE to a condition-name entry of its own.
+`B` lies in the valid range. SET ... TO FALSE moves `Z` to the item, which lies outside it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALCODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  IN-CODE         PIC X.
+               88  GOOD-CODE   VALUES "A" THRU "M" VALID.
+               88  KNOWN-CODE  VALUES "A" THRU "M"
+                                   WHEN SET TO FALSE "Z".
+       01  CODE-STATUS         PIC X(3)
+               VALIDATE-STATUS IS "OK" WHEN NO ERROR FOR IN-CODE
+               VALIDATE-STATUS IS "BAD" WHEN ERROR FOR IN-CODE.
+       PROCEDURE DIVISION.
+           MOVE "B" TO IN-CODE
+           VALIDATE INPUT-REC
+           DISPLAY IN-CODE ": " CODE-STATUS
+           SET KNOWN-CODE TO FALSE
+           VALIDATE INPUT-REC
+           DISPLAY IN-CODE ": " CODE-STATUS
+           STOP RUN.
+```
+
+```text
+B: OK
+Z: BAD
+```
 <!-- /hand:example -->

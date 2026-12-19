@@ -24,13 +24,102 @@ An object-view is a reference to identifier-1's object under another description
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An object-view, `identifier-1 AS class-name` (from COBOL-2002), is written as a receiving operand, such as the target
+of a SET statement or the RETURNING item of an INVOKE statement. An object-view changes how this one reference to
+identifier-1 is described at compile time; it is not a data item, so nothing can be stored in it.
+[§2023:8.4.3.5.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-5-3-sr2) says: "An object-view shall not be specified
+as a receiving operand."
+
+To fix it, write identifier-1 itself as the receiving operand. An object reference with no class (a universal object
+reference) can receive any object reference. Use the object-view on the sending side, where the program reads the
+reference back as a particular class.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an object-view as the receiving operand of a SET statement:
+
+```cobol edition=2023 format=fixed expect=COBOL2871
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VIEWDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       01  SAME-ACCOUNT    USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           SET ANY-OBJECT AS ACCOUNT TO AN-ACCOUNT
+           SET SAME-ACCOUNT TO ANY-OBJECT AS ACCOUNT
+           INVOKE SAME-ACCOUNT "DESCRIBE"
+           STOP RUN.
+       END PROGRAM VIEWDEMO.
+```
+
+The corrected program stores the reference in `ANY-OBJECT` without an object-view, and uses the object-view only where
+it reads the reference back as an `ACCOUNT`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VIEWDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       01  SAME-ACCOUNT    USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           SET ANY-OBJECT TO AN-ACCOUNT
+           SET SAME-ACCOUNT TO ANY-OBJECT AS ACCOUNT
+           INVOKE SAME-ACCOUNT "DESCRIBE"
+           STOP RUN.
+       END PROGRAM VIEWDEMO.
+```
+
+```text
+AN ACCOUNT
+```
 <!-- /hand:example -->

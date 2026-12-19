@@ -24,13 +24,116 @@ The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph (from COBOL-2002) names a class or interface that it may
+not inherit from. [§2023:11.3.3 SR3](../../../standard/2023/clause-11/#11-3-3-sr3) to SR7 set the rules for a class:
+
+- a class does not inherit from itself (SR3), or from a class that inherits from it, directly or through other
+  classes (SR4);
+- it does not inherit from a class defined with the FINAL clause (SR5): "Object-class-name-2 shall not be the name of
+  a class defined with the FINAL clause.";
+- it names each class only once in its INHERITS clause (SR7);
+- when it inherits two or more different methods of the same name, none of them is FINAL (SR6).
+
+[§2023:11.6.3 SR3](../../../standard/2023/clause-11/#11-6-3-sr3) and SR6 set the same circularity and repetition rules
+for an interface. COBOL-2002 adds that a class inheriting two methods of one name whose prototypes no single method
+conforms to must define a method of that name itself
+([§2002:11.2.2 SR7](../../../standard/2002/clause-11/#11-2-2-sr7)).
+
+The message names the rule. To fix it, inherit from another class, remove the FINAL clause from the superclass if it
+is meant to have subclasses, break the inheritance cycle, or delete the repeated name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `ACCOUNT` with the FINAL clause, then defines `SAVINGS` as a subclass of it:
+
+```cobol edition=2023 format=fixed expect=COBOL2791
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT IS FINAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SAVINGS INHERITS FROM ACCOUNT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       END CLASS SAVINGS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWACCT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SAVINGS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A-SAVINGS       USAGE OBJECT REFERENCE SAVINGS.
+       PROCEDURE DIVISION.
+           INVOKE SAVINGS "NEW" RETURNING A-SAVINGS
+           INVOKE A-SAVINGS "DESCRIBE"
+           STOP RUN.
+       END PROGRAM SHOWACCT.
+```
+
+The corrected program removes the FINAL clause from `ACCOUNT`. `SAVINGS` inherits the method `DESCRIBE`, and the
+program invokes it on a `SAVINGS` object:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SAVINGS INHERITS FROM ACCOUNT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       END CLASS SAVINGS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWACCT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SAVINGS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A-SAVINGS       USAGE OBJECT REFERENCE SAVINGS.
+       PROCEDURE DIVISION.
+           INVOKE SAVINGS "NEW" RETURNING A-SAVINGS
+           INVOKE A-SAVINGS "DESCRIBE"
+           STOP RUN.
+       END PROGRAM SHOWACCT.
+```
+
+```text
+AN ACCOUNT
+```
 <!-- /hand:example -->

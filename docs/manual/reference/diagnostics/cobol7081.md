@@ -23,13 +23,81 @@ A RELEASE or RETURN statement stands outside the range of a SORT or MERGE proced
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RELEASE or RETURN statement stands where no SORT or MERGE statement for its file can have sent control. RELEASE passes a
+record to a sort, so it belongs in the input procedure; RETURN takes a sorted or merged record back, so it belongs in the
+output procedure. [§1985:XI.4.2.3 SR2](../../../standard/1985/section-xi/#xi-4-2-3-sr2): "A RELEASE statement may be used
+only within the range of an input procedure associated with a SORT statement for the file-name whose sort-merge file
+description entry contains record-name-1." [§1985:XI.4.3.3 SR3](../../../standard/1985/section-xi/#xi-4-3-3-sr3): "A
+RETURN statement may only be used within the range of an output procedure associated with a SORT or MERGE statement for
+file-name-1." A paragraph that no SORT statement names as an input or output procedure, and the main line of the program,
+are outside every such range.
+
+To fix it, move the statement into a procedure and name that procedure in the SORT statement: RELEASE in the paragraph of
+the INPUT PROCEDURE phrase, RETURN in the paragraph of the OUTPUT PROCEDURE phrase. If the records come from a file or go
+to one, the USING and GIVING phrases do the transfer, and the program needs no RELEASE or RETURN at all.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program releases a record from its main paragraph, where no SORT statement is running:
+
+```cobol edition=85 format=fixed expect=COBOL7081
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELOUT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           STOP RUN.
+```
+
+The corrected program releases two names in the input procedure and returns them in the output procedure. The SORT
+statement orders them on the ascending key:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELOUT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS SHOW-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           MOVE "CLARK" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "ADAMS" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       SHOW-NAMES.
+           PERFORM UNTIL END-FLAG = "Y"
+               RETURN SORT-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY SORT-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+ADAMS
+CLARK
+```
 <!-- /hand:example -->

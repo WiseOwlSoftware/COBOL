@@ -24,13 +24,67 @@ A debugging line (indicator D or &gt;&gt;D) stands between the parts of a contin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A debugging line, a line with `D` in the indicator area, stands between the lines that hold the parts of a continued
+literal, and the SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE. Under that clause a debugging line is compiled as
+source ([§1985:VI.4.3.4 GR4](../../../standard/1985/section-vi-4/#vi-4-3-4-gr4): "all debugging lines are compiled as
+specified in this presentation of the Nucleus module"), and only comment lines and blank lines may come between a
+continued line and its continuation line. [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2) makes the first
+character of the continuation "the successor of the last nonblank character of the preceding line, excluding
+intervening comment lines or blank lines". [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) states it directly:
+"Comment lines and blank lines may be interspersed among lines containing the parts of a literal".
+
+Debugging lines and the WITH DEBUGGING MODE clause are obsolete elements of COBOL-85 and COBOL-2002, and COBOL-2014
+removed them, so a program that uses them also draws [COBOL0903](../cobol0903/) (or, from `--std 2014`,
+[COBOL0902](../cobol0902/)).
+
+To fix it, move the debugging line before the statement that holds the literal, or after it. Without WITH DEBUGGING
+MODE the debugging line is a comment line and the literal continues past it, so deleting the clause also removes the
+error. To leave the obsolete elements behind, replace the debugging line with a statement that tests a switch held in
+a data item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program compiles with WITH DEBUGGING MODE and writes a debugging line between the two parts of a continued literal.
+The debugging line also draws the obsolete-element warning:
+
+```cobol edition=85 format=fixed expect=COBOL3473,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLIT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 20
+      D    DISPLAY "DEBUGGING"
+      -    "26"
+           STOP RUN.
+```
+
+The corrected program holds its debugging switch in a data item and tests it in a statement after the continued
+literal. The continuation line follows the continued line directly, so the literal's last character on the first line,
+`0`, is followed by `26`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DEBUG-SWITCH    PIC X VALUE "Y".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 20
+      -    "26"
+           IF DEBUG-SWITCH = "Y"
+               DISPLAY "DEBUGGING"
+           END-IF
+           STOP RUN.
+```
+
+```text
+CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 2026
+DEBUGGING
+```
 <!-- /hand:example -->

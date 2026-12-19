@@ -24,13 +24,70 @@ A relation condition over boolean operands is not one the general format defines
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition has a boolean operand, a data item of usage bit or a boolean literal such as `B"0101"`, and the
+relation is not one the boolean format of the relation condition defines. Two mistakes draw it:
+
+- an ordering relation such as `>` or `<` between boolean operands. Format 2 of the relation condition
+  ([§2023:8.8.4.2.2](../../../standard/2023/clause-8-8/#8-8-4-2-2)) prints only EQUAL TO, `=` and `<>`, with an
+  optional NOT;
+- a boolean operand compared with a numeric or alphanumeric operand. Format 1, the general relation, does not take a
+  boolean operand: [§2023:8.8.4.2.3 SR2](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr2) says "All identifiers
+  shall be of class alphabetic, alphanumeric, index, national, or numeric or shall be strongly-typed group items."
+
+To fix it, compare the boolean operand for equality or inequality with another boolean operand or with the figurative
+constant ZERO. To test single bits, compare with a boolean literal that has those bits set, or combine the operands
+with the boolean operators B-AND and B-OR first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program orders two boolean operands:
+
+```cobol edition=2023 format=fixed expect=COBOL5995
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) USAGE BIT VALUE B"0101".
+       PROCEDURE DIVISION.
+           IF FLAGS > B"0100"
+               DISPLAY "FLAGS SET"
+           END-IF
+           STOP RUN.
+```
+
+This one compares a boolean item with a numeric literal:
+
+```cobol edition=2023 format=fixed expect=COBOL5995
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) USAGE BIT VALUE B"0101".
+       PROCEDURE DIVISION.
+           IF FLAGS = 5
+               DISPLAY "FLAGS SET"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program compares the item for equality with a boolean literal. The bits match, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLEQ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) USAGE BIT VALUE B"0101".
+       PROCEDURE DIVISION.
+           IF FLAGS = B"0101"
+               DISPLAY "FLAGS SET"
+           END-IF
+           STOP RUN.
+```
+
+```text
+FLAGS SET
+```
 <!-- /hand:example -->

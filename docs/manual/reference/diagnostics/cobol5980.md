@@ -24,13 +24,67 @@ The item a REDEFINES clause redefines is described with the ANY LENGTH clause. [
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES clause names, as the item it redefines, an entry described with the ANY LENGTH clause.
+[§2023:13.18.44.3 SR16](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr16): "Data-name-2 shall not be described
+with the ANY LENGTH clause." The length of an ANY LENGTH item is known only when the program is activated, so no entry
+of a fixed size can describe the same storage.
+
+To fix it, delete the redefining entry and reach the part of the item you need with reference modification, such as
+`TEXT-IN (1:1)` for its first character. Or move the item into a working-storage item of a fixed size and redefine that
+item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This contained program redefines its ANY LENGTH parameter to read the first character:
+
+```cobol edition=2023 format=fixed expect=COBOL5980
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       01  FIRST-CHAR      REDEFINES TEXT-IN PIC X.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY FIRST-CHAR
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+The corrected program reads the first character by reference modification:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY TEXT-IN (1:1)
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+```text
+B
+```
 <!-- /hand:example -->

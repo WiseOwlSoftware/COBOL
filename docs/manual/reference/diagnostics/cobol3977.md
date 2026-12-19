@@ -24,13 +24,59 @@ NULL is specified as a receiving operand. ISO [§2023:8.4.3.7.3 SR1](../../../st
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The predefined NULL is written where a statement stores a value, most often as the receiving operand of a SET
+statement, as in `SET NULL TO NAME-POINTER`. NULL is a value: the address that points to nothing, or the object
+reference that references no object. Nothing can be stored into it.
+[§2023:8.4.3.7.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-7-3-sr1): "NULL shall not be specified as a receiving
+operand." For a pointer, [§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1) lets NULL appear
+only as a sending operand of an INITIALIZE or SET statement, as an argument, or in a relation condition. Pointers and
+NULL are new in COBOL-2002, so the rule has no COBOL-85 form.
+
+To fix it, write the item that is to receive NULL as the receiving operand: `SET NAME-POINTER TO NULL`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the operands of the SET statement the wrong way round, with NULL as the receiver:
+
+```cobol edition=2002 format=fixed expect=COBOL3977
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NULLRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       01  NAME-POINTER    USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-POINTER TO ADDRESS OF CUSTOMER-NAME
+           SET NULL TO NAME-POINTER
+           IF NAME-POINTER = NULL
+               DISPLAY "POINTER CLEARED"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program sets the pointer to NULL, and the relation condition finds it equal to NULL:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NULLRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       01  NAME-POINTER    USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-POINTER TO ADDRESS OF CUSTOMER-NAME
+           SET NAME-POINTER TO NULL
+           IF NAME-POINTER = NULL
+               DISPLAY "POINTER CLEARED"
+           END-IF
+           STOP RUN.
+```
+
+```text
+POINTER CLEARED
+```
 <!-- /hand:example -->
