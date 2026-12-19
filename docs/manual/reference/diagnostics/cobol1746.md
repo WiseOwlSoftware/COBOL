@@ -24,13 +24,55 @@ ISO [§2023:13.18.33.1](../../../standard/2023/clause-13-18-33/#13-18-33-1): "Le
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry has a level-number that its section does not allow. Level-numbers 01 to 49 place an item in
+a record, and 66, 77 and 88 mark the special entries; nothing else is a level-number. In the working-storage and linkage
+sections COBOL-85 allows 01 through 49, 66, 77 and 88
+([§1985:VI.5.7.3 SR3](../../../standard/1985/section-vi-5/#vi-5-7-3-sr3)), and a file record allows the same set
+without 77. [§2023:13.18.33.3](../../../standard/2023/clause-13-18-33/#13-18-33-3) bounds the set per section in the
+same way: SR5 permits 66, 77, 88 and 1 through 49 in the working-storage, local-storage and linkage
+sections. A level-number is one or two digits, so `001` is not one either.
+
+The usual causes are a level-number above 49 in a deep record, and the level-78 constant of some other compilers,
+which the standard does not define.
+
+To fix it, renumber the entry within 01 to 49. For a named constant, write a level-01 CONSTANT entry
+(`01 MAX-ITEMS CONSTANT AS 10.`) at `--std 2002` or later, or a level-77 data item with a VALUE clause at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program numbers an item 50:
+
+```cobol edition=85 format=fixed expect=COBOL1746
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVEL50.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           50  ORDER-ID        PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ORDER-ID
+           STOP RUN.
+```
+
+The corrected program numbers it 49, which places it under the 01 entry as before:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVEL50.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           49  ORDER-ID        PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ORDER-ID
+           STOP RUN.
+```
+
+```text
+1234
+```
 <!-- /hand:example -->

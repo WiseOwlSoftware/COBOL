@@ -24,13 +24,69 @@ ISO [§2023:14.9.13.3](../../../standard/2023/clause-14-9-13/#14-9-13-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A THROUGH range ends with `IN alphabet-name`, and the alphabet is of the wrong class for the range: a national range
+names an alphanumeric alphabet, or an alphanumeric range names a national one.
+[§2023:14.9.13.3 SR3](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr3): "If literal-3 or identifier-3 is of class national,
+alphabet-name-1 shall reference an alphabet that defines a national collating sequence; otherwise, alphabet-name-1 shall
+reference an alphabet that defines an alphanumeric collating sequence." An `ALPHABET name FOR NATIONAL` clause declares a
+national alphabet; an ALPHABET clause without FOR NATIONAL declares an alphanumeric one. An alphabet that names only a
+coded character set, such as UTF-8 or UTF-16, defines no collating sequence and is refused as well. The VALUE clause of
+a condition-name has the same rule, [§2023:13.18.63.3 SR31](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31).
+
+To fix it, name an alphabet of the range's class: declare a national range's alphabet with `FOR NATIONAL`. The IN
+phrase begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a national range in an alphanumeric alphabet:
+
+```cobol edition=2002 format=fixed expect=COBOL1999
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET DICTIONARY-ORDER IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INITIAL-LETTER  PIC N VALUE N"K".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE INITIAL-LETTER
+               WHEN N"A" THROUGH N"M" IN DICTIONARY-ORDER
+                   DISPLAY "FIRST HALF"
+               WHEN OTHER
+                   DISPLAY "SECOND HALF"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program declares the alphabet `FOR NATIONAL`. `K` lies between `A` and `M`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET DICTIONARY-ORDER FOR NATIONAL IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INITIAL-LETTER  PIC N VALUE N"K".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE INITIAL-LETTER
+               WHEN N"A" THROUGH N"M" IN DICTIONARY-ORDER
+                   DISPLAY "FIRST HALF"
+               WHEN OTHER
+                   DISPLAY "SECOND HALF"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+FIRST HALF
+```
 <!-- /hand:example -->

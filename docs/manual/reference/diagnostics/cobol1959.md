@@ -24,13 +24,96 @@ A SET between restricted pointers requires the associated function-prototypes or
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SET statement moves one restricted pointer into another, and the two pointers are restricted to prototypes with
+different signatures. A function-pointer is declared `TO function-prototype-name`, and it may hold only the address
+of a function with that prototype's signature: its parameters and its returning item.
+[§2023:14.9.39.3 SR20](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr20): "The function-prototypes associated with identifier-12
+and identifier-13 shall have the same signature." Syntax rule 22 says the same of restricted program-pointers: "the
+program-prototypes associated with identifier-7 and identifier-8 shall have the same signature".
+
+To fix it, set the pointer from a pointer restricted to the same prototype (or to one with the same signature), or
+from NULL. If the program needs to hold functions of two shapes, declare one pointer for each. Function-pointers
+begin in COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+`HALF` takes a number and returns one; `GREETING` takes nothing and returns five characters. The program sets the
+pointer to `HALF` from the pointer to `GREETING`:
+
+```cobol edition=2014 format=fixed expect=COBOL1959
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. HALF IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+       END FUNCTION HALF.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. GREETING IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC X(5).
+       PROCEDURE DIVISION RETURNING R.
+       END FUNCTION GREETING.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRSIG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION HALF
+           FUNCTION GREETING.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HALF-PTR        USAGE FUNCTION-POINTER TO HALF.
+       01  GREETING-PTR    USAGE FUNCTION-POINTER TO GREETING.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET GREETING-PTR TO NULL
+           SET HALF-PTR TO GREETING-PTR
+           IF HALF-PTR = NULL
+               DISPLAY "NO FUNCTION"
+           END-IF
+           STOP RUN.
+       END PROGRAM PTRSIG.
+```
+
+The corrected program sets the pointer from a second pointer restricted to the same prototype. That pointer is NULL,
+so the receiver becomes NULL:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. HALF IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+       END FUNCTION HALF.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRSIG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION HALF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HALF-PTR        USAGE FUNCTION-POINTER TO HALF.
+       01  SAVED-PTR       USAGE FUNCTION-POINTER TO HALF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SAVED-PTR TO NULL
+           SET HALF-PTR TO SAVED-PTR
+           IF HALF-PTR = NULL
+               DISPLAY "NO FUNCTION"
+           END-IF
+           STOP RUN.
+       END PROGRAM PTRSIG.
+```
+
+```text
+NO FUNCTION
+```
 <!-- /hand:example -->

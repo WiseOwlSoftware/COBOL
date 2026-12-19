@@ -24,13 +24,49 @@ A VALUE clause literal's class does not match the subject's category: a numeric 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The literal in a VALUE clause is of the wrong class for its item: a nonnumeric literal for a numeric item, or a numeric
+literal for an alphanumeric, alphabetic or edited item. [§1985:VI.5.15.4 GR1a](../../../standard/1985/section-vi-5/#vi-5-15-4-gr1) says: "If the category of the item is
+numeric, all literals in the VALUE clause must be numeric." GR1b requires nonnumeric literals for alphabetic,
+alphanumeric, alphanumeric-edited and numeric-edited items. COBOL-2023 states the same rules
+([§2023:13.18.63.3 SR2](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr2), SR4) and also refuses a numeric literal on a group item (SR13).
+
+To fix it, write the literal in the class of the item: `VALUE 123` for a numeric item, `VALUE "ABC"` for an alphanumeric
+one. If the item holds codes rather than numbers, describe it as alphanumeric.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a numeric item a nonnumeric literal:
+
+```cobol edition=85 format=fixed expect=COBOL1657
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALCLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY QUANTITY
+           STOP RUN.
+```
+
+The corrected program gives the numeric item a numeric literal, and holds the letters in an alphanumeric item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALCLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(3) VALUE 123.
+       01  PRODUCT-CODE    PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY QUANTITY " " PRODUCT-CODE
+           STOP RUN.
+```
+
+```text
+123 ABC
+```
 <!-- /hand:example -->

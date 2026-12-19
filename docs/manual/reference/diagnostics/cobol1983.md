@@ -24,13 +24,68 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPLACING phrase of an INITIALIZE statement names DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE or
+PROGRAM-POINTER, and the data item after BY is of a different category. For these categories INITIALIZE works as a SET
+statement, and a SET statement sends a pointer only to a pointer of its own kind.
+[§2023:14.9.20.3 SR4](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr4) requires, for each such category, that "a SET statement
+with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be
+valid", and the formats of the SET statement ([§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)) accept only a sender
+of the receiver's category.
+
+To fix it, name a data item of the category the phrase names: a USAGE POINTER item for DATA-POINTER, a
+FUNCTION-POINTER item for FUNCTION-POINTER, and so on. A literal after BY is reported as [COBOL1982](../cobol1982/). These
+categories begin in COBOL-2002 and COBOL-2014; at `--std 85` INITIALIZE has none of them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sends an alphanumeric item to the data-pointers of a group:
+
+```cobol edition=2002 format=fixed expect=COBOL1983
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITCAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-TYPE     TYPEDEF STRONG.
+           05  BUFFER-PTR  USAGE POINTER.
+           05  BUFFER-SIZE PIC 9(4).
+       01  BUFFERS         TYPE BUFFER-TYPE.
+       01  EMPTY-NAME      PIC X(8) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE BUFFERS
+               REPLACING DATA-POINTER DATA BY EMPTY-NAME
+           DISPLAY BUFFER-SIZE OF BUFFERS
+           STOP RUN.
+```
+
+The corrected program names `EMPTY-PTR`, a pointer set to NULL, and resets the numeric item to 512 in the same
+statement:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-TYPE     TYPEDEF STRONG.
+           05  BUFFER-PTR  USAGE POINTER.
+           05  BUFFER-SIZE PIC 9(4).
+       01  BUFFERS         TYPE BUFFER-TYPE.
+       01  EMPTY-PTR       USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET EMPTY-PTR TO NULL
+           INITIALIZE BUFFERS
+               REPLACING DATA-POINTER DATA BY EMPTY-PTR
+                         NUMERIC DATA BY 512
+           IF BUFFER-PTR OF BUFFERS = NULL
+               DISPLAY "NO BUFFER, SIZE " BUFFER-SIZE OF BUFFERS
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO BUFFER, SIZE 0512
+```
 <!-- /hand:example -->

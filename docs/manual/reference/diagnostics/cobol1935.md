@@ -24,13 +24,52 @@ A Format-1 PICTURE character-string is not an ALLOWABLE COMBINATION of picture s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string puts one symbol before another when the precedence rules do not allow that order, for
+example `9` before `Z` in `9ZZ`. Zero suppression replaces leading zeros, so a `Z` cannot follow a digit position
+that is never suppressed. [§2023:13.18.40.3 SR2](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr2): "The
+allowable combinations of symbols for a PICTURE clause are specified in 13.18.40.6, Precedence rules." The table in
+[§2023:13.18.40.6](../../../standard/2023/clause-13-18-40/#13-18-40-6), and the COBOL-85 chart in
+[§1985:VI.5.9.6](../../../standard/1985/section-vi-5/#vi-5-9-6), mark which symbol may precede which, adjacent or not.
+The message names the two symbols and their positions.
+
+To fix it, reorder the symbols: suppression and floating symbols first, then the digit positions, as in `ZZ9`. A
+symbol that appears too often or excludes another is [COBOL1934](../cobol1934/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a `Z` after a `9`:
+
+```cobol edition=85 format=fixed expect=COBOL1935
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICORDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNT-OUT       PIC 9ZZ.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7 TO COUNT-OUT
+           DISPLAY COUNT-OUT
+           STOP RUN.
+```
+
+The corrected program writes `ZZ9`, which suppresses the two leading zeros of 7:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PICORDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNT-OUT       PIC ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7 TO COUNT-OUT
+           DISPLAY "[" COUNT-OUT "]"
+           STOP RUN.
+```
+
+```text
+[  7]
+```
 <!-- /hand:example -->

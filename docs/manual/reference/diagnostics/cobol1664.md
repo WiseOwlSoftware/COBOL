@@ -24,13 +24,50 @@ A locale-name is referenced that no SPECIAL-NAMES LOCALE clause in scope declare
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program names a locale that no LOCALE clause of the SPECIAL-NAMES paragraph declares. A locale-name is the program's
+name for an external locale, and it is defined only by `LOCALE locale-name IS external-locale-name` or `IS literal`
+([§2023:12.3.7.4 GR1](../../../standard/2023/clause-12/#12-3-7-4-gr1)). [§2023:14.9.39.3 SR26](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr26) says of SET LOCALE: "Locale-name-1 shall be specified in the LOCALE
+clause of the SPECIAL-NAMES paragraph." [§2023:12.3.7.3 SR24](../../../standard/2023/clause-12/#12-3-7-3-sr24) says the same of the ALPHABET clause's LOCALE phrase,
+and the LOCALE phrases of PICTURE and of the locale functions follow the same rule. The message names the rule of the
+statement or clause that drew it.
+
+To fix it, declare the locale-name in SPECIAL-NAMES, or correct its spelling.
+
+Locales are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a locale it has not declared:
+
+```cobol edition=2023 format=fixed expect=COBOL1664
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCUNDEF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE LC_ALL TO FRENCH-LOCALE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program declares `FRENCH-LOCALE` in its SPECIAL-NAMES paragraph:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCUNDEF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE FRENCH-LOCALE IS "fr_FR".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE LC_ALL TO FRENCH-LOCALE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

@@ -24,13 +24,51 @@ A SIGN clause is specified for a data item whose PICTURE clause carries the LOCA
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes a SIGN clause for an item whose PICTURE clause has the LOCALE phrase.
+[§2023:13.16.3 SR19](../../../standard/2023/clause-13-16/#13-16-3-sr19) says: "If the LOCALE phrase of the PICTURE
+clause is specified, the SIGN clause shall not be specified." A locale-edited item takes its sign from the locale
+([§2023:13.18.40.5 GR13](../../../standard/2023/clause-13-18-40/#13-18-40-5-gr13)). A screen description entry has the
+same rule ([§2023:13.17.3 SR9](../../../standard/2023/clause-13-17/#13-17-3-sr9)); a report group description entry
+does not, and the pair is legal there.
+
+Such an entry always breaks a second rule as well. A locale-edited item is numeric-edited, and the SIGN clause belongs
+only to a numeric item whose PICTURE contains `S`
+([§2023:13.18.52.3 SR1](../../../standard/2023/clause-13-18-52/#13-18-52-3-sr1)), so the compiler also reports
+[COBOL2422](../cobol2422/).
+
+To fix it, remove the SIGN clause. Write `+` in the character-string where the item needs a sign position; the locale
+decides how the sign looks.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes SIGN IS LEADING SEPARATE on a locale-edited item. Both rules report it:
+
+```cobol edition=2023 format=fixed expect=COBOL1674,COBOL2422
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC +Z(4)9.99 LOCALE SIZE 12
+                           SIGN IS LEADING SEPARATE.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
+```
+
+The corrected program drops the SIGN clause and keeps the `+` position. The item is 12 character positions long:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC +Z(4)9.99 LOCALE SIZE 12.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
+```
+
+```text
+12
+```
 <!-- /hand:example -->

@@ -24,13 +24,72 @@ A CALL … USING BY VALUE operand is not of a class the standard permits to be p
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes an argument BY VALUE that is not of class numeric, object or pointer.
+[§2023:14.9.4.3 SR22](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr22): "If identifier-4 or its corresponding formal parameter is
+specified with a BY VALUE phrase, identifier-4 shall be of class numeric, object, or pointer." An alphanumeric,
+national or boolean item has no value to pass that way. A numeric-edited item is of class alphanumeric when its usage
+is display, so it is refused too.
+
+To fix it, pass a numeric item BY VALUE, or pass the alphanumeric item BY REFERENCE or BY CONTENT, with a formal
+parameter to match. The example's called program takes a binary number BY VALUE, so the alphanumeric argument also
+fails to conform to that formal parameter, which [COBOL1688](../cobol1688/) reports. BY VALUE is a COBOL-2002
+construct, and a CALL passes BY VALUE only in its program-prototype format (`AS NESTED` or a program-prototype name).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an alphanumeric item BY VALUE to a contained program:
+
+```cobol edition=2002 format=fixed expect=COBOL1628,COBOL1688
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVALX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-NUMBER    PIC X(4) VALUE "0100".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWORDER" AS NESTED USING BY VALUE ORDER-NUMBER
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWORDER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUMBER-IN       PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE NUMBER-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUMBER-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWORDER.
+       END PROGRAM BYVALX.
+```
+
+The corrected program passes a binary item:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVALOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-NUMBER    PIC 9(4) BINARY VALUE 100.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWORDER" AS NESTED USING BY VALUE ORDER-NUMBER
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWORDER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUMBER-IN       PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE NUMBER-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUMBER-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWORDER.
+       END PROGRAM BYVALOK.
+```
+
+```text
+0100
+```
 <!-- /hand:example -->

@@ -24,13 +24,58 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The FROM or TO phrase of a table VALUE clause writes a different number of subscripts than the entry has dimensions.
+Each OCCURS clause on the entry or on an entry above it adds one dimension, and the phrase must give one subscript for
+each, in the order a subscripted reference to the item would write them.
+[§2023:13.18.63.3 SR20](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr20): "In one FROM phrase, there shall be one subscript-1
+specified for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same
+order as a subscripted reference to the subject of the entry would be specified." Syntax rule 21 says the same of the
+subscripts in a TO phrase.
+
+To fix it, write one subscript for every level of the table, the outermost first: `FROM (2 1)` for row 2, column 1.
+The table VALUE clause begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+`CELL` is a two-dimensional table, but its FROM phrase gives one subscript:
+
+```cobol edition=2002 format=fixed expect=COBOL1945
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW    OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS 3 TIMES
+                           VALUE 1 2 3 FROM (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GRID
+           STOP RUN.
+```
+
+The corrected program gives a row and a column in each FROM phrase. The values fill row 1 and then row 2, so the group
+displays all six digits in storage order:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW    OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS 3 TIMES
+                           VALUE 1 2 3 FROM (1 1)
+                                 4 5 6 FROM (2 1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GRID
+           STOP RUN.
+```
+
+```text
+123456
+```
 <!-- /hand:example -->

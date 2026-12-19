@@ -24,13 +24,64 @@ A VALIDATE statement that names more than one identifier is specified within an 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALIDATE statement that names two or more data items is written inside an exception-checking PERFORM (a PERFORM
+statement with WHEN phrases). [§2023:14.9.50.3 SR6](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr6): "A VALIDATE statement that
+specifies more than one identifier shall not be specified in an exception-checking PERFORM statement." When one
+VALIDATE checks several items, a WHEN phrase that catches EC-VALIDATE could not tell which item failed or where the
+statement should resume.
+
+To fix it, write one VALIDATE statement per item. Each can sit in its own exception-checking PERFORM, as in the example,
+or the items can be validated outside one. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program validates two items with one VALIDATE statement inside an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1607
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALMULTI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(3) VALUE 12.
+       01  PRICE           PIC 9(3) VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               VALIDATE QUANTITY PRICE
+           WHEN EC-VALIDATE
+               DISPLAY "INVALID DATA"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program validates each item in its own PERFORM. Both values are valid, so no WHEN phrase runs:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALONE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QUANTITY        PIC 9(3) VALUE 12.
+       01  PRICE           PIC 9(3) VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               VALIDATE QUANTITY
+           WHEN EC-VALIDATE
+               DISPLAY "INVALID QUANTITY"
+           END-PERFORM
+           PERFORM
+               VALIDATE PRICE
+           WHEN EC-VALIDATE
+               DISPLAY "INVALID PRICE"
+           END-PERFORM
+           DISPLAY "VALIDATED"
+           STOP RUN.
+```
+
+```text
+VALIDATED
+```
 <!-- /hand:example -->

@@ -24,13 +24,48 @@ An argument of FUNCTION BASECONVERT breaks [§2023:15.12.3](../../../standard/20
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument of FUNCTION BASECONVERT breaks the function's argument rule. [§2023:15.12.3 AR1](../../../standard/2023/clause-15/#15-12-3-ar1) says: "Argument-1 is
+the input data item to be converted and shall be a usage display or national data item or literal, and, if the base
+specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal. Argument-2 and
+argument-3 shall be positive nonzero numeric integer literals or data items with unequal values in the range 2 to 16."
+The message names which part is broken. A literal base outside 2 to 16, two equal literal bases, a base written with a
+decimal point, and a signed or fractional argument-1 under a base below 11 are each reported when the program is
+compiled.
+
+To fix it, write argument-1 as digits of the base in argument-2, and give argument-2 and argument-3 two different
+integers from 2 to 16.
+
+BASECONVERT is a COBOL-2023 function. At `--std 85` the intrinsic edition gate refuses it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program converts from base 2 to base 2:
+
+```cobol edition=2023 format=fixed expect=COBOL1642
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASECONV.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION BASECONVERT("1010" 2 2)
+           STOP RUN.
+```
+
+The corrected program converts binary 1010 to decimal, and decimal 255 to hexadecimal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASECONV.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION BASECONVERT("1010" 2 10)
+           DISPLAY FUNCTION BASECONVERT("255" 10 16)
+           STOP RUN.
+```
+
+```text
+10
+FF
+```
 <!-- /hand:example -->

@@ -24,13 +24,52 @@ A compiler-directive expression is malformed — a syntax error, or a formation-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler-directive expression is not formed as the directive rules require. The message names the rule. Among the
+causes:
+
+- an exponentiation operator (`**`) in a compile-time arithmetic expression, which §2023:7.3.6.2 SR1a forbids: "The
+  exponentiation operator shall not be specified.";
+- an operand that is not a fixed-point numeric literal, or a division by zero (§2023:7.3.6.2 SR1b and SR1c);
+- a floating-point literal, a figurative constant or a concatenation in a directive (§2023:7.3.3 SR10);
+- a constant conditional expression that compares operands of different categories (§2023:7.3.8).
+
+To fix it, rewrite the expression with the operators and operands the rule allows: multiply instead of raising to a
+power, compute a quotient yourself, and write literals as fixed-point numbers. At `--std 85` there are no compiler
+directives.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises 2 to the third power in a >>DEFINE:
+
+```cobol edition=2023 format=fixed expect=COBOL1619
+       >>DEFINE BRANCH-COUNT AS 2 ** 3
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFEXPR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>IF BRANCH-COUNT > 4
+           DISPLAY "MANY BRANCHES"
+           >>END-IF
+           STOP RUN.
+```
+
+The corrected program multiplies. `BRANCH-COUNT` is 8, so the >>IF text is compiled:
+
+```cobol edition=2023 format=fixed
+       >>DEFINE BRANCH-COUNT AS 2 * 2 * 2
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFEXPR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>IF BRANCH-COUNT > 4
+           DISPLAY "MANY BRANCHES"
+           >>END-IF
+           STOP RUN.
+```
+
+```text
+MANY BRANCHES
+```
 <!-- /hand:example -->

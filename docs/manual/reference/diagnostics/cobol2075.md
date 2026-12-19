@@ -24,13 +24,69 @@ The three ISO [§2023:14.9.37.3](../../../standard/2023/clause-14-9-37/#14-9-37-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The table a SEARCH statement names (identifier-1) is not a table the statement can search: its OCCURS clause has no
+INDEXED BY phrase, or the name is reference-modified, or it carries a subscript for the level being searched.
+[§1985:VI.6.22.3 SR1](../../../standard/1985/section-vi-6/#vi-6-22-3-sr1) says that identifier-1 must not be
+subscripted or reference modified, "but its description must contain an OCCURS clause including an INDEXED BY phrase".
+SEARCH steps the first index-name of that phrase through the occurrences, so without one it has nothing to step. The
+COBOL-2023 rules are [§2023:14.9.37.3 SR1](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr1) to SR3; COBOL-2023
+also lets identifier-1 carry subscripts for the tables that contain it.
+
+To fix it, add an INDEXED BY phrase to the table's OCCURS clause, set the index before the SEARCH, and write the table's
+name without a subscript or reference modifier.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program searches a table that has no index:
+
+```cobol edition=85 format=fixed expect=COBOL2075
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCHNOIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COLOR-TABLE.
+           05  COLOR-NAME  PIC X(5) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH COLOR-NAME
+               AT END DISPLAY "NOT FOUND"
+               WHEN COLOR-NAME (1) = "RED"
+                   DISPLAY "FOUND"
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected program indexes the table by `COLOR-IX`, starts the search at occurrence 1 and finds "TAN" at occurrence
+2:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCHIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COLOR-VALUES.
+           05  FILLER      PIC X(3) VALUE "RED".
+           05  FILLER      PIC X(3) VALUE "TAN".
+           05  FILLER      PIC X(3) VALUE "SKY".
+       01  COLOR-TABLE REDEFINES COLOR-VALUES.
+           05  COLOR-NAME  PIC X(3) OCCURS 3 TIMES
+                               INDEXED BY COLOR-IX.
+       01  FOUND-AT        PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET COLOR-IX TO 1
+           SEARCH COLOR-NAME
+               AT END DISPLAY "NOT FOUND"
+               WHEN COLOR-NAME (COLOR-IX) = "TAN"
+                   SET FOUND-AT TO COLOR-IX
+                   DISPLAY "FOUND AT " FOUND-AT
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+FOUND AT 2
+```
 <!-- /hand:example -->

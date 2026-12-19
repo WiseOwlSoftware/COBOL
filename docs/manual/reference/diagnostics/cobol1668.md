@@ -24,13 +24,52 @@ The identifier of SET LOCALE … TO identifier-10 (ISO [§2023:14.9.39.3 SR27](.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement saves or restores a locale through a data item that is not a pointer. `SET identifier TO LOCALE` saves the
+current locale as a pointer value, and `SET LOCALE … TO identifier` restores it, so the item must be able to hold one.
+[§2023:14.9.39.3 SR27](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr27) says: "Identifier-10 shall reference an elementary data item of category data-pointer."
+SR28 says the same of identifier-11 in `SET identifier-11 TO LOCALE`.
+
+To fix it, describe the item with `USAGE POINTER`.
+
+Locales are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program saves and restores the locale through an alphanumeric item. Both SET statements draw the code:
+
+```cobol edition=2023 format=fixed expect=COBOL1668
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSAVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-LOCALE    PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SAVED-LOCALE TO LOCALE LC_ALL
+           SET LOCALE LC_ALL TO SAVED-LOCALE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program describes the item as a pointer:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSAVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-LOCALE    USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SAVED-LOCALE TO LOCALE LC_ALL
+           SET LOCALE LC_ALL TO SAVED-LOCALE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

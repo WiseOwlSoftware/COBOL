@@ -24,13 +24,68 @@ An ALPHABET clause specified with a literal phrase violates one of ISO [§2023:1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ALPHABET clause that lists its characters as literals breaks one of the rules for that list. The message names the
+rule:
+
+- a character is listed more than once;
+- a numeric literal is not an unsigned integer from 1 to the number of characters in the native character set;
+- a literal that is not numeric is not an alphanumeric (or, for a national alphabet, a national) literal;
+- a literal in a THROUGH or ALSO phrase is longer than one character.
+
+[§1985:VI.4.5.3 SR3](../../../standard/1985/section-vi-4/#vi-4-5-3-sr3): "If the literal phrase of the ALPHABET clause
+is specified, a given character must not be specified more than once in that clause." The others are
+[§1985:VI.4.5.3 SR4](../../../standard/1985/section-vi-4/#vi-4-5-3-sr4) and SR5, and from COBOL-2002
+[§2023:12.3.7.3 SR14](../../../standard/2023/clause-12/#12-3-7-3-sr14).
+
+To fix it, list each character once, in the order the alphabet needs, and write numeric literals as ordinal positions
+within the native character set. An unsupported code-name in place of the list is [COBOL1907](../cobol1907/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program lists the character `"B"` twice:
+
+```cobol edition=85 format=fixed expect=COBOL1906
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHDUP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET BACKWARD IS "C" "B" "A" "B".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program lists each character once and makes the alphabet the program collating sequence. `"C"`
+then has the lowest ordinal position of the three, so `"A"` compares greater than `"C"`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHREV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. ANY-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS BACKWARD.
+       SPECIAL-NAMES.
+           ALPHABET BACKWARD IS "C" "B" "A".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-CODE      PIC X VALUE "A".
+       01  SECOND-CODE     PIC X VALUE "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FIRST-CODE > SECOND-CODE
+               DISPLAY "A FOLLOWS C"
+           ELSE
+               DISPLAY "A PRECEDES C"
+           END-IF
+           STOP RUN.
+```
+
+```text
+A FOLLOWS C
+```
 <!-- /hand:example -->

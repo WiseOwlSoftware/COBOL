@@ -24,13 +24,55 @@ ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes `USAGE OBJECT REFERENCE ACTIVE-CLASS` (or `FACTORY OF ACTIVE-CLASS`) outside the places
+that have an active class. The phrase binds the item to the class of the object that invoked the current method, so it
+makes sense only inside a class definition.
+[§2023:13.18.60.3 SR16](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr16): "The ACTIVE-CLASS phrase may be
+specified only in a factory definition, an instance definition, or the linkage or local-storage section of a method
+definition." A program definition has no active class.
+
+To fix it, outside a class name the class the item refers to (`USAGE OBJECT REFERENCE class-name`, with the class in
+the REPOSITORY paragraph), or write `USAGE OBJECT REFERENCE` alone for a reference to an object of any class. Inside a
+class, move the entry to the factory or instance data, or to the method's LINKAGE or LOCAL-STORAGE SECTION. Object
+orientation is COBOL-2002; at `--std 85` the edition gate refuses the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an ACTIVE-CLASS reference in a program's working storage:
+
+```cobol edition=2002 format=fixed expect=COBOL1924
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACTCLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURRENT-OBJECT  USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program declares a universal object reference, which may refer to an object of any class. It sets the
+reference to NULL and tests it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ANYOBJ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURRENT-OBJECT  USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CURRENT-OBJECT TO NULL
+           IF CURRENT-OBJECT = NULL
+               DISPLAY "NO OBJECT"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO OBJECT
+```
 <!-- /hand:example -->

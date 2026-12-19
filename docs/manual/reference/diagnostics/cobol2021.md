@@ -24,13 +24,118 @@ A repeating entry in a report group description violates a syntax rule of the re
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A repeating entry in a report group breaks a syntax rule of the report writer's OCCURS clause
+([§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2) format 3,
+`OCCURS [integer-1 TO] integer-2 TIMES [DEPENDING ON data-name-1] [STEP integer-3]`). The message names the rule. The
+cases are:
+
+- the clause is written on the level 01 entry of the report group (SR1a), or with the DYNAMIC, KEY or INDEXED BY
+  phrase of another format;
+- integer-2 is not greater than integer-1, or the DEPENDING ON item is not an integer (SR16, SR17), or TO is written
+  without DEPENDING ON or the reverse (SR24);
+- the STEP phrase is missing where the entry, or an entry under it, has an absolute LINE or COLUMN clause (SR25), or its
+  value lets two repetitions overlap (SR26);
+- an entry with DEPENDING ON is followed in its group by an entry not subordinate to it (SR27), or an OCCURS with
+  DEPENDING ON is nested in another OCCURS (SR10).
+
+The commonest is SR25: [§2023:13.18.38.3 SR25](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr25) says "The STEP phrase shall
+be specified if the entry" contains an absolute COLUMN clause, among other cases. Without STEP every repetition would
+print at the same column.
+
+To fix it, correct the clause as the rule the message names requires; for SR25, add `STEP integer` with the distance
+between the start of one repetition and the next. The report writer's OCCURS clause begins in COBOL-2002; at
+`--std 85` it is refused by [COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program repeats an entry with the absolute `COLUMN 1` and gives no STEP:
+
+```cobol edition=2023 format=fixed expect=COBOL2021
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPT.TXT".
+           SELECT CHECK-FILE ASSIGN TO "RPT.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  CHECK-FILE.
+       01  CHECK-LINE      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  REGION-NAMES.
+           05  NORTH-NAME  PIC X(5) VALUE "NORTH".
+           05  SOUTH-NAME  PIC X(5) VALUE "SOUTH".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE      TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) OCCURS 2 TIMES
+                           SOURCE NORTH-NAME SOUTH-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT CHECK-FILE
+           READ CHECK-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CHECK-LINE
+           CLOSE CHECK-FILE
+           STOP RUN.
+```
+
+The corrected program adds `STEP 6`, so the second repetition prints six columns after the first. The program reads the
+printed line back and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPT.TXT".
+           SELECT CHECK-FILE ASSIGN TO "RPT.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       FD  CHECK-FILE.
+       01  CHECK-LINE      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  REGION-NAMES.
+           05  NORTH-NAME  PIC X(5) VALUE "NORTH".
+           05  SOUTH-NAME  PIC X(5) VALUE "SOUTH".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE      TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) OCCURS 2 TIMES STEP 6
+                           SOURCE NORTH-NAME SOUTH-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT CHECK-FILE
+           READ CHECK-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CHECK-LINE
+           CLOSE CHECK-FILE
+           STOP RUN.
+```
+
+```text
+NORTH SOUTH
+```
 <!-- /hand:example -->

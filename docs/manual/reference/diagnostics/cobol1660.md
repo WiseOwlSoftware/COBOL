@@ -24,13 +24,53 @@ FUNCTION HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: the floating-point numeric-edited
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+FUNCTION HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC is called with a floating-point numeric-edited item whose PICTURE
+describes values larger than the arithmetic of the program can hold. [§2023:15.43.4 RV1](../../../standard/2023/clause-15/#15-43-4-rv1) says: "When argument-1 is a
+floating-point numeric-edited item, the data description entry with which argument-1 is described shall be such that,
+if argument-1 contained the positive value farthest from zero that is permitted according to that data description
+entry, an IN-ARITHMETIC-RANGE test of argument-1 would return a true value." LOWEST-ALGEBRAIC has the same rule for the
+negative value ([§2023:15.58.4](../../../standard/2023/clause-15/#15-58-4) r1). An exponent of `+9999` describes values near 10 to the power 10000, which no
+arithmetic mode holds.
+
+To fix it, give the item an exponent the arithmetic can hold, such as `+99`.
+
+Floating-point editing is COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for the highest value of an item with a four-digit exponent:
+
+```cobol edition=2023 format=fixed expect=COBOL1660
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HIGHALG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  READING         PIC +9.99E+9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION HIGHEST-ALGEBRAIC(READING)
+           STOP RUN.
+```
+
+The corrected program narrows the exponent to two digits. The function returns the greatest value the item can show,
+nines in every significand position and the largest exponent:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HIGHALG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  READING         PIC +9.99E+99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION HIGHEST-ALGEBRAIC(READING) TO READING
+           DISPLAY READING
+           STOP RUN.
+```
+
+```text
++9.99E+99
+```
 <!-- /hand:example -->

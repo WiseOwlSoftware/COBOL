@@ -24,13 +24,79 @@ ISO [§2023:14.9.32.3](../../../standard/2023/clause-14-9-32/#14-9-32-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RELEASE statement writes a zero-length literal, `""`, as the sending operand of its FROM phrase. A zero-length
+literal has no characters to move into the sort record.
+[§2023:14.9.32.3 SR4](../../../standard/2023/clause-14-9-32/#14-9-32-3-sr4): "Literal-1 shall not be a zero-length
+literal." The rule is RELEASE's alone; the FROM phrases of WRITE and REWRITE carry no such rule.
+
+To fix it, write a literal with at least one character, or move SPACES to the record and RELEASE it. Zero-length
+literals are COBOL-2014, and a literal in the FROM phrase is COBOL-2002; at earlier editions the edition gate
+[COBOL0900](../cobol0900/) refuses them first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program releases a zero-length literal:
+
+```cobol edition=2014 format=fixed expect=COBOL1915
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELZERO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           RELEASE SORT-RECORD FROM "".
+       LIST-NAMES.
+           RETURN SORT-FILE AT END DISPLAY "DONE".
+```
+
+The corrected program releases two literals with characters. The SORT orders them by their key:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-OF-SORT     PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               INPUT PROCEDURE IS LOAD-NAMES
+               OUTPUT PROCEDURE IS LIST-NAMES
+           STOP RUN.
+       LOAD-NAMES.
+           RELEASE SORT-RECORD FROM "PEAR"
+           RELEASE SORT-RECORD FROM "APPLE".
+       LIST-NAMES.
+           PERFORM UNTIL END-OF-SORT = "Y"
+               RETURN SORT-FILE
+                   AT END MOVE "Y" TO END-OF-SORT
+                   NOT AT END DISPLAY SORT-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+APPLE
+PEAR
+```
 <!-- /hand:example -->

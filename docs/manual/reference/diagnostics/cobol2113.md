@@ -24,13 +24,57 @@ A SET amount written as a literal is outside the range its general format's synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SET statement gives a literal amount that its syntax rules refuse: a negative capacity, or a capacity outside the
+minimum and expected capacity of a dynamic-capacity table, or a size above the maximum of a dynamic-length item.
+[§2023:14.9.39.3 SR30](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr30): "Integer-1 shall be nonnegative and, if
+TO is specified, integer-1 shall be not less than the minimum capacity defined in the corresponding OCCURS clause and
+not greater than the expected capacity, if specified." SR34 bounds the size of SET SIZE OF in the same way. The rules
+apply to a literal; an amount computed by an expression is checked at run time instead. `TO -1` is a negative literal,
+while `TO - 1`, with a space, is an expression.
+
+To fix it, write an amount within the bounds. These SET formats are not in COBOL-85.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets the capacity of a dynamic table to -1:
+
+```cobol edition=2023 format=fixed expect=COBOL2113
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPNEG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-LIST.
+           05  NAME-ENTRY  PIC X(5) OCCURS DYNAMIC
+                               CAPACITY IN NAME-CAP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-CAP TO -1
+           DISPLAY NAME-CAP
+           STOP RUN.
+```
+
+The corrected program sets the capacity to 3, which the table's OCCURS clause allows, and displays the register:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-LIST.
+           05  NAME-ENTRY  PIC X(5) OCCURS DYNAMIC
+                               CAPACITY IN NAME-CAP.
+       01  CAP-OUT         PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-CAP TO 3
+           MOVE NAME-CAP TO CAP-OUT
+           DISPLAY CAP-OUT
+           STOP RUN.
+```
+
+```text
+03
+```
 <!-- /hand:example -->

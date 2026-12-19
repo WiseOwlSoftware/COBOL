@@ -24,13 +24,25 @@ ISO [§2023:13.18.40.3 SR9](../../../standard/2023/clause-13-18-40/#13-18-40-3-s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause's EDITING phrase supplies an insertion literal of the wrong class for the item. When the item is
+national (it has USAGE NATIONAL, or its character-string contains the symbol N), every literal of its EDITING phrases
+must be a national literal; otherwise every one must be an alphanumeric literal.
+[§2023:13.18.40.3 SR9](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr9): "If USAGE IS NATIONAL is specified for the subject of
+the entry or if character-string-1 contains the symbol 'N', literal-1, literal-2, and literal-3 shall be national
+literals. Otherwise, literal1, literal-2, and literal-3 shall be alphanumeric literals." The characters the phrase
+inserts take their place among the item's own character positions, so they must be characters of the same class.
+
+To fix it, write the literal in the item's class: `EDITING T IS ":"` for an alphanumeric-edited item such as
+`PIC XXTXX`, and `EDITING T IS N":"` for a national-edited item such as `PIC NNTNN`. The EDITING phrase begins in
+COBOL-2023. A literal longer than 50 characters is reported as [COBOL1594](../cobol1594/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: compiler defect PB7373; see kb/Work -->
+
+An alphanumeric-edited item `PIC XXTXX EDITING T IS N":"`, compiled at `--std 2023`, draws the code: the item is not
+national, and its insertion literal is. Written `EDITING T IS ":"`, the item compiles, and moving `"0930"` to it gives
+`09:30`.
 <!-- /hand:example -->

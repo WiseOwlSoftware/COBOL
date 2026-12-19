@@ -24,13 +24,79 @@ An OPEN statement's WITH NO REWIND phrase in an I-O or EXTEND group: "The NO REW
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement writes the WITH NO REWIND phrase after I-O or EXTEND.
+[§2023:14.9.27.3 SR6](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr6): "The NO REWIND phrase may be specified
+only when the INPUT or OUTPUT phrase is specified." COBOL-85 prints the phrase in the INPUT and OUTPUT groups of the
+OPEN format alone ([§1985:VII.4.3.2](../../../standard/1985/section-vii/#vii-4-3-2)). OPEN EXTEND positions the file
+after its last record and OPEN I-O works on a mass storage file, so neither has a rewind to suppress.
+
+To fix it, delete `WITH NO REWIND` from the I-O or EXTEND group. If the file is on a reel and must not be rewound,
+open it INPUT or OUTPUT with the phrase. A relative or indexed file draws [COBOL1802](../cobol1802/) for the phrase
+in any mode.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a sequential file EXTEND with NO REWIND:
+
+```cobol edition=85 format=fixed expect=COBOL1803
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTREWND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN EXTEND LOG-FILE WITH NO REWIND
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program opens the file EXTEND without the phrase. It creates the file with one record, adds a second
+record at the end and reads both back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTOPEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "FIRST" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN EXTEND LOG-FILE
+           MOVE "SECOND" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD 1"
+           END-READ
+           DISPLAY LOG-RECORD
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD 2"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

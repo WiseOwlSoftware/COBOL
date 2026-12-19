@@ -24,13 +24,54 @@ A construct is flagged by an active &gt;&gt;FLAG-02 option — a 2002-to-2014 in
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>FLAG-02 directive turned on an option, and the source then uses a construct that the option marks: one whose
+behavior can differ between COBOL-2002 and COBOL-2014. [§2023:7.3.14.4 GR1](../../../standard/2023/clause-7/#7-3-14-4) requires "a warning
+mechanism that flags the incompatibilities potentially affecting existing programs for the selected option". The
+message names the option. In the example, MOVE-TO-SAME-NAME flags a MOVE whose sending and receiving operands are the
+same alphanumeric-edited item (§2023:7.3.14.4 GR4d). The warning does not stop the compilation.
+
+To fix it, check that the statement does what you need under the edition you compile for, then rewrite it, or turn the
+option off with `>>FLAG-02 MOVE-TO-SAME-NAME OFF` once you have checked it. COBOL-2023 makes the FLAG-02 directive
+obsolete, so at `--std 2023` the directive itself also draws [COBOL0903](../cobol0903/); the example is compiled at
+`--std 2014`. The 2014-to-2023 counterpart is [COBOL1621](../cobol1621/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves an edited item to itself with the MOVE-TO-SAME-NAME option on. It compiles, with the warning:
+
+```cobol edition=2014 format=fixed expect=COBOL1620
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC XX/XX VALUE "12/34".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>FLAG-02 MOVE-TO-SAME-NAME
+           MOVE AMOUNT-OUT TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+The corrected program moves the digits into the edited item, which inserts the stroke once:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC XX/XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>FLAG-02 MOVE-TO-SAME-NAME
+           MOVE "1234" TO AMOUNT-OUT
+           DISPLAY AMOUNT-OUT
+           STOP RUN.
+```
+
+```text
+12/34
+```
 <!-- /hand:example -->

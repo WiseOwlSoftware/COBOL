@@ -24,13 +24,65 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPLACING phrase of an INITIALIZE statement names DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE or
+PROGRAM-POINTER and gives a literal after BY. For these categories INITIALIZE works as a SET statement, and no SET
+statement sends a literal to a pointer or an object reference.
+[§2023:14.9.20.3 SR3](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr3): "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG,
+OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall
+be specified."
+
+To fix it, name a data item of the same category after BY. To set the pointers to NULL, set a pointer item to NULL
+first and name it. A data item of another category is reported as [COBOL1983](../cobol1983/). The data-pointer category of
+INITIALIZE begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the literal 0 for the data-pointers of a group:
+
+```cobol edition=2002 format=fixed expect=COBOL1982
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-TYPE     TYPEDEF STRONG.
+           05  BUFFER-PTR  USAGE POINTER.
+           05  BUFFER-SIZE PIC 9(4).
+       01  BUFFERS         TYPE BUFFER-TYPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE BUFFERS REPLACING DATA-POINTER DATA BY 0
+           DISPLAY BUFFER-SIZE OF BUFFERS
+           STOP RUN.
+```
+
+The corrected program names `EMPTY-PTR`, a pointer set to NULL, and resets the numeric item to 512 in the same
+statement:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-TYPE     TYPEDEF STRONG.
+           05  BUFFER-PTR  USAGE POINTER.
+           05  BUFFER-SIZE PIC 9(4).
+       01  BUFFERS         TYPE BUFFER-TYPE.
+       01  EMPTY-PTR       USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET EMPTY-PTR TO NULL
+           INITIALIZE BUFFERS
+               REPLACING DATA-POINTER DATA BY EMPTY-PTR
+                         NUMERIC DATA BY 512
+           IF BUFFER-PTR OF BUFFERS = NULL
+               DISPLAY "NO BUFFER, SIZE " BUFFER-SIZE OF BUFFERS
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO BUFFER, SIZE 0512
+```
 <!-- /hand:example -->

@@ -24,13 +24,56 @@ ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record of the file section declares an item with USAGE OBJECT REFERENCE.
+[§2023:13.18.60.3 SR15](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr15): "The USAGE OBJECT REFERENCE clause
+shall not be specified in the file section." A SAME AS clause or a TYPE clause that brings an object reference into a
+file record is reported as [COBOL1556](../cobol1556/) or [COBOL2960](../cobol2960/).
+
+To fix it, declare the object reference in the working-storage, local-storage or linkage section. To keep facts about
+the object in the file, write those facts as ordinary data items.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an object reference in a file record:
+
+```cobol edition=2023 format=fixed expect=COBOL1725
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT WORK-FILE ASSIGN TO "OBJFD.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  WORK-FILE.
+       01  WORK-RECORD.
+           05  WORK-OBJECT     USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program declares the object reference in working storage:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJFD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORK-OBJECT         USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET WORK-OBJECT TO NULL
+           IF WORK-OBJECT = NULL
+               DISPLAY "NO OBJECT"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO OBJECT
+```
 <!-- /hand:example -->

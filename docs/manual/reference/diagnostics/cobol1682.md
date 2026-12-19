@@ -24,13 +24,62 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement with the AS NESTED phrase is written in a function, method or interface definition.
+[§2023:14.9.4.3 SR13](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr13) says: "The NESTED phrase may be specified
+only in a program definition." AS NESTED names a program contained in the caller, and only a program definition can
+contain other programs.
+
+To fix it, call the program without AS NESTED (an ordinary CALL of a separately compiled program), or move the work into
+a program definition that contains the called program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This function definition calls a program AS NESTED:
+
+```cobol edition=2002 format=fixed expect=COBOL1682
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLED.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION USING N RETURNING RESULT.
+           CALL "HELPER" AS NESTED
+           COMPUTE RESULT = N * 2
+           GOBACK.
+       END FUNCTION DOUBLED.
+```
+
+The corrected source is a program that contains `HELPER` and calls it AS NESTED. 21 doubled is 42, displayed in the
+five digits of `RESULT`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOUBLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9(4) VALUE 21.
+       01  RESULT          PIC 9(5).
+       PROCEDURE DIVISION.
+           CALL "HELPER" AS NESTED USING N RESULT
+           DISPLAY RESULT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELPER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N-IN            PIC 9(4).
+       01  RESULT-OUT      PIC 9(5).
+       PROCEDURE DIVISION USING N-IN RESULT-OUT.
+           COMPUTE RESULT-OUT = N-IN * 2
+           GOBACK.
+       END PROGRAM HELPER.
+       END PROGRAM DOUBLER.
+```
+
+```text
+00042
+```
 <!-- /hand:example -->

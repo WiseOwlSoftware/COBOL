@@ -24,13 +24,79 @@ A CALL operand shall reference a data item defined in the file, working-storage,
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument or the RETURNING item of a CALL statement is not a data item of a section that the rule admits. At
+COBOL-85, [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3) requires that each operand of the USING
+phrase "must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or
+Linkage Section". The subordinate items of the DEBUG-ITEM special register are described by no Data Division entry, so
+they cannot be passed. From COBOL-2002 the rule is
+[§2023:14.9.4.3 SR3](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr3) for an argument and SR7 for the RETURNING item:
+the file, working-storage, local-storage or linkage section. A SCREEN SECTION entry is not such an item; WiseOwl COBOL
+does not support the SCREEN SECTION, so that program also draws [COBOL1560](../cobol1560/).
+
+To fix it, move the value into a working-storage item and pass that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `DEBUG-NAME` from a debugging section. The debugging facility is obsolete, so the compiler also warns
+twice with COBOL0903:
+
+```cobol edition=85 format=fixed expect=COBOL1677,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLDBG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-SECTION SECTION.
+           USE FOR DEBUGGING ON MAIN-PARAGRAPH.
+       TRACE-PARAGRAPH.
+           CALL "SHOWNAME" USING DEBUG-NAME.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNAME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(30).
+       PROCEDURE DIVISION USING NAME-IN.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWNAME.
+       END PROGRAM CALLDBG.
+```
+
+The corrected program passes a working-storage item that holds the paragraph name:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLDBG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PARA-NAME       PIC X(30) VALUE "MAIN-PARAGRAPH".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWNAME" USING PARA-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNAME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(30).
+       PROCEDURE DIVISION USING NAME-IN.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-IN
+           EXIT PROGRAM.
+       END PROGRAM SHOWNAME.
+       END PROGRAM CALLDBG.
+```
+
+```text
+MAIN-PARAGRAPH
+```
 <!-- /hand:example -->

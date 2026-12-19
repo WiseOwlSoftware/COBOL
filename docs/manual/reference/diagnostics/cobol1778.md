@@ -27,13 +27,92 @@ At `--std 85` the message reads: the STANDARD-1 phrase of the RECORD DELIMITER c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file control entry writes `RECORD DELIMITER IS STANDARD-1`. The phrase asks for the variable-length record method
+of a magnetic tape file ([§1985:VII.2.8.3 SR2](../../../standard/1985/section-vii/#vii-2-8-3-sr2);
+[§2023:12.4.5.11.4 GR2](../../../standard/2023/clause-12/#12-4-5-11-4-gr2) in later editions). It depends on the
+hardware ([§1985:I.1.5.2.5.1](../../../standard/1985/section-i/#i-1-5-2-5-1); a processor-dependent element in
+[§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6)), and WiseOwl COBOL provides no reel device.
+
+The compiler accepts the phrase and ignores it, and warns you that it does. Variable-length records keep the
+implementor's method, a length prefix on each record. That method is kept out of the record area and the record size
+([§1985:VII.2.8.4 GR1](../../../standard/1985/section-vii/#vii-2-8-4-gr1)), so the program reads and writes the same
+values with or without the phrase.
+
+To fix it, remove the RECORD DELIMITER clause. If the warning is expected, `--suppress recognized-not-implemented`
+silences it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for the STANDARD-1 delimiter. It compiles with the warning and runs:
+
+```cobol edition=85 format=fixed expect=COBOL1778
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "RECDELIM.DAT"
+               RECORD DELIMITER IS STANDARD-1.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           RECORD VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON LOG-LENGTH.
+       01  LOG-RECORD          PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LOG-LENGTH          PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "STARTED" TO LOG-RECORD
+           MOVE 7 TO LOG-LENGTH
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LOG-LENGTH " " LOG-RECORD (1:LOG-LENGTH)
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program removes the clause. It writes a 7-character record and reads it back with its length:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "RECDELIM.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           RECORD VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON LOG-LENGTH.
+       01  LOG-RECORD          PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LOG-LENGTH          PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "STARTED" TO LOG-RECORD
+           MOVE 7 TO LOG-LENGTH
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LOG-LENGTH " " LOG-RECORD (1:LOG-LENGTH)
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+07 STARTED
+```
 <!-- /hand:example -->

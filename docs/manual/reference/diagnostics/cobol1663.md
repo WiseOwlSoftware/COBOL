@@ -24,13 +24,47 @@ A FUNCTION STANDARD-COMPARE argument violates ISO [§2023:15.85.3](../../../stan
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument of FUNCTION STANDARD-COMPARE breaks the function's rules. Its general format is
+`FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ] [ argument-4 ] )` ([§2023:15.85.2](../../../standard/2023/clause-15/#15-85-2)).
+[§2023:15.85.3 AR5](../../../standard/2023/clause-15/#15-85-3-ar5) requires ordering-name-1 to be "associated with a cultural ordering table in the ORDER TABLE
+clause of the SPECIAL-NAMES paragraph", and AR6 says: "Argument-4, if specified, shall be a positive nonzero integer."
+Argument-4 is the level of the comparison. A second ordering-name or a second level is outside the general format.
+
+To fix it, declare the ordering-name in an ORDER TABLE clause, and write the level as an integer of 1 or more. Leave
+both out to compare with the default table at its highest level.
+
+STANDARD-COMPARE is COBOL-2023; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for a comparison at level 0:
+
+```cobol edition=2023 format=fixed expect=COBOL1663
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDCMP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION STANDARD-COMPARE("apple" "banana" 0)
+           STOP RUN.
+```
+
+The corrected program compares at level 1, and then at the highest level of the default table. The function returns
+`<` when argument-1 sorts first and `>` when argument-2 does:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDCMP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION STANDARD-COMPARE("apple" "banana" 1)
+           DISPLAY FUNCTION STANDARD-COMPARE("pear" "apple")
+           STOP RUN.
+```
+
+```text
+<
+>
+```
 <!-- /hand:example -->

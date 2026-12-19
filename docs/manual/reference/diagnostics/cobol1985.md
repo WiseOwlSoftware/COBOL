@@ -24,13 +24,59 @@ ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause uses more than two extended editing sign control symbols. An extended symbol is a character-1 whose
+EDITING phrase has the FOR form, such as `EDITING L FOR NEGATIVE IS "("`; each fixed occurrence of one in the
+character-string counts once, and a floating string of the same symbol counts once.
+[§2023:13.18.40.3 SR24](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr24): "For extended editing sign control symbols, either one
+or two extended editing sign control symbols may be used in character-string-1." A symbol whose EDITING phrase has the
+IS form (`EDITING M IS "."`) is a simple insertion character and does not count.
+
+To fix it, keep at most two extended symbols, one at each end of the character-string, and write any other inserted
+character with the IS form or as an ordinary editing symbol. The EDITING phrase begins in COBOL-2023. The order of the
+two phrases is checked as [COBOL1984](../cobol1984/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program uses three extended symbols, `L`, `M` and `F`:
+
+```cobol edition=2023 format=fixed expect=COBOL1985
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNCNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-OUT     PIC L999M99F
+                           EDITING L FOR NEGATIVE IS "("
+                           EDITING M FOR NEGATIVE IS "."
+                           EDITING F FOR NEGATIVE IS ")".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program keeps the two at the ends and writes the decimal point as the ordinary `.` symbol:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-OUT     PIC L999.99F
+                           EDITING L FOR NEGATIVE IS "("
+                           EDITING F FOR NEGATIVE IS ")".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -1.5 TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           MOVE 1.5 TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+(001.50)
+ 001.50
+```
 <!-- /hand:example -->

@@ -24,13 +24,46 @@ The literal of an identification-division AS phrase. ISO [§2023:11.10.3](../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The AS phrase of a PROGRAM-ID, FUNCTION-ID, CLASS-ID, INTERFACE-ID or METHOD-ID paragraph gives the externalized name as
+something other than a non-empty alphanumeric or national literal.
+[§2023:11.10.3 SR1](../../../standard/2023/clause-11/#11-10-3-sr1), for PROGRAM-ID, and the matching rules of
+FUNCTION-ID, INTERFACE-ID and METHOD-ID: "Literal-1 shall be an alphanumeric literal or a national literal and shall be
+neither a figurative constant nor a zero-length literal." The CLASS-ID rule,
+[§2023:11.3.3 SR1](../../../standard/2023/clause-11/#11-3-3-sr1), excludes the figurative constant but not the
+zero-length literal. A figurative constant such as SPACES, a numeric literal, or `""` draws the code.
+
+Externalized names start with COBOL-2002; COBOL-85 has no AS phrase.
+
+To fix it, write the name the outside world uses, in quotation marks: `PROGRAM-ID. PAYROLL AS "Payroll".` Or remove
+the AS phrase, and the externalized name is formed from the program-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives SPACES as its externalized name:
+
+```cobol edition=2023 format=fixed expect=COBOL1794
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL AS SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PAYROLL RUN"
+           STOP RUN.
+```
+
+The corrected program gives the name as an alphanumeric literal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL AS "Payroll".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PAYROLL RUN"
+           STOP RUN.
+```
+
+```text
+PAYROLL RUN
+```
 <!-- /hand:example -->

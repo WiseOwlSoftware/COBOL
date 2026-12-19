@@ -24,13 +24,73 @@ A file-format SORT statement is specified in imperative-statement-1 of an except
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SORT statement that sorts a file (format 1, with a sort-merge file description) is written in the body
+(imperative-statement-1) of an exception-checking PERFORM. [§2023:14.9.40.3 SR3](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr3): "A
+SORT statement shall not appear in imperative-statement-1 of an exception-checking PERFORM statement, in an input or
+output procedure, or in a declarative procedure." The rule is one of the format 1 rules: a SORT of a table (format 2)
+may appear there.
+
+To fix it, write the file SORT outside the exception-checking PERFORM. If the data is a table in storage, sort the table
+with format 2. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sorts a file inside an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1617
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NAMES-IN ASSIGN TO "NAMES.DAT".
+           SELECT NAMES-OUT ASSIGN TO "SORTED.DAT".
+           SELECT SORT-WORK ASSIGN TO "SORT.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NAMES-IN.
+       01  NAME-IN         PIC X(5).
+       FD  NAMES-OUT.
+       01  NAME-OUT        PIC X(5).
+       SD  SORT-WORK.
+       01  SORT-RECORD.
+           05  SORT-KEY    PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               SORT SORT-WORK ON ASCENDING KEY SORT-KEY
+                   USING NAMES-IN
+                   GIVING NAMES-OUT
+           WHEN EC-I-O
+               DISPLAY "SORT FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+A table SORT is allowed in the body of the PERFORM. This program sorts three names held in a table:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TABSORT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-LIST       VALUE "DAVISADAMSBAKER".
+           05  NAME-ENTRY  PIC X(5) OCCURS 3 TIMES
+                           ASCENDING KEY NAME-ENTRY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               SORT NAME-ENTRY
+           WHEN EC-ALL
+               DISPLAY "SORT FAILED"
+           END-PERFORM
+           DISPLAY NAME-LIST
+           STOP RUN.
+```
+
+```text
+ADAMSBAKERDAVIS
+```
 <!-- /hand:example -->

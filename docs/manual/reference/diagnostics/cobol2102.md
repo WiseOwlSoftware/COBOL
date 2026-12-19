@@ -24,13 +24,87 @@ A statement that returns from the source element is written inside a declarative
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A declarative procedure whose USE statement has the GLOBAL phrase contains a statement that returns from the program:
+EXIT PROGRAM, GOBACK, or the Format-2 EXIT statement.
+[§1985:X.5.4.3 SR2](../../../standard/1985/section-x/#x-5-4-3-sr2): "The EXIT PROGRAM statement must not appear in a
+declarative procedure in which the GLOBAL phrase is specified."
+[§2023:14.9.18.3 SR1](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr1) says the same of GOBACK, and
+[§2023:14.9.14.3 SR2](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr2) of EXIT. A global declarative can run on
+behalf of a program contained in the one that declares it, so a return from it has no single program to return from.
+
+To fix it, let the declarative procedure end without the return; control then goes back to the statement after the one
+that raised the condition. Or drop the GLOBAL phrase, if no contained program needs the procedure.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves its program from a global error procedure:
+
+```cobol edition=85 format=fixed expect=COBOL2102
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBDECL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "GLOBDECL.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-FILE-ERROR SECTION.
+           USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-FILE-ERROR-PARA.
+           DISPLAY "I-O ERROR"
+           EXIT PROGRAM.
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+The corrected declarative ends without EXIT PROGRAM. The program writes one record and reads it back. The second READ
+finds the end of the file; it has no AT END phrase, so the declarative runs, and control then returns to the statement
+after the READ:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBOK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "GLOBOK.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(5).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-FILE-ERROR SECTION.
+           USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-FILE-ERROR-PARA.
+           DISPLAY "END OF FILE REACHED".
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           MOVE "ADAMS" TO IN-RECORD
+           WRITE IN-RECORD
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           READ IN-FILE
+           DISPLAY IN-RECORD
+           READ IN-FILE
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+END OF FILE REACHED
+```
 <!-- /hand:example -->

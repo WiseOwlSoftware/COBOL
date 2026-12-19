@@ -24,13 +24,50 @@ The form of a numeric VALUE literal for a numeric-edited item shall match the it
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric-edited item has a numeric VALUE literal of the other form: a floating-point literal (such as `1.25E+1`) for a
+fixed-point item, or a fixed-point literal for a floating-point item. [§2023:13.18.63.3 SR6](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr6) says: "Literals for
+fixed-point formats shall be specified as fixed-point, while literals for floating-point formats shall be specified as
+floating-point". The figurative constant ZERO and the literal zero are allowed for either form.
+
+To fix it, write the literal in the item's form: `VALUE 12.50` for `PIC ZZ9.99`, `VALUE 1.25E+1` for a floating-point
+item such as `PIC +9.99E+99`.
+
+A numeric VALUE literal on a numeric-edited item is COBOL-2023. At `--std 85` every VALUE literal of a numeric-edited
+item is nonnumeric, and a numeric one is refused first as [COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a fixed-point numeric-edited item a floating-point literal:
+
+```cobol edition=2023 format=fixed expect=COBOL1659
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC ZZ9.99 VALUE 1.25E+1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+The corrected program writes the value as a fixed-point literal, which is edited as a MOVE would edit it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC ZZ9.99 VALUE 12.50.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+ 12.50
+```
 <!-- /hand:example -->

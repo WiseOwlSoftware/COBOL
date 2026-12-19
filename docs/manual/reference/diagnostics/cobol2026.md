@@ -24,13 +24,79 @@ LINAGE-COUNTER is referenced as a receiving operand. ISO [§2023:8.4.3.14.3 SR2]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program stores into LINAGE-COUNTER: a MOVE to it, an arithmetic statement that changes it, or any other statement
+that uses it as a receiving operand. [§1985:VII.1.3.7](../../../standard/1985/section-vii/#vii-1-3-7) lets a program
+read the register but says that "only the input-output control system may change the value of LINAGE-COUNTER".
+[§2023:8.4.3.14.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-14-3-sr2) states it as a syntax rule: "The
+LINAGE-COUNTER identifier shall not be referenced as a receiving operand." OPEN OUTPUT sets the counter and each WRITE
+advances it.
+
+To fix it, keep the count you need in a data item of your own and change that item. Reading LINAGE-COUNTER, in a
+DISPLAY or as the sending operand of a MOVE, stays legal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tries to set LINAGE-COUNTER itself:
+
+```cobol edition=85 format=fixed expect=COBOL2026
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCMOVE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "LCMOVE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE 1 TO LINAGE-COUNTER
+           MOVE "LINE 1" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program counts its lines in `LINES-WRITTEN` and only reads LINAGE-COUNTER. OPEN OUTPUT sets the counter
+to one and each of the two WRITE statements adds one
+([§1985:VII.3.7.4 GR9](../../../standard/1985/section-vii/#vii-3-7-4-gr9)):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCGOOD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "LCGOOD.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES.
+       01  REPORT-LINE     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LINES-WRITTEN   PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "LINE 1" TO REPORT-LINE
+           WRITE REPORT-LINE
+           ADD 1 TO LINES-WRITTEN
+           MOVE "LINE 2" TO REPORT-LINE
+           WRITE REPORT-LINE
+           ADD 1 TO LINES-WRITTEN
+           DISPLAY "LINAGE-COUNTER: " LINAGE-COUNTER
+           DISPLAY "LINES WRITTEN: " LINES-WRITTEN
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+LINAGE-COUNTER: 03
+LINES WRITTEN: 02
+```
 <!-- /hand:example -->

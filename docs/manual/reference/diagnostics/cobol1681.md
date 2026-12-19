@@ -24,13 +24,58 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement names the program to call through a data item that cannot hold a program-name. At COBOL-85,
+[§1985:X.5.2.3 SR2](../../../standard/1985/section-x/#x-5-2-3-sr2) says: "Identifier-1 must be defined as an
+alphanumeric data item such that its value can be a program-name." From COBOL-2002,
+[§2023:14.9.4.3 SR1](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr1) also admits a national item and a
+program-pointer: "Identifier-1 shall be defined as an alphanumeric, national, or program-pointer data item." The rule
+names a category, so a numeric, alphabetic, edited, boolean or index item, an object reference and a strongly-typed
+group are all refused, whatever their value.
+
+To fix it, hold the program-name in an alphanumeric item (`PIC X(8)`, for example), or write the name as a literal. The
+CANCEL statement has a narrower rule of the same kind: [COBOL1696](../cobol1696/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names the called program by a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL1681
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROGRAM-NUMBER  PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL PROGRAM-NUMBER
+           STOP RUN.
+```
+
+The corrected program holds the name in an alphanumeric item and calls the contained program it names:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROGRAM-NAME    PIC X(8) VALUE "GREETER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL PROGRAM-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           EXIT PROGRAM.
+       END PROGRAM GREETER.
+       END PROGRAM CALLNUM.
+```
+
+```text
+HELLO FROM GREETER
+```
 <!-- /hand:example -->

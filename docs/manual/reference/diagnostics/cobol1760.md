@@ -24,13 +24,67 @@ A program-prototype-name shall be declared by a program-specifier in the REPOSIT
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement names its program with `AS program-prototype-name`, or a program-address identifier names a program
+prototype, and the name is not declared in the REPOSITORY paragraph.
+[§2023:14.9.4.3 SR16](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr16): "Program-prototype-name-1 shall be specified
+in a program-specifier in the REPOSITORY paragraph." The program-specifier is `PROGRAM program-prototype-name-1`
+([§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2)). [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8)
+also accepts the program-name of a program that contains the CALL.
+
+The REPOSITORY paragraph and program prototypes start with COBOL-2002; COBOL-85 has no such CALL.
+
+To fix it, add `PROGRAM name` to the REPOSITORY paragraph of the calling program. The name must then refer to a program
+prototype, or to a program defined earlier in the same compilation group. To call a program contained in the caller,
+write `CALL "name" AS NESTED` instead. To call a program found at run time, use the plain `CALL "name"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program calls `GREETER` as a prototype without declaring it:
+
+```cobol edition=2023 format=fixed expect=COBOL1760
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       GREET-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GREETER" AS GREETER
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program declares `GREETER` in its REPOSITORY paragraph. The earlier program definition in the same
+source file answers the declaration:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       GREET-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GREETER" AS GREETER
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+HELLO FROM GREETER
+```
 <!-- /hand:example -->

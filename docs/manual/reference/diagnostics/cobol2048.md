@@ -24,13 +24,61 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The WHEN SET TO FALSE phrase of a condition-name's VALUE clause gives a value for which the condition is true: one of
+its VALUE literals, or a value inside one of its THROUGH ranges.
+[§2023:13.18.63.3 SR27](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr27): "The value of literal-4 shall not be
+equal to the value of any occurrence of literal-2." `SET condition-name TO FALSE` moves that literal into the
+conditional variable ([§2023:13.18.63.4 GR20](../../../standard/2023/clause-13-18-63/#13-18-63-4-gr20)), so a true value
+there would leave the condition true after a statement that sets it false.
+
+To fix it, choose a FALSE value outside every VALUE literal and every VALUE range of the condition-name. The phrase
+begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program makes "P" both a value of `ORDER-OPEN` and its FALSE value:
+
+```cobol edition=2002 format=fixed expect=COBOL2048
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FALSEDUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS    PIC X.
+           88  ORDER-OPEN  VALUE "O" "P"
+                           WHEN SET TO FALSE IS "P".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ORDER-OPEN TO FALSE
+           DISPLAY ORDER-STATUS
+           STOP RUN.
+```
+
+The corrected program uses "C" as the FALSE value, so after the SET the condition is false:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FALSEOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS    PIC X.
+           88  ORDER-OPEN  VALUE "O" "P"
+                           WHEN SET TO FALSE IS "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ORDER-OPEN TO FALSE
+           DISPLAY ORDER-STATUS
+           IF ORDER-OPEN
+               DISPLAY "OPEN"
+           ELSE
+               DISPLAY "NOT OPEN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+C
+NOT OPEN
+```
 <!-- /hand:example -->

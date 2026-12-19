@@ -24,13 +24,51 @@ Reference modification is applied to the result of a function that is not of a c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference modifier, `(start:length)`, follows a function whose result is numeric or integer, such as FUNCTION
+INTEGER-OF-DATE, FUNCTION LENGTH or FUNCTION SQRT.
+[§1985:IV.4.3.8.3.3 SR2](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr2): "A reference-modifier may be specified
+only for functions of the category alphanumeric." A numeric result is a value, not a string of character positions,
+so there are no positions to select. From COBOL-2002 a boolean or national function may be reference-modified as well
+([§2023:8.4.3.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr2)). What counts is the type of the function,
+not of its arguments.
+
+To fix it, store the result in a numeric display item and reference-modify that item, or use a function that returns
+an alphanumeric result.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects the first three digits of a date's day number straight from the function:
+
+```cobol edition=85 format=fixed expect=COBOL1629
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFFUNC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION INTEGER-OF-DATE (20240115) (1:3)
+           STOP RUN.
+```
+
+The corrected program stores the day number first. Day 154512 is 15 January 2024, counted from 1 January 1601. It also
+shows that an alphanumeric function result may be reference-modified:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFFUNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DAY-NUMBER      PIC 9(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE DAY-NUMBER = FUNCTION INTEGER-OF-DATE (20240115)
+           DISPLAY DAY-NUMBER (1:3)
+           DISPLAY FUNCTION UPPER-CASE ("january") (1:3)
+           STOP RUN.
+```
+
+```text
+154
+JAN
+```
 <!-- /hand:example -->

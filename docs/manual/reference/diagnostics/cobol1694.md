@@ -24,13 +24,62 @@ A statement operand is of a class its syntax rules exclude. The recurring shape:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names, as an operand, an item of a class that its rules exclude. At COBOL-85 the case is an index data item
+(USAGE INDEX). [§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5) says: "An index data item can
+be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure
+Division header, or the USING phrase of a CALL statement." An index data item holds an implementor's form of a table
+position, not a number, so DISPLAY, MOVE and arithmetic cannot use it. From COBOL-2002 the same rule is
+[§2023:13.18.60.3 SR10](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr10), and statements close their own class
+lists as well: DISPLAY, for one, excludes items of class object, message-tag and pointer
+([§2023:14.9.11.3 SR1](../../../standard/2023/clause-14-9-11/#14-9-11-3-sr1)). The word NULL is refused in those places
+too, because it is a predefined address, not a figurative constant.
+
+To fix it, convert the value to a class the statement accepts. For an index data item, SET an index-name from it and SET
+an integer item from the index-name: the integer item then holds the occurrence number.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays an index data item:
+
+```cobol edition=85 format=fixed expect=COBOL1694
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SAVED-POSITION
+           STOP RUN.
+```
+
+The corrected program saves a table position in the index data item, restores it to the index-name, and displays the
+occurrence number through an integer item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-POSITION  USAGE IS INDEX.
+       01  MONTH-TABLE.
+           05  MONTH-NAME  PIC X(3) OCCURS 12 TIMES
+                           INDEXED BY MONTH-INDEX.
+       01  MONTH-NUMBER    PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET MONTH-INDEX TO 3
+           SET SAVED-POSITION TO MONTH-INDEX
+           SET MONTH-INDEX TO 1
+           SET MONTH-INDEX TO SAVED-POSITION
+           SET MONTH-NUMBER TO MONTH-INDEX
+           DISPLAY MONTH-NUMBER
+           STOP RUN.
+```
+
+```text
+03
+```
 <!-- /hand:example -->

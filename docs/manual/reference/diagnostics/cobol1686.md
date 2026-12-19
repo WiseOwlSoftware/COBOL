@@ -24,13 +24,59 @@ ISO [§2023:8.8.4.8](../../../standard/2023/clause-8-8/#8-8-4-8) syntax rule 1: 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An omitted-argument condition (`name IS OMITTED`) tests a data item that is not a formal parameter of the program,
+function or method in which it is written. [§2023:8.8.4.8.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-8-3-sr1)
+says: "Data-name-1 shall be a formal parameter defined in the source element in which this condition is specified." The
+condition asks whether the caller passed an argument for the parameter; a working-storage item, or a parameter of
+another program, has no argument to ask about.
+
+To fix it, test a name that appears in the USING phrase of this source element's procedure division header, normally
+one declared OPTIONAL. To test whether a working-storage item holds a value, use a relation condition, such as
+`IF name = SPACES`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a working-storage item:
+
+```cobol edition=2002 format=fixed expect=COBOL1686
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITWS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+           IF CUSTOMER-NAME IS OMITTED
+               DISPLAY "NO NAME"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests the formal parameter of the called program. The caller omits the argument, so the condition
+is true:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITWS.
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED USING OMITTED
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(5).
+       PROCEDURE DIVISION USING OPTIONAL NAME-IN.
+           IF NAME-IN IS OMITTED
+               DISPLAY "NO NAME"
+           END-IF
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM OMITWS.
+```
+
+```text
+NO NAME
+```
 <!-- /hand:example -->

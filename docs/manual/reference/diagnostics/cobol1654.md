@@ -24,13 +24,52 @@ The REDEFINES clause's data-name-2 does not name a preceding data description en
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The data-name in a REDEFINES clause does not name the entry that the redefinition follows. Usually it is misspelled, or
+it names an entry at another level or further back. The redefining entry must follow the entries of the area it
+redefines, at the same level ([§1985:VI.5.10.3 SR11](../../../standard/1985/section-vi-5/#vi-5-10-3-sr11); [§2023:13.18.44.3 SR4](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr4)), and the name must identify that
+entry ([§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)).
+
+To fix it, write the name of the entry that defines the area, spelled as declared.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells the redefined entry:
+
+```cobol edition=85 format=fixed expect=COBOL1654
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFUNK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUMBER     PIC 9(8) VALUE 20261219.
+       01  DATE-PARTS REDEFINES DATE-NUM.
+           05  DATE-YEAR   PIC 9(4).
+           05  FILLER      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-YEAR
+           STOP RUN.
+```
+
+The corrected program names `DATE-NUMBER`, so `DATE-YEAR` is its first four digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUMBER     PIC 9(8) VALUE 20261219.
+       01  DATE-PARTS REDEFINES DATE-NUMBER.
+           05  DATE-YEAR   PIC 9(4).
+           05  FILLER      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-YEAR
+           STOP RUN.
+```
+
+```text
+2026
+```
 <!-- /hand:example -->

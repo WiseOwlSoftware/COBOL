@@ -24,13 +24,52 @@ ISO [§2023:13.18.44.3](../../../standard/2023/clause-13-18-44/#13-18-44-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES clause redefines, or is written on, a dynamic-length elementary item (DYNAMIC LENGTH) or a variable-length
+group. [§2023:13.18.44.3 SR17](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr17) says: "Neither data-name-2 nor
+the subject of the entry shall be a variable-length group or a dynamic-length elementary item." A variable-length group
+is a group with a dynamic-length item or a dynamic-capacity table under it
+([§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1)). A redefinition shares storage of a fixed size, and
+these items change size as the program runs.
+
+To fix it, remove the REDEFINES. To see the value another way, MOVE it to a fixed-length item and redefine that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines a dynamic-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL1698
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNREDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X DYNAMIC LENGTH.
+       01  NAME-BYTES      REDEFINES CUSTOMER-NAME PIC X(10).
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program drops the redefinition. The item takes the length of each value moved to it, so no trailing spaces
+come before the `|`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNREDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+           MOVE "ADAMS" TO CUSTOMER-NAME
+           DISPLAY CUSTOMER-NAME "|"
+           MOVE "LOVELACE" TO CUSTOMER-NAME
+           DISPLAY CUSTOMER-NAME "|"
+           STOP RUN.
+```
+
+```text
+ADAMS|
+LOVELACE|
+```
 <!-- /hand:example -->

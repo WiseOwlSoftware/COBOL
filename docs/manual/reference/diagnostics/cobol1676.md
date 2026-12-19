@@ -24,13 +24,74 @@ CALL … AS NESTED names its program by literal-1. ISO [§2023:14.9.4.3](../../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement with the AS NESTED phrase does not name a program that the phrase can reach. Two mistakes draw it:
+
+- the program is named by an identifier: AS NESTED needs the name written as a literal;
+- the literal names a program that is neither directly contained in the calling program nor a common program visible
+  to it.
+
+[§2023:14.9.4.3 SR15](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr15) says: "If the NESTED phrase is specified,
+literal-1 shall be specified." It goes on to require that literal-1 be the program-name of a common program, or of a
+program directly contained in the calling program. The phrase tells the compiler to bind the call to that program at
+compile time, so the name must be known when the program is compiled.
+
+To fix it, write the program-name as a literal, and make sure the program is contained in the caller or declared
+COMMON. To call a program chosen at run time, or one outside the source element, drop AS NESTED and use the ordinary
+CALL statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its nested program through a data item:
+
+```cobol edition=2002 format=fixed expect=COBOL1676
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TARGET-NAME     PIC X(8) VALUE "GREETER".
+       PROCEDURE DIVISION.
+           CALL TARGET-NAME AS NESTED
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLER.
+```
+
+This one names a program that the caller does not contain:
+
+```cobol edition=2002 format=fixed expect=COBOL1676
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       PROCEDURE DIVISION.
+           CALL "OUTSIDER" AS NESTED
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+The corrected program names the contained program by a literal:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLER.
+```
+
+```text
+HELLO FROM GREETER
+```
 <!-- /hand:example -->

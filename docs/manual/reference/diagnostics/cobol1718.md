@@ -24,13 +24,56 @@ ISO [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4), Choice indicator
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause for a standard floating-point usage writes the same phrase twice: HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT
+twice, or two encoding phrases. In the [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general
+format the phrases of FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are a bracketed group of choice indicators, and the binary
+floating-point usages carry one bracketed endianness phrase.
+[§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4): "When enclosed by brackets, zero or more of the alternatives
+contained within the choice indicators shall be specified, but any single alternative may be specified only once."
+Two endianness phrases, even the same one twice, are one alternative written twice.
+
+To fix it, write each phrase at most once, keeping the byte order you mean.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes HIGH-ORDER-LEFT twice:
+
+```cobol edition=2023 format=fixed expect=COBOL1718
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPEAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-BINARY-64
+                               HIGH-ORDER-LEFT HIGH-ORDER-LEFT.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+The corrected program writes the phrase once:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPEAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE                USAGE FLOAT-BINARY-64 HIGH-ORDER-LEFT.
+       01  RATE-OUT            PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE
+           MOVE RATE TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+```text
+1.25
+```
 <!-- /hand:example -->

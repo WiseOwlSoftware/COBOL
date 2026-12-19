@@ -24,13 +24,49 @@ A RAISING LAST EXCEPTION phrase is written outside the two positions its syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GOBACK or EXIT statement writes RAISING LAST EXCEPTION outside a declarative procedure and outside the WHEN phrase of
+an exception-checking PERFORM statement.
+[§2023:14.9.18.3 SR5](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr5): "The LAST phrase may be specified only in
+a declarative procedure or WHEN phrase of a PERFORM statement";
+[§2023:14.9.14.3 SR6](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr6) says the same for EXIT. LAST passes on the
+exception condition that is being handled, and only those two places run while one is.
+
+To fix it, move the statement into a declarative procedure or a WHEN phrase, or name the exception to raise:
+`RAISING EXCEPTION exception-name`. Exception handling is not in COBOL-85.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises the last exception from its main line:
+
+```cobol edition=2023 format=fixed expect=COBOL2103
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISELST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           GOBACK RAISING LAST EXCEPTION.
+```
+
+The corrected program writes `GOBACK RAISING LAST EXCEPTION` in the WHEN phrase of an exception-checking PERFORM.
+CONTINUE raises no exception, so the WHEN phrase does not run:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISEOK2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               CONTINUE
+           WHEN EC-SIZE
+               GOBACK RAISING LAST EXCEPTION
+           END-PERFORM
+           DISPLAY "DONE"
+           GOBACK.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

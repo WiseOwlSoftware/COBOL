@@ -24,13 +24,54 @@ An arithmetic statement's resultant identifier is not of a category its syntax r
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ADD, SUBTRACT, MULTIPLY, DIVIDE or COMPUTE statement stores its result in an item that cannot hold a number. The
+receiving items of `ADD ... TO`, `SUBTRACT ... FROM`, `MULTIPLY ... BY` and `DIVIDE ... INTO` must be elementary numeric
+items. The GIVING items, DIVIDE's REMAINDER item and COMPUTE's receiving items may also be numeric-edited. At COBOL-85,
+[§1985:VI.6.6.3 SR1](../../../standard/1985/section-vi-6/#vi-6-6-3-sr1) says of ADD that "each identifier must refer to
+an elementary numeric item", except that a GIVING identifier may be numeric edited; the other arithmetic statements have
+the same rule. The 2023 rules are listed in the summary.
+
+A group item, an alphanumeric, alphabetic or boolean item, an index data item and a reference-modified item (which is
+alphanumeric) are not numeric, even when their content is digits.
+
+To fix it, describe the receiving item as numeric (`PIC 9(3)`, not `PIC X(3)`), or compute into a numeric item and MOVE
+the result to the alphanumeric item afterwards.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program adds to an alphanumeric item that holds digits:
+
+```cobol edition=85 format=fixed expect=COBOL1675
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDTEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC X(3) VALUE "007".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           STOP RUN.
+```
+
+The corrected program describes the count as numeric. 7 plus 1 displays as three digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDTEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           STOP RUN.
+```
+
+```text
+008
+```
 <!-- /hand:example -->

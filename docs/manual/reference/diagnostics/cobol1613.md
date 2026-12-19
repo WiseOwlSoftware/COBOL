@@ -24,13 +24,76 @@ A DELETE FILE statement that names more than one file-name is specified in imper
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A DELETE FILE statement that names two or more files is written in the body (imperative-statement-1) of an
+exception-checking PERFORM. [§2023:14.9.10.3 SR4](../../../standard/2023/clause-14-9-10/#14-9-10-3-sr4): "A DELETE FILE statement that
+specifies more than one file-name shall not be specified in imperative-statement-1 in an exception-checking PERFORM
+statement."
+
+To fix it, delete each file with its own DELETE FILE statement, so that a WHEN phrase knows which file failed. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program deletes two files with one statement in the body of an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1613
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDERS ASSIGN TO "ORDERS.DAT".
+           SELECT RETURNS ASSIGN TO "RETURNS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDERS.
+       01  ORDER-RECORD    PIC X(10).
+       FD  RETURNS.
+       01  RETURN-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDERS RETURNS
+           CLOSE ORDERS RETURNS
+           PERFORM
+               DELETE FILE ORDERS RETURNS
+           WHEN EC-I-O
+               DISPLAY "DELETE FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program deletes each file with its own statement:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDERS ASSIGN TO "ORDERS.DAT".
+           SELECT RETURNS ASSIGN TO "RETURNS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDERS.
+       01  ORDER-RECORD    PIC X(10).
+       FD  RETURNS.
+       01  RETURN-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDERS RETURNS
+           CLOSE ORDERS RETURNS
+           PERFORM
+               DELETE FILE ORDERS
+               DELETE FILE RETURNS
+           WHEN EC-I-O
+               DISPLAY "DELETE FAILED"
+           END-PERFORM
+           DISPLAY "BOTH FILES DELETED"
+           STOP RUN.
+```
+
+```text
+BOTH FILES DELETED
+```
 <!-- /hand:example -->

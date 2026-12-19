@@ -24,13 +24,77 @@ An OPEN statement's WITH NO REWIND phrase on a file whose organization is not se
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement writes the WITH NO REWIND phrase for a relative or indexed file. The phrase tells a reel or unit
+device not to rewind the medium, and only a sequential file can sit on such a device.
+[§2023:14.9.27.3 SR5](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr5): "The NO REWIND phrase may be specified
+only for sequential files." In COBOL-85 the phrase is printed only in the OPEN format of the Sequential I-O module
+([§1985:VII.4.3.2](../../../standard/1985/section-vii/#vii-4-3-2)); the relative and indexed OPEN formats have no
+such phrase.
+
+To fix it, delete `WITH NO REWIND` from the OPEN of the relative or indexed file. If the file really is meant to be
+read in order from a tape, describe it as a sequential file. The CLOSE statement has the same rule for its NO REWIND,
+REEL and UNIT phrases: see [COBOL1693](../cobol1693/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a relative file with NO REWIND:
+
+```cobol edition=85 format=fixed expect=COBOL1802
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELREWND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCKREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT STOCK-FILE WITH NO REWIND
+           CLOSE STOCK-FILE
+           STOP RUN.
+```
+
+The corrected program opens the relative file without the phrase. It writes one record, then reads it back. At
+COBOL-85 a WRITE of a relative file carries INVALID KEY unless a USE procedure applies to the file:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELOPEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCKREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT STOCK-FILE
+           MOVE "BOLTS" TO STOCK-RECORD
+           WRITE STOCK-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE STOCK-FILE
+           OPEN INPUT STOCK-FILE
+           READ STOCK-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY STOCK-RECORD
+           CLOSE STOCK-FILE
+           STOP RUN.
+```
+
+```text
+BOLTS
+```
 <!-- /hand:example -->
