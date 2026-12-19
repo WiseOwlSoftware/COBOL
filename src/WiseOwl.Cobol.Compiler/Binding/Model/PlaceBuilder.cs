@@ -187,7 +187,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 leafPlaces.Add(lp);
             }
         }
-        return new RenamesPlace(leafPlaces, alias, widths);
+        // A range of bit items is a window of its group's storage bits (RenamesInfo.BitArea), never a sequence of leaf images.
+        RenamesBitWindow? bitWindow = null;
+        if (ren.BitArea is { } area)
+        {
+            if (PlaceForItem(area.Group, [], out gap) is not { } groupPlace) return null;
+            bitWindow = new RenamesBitWindow(groupPlace, area.StartBit, area.Bits);
+        }
+        return new RenamesPlace(leafPlaces, alias, widths) { BitWindow = bitWindow };
     }
 
     /// <summary>One spanned leaf cell of a RENAMES THROUGH alias, as the STORAGE image the composed alias

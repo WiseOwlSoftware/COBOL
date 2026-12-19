@@ -173,11 +173,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
                 // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
                 // characters by construction.
-                if (root.HasBitDescendant
-                    && BitLayout.StartBitOf(root, info.From) is var fromBit and >= 0
-                    && BitLayout.StartBitOf(root, info.Thru) is var thruBit and >= 0
-                    && (thruBit + BitLayout.RunBits(info.Thru) - fromBit) is var areaBits
-                    && areaBits % BitLayout.BitsPerCharacter != 0)
+                var bitArea = root.HasBitDescendant ? RenamesBitArea.Of(root, info.From, info.Thru) : null;
+                if (bitArea is { Bits: var areaBits } && areaBits % BitLayout.BitsPerCharacter != 0)
                 {
                     using var __b = binder.Edition.At(ren);
                     binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
@@ -199,8 +196,12 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     info.Span.Clear();
                     continue;
                 }
+                // A range that includes a bit item is measured in bits (RenamesInfo.BitArea): its items share bytes and the
+                // character offsets above give each its own, so the alias is the area's bytes, not the window's offsets.
+                if (bitArea is not null && info.IncludedElementaryItems.Any(BitLayout.IsBitLeaf)) info.BitArea = bitArea;
                 ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
-                    Length: endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
+                    Length: info.BitArea is { Bits: var bits } ? bits / BitLayout.BitsPerCharacter : endOff - startOff + 1,
+                    Digits: 0, Scale: 0, Signed: false);
             }
         }
     }
