@@ -1393,7 +1393,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // TerminationStatusBinder.ReturningAsStatus); a written status phrase is the standard's and wins over it.
         var status = p.Status;
         if (status is null && source is not null && returningMove is null)
-            status = host.ControlFlow.Status.ReturningAsStatus(source);
+            status = host.TerminationStatus.ReturningAsStatus(source);
         if (p.Raising is { } raising)
             return host.Raising.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
@@ -1429,7 +1429,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
         return new(g.dataReference(),
             ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
-            host.ControlFlow.Status.BindTerminationStatus(
+            host.TerminationStatus.BindTerminationStatus(
                 ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
     }
 

@@ -1831,16 +1831,14 @@ STOP, CONTINUE, GO TO, EXIT and IF.
 `TerminationStatusBinder.BindTerminationStatus(Core.StatusPhraseContext?)` and `ReturningAsStatus(Place)`;
 `PerformBinder.BindPerform(Core.PerformStatementContext)` → `BoundStatement`. Each is constructed over (`BinderContext`,
 `StatementBinder`) as every verb binder is, and no member of `ControlFlowBinder` forwards to one.
-*Order:* the VARYING phrase, then the termination status, then the statement. The first two are composed by
-`ControlFlowBinder` (the `ConditionBinder` shape: a part is reached through the binder that composes it), because the statement
-dispatch is `StatementBinder`'s, in `compiler.bound`, and a new collaborator there would add a pair to a tolerated row
-(§8.1). The third waits for `StatementBinder`'s move out of `Binding/Bound/`, as `MergeBinder` does: then
-`StatementBinder` composes `PerformBinder` and `TerminationStatusBinder`, its PERFORM arm calls the first, and `CallBinder` asks
-the second directly. Every moved member keeps its name. The inventory code-locations that name a moved member are
-re-pointed with it. The termination-status members read only `ctx`, `host` and each other.
-*Extracted:* `PerformVaryingBinder` (step 1, kb/Work PB7052) and `TerminationStatusBinder` (step 2, kb/Work PB7053), both
-composed by `ControlFlowBinder` (`CallBinder`'s GOBACK asks `host.ControlFlow.Status`); the partial is gone and
-`CheckInlineHeadCardinality` and `PhraseName` are in `ControlFlowBinder.cs` until the statement leaves.
+*Order:* the VARYING phrase, then the termination status, then the statement, the third after `StatementBinder`'s move out
+of `Binding/Bound/` (PB2347), so its composition root names the new collaborators inside its own layer. Every moved member
+keeps its name. The inventory code-locations that name a moved member are re-pointed with it. The termination-status members
+read only `ctx`, `host` and each other.
+*Extracted* (kb/Work PB7052, PB7053, PB7054): `StatementBinder` composes `PerformBinder` (`Perform`, its PERFORM arm's
+binder) and `TerminationStatusBinder` (`TerminationStatus`, which `ControlFlowBinder.BindStop` and `CallBinder`'s GOBACK ask);
+`PerformBinder` composes `PerformVaryingBinder`; no caller reaches a binder through `ControlFlowBinder`, which keeps STOP,
+CONTINUE, GO TO, EXIT and IF.
 
 **(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
 *Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,
