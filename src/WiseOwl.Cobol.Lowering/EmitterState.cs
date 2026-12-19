@@ -250,19 +250,6 @@ internal sealed partial class DispatchState
     /// <summary>Close a scope opened by <see cref="BeginTransferScope"/>.</summary>
     internal void EndTransferScope(TransferScope saved) => (TransferLabel, TransferUsed, _frame) = (saved.Label, saved.Used, saved.Frame);
 
-    /// <summary>The program class's <c>__Dispatch</c> by its declared signature: <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, the last
-    /// parameter present when an independent segment's state is kept (<see cref="SegmentEntry"/>).</summary>
-    public MethodRef DispatchMethodRef(ModuleType self)
-    {
-        var @int = new PrimitiveType(Primitive.Int32);
-        var @bool = new PrimitiveType(Primitive.Boolean);
-        ImmutableArray<EmitType> parameters = SegmentEntry ? [@int, @int, @bool, @bool] : [@int, @int, @bool];
-        ImmutableArray<ParameterDefault> defaults = SegmentEntry
-            ? [new(DirectParamIndex, DirectParam, false), new(3, "__lastUsed", false)]
-            : [new(DirectParamIndex, DirectParam, false)];
-        return new MethodRef(self, "__Dispatch", parameters, @int, false, 0, MethodRole.Ordinary, defaults, false);
-    }
-
     /// <summary>⛔ The ONE bounded dispatch for a resolved procedure range (out-of-line PERFORM, SORT/MERGE INPUT/OUTPUT PROCEDURE; an EMPTY range, a zero-paragraph
     /// section, has no first statement to transfer to and is refused, §2023:14.9.28.4 GR4/GR5): the bounded dispatch that runs <paramref name="range"/> from a statement of the dispatch method being emitted, as nodes
     /// — <c>if (__Dispatch(start, end, __direct[, flag]) == ElementReturn.Returned) return ElementReturn.Returned;</c> and, with <paramref name="lastUsed"/>, <c>flag = true;</c> —
@@ -284,7 +271,7 @@ internal sealed partial class DispatchState
             ? b.CallLocal(function, args.ToImmutable())
             : self is null
                 ? throw new InvalidOperationException("internal: a program's bounded dispatch stands in a program class")
-                : b.Call(DispatchMethodRef(self), b.Load(b.ThisAt(self)), args.ToImmutable());
+                : b.Call(ProgramClassRefs.DispatchMethod(self, SegmentEntry), b.Load(b.ThisAt(self)), args.ToImmutable());
         EmitStmt test = b.If(b.Binary(BinaryOp.Equal, call, b.Constant(@int, ElementReturn.Returned)), b.Block(b.Return(b.Constant(@int, ElementReturn.Returned))));
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
         list.Add(comment.Length > 0 ? b.Commented(test, comment.TrimStart(' ', '/')) : test);

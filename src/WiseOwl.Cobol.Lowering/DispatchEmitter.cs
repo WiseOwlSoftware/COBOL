@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
+using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
 /// The PC dispatcher (DESIGN §5; a real collaborator since P7 Step 9n): each paragraph is a
@@ -26,14 +27,10 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// between the dispatcher's own nodes. An OO method builds the same bodies as local functions of its body (<see cref="LocalFunctionDecl"/>, kb/Work PB6907), returned in order
 /// (<see cref="EmitMethodUseMachinery"/>).</para>
 /// </summary>
-internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, EcState ecState,
+internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, EcState ecState,
     ReportSectionEmitter reportSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
     EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
-    private static readonly PrimitiveType Int = new(Primitive.Int32);
-    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Void = new(Primitive.Void);
-    private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly ArrayType Flags = new(Bool);
 
     /// <summary>The single program-counter dispatcher of a program class, its declarations in order: the constant <c>__N</c>, the ALTER and segment state and the report
@@ -144,7 +141,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             var args = ImmutableArray.CreateBuilder<EmitExpr>();
             args.AddRange(b.Constant(Int, bound.EntryPc), b.Constant(Int, LastElementPc(bound)), b.Constant(Bool, true));
             if (dispatchState.SegmentEntry) args.Add(b.Constant(Bool, false));
-            body.Add(b.Try(b.Block(b.Do(b.Call(DispatchMethod(self), This(b, self), args.ToImmutable()))),
+            body.Add(b.Try(b.Block(b.Do(b.Call(classRefs.DispatchMethod(self), This(b, self), args.ToImmutable()))),
                 [b.Catch(RuntimeRefs.Types.ProgramReturn, null, null, b.Block())]));
             return b.Stamp(new MethodDecl("__Activate", [], Void, Nullability.Oblivious, false, Visibility.Public, b.Block([.. body]), []));
         }
@@ -156,25 +153,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     // The dispatch-method NAME the statement emitters call for a bounded range is DispatchState.DispatchName
     // (Step 9b — see EmitterState.cs for the __Dispatch / __MDispatch contract).
-
-    private static ParameterDecl Param(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null, bool isParams = false) =>
-        b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, isParams));
-
-    /// <summary>The program's instance <c>__Dispatch</c>, by its declared signature (<see cref="EmitDispatcher"/>): every dispatch method is declared
-    /// <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, and a call that leaves the options out passes their defaults.</summary>
-    private MethodRef DispatchMethod(ModuleType self) => dispatchState.DispatchMethodRef(self);
-
-    /// <summary>The call of the program's <c>__Dispatch</c> over [<paramref name="start"/>..<paramref name="end"/>] from a frame that does not test its result for the
-    /// element's return: <c>__direct</c> (and <c>__lastUsed</c>) false.</summary>
-    private EmitStmt BoundedDispatch(EmitBuilder b, ModuleType self, EmitExpr start, EmitExpr end)
-    {
-        var args = ImmutableArray.CreateBuilder<EmitExpr>();
-        args.AddRange(start, end, b.Constant(Bool, false));
-        if (dispatchState.SegmentEntry) args.Add(b.Constant(Bool, false));
-        return b.Do(b.Call(DispatchMethod(self), This(b, self), args.ToImmutable()));
-    }
-
-    private static EmitExpr This(EmitBuilder b, ModuleType self) => b.Load(b.ThisAt(self));
 
     /// <summary>The segment-number of the paragraph <paramref name="pc"/>, <c>__SegOf[pc]</c>: an element of the independent segment table, AlterSwitchEmitter's static
     /// <c>ReadOnlySpan&lt;byte&gt; __SegOf</c> property (§1985:XVI.3.2.4 GR1), read by the span's indexer on the address of the temporary that holds the property's value
@@ -188,12 +166,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var element = b.Call(RuntimeRefs.ReadOnlySpan_1.get_Item.On(segment), b.AddressOf(b.ValueAt(b.Call(getter, null)), EmitRefKind.In), pc);
         return b.Convert(b.Load(b.DerefAt(element)), Int, ConversionKind.NumericWiden, isImplicit: implicitly);
     }
-
-    /// <summary>A field of the program class <paramref name="self"/>: an instance field through <c>this</c>, a static one by its type.</summary>
-    private static FieldPlace Field(EmitBuilder b, ModuleType self, string name, EmitType type, bool isStatic = false) =>
-        b.FieldAt(isStatic ? null : This(b, self), new FieldRef(self, name, type, isStatic));
-
-    private static EmitStmt Set(EmitBuilder b, EmitPlace place, EmitExpr value) => b.Do(b.Store(place, value));
 
     /// <summary>The X3.23-1985 DEBUG-ITEM special register and the state of its triggers (VCR Table 7 row 7.17), fields of a debug-active program class.</summary>
     private IEnumerable<EmitMember> DebugFields(BoundProgram bound, EmitBuilder b)
@@ -452,7 +424,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             (DispatchState.DebugFromField, Int, "__savedFrom", null), (DebugRaisedInSectionField, Bool, "__savedRaised", null),
             (DispatchState.DebugInSectionField, Bool, "", b.Constant(Bool, false)));
         runDebug.AddRange(saves);
-        runDebug.Add(b.Try(b.Block(BoundedDispatch(b, self, P(2, "__ds", Int), P(3, "__de", Int))), [], b.Block([.. restores])));
+        runDebug.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(2, "__ds", Int), P(3, "__de", Int))), [], b.Block([.. restores])));
         yield return b.Stamp(new MethodDecl("__RunDebug",
             [Param(b, "__nm", Str), Param(b, "__subjLine", Int), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__ss", Int, b.Constant(Int, 0)), Param(b, "__se", Int, b.Constant(Int, -1))],
             Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runDebug]), []));
@@ -476,7 +448,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             (DebugRaisedInSectionField, Bool, "__savedRaised", null));
         // the restores in the text's order: the cause, the line, the source pc, the raised-in-section mark, then the in-section mark
         runRef.AddRange(saves);
-        runRef.Add(b.Try(b.Block(BoundedDispatch(b, self, P(3, "__ds", Int), P(4, "__de", Int))), [], b.Block(restores[0], restores[1], restores[2], restores[4], restores[3])));
+        runRef.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(3, "__ds", Int), P(4, "__de", Int))), [], b.Block(restores[0], restores[1], restores[2], restores[4], restores[3])));
         yield return b.Stamp(new MethodDecl("__RunDebugRef",
             [Param(b, "__line", Int), Param(b, "__nm", Str), Param(b, "__contents", Str), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__occ", occurrences, isParams: true)],
             Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runRef]), []));
@@ -690,7 +662,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             EmitExpr Scope() => b.Convert(b.Load(useActive()), new PrimitiveType(Primitive.Object), ConversionKind.Reference);
             EmitStmt Dispatch()
             {
-                if (self is not null) return BoundedDispatch(b, self, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)));
+                if (self is not null) return classRefs.BoundedDispatch(b, self, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)));
                 // a method's dispatcher is its local function __MDispatch(__startPc, __exitPc, __direct), called with no direct return (the declaration's default)
                 return b.Do(b.CallLocal(method!.MethodDispatch, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)), b.Constant(Bool, false)));
             }

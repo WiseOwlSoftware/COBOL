@@ -1915,6 +1915,11 @@ members, and the `CodeGen.EcEmitter` row's wave, in either order.
 *In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
 named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
 target is that family's type and the note says so.
+*As built (step 1, kb/Work PB7072):* `ProgramClassRefs` is a primary-constructor type over `DispatchState`, `UnitEmitters.ClassRefs`;
+its shorthand and primitive types (`Int`, `Bool`, `Void`, `Str`) are static, imported by `using static` where nodes are built. The
+signature is stated once, in the static `DispatchMethod(ModuleType, bool segmentEntry)`: the instance form passes
+`DispatchState.SegmentEntry`, and `DispatchState.DispatchCallNodes`, the statement emitters' bounded call, which cannot hold the
+type built over it, calls the static form.
 
 **(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
 *Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),
