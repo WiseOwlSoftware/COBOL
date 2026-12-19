@@ -2880,7 +2880,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
-                + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
+                + $"specified with USAGE {usageText ?? UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
             rawValue = null;
             tableValues = null;
         }
@@ -2972,7 +2972,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         var pic = pictureText is not null
             ? PictureAnalyzer.Analyze(pictureText, entryUsage, Edition, entryWhere, ownSign, currencies: State.Configuration.CurrencySigns,
-                blankWhenZero: blankWhenZero, explicitUsage: usageText is not null, editing: editingSpecs,
+                blankWhenZero: blankWhenZero, usageWritten: usageText, editing: editingSpecs,
                 localeFormat2: pictureLocale, decimalPointIsComma: State.Configuration.DecimalPointIsComma)
             : entryUsage is Usage.Index ? PicInfo.IndexItem
             : entryUsage is Usage.Pointer ? PicInfo.PointerItem(restrictedTypeName)

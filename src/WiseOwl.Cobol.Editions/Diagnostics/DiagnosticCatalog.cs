@@ -411,7 +411,7 @@ public static class DiagnosticCatalog
         + "cannot yet carry in that shared area: a shared record area of that shape is recognized but not yet "
         + "implemented.", "ISO §2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2",
         RecognizedNotImplemented,
-        No1985Rule: "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record leaf with no pinned byte image (DataBinder.ByteWindowResidueOf: an unbound staged usage such as FUNCTION-POINTER, or a category outside alphanumeric/alphabetic, edited, boolean, national, pointer and imaged numeric), and every COBOL-85 elementary category and usage rides the shared area, so it cannot arise from 1985 source.");
+        No1985Rule: "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage WiseOwl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.");
 
     // ⛔ The 0899-staged ConstantLengthOperandBoundLater is GONE. Its two shapes are bound: an operand
     // SUBORDINATE to the entry whose OCCURS bound references the constant links to that entry's item, which exists
@@ -1346,17 +1346,18 @@ public static class DiagnosticCatalog
         + "index item's EMPTY zero-digit image, and U+0000 for NULL.",
         "ISO §2023:14.9.11.3 / §2023:13.18.60.3",
         Rule1985: "§1985:VI.5.14.3 SR5");
+    // ⛔ ITS OWN CODE, NOT THE 0899 BAND (kb/Work PB7366): an argument only the program-prototype format prints, written in a CALL
+    //    that names no prototype, is a rule the program broke, never a construct WiseOwl COBOL has yet to implement.
     public static readonly DiagnosticDescriptor CallContentOperandFormat = new(
-        NotImplemented, "call-content-operand-format", DiagnosticSeverity.Error,
-        "This CALL argument belongs to a different CALL format. ISO §2023:14.9.4.2 Format 1's USING admits "
-        + "\"{ identifier-2 } …\" (BY REFERENCE or BY CONTENT) and nothing else; BY VALUE, the OMITTED phrase and the "
-        + "expression operands (arithmetic-expression-1, boolean-expression-1, literal-2) are Format 2's, which the "
-        + "AS phrase selects (kb/Work PB130, PB3996). Under --permissive the vendor spellings of a CALL naming no "
-        + "prototype — BY VALUE, a literal or expression argument, and OMITTED passed BY REFERENCE — are a warning and "
-        + "bind with their Format-2 meaning (the conformance statement, D-CALLV; kb/Work PB162, PB4012). A boolean expression is additionally "
-        + "not yet carried across a CALL boundary — the INVOKE side has BoundInvokeArg.ContentBool and the CALL "
-        + "argument model has no counterpart.",
-        "ISO §2023:14.9.4.2 Formats 1 and 2", RecognizedNotImplemented,
+        "COBOL9500", "call-content-operand-format", DiagnosticSeverity.Error,
+        "This CALL argument belongs to the program-prototype CALL format. A CALL that names no prototype admits in its "
+        + "USING phrase \"[ BY REFERENCE ] { identifier-2 } …\" and \"BY CONTENT { identifier-2 } …\" and nothing else "
+        + "(ISO §2023:14.9.4.2 Format 1); BY VALUE, the OMITTED phrase and the expression operands (arithmetic-expression-1, "
+        + "boolean-expression-1, literal-2) are the program-prototype format's (Format 2, which a CALL selects by writing "
+        + "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014). Under --permissive the vendor "
+        + "spellings of a CALL naming no prototype — BY VALUE, a literal or expression argument, and OMITTED passed BY "
+        + "REFERENCE — are a warning and bind with their program-prototype meaning (the conformance statement, D-CALLV).",
+        "ISO §2023:14.9.4.2 Formats 1 and 2",
         No1985Rule: "Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT (§1985:X.5.2.2), and each operand must be a data item (§1985:X.5.2.3 SR3).");
 
     // ── COBOL1958 — the prototype-pointer RESTRICTION OPERAND, one rule over two carriers ─────────────
@@ -1732,16 +1733,12 @@ public static class DiagnosticCatalog
     // "national-data" because it is a PUBLISHED diagnostic key; the TEXT says what it reports.
     public static readonly DiagnosticDescriptor NationalData = new(
         NotImplemented, "national-data", DiagnosticSeverity.Error,
-        "An FD/SD record cannot be laid out because one of its leaves has no byte image — the byte-window "
-        + "carriage gate (DataBinder.ByteWindowResidueOf) refuses it. What that means today is a leaf of the "
-        + "staged §2023:13.18.60 USAGE band, which gains no representation at all. Every NATIONAL shape this "
-        + "diagnostic once staged now RIDES: the category and national-edited (kb/Work PB492), a national leaf "
-        + "in an FD/SD record, an EXTERNAL/BASED/ADDRESS-OF cell, a REDEFINES overlay and an INDEXED record "
-        + "key (PB231 + PB327 — the record codec lays a national position out as its two UTF-16BE bytes, "
-        + "§2023:13.18.60.4 GR8 / D-N1), a national SORT/MERGE key in either SORT format (PB678 — §2023:14.9.40.4 GR5 / "
-        + "§2023:14.9.24.4 GR5 resolve an alphanumeric AND a national sequence and each key takes the one its CLASS "
-        + "names), and §2023:13.18.60.3 SR12's national-form numeric, numeric-edited and boolean items (PB646 — "
-        + "design D-N7).",
+        "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an "
+        + "item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or "
+        + "MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a "
+        + "national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), "
+        + "in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE "
+        + "key.",
         "ISO §2023:8.5 / §2023:13.18.60", RecognizedNotImplemented,
         No1985Rule: No1985National);
     // ⛔ `NationalThroughRange` (`national-through-range`) IS GONE; this comment stands so it is not re-added.
@@ -1756,9 +1753,10 @@ public static class DiagnosticCatalog
     // ── COBOL0899 — PICTURE/USAGE staging ─────────────────────────────────────────────────────────
     public static readonly DiagnosticDescriptor UsageKeywordUnmappedInternal = new(
         NotImplemented, "usage-keyword-unmapped-internal", DiagnosticSeverity.Error,
-        "Internal: a grammar-accepted USAGE keyword has no ParseUsage mapping (a compiler defect).",
+        "WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a "
+        + "compiler defect; please report the source that produced it).",
         "ISO §2023:13.18.60", RecognizedNotImplemented,
-        No1985Rule: "An internal compiler-defect report (a grammar-accepted USAGE keyword with no ParseUsage arm, PictureAnalyzer.cs:1320) that no source program of any edition can raise by design; the 1985 USAGE clause it points at is §1985:VI.5.14.2 (general format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL).");
+        No1985Rule: "An internal compiler-defect report (a USAGE keyword the parser accepts and the data description has no meaning for) that no source program of any edition can raise by design; the 1985 USAGE clause it points at is §1985:VI.5.14.2 (general format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL).");
 
     // ── COBOL0899 — Report Writer, deferred features ──────────────────────────────────────────────
     // ⛔ `ReportGlobalClause` (`report-global-clause`) LIVED HERE AND IS GONE: the GLOBAL clause on
@@ -2058,7 +2056,7 @@ public static class DiagnosticCatalog
         "ISO §2023:13.15.3 SR4 / §2023:13.18.33.4 GR1",
         Rule1985: "§1985:XIII.3.9.3 SR4a");
     public static readonly DiagnosticDescriptor ReportPageTypeRequiresPage = new(
-        NotImplemented, "report-page-type-requires-page", DiagnosticSeverity.Error,
+        "COBOL9501", "report-page-type-requires-page", DiagnosticSeverity.Error,
         "A PAGE HEADING/FOOTING group, or a control heading with the OR PAGE phrase, requires a PAGE clause defining "
         + "the page limit.", "ISO §2023:13.18.57.3 SR12",
         Rule1985: "§1985:XIII.3.20.3 SR3");
@@ -2079,7 +2077,7 @@ public static class DiagnosticCatalog
     // governs resolution failure; that is ordinary name resolution, §2023:8.4.2.1. `cite.py --check` on the
     // clause NUMBER alone would have passed either way — the exact failure mode CLAUDE.md rule 1 names.
     public static readonly DiagnosticDescriptor ReportControlOperandUnresolved = new(
-        NotImplemented, "report-control-operand-unresolved", DiagnosticSeverity.Error,
+        "COBOL9502", "report-control-operand-unresolved", DiagnosticSeverity.Error,
         "A CONTROL operand does not resolve to a data item.", "ISO §2023:8.4.2.1",
         Rule1985: "§1985:IV.4.3.8");
     // The §2023:13.18.16.3 CONTROL-operand SYNTAX RULES over data-name-1 —
@@ -2454,7 +2452,7 @@ public static class DiagnosticCatalog
     // reference "shall be the same as one of the operands of the CONTROL clause" — so CX(4:3) is not CX(1:3),
     // which a name-only comparison could not see.
     public static readonly DiagnosticDescriptor ReportControlTypeOperand = new(
-        NotImplemented, "report-control-type-operand", DiagnosticSeverity.Error,
+        "COBOL9503", "report-control-type-operand", DiagnosticSeverity.Error,
         "A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference "
         + "modification is not written with integer literals.", "ISO §2023:13.18.57.3 SR10/SR11",
         Rule1985: "§1985:XIII.3.20.3 SR4");
@@ -2462,14 +2460,14 @@ public static class DiagnosticCatalog
     // SOURCE identifier-1 that names nothing is the ordinary unresolved-name diagnostic of the one operand binder now,
     // and one that names a report section item which is no counter is `ReportExpressionOperandSection` (§2023:13.18.53.3 SR4).
     public static readonly DiagnosticDescriptor ReportSumAddendUnresolved = new(
-        NotImplemented, "report-sum-addend-unresolved", DiagnosticSeverity.Error,
+        "COBOL9504", "report-sum-addend-unresolved", DiagnosticSeverity.Error,
         "A SUM addend does not resolve to a data item outside the report section.", "ISO §2023:13.18.54.3 SR5",
         Rule1985: "§1985:XIII.3.19.3 SR1");
     // §2023:13.18.54.3 SR8 is §2023:13.18.57.3 SR10's twin over the SAME written reference: data-name-3
     // "may be qualified and reference-modified", "shall be an operand of the CONTROL clause of the current
     // report description", and its ref-mod positions "shall be integer literals".
     public static readonly DiagnosticDescriptor ReportResetNotControlOperand = new(
-        NotImplemented, "report-reset-not-control-operand", DiagnosticSeverity.Error,
+        "COBOL9505", "report-reset-not-control-operand", DiagnosticSeverity.Error,
         "A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not "
         + "written with integer literals.", "ISO §2023:13.18.54.3 SR8",
         Rule1985: "§1985:XIII.3.19.3 SR4");
@@ -2499,12 +2497,14 @@ public static class DiagnosticCatalog
         + "division when the source element has more than one report description entry — or the source element "
         + "describes no report at all (§2023:8.4.3.15.1).", "ISO §2023:8.4.2.2.3 SR9/SR10; §2023:8.4.3.15.3 SR2",
         Rule1985: "§1985:IV.4.3.8.1 SRL2.9 / §1985:IV.4.3.8.1 SRL2.10 / §1985:XIII.1.2.2 / §1985:XIII.1.2.3");
+    // COBOL9501-9507: the report writer's own syntax rules, each its own code (kb/Work PB7366) — a rule the program broke, never
+    // the recognized-but-not-implemented COBOL0899.
     public static readonly DiagnosticDescriptor ReportGenerateNeedsControl = new(
-        NotImplemented, "report-generate-needs-control", DiagnosticSeverity.Error,
+        "COBOL9506", "report-generate-needs-control", DiagnosticSeverity.Error,
         "GENERATE report-name requires a CONTROL clause in the report description.", "ISO §2023:14.9.16.3 SR2",
         Rule1985: "§1985:XIII.4.3.3 SR2");
     public static readonly DiagnosticDescriptor ReportGenerateNotDetail = new(
-        NotImplemented, "report-generate-not-detail", DiagnosticSeverity.Error,
+        "COBOL9507", "report-generate-not-detail", DiagnosticSeverity.Error,
         "GENERATE names a report group that is not a DETAIL group.", "ISO §2023:14.9.16.3 SR1",
         Rule1985: "§1985:XIII.4.3.3 SR1");
 
@@ -2577,13 +2577,13 @@ public static class DiagnosticCatalog
     // ── COBOL0899 — miscellaneous deferrals ───────────────────────────────────────────────────────
     public static readonly DiagnosticDescriptor ExternalRecordNotCellBacked = new(
         NotImplemented, "external-record-not-cell-backed", DiagnosticSeverity.Error,
-        "An EXTERNAL record cannot be cell-backed. ⛔ NO SUCH SHAPE EXISTS TODAY — the EXTERNAL twin of "
-        + "COBOL1695, kept for the same reason: both route through the ONE allow-list gate "
-        + "DataBinder.ByteWindowResidueOf, so a category added to the model with no pinned representation is "
-        + "refused by name on BOTH surfaces rather than on one (kb/Work PB231's collapse). A nonconforming "
-        + "EXTERNAL pointer/object item is COBOL1796's (§2023:13.18.22.3 SR4), not this.",
+        "An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit "
+        + "shares (§2023:13.18.22): the record is refused rather than compiled without its EXTERNAL sharing. This is "
+        + "recognized but not yet implemented, and no data description WiseOwl COBOL accepts today reaches it: every "
+        + "category and usage with a representation is carried. A nonconforming EXTERNAL pointer or object item is "
+        + "COBOL1796 (§2023:13.18.22.3 SR4).",
         "ISO §2023:13.18.22", RecognizedNotImplemented,
-        No1985Rule: "No program of any edition reaches it (the descriptor has no field and no emission site; it names an implementation shape, not a rule), so there is no 1985 rule to cite; the 1985 home of EXTERNAL records is the EXTERNAL clause, §1985:X.4.5.");
+        No1985Rule: "No program of any edition reaches it (it names an implementation limit, not a rule), so there is no 1985 rule to cite; the 1985 home of EXTERNAL records is the EXTERNAL clause, §1985:X.4.5.");
     // (RecursiveContainedWs is DELETED; the composition it staged is implemented: a
     // RECURSIVE program that contains programs now owns its static WORKING-STORAGE / FILE SECTION, and the
     // containees' GLOBAL bridges reach a static member through the container's CLASS name
