@@ -16,7 +16,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// transfer and the landing of an out-of-line record. One of the parts <see cref="SequentialIoEmitter"/> composes
 /// (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, ArithmeticEmitter arith, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
+internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericStoreEmitter numericStore, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
 {
 
     /// <summary>How a READ arm holds §2023:9.1.13.6 GR4b's '34' verdict in its own control state, the one part of
@@ -98,7 +98,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     {
         if (io.VaryingDepending(file) is not { } dep) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        return arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        return numericStore.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>Whether <paramref name="file"/> has a RELATIVE KEY item <see cref="EmitRelativeKeyStore"/> stores into.</summary>
@@ -114,7 +114,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     {
         if (file.Organization != FileOrganization.Relative || places.RelativeKeyOf(file) is not { } rkPlace) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        return arith.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        return numericStore.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>READ file [INTO x] [AT END …][NOT AT END …] (ISO §2023:14.9.30): on success the record image is

@@ -808,7 +808,7 @@ public sealed record PicInfo(
             : Signed;
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
-    /// <c>ArithmeticEmitter.ScaleOf</c> and the
+    /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
     /// picture's digits right of '.' (<see cref="Scale"/> — the analyzer set it; there is no mask); a masked

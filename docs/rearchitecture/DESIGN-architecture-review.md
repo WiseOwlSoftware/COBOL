@@ -1988,7 +1988,7 @@ and a type per arm family would split the order the table exists to state.
 above designs: `ArithmeticEmitter` and `KeyedConnector`, which the measurement lists by size, and `MetadataRepositoryProvider`,
 which is under its line. Each entry was read from the members at the tree its notes name. The decision record kb/Work PB7106 lists each entry's step notes.
 
-**(22) `WiseOwl.Cobol.Lowering.Verbs.ArithmeticEmitter`** (one file, with the enum `StoreNarrowing` beside it).
+**(22) `WiseOwl.Cobol.Lowering.Verbs.ArithmeticEmitter`** (a partial class over four files when the review read it).
 *Responsibilities, from the members.* Four, layered, and the standard draws the same lines (§2023:14.7.5, the SIZE ERROR
 phrase and the size error condition; §2023:14.7.7, the arithmetic statements; then one clause per statement): the
 statements' bodies (`EmitInPlace`, `StoreInPlace`, `EmitGiving`, `EmitMultiplyGiving`, `EmitDivide`, `EmitCompute`,
@@ -2000,17 +2000,18 @@ placed in an intermediate data item", §2023:14.7.7 GR4); DIVIDE REMAINDER with 
 `FloatEditedSubsidiary`, `BinaryFloatSubsidiary`: §2023:14.9.12.4 GR6), the one body with carrier lanes and an edition
 switch of its own; the size-error scope (both `EmitArith`, `WriteSizeCatches`, `GuardedStore`, `ReceiverStore`,
 `KeepsOnProhibitedInexact`, `EmitProhibitedInexactKeep`, `TakenBy`), which writes the statement scratch of `EcState`; and
-the numeric store (`StoreArith`, `Narrow`, `NarrowingOf`, `LongDigits`, `BwzFlag`, `ScaleOf`), which reads that scratch and
-nothing else of the scope. Nine emitters that are no arithmetic statement take the whole type only to call `StoreArith`,
-the MOVE path reads the statics, and the report writer calls the keep. `EditCfg` is a private forwarder of
-`EmitContext.EditCfg`.
+the numeric store (`StoreArith`, the landing of each receiver category, `ScaleOf`), which reads that scratch and
+nothing else of the scope. Eight emitters that are no arithmetic statement take the whole type only to call `StoreArith`,
+and the report writer calls the keep.
 *Target types,* in `Lowering/Verbs/` (`lowering`): `NumericStoreEmitter` (the store and its facts; over `EmitContext`,
-`NumericRenderer`, `EcState`), with `StoreNarrowing` in a file of its own; `SizeErrorScope` (the two-phase shape, the
+`NumericRenderer`, `EcState`; it reads the statement scratch `EcState.SizeScope`, the two-phase shape the statement being built stands in, to
+choose the checked landing; `StoreArith` opens the arithmetic family's scope for a verb that is no arithmetic statement, and
+`StoreNodes` builds in the scope its caller has open, a receiver's object-property accessors included); `SizeErrorScope` (the two-phase shape, the
 guarded receiver store, the unchecked PROHIBITED keep and the REMAINDER store gated on the statement's flag; over
 `EmitContext`, `EcState`, `EcEmitter`, `ReceiverBracketEmitter`, `DebugTriggerEmitter`, `IStatementSink`);
 `DivideRemainderEmitter` (the statement and the subsidiary family); `ArithmeticEmitter` keeps ADD, SUBTRACT, MULTIPLY,
-DIVIDE and COMPUTE and holds none of the scope's five collaborators. `EditCfg` is deleted: its callers ask the context.
-*Seams:* `NumericStoreEmitter.StoreArith(Place, NumX, CobolRounding)` and its statics; `SizeErrorScope.EmitArith(…)`,
+DIVIDE and COMPUTE and holds none of the scope's five collaborators.
+*Seams:* `NumericStoreEmitter.StoreArith(Place, NumX, CobolRounding)`, `StoreNodes` (same parameters) and the static `ScaleOf(Place)`; `SizeErrorScope.EmitArith(…)`,
 `GuardedStore(…)`, `GatedStore(…)`, `TakenBy(bool)` and the static `EmitProhibitedInexactKeep(…)`, the scope taking each
 store as a delegate and naming neither the store nor the statements' emitter;
 `DivideRemainderEmitter.EmitDivideRemainder(BoundDivideRemainder)`, which asks `ArithmeticEmitter.FinalQuotient` and
@@ -2022,8 +2023,8 @@ that row.
 *Not cut further.* `EmitComputeBoolean` shares no member with the numeric bodies, but it is one format of COMPUTE, two
 members with no state; a second statement that stores a boolean expression would be the reason to give them a type.
 *Proof:* §4.
-*In flight:* the NumX re-model of §8.5 rewrites `Snapshot`'s carrier switch and the store's landings, and the emit-tree
-conversion of the numeric MOVE (kb/Work PB6886) reads `NarrowingOf`; each lands in the type its subject names.
+*In flight:* the NumX re-model of §8.5 rewrites `Snapshot`'s carrier switch and the store's landings; each lands in the type
+its subject names.
 
 **(23) `WiseOwl.Cobol.Runtime.IO.KeyedConnector`** (one file, with the enum `KeyedAccess`; the abstract base of
 `RelativeConnector` and `IndexedConnector`). *Responsibilities, from the members.* The access mode and the record rules
