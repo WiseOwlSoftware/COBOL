@@ -10,10 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> EXCEPTION-FILE-N returns a national character string that is
-      *> the I-O status value and file-name of the file connector
-      *> associated with the last exception status; by
+      *> EXCEPTION-FILE-N returns ... the I-O status value and file-name
+      *> of the file connector, if any, associated with the last
+      *> exception status; last status set only with checking on; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXFN.
        ENVIRONMENT DIVISION.
@@ -34,11 +35,7 @@
        IO-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON INFILE.
        IO-ERR-PARA.
-           MOVE FUNCTION EXCEPTION-FILE-N TO WS-EXC.
-       END DECLARATIVES.
-       MAIN-LOGIC SECTION.
-       MAIN-PARA.
-           OPEN INPUT INFILE
+           MOVE FUNCTION EXCEPTION-FILE-N TO WS-EXC
            DISPLAY WS-STAT
            IF WS-EXC(1:2) = N"35"
                DISPLAY "STATUS OK"
@@ -50,4 +47,10 @@
            ELSE
                DISPLAY "NAME BAD"
            END-IF
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-LOGIC SECTION.
+       MAIN-PARA.
+           OPEN INPUT INFILE
+           DISPLAY "NO DECLARATIVE"
            STOP RUN.

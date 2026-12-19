@@ -11,10 +11,42 @@
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
       *> test WRONG: Currency symbols match if and only if the
-      *> corresponding currency strings are the same. A CALL through a
-      *> prototype is Format 3: CALL [literal-1] AS
-      *> program-prototype-name-1; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> corresponding currency strings are the same. Both MONEY-T
+      *> declarations use "EUR", so the types are equivalent and the
+      *> CALL is valid; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSUB IS PROTOTYPE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 MONEY-T TYPEDEF STRONG.
+          05 M-AMT PIC U999.
+       LINKAGE SECTION.
+       01 P TYPE MONEY-T.
+       PROCEDURE DIVISION USING P.
+       END PROGRAM CURSUB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURMATCH.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       REPOSITORY.
+           PROGRAM CURSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 MONEY-T TYPEDEF STRONG.
+          05 M-AMT PIC U999.
+       01 W TYPE MONEY-T.
+       PROCEDURE DIVISION.
+           CALL CURSUB USING W
+           DISPLAY "[" M-AMT OF W "]"
+           STOP RUN.
+       END PROGRAM CURMATCH.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURSUB.
        ENVIRONMENT DIVISION.
@@ -31,21 +63,3 @@
            MOVE 42 TO M-AMT OF P
            GOBACK.
        END PROGRAM CURSUB.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURMATCH.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
-       REPOSITORY.
-           PROGRAM CURSUB.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 MONEY-T TYPEDEF STRONG.
-          05 M-AMT PIC U999.
-       01 W TYPE MONEY-T.
-       PROCEDURE DIVISION.
-           CALL "CURSUB" AS CURSUB USING W
-           DISPLAY "[" M-AMT OF W "]"
-           STOP RUN.
-       END PROGRAM CURMATCH.

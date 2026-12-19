@@ -9,11 +9,11 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 14.8.4.2 SR11: BY REFERENCE identifier-2 shall be neither a
-      *> strongly-typed group item nor a data item of class object or
-      *> pointer (Formats 1 and 2); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: Per
+      *> the settled audit, REPOSITORY PROGRAM SUBP must name a program
+      *> defined earlier in the compilation group, so SUBP must precede
+      *> MAINP; SR2 then holds since both use IFACE; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IFACE.
        PROCEDURE DIVISION.
@@ -22,6 +22,23 @@
        PROCEDURE DIVISION.
        END METHOD PING.
        END INTERFACE IFACE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE IFACE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LS-OBJ USAGE OBJECT REFERENCE IFACE.
+       PROCEDURE DIVISION USING LS-OBJ.
+           IF LS-OBJ = NULL
+               DISPLAY "CALLEE GOT NULL"
+           ELSE
+               DISPLAY "CALLEE GOT OBJECT"
+           END-IF
+           GOBACK.
+       END PROGRAM SUBP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
@@ -42,20 +59,3 @@
            END-IF
            STOP RUN.
        END PROGRAM MAINP.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           INTERFACE IFACE.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LS-OBJ USAGE OBJECT REFERENCE IFACE.
-       PROCEDURE DIVISION USING LS-OBJ.
-           IF LS-OBJ = NULL
-               DISPLAY "CALLEE GOT NULL"
-           ELSE
-               DISPLAY "CALLEE GOT OBJECT"
-           END-IF
-           GOBACK.
-       END PROGRAM SUBP.

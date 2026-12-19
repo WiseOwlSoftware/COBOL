@@ -10,35 +10,26 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 13.16.2.2 SR1: ANY LENGTH 'may be specified only in an
-      *> elementary level 1 entry in the linkage section of a function,
-      *> of a contained program, or of a method'; by
+      *> 14.8.4.2 SR10 forbids an ANY LENGTH CALL RETURNING item, so
+      *> MIDP's CALL RETURNING L-ARG is invalid. SRL3.4's permitted form
+      *> needs a receiving item without ANY LENGTH; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-ARG PIC X(5) VALUE SPACES.
+       01 W-RES PIC X(5) VALUE SPACES.
        PROCEDURE DIVISION.
-           CALL "MIDP" USING W-ARG
-           DISPLAY "[" W-ARG "]"
+           CALL "SUBP" RETURNING W-RES
+           DISPLAY "[" W-RES "]"
            STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MIDP.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 L-ARG PIC X ANY LENGTH.
-       PROCEDURE DIVISION USING L-ARG.
-           CALL "SUBP" RETURNING L-ARG
-           GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L-RES PIC X ANY LENGTH.
+       01 L-RES PIC X(5).
        PROCEDURE DIVISION RETURNING L-RES.
            MOVE "HELLO" TO L-RES
            GOBACK.
        END PROGRAM SUBP.
-       END PROGRAM MIDP.
        END PROGRAM MAINP.

@@ -10,9 +10,9 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: 14.8.13.2 SR5d: in EXIT ... RAISING identifier-1,
-      *> identifier-1 shall not be a universal object reference; EXC is
-      *> declared USAGE OBJECT REFERENCE with no class; by
+      *> test WRONG: EXIT METHOD RAISING EXC must name a class whose
+      *> declared class is in the header RAISING phrase (14.8.13.2
+      *> SR5a); the header has none, so the test is invalid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
@@ -21,6 +21,18 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GETF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION RETURNING R.
+           SET R TO SELF.
+       END METHOD GETF.
+       END FACTORY.
        IDENTIFICATION DIVISION.
        OBJECT.
        END OBJECT.
@@ -40,9 +52,9 @@
        METHOD-ID. THROW.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 EXC USAGE OBJECT REFERENCE MyExc.
-       PROCEDURE DIVISION.
-           INVOKE MyExc "New" RETURNING EXC
+       01 EXC USAGE OBJECT REFERENCE FACTORY OF MyExc.
+       PROCEDURE DIVISION RAISING MyExc.
+           INVOKE MyExc "GETF" RETURNING EXC
            EXIT METHOD RAISING EXC.
        END METHOD THROW.
        END FACTORY.

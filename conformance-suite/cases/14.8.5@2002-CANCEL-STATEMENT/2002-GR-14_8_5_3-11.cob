@@ -9,15 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR11: if a program-pointer has been set to point
-      *> to the program to be canceled, the result of referencing the
-      *> program-pointer in a subsequent CALL statement is undefined;
-      *> what the text leaves to the implementor, which this test does
-      *> not show: GR11 'the result ... is undefined' leaves open what a
-      *> CALL through a pre-CANCEL pointer does. The test also uses SET
-      *> PP TO ENTRY (ENTRY is not a 2002 word; use ADDRESS OF PROGRAM)
-      *> and DISPLAYs unedited CNT (undefined: §2002:B.2 item 4); by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.4.2.12.3 GR2: the address is that of the outermost program
+      *> named by its PROGRAM-ID; a contained SUBP cannot be located, so
+      *> PP is NULL and CALL PP fails; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -33,6 +28,7 @@
            CALL PP
            DISPLAY "DONE"
            STOP RUN.
+       END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
@@ -45,4 +41,3 @@
            DISPLAY "COUNT " ED
            EXIT PROGRAM.
        END PROGRAM SUBP.
-       END PROGRAM MAINP.

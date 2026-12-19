@@ -9,10 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
-      *> program-address-identifier is ADDRESS OF PROGRAM {identifier-1
-      *> | literal-1 | program-prototype-name-1}; the program-name goes
-      *> in a literal, so a bare SUBP names no item; by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.4.2.12.3 GR2: 'For a COBOL program, the address is that of
+      *> the outermost program identified by the externalized
+      *> program-name'; contained SUBP gives NULL (GR4); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -25,13 +25,13 @@
                DISPLAY "NULL"
            ELSE
                DISPLAY "SET"
+               CALL PP
            END-IF
-           CALL PP
            STOP RUN.
+       END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        PROCEDURE DIVISION.
            DISPLAY "IN SUBP"
            EXIT PROGRAM.
        END PROGRAM SUBP.
-       END PROGRAM MAINP.

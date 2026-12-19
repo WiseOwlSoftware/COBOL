@@ -9,19 +9,30 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 12.2.7.2 SR14: a program-specifier names a prototype or a
-      *> program defined previously; 'CALL UNIVSUB' without AS reads
-      *> UNIVSUB as identifier-1, a data item; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: A
+      *> Format 1 CALL shall pass no object reference BY REFERENCE
+      *> (14.8.4.2 SR11). The prototype CALL is admitted under 14.7.1,
+      *> which requires a universal argument for a universal parameter;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNIVSUB IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 OBJ-PARM USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING BY REFERENCE OBJ-PARM.
+       END PROGRAM UNIVSUB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UNIVREF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM UNIVSUB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OBJ-ARG USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            SET OBJ-ARG TO NULL
-           CALL "UNIVSUB" USING BY REFERENCE OBJ-ARG
+           CALL "UNIVSUB" AS UNIVSUB USING BY REFERENCE OBJ-ARG
            IF OBJ-ARG = NULL
                DISPLAY "DONE"
            ELSE

@@ -10,10 +10,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Format 3 of the USE statement ('USE AFTER EXCEPTION
-      *> CONDITION') has no GLOBAL phrase; GLOBAL exists only in Formats
-      *> 1 and 2, so the program's USE GLOBAL ... CONDITION is invalid;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: Table 14 row 18: EC-FLOW-GLOBAL-GOBACK Fatal,
+      *> GOBACK in a global declarative; but GOBACK shall not be
+      *> specified in a declarative whose USE has GLOBAL (14.8.17.2
+      *> SR1); by scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -40,8 +40,7 @@
        GLOBAL-ERR SECTION.
            USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON INFILE.
        GE-1.
-           DISPLAY "IN GLOBAL DECL"
-           GOBACK.
+           DISPLAY "IN GLOBAL DECL".
        END DECLARATIVES.
        MID-SECT SECTION.
        MID-PARA.

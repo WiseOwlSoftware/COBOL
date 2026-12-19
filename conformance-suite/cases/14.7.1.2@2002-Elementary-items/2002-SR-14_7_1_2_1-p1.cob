@@ -10,10 +10,23 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 14.8.4.2 SR11: a BY REFERENCE identifier in a Format 1 CALL
-      *> 'shall be neither ... nor a data item of class object or
-      *> pointer'. Only a program-prototype CALL may pass it; by
+      *> Formal parameter and argument are both universal object
+      *> references, as the rule allows. But REPOSITORY names SUBPRG
+      *> before any definition of it, so the program must come first; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPRG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LS-REF USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING BY REFERENCE LS-REF.
+           IF LS-REF = NULL
+               DISPLAY "SUB GOT NULL"
+           ELSE
+               DISPLAY "SUB GOT OBJECT"
+           END-IF
+           GOBACK.
+       END PROGRAM SUBPRG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPRG.
        ENVIRONMENT DIVISION.
@@ -33,16 +46,3 @@
            END-IF
            STOP RUN.
        END PROGRAM MAINPRG.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPRG.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LS-REF USAGE OBJECT REFERENCE.
-       PROCEDURE DIVISION USING BY REFERENCE LS-REF.
-           IF LS-REF = NULL
-               DISPLAY "SUB GOT NULL"
-           ELSE
-               DISPLAY "SUB GOT OBJECT"
-           END-IF
-           GOBACK.
-       END PROGRAM SUBPRG.

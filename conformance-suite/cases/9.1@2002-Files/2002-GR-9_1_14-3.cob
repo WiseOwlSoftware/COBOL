@@ -9,11 +9,11 @@
       *> translate and run at 2002 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test WRONG: 14.8.26.2 SR6:
-      *> if the ALL phrase is specified on the OPEN statement, the LOCK
-      *> MODE clause shall be specified in the file control entry for
-      *> file-name-1; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> PB7257), its verdict on the earlier test WRONG: 12.3.4.8.3 GR4:
+      *> 'If the AUTOMATIC phrase is specified... Records are locked
+      *> when any READ statement is executed.' READ FB of the record FA
+      *> locked gets status 51, not 00; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHRALL.
        ENVIRONMENT DIVISION.
@@ -24,11 +24,11 @@
                FILE STATUS IS ST-W.
            SELECT FA ASSIGN TO "SHRTEST"
                ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
+               LOCK MODE IS MANUAL
                FILE STATUS IS ST-A.
            SELECT FB ASSIGN TO "SHRTEST"
                ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
+               LOCK MODE IS MANUAL
                FILE STATUS IS ST-B.
        DATA DIVISION.
        FILE SECTION.

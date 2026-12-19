@@ -10,9 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 13.4.2 SR1: working-storage 'may be specified only in a factory
-      *> definition or an instance definition, but not in a method
-      *> definition.' GR2: resumption point is next statement; by
+      *> 14.8.28.3 GR3b: RAISE with no applicable declarative in its own
+      *> source element acts as CONTINUE, so BOOM returns normally and
+      *> MAINP's declarative never runs; CAUGHT is not displayed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. MYEXC INHERITS BASE.
@@ -41,8 +41,7 @@
        PROCEDURE DIVISION RETURNING R RAISING MYEXC.
            MOVE 1 TO R
            INVOKE MYEXC "NEW" RETURNING EX
-           RAISE EX
-           EXIT METHOD.
+           EXIT METHOD RAISING EX.
        END METHOD BOOM.
        END FACTORY.
        END CLASS WORKER.
