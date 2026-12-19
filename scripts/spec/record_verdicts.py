@@ -87,10 +87,10 @@ outside that file's anchor space. A record may also carry a `derivation` — §1
 spec-derived test, for a rule with no observable obligation (kb/Work PB386) — and every one of the six bounds the
 owner set on it is checked HERE, by the same predicate `Schema.state_for` asks. All of that is decidable from the
 record, the schema, and the registers the schema names.
-Whether a `code-location` symbol still exists and whether a `test-ref` names a test that is really on disk
-is checked by the C# battery gate `SpecTraceabilityInventoryDriftTests` — deliberately NOT here. That check has to
-keep holding as the tree changes under an already-recorded row, so it belongs to something that runs every build,
-and implementing it in both places would be exactly the duplication CLAUDE.md rule 5 forbids.
+Whether a `conformance:<key>` test-ref names a conformance-suite test that witnesses its row is checked by
+`conformance-suite/harness/generate.py --check` (`_check_store_witnesses`), deliberately NOT here: that check has to keep
+holding as the tree changes under an already-recorded row, so it belongs to the check every change runs (`GATE`, printed
+after a recording).
 See `scripts/spec/inventory_schema.py` for the full division of labour.
 """
 from __future__ import annotations
@@ -148,17 +148,10 @@ def withdrawal_errors(records: list[tuple[pathlib.Path, int, dict]], catalog: di
             bad.append(f"{where}: the store holds no record of '{rid}': a withdrawal of nothing")
     return bad
 
-# ⛔ THE PRINTED GATE CARRIES ITS OWN POPULATION GUARD. This constant is never executed here —
-# it is an instruction handed to a HUMAN — but the hazard travels with the text: vstest answers a filter that
-# matches nothing with a PASSING run of zero tests, so if `SpecTraceabilityInventoryDriftTests` is renamed or
-# partitioned, the operator who pastes this line sees a green that proves nothing about the rows just recorded.
-# The guard is the same one the two regenerators and the CI legs call — one rule, one
-# place — so the two lines below fail loudly instead. The run itself is SCRUBBED: a gate leg
-# handshake or a VSTest*/RunSettingsFilePath variable left in the operator's shell would narrow it further.
-GATE_FILTER = "FullyQualifiedName~SpecTraceabilityInventory"
-GATE_PROJECT = "tests/WiseOwl.Cobol.Tests.RepoDrift"   # SpecTraceabilityInventoryDriftTests (kb/Work PB5230)
-GATE = (f'python scripts/filter_population.py --filter "{GATE_FILTER}" --filtered {GATE_PROJECT} --allow-build\n'
-        f'    python scripts/test_population.py scrubbed dotnet test {GATE_PROJECT} --filter "{GATE_FILTER}"')
+# THE PRINTED CHECK. This constant is never executed here: it is the instruction handed to the operator after a
+# recording. `generate.py --check` is what reads the store's references back: each `conformance:<key>` test-ref must name
+# a conformance-suite test that witnesses the row (`_check_store_witnesses`), and the tree is RED until it does.
+GATE = "python conformance-suite/harness/generate.py --check"
 
 
 def read_batch(path: pathlib.Path) -> list[dict]:
@@ -667,7 +660,7 @@ def main() -> int:
         written = write_store(fresh.values(), inventory_dir(older))
         print(f"{older.year} change records: {len(restamped)} re-pointed or re-stamped, {len(sent)} quote carved text "
               f"and go to adjudication (STALE){': ' + ', '.join(sent) if sent else ''}; wrote {written} file(s)")
-    print(f"⛔ NOW RUN THE GATE — it is what checks that these references actually resolve:\n    {GATE}")
+    print(f"⛔ NOW RUN THE CHECK — it is what reads these references back:\n    {GATE}")
     return 0
 
 
