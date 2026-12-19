@@ -10,36 +10,56 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-internal sealed partial class ArithmeticEmitter
+/// <summary>
+/// ⛔ DIVIDE ... REMAINDER AND ITS SUBSIDIARY QUOTIENT (ISO §2023:14.9.12.4 GR6, GR7; §1985:VI.6.11.4 GR6): the statement's body, the shape of identifier-3 under
+/// truncation (<see cref="SubsidiaryShapeOf"/>), the native and the carried lane, the subsidiary quotient of each form of identifier-3, the exact-sender test and the
+/// 1985 sign rule (<see cref="UnsignedSubsidiary"/>). The quotient is the one <see cref="ArithmeticEmitter.FinalQuotient"/> forms for DIVIDE ... GIVING too, and every
+/// held sender is <see cref="ArithmeticEmitter.Snapshot"/>'s: the dependency runs from this emitter to the statements' emitter, never back
+/// (DESIGN-architecture-review §8.3 (22)).
+/// </summary>
+internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, SizeErrorScope scope, NumericStoreEmitter store)
 {
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
+
+    private EmitBuilder B => ctx.NodeBuilder;
+    private NumNodes K => new(B);
+
+    private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
+    private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
+    private EmitExpr Mode(CobolRounding mode) => B.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
+    private EmitExpr Str(string? value) => B.Constant(Text, value);
+    private EmitExpr Flag(bool value) => B.Constant(Bool, value);
+
     /// <summary><c>DIVIDE … GIVING q REMAINDER r</c> (ISO §2023:14.9.12.4 GR6 and GR7): the remainder is defined from the
     /// INTERMEDIATE quotient TRUNCATED into identifier-3's SHAPE (<see cref="SubsidiaryShapeOf"/>) - even when the stored
     /// quotient is ROUNDED - as <c>remainder = dividend − (subsidiary quotient × divisor)</c>; the subtraction aligns
     /// scales exactly. The quotient stores with its OWN rounding (recomputed at the receiver's mode when not truncation),
-    /// formed by the very <see cref="FinalQuotient"/> the statement without REMAINDER stores.
+    /// formed by the very <see cref="ArithmeticEmitter.FinalQuotient"/> the statement without REMAINDER stores.
     /// <para>⛔ ONE KERNEL PER LANE, AND THE SDIDI LANE'S IS THE SDIDI'S. GR1 makes the quotient "the
     /// result of the arithmetic expression (dividend / divisor)" under standard-decimal arithmetic and GR7 makes the
     /// remainder "(dividend - (subsidiary-quotient * divisor))", both SDIDI expressions, and GR6 c) derives the
     /// subsidiary quotient from THAT quotient by truncation. The SDIDI lane forms the quotient, the subsidiary quotient and the remainder on
     /// <c>CobolDec</c>, from the OPERANDS as they are (<see cref="NumericRenderer.DecOperandNode"/> lifts each); the native
     /// lane keeps the exact Int128 kernel for two scaled operands and a FIXED-POINT identifier-3, whose intermediate range
-    /// is checked (§2023:14.7.5 5)), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>).
+    /// is checked (§2023:14.7.5 case 5), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>).
     /// A FLOATING-POINT identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
     /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/>.</para></summary>
     public ImmutableArray<EmitStmt> EmitDivideRemainder(BoundDivideRemainder d)
-        => EmitArith(d.SizeError, ise =>
+        => scope.EmitArith(d.SizeError, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
             // The senders render FOR the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the ONE
             // context rule, ReceiverContext.Of, so a floating-point numeric-edited identifier-3 is flagged as such and
             // a nested quotient in an operand is not cut at its mask's working-scale hint.
-            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, TakenBy(ise));
+            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, scope.TakenBy(ise));
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
-                run.Add(Snapshot(num.Render(d.Dividend, rcv, keepWide: true), out var heldDividend));
-                run.Add(Snapshot(num.Render(d.Divisor, rcv, keepWide: true), out var heldDivisor));
+                run.Add(arith.Snapshot(num.Render(d.Dividend, rcv, keepWide: true), out var heldDividend));
+                run.Add(arith.Snapshot(num.Render(d.Divisor, rcv, keepWide: true), out var heldDivisor));
                 run.AddRange(CarriedSubsidiaryQuotient(d, heldDividend, heldDivisor, ise, shape, out quotients));
             }
             else run.AddRange(NativeSubsidiaryQuotient(d, rcv, ise, shape, out quotients));
@@ -52,28 +72,12 @@ internal sealed partial class ArithmeticEmitter
                 num.Combine(subsidiary, "*", divisor, rcv, keepWide: true), rcv);   // GR7: dividend − subsidiaryQuotient × divisor
             // The quotient STORE sees the whole quotient, so an over-wide one meets ITS size error (§2023:14.7.5) and takes the
             // statement's disposition there.
-            run.AddRange(GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
-            // GR6c stores identifier-4 only "if the size error condition is not raised": under a SIZE ERROR phrase (ON, NOT
-            // or both, kb/Work PB3989's one disposition for every [NOT] SIZE ERROR statement) or EC-SIZE checking the store
-            // is gated on the statement's flag, so the quotient's size error leaves the remainder untouched. With checking
-            // NOT enabled and no phrase, the size error condition is §2023:14.6.13.1.3 GR8's, whose receivers are the
-            // implementor's: docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2 (libcob cob_div_quotient /
-            // cob_div_remainder), which stores the remainder whatever the quotient met, formed from the quotient truncated
-            // at identifier-3's scale with every integer digit (SubsidiaryShape). A zero divisor raises
-            // before either store and leaves both.
-            if (ise)
-            {
-                var flag = _scope?.Flag ?? throw new InvalidOperationException("DIVIDE REMAINDER reads the statement's size error flag, which a flagless statement does not declare");
-                var gated = GuardedStore(true, d.Remainder, CobolRounding.Truncation, at => StoreNodes(at, remainder, CobolRounding.Truncation));
-                run.Add(B.If(Not(Load(flag)), B.Block(gated)));
-                // The remainder the quotient's size error left unstored is unchanged (§1985:VI.6.11.4 GR8a), so the debugging section for the item
-                // alone does not follow it (§1985:XV.3.2.4 GR6 c: the statement "causes the content of the data item … to be changed"), unless an
-                // earlier store of the same item succeeded (the quotient's).
-                if (debug.StoreFlagFor(d.Remainder) is { } stored)
-                    run.Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(stored.Ok))), B.Block(Assign(stored.Stored, Flag(false)))));
-            }
-            else
-                run.AddRange(Bracketed(d.Remainder, null, () => StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation)));   // REMAINDER has no ROUNDED phrase
+            run.AddRange(scope.GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => store.StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
+            // GR6c stores identifier-4 only "if the size error condition is not raised" (SizeErrorScope.GatedStore). With checking NOT enabled and
+            // no phrase, docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2 (libcob cob_div_quotient / cob_div_remainder), which stores the remainder
+            // whatever the quotient met, formed from the quotient truncated at identifier-3's scale with every integer digit (SubsidiaryShape). A zero
+            // divisor raises before either store and leaves both. REMAINDER has no ROUNDED phrase.
+            run.AddRange(scope.GatedStore(ise, d.Remainder, at => store.StoreNodes(at, remainder, CobolRounding.Truncation)));
             return run.ToImmutable();
         }, readsFlag: true);
 
@@ -99,7 +103,7 @@ internal sealed partial class ArithmeticEmitter
     /// <summary>⛔ IDENTIFIER-3'S SHAPE UNDER TRUNCATION - the ONE description of what "the same number of digits and the same
     /// decimal point location as the data item referenced by identifier-3" (ISO §2023:14.9.12.4 GR6c) means for each form of
     /// identifier-3. <see cref="SubsidiaryForm.FixedPoint"/> carries <see cref="Scale"/> (the receiver-scale rule,
-    /// <see cref="ScaleOf"/>): the quotient truncated at identifier-3's decimal point location. It carries NO digit cap.
+    /// <see cref="NumericStoreEmitter.ScaleOf"/>): the quotient truncated at identifier-3's decimal point location. It carries NO digit cap.
     /// GR6 c) applies only "If the size error condition is not raised", and then the quotient fits identifier-3, so its
     /// truncation (never further from zero than the stored quotient, whatever the ROUNDED mode) has identifier-3's digits
     /// already. When the quotient DID meet a size error and the remainder is still stored (checking not enabled and no SIZE
@@ -114,7 +118,7 @@ internal sealed partial class ArithmeticEmitter
         { IsFloatEdited: true } pic => new(SubsidiaryForm.FloatEdited, pic),
         { IsFloat: true } pic => new(SubsidiaryForm.BinaryFloat, pic),
         null => new(SubsidiaryForm.FixedPoint, null),
-        { } pic => new(SubsidiaryForm.FixedPoint, pic, ScaleOf(p)),
+        { } pic => new(SubsidiaryForm.FixedPoint, pic, NumericStoreEmitter.ScaleOf(p)),
     };
 
     /// <summary>⛔ THE 1985 SUBSIDIARY QUOTIENT HAS IDENTIFIER-3'S PRESENCE OR ABSENCE OF A SIGN. §1985:VI.6.11.4 GR6
@@ -155,12 +159,12 @@ internal sealed partial class ArithmeticEmitter
         NumX dividendX = num.Render(d.Dividend, rcv, keepWide: true), divisorX = num.Render(d.Divisor, rcv, keepWide: true);
         if (dividendX.Real || dividendX.Dec || dividendX.Wide || dividendX.Exact || divisorX.Real || divisorX.Dec || divisorX.Wide || divisorX.Exact)
         {
-            var heldDividend = Snapshot(dividendX, out var carriedDividend);
-            var heldDivisor = Snapshot(divisorX, out var carriedDivisor);
+            var heldDividend = arith.Snapshot(dividendX, out var carriedDividend);
+            var heldDivisor = arith.Snapshot(divisorX, out var carriedDivisor);
             return [heldDividend, heldDivisor, .. CarriedSubsidiaryQuotient(d, carriedDividend, carriedDivisor, ise, shape, out quotients)];
         }
-        var dividendHeld = Snapshot(NumericRenderer.DeU(dividendX), out var dividend);
-        var divisorHeld = Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
+        var dividendHeld = arith.Snapshot(NumericRenderer.DeU(dividendX), out var dividend);
+        var divisorHeld = arith.Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
         // The SUBSIDIARY quotient is the quotient truncated at the GIVING receiver's scale (ISO §2023:14.9.12.4 GR6c);
         // SubsidiaryShape says why it carries no digit cap). It is also the stored quotient under TRUNCATION.
         var qt = NewLocal(ctx.Names.Next(NameStems.Quotient), Wide);
@@ -177,7 +181,7 @@ internal sealed partial class ArithmeticEmitter
     /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the STANDARD-DECIMAL lane, for a
     /// FLOATING-POINT identifier-3 in every mode, and for a NATIVE sender that is a binary64 (a
     /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a float literal, a NUMVAL value): the
-    /// quotient is the SAME division the statement without REMAINDER performs, <see cref="FinalQuotient"/> as the final
+    /// quotient is the SAME division the statement without REMAINDER performs, <see cref="ArithmeticEmitter.FinalQuotient"/> as the final
     /// transfer into identifier-3 (§2023:14.9.12.4 GR1): under standard-decimal "the result of the arithmetic expression
     /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape
     /// (§2023:14.9.12.4 GR6c): "a subsidiary quotient is developed that is signed and derived from the quotient by
@@ -198,9 +202,9 @@ internal sealed partial class ArithmeticEmitter
     private ImmutableArray<EmitStmt> CarriedSubsidiaryQuotient(BoundDivideRemainder d, NumX dividend, NumX divisor, bool ise, SubsidiaryShape shape, out Quotients quotients)
     {
         var pic = d.Quotient.Place.Item.Pic;
-        NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, TakenBy(ise)));
+        NumX QuotientAt(CobolRounding mode) => arith.FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, scope.TakenBy(ise)));
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        run.Add(Snapshot(QuotientAt(CobolRounding.Truncation), out var truncated));
+        run.Add(arith.Snapshot(QuotientAt(CobolRounding.Truncation), out var truncated));
         // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (GR6 c) and GR7). The final
         // transfer's quotient is held to the SDIDI's 34 digits, so truncating THAT at identifier-3's scale would keep 34 digits of a quotient
         // that has more: `DIVIDE FUNCTION ABS (A * A * A + 7) BY 1000 GIVING R REMAINDER R2` (a 42-digit quotient, a size error at R with
@@ -210,7 +214,7 @@ internal sealed partial class ArithmeticEmitter
         // cob_div_quotient / cob_div_remainder do (CLAUDE.md rule 1 for §2023:8.8.1.3's latitude).
         NumX subsidiary;
         if (shape.Form == SubsidiaryForm.FixedPoint && TakesExactSubsidiary(dividend, divisor))
-            run.Add(Snapshot(num.ExactSubsidiaryQuotient(dividend, divisor, shape.Scale), out subsidiary));
+            run.Add(arith.Snapshot(num.ExactSubsidiaryQuotient(dividend, divisor, shape.Scale), out subsidiary));
         else
             run.AddRange(shape.Form switch
             {
@@ -256,8 +260,8 @@ internal sealed partial class ArithmeticEmitter
         // (§2023:14.6.13.1.1 NOTE 3: the other name stores the low-order digits, DOC-A.1-70). A scaled quotient
         // is already there.
         if (truncated.Real)
-            return [Snapshot(new NumX(K.FloatToScaled(truncated.Node, truncated.Approximate, qs, CobolRounding.Truncation,
-                (TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
+            return [arith.Snapshot(new NumX(K.FloatToScaled(truncated.Node, truncated.Approximate, qs, CobolRounding.Truncation,
+                (scope.TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
         subsidiary = truncated.Scale == qs ? truncated
             : throw new InvalidOperationException(
                 $"DIVIDE REMAINDER: a final-transfer quotient at scale {truncated.Scale}, not identifier-3's {qs}");
@@ -286,7 +290,7 @@ internal sealed partial class ArithmeticEmitter
     /// standard-decimal expression GR7 gives.</summary>
     private ImmutableArray<EmitStmt> BinaryFloatSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
-        var (entry, _, leading) = FloatResultantEntry(truncated);
+        var (entry, _, _, leading) = K.FloatResultantEntry(truncated);
         var held = B.Call(entry, null, [.. leading, Mode(CobolRounding.Truncation), Flag(pic.IsSingle)]);
         if (truncated.Real)
         {

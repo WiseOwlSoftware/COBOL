@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// table's current occurrences in place with a typed comparer (<c>SortEmitter.Table.cs</c>, DESIGN §8.2).
 /// </summary>
 internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, DispatchState dispatch,
-    SequentialIoEmitter seqIo, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements, DebugTriggerEmitter debug)
+    SequentialIoEmitter seqIo, MoveEmitter move, NumericStoreEmitter numericStore, EcEmitter ec, IStatementSink statements, DebugTriggerEmitter debug)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -478,7 +478,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             {
                 record.Add(b.Commented(b.Do(b.PostIncrement(rn)), "GR15 b) — the n-th record returned is relative record n"));
                 if (places.RelativeKeyOf(output) is { } rknPlace)
-                    record.AddRange(arith.StoreArith(rknPlace, new NumX(b.Load(b.LocalAt(rn)), 0), CobolRounding.Truncation));
+                    record.AddRange(numericStore.StoreArith(rknPlace, new NumX(b.Load(b.LocalAt(rn)), 0), CobolRounding.Truncation));
                 record.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, Key(output), b.Load(b.LocalAt(rn)))));
             }
             // "Each record is written as if a WRITE statement without any optional phrases had been executed"
@@ -926,7 +926,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
                 arm.Add(Tree.Places.WriteGroupLeaves(area, b.Call(RuntimeRefs.CobolSort.LastReturnedSlots, null, Key(rt.File))));
             else arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, b.Load(b.LocalAt(tmp)), b.Load(b.LocalAt(tmp)), b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(rt.File))));
             if (rt.Varying is { Depending: { } dep })   // §2023:13.18.43.4 GR15 — the length restored into DEPENDING
-                arm.AddRange(arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation));
+                arm.AddRange(numericStore.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation));
             // GR5 b) — RETURN then MOVE THE CURRENT RECORD → identifier-1, the move BOUND by
             // MoveBinder.BindIntoPhrase: its sender is the record area sliced to the
             // §2023:13.18.43.4 GR16 byte count through THE SAME builder both READ arms use, and the
