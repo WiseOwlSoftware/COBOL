@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, SR-14.9.51.3-10, GR-14.9.51.4-8, SR-13.4.5.3-3, SR-14.9.51.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - WRITE FILE file-name-1 FROM { identifier-1 | literal-1 }, the FILE alternative of the WRITE
 *> statement (Annex A.4.13 item 2; required from COBOL-2002, §2002:3.1.1).

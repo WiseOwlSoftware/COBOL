@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.1.12.7-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.12.7 GR3 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

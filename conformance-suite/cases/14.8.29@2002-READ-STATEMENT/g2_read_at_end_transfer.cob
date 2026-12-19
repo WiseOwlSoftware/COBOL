@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.29.3-21]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR21 - the at end condition, each arm:
       *> a) "is set to '10' to indicate the at end condition".

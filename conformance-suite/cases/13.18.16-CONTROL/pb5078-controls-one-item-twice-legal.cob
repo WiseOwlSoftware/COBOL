@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.16.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5078 - 1985:XIII.3.7.3 SR2: "Each recurrence of data-name-1 must identify a different data item." (cite.py: OK).
       *> WS-A and WS-A OF WS-G are two spellings of ONE item, so the COBOL-85 CONTROL clause names it twice. COBOL-2002 and later ask

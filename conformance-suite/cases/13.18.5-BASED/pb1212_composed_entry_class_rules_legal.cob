@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.5.3-1, SR-13.18.22.3-4, SR-13.18.22.3-5, 2002-SR-13.16.5.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1212 - the positive twin (compile-only).  13.18.5.3 SR1 bars BASED only from class OBJECT, so `BASED` on an entry whose TYPE is a USAGE POINTER type
       *> (class pointer) is legal; 13.18.22.3 SR4 bars EXTERNAL from class object or pointer, so EXTERNAL on a TYPE of an ordinary group type is legal; and SR5 is satisfied

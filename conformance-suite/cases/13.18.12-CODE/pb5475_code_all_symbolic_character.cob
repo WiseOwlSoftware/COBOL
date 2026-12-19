@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5475, review R1-2. 2023:8.3.3.6.3 SR1: "A figurative
       *> constant may be used whenever 'literal' appears in a format",

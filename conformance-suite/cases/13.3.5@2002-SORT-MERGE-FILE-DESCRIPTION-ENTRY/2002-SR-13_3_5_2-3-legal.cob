@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.3.5.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.3.5.2 SR3 (Sort-merge file description entry). An
       *> output test: the program must translate and run at 2002 and

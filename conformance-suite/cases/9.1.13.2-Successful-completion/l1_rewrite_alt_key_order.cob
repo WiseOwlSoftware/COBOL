@@ -4,7 +4,6 @@
       *>    GR-14.9.35.4-24]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.35.4 GR24 - a REWRITE repositions the record in the
       *> duplicate sets of the alternate keys it CHANGED, and in no

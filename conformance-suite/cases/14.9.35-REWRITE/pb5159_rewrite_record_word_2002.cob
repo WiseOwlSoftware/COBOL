@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.35.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5159 - the optional word RECORD after REWRITE's record-name. §2023:14.9.35.2 prints
       *> REWRITE {record-name-1 | FILE file-name-1} RECORD [FROM ...], RECORD not underlined (the ISO/IEC 1989:2002

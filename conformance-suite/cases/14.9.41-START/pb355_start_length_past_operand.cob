@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-13, GR-14.9.41.4-17]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> !! START'S TEMPORARY KEY AREA IS CUT OUT OF THE RECORD AREA
       *> (kb/Work PB355). ISO 1989:2023 14.9.41.4 GR17 a): "The

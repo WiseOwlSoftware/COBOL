@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.14.3-7, GR-13.18.28.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5251. §2023:13.18.14.3 SR7: absolute items "not in
       *> increasing numerical order shall be subject to a different

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.53.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.53.3 GR10 (SYNCHRONIZED clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

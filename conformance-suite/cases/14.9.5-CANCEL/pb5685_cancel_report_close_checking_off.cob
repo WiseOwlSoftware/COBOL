@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed

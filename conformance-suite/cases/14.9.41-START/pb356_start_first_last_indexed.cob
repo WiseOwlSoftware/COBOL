@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.41.4 GR18 and GR19 - START FIRST / START LAST on an
       *> INDEXED file, and the KEY OF REFERENCE they leave behind.

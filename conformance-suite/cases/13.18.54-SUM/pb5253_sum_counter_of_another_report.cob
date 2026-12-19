@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5253. §2023:13.18.54.3 SR4g (from §2002:13.16.52.2
       *> SR3 g)): "If data-name-1 specifies an entry in a different

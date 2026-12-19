@@ -4,7 +4,6 @@
 *>    2002-SR-13.16.61.2-26, 2002-GR-13.16.61.3-19]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> THE EARLIEST EDITION AT WHICH THE OPERAND LIST CAN EXIST (kb/Work PB506).
       *> ISO §2023:13.18.63.3 SR35 (VALUE) and §2023:13.18.53.3 SR6 (SOURCE) carry no version proviso, and Annex E lists no

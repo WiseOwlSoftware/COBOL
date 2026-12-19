@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.37.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.16.3 SR1: "A report group entry must not contain a NEXT GROUP clause unless the description of that
       *> report group contains at least one LINE NUMBER clause." (cite.py: OK). The control footing has NEXT GROUP PLUS 1 and no LINE NUMBER

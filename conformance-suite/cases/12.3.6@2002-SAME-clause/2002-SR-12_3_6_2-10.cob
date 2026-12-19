@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.6.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.6.2 SR10 (SAME clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

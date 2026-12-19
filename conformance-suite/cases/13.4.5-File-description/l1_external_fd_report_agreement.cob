@@ -3,7 +3,6 @@
 *> rules: [GR-13.4.5.4-2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.4.5.4 GR2e — two programs' EXTERNAL report FDs, both with a REPORT clause, share one connector
       *> RULE (§2023:13.4.5.4 GR2e, cite.py OK): "If any of the file

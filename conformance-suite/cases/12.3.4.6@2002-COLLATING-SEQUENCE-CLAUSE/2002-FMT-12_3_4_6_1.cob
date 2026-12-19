@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-12.3.4.6.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.1 (COLLATING SEQUENCE clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

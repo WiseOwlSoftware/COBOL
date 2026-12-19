@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-11]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5116 - the 2002 forms of the TYPE clause's control operand: omitted (§2023:13.18.57.3 SR11,
       *> "Following CONTROL HEADING or CONTROL FOOTING, data-name-1, data-name-2, or FINAL may be omitted only if the

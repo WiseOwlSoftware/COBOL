@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-8]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - WRITE FILE ... FROM on a file in a SAME RECORD AREA clause. §2002:14.8.47.3 GR5 makes the statement
 *> MOVE identifier-1 TO implicit-record-1 then WRITE implicit-record-1, "where implicit-record-1 refers to the record

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.49.3-5]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.3 SR5 — "The files implicitly or explicitly referenced in the USE statement
       *> need not all have the same organization or access." The rule is headed FORMATS 1 AND 3;

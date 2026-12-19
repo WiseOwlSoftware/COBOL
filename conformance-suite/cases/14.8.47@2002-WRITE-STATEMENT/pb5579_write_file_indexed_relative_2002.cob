@@ -3,7 +3,6 @@
 *> rules: [2002-SR-14.8.47.2-3, 2002-GR-14.8.47.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - (the 2002 twin of pb5579_write_file_indexed_relative: one program, the 2002 rules it witnesses) - WRITE FILE file-name-1 FROM ... on an INDEXED and a RELATIVE file, the printed Format 2
 *> (random) of §2002:14.8.47.1 and §2023:14.9.51.2, which carries the same `{ record-name-1 | FILE file-name-1 }`

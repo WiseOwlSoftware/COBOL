@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR2 - the record released by a WRITE stays
       *>   available in the record area of a file named in a SAME

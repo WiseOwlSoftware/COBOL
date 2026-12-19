@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.37.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.3 GR8 - "If the KEY phrase is omitted, the
       *> START statement behaves as though KEY IS EQUAL TO data-name-1

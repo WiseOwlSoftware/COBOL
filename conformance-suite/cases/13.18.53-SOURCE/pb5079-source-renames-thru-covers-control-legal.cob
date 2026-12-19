@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.53.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 review R1-1 - 1985:XIII.3.20.3 SR5 c: a renaming of any part of a control data item. WS-R renames
       *> WS-F1 THRU WS-F3, a span that holds the control WS-KEY between its ends. COBOL-2002 and later carry no such rule.

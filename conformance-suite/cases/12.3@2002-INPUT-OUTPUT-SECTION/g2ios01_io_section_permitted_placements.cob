@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.2 SR1 - the input-output section in each of the four
       *> source elements that may hold one: a function definition, a

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5337 - the sole detail a GENERATE report-name PROCESSES adds its entries into the SUM counters that name them.
       *> §2023:14.9.16.4 GR2 (cite.py: OK): summary reporting is "the same processing as for a GENERATE data-name statement for the

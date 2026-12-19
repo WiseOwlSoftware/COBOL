@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6276 -- §2023:13.18.51.3 SR1 (cite.py --check) "A SELECT WHEN clause may be specified only at the 01 level of a record
 *> description entry in the file, linkage, local-storage, or working-storage section." and §2023:13.18.51.4 GR2 "SELECT WHEN clauses of record

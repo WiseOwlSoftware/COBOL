@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.4.8.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.8.2 SR1 (LOCK MODE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

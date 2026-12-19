@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.3.4.10.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.10.3 GR4 (PADDING CHARACTER clause). An output
       *> test: the program must translate and run at 2002 and DISPLAY

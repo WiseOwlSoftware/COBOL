@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, GR-14.9.27.4-26, DOC-A.1-73, 2002-GR-12.3.4.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.27.4 GR26 -> §2023:12.4.5.3 GR3b at the phrase's INTRODUCING edition, 2002. The ASSIGN
       *> clause's USING phrase (dynamic file assignment, §2023:9.1.21) is honoured at --std 2002 exactly as at 2023:

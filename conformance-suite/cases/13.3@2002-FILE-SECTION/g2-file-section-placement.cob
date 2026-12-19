@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.3.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.3.2 SR1 - "The file section may be specified in a
       *> function definition or a program definition. Within a class

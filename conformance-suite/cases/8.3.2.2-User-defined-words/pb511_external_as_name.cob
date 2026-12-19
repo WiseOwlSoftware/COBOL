@@ -4,7 +4,6 @@
 *>    FMT-13.18.22.2, 2002-GR-13.16.20.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB511AS.

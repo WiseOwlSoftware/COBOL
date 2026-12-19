@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.6.4-1, GR-14.9.30.4-30, GR-14.9.30.4-31]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR30 and GR31 — which key becomes the key of
       *> reference on a Format-2 (random) READ of an indexed file, and

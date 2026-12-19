@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.16.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5078 - 1985:XIII.3.20.3 SR6: "When a GENERATE report-name statement is specified in the Procedure Division, the
       *> corresponding report description entry must include no more than one detail report group." (cite.py: OK). The report holds two

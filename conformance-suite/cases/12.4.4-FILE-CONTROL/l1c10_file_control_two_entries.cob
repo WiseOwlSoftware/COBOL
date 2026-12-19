@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.4.2, 2002-FMT-12.3.3.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.4.2 format — FILE-CONTROL with repeated entries
       *>

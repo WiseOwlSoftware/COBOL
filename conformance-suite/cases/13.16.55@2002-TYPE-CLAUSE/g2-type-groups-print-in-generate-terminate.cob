@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.55.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR5 - "Report groups are printed only during
       *> the execution of a GENERATE or a TERMINATE statement. Detail

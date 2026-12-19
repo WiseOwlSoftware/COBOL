@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.13.2-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.13.2 SR9 (Report group description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY

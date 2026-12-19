@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5078 - 1985:XIII.3.6.3 SR1: "Literal-1 must be a two-character nonnumeric literal." (cite.py: OK).
       *> CODE "A" is one character. COBOL-2002 and later ask only for an alphanumeric literal (2023:13.18.12.3 SR1).

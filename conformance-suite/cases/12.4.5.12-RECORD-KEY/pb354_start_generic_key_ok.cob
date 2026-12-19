@@ -4,7 +4,6 @@
       *>    2002-GR-12.3.4.12.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.41.3 SR6 — the COMPLEMENT of the screen
       *> kb/Work PB354 tightened. SR6 admits data-name-1 that is

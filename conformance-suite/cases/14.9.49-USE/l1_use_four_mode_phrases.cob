@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.49.3-7]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.3 SR7 — "The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified
       *> only once in the declaratives portion of a given procedure division." This is the

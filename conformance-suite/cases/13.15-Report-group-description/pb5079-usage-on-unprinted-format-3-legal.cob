@@ -3,7 +3,6 @@
       *> rules: [SR-13.15.3-11]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.9.3 SR8 a: "If the USAGE clause appears in a format 3 entry, that entry must define a printable
       *> item." (cite.py: OK). TOT has no COLUMN NUMBER clause, so it defines a sum counter and no printable item (1985:XIII.3.11.4 GR1).

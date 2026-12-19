@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.7.5.1.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.7.5.1.3 SR2 (Physical subdivisions of a report). An
       *> output test: the program must translate and run at 2002 and
