@@ -80,6 +80,9 @@ public static partial class ConstructRegistry
                 $"{c.Display} requires COBOL-{c.IntroducedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
             ConstructAvailability.Removed =>
                 $"{c.Display} was removed in COBOL-{c.RemovedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
+            // An archaic element is named so: each edition's text keeps the archaic list apart from the obsolete one
+            // (§2002:3.1.10, §2023:4.2.12 against §2023:4.2.13). COBOL-85 has only the obsolete list.
+            ConstructAvailability.Archaic => $"{c.Display} is archaic as of COBOL-{c.ArchaicIn} — {where} ({citation})",
             _ => $"{c.Display} is obsolete as of COBOL-{c.ObsoleteIn} — {where} ({citation}{edition.Cite("; §1985:I.1.5.2.3", "")})",
         };
         sink.Report(new EditionDiagnostic(verdict.Code, verdict.Severity, c.Id, message, where, citation, verdict.Flag));

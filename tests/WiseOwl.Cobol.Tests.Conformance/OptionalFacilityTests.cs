@@ -27,18 +27,23 @@ public sealed class OptionalFacilityTests
 
     /// <summary>ISO §2023:14.9.50 / ISO/IEC 1989:2002 §14.8.46 — the VALIDATE STATEMENT is implemented, so it compiles with NO
     /// facility warning at the editions that have it: the retired COBOL1580 ("accepted but performs no validation") would be a false statement
-    /// beside a statement that validates. The runtime half is <c>conformance:cases/14.9.50-VALIDATE</c>.</summary>
+    /// beside a statement that validates. The runtime half is <c>conformance:cases/14.9.50-VALIDATE</c>.
+    /// <para>At COBOL-2023 the facility is an obsolete element ("The VALIDATE facility has not been implemented as of the
+    /// writing of this revision", §2023:F.2 item 5), so the one warning there is the obsolete-element flag COBOL0903, which
+    /// the warning mechanism of §2023:4.2.13 issues (kb/Work PB7315).</para></summary>
     [Theory]
-    [InlineData(2002)]
-    [InlineData(2014)]
-    [InlineData(2023)]
-    public void ValidateStatement_CompilesCleanWithoutAFacilityWarning(int edition)
+    [InlineData(2002, false)]
+    [InlineData(2014, false)]
+    [InlineData(2023, true)]
+    public void ValidateStatement_CompilesCleanWithoutAFacilityWarning(int edition, bool obsolete)
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(
             Prologue + "\n           VALIDATE WS-REC.\n           STOP RUN.\n", edition);
         Assert.True(ok, "the VALIDATE statement is provided (kb/Work PB5577), never a compile error: "
             + string.Join("\n", errors));
-        Assert.Empty(warnings);
+        if (obsolete) Assert.Single(warnings, w => w.Contains("COBOL0903") && w.Contains("VALIDATE"));
+        else Assert.Empty(warnings);
+        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1580"));
     }
 
     /// <summary>THE ARM THAT PROVES THE PROBE CAN FAIL. At <c>--std 85</c> VALIDATE is a USER-DEFINED WORD

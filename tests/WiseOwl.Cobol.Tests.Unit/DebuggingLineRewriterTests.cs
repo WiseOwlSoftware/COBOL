@@ -30,7 +30,7 @@ public sealed class DebuggingLineRewriterTests
         if (words is not null) (TokenRetypes.None with { CobolWords = words }).PrimeLexer(lexer, EditionInfo.Latest);
         var stream = new CommonTokenStream(lexer);
         if (hideAll) DebuggingLineRewriter.HideAll(stream);
-        else DebuggingLineRewriter.Rewrite(stream);
+        else DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer);
         return [.. stream.GetTokens()];
     }
 
@@ -154,7 +154,7 @@ public sealed class DebuggingLineRewriterTests
             "PROGRAM-ID. A.", "SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.", D("DISPLAY KEPT."), "END PROGRAM A.",
             "PROGRAM-ID. B.", D("DISPLAY HIDDEN."), "END PROGRAM B."];
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(string.Join("\n", lines) + "\n")));
-        var reading = DebuggingLineRewriter.Rewrite(stream);
+        var reading = DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer);
         Assert.Null(reading.FirstSourceRegionLine);
         var kept = Assert.Single(reading.SourceLines);
         Assert.Equal(CobolLexer.DEBUG_LINE, kept.Type);
@@ -177,7 +177,36 @@ public sealed class DebuggingLineRewriterTests
     {
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(
             string.Join("\n", program.Split('|').Select(l => l == "{D}" ? D("DISPLAY X.") : l)) + "\n")));
-        Assert.Equal(expected, DebuggingLineRewriter.Rewrite(stream).MisplacedLines.Count);
+        Assert.Equal(expected, DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer).MisplacedLines.Count);
+    }
+
+    /// <summary>§2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph"
+    /// (kb/Work PB7450): at 2002 the boundary is that paragraph's end, so a line between SOURCE-COMPUTER and OBJECT-COMPUTER, which
+    /// COBOL-85 refuses, is in its place; a line before SOURCE-COMPUTER, or in a unit with none before its Data or Procedure
+    /// Division, is named; the empty form ends at the next paragraph or the INPUT-OUTPUT SECTION.</summary>
+    [Theory]
+    [InlineData("PROGRAM-ID. P.|{D}|SOURCE-COMPUTER. X WITH DEBUGGING MODE.|OBJECT-COMPUTER. X.|PROCEDURE DIVISION.", 1)]
+    [InlineData("PROGRAM-ID. P.|SOURCE-COMPUTER. X.|{D}|OBJECT-COMPUTER. X.|PROCEDURE DIVISION.", 0)]
+    [InlineData("PROGRAM-ID. P.|SOURCE-COMPUTER. X|{D}|WITH DEBUGGING MODE.|PROCEDURE DIVISION.", 1)]
+    [InlineData("PROGRAM-ID. P.|SOURCE-COMPUTER.|{D}|INPUT-OUTPUT SECTION.|PROCEDURE DIVISION.", 0)]
+    [InlineData("PROGRAM-ID. P.|OBJECT-COMPUTER. X.|{D}|PROCEDURE DIVISION.|{D}", 1)]
+    [InlineData("{D}|PROGRAM-ID. P.|SOURCE-COMPUTER. X.|{D}", 1)]
+    [InlineData("PROGRAM-ID. O.|SOURCE-COMPUTER. X.|PROCEDURE DIVISION.|PROGRAM-ID. I.|{D}|PROCEDURE DIVISION.|END PROGRAM I.|END PROGRAM O.", 0)]
+    public void Rewrite_At2002_NamesTheDebuggingLinesBeforeTheEndOfSourceComputer(string program, int expected)
+    {
+        var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(
+            string.Join("\n", program.Split('|').Select(l => l == "{D}" ? D("DISPLAY X.") : l)) + "\n")));
+        Assert.Equal(expected, DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterSourceComputer).MisplacedLines.Count);
+    }
+
+    /// <summary>An edition without debugging lines (COBOL 2014 on) has no placement rule: the line is the removed construct, and
+    /// nothing is named misplaced.</summary>
+    [Fact]
+    public void Rewrite_WithNoPlacementRule_NamesNoLine()
+    {
+        var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(
+            string.Join("\n", new[] { D("DISPLAY X."), "PROGRAM-ID. P.", "PROCEDURE DIVISION." }) + "\n")));
+        Assert.Empty(DebuggingLineRewriter.Rewrite(stream, placement: null).MisplacedLines);
     }
 
     [Fact]
@@ -193,7 +222,7 @@ public sealed class DebuggingLineRewriterTests
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream("PROGRAM-ID. P.\nSTOP RUN.\n")));
         stream.Fill();
         var before = stream.GetTokens().ToArray();
-        DebuggingLineRewriter.Rewrite(stream);
+        DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer);
         Assert.True(before.SequenceEqual(stream.GetTokens()), "no token object may be replaced when no line is carried");
     }
 
@@ -210,7 +239,7 @@ public sealed class DebuggingLineRewriterTests
         string[] lines = ["PROGRAM-ID. P.", clause ? "SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE." : "SOURCE-COMPUTER. IBM-PC.",
             "MOVE A(1", D("+ 2"), ") TO B."];
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(string.Join("\n", lines) + "\n")));
-        var named = DebuggingLineRewriter.Rewrite(stream).FirstSourceRegionLine;
+        var named = DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer).FirstSourceRegionLine;
         var tokens = stream.GetTokens();
         Assert.Single(tokens, t => t.Type == CobolLexer.DEBUG_LINE);
         Assert.DoesNotContain(tokens, t => t.Type == CobolLexer.DEBUG_LINE_IN_REGION);
@@ -227,7 +256,7 @@ public sealed class DebuggingLineRewriterTests
         string text = string.Join("\n", ["PROGRAM-ID. P.", "SOURCE-COMPUTER. IBM-PC.", D("DISPLAY ONE."), "STOP RUN.",
             "END PROGRAM P.", "PROGRAM-ID. Q.", "SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.", D("DISPLAY TWO."), "STOP RUN."]) + "\n";
         var first = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
-        var reading = DebuggingLineRewriter.Rewrite(first);
+        var reading = DebuggingLineRewriter.Rewrite(first, DebuggingLinePlacement.AfterObjectComputer);
         var hidden = reading.HiddenLines;
         Assert.Equal([3], hidden.Select(t => t.Line));
         Assert.Equal([8], reading.SourceLines.Select(t => t.Line));
@@ -235,7 +264,7 @@ public sealed class DebuggingLineRewriterTests
         string blanked = DebuggingLineRewriter.WithCarriersBlanked(text, hidden);
         Assert.Equal(text.Length, blanked.Length);
         var second = new CommonTokenStream(new CobolLexer(new AntlrInputStream(blanked)));
-        Assert.Equal([8], DebuggingLineRewriter.Rewrite(second).SourceLines.Select(t => t.Line));                                      // only the other unit's line still carries a marker
+        Assert.Equal([8], DebuggingLineRewriter.Rewrite(second, DebuggingLinePlacement.AfterObjectComputer).SourceLines.Select(t => t.Line));                                      // only the other unit's line still carries a marker
         Assert.Equal(blanked, DebuggingLineRewriter.WithCarriersBlanked(blanked, hidden)); // a blank carrier is left as it stands
     }
 
@@ -247,12 +276,12 @@ public sealed class DebuggingLineRewriterTests
         string text = string.Join("\n", ["PROGRAM-ID. P.", "SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.",
             "01 X PIC", D("X(5)."), "   VALUE 'A'."]) + "\n";
         var first = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
-        string blanked = DebuggingLineRewriter.WithCarriersBlanked(text, [DebuggingLineRewriter.Rewrite(first).FirstSourceRegionLine!]);
+        string blanked = DebuggingLineRewriter.WithCarriersBlanked(text, [DebuggingLineRewriter.Rewrite(first, DebuggingLinePlacement.AfterObjectComputer).FirstSourceRegionLine!]);
         Assert.Equal(text.Length, blanked.Length);
         Assert.Equal(text.Count(c => c == '\n'), blanked.Count(c => c == '\n'));
 
         var second = new CommonTokenStream(new CobolLexer(new AntlrInputStream(blanked)));
-        Assert.Null(DebuggingLineRewriter.Rewrite(second).FirstSourceRegionLine);
+        Assert.Null(DebuggingLineRewriter.Rewrite(second, DebuggingLinePlacement.AfterObjectComputer).FirstSourceRegionLine);
         var picture = second.GetTokens().Single(t => t.Text == "X(5)");                   // lexed as the picture this time
         Assert.Equal(D("").Length, picture.Column);                                        // the text keeps its column
         Assert.DoesNotContain(second.GetTokens(), t => t.Type is CobolLexer.DEBUG_LINE or CobolLexer.DEBUG_LINE_IN_REGION);
@@ -271,7 +300,7 @@ public sealed class DebuggingLineRewriterTests
     private static List<IToken> RewrittenWithSections(string[] lines)
     {
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(string.Join("\n", lines) + "\n")));
-        DebuggingLineRewriter.Rewrite(stream, debuggingSectionsAreComments: true);
+        DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer, debuggingSectionsAreComments: true);
         return [.. stream.GetTokens()];
     }
 
@@ -327,7 +356,7 @@ public sealed class DebuggingLineRewriterTests
     private static int[] CommentLinesOf(string[] lines, bool sections)
     {
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(string.Join("\n", lines) + "\n")));
-        return [.. DebuggingLineRewriter.Rewrite(stream, debuggingSectionsAreComments: sections).CommentLines.Order()];
+        return [.. DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer, debuggingSectionsAreComments: sections).CommentLines.Order()];
     }
 
     /// <summary>The lines (of the text) the rewriter makes comment are what a reader of the text that skips comment

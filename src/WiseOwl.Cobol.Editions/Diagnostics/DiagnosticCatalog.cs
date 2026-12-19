@@ -3758,6 +3758,18 @@ public static class DiagnosticCatalog
         + "program after the OBJECT-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator.",
         "§1985:VI.7.3");
 
+    /// <summary>COBOL9469 - a debugging line that begins before the end of the unit's SOURCE-COMPUTER paragraph (kb/Work PB7450).
+    /// §2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph"
+    /// (§2002:6.3.4, free form, the same). A COBOL 2002 rule, reported at --std 2002; COBOL 2014 removed debugging lines.</summary>
+    public static readonly DiagnosticDescriptor DebuggingLineBeforeSourceComputer = new(
+        "COBOL9469", "debugging-line-before-source-computer", DiagnosticSeverity.Error,
+        "A debugging line stands before the end of the SOURCE-COMPUTER paragraph, or in a source unit that has none before its "
+        + "Data Division. ISO §2002:6.2.7: \"A debugging line is permitted anywhere in a compilation unit after the "
+        + "SOURCE-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator.",
+        "§2002:6.2.7",
+        No1985Rule: "COBOL-85's placement rule names a different paragraph, the OBJECT-COMPUTER paragraph (§1985:VI.7.3), "
+        + "and is COBOL7060; this diagnostic is reported only at --std 2002");
+
     /// <summary>COBOL7061 - a debugging line whose being a comment line leaves a program that is not syntactically correct.
     /// §1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program
     /// is formed with or without the debugging lines being considered as comment lines." The program parses one way (the line
