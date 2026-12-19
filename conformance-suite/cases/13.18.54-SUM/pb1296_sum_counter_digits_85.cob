@@ -25,9 +25,10 @@
       *> DERIVATION. Two GENERATEs each add WS-K = 60, total 120.
       *> ZZ9, Z(3) and $$$9 are three-digit counters (every digit
       *> position, not only the 9s): 120, 120, $120. 9,999 is four
-      *> digits (the comma is an insertion character): 0,120. X(4) is a
-      *> four-digit counter moved as an unsigned integer: 0120. XXBX is
-      *> three (B is an insertion character): 120 edited to "12 0".
+      *> digits (the comma is an insertion character): 0,120. (No
+      *> alphanumeric entry: an X picture has no digit positions for
+      *> GR1 to count, §2002:13.16.52.3 GR1, so its counter is not sized
+      *> by the text.)
       *> 99 is two digits: 60 + 60 = 120 is a size error. From 2002 the
       *> item is then spaces; at COBOL-85 (kb/Work PB5248) there is no
       *> size error indicator, §1985:XIII.3.19.4 GR4 moves the counter to
@@ -68,8 +69,6 @@
                03  COLUMN 5  PIC Z(3) SUM WS-K.
                03  COLUMN 9  PIC $$$9 SUM WS-K.
                03  COLUMN 14 PIC 9,999 SUM WS-K.
-               03  COLUMN 20 PIC X(4) SUM WS-K.
-               03  COLUMN 25 PIC XXBX SUM WS-K.
                03  COLUMN 30 PIC 99 SUM WS-K.
                03  COLUMN 33 PIC X VALUE "|".
        PROCEDURE DIVISION.

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IS, expecting Literal or Identifier or ZERO", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IS, expecting Literal or Identifier or ZERO", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.1.3.2 p1"}

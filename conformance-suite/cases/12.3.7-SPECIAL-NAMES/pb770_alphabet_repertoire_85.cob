@@ -5,6 +5,14 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: ALPHABET ALF IS 305 THRU 300 is legal only if the
+      *> native alphanumeric character set has at least 305 characters,
+      *> and the ordinals and the resulting '0'/'+' order are the
+      *> implementor's (GR6: 'The implementor shall define the order of
+      *> characters within the native alphanumeric coded character
+      *> set'). GnuCOBOL's 256-character native set makes 305 invalid, a
+      *> conforming diagnosis; the expected ORDER=NATIVE rests on
+      *> WiseOwl's own native set.
       *> kb/Work PB770 - the ALPHABET literal phrase's repertoire rule holds at COBOL-85 too, and the new
       *> 12.3.7.3 SR14 a duplicate check does not reject a phrase whose characters are all distinct.
       *>

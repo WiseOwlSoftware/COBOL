@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.3.5.2 SR4"}

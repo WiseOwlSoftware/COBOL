@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.4.1.3@2002-CLASS-CONDITION", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.8.4.1.3@2002-CLASS-CONDITION", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.3.3 GR1"}

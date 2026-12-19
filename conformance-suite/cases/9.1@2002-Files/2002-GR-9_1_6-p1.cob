@@ -5,6 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The expected 39 requires OPEN INPUT of relative G
+      *> to detect that the physical file was created as sequential. The
+      *> text lets the implementor choose which fixed attributes OPEN
+      *> validates, so GnuCOBOL's successful OPEN (00) is conforming.
       *> §2002:9.1.6 p1 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from the

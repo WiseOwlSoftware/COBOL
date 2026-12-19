@@ -5,6 +5,14 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: Every leg opens a missing USING file, I-O status
+      *> 35, a fatal I-O condition; after any USE procedure 'the
+      *> implementor determines what action is taken' (9.1.12 p3; also
+      *> 14.8.45.3 GR7), and the expected output rests on WiseOwl's
+      *> implementor choice (continue, end the SORT/MERGE at the failed
+      *> OPEN). GnuCOBOL's choice (continue the SORT and run the output
+      *> procedure, IN-OP) is equally conforming; withdraw from the
+      *> portable suite.
       * kb/Work PB2700 - a SORT or MERGE whose USING file is missing,
       * when the program IS equipped to see the failure (a FILE STATUS
       * clause, or a USE procedure that applies).  The uncovered arm -

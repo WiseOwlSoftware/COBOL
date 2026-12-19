@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5.1@2002-Computer-independent-data-description", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.5.1@2002-Computer-independent-data-description", "cause": "non-portable-test"}

@@ -5,6 +5,15 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The test expects EC-BOUND-PTR because B-ITEM is
+      *> based at ADDRESS OF W-ITEM + 1000, but the 2002 text never says
+      *> which addresses are 'a valid address of storage': where (or
+      *> whether) storage lies 1000 bytes past W-ITEM is the
+      *> implementor's storage layout, and SET UP BY only bounds the
+      *> result by the implementor's data-pointer range (14.8.37.3
+      *> GR17). GnuCOBOL read 5 NUL bytes of real storage there, so
+      *> neither result is fixed by the text and the test should be
+      *> withdrawn.
       *> §2002:14.5.12.1.5 Table 14 row 8 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

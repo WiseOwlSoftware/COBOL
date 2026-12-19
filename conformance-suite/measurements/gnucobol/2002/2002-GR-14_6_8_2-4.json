@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.8@2002-RETRY-phrase", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.6.8@2002-RETRY-phrase", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.8.2 GR4a"}

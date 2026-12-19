@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The test depends on SYSOUT and CONSOLE being
+      *> device-names, C01 a feature-name, SWITCH-1 a switch-name and on
+      *> where the devices write; the 2002 text names none of these, the
+      *> implementor does. GnuCOBOL takes SYSIN as one of its own
+      *> system-names and refuses 'PERFORM SYSIN', a result of the same
+      *> latitude.
       *> ISO §2023:8.3.2.1 SR4 — one word used both as a system-name and as a
       *> user-defined word
       *>

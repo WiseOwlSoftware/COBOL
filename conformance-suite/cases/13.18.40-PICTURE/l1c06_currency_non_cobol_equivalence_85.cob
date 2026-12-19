@@ -3,7 +3,15 @@
       *> rules: [SR-13.18.40.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: SR19 of 12.2.6.2 requires CURRENCY SIGN literal-7
+      *> to be a single character; whether 'é' is one character of the
+      *> alphanumeric coded character set (or two UTF-8 octets, each
+      *> 'one character' under 8.1.1's fixed-size rule) is the
+      *> implementor's choice of coded character set. GnuCOBOL's byte-
+      *> oriented set makes the literal two characters and diagnoses it,
+      *> which that latitude allows.
       *> A currency symbol that is not a COBOL character, at COBOL-85,
       *> written in the PICTURE exactly as the CURRENCY SIGN clause
       *> gives it. 1985 VI.4.5.4 GR11: literal-6 "is used in the

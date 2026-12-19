@@ -27,14 +27,15 @@
       *> (3) THE SAME DECISION ON THE RECEIVING SIDE.  GR4's first sentence needs BOTH operands elementary,
       *>     so a THROUGH alias RECEIVER makes the move non-elementary too.  GR6 a) drops the operational
       *>     sign only "when an alphanumeric ... data item is a receiving operand" in a valid ELEMENTARY
-      *>     move, so the group receiver keeps the DISPLAY overpunch: -123 in PIC S9(3) is 12L in this
-      *>     implementation's zoned representation (docs/CONFORMANCE.md A.1 sign convention), and the alias
-      *>     receiver must store exactly what the structurally-identical group receiver stores.  Both [12L  ].
+      *>     move, so the group receiver keeps the sending item's characters: -123 in PIC S9(3) SIGN
+      *>     TRAILING SEPARATE is the four characters 123- (a separate sign is a character of the item, so
+      *>     the representation is the standard's, not the implementor's), and the alias receiver must
+      *>     store exactly what the structurally-identical group receiver stores.  Both [123- ].
       *> (4) "THERE IS NO CONVERSION OF DATA FROM ONE FORM OF INTERNAL REPRESENTATION TO ANOTHER."  A
       *>     PACKED-DECIMAL elementary item sent INTO a group must deposit the same representation bytes it
       *>     contributes when it is sent AS PART OF a group - 13.18.60.4 leaves that representation to the
       *>     implementor (docs/CONFORMANCE.md items 205-215: BCD, trailing sign nibble, 3 bytes for PIC
-      *>     9(4) COMP-3), and whatever it is, the two directions of the same clause must agree.  Rendering
+      *>     9(4) PACKED-DECIMAL), and whatever it is, the two directions of the same clause must agree.  Rendering
       *>     it as zoned DISPLAY digits is a conversion, and it also makes the item occupy 4 character
       *>     positions where its representation occupies 3.  NOCONV=AGREES.
        IDENTIFICATION DIVISION.
@@ -60,9 +61,9 @@
        01 WS-GRCV.
           05 WS-GA PIC X(3) VALUE "---".
           05 WS-GB PIC X(2) VALUE "--".
-       01 WS-SGN PIC S9(3) VALUE -123.
+       01 WS-SGN PIC S9(3) SIGN TRAILING SEPARATE VALUE -123.
        01 WS-PKG.
-          05 WS-P  PIC 9(4) COMP-3 VALUE 1234.
+          05 WS-P  PIC 9(4) PACKED-DECIMAL VALUE 1234.
        01 WS-IMG1 PIC X(6).
        01 WS-IMG2.
           05 WS-IMG2A PIC X(6).
