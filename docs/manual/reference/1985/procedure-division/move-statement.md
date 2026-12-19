@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.6.19](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MOVE statement copies a value into one or more data items. The value is a literal, a figurative constant or the
+content of a data item. Each receiving item gets the value converted to its own category and usage, aligned by the
+standard alignment rules, and edited by its picture.
+
+MOVE CORRESPONDING copies each item of one group to the item of the same name in another group, as if the program had
+written one MOVE statement for each pair.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -39,32 +37,86 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║ <u>MOVE</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 ║
 ╚      ╰ <u>CORR</u>          ╯                              ╝
 </pre>
+
+Format 2 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+implements the high level, so MOVE CORRESPONDING is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands.** The general format is shown under Syntax
+([§1985:VI.6.19.2](../../../../standard/1985/section-vi-6/#vi-6-19-2)). Literal-1, or the data item identifier-1
+refers to, is the sending area; each identifier-2 is a receiving area
+([§1985:VI.6.19.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr1)). An index data item cannot be an
+operand of MOVE ([§1985:VI.6.19.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr4)); use the
+[SET statement](../set-statement/) for index data items.
 
-**General format**
+**Order of the receivers and when operands are evaluated.** The sending value goes to each identifier-2 in the order
+the receivers are written, and every rule about identifier-2 applies to each receiver
+([§1985:VI.6.19.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr2)). The subscripts and the length of a
+receiver are evaluated immediately before the value is moved to that receiver. The subscripts, reference modifier or
+function-identifier of identifier-1, and its length, are evaluated only once, before the first receiver gets its
+value. A DEPENDING ON phrase of an OCCURS clause can affect either length. So `MOVE A (B) TO B, C (B)` behaves as if
+the element of A were first copied to a temporary item: B receives that value, and then the element of C selected by
+the new value of B receives it too.
 
-- `1985-FMT-VI.6.19.2` [§1985:VI.6.19.2](../../../../standard/1985/section-vi-6/#vi-6-19-2): the general format (see Syntax)
+**Elementary moves and categories.** A move is elementary when the receiver is an elementary item and the sender is a
+literal or an elementary item ([§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3)). For
+this purpose every elementary item is numeric, alphabetic, alphanumeric, numeric edited or alphanumeric edited, as its
+[PICTURE clause](../../data-division/picture-clause/) makes it. A numeric literal is numeric and a nonnumeric literal is
+alphanumeric. The figurative constant ZERO is numeric when it is moved to a numeric or numeric edited item and
+alphanumeric otherwise. SPACE is alphabetic. Every other figurative constant is alphanumeric. The same rule forbids
+four kinds of elementary move:
 
-**Syntax rules**
+- SPACE, an alphanumeric edited item or an alphabetic item cannot be moved to a numeric or numeric edited item.
+- A numeric literal, ZERO, a numeric item or a numeric edited item cannot be moved to an alphabetic item.
+- A numeric literal or numeric item that is not an integer cannot be moved to an alphanumeric or alphanumeric edited
+  item.
+- In level 1 only, a numeric edited item cannot be moved to a numeric or numeric edited item. WiseOwl COBOL implements
+  the high level, so this move is legal and de-edits the sender.
 
-- `1985-SR-VI.6.19.3-1` [§1985:VI.6.19.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr1): Literal-1 or the data item referenced by identifier-1 represents the sending area. The data item referenced by identifier-2 represents the receiving area.
-- `1985-SR-VI.6.19.3-2` [§1985:VI.6.19.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr2): CORR is an abbreviation for CORRESPONDING.
-- `1985-SR-VI.6.19.3-3` [§1985:VI.6.19.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr3): When the CORRESPONDING phrase is used, all identifiers must be group items.
-- `1985-SR-VI.6.19.3-4` [§1985:VI.6.19.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr4): An index data item must not appear as an operand of a MOVE statement.
+Every other elementary move is legal. The table of
+[§1985:VI.6.19.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr6) summarizes the legality; each entry
+names the general rule that forbids the move or describes it:
 
-**General rules**
+| Sending operand | Alphabetic receiver | Alphanumeric or alphanumeric edited receiver | Numeric or numeric edited receiver |
+|---|---|---|---|
+| Alphabetic | Yes, 4c | Yes, 4a | No, 3a |
+| Alphanumeric | Yes, 4c | Yes, 4a | Yes, 4b |
+| Alphanumeric edited | Yes, 4c | Yes, 4a | No, 3a |
+| Numeric integer | No, 3b | Yes, 4a | Yes, 4b |
+| Numeric noninteger | No, 3b | No, 3c | Yes, 4b |
+| Numeric edited | No, 3b | Yes, 4a | Yes, 4b |
 
-- `1985-GR-VI.6.19.4-1` [§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1): If the CORRESPONDING phrase is used, selected items within identifier-1 are moved to selected items within identifier-2, according to the rules specified under the appropriate paragraph. (See page VI-68, The CORRESPONDING Phrase.) The results are the same as if the user had referred to each pair of corresponding identifiers in separate MOVE statements.
-- `1985-GR-VI.6.19.4-2` [§1985:VI.6.19.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr2): Literal-1 or the content of the data item referenced by identifier-1 is moved to the data item referenced by each identifier-2 in the order in which it is specified. The rules referring to identifier-2 also apply to the other receiving areas. Any length evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data item. If identifier-1 is reference modified, subscripted, or is a function-identifier, the reference modifier, subscript, or function-identifier is evaluated only once, immediately before data is moved to the first of the receiving operands. The length of the data item referenced by identifier-1 is evaluated only once, immediately before the data is moved to the first of the receiving operands. The evaluation of the length of identifier-1 or identifier-2 may be affected by the DEPENDING ON phrase of the OCCURS clause. (See page VI-26, The OCCURS Clause.) The result of the statement ``` MOVE a (b) TO b, c (b) ``` is equivalent to: ``` MOVE a (b) TO temp MOVE temp TO b MOVE temp to c (b) ``` where 'temp' is an intermediate result item provided by the implementor.
-- `1985-GR-VI.6.19.4-3` [§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): Any move in which the receiving operand is an elementary item and the sending operand is either a literal or an elementary item is an elementary move. Every elementary item belongs to one of the following categories: numeric, alphabetic, alphanumeric, numeric edited, alphanumeric edited. (See page VI-29, The PICTURE Clause.) Numeric literals belong to the category numeric and nonnumeric literals belong to the category alphanumeric. The figurative constant ZERO (ZEROS, ZEROES), when moved to a numeric or numeric edited item, belongs to the category numeric. In all other cases, it belongs to the category alphanumeric. The figurative constant SPACE (SPACES) belongs to the category alphabetic. All other figurative constants belong to the category alphanumeric. The following rules apply to an elementary move between these categories: a. The figurative constant SPACE, an alphanumeric edited data item, or an alphabetic data item must not be moved to a numeric or numeric edited data item. b. A numeric literal, the figurative constant ZERO, a numeric data item, or a numeric edited data item must not be moved to an alphabetic data item. c. A noninteger numeric literal or a noninteger numeric data item must not be moved to an alphanumeric or alphanumeric edited data item. d. In level 1 a numeric edited data item must not be moved to a numeric or numeric edited data item. e. All other elementary moves are legal and are performed according to the rules given in general rule 4.
-- `1985-GR-VI.6.19.4-4` [§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): Any necessary conversion of data from one form of internal representation to another takes place during legal elementary moves, along with any editing specified for, or de-editing implied by, the receiving data item: a. When an alphanumeric edited or alphanumeric item is a receiving item, alignment and any necessary space filling takes place as previously defined. (See page IV-16, Standard Alignment Rules.) If the sending operand is described as being signed numeric, the operational sign is not moved; if the operational sign occupies a separate character position, that character is not moved and the size of the sending operand is considered to be one less than its actual size in terms of standard data format characters. (See page VI-42, The SIGN Clause.) If the sending operand is numeric edited, no de-editing takes place. If the usage of the sending operand is different from that of the receiving operand, conversion of the sending operand to the internal representation of the receiving operand takes place. If the sending operand is numeric and contains the PICTURE symbol 'P', all digit positions specified with this symbol are considered to have the value zero and are counted in the size of the sending operand. b. When a numeric or numeric edited item is the receiving item, alignment by decimal point and any necessary zero filling takes place as previously defined except where zeros are replaced because of editing requirements. (See page IV-16, Standard Alignment Rules.) When the sending operand is numeric edited, de-editing is implied to establish the operand's unedited numeric value, which may be signed; then the unedited numeric value is moved to the receiving field. 1\) When a signed numeric item is the receiving item, the sign of the sending operand is placed in the receiving item. (See page VI-42, The SIGN Clause.) Conversion of the representation of the sign takes place as necessary. If the sending operand is unsigned, a positive sign is generated for the receiving item. 2\) When an unsigned numeric item is the receiving item, the absolute value of the sending operand is moved and no operational sign is generated for the receiving item. 3\) When the sending operand is described as being alphanumeric, data is moved as if the sending operand were described as an unsigned numeric integer. c. When a receiving field is described as alphabetic, justification and any necessary space filling takes place as previously defined. (See page IV-16, Standard Alignment Rules.)
-- `1985-GR-VI.6.19.4-5` [§1985:VI.6.19.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr5): Any move that is not an elementary move is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of internal representation to another. In such a move, the receiving area will be filled without consideration for the individual elementary or group items contained within either the sending or receiving area, except as noted in the OCCURS clause. (See page VI-26, The OCCURS Clause.)
-- `1985-GR-VI.6.19.4-6` [§1985:VI.6.19.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr6): Data in the following table summarizes the legality of the various types of MOVE statements. The general rule reference indicates the rule that prohibits the move or that describes the behavior of a legal move. &lt;table&gt; &lt;tr&gt;&lt;th rowspan="2" colspan="2"&gt;CATEGORY OF&lt;br&gt;SENDING&lt;br&gt;OPERAND&lt;/th&gt;&lt;th colspan="3"&gt;CATEGORY OF RECEIVING DATA ITEM&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;ALPHABETIC&lt;/th&gt;&lt;th&gt;ALPHANUMERIC EDITED&lt;br&gt;ALPHANUMERIC&lt;/th&gt;&lt;th&gt;NUMERIC INTEGER&lt;br&gt;NUMERIC NONINTEGER&lt;br&gt;NUMERIC EDITED&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td colspan="2"&gt;ALPHABETIC&lt;/td&gt;&lt;td&gt;Yes/4c&lt;/td&gt;&lt;td&gt;Yes/4a&lt;/td&gt;&lt;td&gt;No/3a&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td colspan="2"&gt;ALPHANUMERIC&lt;/td&gt;&lt;td&gt;Yes/4c&lt;/td&gt;&lt;td&gt;Yes/4a&lt;/td&gt;&lt;td&gt;Yes/4b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td colspan="2"&gt;ALPHANUMERIC EDITED&lt;/td&gt;&lt;td&gt;Yes/4c&lt;/td&gt;&lt;td&gt;Yes/4a&lt;/td&gt;&lt;td&gt;No/3a&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td rowspan="2"&gt;NUMERIC&lt;/td&gt;&lt;td&gt;INTEGER&lt;/td&gt;&lt;td&gt;No/3b&lt;/td&gt;&lt;td&gt;Yes/4a&lt;/td&gt;&lt;td&gt;Yes/4b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;NONINTEGER&lt;/td&gt;&lt;td&gt;No/3b&lt;/td&gt;&lt;td&gt;No/3c&lt;/td&gt;&lt;td&gt;Yes/4b&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td colspan="2"&gt;NUMERIC EDITED&lt;/td&gt;&lt;td&gt;No/3b&lt;/td&gt;&lt;td&gt;Yes/4a&lt;/td&gt;&lt;td&gt;Yes/4b&lt;/td&gt;&lt;/tr&gt; &lt;/table&gt; Table 1: Legality of Types of MOVE Statements
+**Conversion, alignment and editing.** A legal elementary move converts the value to the receiver's internal
+representation and applies the receiver's editing, or the de-editing a numeric edited sender implies
+([§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4)). What happens depends on the receiver:
+
+- *An alphanumeric or alphanumeric edited receiver* gets the value by the standard alignment rules: aligned at the
+  left, filled with spaces or truncated on the right, unless the receiver is
+  [JUSTIFIED](../../data-division/justified-clause/). The operational sign of a signed numeric sender is not moved; a
+  separate sign character is not moved either, and the sender counts as one character shorter. A numeric edited sender
+  is not de-edited. Positions of a numeric sender that its picture describes with `P` count as zero digits and belong
+  to its size.
+- *A numeric or numeric edited receiver* gets the value aligned by its decimal point, with zero fill, except where
+  editing replaces the zeros. A numeric edited sender is first de-edited to its numeric value, which may be signed. A
+  signed receiver gets the sign of the sender, or a positive sign when the sender is unsigned. An unsigned receiver
+  gets the absolute value. An alphanumeric sender is moved as if it were an unsigned numeric integer.
+- *An alphabetic receiver* gets the value aligned at the left and filled with spaces.
+
+**Group moves.** A move that is not elementary works like an alphanumeric to alphanumeric elementary move with no
+conversion ([§1985:VI.6.19.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr5)). The receiving area is
+filled without regard to the elementary items or groups inside either area, except as the
+[OCCURS clause](../../data-division/occurs-clause/) provides for a table with a DEPENDING ON phrase.
+
+**MOVE CORRESPONDING.** CORR is an abbreviation for CORRESPONDING
+([§1985:VI.6.19.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr2)). Both identifiers must be group items
+([§1985:VI.6.19.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr3)). The statement moves the selected items
+of identifier-1 to the selected items of identifier-2; the
+[CORRESPONDING phrase](../common-phrases/) ([§1985:VI.6.4.3](../../../../standard/1985/section-vi-6/#vi-6-4-3)) says
+which items are selected. The result is the same as one MOVE statement for each pair of corresponding items
+([§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -112,7 +164,18 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave a point open, or where a reader could take them two ways, WiseOwl COBOL decides as follows:
 
+- **D-CORR85**: MOVE CORRESPONDING evaluates the subscripts of its group operands again for each pair, because each pair
+  is a separate MOVE. A pair that stores into a subscript changes the element the later pairs use. ADD and SUBTRACT
+  CORRESPONDING evaluate their subscripts once, at the start of the statement.
+- **D-EDIT-SIGN-ZERO**: a negative value that the move truncates to zero is edited as zero, so an editing sign shows the
+  positive form. A signed numeric DISPLAY receiver keeps the sending operand's sign, as GR4 requires, and so can hold a
+  negative zero.
+- **D-85-SPACE-CLASS**: SPACE is alphabetic in a MOVE only. Elsewhere at `--std 85`, SPACE is alphanumeric, like a
+  nonnumeric literal.
+- **D-INIT85**: an INITIALIZE statement acts as a series of MOVE statements, each identifying its receiver at its own
+  store.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -162,6 +225,49 @@ is aligned at its leftmost character and truncated on the right
 ```text
 $ 1,234.50
 ABCDE
+```
+
+The sending element of `MOVE A (B) TO B, C (B)` is chosen once, before the first receiver gets its value; the
+subscript of the second receiver is evaluated after B has changed
+([§1985:VI.6.19.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr2)). With B = 1, A (1) is 2, so B becomes 2
+and C (2) receives the digit. MOVE CORRESPONDING then moves NAME and QTY, the items whose names both groups share, and
+leaves CODE-X and the FILLER alone
+([§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1),
+[§1985:VI.6.4.3](../../../../standard/1985/section-vi-6/#vi-6-4-3)). QTY is edited by its receiving picture `ZZ9`.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MOVECORR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIGITS.
+           05  A       PIC 9 OCCURS 3 TIMES.
+       01  LETTERS.
+           05  C       PIC X OCCURS 3 TIMES.
+       01  B           PIC 9.
+       01  IN-REC.
+           05  NAME    PIC X(5) VALUE "SMITH".
+           05  QTY     PIC 9(3) VALUE 7.
+           05  CODE-X  PIC X    VALUE "A".
+       01  OUT-REC.
+           05  QTY     PIC ZZ9.
+           05  FILLER  PIC X    VALUE "/".
+           05  NAME    PIC X(5).
+       PROCEDURE DIVISION.
+       SHOW-MOVES.
+           MOVE "231" TO DIGITS.
+           MOVE ALL "-" TO LETTERS.
+           MOVE 1 TO B.
+           MOVE A (B) TO B, C (B).
+           DISPLAY B " " LETTERS.
+           MOVE CORRESPONDING IN-REC TO OUT-REC.
+           DISPLAY OUT-REC.
+           STOP RUN.
+```
+
+```text
+2 -2-
+  7/SMITH
 ```
 <!-- /hand:examples -->
 
