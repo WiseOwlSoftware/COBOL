@@ -11,17 +11,18 @@ Defined in Report Writer module ([§1985:XIII.3.20](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The TYPE clause says what kind of report group an 01 entry of the Report Section describes, and so when the report
+writer control system (RWCS) prints it: a report heading at the start of the report, a page heading and page footing on
+every page, a control heading and control footing around each group of lines that share a control value, a detail at
+each GENERATE statement, and a report footing at the end. Every report group description entry has a TYPE clause.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
+:::caution[Not checked against the licensed printed page]
+The licensed copy of the standard lacks folios XIII-54 and XIII-55, where this general format is printed. The
+transcription takes it from a public scan of X3.23-1985, and the format has not been checked against that scan's image.
 :::
 
 <pre style="line-height:1">
@@ -52,37 +53,86 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.20.2](../../../../standard/1985/section-xiii/#xiii-3-20-2).
 
-**General format**
+**The seven types.** RH, PH, CH, DE, CF, PF and RF abbreviate REPORT HEADING, PAGE HEADING, CONTROL HEADING, DETAIL,
+CONTROL FOOTING, PAGE FOOTING and REPORT FOOTING ([§1985:XIII.3.20.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr1)). Control headings, details and control footings
+are the *body groups*.
 
-- `1985-FMT-XIII.3.20.2` [§1985:XIII.3.20.2](../../../../standard/1985/section-xiii/#xiii-3-20-2): the general format (see Syntax)
+**How many of each.** A report has at most one report heading, one page heading, one control heading FINAL, one control
+footing FINAL, one page footing and one report footing ([§1985:XIII.3.20.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr2)). A page heading or page footing requires a
+PAGE clause in the report description ([§1985:XIII.3.20.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr3)). Data-name-1, data-name-2 and FINAL must be controls of the
+report's CONTROL clause; each control may have at most one control heading and one control footing, and neither is
+required ([§1985:XIII.3.20.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr4)). A report includes at least one body group ([§1985:XIII.3.20.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr7)). When the Procedure
+Division has a GENERATE report-name statement for the report, the report has at most one detail group, and it
+needs none if the program has no GENERATE data-name statement for the report ([§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6)).
 
-**Syntax rules**
+**What a footing or page group may reference.** In control footing, page heading, page footing and report footing
+groups, SOURCE clauses and the USE procedures for the group must not reference a group item that contains a control
+data item, an item subordinate to a control data item, or a redefinition or renaming of any part of one. In page
+heading and page footing groups they must not reference control data-names at all ([§1985:XIII.3.20.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr5)).
 
-- `1985-SR-XIII.3.20.3-1` [§1985:XIII.3.20.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr1): RH is an abbreviation for REPORT HEADING. PH is an abbreviation for PAGE HEADING. CH is an abbreviation for CONTROL HEADING. DE is an abbreviation for DETAIL. CF is an abbreviation for CONTROL FOOTING. PF is an abbreviation for PAGE FOOTING. RF is an abbreviation for REPORT FOOTING.
-- `1985-SR-XIII.3.20.3-2` [§1985:XIII.3.20.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr2): Report groups specified by REPORT HEADING, PAGE HEADING, CONTROL HEADING FINAL, CONTROL FOOTING FINAL, PAGE FOOTING, and REPORT FOOTING may each appear no more than once in the description of a report.
-- `1985-SR-XIII.3.20.3-3` [§1985:XIII.3.20.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr3): Page heading and page footing report groups may be specified only if a PAGE clause is specified in the corresponding report description entry.
-- `1985-SR-XIII.3.20.3-4` [§1985:XIII.3.20.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr4): Data-name-1, data-name-2, and FINAL, if present, must be specified in the CONTROL clause of the corresponding report description entry. At most, one control heading report group and one control footing report group can be specified for each data-name or FINAL in the CONTROL clause of the report description entry. However, neither a control heading report group nor a control footing report group is required for a data-name or FINAL specified in the CONTROL clause of the report description entry.
-- `1985-SR-XIII.3.20.3-5` [§1985:XIII.3.20.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr5): In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following: a. Group data items containing a control data item. b. Data items subordinate to a control data item. c. A redefinition or renaming of any part of a control data item. In page heading and page footing report groups, SOURCE clauses and USE statements must not reference control data-names.
-- `1985-SR-XIII.3.20.3-6` [§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6): When a GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must include no more than one detail report group. If no GENERATE data-name statements are specified for such a report, a detail report group is not required.
-- `1985-SR-XIII.3.20.3-7` [§1985:XIII.3.20.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr7): The description of a report must include at least one body group.
+**When each type is processed.** The report writer control system (RWCS) processes a detail group as the direct result
+of a GENERATE statement; it processes every other type by itself ([§1985:XIII.3.20.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr1)).
 
-**General rules**
+- The *report heading* is processed once, as the first group of the report, during the first GENERATE statement for
+  the report ([§1985:XIII.3.20.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr2)).
+- The *page heading* is processed as the first group of each page. It is not processed on a page that holds only the
+  report heading or only the report footing, and it comes second when a report heading that does not have a page to
+  itself precedes it ([§1985:XIII.3.20.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr3)).
+- A *control heading* is processed at the start of a control group for its control. CONTROL HEADING FINAL is processed
+  during the first GENERATE statement for the report. When a GENERATE statement detects a control break, the RWCS
+  processes the control headings of the highest level of the break and of every lower level ([§1985:XIII.3.20.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr4)).
+- A *detail* is processed when a GENERATE statement names it ([§1985:XIII.3.20.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr5)).
+- A *control footing* is processed at the end of a control group for its control; CONTROL FOOTING FINAL is processed
+  once, as the last body group of the report. At a control break the RWCS presents the control footings of the highest
+  level of the break and of every lower level, and the TERMINATE statement presents all of them, if at least one
+  GENERATE statement was executed for the report ([§1985:XIII.3.20.4 GR6](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr6)).
+- The *page footing* is processed as the last group of each page. It is not processed on a page that holds only the
+  report heading or only the report footing, and it comes second to last when a report footing that does not have a
+  page to itself follows it ([§1985:XIII.3.20.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr7)).
+- The *report footing* is processed once, as the last group of the report, during the TERMINATE statement, if at least
+  one GENERATE statement was executed for the report ([§1985:XIII.3.20.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr8)).
 
-- `1985-GR-XIII.3.20.4-1` [§1985:XIII.3.20.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr1): Detail report groups are processed by the report writer control system as a direct result of GENERATE statements. If a report group is other than TYPE DETAIL, its processing is an automatic report writer control system function.
-- `1985-GR-XIII.3.20.4-2` [§1985:XIII.3.20.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr2): The REPORT HEADING phrase specifies a report group that is processed by the report writer control system only once, per report, as the first report group of that report. The report heading report group is processed during the execution of the chronologically first GENERATE statement for that report.
-- `1985-GR-XIII.3.20.4-3` [§1985:XIII.3.20.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr3): The PAGE HEADING phrase specifies a report group that is processed by the report writer control system as the first report group on each page of that report except under the following conditions: a. A page heading report group is not processed on a page that is to contain only a report heading report group or only a report footing report group. b. A page heading report group is processed as the second report group on a page when it is preceded by a report heading report group that is not to be presented on a page by itself. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.20.4-4` [§1985:XIII.3.20.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr4): The CONTROL HEADING phrase specifies a report group that is processed by the report writer control system at the beginning of a control group for a designated control data-name or, in the case of FINAL, is processed during the execution of the chronologically first GENERATE statement for that report. During the execution of any GENERATE statement at which the report writer control system detects a control break, any control heading report groups associated with the highest control level of the break and lower levels are processed.
-- `1985-GR-XIII.3.20.4-5` [§1985:XIII.3.20.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr5): The DETAIL phrase specifies a report group that is processed by the report writer control system when a corresponding GENERATE statement is executed.
-- `1985-GR-XIII.3.20.4-6` [§1985:XIII.3.20.4 GR6](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr6): The CONTROL FOOTING phrase specifies a report group that is processed by the report writer control system at the end of a control group for a designated control data-name. In the case of FINAL, the control footing report group is processed only once per report as the last body group of that report. During the execution of any GENERATE statement in which the report writer control system detects a control break, any control footing report group associated with the highest level of the control break or more minor levels is presented. All control footing report groups are presented during the execution of the TERMINATE statement if there has been at least one GENERATE statement executed for the report. (See page XIII-75, The TERMINATE Statement.)
-- `1985-GR-XIII.3.20.4-7` [§1985:XIII.3.20.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr7): The PAGE FOOTING phrase specifies a report group that is processed by the report writer control system as the last report group on each page except under the following conditions: a. A page footing report group is not processed on a page that is to contain only a report heading report group or only a report footing report group. b. A page footing report group is processed as the second to last report group on a page when it is followed by a report footing report group that is not to be processed on a page by itself. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.20.4-8` [§1985:XIII.3.20.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr8): The REPORT FOOTING phrase specifies a report group that is processed by the report writer control system only once per report and as the last report group of that report. The report footing report group is processed during the execution of a corresponding TERMINATE statement, if there has been at least one GENERATE statement executed for that report. (See page XIII-75, The TERMINATE Statement.)
-- `1985-GR-XIII.3.20.4-9` [§1985:XIII.3.20.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr9): The sequence of steps that the report writer control system executes when it processes a report heading, page heading, control heading, page footing, or report footing report group is described below. a. If there is a USE BEFORE REPORTING procedure that references the data-name of the report group, the USE procedure is executed. b. If a SUPPRESS statement has been executed or if the report group is not printable, there is no further processing to be done for the report group. c. If a SUPPRESS statement has not been executed and the report group is printable, the report writer control system formats the print lines and presents the report group according to the presentation rules for that type of report group. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.20.4-10` [§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10): The sequence of steps that the report writer control system executes when it processes a control footing report group is described below: The GENERATE rules specify that when a control break occurs, the report writer control system produces the control footing report groups beginning at the minor level, and proceeding upwards, through the level at which the highest control break was sensed. In this regard, it should be noted that even though no control footing report group has been defined for a given control data-name, the report writer control system will still have to execute the step described in paragraph 10f below if a RESET phrase within the report description specifies that control data-name. a. Sum counters are crossfooted, i.e., all sum counters defined in this report group that are operands of SUM clauses in the same report group are added to their sum counters. (See page XIII-52, The SUM Clause.) b. Sum counters are rolled forward, i.e., all sum counters defined in the report group that are operands of SUM clauses in higher level control footing report groups are added to the higher level sum counters. (See page XIII-52, The SUM Clause.) c. If there is a USE BEFORE REPORTING procedure that references the data-name of the report group the USE procedure is executed. d. If a SUPPRESS statement has been executed or if the report group is not printable, the report writer control system next executes the step described in paragraph 10f below. e. If a SUPPRESS statement has not been executed and the report group is printable, the report writer control system formats the print lines and presents the report group according to the presentation rules for control footing report groups. f. Then the report writer control system resets those sum counters that are to be reset when the report writer control system processes this level in the control hierarchy. (See page XIII-52, The SUM Clause.)
-- `1985-GR-XIII.3.20.4-11` [§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11): The detail report group processing that the report writer control system executes in response to a GENERATE data-name statement is described in paragraphs 11a through 11e on the next page. When the description of a report includes exactly one detail report group, the detail-related processing that the report writer control system executes in response to a GENERATE report-name statement is described in paragraphs 11a through 11e on the next page. These steps are performed as though a GENERATE data-name statement were being executed. When the description of a report includes no detail report groups, the detail-related processing that the report writer control system executes in response to a GENERATE report-name statement is described in paragraph 11a. This step is performed as though the description of the report included exactly one detail report group, and a GENERATE data-name statement were being executed. a. The report writer control system performs any subtotalling that has been designated for the detail report group. (See page XIII-52, The SUM Clause.) b. If there is a USE BEFORE REPORTING procedure that refers to the data-name of the report group, the USE procedure is executed. c. If a SUPPRESS statement has been executed or if the report group is not printable there is no further processing done for the report group. d. If the detail report group is being processed as a consequence of a GENERATE report-name statement, there is no further processing done for the report group. e. If neither 11c nor 11d above applies, the report writer control system formats the print lines and presents the report group according to the presentation rules for detail report groups. (See page XIII-24, Presentation Rules Tables.)
-- `1985-GR-XIII.3.20.4-12` [§1985:XIII.3.20.4 GR12](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr12): When the report writer control system is processing a control heading, control footing, or detail report group, as described in general rules 9, 10, and 11, the report writer control system may have to interrupt the processing of that body group after determining that the body group is to be presented, and execute a page advance (and process page footing and page heading report groups) before actually presenting the body group.
-- `1985-GR-XIII.3.20.4-13` [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13): During control break processing, the values of control data items that the report writer control system used to detect a given control break are referred to as prior values. a. During control break processing of a control footing report group, any references to control data items in a USE procedure or SOURCE clause associated with that control footing report group are supplied with prior values. b. When a TERMINATE statement is executed, the report writer control system makes the prior control data item values available to SOURCE clause or USE procedure references in control footing and report footing report groups as though a control break had been detected in the highest control data-name. c. All other data item references within report groups and their USE procedures access the current values that are contained within the data items at the time the report group is processed.
+**The steps for a heading or a page footing.** For a report heading, page heading, control heading, page footing or
+report footing, the RWCS first executes a USE BEFORE REPORTING procedure for the group, if there is one. If a SUPPRESS
+statement was executed or the group is not printable, it stops there. Otherwise it formats the print lines and presents
+the group by the presentation rules for its type ([§1985:XIII.3.20.4 GR9](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr9)).
+
+**The steps for a control footing.** At a control break the RWCS produces control footings from the minor level up to
+the highest level of the break. For each level it ([§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10)):
+
+1. crossfoots: adds the sum counters of this group that are operands of SUM clauses of this group;
+2. rolls forward: adds the sum counters of this group that are operands of SUM clauses of higher level control
+   footings into those counters;
+3. executes a USE BEFORE REPORTING procedure for the group, if there is one;
+4. if a SUPPRESS statement was executed or the group is not printable, goes to step 6;
+5. formats the print lines and presents the group by the control footing presentation rules;
+6. resets the sum counters that are reset at this level.
+
+The RWCS performs step 6 for a control even when the control has no control footing group, if a RESET phrase names it.
+
+**The steps for a detail.** For a GENERATE data-name statement, and for a GENERATE report-name statement of a report
+with exactly one detail group, the RWCS ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)):
+
+1. performs the subtotalling designated for the detail;
+2. executes a USE BEFORE REPORTING procedure for the detail, if there is one;
+3. stops if a SUPPRESS statement was executed or the group is not printable;
+4. stops if the statement is a GENERATE report-name statement;
+5. otherwise formats the print lines and presents the detail by the body group presentation rules.
+
+For a GENERATE report-name statement of a report with no detail group, the RWCS performs step 1 only, as though the
+report had one detail group.
+
+**Page advance in the middle.** After the RWCS decides to present a control heading, control footing or detail, it may
+have to advance the page first, processing the page footing and page heading, and only then present the body group
+([§1985:XIII.3.20.4 GR12](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr12)).
+
+**Prior values of the controls.** The values of the control data items that the RWCS used to detect a control break
+are the *prior values*. A SOURCE clause or USE procedure of a control footing processed for a control break sees the
+prior values. At TERMINATE, the control footings and the report footing see the prior values, as though a break had
+been detected in the highest control. Every other reference sees the current value of the item when the group is
+processed ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -106,7 +156,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` a GENERATE report-name statement of a report with exactly one detail group runs that detail's subtotalling
+and its USE BEFORE REPORTING procedure, and prints nothing; a report with several detail groups runs neither for any
+detail (**D-RW-85**, point (d)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -129,8 +181,120 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+This report defines one group of each type, each printing its own name. The first GENERATE statement processes the
+report heading, the page heading and the control heading FINAL before its detail
+([§1985:XIII.3.20.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr2), [§1985:XIII.3.20.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr3), [§1985:XIII.3.20.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr4)). The control heading is the first body group on the
+page, so it prints on line 4, the FIRST DETAIL line. TERMINATE presents the control footing FINAL with the total of
+the two details, then the page footing and, last, the report footing ([§1985:XIII.3.20.4 GR6](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr6), [§1985:XIII.3.20.4 GR7](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr7),
+[§1985:XIII.3.20.4 GR8](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr8)). The report footing follows the page footing on line 12, one line below it.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "typedemo.rpt".
+           SELECT PRINTED ASSIGN TO "typedemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS QUARTER.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT        PIC 999.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  QUARTER
+           CONTROL IS FINAL
+           PAGE LIMIT IS 12 LINES HEADING 1
+               FIRST DETAIL 4 LAST DETAIL 9 FOOTING 10.
+       01  TYPE REPORT HEADING LINE 1.
+           05  COLUMN 1 PIC X(14) VALUE "REPORT HEADING".
+       01  TYPE PAGE HEADING LINE 2.
+           05  COLUMN 1 PIC X(12) VALUE "PAGE HEADING".
+       01  TYPE CONTROL HEADING FINAL LINE PLUS 1.
+           05  COLUMN 1 PIC X(15) VALUE "CONTROL HEADING".
+       01  SALE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(6) VALUE "DETAIL".
+           05  COLUMN 8 PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 2.
+           05  COLUMN 1 PIC X(15) VALUE "CONTROL FOOTING".
+           05  COLUMN 17 PIC ZZZ9 SUM AMOUNT.
+       01  TYPE PAGE FOOTING LINE 11.
+           05  COLUMN 1 PIC X(12) VALUE "PAGE FOOTING".
+       01  TYPE REPORT FOOTING LINE PLUS 1.
+           05  COLUMN 1 PIC X(14) VALUE "REPORT FOOTING".
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE QUARTER.
+           MOVE 100 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 250 TO AMOUNT.
+           GENERATE SALE.
+           TERMINATE QUARTER.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|REPORT HEADING
+02|PAGE HEADING
+03|
+04|CONTROL HEADING
+05|DETAIL 100
+06|DETAIL 250
+07|
+08|CONTROL FOOTING  350
+09|
+10|
+11|PAGE FOOTING
+12|REPORT FOOTING
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

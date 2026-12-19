@@ -11,18 +11,16 @@ Defined in Report Writer module ([§1985:XIII.3.7](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CONTROL clause, in a report description entry, names the control data items of a report and so sets up its
+control hierarchy. When the value of a control data item changes between two GENERATE statements, the RWCS detects a
+control break and presents the control footings and control headings for that level and the levels below it. Use
+FINAL for totals and headings that cover the whole report.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page.
 
 <pre style="line-height:1">
 ╭ <u>CONTROL</u> IS   ╮ ╭ { data-name-1 } …       ╮
@@ -34,24 +32,27 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The hierarchy.** The general format is above ([§1985:XIII.3.7.2](../../../../standard/1985/section-xiii/#xiii-3-7-2)). The data-names and FINAL give the
+levels of the control hierarchy. FINAL, if written, is the highest control. The first data-name is the major control,
+the next ones are intermediate controls, and the last is the minor control
+([§1985:XIII.3.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr1)). Use FINAL when the most inclusive control group of the report is not tied to
+a control data-name ([§1985:XIII.3.7.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr4)).
 
-**General format**
+**Which items may be controls.** A control data item must not be defined in the Report Section, and its name may be
+qualified ([§1985:XIII.3.7.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr1)). Each data-name must identify a different data item
+([§1985:XIII.3.7.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr2)). A control data item must not have a variable occurrence data item
+subordinate to it ([§1985:XIII.3.7.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr3)).
 
-- `1985-FMT-XIII.3.7.2` [§1985:XIII.3.7.2](../../../../standard/1985/section-xiii/#xiii-3-7-2): the general format (see Syntax)
+**How a break is detected.** The first GENERATE statement for a report saves the values of all its control data items.
+Each later GENERATE statement for the report tests them for a change. A change in any control data item is a control
+break, and the break belongs to the highest level at which a change is found
+([§1985:XIII.3.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr2); see [GENERATE](../../procedure-division/generate-statement/)). The RWCS
+compares each control data item with the value saved at the previous GENERATE statement for the report, by an
+inequality test ([§1985:XIII.3.7.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr3)):
 
-**Syntax rules**
-
-- `1985-SR-XIII.3.7.3-1` [§1985:XIII.3.7.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr1): Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified.
-- `1985-SR-XIII.3.7.3-2` [§1985:XIII.3.7.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr2): Each recurrence of data-name-1 must identify a different data item.
-- `1985-SR-XIII.3.7.3-3` [§1985:XIII.3.7.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr3): Data-name-1 must not have subordinate to it a variable occurrence data item.
-
-**General rules**
-
-- `1985-GR-XIII.3.7.4-1` [§1985:XIII.3.7.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr1): Data-name-1 and the word FINAL specify the levels of the control hierarchy. FINAL, if specified, is the highest control, data-name-1 is the major control, the next recurrence of data-name-1 is an intermediate control, etc. The last recurrence of data-name-1 is the minor control.
-- `1985-GR-XIII.3.7.4-2` [§1985:XIII.3.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr2): The execution of the chronologically first GENERATE statement for a given report causes the report writer control system (RWCS) to save the values of all control data items associated with that report. On subsequent executions of all GENERATE statements for that report, control data items are tested by the RWCS for a change of value. A change of value in any control data item causes a control break to occur. This control break is associated with the highest level for which a change of value is noted. (See page XIII-66, The GENERATE Statement.)
-- `1985-GR-XIII.3.7.4-3` [§1985:XIII.3.7.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr3): The report writer control system (RWCS) tests for a control break by comparing the content of each control data item with the prior content of each control data item that was saved when the previous GENERATE statement for the same report was executed. The RWCS applies the inequality relation test as follows: a. If the control data item is a numeric data item, the relation test is for the comparison of two numeric operands. b. If the control data item is an index data item, the relation test is for the comparison of two index data items. c. If the control data item is a data item other than as described in 3a and 3b above, the relation test is for the comparison of two nonnumeric operands. The inequality relation test is further explained in the appropriate paragraph. (See page VI-54, Relation Condition.)
-- `1985-GR-XIII.3.7.4-4` [§1985:XIII.3.7.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr4): FINAL is used when the most inclusive control group in the report is not associated with a control data-name.
+- a numeric item is compared as two numeric operands;
+- an index data item is compared as two index data items;
+- any other item is compared as two nonnumeric operands.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -68,7 +69,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A numeric control data item is compared as two numeric operands at every edition, so a zero that changes its sign is
+not a control break (**D-RW-NEXT-GROUP-SUM-SIZE-CONTROL**, item c).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -81,8 +83,98 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The report has two controls: the region is major and the store is minor. At the third GENERATE statement the region
+changes from N to S while the store stays B. The break belongs to the region, the highest level that changed
+([§1985:XIII.3.7.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-7-4-gr2)), and every control minor to it counts as changed. So the RWCS presents the
+store footing and then the region footing, from minor to major, and then the region heading and the store heading,
+from major to minor ([§1985:XIII.4.3.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr6)). A control footing sees the prior values of the
+controls, N and B ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWCTL2.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWCTL2.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWCTL2.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS STORE-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-REGION          PIC X.
+       01  WS-STORE           PIC X.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  STORE-REPORT
+           CONTROLS ARE WS-REGION WS-STORE.
+       01  TYPE CONTROL HEADING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  VALUE "REGION".
+           05  COLUMN 8  PIC X     SOURCE WS-REGION.
+       01  TYPE CONTROL HEADING WS-STORE LINE PLUS 1.
+           05  COLUMN 3  PIC X(5)  VALUE "STORE".
+           05  COLUMN 9  PIC X     SOURCE WS-STORE.
+       01  STORE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 5  PIC X(4)  VALUE "SALE".
+       01  TYPE CONTROL FOOTING WS-STORE LINE PLUS 1.
+           05  COLUMN 3  PIC X(9)  VALUE "END STORE".
+           05  COLUMN 13 PIC X     SOURCE WS-STORE.
+       01  TYPE CONTROL FOOTING WS-REGION LINE PLUS 1.
+           05  COLUMN 1  PIC X(10) VALUE "END REGION".
+           05  COLUMN 12 PIC X     SOURCE WS-REGION.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE STORE-REPORT.
+           MOVE "N" TO WS-REGION.
+           MOVE "A" TO WS-STORE.
+           GENERATE STORE-LINE.
+           MOVE "B" TO WS-STORE.
+           GENERATE STORE-LINE.
+           MOVE "S" TO WS-REGION.
+           GENERATE STORE-LINE.
+           TERMINATE STORE-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+REGION N
+  STORE A
+    SALE
+  END STORE A
+  STORE B
+    SALE
+  END STORE B
+END REGION N
+REGION S
+  STORE B
+    SALE
+  END STORE B
+END REGION S
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

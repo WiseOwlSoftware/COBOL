@@ -11,19 +11,16 @@ Defined in Nucleus module ([§1985:VI.5.11](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RENAMES clause gives a second name to a range of items already described in a record, or to one item. A program
+uses it to treat several adjacent fields as one group without changing the record's description, and the groupings
+may overlap. A RENAMES entry has level-number 66 and follows the record it regroups.
+
+The RENAMES clause is an element of level 2 of the Nucleus module.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔                                    ┌ ╭ <u>THROUGH</u> ╮             ┐   ╗
 ║ 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ . ║
@@ -36,31 +33,28 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What it does.** RENAMES permits other groupings of elementary items, which may overlap ([§1985:VI.5.11.1 p1](../../../../standard/1985/section-vi-5/#vi-5-11-1-p1)). The
+general format is in Syntax ([§1985:VI.5.11.2](../../../../standard/1985/section-vi-5/#vi-5-11-2)); THROUGH and THRU mean the same ([§1985:VI.5.11.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr7)).
 
-**Syntax rules**
+**Where the entries go.** A logical record may have any number of RENAMES entries ([§1985:VI.5.11.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr1)). All the RENAMES
+entries for a record come right after the last data description entry of that record ([§1985:VI.5.11.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr2)).
 
-- `1985-SR-VI.5.11.1-p1` [§1985:VI.5.11.1 p1](../../../../standard/1985/section-vi-5/#vi-5-11-1-p1): The RENAMES clause permits alternative, possibly overlapping, groupings of elementary items.
+**Naming.** Data-name-1 is never used as a qualifier, and it can be qualified only by the name of its level 01, FD, CD
+or SD entry ([§1985:VI.5.11.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr3)). Data-name-2 and data-name-3 may be qualified ([§1985:VI.5.11.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr5)).
 
-**General format**
+**What can be renamed.** Data-name-2 and data-name-3 name elementary items or groups in the same logical record, and
+they are not the same data-name. A level 66 entry does not rename another level 66 entry, or a level 77, 88 or 01
+entry ([§1985:VI.5.11.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr4)). Neither data-name-2 nor data-name-3 may have an OCCURS clause or be subordinate to an item
+that has one ([§1985:VI.5.11.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr3)). No item in the range, data-name-2 and data-name-3 included, may be a variable
+occurrence data item ([§1985:VI.5.11.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr6)).
 
-- `1985-FMT-VI.5.11.2` [§1985:VI.5.11.2](../../../../standard/1985/section-vi-5/#vi-5-11-2): the general format (see Syntax)
+**The range.** Data-name-3 starts no further left than data-name-2 and ends further right than data-name-2, so it is
+never subordinate to data-name-2 ([§1985:VI.5.11.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr8)).
 
-**Syntax rules**
-
-- `1985-SR-VI.5.11.3-1` [§1985:VI.5.11.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr1): Any number of RENAMES entries may be written for a logical record.
-- `1985-SR-VI.5.11.3-2` [§1985:VI.5.11.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr2): All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the associated record description entry.
-- `1985-SR-VI.5.11.3-3` [§1985:VI.5.11.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr3): Data-name-1 cannot be used as a qualifier, and can only be qualified by the names of the associated level 01, FD, CD, or SD entries. Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.
-- `1985-SR-VI.5.11.3-4` [§1985:VI.5.11.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr4): Data-name-2 and data-name-3 must be names of elementary items or groups of elementary items in the same logical record, and cannot be the same data-name. A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry.
-- `1985-SR-VI.5.11.3-5` [§1985:VI.5.11.3 SR5](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr5): Data-name-2 and data-name-3 may be qualified.
-- `1985-SR-VI.5.11.3-6` [§1985:VI.5.11.3 SR6](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr6): None of the items within the range, including data-name-2 and data-name-3, if specified, can be variable occurrence data items.
-- `1985-SR-VI.5.11.3-7` [§1985:VI.5.11.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr7): The words THROUGH and THRU are equivalent.
-- `1985-SR-VI.5.11.3-8` [§1985:VI.5.11.3 SR8](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr8): The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2. The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2. Data-name-3, therefore, cannot be subordinate to data-name-2.
-
-**General rules**
-
-- `1985-GR-VI.5.11.4-1` [§1985:VI.5.11.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr1): When data-name-3 is specified, data-name-1 is a group item which includes all elementary items starting with data-name-2 (if data-name-2 is an elementary item) or the first elementary item in data-name-2 (if data-name-2 is a group item), and concluding with data-name-3 (if data-name-3 is an elementary item) or the last elementary item in data-name-3 (if data-name-3 is a group item).
-- `1985-GR-VI.5.11.4-2` [§1985:VI.5.11.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr2): When data-name-3 is not specified, all of the data attributes of data-name-2 become the data attributes for data-name-1.
+**The result.** With THROUGH, data-name-1 is a group of all the elementary items from data-name-2 (or the first
+elementary item in it, when it is a group) to data-name-3 (or the last elementary item in it, when it is a group)
+([§1985:VI.5.11.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr1)). Without THROUGH, data-name-1 takes all the data attributes of data-name-2: renaming an elementary
+numeric item gives another numeric item ([§1985:VI.5.11.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -77,7 +71,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The phrase "the same data-name" in [§1985:VI.5.11.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr4) is read as the
+same item: WiseOwl COBOL refuses `RENAMES A THRU A` but accepts `RENAMES A OF G1 THRU A OF G2`, where two different
+items share a word (entry **D-85-RENAMES-SAME-NAME**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -94,8 +90,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+CITY-STATE groups the elementary items from CITY through STATE-CODE ([§1985:VI.5.11.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr1)), so it holds their eight
+characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, a five-digit unsigned number
+([§1985:VI.5.11.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr2)); adding 1 to it changes ZIP-CODE. Both RENAMES entries follow the last entry of the record
+([§1985:VI.5.11.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENAMED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ADDRESS-REC.
+           05  STREET      PIC X(6) VALUE "MAIN ".
+           05  CITY        PIC X(6) VALUE "AUSTIN".
+           05  STATE-CODE  PIC X(2) VALUE "TX".
+           05  ZIP-CODE    PIC 9(5) VALUE 78701.
+       66  CITY-STATE RENAMES CITY THRU STATE-CODE.
+       66  POSTAL-CODE RENAMES ZIP-CODE.
+       PROCEDURE DIVISION.
+       SHOW-RENAMES.
+           DISPLAY "[" CITY-STATE "]".
+           ADD 1 TO POSTAL-CODE.
+           DISPLAY ZIP-CODE.
+           STOP RUN.
+```
+
+```text
+[AUSTINTX]
+78702
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

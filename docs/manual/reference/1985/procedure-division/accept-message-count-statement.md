@@ -11,41 +11,34 @@ Defined in Communication module ([§1985:XIV.3.1](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ACCEPT MESSAGE COUNT statement asks the message control system (MCS) how many complete messages wait in a queue. A
+program uses it to decide whether to receive, or to process a queue until it is empty.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>ACCEPT</u> cd-name-1 MESSAGE <u>COUNT</u>
 </pre>
+
+Checked against the printed page XIV-17.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIV.3.1.2](../../../../standard/1985/section-xiv/#xiv-3-1-2). Cd-name-1 must name an input
+CD ([§1985:XIV.3.1.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-1-3-sr1)).
 
-**General format**
-
-- `1985-FMT-XIV.3.1.2` [§1985:XIV.3.1.2](../../../../standard/1985/section-xiv/#xiv-3-1-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIV.3.1.3-1` [§1985:XIV.3.1.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-1-3-sr1): Cd-name-1 must reference an input CD.
-
-**General rules**
-
-- `1985-GR-XIV.3.1.4-1` [§1985:XIV.3.1.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-1-4-gr1): The ACCEPT MESSAGE COUNT statement causes the message count data item specified for cd-name-1 to be updated to indicate the number of complete messages that exist in the queue structure designated by the contents of the data items specified by data-name-1 (SYMBOLIC QUEUE) through data-name-4 (SYMBOLIC SUB-QUEUE-3) of the area referenced by cd-name-1.
-- `1985-GR-XIV.3.1.4-2` [§1985:XIV.3.1.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-1-4-gr2): Upon execution of the ACCEPT MESSAGE COUNT statement, the content of the area specified by a communication description entry must contain at least the name of the symbolic queue to be tested. Testing the condition causes the content of the data items referenced by data-name-10 (STATUS KEY) and data-name-11 (MESSAGE COUNT) of the area associated with the communication description entry to be appropriately updated. (See page XIV-3, The Communication Description Entry.)
+Before the statement runs, the CD's SYMBOLIC QUEUE field must name at least the queue to be tested; the sub-queue fields
+may narrow it ([§1985:XIV.3.1.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-1-4-gr2)). The statement sets the CD's
+MESSAGE COUNT field to the number of complete messages in the queue structure that the SYMBOLIC QUEUE through SYMBOLIC
+SUB-QUEUE-3 fields designate ([§1985:XIV.3.1.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-1-4-gr1)), and updates
+the STATUS KEY field. This statement is the only one that updates the message count
+([§1985:XIV.2.2.4 GR14](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr14)). The status key is 00 when the count is
+stored and 20 when a queue or sub-queue is unknown to the MCS
+([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -55,7 +48,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL counts a message that a run unit has begun to receive but not finished as still in the queue, for every
+run unit, until its last portion is returned. A run unit that ends takes the remainder of such a message with it, so a
+message partly received by a run unit that has ended is no longer counted.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -75,8 +70,61 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
+from one run to the next). They define a queue `ORDERS` that holds two messages. The first ACCEPT MESSAGE COUNT stores
+2. After a RECEIVE takes one message, the count is 1. A queue the MCS does not know leaves status key 20
+([§1985:XIV.3.1.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-1-4-gr1),
+[§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)). The MESSAGE COUNT field is an unsigned
+six-digit integer ([§1985:XIV.2.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr2)), so it displays with
+leading zeros.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCEPTMC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-AREA            PIC X(10).
+       COMMUNICATION SECTION.
+       CD  FROM-MCS FOR INPUT
+           SYMBOLIC QUEUE IS IN-QUEUE
+           STATUS KEY IS IN-STATUS
+           MESSAGE COUNT IS IN-COUNT.
+       01  IN-AREA                 PIC X(87).
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""queues"": [{""name"": ""ORDERS""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""messages"": [""FIRST"", ""SECOND""]}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       COUNT-THE-QUEUE.
+           MOVE SPACES TO IN-AREA.
+           MOVE "ORDERS" TO IN-QUEUE.
+           ACCEPT FROM-MCS MESSAGE COUNT.
+           DISPLAY "STATUS " IN-STATUS " COUNT " IN-COUNT.
+           RECEIVE FROM-MCS MESSAGE INTO MESSAGE-AREA.
+           ACCEPT FROM-MCS MESSAGE COUNT.
+           DISPLAY "STATUS " IN-STATUS " COUNT " IN-COUNT.
+           MOVE "NO-QUEUE" TO IN-QUEUE.
+           ACCEPT FROM-MCS MESSAGE COUNT.
+           DISPLAY "STATUS " IN-STATUS.
+           STOP RUN.
+```
+
+```text
+STATUS 00 COUNT 000002
+STATUS 00 COUNT 000001
+STATUS 20
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Report Writer module ([§1985:XIII.3.11](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The COLUMN NUMBER clause places a printable item on a print line of a report group. It names the column of the
+item's leftmost character. An entry with a COLUMN NUMBER clause is printed; an entry without one is not. A program
+uses the clause on each elementary entry of a [report group](../report-group-description-entry/) whose SOURCE, VALUE
+or SUM value is to appear in the report.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>COLUMN</u> NUMBER IS integer-1
 </pre>
@@ -32,23 +28,19 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.11.2](../../../../standard/1985/section-xiii/#xiii-3-11-2).
 
-**General format**
+**Where the clause may appear.** You write COLUMN NUMBER only on an elementary entry of a report group, and the entry
+must contain a LINE NUMBER clause or be subordinate to an entry that does ([§1985:XIII.3.11.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-11-3-sr1)). Within one print line,
+define the printable items in ascending column order, so that each item occupies its own run of contiguous character
+positions and no two items overlap ([§1985:XIII.3.11.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-11-3-sr2)).
 
-- `1985-FMT-XIII.3.11.2` [§1985:XIII.3.11.2](../../../../standard/1985/section-xiii/#xiii-3-11-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.11.3-1` [§1985:XIII.3.11.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-11-3-sr1): The COLUMN NUMBER clause can be specified only at the elementary level within a report group. The COLUMN NUMBER clause, if present, must appear in or be subordinate to an entry that contains a LINE NUMBER clause.
-- `1985-SR-XIII.3.11.3-2` [§1985:XIII.3.11.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-11-3-sr2): Within a given print line, the printable items must be defined in ascending column number order such that each printable item defined occupies a unique sequence of contiguous character positions.
-
-**General rules**
-
-- `1985-GR-XIII.3.11.4-1` [§1985:XIII.3.11.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr1): The COLUMN NUMBER clause indicates that the object of a SOURCE clause or the object of a VALUE clause or the sum counter defined by a SUM clause is to be presented on the print line. The absence of a COLUMN NUMBER clause indicates that the entry is not to be presented on a print line.
-- `1985-GR-XIII.3.11.4-2` [§1985:XIII.3.11.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr2): Integer-1 specifies the column number of the leftmost character position of the printable item.
-- `1985-GR-XIII.3.11.4-3` [§1985:XIII.3.11.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr3): The report writer control system (RWCS) supplies space characters for all positions of a print line that are not occupied by printable items.
-- `1985-GR-XIII.3.11.4-4` [§1985:XIII.3.11.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr4): The leftmost position of the print line is considered to be column number 1.
+**What the clause does.** The clause says that the object of the entry's SOURCE clause, the object of its VALUE
+clause, or the sum counter its SUM clause defines is presented on the print line. An entry without a COLUMN NUMBER
+clause is not presented ([§1985:XIII.3.11.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr1)). Integer-1 is the column of the item's leftmost character position
+([§1985:XIII.3.11.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr2)), and the leftmost position of the print line is column 1 ([§1985:XIII.3.11.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr4)). The report writer
+control system (RWCS) fills every position of the print line that no printable item occupies with spaces
+([§1985:XIII.3.11.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,7 +61,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL writes each print line to the report file as plain text, one byte per column, so column *n* of a line is
+the *n*th character of the line in the file; when the report description has a [CODE clause](../code-clause/), the two
+code characters come first and column 1 is the third character of the record (**DOC-A.1-159**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -87,8 +81,97 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+In this report each item starts in the column its COLUMN NUMBER clause names, and the RWCS fills the positions between
+the items with spaces ([§1985:XIII.3.11.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr2),
+[§1985:XIII.3.11.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr3)). The name starts in column 7 and the
+edited quantity in column 15. The quantity is moved into its numeric edited item by the rules of the MOVE statement, so
+25 prints as `   25` and 1200 as `1,200`
+([§1985:XIII.3.18.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr2)). The report has no PAGE clause, so
+the first detail prints on line 1 and each later one on the next line.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "coldemo.rpt".
+           SELECT PRINTED ASSIGN TO "coldemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS PARTS.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  PART-NAME     PIC X(6)  VALUE "BOLT".
+       01  QUANTITY      PIC 9(4)  VALUE 25.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  PARTS.
+       01  PART-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(5)  VALUE "PART:".
+           05  COLUMN 7  PIC X(6)  SOURCE PART-NAME.
+           05  COLUMN 15 PIC Z,ZZ9 SOURCE QUANTITY.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE PARTS.
+           GENERATE PART-LINE.
+           MOVE "WASHER" TO PART-NAME.
+           MOVE 1200 TO QUANTITY.
+           GENERATE PART-LINE.
+           TERMINATE PARTS.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|PART: BOLT       25
+02|PART: WASHER  1,200
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,24 +11,42 @@ Defined in Report Writer module ([§1985:XIII.3.4](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Report Section is the last section of the Data Division. It describes each report the program writes with the
+Report Writer: the report's name, its page layout and controls, and the report groups that make up its lines. A program
+that produces no report omits the section.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+The standard prints the format of the section in the text that introduces it ([§1985:XIII.3.4 p1](../../../../standard/1985/section-xiii/#xiii-3-4)), not
+under a "General Format" heading. Checked against the printed page:
+
+<pre style="line-height:1">
+<u>REPORT</u> <u>SECTION</u>.
+[ report-description-entry
+{ report-group-description-entry } … ] …
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the section holds.** The section starts with the header `REPORT SECTION.` Each report is described by a
+[report description entry](../report-description-entry/) (an RD entry) followed by one or more
+[report group description entries](../report-group-description-entry/)
+([§1985:XIII.3.4 p1](../../../../standard/1985/section-xiii/#xiii-3-4)).
 
-**General rules**
+**The report description entry.** The RD entry names the report. It also defines the format of each page: the vertical
+region in which each type of report group may be printed. And it names the control data items. When the report is
+produced, a change in the value of a control data item makes the RWCS process the detail information of the report in
+groups called control groups ([§1985:XIII.3.4.1 p1](../../../../standard/1985/section-xiii/#xiii-3-4-1-p1)). Each report named in the REPORT clause of a
+file description entry must have an RD entry, and each report in the section must be named in exactly one file
+description entry ([§1985:XIII.3.4.1 p2](../../../../standard/1985/section-xiii/#xiii-3-4-1)).
 
-- `1985-GR-XIII.3.4.1-p1` [§1985:XIII.3.4.1 p1](../../../../standard/1985/section-xiii/#xiii-3-4-1-p1): In addition to naming the report, the report description entry (RD entry) defines the format of each page of the report by specifying the vertical boundaries of the region within which each type of report group may be printed. The report description entry also specifies the control data items. When the report is produced, changes in the values of the control data items causes the detail information of the report to be processed in groups called control groups.
+**The report groups.** The report groups follow the RD entry. Each begins with an entry that has level-number 01 and a
+TYPE clause; group and elementary entries subordinate to it describe the rest of the group
+([§1985:XIII.3.4.2 p1](../../../../standard/1985/section-xiii/#xiii-3-4-2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -51,8 +69,68 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The smallest useful report has an RD entry and one detail report group. Without a PAGE clause the report is one page
+of indefinite length ([§1985:XIII.3.8.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr3)), and the LINE PLUS 1 clause puts each detail on the
+next line. The program reads the report file back after CLOSE and displays its lines.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWMIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWMIN.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWMIN.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS NAME-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-NAME            PIC X(5).
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  NAME-REPORT.
+       01  NAME-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(4)  VALUE "NAME".
+           05  COLUMN 6  PIC X(5)  SOURCE WS-NAME.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE NAME-REPORT.
+           MOVE "ALPHA" TO WS-NAME.
+           GENERATE NAME-LINE.
+           MOVE "BETA" TO WS-NAME.
+           GENERATE NAME-LINE.
+           TERMINATE NAME-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+NAME ALPHA
+NAME BETA
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

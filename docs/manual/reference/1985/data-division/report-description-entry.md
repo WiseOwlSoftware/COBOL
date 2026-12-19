@@ -11,18 +11,17 @@ Defined in Inter-Program Communication module ([§1985:X.4.4](../../../../standa
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The report description entry (RD entry) begins the description of one report in the Report Section. It names the
+report, gives the characters to put in front of each print line (CODE), names the report's control data items
+(CONTROL) and describes the layout of its pages (PAGE). The report groups of the report follow it. Each report also
+gets two special registers from its RD entry: PAGE-COUNTER and LINE-COUNTER.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages. The Inter-Program Communication module adds the GLOBAL clause, which belongs to
+level 2 of that module (the double bars mark it).
 
 ### Inter-Program Communication module ([§1985:X.4.4.2](../../../../standard/1985/section-x/#x-4-4-2))
 
@@ -70,66 +69,56 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### The entry
 
-### Inter-Program Communication module ([§1985:X.4.4](../../../../standard/1985/section-x/#x-4-4))
+The general format is above ([§1985:XIII.3.5.2](../../../../standard/1985/section-xiii/#xiii-3-5-2)). Report-name-1 must appear in one and only one REPORT
+clause ([§1985:XIII.3.5.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr1)). The clauses after report-name-1 may be written in any order
+([§1985:XIII.3.5.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr2)). Report-name-1 is the highest qualifier you may write for LINE-COUNTER,
+PAGE-COUNTER and every data-name defined in the Report Section ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3)).
 
-**General rules**
+The [CODE](../code-clause/), [CONTROL](../control-clause/) and [PAGE](../page-clause/) clauses have pages of their own
+([§1985:XIII.3.5.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-4-gr1)).
 
-- `1985-GR-X.4.4.1-p1` [§1985:X.4.4.1 p1](../../../../standard/1985/section-x/#x-4-4-1-p1): Within the Inter-Program Communication module, the report description entry in the Report Section determines whether a report-name is a local name or a global name.
+### GLOBAL reports
 
-**General format**
+The Inter-Program Communication module adds the GLOBAL clause to the entry
+([§1985:X.4.4.2](../../../../standard/1985/section-x/#x-4-4-2)). There, the RD entry decides whether a report-name is a local name or a global name
+([§1985:X.4.4.1 p1](../../../../standard/1985/section-x/#x-4-4-1-p1)). If the entry has the GLOBAL clause, the report's LINE-COUNTER and PAGE-COUNTER are
+global names too ([§1985:X.4.4.4 GR1](../../../../standard/1985/section-x/#x-4-4-4-gr1)). The [GLOBAL clause](../global-clause/) has its own page, and the
+other clauses of the entry are the Report Writer module's ([§1985:X.4.4.4 GR2](../../../../standard/1985/section-x/#x-4-4-4-gr2)). The entry is available
+only where the implementation supports the Report Writer module ([§1985:X.4.4.3 SR1](../../../../standard/1985/section-x/#x-4-4-3-sr1)).
 
-- `1985-FMT-X.4.4.2` [§1985:X.4.4.2](../../../../standard/1985/section-x/#x-4-4-2): the general format (see Syntax)
+### PAGE-COUNTER
 
-**Syntax rules**
+PAGE-COUNTER is a special register that the RWCS creates for each report in the Report Section
+([§1985:XIII.3.5.5 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr1)). The INITIATE statement sets it to one
+([§1985:XIII.3.5.5 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr4)), and the RWCS adds one to it each time it advances the report to a new page
+([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5)).
 
-- `1985-SR-X.4.4.3-1` [§1985:X.4.4.3 SR1](../../../../standard/1985/section-x/#x-4-4-3-sr1): The availability of the report description entry is dependent on whether the Report Writer module is supported by the implementation. (See page XIII-11 in the Report Writer module.)
+In the Report Section, a reference to PAGE-COUNTER may appear only in a SOURCE clause. In the Procedure Division,
+PAGE-COUNTER may appear wherever a data item with an integer value can appear
+([§1985:XIII.3.5.5 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr2)), and Procedure Division statements may change it
+([§1985:XIII.3.5.5 SR6](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr6)). When a program has more than one PAGE-COUNTER, a reference in the Procedure
+Division must be qualified by a report-name. In the Report Section, an unqualified PAGE-COUNTER is that of the report
+whose RD entry holds the reference; a reference to another report's PAGE-COUNTER must name that report
+([§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3)).
 
-**General rules**
+### LINE-COUNTER
 
-- `1985-GR-X.4.4.4-1` [§1985:X.4.4.4 GR1](../../../../standard/1985/section-x/#x-4-4-4-gr1): If the report description entry contains the GLOBAL clause, the special registers LINE-COUNTER and PAGE-COUNTER are global names.
-- `1985-GR-X.4.4.4-2` [§1985:X.4.4.4 GR2](../../../../standard/1985/section-x/#x-4-4-4-gr2): The GLOBAL clause is presented on page X-24. All other clauses in the report description entry are presented in the Report Writer module within these specifications.
+LINE-COUNTER is a special register that the RWCS creates for each report in the Report Section
+([§1985:XIII.3.5.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr1)). The INITIATE statement sets it to zero, and the RWCS sets it to zero again
+each time it advances the report to a new page ([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4)). When the RWCS presents a
+print line, LINE-COUNTER holds the number of the line on which it presents it. After a report group is presented, the
+presentation rules for that group decide its value
+([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6); see [presentation rules](../report-group-presentation-rules/)). A report
+group that is not printable, or whose printing a SUPPRESS statement inhibits, leaves LINE-COUNTER unchanged
+([§1985:XIII.3.5.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr5)).
 
-### Report Writer module ([§1985:XIII.3.5](../../../../standard/1985/section-xiii/#xiii-3-5))
-
-**General format**
-
-- `1985-FMT-XIII.3.5.2` [§1985:XIII.3.5.2](../../../../standard/1985/section-xiii/#xiii-3-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.5.3-1` [§1985:XIII.3.5.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr1): Report-name-1 must appear in one and only one REPORT clause.
-- `1985-SR-XIII.3.5.3-2` [§1985:XIII.3.5.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr2): The order of appearance of the clauses following report-name-1 is immaterial.
-- `1985-SR-XIII.3.5.3-3` [§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3): Report-name-1 is the highest permissible qualifier that may be specified for LINE-COUNTER, PAGE-COUNTER, and all data-names defined within the Report Section.
-
-**General rules**
-
-- `1985-GR-XIII.3.5.4-1` [§1985:XIII.3.5.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-4-gr1): The CODE clause, the CONTROL clause, and the PAGE clause are presented in alphabetical order beginning on page XIII-14.
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.5.5-2` [§1985:XIII.3.5.5 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr2): In the Report Section, a reference to PAGE-COUNTER can only appear in a SOURCE clause. In the Procedure Division, PAGE-COUNTER may be used in any context in which a data item with an integer value can appear.
-- `1985-SR-XIII.3.5.5-3` [§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3): If more than one PAGE-COUNTER exists in a program, PAGE-COUNTER must be qualified by a report-name whenever it is referenced in the Procedure Division. In the Report Section an unqualified reference to PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the PAGE-COUNTER of a different report is referenced, PAGE-COUNTER must be explicitly qualified by the report-name associated with the different report.
-- `1985-SR-XIII.3.5.5-6` [§1985:XIII.3.5.5 SR6](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr6): PAGE-COUNTER may be altered by Procedure Division statements.
-
-**General rules**
-
-- `1985-GR-XIII.3.5.5-1` [§1985:XIII.3.5.5 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr1): PAGE-COUNTER is the reserved word used to reference a special register that is automatically created for each report specified in the Report Section. (See page IV-9, Special Registers, and page XIII-1, Special Register PAGE-COUNTER.)
-- `1985-GR-XIII.3.5.5-4` [§1985:XIII.3.5.5 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr4): Execution of the INITIATE statement causes the report writer control system to set the PAGE-COUNTER of the referenced report to one.
-- `1985-GR-XIII.3.5.5-5` [§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5): PAGE-COUNTER is automatically incremented by one each time the report writer control system executes a page advance.
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.5.6-2` [§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2): In the Report Section a reference to LINE-COUNTER can only appear in a SOURCE clause. In the Procedure Division, LINE-COUNTER may be used in any context in which a data item with an integral value may appear. However, only the report writer control system can change the content of LINE-COUNTER.
-- `1985-SR-XIII.3.5.6-3` [§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3): If more than one LINE-COUNTER exists in a program, LINE-COUNTER must be qualified by a report-name whenever it is referenced in the Procedure Division. In the Report Section an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the LINE-COUNTER of a different report is referenced, LINE-COUNTER must be explicitly qualified by the report-name associated with the different report.
-
-**General rules**
-
-- `1985-GR-XIII.3.5.6-1` [§1985:XIII.3.5.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr1): LINE-COUNTER is the reserved word used to reference a special register that is automatically created for each report specified in the Report Section. (See page IV-9, Special Registers, and page XIII-1, Special Register LINE-COUNTER.)
-- `1985-GR-XIII.3.5.6-4` [§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4): Execution of an INITIATE statement causes the report writer control system to set the LINE-COUNTER of the referenced report to zero. The report writer control system also automatically resets LINE-COUNTER to zero each time it executes a page advance.
-- `1985-GR-XIII.3.5.6-5` [§1985:XIII.3.5.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr5): The value of LINE-COUNTER is not affected by the processing of nonprintable report groups nor by the processing of a printable report group whose printing is suppressed by means of the SUPPRESS statement.
-- `1985-GR-XIII.3.5.6-6` [§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6): At the time each print line is presented, the value of LINE-COUNTER represents the line number on which the print line is presented. The value of LINE-COUNTER after the presentation of a report group is governed by the presentation rules for the report group. (See page XIII-24, Presentation Rules Tables.)
+In the Report Section, a reference to LINE-COUNTER may appear only in a SOURCE clause. In the Procedure Division,
+LINE-COUNTER may appear wherever a data item with an integer value may appear, but only the RWCS may change it
+([§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2)). The qualification rules are those of PAGE-COUNTER: a Procedure Division
+reference must be qualified when the program has more than one LINE-COUNTER, and an unqualified Report Section
+reference is that of the report whose RD entry holds it ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -150,7 +139,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in WiseOwl COBOL. They hold values up to
+4,294,967,295, and a DISPLAY statement shows each as 10 digits (**D-COUNTER-REGISTERS**).
 
+The 1985 text does not say how to count the reports when an unqualified LINE-COUNTER or PAGE-COUNTER appears in the
+Procedure Division of a nested program. WiseOwl COBOL counts the reports of the nearest program that describes a report
+visible at the reference: the program itself or, when it describes none, the nearest containing program with a GLOBAL
+report. With exactly one such report the reference is to its counter; with more than one the reference must be
+qualified (**D-85-COUNTER-QUAL**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -172,8 +168,92 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The PAGE clause makes each page 6 lines long, with headings from line 1 and body groups from line 3. LAST DETAIL and
+FOOTING are omitted, so both take the page size, 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2)). The page heading shows
+PAGE-COUNTER through a SOURCE clause ([§1985:XIII.3.5.5 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr2)). The first four details fill lines 3
+to 6. The fifth does not fit, so the RWCS advances to a new page, adds one to PAGE-COUNTER
+([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5)), resets LINE-COUNTER to zero
+([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4)), presents the page heading and then the detail on line 3. Before TERMINATE,
+the program displays the two counters: page 2, and line 3, the line of the last print line
+([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). Each counter shows as 10 digits (see WiseOwl COBOL specifics). The blank
+line 2 of each page is not shown.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWPAGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RWPAGE.TXT".
+           SELECT PRINTED-FILE ASSIGN TO "RWPAGE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS AMOUNT-REPORT.
+       FD  PRINTED-FILE.
+       01  PRINTED-CHAR       PIC X.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-DATA.
+           05  FILLER         PIC X(15) VALUE "100250075300025".
+       01  AMOUNT-TABLE REDEFINES AMOUNT-DATA.
+           05  AMOUNT OCCURS 5 TIMES PIC 999.
+       01  WS-AMOUNT          PIC 999.
+       01  I                  PIC 9.
+       01  END-OF-FILE        PIC X VALUE "N".
+       01  PRINT-LINE         PIC X(40) VALUE SPACES.
+       01  LINE-LENGTH        PIC 99 VALUE 0.
+       REPORT SECTION.
+       RD  AMOUNT-REPORT
+           PAGE LIMIT IS 6 LINES
+           HEADING 1
+           FIRST DETAIL 3.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1  PIC X(4)  VALUE "PAGE".
+           05  COLUMN 6  PIC Z9    SOURCE PAGE-COUNTER.
+       01  AMOUNT-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 3  PIC ZZ9   SOURCE WS-AMOUNT.
+       PROCEDURE DIVISION.
+       PRODUCE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE AMOUNT-REPORT.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+               MOVE AMOUNT (I) TO WS-AMOUNT
+               GENERATE AMOUNT-LINE
+           END-PERFORM.
+           DISPLAY "PAGE-COUNTER " PAGE-COUNTER
+               " LINE-COUNTER " LINE-COUNTER.
+           TERMINATE AMOUNT-REPORT.
+           CLOSE REPORT-FILE.
+           OPEN INPUT PRINTED-FILE.
+           PERFORM READ-CHARACTER UNTIL END-OF-FILE = "Y".
+           PERFORM SHOW-LINE.
+           CLOSE PRINTED-FILE.
+           STOP RUN.
+       READ-CHARACTER.
+           READ PRINTED-FILE AT END MOVE "Y" TO END-OF-FILE.
+           IF END-OF-FILE = "N"
+               IF PRINTED-CHAR < SPACE
+                   PERFORM SHOW-LINE
+               ELSE
+                   ADD 1 TO LINE-LENGTH
+                   MOVE PRINTED-CHAR TO PRINT-LINE (LINE-LENGTH:1).
+       SHOW-LINE.
+           IF LINE-LENGTH > 0
+               DISPLAY PRINT-LINE
+               MOVE SPACES TO PRINT-LINE
+               MOVE 0 TO LINE-LENGTH.
+```
+
+```text
+PAGE-COUNTER 0000000002 LINE-COUNTER 0000000003
+PAGE  1
+  100
+  250
+   75
+  300
+PAGE  2
+   25
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

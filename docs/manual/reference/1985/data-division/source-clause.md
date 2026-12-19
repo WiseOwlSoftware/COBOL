@@ -11,19 +11,16 @@ Defined in Report Writer module ([§1985:XIII.3.18](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SOURCE clause names the data item whose value a printable item of a report group shows. Each time the report group
+is presented, the report writer control system (RWCS) moves the current value of that item into the printable item,
+editing it by the printable item's picture. A program uses SOURCE to print its own data, the page number
+([PAGE-COUNTER](../../special-registers/page-counter/)), the line number
+([LINE-COUNTER](../../special-registers/line-counter/)) or a total of the report.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>SOURCE</u> IS identifier-1
 </pre>
@@ -32,20 +29,22 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.18.2](../../../../standard/1985/section-xiii/#xiii-3-18-2).
 
-**General format**
+**What identifier-1 may be.** Identifier-1 may be defined in any section of the Data Division. If it is an item of the
+Report Section, it must be PAGE-COUNTER, LINE-COUNTER or a sum counter of the same report as the SOURCE clause
+([§1985:XIII.3.18.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr1)).
 
-- `1985-FMT-XIII.3.18.2` [§1985:XIII.3.18.2](../../../../standard/1985/section-xiii/#xiii-3-18-2): the general format (see Syntax)
+**An implicit MOVE.** Identifier-1 is the sending item of an implicit MOVE statement that the RWCS executes to move its
+content to the printable item, so identifier-1 must be a legal sending item of a
+[MOVE statement](../../procedure-division/move-statement/) for that receiving item ([§1985:XIII.3.18.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr2)). A numeric
+item moved to a numeric edited printable item is edited; an alphanumeric item is aligned and padded as a MOVE does.
 
-**Syntax rules**
-
-- `1985-SR-XIII.3.18.3-1` [§1985:XIII.3.18.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr1): Identifier-1 may be defined in any section of the Data Division. If identifier-1 is a Report Section item it must be a: a. PAGE-COUNTER, or b. LINE-COUNTER, or c. Sum counter that is part of the report within which the SOURCE clause appears.
-- `1985-SR-XIII.3.18.3-2` [§1985:XIII.3.18.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr2): Identifier-1 specifies the sending data item of the implicit MOVE statement that the report writer control system executes to move the content of the data item referenced by identifier-1 to the printable item. Identifier-1 must be defined such that it conforms to the rules for sending items in the MOVE statements. (See page VI-103, The MOVE Statement.)
-
-**General rules**
-
-- `1985-GR-XIII.3.18.4-1` [§1985:XIII.3.18.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-18-4-gr1): The report writer control system formats the print lines of a report group just prior to presenting the report group. (See page XIII-55, The TYPE Clause.) It is at this time that the implicit MOVE statements specified by SOURCE clauses are executed by the report writer control system.
+**When the move happens.** The RWCS formats the print lines of a report group just before it presents the group, and
+that is when it executes the implicit MOVE statements of the group's SOURCE clauses ([§1985:XIII.3.18.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-18-4-gr1)). The value
+printed is the value the item holds at that moment, not when the GENERATE statement began. For a control footing the
+[TYPE clause](../type-clause/) supplies the prior value of a control item instead
+([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -63,7 +62,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL gives PAGE-COUNTER and LINE-COUNTER the description of an unsigned binary integer of up to ten digits
+(**D-COUNTER-REGISTERS**). A SOURCE of either moves that integer into the printable item by the rules of the MOVE
+statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -80,8 +81,104 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The page heading prints PAGE-COUNTER and each detail prints ITEM-NO, both through SOURCE clauses. The RWCS sets
+PAGE-COUNTER to 1 at INITIATE and adds 1 at each page advance, and it moves each SOURCE value just before it presents
+the group ([§1985:XIII.3.18.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-18-4-gr1)). The page has 5 lines; FIRST DETAIL 3 puts the first detail on line 3, and with LAST
+DETAIL omitted line 5 is the last detail line ([§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2)). The fourth item does not fit, so it starts a new
+page whose heading shows page 2.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "srcdemo.rpt".
+           SELECT PRINTED ASSIGN TO "srcdemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS LISTING.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  ITEM-NO       PIC 99    VALUE 0.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  LISTING
+           PAGE LIMIT IS 5 LINES FIRST DETAIL 3.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(4) VALUE "PAGE".
+           05  COLUMN 6 PIC Z9 SOURCE PAGE-COUNTER.
+       01  ITEM-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(4) VALUE "ITEM".
+           05  COLUMN 6 PIC Z9 SOURCE ITEM-NO.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE LISTING.
+           PERFORM 4 TIMES
+               ADD 1 TO ITEM-NO
+               GENERATE ITEM-LINE
+           END-PERFORM.
+           TERMINATE LISTING.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|PAGE  1
+02|
+03|ITEM  1
+04|ITEM  2
+05|ITEM  3
+-- new page --
+01|PAGE  2
+02|
+03|ITEM  4
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

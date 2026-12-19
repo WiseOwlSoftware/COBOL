@@ -11,27 +11,17 @@ Defined in Nucleus module ([§1985:VI.5.7](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The level-number is the first element of every data description entry. It places the item in the hierarchy of a
+record: 01 starts a record or report group, and higher numbers describe the items it contains. Three special
+level-numbers stand outside the hierarchy: 77 for a noncontiguous item, 66 for a RENAMES entry and 88 for a
+condition-name.
+
+[Data description concepts](../../concepts/data-description-concepts/) explains how levels build records.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
-### Nucleus module ([§1985:VI.5.7.2](../../../../standard/1985/section-vi-5/#vi-5-7-2))
-
-<pre style="line-height:1">
-level-number
-</pre>
-
-### Report Writer module ([§1985:XIII.3.14.2](../../../../standard/1985/section-xiii/#xiii-3-14-2))
-
 <pre style="line-height:1">
 level-number
 </pre>
@@ -40,49 +30,37 @@ level-number
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### Records and data items (Nucleus module)
 
-### Nucleus module ([§1985:VI.5.7](../../../../standard/1985/section-vi-5/#vi-5-7))
+**What the level-number does.** It gives the position of a data item in the hierarchy of a logical record, and it
+identifies the entries for working-storage items, linkage items, condition-names and the RENAMES clause
+([§1985:VI.5.7.1 p1](../../../../standard/1985/section-vi-5/#vi-5-7-1-p1)). The general format is the level-number alone ([§1985:VI.5.7.2](../../../../standard/1985/section-vi-5/#vi-5-7-2)).
 
-**General rules**
+**Where it is written.** Every data description entry begins with a level-number ([§1985:VI.5.7.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr1)). An entry under a
+CD, FD or SD entry has a level-number from 01 through 49, or 66 or 88 ([§1985:VI.5.7.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr2)). An entry in the
+Working-Storage or Linkage Section has 01 through 49, 66, 77 or 88 ([§1985:VI.5.7.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr3)). Level 77 is therefore not
+allowed in the File or Communication Section.
 
-- `1985-GR-VI.5.7.1-p1` [§1985:VI.5.7.1 p1](../../../../standard/1985/section-vi-5/#vi-5-7-1-p1): The level-number indicates the position of a data item within the hierarchical structure of a logical record. In addition, it is used to identify entries for working storage items, linkage items, condition-names, and the RENAMES clause.
+**The meaning of each number.**
 
-**General format**
+- 01 identifies the first entry of each record description ([§1985:VI.5.7.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr1)).
+- The special level-numbers describe entries that have no real place in a hierarchy ([§1985:VI.5.7.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr2)): 77 identifies
+  a noncontiguous working-storage or linkage item and is used only in format 1 of the
+  [data description entry](../data-description-entry/); 66 identifies a RENAMES entry and is used only in format 2;
+  88 identifies a condition-name of a conditional variable and is used only in format 3.
+- Two or more level 01 entries under the same level indicator, other than RD, are implicit redefinitions of one
+  storage area ([§1985:VI.5.7.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr3)).
 
-- `1985-FMT-VI.5.7.2` [§1985:VI.5.7.2](../../../../standard/1985/section-vi-5/#vi-5-7-2): the general format (see Syntax)
+### Report groups (Report Writer module)
 
-**Syntax rules**
+**What the level-number does.** In the Report Section, the level-number gives the position of a data item in the
+hierarchy of a report group ([§1985:XIII.3.14.1 p1](../../../../standard/1985/section-xiii/#xiii-3-14-1-p1)). The general format is the same ([§1985:XIII.3.14.2](../../../../standard/1985/section-xiii/#xiii-3-14-2)).
 
-- `1985-SR-VI.5.7.3-1` [§1985:VI.5.7.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr1): A level-number is required as the first element in each data description entry.
-- `1985-SR-VI.5.7.3-2` [§1985:VI.5.7.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr2): Data description entries subordinate to a CD, FD, or SD entry must have level-numbers with the values 01 through, 49, 66, or 88.
-- `1985-SR-VI.5.7.3-3` [§1985:VI.5.7.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-7-3-sr3): Data description entries in the Working-Storage Section and Linkage Section must have level-numbers 01 through 49, 66, 77, or 88.
+**Where it is written.** Every entry begins with a level-number ([§1985:XIII.3.14.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-14-3-sr1)). An entry under an RD entry has
+a level-number from 01 through 49 only ([§1985:XIII.3.14.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-14-3-sr2)): the Report Section has no 66, 77 or 88 entries.
 
-**General rules**
-
-- `1985-GR-VI.5.7.4-1` [§1985:VI.5.7.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr1): The level-number 01 identifies the first entry in each record description.
-- `1985-GR-VI.5.7.4-2` [§1985:VI.5.7.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr2): Special level-numbers have been assigned to certain entries where there is no real concept of hierarchy: a. Level-number 77 is assigned to identify noncontiguous working storage data items, noncontiguous linkage data items, and can be used only as described by format 1 of the data description entry. (See page VI-20, The Data Description Entry.) b. Level-number 66 is assigned to identify RENAMES entries and can be used only as described by format 2 of the data description entry. (See page VI-20, The Data Description Entry.) c. Level-number 88 is assigned to entries which define condition-names associated with a conditional variable and can be used only as described by format 3 of the data description entry. (See page VI-20, The Data Description Entry.)
-- `1985-GR-VI.5.7.4-3` [§1985:VI.5.7.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr3): Multiple level 01 entries subordinate to any given level indicator other than the level indicator RD for a report description entry, represent implicit redefinitions of the same area.
-
-### Report Writer module ([§1985:XIII.3.14](../../../../standard/1985/section-xiii/#xiii-3-14))
-
-**General rules**
-
-- `1985-GR-XIII.3.14.1-p1` [§1985:XIII.3.14.1 p1](../../../../standard/1985/section-xiii/#xiii-3-14-1-p1): The level-number indicates the position of a data item within the hierarchical structure of a report group.
-
-**General format**
-
-- `1985-FMT-XIII.3.14.2` [§1985:XIII.3.14.2](../../../../standard/1985/section-xiii/#xiii-3-14-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.14.3-1` [§1985:XIII.3.14.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-14-3-sr1): A level-number is required as the first element in each data description entry.
-- `1985-SR-XIII.3.14.3-2` [§1985:XIII.3.14.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-14-3-sr2): Data description entries subordinate to an RD entry must have level-numbers 01 through 49 only.
-
-**General rules**
-
-- `1985-GR-XIII.3.14.4-1` [§1985:XIII.3.14.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-14-4-gr1): The level-number 01 identifies the first entry in a report group.
-- `1985-GR-XIII.3.14.4-2` [§1985:XIII.3.14.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-14-4-gr2): Multiple level 01 entries subordinate to a report description entry having the level indicator RD do not represent implicit redefinitions of the same area.
+**The meaning.** Level 01 identifies the first entry of a report group ([§1985:XIII.3.14.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-14-4-gr1)). Two or more level 01
+entries under one RD are separate report groups, not redefinitions of one area ([§1985:XIII.3.14.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-14-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -120,8 +98,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+EMPLOYEE is a record (level 01). EMP-NAME, at level 05, is a group that holds the two level 10 items; EMP-DEPT, also at
+level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1985/section-vi-5/#vi-5-7-1-p1)). EMP-COUNT is a level 77 noncontiguous item
+([§1985:VI.5.7.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-7-4-gr2)). A group is displayed as all the characters of the items it contains, in order.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVELS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  EMPLOYEE.
+           05  EMP-NAME.
+               10  FIRST-NAME  PIC X(4) VALUE "ANNE".
+               10  LAST-NAME   PIC X(5) VALUE "SMITH".
+           05  EMP-DEPT    PIC X(3) VALUE "ACC".
+       77  EMP-COUNT       PIC 99 VALUE 7.
+       PROCEDURE DIVISION.
+       SHOW-LEVELS.
+           DISPLAY "[" EMPLOYEE "]".
+           DISPLAY "[" EMP-NAME "]".
+           DISPLAY "[" LAST-NAME "]".
+           DISPLAY "[" EMP-COUNT "]".
+           STOP RUN.
+```
+
+```text
+[ANNESMITHACC]
+[ANNESMITH]
+[SMITH]
+[07]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,19 @@ Defined in Nucleus module ([§1985:VI.5.13](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SYNCHRONIZED clause asks the implementor to align an elementary item on the natural boundaries of the computer's
+memory, so that the machine can operate on it efficiently. A program written for a machine with word-aligned binary
+arithmetic uses it on COMPUTATIONAL items. The clause can change the size of the groups that contain the item, because
+the implementor may leave unused character positions around it, and it never changes the size the program sees for the
+item itself.
+
+What alignment means, and whether the clause has any effect at all, is up to the implementor. See WiseOwl COBOL
+specifics below.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╭ <u>SYNCHRONIZED</u> ╮  ┌ <u>LEFT</u>  ┐
 ┤              ├  │       │
@@ -34,29 +34,43 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:VI.5.13.2](../../../../standard/1985/section-vi-5/#vi-5-13-2) (see Syntax). SYNC is an
+abbreviation for SYNCHRONIZED ([§1985:VI.5.13.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-13-3-sr2)). You
+write the clause only on an elementary item
+([§1985:VI.5.13.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-13-3-sr1)).
 
-**General format**
+**Alignment.** The clause places the item so that no other data item occupies any character position between the
+natural boundaries that delimit it. Unused positions between those boundaries are used by no other item, but they count
+in the size of every group that contains the item and in the positions allocated when such a group is the object of a
+REDEFINES clause. They do not count in the positions redefined when the item itself is the object of a REDEFINES clause
+([§1985:VI.5.13.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr1)).
 
-- `1985-FMT-VI.5.13.2` [§1985:VI.5.13.2](../../../../standard/1985/section-vi-5/#vi-5-13-2): the general format (see Syntax)
+- SYNCHRONIZED alone positions the item for efficient use; the implementor decides where
+  ([§1985:VI.5.13.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr2)).
+- SYNCHRONIZED LEFT makes the item begin at the left character position of its natural boundary
+  ([§1985:VI.5.13.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr3)).
+- SYNCHRONIZED RIGHT makes the item end at the right character position of its natural boundary
+  ([§1985:VI.5.13.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr4)).
 
-**Syntax rules**
+**The item's size and sign do not change.** Whenever the program references the item, its size is the size its
+PICTURE, USAGE and SIGN clauses give it. That size decides justification, truncation and overflow
+([§1985:VI.5.13.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr5)). An operational sign stays in the
+position the SIGN clause states or implies
+([§1985:VI.5.13.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr6)).
 
-- `1985-SR-VI.5.13.3-1` [§1985:VI.5.13.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-13-3-sr1): This clause may only appear with an elementary item.
-- `1985-SR-VI.5.13.3-2` [§1985:VI.5.13.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-13-3-sr2): SYNC is an abbreviation for SYNCHRONIZED.
+**Tables.** When the item has an OCCURS clause, or is subordinate to an entry that has one, each occurrence is
+synchronized, and any implicit FILLER is generated for each occurrence
+([§1985:VI.5.13.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr7)).
 
-**General rules**
-
-- `1985-GR-VI.5.13.4-1` [§1985:VI.5.13.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr1): This clause specifies that the subject data item is to be aligned in the computer such that no other data item occupies any of the character positions between the leftmost and rightmost natural boundaries delimiting this data item. If the number of character positions required to store this data item is less than the number of character positions between those natural boundaries, the unused character positions (or portions thereof) must not be used for any other data item. Such unused character positions, however, are included in: a. The size of any group item(s) to which the elementary item belongs; and b. The number of character positions allocated when any such group item is the object of a REDEFINES clause. The unused character positions are not included in the character positions redefined when the elementary item is the object of a REDEFINES clause.
-- `1985-GR-VI.5.13.4-2` [§1985:VI.5.13.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr2): SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries in such a way as to effect efficient utilization of the elementary data item. The specific positioning is, however, determined by the implementor.
-- `1985-GR-VI.5.13.4-3` [§1985:VI.5.13.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr3): SYNCHRONIZED LEFT specifies that the elementary item is to be positioned such that it will begin at the left character position of the natural boundary in which the elementary item is placed.
-- `1985-GR-VI.5.13.4-4` [§1985:VI.5.13.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr4): SYNCHRONIZED RIGHT specifies that the elementary item is to be positioned such that it will terminate on the right character position of the natural boundary in which the elementary item is placed.
-- `1985-GR-VI.5.13.4-5` [§1985:VI.5.13.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr5): Whenever a SYNCHRONIZED item is referenced in the source program, the original size of the item, as shown in the PICTURE clause, the USAGE clause, and the SIGN clause, is used in determining any action that depends on size, such as justification, truncation, or overflow.
-- `1985-GR-VI.5.13.4-6` [§1985:VI.5.13.4 GR6](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr6): If the data description of an item contains an operational sign and any form of the SYNCHRONIZED clause, the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause.
-- `1985-GR-VI.5.13.4-7` [§1985:VI.5.13.4 GR7](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr7): When the SYNCHRONIZED clause is specified in a data description entry of a data item that also contains an OCCURS clause, or in a data description entry of a data item subordinate to a data description entry that contains an OCCURS clause, then: a. Each occurrence of the data item is SYNCHRONIZED. b. Any implicit FILLER generated for other data items within that same table are generated for each occurrence of those data items (see general rule 8b).
-- `1985-GR-VI.5.13.4-8` [§1985:VI.5.13.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr8): This clause is hardware dependent and in addition to rules 1 through 7, the implementor must specify how elementary items associated with this clause are handled regarding: a. The format on the external media of records or groups containing elementary items whose data description contains the SYNCHRONIZED clause. b. Any necessary generation of implicit FILLER, if the elementary item immediately preceding an item containing the SYNCHRONIZED clause does not terminate at an appropriate natural boundary. Such automatically generated FILLER positions are included in: 1\) The size of any group item to which the FILLER item belongs; and 2\) The number of character positions allocated when the group item of which the FILLER item is a part appears as the object of a REDEFINES clause.
-- `1985-GR-VI.5.13.4-9` [§1985:VI.5.13.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr9): An implementor may, at his option, specify automatic alignment for any internal data formats except, within a record, data items whose usage is DISPLAY. However, the record itself may be synchronized.
-- `1985-GR-VI.5.13.4-10` [§1985:VI.5.13.4 GR10](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr10): Any rules for synchronization of the records of a data file, as this affects the synchronization of elementary items, will be specified by the implementor.
+**What the implementor decides.** The clause is hardware dependent. The implementor specifies the format on external
+media of records that contain synchronized items, and whether implicit FILLER is generated when the item before a
+synchronized item does not end at a natural boundary. Such FILLER counts in the size of its group and in the positions
+allocated when that group is the object of a REDEFINES clause
+([§1985:VI.5.13.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr8)). The implementor may align internal
+formats automatically, except DISPLAY items within a record; the record itself may be synchronized
+([§1985:VI.5.13.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr9)). The implementor also specifies any
+rules for synchronizing the records of a data file
+([§1985:VI.5.13.4 GR10](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr10)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -80,7 +94,20 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL treats every byte position as a natural boundary. A record is a typed .NET structure, so an unaligned
+binary item costs no extra operations, and the clause moves nothing:
 
+- **DOC-A.1-197**: SYNCHRONIZED, SYNCHRONIZED LEFT and SYNCHRONIZED RIGHT all leave the item where it would be without
+  the clause, immediately after the preceding item. With a one-byte boundary an item both begins at the left and ends at
+  the right of its boundaries, so GR2, GR3 and GR4 hold with no adjustment.
+- **DOC-A.1-195**: the compiler generates no implicit FILLER for the clause. A record or group with a synchronized item
+  has the same size and the same image on external media as without the clause. `05 A PIC X`, `05 B PIC 9(4) COMP
+  SYNC`, `05 C PIC X` is a 4-byte group.
+- **DOC-A.1-7**: WiseOwl COBOL specifies no automatic alignment (GR9), so items without the clause are not aligned either.
+- **DOC-A.1-196**: WiseOwl COBOL has no rule for synchronizing the records of a file (GR10, listed above as not
+  supported). A record is written and read as its own image.
+
+The compiler still records which form of the clause each item carries.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -97,8 +124,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+`CNT` keeps the size its PICTURE gives it, three digits, so a MOVE of 12345 truncates it to 345
+([§1985:VI.5.13.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr5)). The size of `REC` is the
+implementor's choice ([§1985:VI.5.13.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr8)): WiseOwl COBOL adds
+no FILLER (**DOC-A.1-195**), so the group is one byte for `TAG`, two for the binary `CNT` and one for `TAIL`.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYNCDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REC.
+           05  TAG      PIC X.
+           05  CNT      PIC 9(3) COMP SYNC.
+           05  TAIL     PIC X.
+       01  SHOWN        PIC 9(3).
+       01  REC-SIZE     PIC 99.
+       PROCEDURE DIVISION.
+       SHOW-IT.
+           MOVE 12345 TO CNT.
+           MOVE CNT TO SHOWN.
+           DISPLAY SHOWN.
+           COMPUTE REC-SIZE = FUNCTION LENGTH (REC).
+           DISPLAY REC-SIZE.
+           STOP RUN.
+```
+
+```text
+345
+04
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

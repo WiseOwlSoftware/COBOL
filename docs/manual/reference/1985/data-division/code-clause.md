@@ -11,19 +11,14 @@ Defined in Report Writer module ([§1985:XIII.3.6](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CODE clause names a two-character code that the report writer control system (RWCS) puts at the start of every
+record of a report. When several reports share one report file, the code tells which report each line belongs to, so
+a later program can sort the lines apart. You write it in the [report description entry](../report-description-entry/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>CODE</u> literal-1
 </pre>
@@ -32,21 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.6.2](../../../../standard/1985/section-xiii/#xiii-3-6-2).
 
-**General format**
+Literal-1 is a nonnumeric literal of exactly two characters ([§1985:XIII.3.6.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-6-3-sr1)). If any report of a file has a CODE
+clause, every report of that file must have one ([§1985:XIII.3.6.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-6-3-sr2)), so that every record of the file starts with a
+code.
 
-- `1985-FMT-XIII.3.6.2` [§1985:XIII.3.6.2](../../../../standard/1985/section-xiii/#xiii-3-6-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.6.3-1` [§1985:XIII.3.6.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-6-3-sr1): Literal-1 must be a two-character nonnumeric literal.
-- `1985-SR-XIII.3.6.3-2` [§1985:XIII.3.6.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-6-3-sr2): If the CODE clause is specified for any report in a file, it must be specified for all reports in that file.
-
-**General rules**
-
-- `1985-GR-XIII.3.6.4-1` [§1985:XIII.3.6.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr1): When the CODE clause is specified, literal-1 is automatically placed in the first two character positions of each report writer logical record.
-- `1985-GR-XIII.3.6.4-2` [§1985:XIII.3.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr2): The positions occupied by literal-1 are not included in the description of the print line, but are included in the logical record size.
+The RWCS places literal-1 in the first two character positions of each report writer logical record
+([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr1)). Those two positions are not part of the print line: column 1 of the line follows them. They do
+count in the size of the logical record ([§1985:XIII.3.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +51,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A record of a WiseOwl COBOL report file is the two code characters followed by the print line, written as plain text
+(**DOC-A.1-159**). When the file description gives the record a size, the code takes two of its positions, and a
+record too short to hold the code is refused at compile time.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -81,8 +72,88 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The report description gives the code `P1`. Every line of the report file starts with it, and column 1 of the print
+line follows the code ([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr1), [§1985:XIII.3.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CODEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "codedemo.rpt".
+           SELECT PRINTED ASSIGN TO "codedemo.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS PARTS.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  PART-NAME     PIC X(6)  VALUE "BOLT".
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  PARTS CODE "P1".
+       01  PART-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1  PIC X(6)  SOURCE PART-NAME.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE PARTS.
+           GENERATE PART-LINE.
+           MOVE "NUT" TO PART-NAME.
+           GENERATE PART-LINE.
+           TERMINATE PARTS.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|P1BOLT
+02|P1NUT
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

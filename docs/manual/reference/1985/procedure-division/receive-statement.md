@@ -11,19 +11,15 @@ Defined in Communication module ([§1985:XIV.3.5](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RECEIVE statement takes a message, or a segment or portion of one, from the message control system (MCS) and
+stores it in a data item, together with information about it in the CD. With an input CD it reads from a queue; with an
+input-output CD it reads from the one terminal the CD names. The NO DATA phrase lets the program go on when nothing is
+waiting.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                   ╭   <u>MESSAGE</u>   ╮
 <u>RECEIVE</u> cd-name-1 ┤             ├ <u>INTO</u> identifier-1
@@ -32,34 +28,62 @@ This general format is the transcription's. A writer has not yet checked it agai
 [ WITH <u>DATA</u> imperative-statement-2 ]
 [ <u>END-RECEIVE</u> ]
 </pre>
+
+Checked against the printed page XIV-23. The SEGMENT phrase is a level 2 element (marked ║).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIV.3.5.2](../../../../standard/1985/section-xiv/#xiv-3-5-2). Cd-name-1 must name an input
+CD or an input-output CD ([§1985:XIV.3.5.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-5-3-sr1)). The END-RECEIVE
+phrase delimits the scope of the statement
+([§1985:XIV.3.5.4 GR11](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr11)).
 
-**General format**
+**Where the message comes from.** With an input CD, the SYMBOLIC QUEUE through SYMBOLIC SUB-QUEUE-3 fields designate the
+queue structure that holds the message
+([§1985:XIV.3.5.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr1)). With an input-output CD, the SYMBOLIC
+TERMINAL field designates the source ([§1985:XIV.3.5.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr2)).
+The MCS updates the CD's fields at each RECEIVE
+([§1985:XIV.3.5.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr6)): the
+[communication description entry](../../data-division/communication-description-entry/) page lists them.
 
-- `1985-FMT-XIV.3.5.2` [§1985:XIV.3.5.2](../../../../standard/1985/section-xiv/#xiv-3-5-2): the general format (see Syntax)
+**How the data is stored.** The data goes into identifier-1 from the left, without space fill
+([§1985:XIV.3.5.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr3)). One RECEIVE never returns more than one
+message (MESSAGE phrase) or one segment (SEGMENT phrase), and the MCS passes no part of a message to the program until the
+whole message is available to it, even with the SEGMENT phrase
+([§1985:XIV.3.5.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr7)).
 
-**Syntax rules**
+With the MESSAGE phrase the MCS ignores end of segment indicators
+([§1985:XIV.3.5.4 GR8](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr8)):
 
-- `1985-SR-XIV.3.5.3-1` [§1985:XIV.3.5.3 SR1](../../../../standard/1985/section-xiv/#xiv-3-5-3-sr1): Cd-name-1 must reference an input CD or input-output CD.
+- a message the size of identifier-1 fills it;
+- a shorter message goes into the leftmost positions, and the positions it does not occupy keep what they held;
+- a longer message fills identifier-1 from its first character. In level 1 what happens to the rest is undefined. In
+  level 2 further RECEIVE statements on the same queue return the rest, which counts as a new message for these rules;
+- an end of group indicator implies an end of message indicator.
 
-**General rules**
+With the SEGMENT phrase the same rules apply to a segment
+([§1985:XIV.3.5.4 GR9](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr9)): a longer segment fills identifier-1 and
+further RECEIVE statements return the rest of it as a new segment, and an end of message or end of group indicator
+implies an end of segment indicator.
 
-- `1985-GR-XIV.3.5.4-1` [§1985:XIV.3.5.4 GR1](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr1): If cd-name-1 references an input CD, the contents of the data items specified by data-name-1 (SYMBOLIC QUEUE) through data-name-4 (SYMBOLIC SUB-QUEUE-3) of the area referenced by cd-name-1 designate the queue structure containing the message. (See page XIV-3, The Communication Description Entry.)
-- `1985-GR-XIV.3.5.4-2` [§1985:XIV.3.5.4 GR2](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr2): If cd-name-1 references an input-output CD, the content of the data item specified by data-name-3 (SYMBOLIC TERMINAL) of the area referenced by cd-name-1 designates the source of the message. (See page XIV-3, The Communication Description Entry.)
-- `1985-GR-XIV.3.5.4-3` [§1985:XIV.3.5.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr3): The message, message segment, or portion of a message or segment is transferred to the receiving character positions of the area referenced by identifier-1 aligned to the left without space fill.
-- `1985-GR-XIV.3.5.4-4` [§1985:XIV.3.5.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr4): When, during the execution of a RECEIVE statement, the MCS makes data available in the data item referenced by identifier-1, the NO DATA phrase, if specified, is ignored and control is transferred to the end of the RECEIVE statement or, if the WITH DATA phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the RECEIVE statement.
-- `1985-GR-XIV.3.5.4-5` [§1985:XIV.3.5.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr5): When, during the execution of a RECEIVE statement, the MCS does not make data available in the data item referenced by identifier-1, one of the three actions listed below will occur. The conditions under which data is not made available are defined by the implementor. a. If the NO DATA phrase is specified in the RECEIVE statement, the RECEIVE operation is terminated with the indication that action is complete and control is transferred to imperative-statement-1. Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the RECEIVE statement and the WITH DATA phrase, if specified, is ignored. b. If the NO DATA phrase is not specified in the RECEIVE statement, execution of the object program is suspended until data is made available in the data item referenced by identifier-1. c. If one or more queues or subqueues are unknown to the MCS, the appropriate status key code is stored and control is then transferred as if data had been made available. (See table on page XIV-15.)
-- `1985-GR-XIV.3.5.4-6` [§1985:XIV.3.5.4 GR6](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr6): The data items identified by cd-name-1 are appropriately updated by the message control system (MCS) at each execution of a RECEIVE statement. (See page XIV-3, The Communication Description Entry.)
-- `1985-GR-XIV.3.5.4-7` [§1985:XIV.3.5.4 GR7](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr7): A single execution of a RECEIVE statement never returns to the data item referenced by identifier-1 more than a single message (when the MESSAGE phrase is used) or a single segment (when the SEGMENT phrase is used). However, the MCS does not pass any portion of a message to the object program until the entire message is available to the MCS, even if the SEGMENT phrase of the RECEIVE statement is specified.
-- `1985-GR-XIV.3.5.4-8` [§1985:XIV.3.5.4 GR8](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr8): When the MESSAGE phrase is used, end of segment indicators are ignored, and the following rules apply to the data transfer: a. If a message is the same size as the area referenced by identifier-1, the message is stored in the area referenced by identifier-1. b. If a message size is less than the area referenced by identifier-1, the message is aligned to the leftmost character position of the area referenced by identifier-1 and the contents of the character positions not occupied by characters of the message are not changed. c. If a message size is greater than the area referenced by identifier-1, the message fills the area referenced by identifier-1 left to right starting with the leftmost character of the message. In level 1, the disposition of the remainder of the message is undefined. In level 2, further RECEIVE statements which reference the same queue, sub-queue, ... , must be executed to transfer the remainder of the message into the area referenced by identifier-1. The remainder of the message, for the purposes of applying rules 8a, 8b, and 8c, is treated as a new message. d. If an end of group indicator is associated with the text accessed by the RECEIVE statement, the existence of an end of message indicator is implied.
-- `1985-GR-XIV.3.5.4-9` [§1985:XIV.3.5.4 GR9](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr9): When the SEGMENT phrase is used, the following rules apply: a. If a segment is the same size as the area referenced by identifier-1, the segment is stored in the area referenced by identifier-1. b. If the segment size is less than the area referenced by identifier-1, the segment is aligned to the leftmost character position of the area referenced by identifier-1 and the contents of character positions not occupied by characters of the segment are not changed. c. If a segment size is greater than the area referenced by identifier-1, the segment fills the area referenced by identifier-1 left to right starting with the leftmost character of the segment. Further RECEIVE statements which reference the same queue, sub-queue, ... , must be executed to transfer the remainder of the segment into the area referenced by identifier-1. The remainder of the segment, for the purposes of applying rules 9a, 9b, and 9c, is treated as a new segment. d. If an end of message indicator or end of group indicator is associated with the text accessed by the RECEIVE statement, the existence of an end of segment indicator is implied.
-- `1985-GR-XIV.3.5.4-10` [§1985:XIV.3.5.4 GR10](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr10): Once the execution of a RECEIVE statement has returned a portion of a message, only subsequent execution of RECEIVE statements in that run unit can cause the remaining portion of the message to be returned.
-- `1985-GR-XIV.3.5.4-11` [§1985:XIV.3.5.4 GR11](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr11): The END-RECEIVE phrase delimits the scope of the RECEIVE statement. (See page IV-40, Scope of Statements.)
+Once a RECEIVE has returned part of a message, only later RECEIVE statements of the same run unit can return the rest
+([§1985:XIV.3.5.4 GR10](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr10)).
+
+**When data is available.** The NO DATA phrase is ignored. Control passes to imperative-statement-2 when the WITH DATA
+phrase is written, else to the end of the statement. After imperative-statement-2, control passes to the end of the
+RECEIVE statement, unless a statement in it transfers control explicitly
+([§1985:XIV.3.5.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr4)).
+
+**When no data is available.** The implementor defines when the MCS makes no data available. Then
+([§1985:XIV.3.5.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr5)):
+
+- with the NO DATA phrase, the RECEIVE ends with the indication that action is complete and control passes to
+  imperative-statement-1, then to the end of the statement (the WITH DATA phrase is ignored);
+- without the NO DATA phrase, the program waits until data is available;
+- if a queue or sub-queue is unknown to the MCS, the status key reports it (status 20) and control passes as if data had
+  been made available.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -72,7 +96,14 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's MCS makes no data available when the queue structure the CD designates holds no complete message.
+Without the NO DATA phrase the run unit then waits, polling the MCS's store. When the CD names fewer levels than the
+queue has, the MCS chooses among the sub-queues in alphabetical order of their names, and takes each sub-queue's
+messages first in, first out.
 
+A message that `mcs.json` seeds for a terminal it defines disabled is held by the MCS from the start, so a RECEIVE on an
+input-output CD that names the terminal takes it before any ENABLE (**D-85-MCS-SEEDED-DISABLED**). The remainder of a
+message partly received belongs to the run unit and is discarded when the run unit ends.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -101,8 +132,64 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
+from one run to the next). They define a queue `ORDERS` that holds one ten-character message, `ABCDEFGHIJ`.
+
+Each RECEIVE stores into a four-character item that holds `....` beforehand. The message is longer than the item, so the
+first RECEIVE fills it with `ABCD`, and the next returns the rest as a new message
+([§1985:XIV.3.5.4 GR8](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr8)). The third returns the last two characters,
+which leave the item's other positions unchanged. The text length is the number of positions filled, and the end key is
+0 while less than a message was transferred and 2 at its end
+([§1985:XIV.2.2.4 GR11](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr11),
+[§1985:XIV.2.2.4 GR12](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr12)). The fourth RECEIVE finds the queue empty,
+so control passes to the NO DATA phrase ([§1985:XIV.3.5.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-5-4-gr5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECVDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DEFINITIONS ASSIGN TO "mcs.json".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DEFINITIONS.
+       01  DEF-LINE                PIC X(40).
+       WORKING-STORAGE SECTION.
+       01  PART                    PIC X(4).
+       COMMUNICATION SECTION.
+       CD  FROM-MCS FOR INPUT
+           SYMBOLIC QUEUE IS IN-QUEUE
+           TEXT LENGTH IS IN-LENGTH
+           END KEY IS IN-END.
+       01  IN-AREA                 PIC X(87).
+       PROCEDURE DIVISION.
+       DEFINE-THE-MCS.
+           OPEN OUTPUT DEFINITIONS.
+           MOVE "{""queues"": [{""name"": ""ORDERS""," TO DEF-LINE.
+           WRITE DEF-LINE.
+           MOVE " ""messages"": [""ABCDEFGHIJ""]}]}" TO DEF-LINE.
+           WRITE DEF-LINE.
+           CLOSE DEFINITIONS.
+       RECEIVE-IN-PARTS.
+           MOVE SPACES TO IN-AREA.
+           MOVE "ORDERS" TO IN-QUEUE.
+           PERFORM RECEIVE-ONE 4 TIMES.
+           STOP RUN.
+       RECEIVE-ONE.
+           MOVE "...." TO PART.
+           RECEIVE FROM-MCS MESSAGE INTO PART
+               NO DATA DISPLAY "NO DATA"
+               WITH DATA DISPLAY PART " " IN-LENGTH " " IN-END.
+```
+
+```text
+ABCD 0004 0
+EFGH 0004 0
+IJ.. 0002 2
+NO DATA
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Report Writer module ([§1985:XIII.3.13](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The GROUP INDICATE clause prints an item of a detail line only when it starts something new: the first detail of the
+report, the first detail on a page and the first detail after a control break. On the other detail lines the item's
+positions are spaces. A program uses it for a value that is the same for a run of lines, such as the region of a
+group of sales, so the value appears once at the top of each run.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>GROUP</u> INDICATE
 </pre>
@@ -32,20 +28,21 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is [§1985:XIII.3.13.2](../../../../standard/1985/section-xiii/#xiii-3-13-2).
 
-**General format**
+You write GROUP INDICATE only in an entry of a detail report group that defines a printable item
+([§1985:XIII.3.13.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-13-3-sr1)).
 
-- `1985-FMT-XIII.3.13.2` [§1985:XIII.3.13.2](../../../../standard/1985/section-xiii/#xiii-3-13-2): the general format (see Syntax)
+The clause makes the report writer control system (RWCS) ignore the entry's SOURCE or VALUE clause and supply spaces,
+except on three occasions, when the item prints as usual ([§1985:XIII.3.13.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr1)):
 
-**Syntax rules**
+- the first presentation of the detail report group in the report;
+- the first presentation of the detail report group after every page advance;
+- the first presentation of the detail report group after every control break.
 
-- `1985-SR-XIII.3.13.3-1` [§1985:XIII.3.13.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-13-3-sr1): The GROUP INDICATE clause must only be specified in a detail report group entry that defines a printable item.
-
-**General rules**
-
-- `1985-GR-XIII.3.13.4-1` [§1985:XIII.3.13.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr1): If a GROUP INDICATE clause is specified, it causes the SOURCE or VALUE clause to be ignored and spaces supplied, except: a. On the first presentation of the detail report group in the report, or b. On the first presentation of the detail report group after every page advance, or c. On the first presentation of the detail report group after every control break.
-- `1985-GR-XIII.3.13.4-2` [§1985:XIII.3.13.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr2): If the report description entry specifies neither a PAGE clause nor a CONTROL clause, then a GROUP INDICATE printable item is presented the first time its detail is presented after the INITIATE statement is executed. Thereafter spaces are supplied for indicated items with SOURCE or VALUE clauses.
+When the report description has neither a PAGE clause nor a CONTROL clause, there are no page advances and no control
+breaks, so the item prints the first time its detail is presented after the INITIATE statement, and every later
+presentation supplies spaces for it ([§1985:XIII.3.13.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +59,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+When a USE BEFORE REPORTING procedure executes a [SUPPRESS statement](../../procedure-division/suppress-statement/)
+for the detail, that presentation does not take place, and at `--std 85` it does not use up the occasion: the next
+detail that is presented still prints the indicated item (**D-RW-85**, point (c); from the 2002 edition on, every
+GENERATE of the detail uses the occasion up).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -80,8 +80,116 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its report to a file, then reads the file back one character at a time (the paragraphs after
+`STOP RUN`) and displays each print line after its line number on the page. A line of `-- new page --` marks a page
+advance.
+
+The region is a GROUP INDICATE item, and REGION is the report's control. The first detail of the report prints `N`.
+The next two `N` details print spaces in its place. The change to `S` is a control break, so the fourth detail prints
+`S`. The fifth detail does not fit on the page: the page has 5 lines, and with LAST DETAIL omitted line 5 is the last line a detail may use
+([§1985:XIII.3.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr2)), so the RWCS
+advances the page, and the first detail after the page advance prints `S` again
+([§1985:XIII.3.13.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr1)). FIRST DETAIL 2 puts the first detail of each page on line 2, below the page heading.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPIND.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN
+               ARE 11 13 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "grpind.rpt".
+           SELECT PRINTED ASSIGN TO "grpind.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES.
+       FD  PRINTED.
+       01  PRINTED-CHAR  PIC X.
+       WORKING-STORAGE SECTION.
+       01  REGION        PIC X.
+       01  AMOUNT        PIC 99.
+       01  AT-END        PIC X     VALUE "N".
+       01  LINE-NO       PIC 99    VALUE 1.
+       01  LINE-SIZE     PIC 99    VALUE 0.
+       01  LINE-TEXT     PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  SALES
+           CONTROL IS REGION
+           PAGE LIMIT IS 5 LINES FIRST DETAIL 2.
+       01  TYPE PAGE HEADING LINE 1.
+           05  COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X GROUP INDICATE SOURCE REGION.
+           05  COLUMN 3 PIC Z9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAKE-REPORT.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE SALES.
+           MOVE "N" TO REGION.
+           MOVE 10 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 20 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 30 TO AMOUNT.
+           GENERATE SALE.
+           MOVE "S" TO REGION.
+           MOVE 40 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 50 TO AMOUNT.
+           GENERATE SALE.
+           MOVE 60 TO AMOUNT.
+           GENERATE SALE.
+           TERMINATE SALES.
+           CLOSE REPORT-FILE.
+           PERFORM SHOW-REPORT.
+           STOP RUN.
+
+       SHOW-REPORT.
+           OPEN INPUT PRINTED.
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
+           CLOSE PRINTED.
+
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   PERFORM SHOW-LINE
+                   ADD 1 TO LINE-NO
+               WHEN FORM-FEED
+                   PERFORM SHOW-LINE
+                   DISPLAY "-- new page --"
+                   MOVE 1 TO LINE-NO
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)
+           END-EVALUATE.
+
+       SHOW-LINE.
+           DISPLAY LINE-NO "|" LINE-TEXT.
+           MOVE SPACES TO LINE-TEXT.
+           MOVE 0 TO LINE-SIZE.
+```
+
+```text
+01|SALES
+02|N 10
+03|  20
+04|  30
+05|S 40
+-- new page --
+01|SALES
+02|S 50
+03|  60
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
