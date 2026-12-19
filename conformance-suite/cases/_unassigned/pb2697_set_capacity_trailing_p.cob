@@ -2,6 +2,7 @@
 *> id: pb2697_set_capacity_trailing_p
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

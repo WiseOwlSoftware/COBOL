@@ -2,6 +2,7 @@
       *> id: pb5801_control_level66
       *> rules: [SR-13.18.16.3-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

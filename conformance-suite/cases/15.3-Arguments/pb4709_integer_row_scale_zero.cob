@@ -2,6 +2,7 @@
 *> id: pb4709_integer_row_scale_zero
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

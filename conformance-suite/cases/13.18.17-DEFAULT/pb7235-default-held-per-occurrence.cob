@@ -2,6 +2,7 @@
       *> id: pb7235-default-held-per-occurrence
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3, GR-13.18.64.4-4, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

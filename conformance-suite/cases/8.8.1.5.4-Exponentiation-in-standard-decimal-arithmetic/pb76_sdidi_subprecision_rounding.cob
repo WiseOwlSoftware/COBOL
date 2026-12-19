@@ -2,6 +2,7 @@
 *> id: pb76_sdidi_subprecision_rounding
 *> rules: [GR-8.8.1.5.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

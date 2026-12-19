@@ -2,6 +2,7 @@
       *> id: pb3830_call_on_overflow_2023
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

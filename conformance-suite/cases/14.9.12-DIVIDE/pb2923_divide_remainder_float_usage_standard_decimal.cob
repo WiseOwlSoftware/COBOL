@@ -2,6 +2,7 @@
 *> id: pb2923_divide_remainder_float_usage_standard_decimal
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

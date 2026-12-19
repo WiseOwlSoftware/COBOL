@@ -2,6 +2,7 @@
       *> id: pb721_zero_length_record_2002
       *> rules: [SR-13.18.43.3-7]
       *> accept: {from: 2002}
+      *> requires: [A.3-43]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: ec_data_ptr_null
 *> rules: [GR-13.18.5.4-3]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

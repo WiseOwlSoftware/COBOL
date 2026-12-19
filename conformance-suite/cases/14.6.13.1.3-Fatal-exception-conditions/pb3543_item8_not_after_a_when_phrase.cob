@@ -2,6 +2,7 @@
 *> id: pb3543_item8_not_after_a_when_phrase
 *> rules: [GR-14.6.13.1.3-4, GR-14.6.13.1.3-8, GR-14.9.28.4-14]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

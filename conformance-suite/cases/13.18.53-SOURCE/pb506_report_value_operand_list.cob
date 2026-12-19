@@ -4,6 +4,7 @@
 *>    SR-13.18.63.3-35, GR-13.18.63.4-21, GR-13.18.63.4-23,
 *>    FMT-13.18.53.2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

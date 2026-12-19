@@ -5,6 +5,7 @@
 *>    GR-14.7.5-4, SR-14.9.2.3-4, GR-14.9.2.4-2, GR-14.9.25.4-5,
 *>    GR-14.9.25.4-6]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

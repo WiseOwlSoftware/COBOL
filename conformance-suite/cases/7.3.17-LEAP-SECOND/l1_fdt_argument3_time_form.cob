@@ -2,6 +2,7 @@
 *> id: l1_fdt_argument3_time_form
 *> rules: [GR-7.3.17.4-1, AR-15.40.3-4]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

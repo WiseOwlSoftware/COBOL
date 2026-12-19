@@ -2,6 +2,7 @@
 *> id: l1_fatal_ec_runtime_detection
 *> rules: [DOC-A.1-69]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

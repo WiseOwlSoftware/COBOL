@@ -2,6 +2,7 @@
 *> id: ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1, GR-8.4.3.3.4-5]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5337_generate_report_name_several_details
       *> rules: [GR-14.9.16.4-2, GR-14.9.49.4-9]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

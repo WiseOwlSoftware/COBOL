@@ -2,6 +2,7 @@
 *> id: pb4791_even_median_through_a_table_all_lands_by_the_binary64
 *> rules: [RV-15.61.4-2, RV-15.61.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

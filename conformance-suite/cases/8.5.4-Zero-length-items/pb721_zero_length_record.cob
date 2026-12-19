@@ -4,6 +4,7 @@
 *>    SR-13.18.43.3-7, SR-13.18.43.3-8, GR-13.18.43.4-11,
 *>    GR-13.18.43.4-13, GR-13.18.43.4-15]
 *> accept: [2002, 2023]
+*> requires: [A.3-43]
 *> source-format: free
 *> portable: unverified
 *>---

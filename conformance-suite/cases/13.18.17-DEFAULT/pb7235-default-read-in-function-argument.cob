@@ -2,6 +2,7 @@
       *> id: pb7235-default-read-in-function-argument
       *> rules: [GR-13.18.17.4-1, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

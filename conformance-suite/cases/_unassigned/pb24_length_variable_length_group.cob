@@ -2,6 +2,7 @@
 *> id: pb24_length_variable_length_group
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

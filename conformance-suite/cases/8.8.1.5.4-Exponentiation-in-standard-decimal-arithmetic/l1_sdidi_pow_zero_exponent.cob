@@ -2,6 +2,7 @@
 *> id: l1_sdidi_pow_zero_exponent
 *> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-4, GR-14.7.5-1, GR-14.7.5-L3.1]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

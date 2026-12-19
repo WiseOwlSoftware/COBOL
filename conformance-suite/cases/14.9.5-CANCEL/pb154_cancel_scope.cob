@@ -2,6 +2,7 @@
 *> id: pb154_cancel_scope
 *> rules: [GR-14.9.5.4-2, GR-14.9.5.4-7, GR-14.9.5.4-10, GR-14.9.5.4-12]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

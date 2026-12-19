@@ -2,6 +2,7 @@
 *> id: l1_smallest_algebraic_float_increment
 *> rules: [RV-15.83.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

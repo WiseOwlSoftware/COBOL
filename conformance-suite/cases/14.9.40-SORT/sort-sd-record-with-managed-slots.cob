@@ -2,6 +2,7 @@
 *> id: sort-sd-record-with-managed-slots
 *> rules: [GR-14.9.40.4-2, GR-14.9.32.4-2, GR-14.9.34.4-3, GR-14.9.34.4-5, DOC-A.1-212]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

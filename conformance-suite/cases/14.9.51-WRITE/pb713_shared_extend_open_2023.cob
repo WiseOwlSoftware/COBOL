@@ -2,6 +2,7 @@
 *> id: pb713_shared_extend_open_2023
 *> rules: [GR-14.9.51.4-18]
 *> accept: {from: 2023}
+*> requires: [A.3-34, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

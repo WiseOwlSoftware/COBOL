@@ -2,6 +2,7 @@
       *> id: pb2556_report_line_refusal_line_sequential
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

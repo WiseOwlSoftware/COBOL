@@ -2,6 +2,7 @@
       *> id: l1p5_inspect_before_regions
       *> rules: [GR-14.9.22.4-9]
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

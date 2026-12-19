@@ -2,6 +2,7 @@
 *> id: pb65_selection_mixed_carriers
 *> rules: [RV-15.59.4-1, RV-15.61.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5577-validate-varying-pinned
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-4, GR-14.9.50.4-7]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

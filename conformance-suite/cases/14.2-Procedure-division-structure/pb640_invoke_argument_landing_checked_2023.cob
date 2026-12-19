@@ -2,6 +2,7 @@
 *> id: pb640_invoke_argument_landing_checked_2023
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

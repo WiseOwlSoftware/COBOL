@@ -2,6 +2,7 @@
 *> id: pb3542_item8_not_after_an_on_exception_phrase
 *> rules: [GR-14.6.13.1.3-1, GR-14.6.13.1.3-8, GR-14.9.10.4-20]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.3-31, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

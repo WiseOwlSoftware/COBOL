@@ -2,6 +2,7 @@
 *> id: message-tag-move-corresponding
 *> rules: [GR-14.7.6-4]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

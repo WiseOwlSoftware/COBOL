@@ -2,6 +2,7 @@
 *> id: w59h_non_cobol_function_not_found
 *> rules: [DOC-A.1-88]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

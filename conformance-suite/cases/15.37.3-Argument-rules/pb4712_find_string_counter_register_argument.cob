@@ -2,6 +2,7 @@
 *> id: pb4712_find_string_counter_register_argument
 *> rules: [AR-15.37.3-3]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

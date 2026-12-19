@@ -2,6 +2,7 @@
 *> id: pb201_odo_count_carriers
 *> rules: [SR-13.18.38.3-17]
 *> accept: {from: 2023}
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

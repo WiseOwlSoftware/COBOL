@@ -2,6 +2,7 @@
 *> id: pb1380_renames_ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb463_dyn_implementor_maximum
 *> rules: [GR-8.5.1.9.6-2, GR-14.9.39.4-38, DOC-A.1-60, DOC-A.1-62]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

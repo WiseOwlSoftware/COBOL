@@ -2,6 +2,7 @@
 *> id: pb326_flow_report_cross_report
 *> rules: [GR-14.9.49.4-1, GR-14.9.49.4-10]
 *> accept: {from: 2023}
+*> requires: [A.4.11, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb3598_odo_bit_run_tail_variable_group
 *> rules: [GR-14.9.25.4-9]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

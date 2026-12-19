@@ -2,6 +2,7 @@
 *> id: pb4766-convert-any-counter-register-storage
 *> rules: [AR-15.19.3-7]
 *> accept: {from: 2023}
+*> requires: [A.3-16, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

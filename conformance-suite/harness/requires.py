@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""requires.py — the Annex A.3 processor-dependent elements and Annex A.4 optional modules a test's program text uses, read
+from the text, and the `requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
+
+    python conformance-suite/harness/requires.py --edition 2023 [--all] [--apply] [--report FILE]
+        run at the repository root
+
+A test names in `requires` each optional or processor-dependent element it needs, and a profile that does not claim one
+gets NOT APPLICABLE for the test (run.py). ISO §2023:A.4.1: "An implementation shall accept the syntax and provide the
+functionality for an optional element only when support for that language element is claimed by the implementor", and
+"Any associated syntax rules, general rules, other rules, exception conditions, and I-O status values are also optional".
+A test that uses such an element without naming it would be FAIL, never NOT APPLICABLE, on a conforming compiler that does
+not claim it. This tool reads each test's program text as the generator reads it (`Case.stream`: the COPY statements
+expanded, the REPLACE statements applied, literals and pictures as stand-ins, so a word inside a literal is never a use)
+and names the elements the text uses that the header does not.
+
+The names are the 2023 annex's (`A.4.<n>`, `A.3-<n>`, the vocabulary `generate.py` accepts, kb/Work PB7271): the tool
+reads the tests an edition accepts whose annex is the 2023 one, so `--edition` takes 2023 (or 2014, whose numbering a
+test accepted there shares through its 2023 acceptance). Each element is found by its syntax: a reserved word or a phrase
+that belongs to the element alone, read in the statement or the division that gives it the element's meaning (LOCK in a
+CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is the access mode).
+An element no syntax shows (A.3-1, -5, -11, -24, -38, -41, -42, -44 to -46: a literal's length, an I-O status a program
+receives, a device's behaviour) is not read; the test's author names it.
+
+By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
+candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
+uses; `--apply` writes the merged list into the header (the `requires:` line replaced, or inserted before `source-format:`)
+and changes nothing else. Exit status 0; 1 on an input it cannot read.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
+#: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
+VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
+EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE READ
+RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK
+UNSTRING USE VALIDATE WRITE""".split())
+
+#: A word of an element alone: the element is used wherever the word is (a word, never a literal's text: `Case.stream`).
+WORDS: dict[str, str] = {
+    # A.4.2 ACCEPT and DISPLAY screen handling (the SPECIAL-NAMES CURSOR and CRT STATUS clauses, A.4.2 item 25)
+    "CURSOR": "A.4.2",
+    # A.4.3 Commit and Rollback (items 4, 5)
+    "COMMIT": "A.4.3", "ROLLBACK": "A.4.3",
+    # A.4.7 File sharing and record locking (the UNLOCK statement and the RETRY phrase are record locking, 9.1.16)
+    "SHARING": "A.4.7", "UNLOCK": "A.4.7", "RETRY": "A.4.7",
+    # A.4.9 Locale support and related functions
+    "LOCALE": "A.4.9", "LOCALE-COMPARE": "A.4.9", "LOCALE-DATE": "A.4.9", "LOCALE-TIME": "A.4.9",
+    "LOCALE-TIME-FROM-SECONDS": "A.4.9",
+    # A.4.11 Report Writer (items 1-25; LINAGE is item 10 at 2023)
+    "INITIATE": "A.4.11", "GENERATE": "A.4.11", "TERMINATE": "A.4.11", "LINAGE": "A.4.11", "LINAGE-COUNTER": "A.4.11",
+    "PAGE-COUNTER": "A.4.11", "LINE-COUNTER": "A.4.11",
+    # A.4.12 RESUME statement
+    "RESUME": "A.4.12",
+    # A.4.14 VALIDATE (items 3, 6, 9)
+    "VALIDATE": "A.4.14", "VALIDATE-STATUS": "A.4.14", "VAL-STATUS": "A.4.14", "DESTINATION": "A.4.14",
+    # A.3 processor-dependent elements
+    "STANDARD-BINARY": "A.3-2", "STANDARD-DECIMAL": "A.3-3",
+    "SEND": "A.3-4", "RECEIVE": "A.3-4", "MESSAGE-TAG": "A.3-4",
+    "FLOAT-BINARY": "A.3-12", "FLOAT-DECIMAL": "A.3-13",
+    "BINARY": "A.3-15",
+    "BINARY-CHAR": "A.3-16", "BINARY-SHORT": "A.3-16", "BINARY-LONG": "A.3-16", "BINARY-DOUBLE": "A.3-16",
+    "FLOAT-BINARY-32": "A.3-17", "FLOAT-BINARY-64": "A.3-17", "FLOAT-BINARY-128": "A.3-17",
+    "FLOAT-DECIMAL-16": "A.3-19", "FLOAT-DECIMAL-34": "A.3-19",
+    "FLOAT-SHORT": "A.3-22", "FLOAT-LONG": "A.3-22", "FLOAT-EXTENDED": "A.3-22",
+    "PACKED-DECIMAL": "A.3-23",
+    "STANDARD-COMPARE": "A.3-25",
+    "CODE-SET": "A.3-27",
+    "REEL": "A.3-28", "UNIT": "A.3-28", "REMOVAL": "A.3-29",
+    "DELETE": "A.3-31", "REWRITE": "A.3-35",
+}
+
+#: An exception-condition name of an optional module (A.4.n item "EC-... exception conditions"), by its prefix.
+EXCEPTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("EC-SCREEN", ("A.4.2",)),
+    ("EC-FLOW-APPLY-COMMIT", ("A.4.3",)), ("EC-FLOW-COMMIT", ("A.4.3",)), ("EC-FLOW-ROLLBACK", ("A.4.3",)),
+    ("EC-BOUND-OVERFLOW", ("A.4.4",)), ("EC-BOUND-SET", ("A.4.4",)), ("EC-BOUND-TABLE-LIMIT", ("A.4.4",)),
+    ("EC-FLOW-SEARCH", ("A.4.4",)),
+    ("EC-I-O-FILE-SHARING", ("A.4.7",)),
+    ("EC-LOCALE", ("A.4.9",)), ("EC-ORDER-NOT-SUPPORTED", ("A.4.9", "A.3-25")),
+    ("EC-REPORT", ("A.4.11",)), ("EC-FLOW-REPORT", ("A.4.11",)),
+    ("EC-VALIDATE", ("A.4.14",)),
+    ("EC-MCS", ("A.3-4",)),
+)
+
+#: A phrase of an element alone, as stream words (a numeric literal is `<#:v>`).
+PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (r"SCREEN SECTION", ("A.4.2",)), (r"CRT STATUS", ("A.4.2",)),
+    (r"APPLY COMMIT", ("A.4.3",)),
+    (r"OCCURS DYNAMIC", ("A.4.4",)),
+    (r"LOCK MODE", ("A.4.7",)),
+    (r"FORMAT (?:BIT|CHARACTER|NUMERIC)", ("A.4.8",)), (r"SELECT WHEN", ("A.4.8",)),
+    (r"CHARACTER CLASSIFICATION", ("A.4.9",)),
+    (r"REPORT SECTION", ("A.4.11",)),
+    (r"(?:REWRITE|WRITE) FILE", ("A.4.13",)),
+    (r"INVALID WHEN", ("A.4.14",)),
+    (r"DEFAULT ROUNDED", ("A.3-9",)), (r"INTERMEDIATE ROUNDING", ("A.3-10",)), (r"(?<!DEFAULT )ROUNDED MODE", ("A.3-14",)),  # a statement's ROUNDED phrase, not the DEFAULT ROUNDED clause
+    (r"ORDER TABLE", ("A.3-25",)),
+    (r"DELIMITER (?:IS )?STANDARD-1", ("A.3-26",)),
+)
+_PHRASES = [(re.compile(r"(?<![^ ])" + p + r"(?![^ ])"), ids) for p, ids in PHRASES]
+
+
+def _words(stream: str) -> list[str]:
+    return stream.split(" ") if stream else []
+
+
+def _verb_before(words: list[str], i: int) -> str | None:
+    """The statement verb the word at `i` belongs to: the nearest verb before it in the same sentence, or None."""
+    for j in range(i - 1, -1, -1):
+        if words[j] == ".":
+            return None
+        if words[j] in VERBS:
+            return words[j]
+    return None
+
+
+def _statement(words: list[str], i: int) -> list[str]:
+    """The words of the statement whose verb is at `i`, up to the next verb or period."""
+    out = []
+    for w in words[i + 1:]:
+        if w == "." or w in VERBS:
+            break
+        out.append(w)
+    return out
+
+
+def _division(words: list[str], name: str) -> tuple[int, int]:
+    """The word span of the first `<name> DIVISION` header to the next division header (or the end)."""
+    start = next((i for i in range(len(words) - 1) if words[i] == name and words[i + 1] == "DIVISION"), None)
+    if start is None:
+        return 0, 0
+    end = next((i for i in range(start + 2, len(words) - 1) if words[i + 1] == "DIVISION"
+                and words[i] in ("IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PROCEDURE")), len(words))
+    return start, end
+
+
+def _entry_after(words: list[str], i: int) -> list[str]:
+    """The words after `i` up to the period that ends its entry."""
+    out = []
+    for w in words[i + 1:]:
+        if w == ".":
+            break
+        out.append(w)
+    return out
+
+
+def _fraction_digits(literal: str) -> int:
+    m = re.fullmatch(r"<#:[+-]?\d*[.,](\d+)>", literal)
+    return len(m.group(1)) if m else 0
+
+
+def needs(stream: str) -> list[str]:
+    """The annex names (`A.4.<n>`, `A.3-<n>`) the program text `stream` (`reach.stream`, a test's `Case.stream`) uses, sorted
+    as the annex orders them."""
+    words = _words(stream)
+    found: set[str] = set()
+    padded = " " + stream + " "
+    for rx, ids in _PHRASES:
+        if rx.search(padded):
+            found.update(ids)
+    env = _division(words, "ENVIRONMENT")
+    data = _division(words, "DATA")
+    for i, w in enumerate(words):
+        if w.startswith("<"):
+            continue
+        if w in WORDS:
+            found.add(WORDS[w])
+        for prefix, ids in EXCEPTIONS:
+            if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
+                found.update(ids)
+        if any(ord(ch) > 127 for ch in w):
+            found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
+        verb = _verb_before(words, i)
+        if w == "LOCK" and verb not in ("CLOSE",):                # CLOSE ... WITH LOCK is the core CLOSE phrase
+            found.add("A.4.7")
+        if w == "SUPPRESS" and (i + 1 >= len(words) or words[i + 1] != "PRINTING"):
+            found.add("A.4.11")
+        if w == "DYNAMIC" and (i == 0 or words[i - 1] not in ("OCCURS", "MODE", "ACCESS", "IS")):
+            found.add("A.4.5")                                    # DYNAMIC [LENGTH] (13.18.19); not the access mode
+        if w == "DEFAULT" and data[0] <= i < data[1] and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):
+            found.add("A.4.14")                                   # the DEFAULT clause of a data description (13.18.17)
+        if w == "SOURCE" and env[0] <= i < env[1]:
+            found.add("A.3-40")                                   # RECORD KEY ... SOURCE (12.4.5.13, 12.4.5.3)
+        if w == "REWIND":
+            found.add({"CLOSE": "A.3-30", "OPEN": "A.3-33"}.get(verb or "", "A.3-30"))
+        if w == "I-O" and verb in ("OPEN", "USE"):
+            found.add("A.3-32" if verb == "OPEN" else "A.3-36")
+        if w == "EXTEND" and verb == "OPEN":
+            found.add("A.3-34")
+        if w == "PREVIOUS" and verb == "READ":
+            found.add("A.3-39")
+        if w == "WRITE" and any(x in ("BEFORE", "AFTER") for x in _statement(words, i)):
+            found.add("A.3-37")
+        if w == "START":
+            stmt = _statement(words, i)
+            pairs = list(zip(["START"] + stmt, stmt))                # (the word before, the word)
+            if any(b == "<=" or (b in ("LESS", "<") and a != "NOT") or (a == "NOT" and b in ("GREATER", ">"))
+                   for a, b in pairs):
+                found.add("A.3-39")                               # LESS, NOT GREATER, LESS OR EQUAL; NOT LESS is core
+        if w == "CONTINUE" and i + 2 < len(words) and words[i + 1] == "AFTER" and _fraction_digits(words[i + 2]) > 2:
+            found.add("A.3-8")
+        if w in ("FLOAT-BINARY-32", "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-DECIMAL-16", "FLOAT-DECIMAL-34"):
+            rest = _entry_after(words, i)
+            decimal = w.startswith("FLOAT-DECIMAL")
+            if any(x in ("HIGH-ORDER-LEFT", "HIGH-ORDER-RIGHT") for x in rest):
+                found.add("A.3-21" if decimal else "A.3-18")
+            if decimal and any(x in ("BINARY-ENCODING", "DECIMAL-ENCODING") for x in rest):
+                found.add("A.3-20")
+        if w in ("CLASS-ID", "INTERFACE-ID"):
+            para = _entry_after(words, i + 1) if i + 1 < len(words) and words[i + 1] == "." else _entry_after(words, i)
+            if "USING" in para:
+                found.add("A.4.10")                               # parametric polymorphism (9.3.5.3)
+            if "INHERITS" in para:
+                k = para.index("INHERITS") + 1
+                names = [x for x in para[k:] if x not in ("FROM",)]
+                names = names[:names.index("USING")] if "USING" in names else names
+                if len(names) > 1:
+                    found.add("A.4.10")                           # multiple inheritance (11.3, 11.6)
+        if w in ("REPORT", "REPORTS") and data[0] <= i < data[1] and _in_fd(words, i):
+            found.add("A.4.11")                                   # the FD REPORT clause (13.18.46)
+        if w in ("COMMIT", "ROLLBACK") or (w.startswith("EC-FLOW-") and ("COMMIT" in w or "ROLLBACK" in w)):
+            found.add("A.3-6")                                    # the commit and rollback facility (A.3 item 6)
+    if "A.4.3" in found:
+        found.add("A.3-6")
+    if re.search(r"(?<![^ ])RECORD (?:IS )?VARYING (?:IN )?(?:SIZE )?(?:FROM )?<#:0>(?![^ ])", padded) or re.search(
+            r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
+        found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
+    return sorted(found, key=annex_order)
+
+
+def _in_fd(words: list[str], i: int) -> bool:
+    """Is the word at `i` inside a file description entry (FD ... up to its period)?"""
+    for j in range(i - 1, -1, -1):
+        if words[j] == ".":
+            return False
+        if words[j] in ("FD",):
+            return True
+    return False
+
+
+def annex_order(name: str) -> tuple[int, int]:
+    """A.4 modules after A.3 elements, each by its number (the annex's order)."""
+    if name.startswith("A.3-"):
+        return (3, int(name[4:]))
+    return (4, int(name.split(".")[2]))
+
+
+# ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+_REQUIRES = re.compile(r"^(?P<lead>(?:      )?\*> )requires: \[(?P<names>[^\]]*)\][ \t]*(?P<eol>\r?\n)", re.M)
+_FORMAT = re.compile(r"^(?P<lead>(?:      )?\*> )source-format:", re.M)
+
+
+def with_requires(text: str, names: Iterable[str]) -> str:
+    """The test text with its header's `requires` holding `names` and what it held, in annex order: the line replaced, or
+    inserted before the `source-format:` line, its lead (`      *> ` or `*> `) copied from that line."""
+    m = _REQUIRES.search(text)
+    held = [n.strip() for n in m.group("names").split(",") if n.strip()] if m else []
+    merged = sorted(set(held) | set(names), key=annex_order)
+    if m:
+        return text[:m.start()] + f"{m.group('lead')}requires: [{', '.join(merged)}]{m.group('eol')}" + text[m.end():]
+    f = _FORMAT.search(text)
+    if f is None:
+        raise ValueError("the header has no source-format line to insert requires before")
+    eol = "\r\n" if text[f.start():].split("\n", 1)[0].endswith("\r") else "\n"
+    return text[:f.start()] + f"{f.group('lead')}requires: [{', '.join(merged)}]{eol}" + text[f.start():]
+
+
+# ── the tests ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def omissions(cases: Iterable[Any], edition: str, every: bool = False) -> list[tuple[Any, list[str]]]:
+    """Each test of `cases/` accepted at `edition` (only the marked ones unless `every`) whose program text uses an element
+    its header's `requires` does not name, with the names it omits."""
+    out: list[tuple[Any, list[str]]] = []
+    for c in cases:
+        if c.tree != "cases" or edition not in c.accept or (c.portable and not every) or c.stream is None:
+            continue
+        missing = [n for n in needs(c.stream) if n not in c.requires]
+        if missing:
+            out.append((c, missing))
+    return sorted(out, key=lambda cm: Path(cm[0].path).as_posix())
+
+
+def _repository_cases() -> list[Any]:
+    import generate as g
+    inputs, problems = g.repository_inputs()
+    _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
+    return reader.cases
+
+
+def main(argv: list[str] | None = None, cases_of: Callable[[], list[Any]] = _repository_cases,
+         suite: Path | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--edition", required=True, help="the edition whose accepted tests are read: 2023 (or 2014)")
+    ap.add_argument("--all", action="store_true", help="every test the edition accepts, cleared or not")
+    ap.add_argument("--apply", action="store_true", help="write the merged requires into each header")
+    ap.add_argument("--report", type=Path, metavar="FILE", help="write {test id: [names omitted]} as JSON here")
+    args = ap.parse_args(argv)
+    if args.edition not in ("2014", "2023"):
+        print(f"requires.py: the names are the 2023 annex's; --edition {args.edition} reads tests numbered by another "
+              f"annex (kb/Work PB7271)", file=sys.stderr)
+        return 1
+    suite = suite or Path(".").resolve() / "conformance-suite"
+    found = omissions(cases_of(), args.edition, args.all)
+    tally: dict[str, int] = {}
+    for c, missing in found:
+        print(f"{Path(c.path).as_posix()}: requires omits {', '.join(missing)}")
+        for n in missing:
+            tally[n] = tally.get(n, 0) + 1
+        if args.apply:
+            path = suite / c.path
+            text = path.read_bytes().decode("utf-8")
+            path.write_bytes(with_requires(text, missing).encode("utf-8"))
+    print(f"{args.edition}: {len(found)} test(s) omit a required element"
+          + (f" ({', '.join(f'{n} {k}' for n, k in sorted(tally.items(), key=lambda kv: annex_order(kv[0])))})" if tally else "")
+          + ("; headers written" if args.apply and found else ""))
+    if args.report:
+        args.report.write_text(json.dumps({c.test_id: m for c, m in found}, indent=1, sort_keys=True),
+                               encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

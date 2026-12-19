@@ -2,6 +2,7 @@
 *> id: pb3540_ec_flow_apply_commit_under_method
 *> rules: [GR-12.4.6.3.4-3, GR-9.1.18.7-p1, SR-9.1.18.6-p1]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

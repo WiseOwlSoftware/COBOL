@@ -2,6 +2,7 @@
 *> id: pb1027_plain_write_is_after_advancing
 *> rules: [GR-14.9.51.4-25]
 *> accept: {from: 2023}
+*> requires: [A.3-37, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb4111_variance_family_standard_decimal
       *> rules: [RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -4,6 +4,7 @@
 *>    GR-14.9.24.4-6, GR-14.9.24.4-7, GR-14.9.24.4-8, GR-14.9.24.4-12,
 *>    GR-14.9.40.4-9, GR-14.9.40.4-10, GR-14.9.40.4-12, GR-14.9.40.4-13]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

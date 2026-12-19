@@ -2,6 +2,7 @@
       *> id: pb2495_recursive_prototype_signature
       *> rules: []
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

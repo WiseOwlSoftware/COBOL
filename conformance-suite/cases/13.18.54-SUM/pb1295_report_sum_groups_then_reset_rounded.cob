@@ -2,6 +2,7 @@
       *> id: pb1295_report_sum_groups_then_reset_rounded
       *> rules: [FMT-13.18.54.2]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

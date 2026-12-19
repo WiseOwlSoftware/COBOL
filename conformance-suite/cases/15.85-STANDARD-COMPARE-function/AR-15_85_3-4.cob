@@ -2,6 +2,7 @@
       *> id: AR-15_85_3-4
       *> rules: [AR-15.85.3-4]
       *> accept: {from: 2023}
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

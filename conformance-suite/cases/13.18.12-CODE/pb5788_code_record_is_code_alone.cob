@@ -2,6 +2,7 @@
       *> id: pb5788_code_record_is_code_alone
       *> rules: [GR-13.18.12.4-2]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

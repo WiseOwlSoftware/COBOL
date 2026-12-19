@@ -2,6 +2,7 @@
       *> id: pb326_flow_report_unconditional
       *> rules: [GR-14.9.49.4-10]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

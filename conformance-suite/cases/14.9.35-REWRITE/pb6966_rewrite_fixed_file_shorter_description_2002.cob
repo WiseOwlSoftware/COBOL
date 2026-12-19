@@ -2,6 +2,7 @@
       *> id: pb6966_rewrite_fixed_file_shorter_description_2002
       *> rules: [GR-14.9.35.4-16]
       *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

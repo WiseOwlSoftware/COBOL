@@ -2,6 +2,7 @@
 *> id: pb3167_bit_odo_tail_in_variable_length_group
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

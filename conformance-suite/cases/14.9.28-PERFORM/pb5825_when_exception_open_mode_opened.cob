@@ -2,6 +2,7 @@
       *> id: pb5825_when_exception_open_mode_opened
       *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-6]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

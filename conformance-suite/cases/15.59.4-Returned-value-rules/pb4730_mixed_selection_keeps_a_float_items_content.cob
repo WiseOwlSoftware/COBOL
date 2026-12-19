@@ -2,6 +2,7 @@
 *> id: pb4730_mixed_selection_keeps_a_float_items_content
 *> rules: [RV-15.59.4-1, RV-15.61.4-1, RV-15.63.4-1, DOC-A.1-123, DOC-A.1-179]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

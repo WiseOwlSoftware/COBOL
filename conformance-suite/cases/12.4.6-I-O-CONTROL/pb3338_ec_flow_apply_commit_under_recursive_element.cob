@@ -2,6 +2,7 @@
 *> id: pb3338_ec_flow_apply_commit_under_recursive_element
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

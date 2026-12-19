@@ -2,6 +2,7 @@
       *> id: l1_exception_statement_table12
       *> rules: [RV-15.32.3-2, RV-15.32.3-3, RV-15.33.3-1]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

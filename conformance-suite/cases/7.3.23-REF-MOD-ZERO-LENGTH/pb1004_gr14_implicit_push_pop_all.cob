@@ -2,6 +2,7 @@
 *> id: pb1004_gr14_implicit_push_pop_all
 *> rules: [GR-7.3.23.3-1, GR-14.9.28.4-14]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb145_pow_range
 *> rules: [GR-8.8.1.5.2-2, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: write_before_and_after
 *> rules: [SR-14.9.51.3-17]
 *> accept: {from: 2023}
+*> requires: [A.3-37, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

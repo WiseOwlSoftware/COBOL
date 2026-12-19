@@ -2,6 +2,7 @@
 *> id: pb1951_table_sort_external_pointer_dynamic_table
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

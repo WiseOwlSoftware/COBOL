@@ -2,6 +2,7 @@
 *> id: l1_fdt_argument2_integer_date_form
 *> rules: [AR-15.40.3-3]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

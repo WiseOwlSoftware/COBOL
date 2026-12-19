@@ -2,6 +2,7 @@
 *> id: l1_trim_zero_length_result
 *> rules: [RV-15.96.4-4]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

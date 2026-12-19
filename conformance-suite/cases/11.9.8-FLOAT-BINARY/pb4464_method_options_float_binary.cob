@@ -2,6 +2,7 @@
 *> id: pb4464_method_options_float_binary
 *> rules: [SR-11.9.8.3-2, SR-11.9.8.3-3, GR-11.9.4-1]
 *> accept: {from: 2014}
+*> requires: [A.3-9, A.3-12, A.3-17, A.3-18]
 *> source-format: free
 *> portable: unverified
 *>---

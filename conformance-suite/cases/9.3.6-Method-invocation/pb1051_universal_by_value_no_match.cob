@@ -2,6 +2,7 @@
 *> id: pb1051_universal_by_value_no_match
 *> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, GR-9.3.6-L3.5]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb4622_selection_lands_the_selected_argument_kind
 *> rules: [RV-15.59.4-1, RV-15.61.4-1, RV-15.63.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

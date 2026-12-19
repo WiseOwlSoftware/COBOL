@@ -2,6 +2,7 @@
 *> id: pb238_call_format2_operands
 *> rules: [SR-14.9.4.3-17, SR-14.9.4.3-23, GR-14.9.4.4-8, GR-14.9.4.4-9]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb3760_literal_and_expression_arguments
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-8.4.3.2.4-5]
 *> accept: {from: 2002}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---

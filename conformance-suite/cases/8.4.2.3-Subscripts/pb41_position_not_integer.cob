@@ -2,6 +2,7 @@
 *> id: pb41_position_not_integer
 *> rules: [GR-8.4.2.3.4-1, DOC-A.1-124]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

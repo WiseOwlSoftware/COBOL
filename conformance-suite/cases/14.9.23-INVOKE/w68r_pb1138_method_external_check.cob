@@ -2,6 +2,7 @@
 *> id: w68r_pb1138_method_external_check
 *> rules: [GR-14.9.23.4-7]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

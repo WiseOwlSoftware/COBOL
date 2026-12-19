@@ -2,6 +2,7 @@
 *> id: file-record-pointer-keyed-round-trip
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-23, DOC-A.1-216]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

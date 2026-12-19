@@ -2,6 +2,7 @@
       *> id: pb5125_relative_write_key_range
       *> rules: [GR-14.9.51.4-29, DOC-A.1-107]
       *> accept: {from: 2014}
+      *> requires: [A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

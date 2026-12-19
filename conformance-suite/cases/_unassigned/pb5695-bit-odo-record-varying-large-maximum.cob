@@ -2,6 +2,7 @@
       *> id: pb5695-bit-odo-record-varying-large-maximum
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *> portable: unverified
       *>---

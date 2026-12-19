@@ -2,6 +2,7 @@
 *> id: pb5622-case-reverse-zero-length
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

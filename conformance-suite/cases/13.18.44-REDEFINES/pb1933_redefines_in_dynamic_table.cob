@@ -2,6 +2,7 @@
 *> id: pb1933_redefines_in_dynamic_table
 *> rules: [GR-13.18.44.4-1]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

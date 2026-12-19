@@ -2,6 +2,7 @@
 *> id: pb1050_close_with_active_report_of_two
 *> rules: [GR-13.18.46.4-2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

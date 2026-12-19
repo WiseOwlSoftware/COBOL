@@ -2,6 +2,7 @@
 *> id: pb1508_options_printed_sequence
 *> rules: [FMT-11.9.2, FMT-11.9.10.2]
 *> accept: {from: 2023}
+*> requires: [A.3-9, A.3-10, A.3-12, A.3-13]
 *> source-format: free
 *> portable: unverified
 *>---

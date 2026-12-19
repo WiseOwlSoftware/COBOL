@@ -2,6 +2,7 @@
 *> id: pb1513_read_odo_record_exceeds_maximum
 *> rules: [GR-9.1.13.6-4]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---

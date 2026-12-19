@@ -5,6 +5,7 @@
 *>    RV-15.56.4-1, RV-15.62.4-1, RV-15.74.4-1, RV-15.81.4-1,
 *>    RV-15.98.4-1, FMT-15.86.2, FMT-15.98.2]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

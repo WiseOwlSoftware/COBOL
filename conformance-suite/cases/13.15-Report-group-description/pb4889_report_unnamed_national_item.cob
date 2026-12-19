@@ -2,6 +2,7 @@
 *> id: pb4889_report_unnamed_national_item
 *> rules: [FMT-13.15.2, SR-13.15.3-2, SR-13.18.60.3-7]
 *> accept: {from: 2014}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

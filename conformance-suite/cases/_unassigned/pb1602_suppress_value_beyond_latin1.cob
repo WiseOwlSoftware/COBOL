@@ -2,6 +2,7 @@
 *> id: pb1602_suppress_value_beyond_latin1
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: l1c03_report_column_absent_not_printed
       *> rules: [GR-13.18.14.4-1, GR-13.18.14.4-11]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

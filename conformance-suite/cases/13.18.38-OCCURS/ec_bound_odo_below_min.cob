@@ -2,6 +2,7 @@
 *> id: ec_bound_odo_below_min
 *> rules: [GR-13.18.38.4-7]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

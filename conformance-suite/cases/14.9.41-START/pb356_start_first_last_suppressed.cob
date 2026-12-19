@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.41.4-18, GR-14.9.41.4-19]
       *> accept: {from: 2023}
       *> constructs: [start-first-last-2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

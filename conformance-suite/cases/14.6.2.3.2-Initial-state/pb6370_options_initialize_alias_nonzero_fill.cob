@@ -2,6 +2,7 @@
 *> id: pb6370_options_initialize_alias_nonzero_fill
 *> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

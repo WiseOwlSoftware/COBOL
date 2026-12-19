@@ -2,6 +2,7 @@
       *> id: pb7235-default-names-earlier-element
       *> rules: [GR-14.9.50.4-10, GR-13.18.17.4-1, GR-13.18.17.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

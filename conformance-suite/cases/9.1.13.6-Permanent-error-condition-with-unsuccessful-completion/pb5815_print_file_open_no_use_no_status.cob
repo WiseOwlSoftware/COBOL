@@ -2,6 +2,7 @@
       *> id: pb5815_print_file_open_no_use_no_status
       *> rules: [GR-9.1.13.6-6, GR-14.9.27.4-16, GR-14.9.27.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-37]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: pb374_ec_mcs_names_raise
 *> rules: [GR-14.9.29.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: l1_start_no_record_locks
       *> rules: [GR-14.9.41.4-3]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

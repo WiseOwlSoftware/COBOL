@@ -2,6 +2,7 @@
 *> id: l1m8_report_section_placements
 *> rules: [SR-13.8.3-1]
 *> accept: [2002, 2023]
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

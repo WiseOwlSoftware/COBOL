@@ -2,6 +2,7 @@
 *> id: pb230_incompatible_corresponding
 *> rules: [GR-14.9.2.4-6]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

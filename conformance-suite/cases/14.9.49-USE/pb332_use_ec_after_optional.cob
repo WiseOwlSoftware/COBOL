@@ -2,6 +2,7 @@
 *> id: pb332_use_ec_after_optional
 *> rules: [FMT-14.9.49.2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

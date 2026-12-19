@@ -2,6 +2,7 @@
 *> id: message-tag-evaluate-null
 *> rules: [SR-14.9.13.3-7]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

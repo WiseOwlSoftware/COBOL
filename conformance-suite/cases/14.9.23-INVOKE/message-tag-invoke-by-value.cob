@@ -2,6 +2,7 @@
 *> id: message-tag-invoke-by-value
 *> rules: [SR-14.9.23.3-15, SR-14.2.2-2]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

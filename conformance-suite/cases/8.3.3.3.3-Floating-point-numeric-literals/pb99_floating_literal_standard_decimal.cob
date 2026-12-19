@@ -2,6 +2,7 @@
 *> id: pb99_floating_literal_standard_decimal
 *> rules: [SR-8.3.3.3.3-3, GR-8.3.3.3.3-5, GR-8.8.1.5.2-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

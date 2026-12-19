@@ -2,6 +2,7 @@
 *> id: l1_acos_argument_domain
 *> rules: [AR-15.8.3-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

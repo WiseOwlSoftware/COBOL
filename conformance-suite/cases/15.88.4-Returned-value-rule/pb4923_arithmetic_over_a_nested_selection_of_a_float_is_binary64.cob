@@ -2,6 +2,7 @@
       *> id: pb4923_arithmetic_over_a_nested_selection_of_a_float_is_binary64
       *> rules: [RV-15.88.4-1, RV-15.60.4-1, RV-15.62.4-1, RV-15.76.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: pb3951_length_of_numeric_function_result
 *> rules: [RV-15.50.4-3, RV-15.14.4-1, DOC-A.1-92]
 *> accept: {from: 2002}
+*> requires: [A.3-22, A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: l1_rewrite_alt_key_suppress
 *> rules: [GR-14.9.35.4-24]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

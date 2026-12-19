@@ -2,6 +2,7 @@
 *> id: pb4432_qualified_condition_name_beside_own_capacity_register
 *> rules: [GR-8.4.6.2.1-2]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

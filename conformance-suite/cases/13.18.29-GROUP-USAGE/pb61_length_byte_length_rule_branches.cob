@@ -7,6 +7,7 @@
 *>    RV-15.50.4-4, RV-15.50.4-6, RV-15.50.4-7, RV-15.50.4-8,
 *>    FMT-15.14.2, DOC-A.1-214, DOC-A.1-217]
 *> accept: {from: 2023}
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

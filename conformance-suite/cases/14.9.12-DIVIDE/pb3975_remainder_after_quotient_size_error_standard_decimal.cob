@@ -2,6 +2,7 @@
       *> id: pb3975_remainder_after_quotient_size_error_standard_decimal
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-70]
       *> accept: {from: 2014}
+      *> requires: [A.3-3, A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

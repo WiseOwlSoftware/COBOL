@@ -2,6 +2,7 @@
       *> id: pb145_round_even
       *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-3, FMT-11.9.11.1]
       *> accept: {from: 2023}
+      *> requires: [A.3-3, A.3-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

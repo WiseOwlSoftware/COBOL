@@ -2,6 +2,7 @@
 *> id: pb3017_sdidi_divide_remainder_beyond_the_int128_carrier
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

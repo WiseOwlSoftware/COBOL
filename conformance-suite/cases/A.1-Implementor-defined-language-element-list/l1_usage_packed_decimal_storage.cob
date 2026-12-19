@@ -2,6 +2,7 @@
 *> id: l1_usage_packed_decimal_storage
 *> rules: [DOC-A.1-215]
 *> accept: {from: 2023}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

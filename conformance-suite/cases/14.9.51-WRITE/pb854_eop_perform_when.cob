@@ -2,6 +2,7 @@
 *> id: pb854_eop_perform_when
 *> rules: [GR-14.9.51.4-27]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

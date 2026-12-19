@@ -2,6 +2,7 @@
       *> id: pb690_line_sequential_byte_image_2023
       *> rules: [DOC-A.1-31]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

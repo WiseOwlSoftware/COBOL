@@ -5,6 +5,7 @@
       *>    GR-14.9.35.4-3, GR-14.9.41.4-1]
       *> accept: [2002, 2023]
       *> constructs: [start-first-last-2002]
+      *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

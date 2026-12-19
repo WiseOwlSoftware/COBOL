@@ -2,6 +2,7 @@
 *> id: pb3794_multiple_data_item_lock_on_multiple
 *> rules: [FMT-12.4.5.9.2, SR-8.3.2.1-3]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

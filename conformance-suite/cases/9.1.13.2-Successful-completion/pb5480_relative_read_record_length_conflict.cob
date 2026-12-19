@@ -2,6 +2,7 @@
       *> id: pb5480_relative_read_record_length_conflict
       *> rules: [GR-9.1.13.2-3]
       *> accept: {from: 2002}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

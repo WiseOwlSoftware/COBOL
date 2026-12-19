@@ -2,6 +2,7 @@
 *> id: pb3268_function_value_standard_decimal
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

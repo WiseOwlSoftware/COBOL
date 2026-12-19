@@ -2,6 +2,7 @@
       *> id: l1_subtract_format1_standard_decimal
       *> rules: [GR-14.9.44.4-1]
       *> accept: {from: 2023}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

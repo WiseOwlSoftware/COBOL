@@ -2,6 +2,7 @@
 *> id: pb74_sdidi_intermediate_prohibited_ec
 *> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-10]
 *> source-format: free
 *> portable: unverified
 *>---

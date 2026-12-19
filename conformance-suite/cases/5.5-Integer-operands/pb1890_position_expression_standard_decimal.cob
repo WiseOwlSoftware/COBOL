@@ -2,6 +2,7 @@
 *> id: pb1890_position_expression_standard_decimal
 *> rules: [GR-5.5-3, DOC-A.1-124]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5128_footing_page_groups_control_values
       *> rules: [GR-13.18.16.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

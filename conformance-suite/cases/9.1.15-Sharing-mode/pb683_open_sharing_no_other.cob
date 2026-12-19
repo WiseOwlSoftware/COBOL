@@ -2,6 +2,7 @@
 *> id: pb683_open_sharing_no_other
 *> rules: [GR-9.1.15-1]
 *> accept: {from: 2023}
+*> requires: [A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

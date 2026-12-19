@@ -2,6 +2,7 @@
       *> id: pb5890_corresponding_initialize_keep_control
       *> rules: [SR-14.9.49.3-11]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

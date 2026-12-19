@@ -2,6 +2,7 @@
       *> id: pb5878_use_both_modes_open_mode_runs
       *> rules: [GR-14.9.49.4-6]
       *> accept: {from: 85}
+      *> requires: [A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

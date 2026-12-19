@@ -2,6 +2,7 @@
       *> id: pb1760_line_sequential_utf8_bom_and_non_utf8_bytes
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

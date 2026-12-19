@@ -2,6 +2,7 @@
 *> id: pb32_dec_carrier_intrinsic_argument
 *> rules: [RV-15.81.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

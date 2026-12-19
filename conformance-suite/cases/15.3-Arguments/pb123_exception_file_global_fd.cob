@@ -2,6 +2,7 @@
 *> id: pb123_exception_file_global_fd
 *> rules: [AR-15.3-4]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

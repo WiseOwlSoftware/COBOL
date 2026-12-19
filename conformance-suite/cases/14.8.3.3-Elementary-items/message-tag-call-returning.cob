@@ -2,6 +2,7 @@
 *> id: message-tag-call-returning
 *> rules: [GR-14.8.3.3-1]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

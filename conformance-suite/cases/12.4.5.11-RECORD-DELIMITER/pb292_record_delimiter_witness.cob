@@ -5,6 +5,7 @@
       *>    GR-12.4.5.11.4-5, GR-12.4.5.11.4-6, FMT-12.4.5.11.2, DOC-A.1-149,
       *>    DOC-A.1-150, DOC-A.1-151]
       *> accept: [85, 2002, 2023]
+      *> requires: [A.3-26]
       *> source-format: fixed
       *> portable: unverified
       *>---

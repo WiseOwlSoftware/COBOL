@@ -2,6 +2,7 @@
 *> id: pb84_standard_decimal_intermediate_consumers
 *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,6 +4,7 @@
 *>    GR-13.18.13.4-1, GR-13.18.13.4-2, GR-13.18.13.4-7, FMT-13.18.13.2,
 *>    DOC-A.1-187]
 *> accept: {from: 2023}
+*> requires: [A.3-27]
 *> source-format: free
 *> portable: unverified
 *>---

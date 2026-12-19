@@ -2,6 +2,7 @@
       *> id: pb4859_even_median_beside_a_binary64_argument_is_the_binary64_mean
       *> rules: [RV-15.61.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

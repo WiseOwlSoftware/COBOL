@@ -2,6 +2,7 @@
       *> id: pb7243-validate-first-condition-selects
       *> rules: [GR-14.9.49.4-11, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

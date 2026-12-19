@@ -2,6 +2,7 @@
 *> id: pb4827_even_median_through_a_dynamic_capacity_table_all_lands_by_the_binary64
 *> rules: [RV-15.61.4-2, RV-15.61.4-1]
 *> accept: {from: 2014}
+*> requires: [A.3-22, A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

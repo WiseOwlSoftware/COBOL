@@ -2,6 +2,7 @@
 *> id: pb1510_intermediate_rounding_truncation_signed_tail
 *> rules: [GR-11.9.11.2-3]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-10]
 *> source-format: free
 *> portable: unverified
 *>---

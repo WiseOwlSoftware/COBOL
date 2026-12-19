@@ -2,6 +2,7 @@
 *> id: pb3540_commit_under_factory_method_unchecked
 *> rules: [GR-14.9.7.4-2, GR-9.1.18.7-p2]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

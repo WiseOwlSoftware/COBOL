@@ -2,6 +2,7 @@
 *> id: pb680_bit_record_area_file_exceptions
 *> rules: [GR-13.18.60.4-5, GR-9.1.13.4-1, GR-9.1.13.5-2, GR-9.1.13.5-3, GR-9.1.14-2, GR-9.1.14-3, GR-14.9.30.4-18, GR-14.9.30.4-29, GR-14.9.30.4-32, GR-14.9.35.4-14, GR-14.9.41.4-9, GR-14.9.51.4-15]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

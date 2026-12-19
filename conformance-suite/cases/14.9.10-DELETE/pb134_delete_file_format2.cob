@@ -2,6 +2,7 @@
 *> id: pb134_delete_file_format2
 *> rules: [GR-14.9.10.4-12, GR-14.9.10.4-18, FMT-14.9.10.2]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---

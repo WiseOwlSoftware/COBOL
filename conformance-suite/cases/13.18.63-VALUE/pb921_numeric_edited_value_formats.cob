@@ -2,6 +2,7 @@
 *> id: pb921_numeric_edited_value_formats
 *> rules: [SR-13.18.63.3-6]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

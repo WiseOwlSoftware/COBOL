@@ -2,6 +2,7 @@
       *> id: pb4420-kelvin-spelled-key-is-a-user-word
       *> rules: [GR-8.1.3.2-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

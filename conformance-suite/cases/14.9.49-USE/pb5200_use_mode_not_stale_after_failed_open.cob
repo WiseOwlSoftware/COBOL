@@ -2,6 +2,7 @@
       *> id: pb5200_use_mode_not_stale_after_failed_open
       *> rules: [GR-14.9.49.4-6]
       *> accept: {from: 85}
+      *> requires: [A.3-34, A.3-36]
       *> source-format: fixed
       *> portable: unverified
       *>---

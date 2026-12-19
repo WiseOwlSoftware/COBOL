@@ -2,6 +2,7 @@
       *> id: pb4891_even_median_of_a_nested_selection_of_a_float_is_the_binary64_mean
       *> rules: [RV-15.61.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

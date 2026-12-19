@@ -2,6 +2,7 @@
       *> id: pb164_float_hor_image
       *> rules: [SR-11.9.8.3-3, FMT-11.9.8.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-12, A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

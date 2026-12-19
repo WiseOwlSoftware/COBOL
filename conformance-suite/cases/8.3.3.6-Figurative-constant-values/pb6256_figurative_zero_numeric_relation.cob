@@ -2,6 +2,7 @@
       *> id: pb6256_figurative_zero_numeric_relation
       *> rules: [GR-8.3.3.6.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-15, A.3-16, A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

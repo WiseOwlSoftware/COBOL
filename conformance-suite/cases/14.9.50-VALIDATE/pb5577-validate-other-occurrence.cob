@@ -2,6 +2,7 @@
       *> id: pb5577-validate-other-occurrence
       *> rules: [GR-14.9.50.4-9, GR-14.9.50.4-10]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

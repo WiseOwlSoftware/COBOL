@@ -2,6 +2,7 @@
 *> id: pb1184_unstring_zero_length_sender_terminates
 *> rules: [GR-14.9.48.4-2, GR-14.9.48.4-15]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

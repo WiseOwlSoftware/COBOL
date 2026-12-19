@@ -2,6 +2,7 @@
 *> id: pb1044_method_use_before_reporting
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb2507_function_result_decimal_comma_standard_decimal
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

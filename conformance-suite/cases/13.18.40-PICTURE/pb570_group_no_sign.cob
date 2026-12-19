@@ -2,6 +2,7 @@
 *> id: pb570_group_no_sign
 *> rules: [SR-13.18.40.3-31, GR-13.18.60.4-11]
 *> accept: {from: 2023}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb107_locale_compare_settings
 *> rules: [RV-15.51.4-3, RV-15.51.4-5]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

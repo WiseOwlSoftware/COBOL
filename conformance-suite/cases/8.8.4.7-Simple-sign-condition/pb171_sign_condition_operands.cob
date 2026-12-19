@@ -2,6 +2,7 @@
 *> id: pb171_sign_condition_operands
 *> rules: [SR-8.8.4.7.3-1, GR-8.8.4.7.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

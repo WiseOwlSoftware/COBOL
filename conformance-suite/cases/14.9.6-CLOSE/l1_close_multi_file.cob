@@ -2,6 +2,7 @@
       *> id: l1_close_multi_file
       *> rules: [GR-14.9.6.4-10]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

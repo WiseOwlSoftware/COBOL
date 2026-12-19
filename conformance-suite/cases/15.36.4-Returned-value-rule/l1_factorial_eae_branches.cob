@@ -2,6 +2,7 @@
 *> id: l1_factorial_eae_branches
 *> rules: [RV-15.36.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

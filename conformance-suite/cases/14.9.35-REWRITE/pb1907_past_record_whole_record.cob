@@ -2,6 +2,7 @@
 *> id: pb1907_past_record_whole_record
 *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

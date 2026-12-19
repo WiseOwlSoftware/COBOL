@@ -2,6 +2,7 @@
       *> id: pb7007_linage_violation_latch_2002
       *> rules: [GR-13.18.34.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

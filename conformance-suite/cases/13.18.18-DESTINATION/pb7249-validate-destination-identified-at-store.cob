@@ -2,6 +2,7 @@
       *> id: pb7249-validate-destination-identified-at-store
       *> rules: [GR-13.18.18.4-1, GR-13.18.18.4-5, GR-13.18.18.4-6, GR-14.9.25.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

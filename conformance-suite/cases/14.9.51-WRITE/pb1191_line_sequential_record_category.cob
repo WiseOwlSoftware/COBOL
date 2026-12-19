@@ -2,6 +2,7 @@
 *> id: pb1191_line_sequential_record_category
 *> rules: [GR-14.9.51.4-21]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

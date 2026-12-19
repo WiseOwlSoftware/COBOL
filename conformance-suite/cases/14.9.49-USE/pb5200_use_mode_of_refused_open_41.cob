@@ -2,6 +2,7 @@
       *> id: pb5200_use_mode_of_refused_open_41
       *> rules: [GR-14.9.49.4-6]
       *> accept: {from: 85}
+      *> requires: [A.3-32, A.3-34, A.3-36]
       *> source-format: fixed
       *> portable: unverified
       *>---

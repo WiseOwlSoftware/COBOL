@@ -2,6 +2,7 @@
 *> id: l1_usage_fixed_width_lengths
 *> rules: [DOC-A.1-207]
 *> accept: {from: 2023}
+*> requires: [A.3-16, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

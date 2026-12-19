@@ -2,6 +2,7 @@
 *> id: pb1293_report_source_move_valid
 *> rules: [SR-13.18.53.3-2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

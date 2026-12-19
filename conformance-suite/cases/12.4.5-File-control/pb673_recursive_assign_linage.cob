@@ -2,6 +2,7 @@
 *> id: pb673_recursive_assign_linage
 *> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26]
 *> accept: {from: 2023}
+*> requires: [A.3-37, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

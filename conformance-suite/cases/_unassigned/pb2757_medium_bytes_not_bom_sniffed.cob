@@ -2,6 +2,7 @@
       *> id: pb2757_medium_bytes_not_bom_sniffed
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: pb99_floating_literal_operand_exact
 *> rules: [GR-8.3.3.3.3-5, GR-14.9.2.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

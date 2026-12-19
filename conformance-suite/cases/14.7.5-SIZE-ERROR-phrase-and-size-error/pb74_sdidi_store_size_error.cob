@@ -2,6 +2,7 @@
 *> id: pb74_sdidi_store_size_error
 *> rules: [GR-14.7.5-3, GR-14.7.5-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

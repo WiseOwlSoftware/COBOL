@@ -2,6 +2,7 @@
       *> id: pb7235-numeric-packed-sign-and-range
       *> rules: [GR-8.8.4.4.4-3, DOC-A.1-215]
       *> accept: {from: 2002}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

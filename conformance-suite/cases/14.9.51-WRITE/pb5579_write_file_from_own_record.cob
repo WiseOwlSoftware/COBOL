@@ -2,6 +2,7 @@
       *> id: pb5579_write_file_from_own_record
       *> rules: [GR-14.9.51.4-7]
       *> accept: {from: 2023}
+      *> requires: [A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb3261_sender_first_runtime_length
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.4.5, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

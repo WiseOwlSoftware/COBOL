@@ -2,6 +2,7 @@
       *> id: pb5685_cancel_report_close_declarative
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
+      *> requires: [A.4.7, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

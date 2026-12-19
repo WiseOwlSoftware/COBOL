@@ -2,6 +2,7 @@
 *> id: intrinsics_smallest_algebraic
 *> rules: [RV-15.83.4-2, AR-15.83.3-1, FMT-15.83.2]
 *> accept: {from: 2023}
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb2647_set_size_not_finite
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

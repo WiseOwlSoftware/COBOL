@@ -2,6 +2,7 @@
 *> id: l1_highest_algebraic_note_table
 *> rules: [RV-15.43.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-15, A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

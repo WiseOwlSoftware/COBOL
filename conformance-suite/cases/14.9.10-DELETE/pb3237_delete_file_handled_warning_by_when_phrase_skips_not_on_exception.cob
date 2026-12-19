@@ -2,6 +2,7 @@
 *> id: pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception
 *> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---

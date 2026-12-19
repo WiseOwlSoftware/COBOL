@@ -2,6 +2,7 @@
       *> id: pb2497_vlg_record_odo_count_after_dynamic
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: pb1409_read_into_zero_length_record_takes_the_literal_substitution
 *> rules: [GR-8.5.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-43]
 *> source-format: free
 *> portable: unverified
 *>---

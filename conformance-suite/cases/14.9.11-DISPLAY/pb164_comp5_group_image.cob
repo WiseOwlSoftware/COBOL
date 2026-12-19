@@ -2,6 +2,7 @@
       *> id: pb164_comp5_group_image
       *> rules: [GR-14.9.11.4-6]
       *> accept: {from: 2023}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

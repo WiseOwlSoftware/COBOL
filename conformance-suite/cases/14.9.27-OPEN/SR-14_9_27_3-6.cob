@@ -2,6 +2,7 @@
       *> id: SR-14_9_27_3-6
       *> rules: [SR-14.9.27.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.3-33]
       *> source-format: fixed
       *> portable: unverified
       *>---

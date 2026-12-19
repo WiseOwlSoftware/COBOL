@@ -2,6 +2,7 @@
 *> id: ec_storage_not_avail
 *> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

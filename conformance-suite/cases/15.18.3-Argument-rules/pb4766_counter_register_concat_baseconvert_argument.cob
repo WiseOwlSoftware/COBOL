@@ -2,6 +2,7 @@
 *> id: pb4766_counter_register_concat_baseconvert_argument
 *> rules: [AR-15.18.3-1, AR-15.12.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5577-validate-record-varying-fill
       *> rules: [GR-14.9.50.4-8]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

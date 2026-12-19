@@ -2,6 +2,7 @@
 *> id: l1_fd_clauses_any_order
 *> rules: [SR-13.4.5.3-2]
 *> accept: [2002, 2023]
+*> requires: [A.3-27, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

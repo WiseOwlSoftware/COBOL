@@ -2,6 +2,7 @@
       *> id: pb5886-integer-function-fraction-factor
       *> rules: [AR-15.3-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
