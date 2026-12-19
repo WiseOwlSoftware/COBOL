@@ -798,19 +798,18 @@ public sealed record RenamesPlace(IReadOnlyList<Place> Leaves, DataItem AliasIte
     /// <inheritdoc/>
     public override DataItem Item => AliasItem;
 
-    /// <summary>The alias's window over its record's storage BITS when the range holds a USAGE BIT item, else null. A bit item's
-    /// carrier holds one '0'/'1' character per boolean position, and §2002:8.5.1.6.3 (§2023:8.5.1.6.3) packs same-level bit items
-    /// into shared bytes, so a range whose leaves are bit items is no sequence of leaf images: the 66 over <c>B1 PIC 1(4) BIT</c>
-    /// and <c>B2 PIC 1(4) BIT</c> is the one byte the two share, which a concatenation of the carriers read as the eight characters
-    /// "10100101". The alphanumeric group item of §2002:13.16.43.3 GR2 (§2023:13.18.45.4 GR2) is that storage, so the alias reads
-    /// and writes its window of the storage image of the group that holds the range — the packed bits and any implicit filler bits
-    /// among them, at any starting bit (§2002:13.16.43.2 SR9 requires only a whole number of bytes, not a byte boundary).</summary>
+    /// <summary>The alias's window over storage BITS when its range includes a USAGE BIT item (<see cref="RenamesInfo.BitArea"/>,
+    /// measured once by the binder), else null. A bit item's carrier holds one '0'/'1' character per boolean position and
+    /// §2002:8.5.1.5.3 (§2023:8.5.1.6.3) packs same-level bit items into shared bytes, so such a range is no sequence of leaf
+    /// images: the 66 over <c>B1 PIC 1(4) BIT</c> and <c>B2 PIC 1(4) BIT</c> is the one byte the two share. The alias reads and
+    /// writes that window of its group's storage image — the bits and any implicit filler bits among them (§2002:13.16.43.3 GR2,
+    /// §2023:13.18.45.4 GR2: "an alphanumeric group item").</summary>
     public RenamesBitWindow? BitWindow { get; init; }
 }
 
-/// <summary>The bit window of a <see cref="RenamesPlace"/> (<see cref="RenamesPlace.BitWindow"/>): the group whose storage image
-/// holds it (the smallest that contains the whole range), the window's first bit in that image (<see cref="BitLayout.StartBitOf"/>,
-/// the record's one bit layout), and its length in bits, a multiple of eight (§2002:13.16.43.2 SR9, §2023:13.18.45.3 SR10).</summary>
+/// <summary>The bit window of a <see cref="RenamesPlace"/> (<see cref="RenamesPlace.BitWindow"/>): the place of the
+/// <see cref="RenamesBitArea.Group"/> whose storage image holds it, the window's first bit in that image and its length in bits,
+/// a multiple of eight (<see cref="RenamesBitArea"/>).</summary>
 public sealed record RenamesBitWindow(Place Group, int StartBit, int Bits);
 
 /// <summary>

@@ -187,26 +187,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 leafPlaces.Add(lp);
             }
         }
-        return new RenamesPlace(leafPlaces, alias, widths) { BitWindow = RenamesBitWindowOf(ren, leafPlaces) };
-    }
-
-    /// <summary>The window over storage bits of a THROUGH alias whose range holds a USAGE BIT item
-    /// (<see cref="RenamesPlace.BitWindow"/>), measured on the record's one bit layout exactly as §2002:13.16.43.2 SR9's screen
-    /// measures it (<c>ResolveRedefinesPass</c>). The window is taken in the smallest group that holds both data-name-2 and
-    /// data-name-3 — a proper ancestor of each, since data-name-3 is not subordinate to data-name-2 (§2002:13.16.43.2 SR10) — so
-    /// the image the alias reads and rewrites is no wider than its range needs. Null for a range of no bit item, or a group with
-    /// no place.</summary>
-    private RenamesBitWindow? RenamesBitWindowOf(RenamesInfo ren, IReadOnlyList<Place> leaves)
-    {
-        if (ren.From is not { } from || ren.Thru is not { } thru || !leaves.Any(l => BitLayout.IsBitLeaf(l.Item))) return null;
-        var group = from.Parent;
-        while (group is not null && !OdoModel.IsWithin(thru, group)) group = group.Parent;
-        if (group is null) return null;
-        int startBit = BitLayout.StartBitOf(group, from), thruBit = BitLayout.StartBitOf(group, thru);
-        if (startBit < 0 || thruBit < 0) return null;
-        return PlaceForItem(group, [], out _) is { } groupPlace
-            ? new RenamesBitWindow(groupPlace, startBit, thruBit + BitLayout.RunBits(thru) - startBit)
-            : null;
+        // A range of bit items is a window of its group's storage bits (RenamesInfo.BitArea), never a sequence of leaf images.
+        RenamesBitWindow? bitWindow = null;
+        if (ren.BitArea is { } area)
+        {
+            if (PlaceForItem(area.Group, [], out gap) is not { } groupPlace) return null;
+            bitWindow = new RenamesBitWindow(groupPlace, area.StartBit, area.Bits);
+        }
+        return new RenamesPlace(leafPlaces, alias, widths) { BitWindow = bitWindow };
     }
 
     /// <summary>One spanned leaf cell of a RENAMES THROUGH alias, as the STORAGE image the composed alias
