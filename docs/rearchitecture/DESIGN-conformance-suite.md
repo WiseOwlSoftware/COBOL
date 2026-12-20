@@ -205,7 +205,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `rules` | The inventory rows witnessed. A rule of an older HELD edition is its own catalog's id (`1985-GR-VI.6.18.4-3`), its band that edition alone, filed in its own clause (§3.5); a rule 2023 lacks of an edition not yet held has a qualified id (`GR-A.2.5.3-4@2002`); a facility no held text describes is `construct:<id>` (§3.5). `[]` only in `_unassigned/`. Format points are read from the parse, never written here (§3.4) |
 | `accept` | Editions at which the test compiles and runs with its section equal to its expected section. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
 | `constructs` | The `constructs/` rows the test uses incidentally whose window is not every edition; each accepted edition lies inside each window. The constructs of its rules come from their facilities (§3.5) |
-| `requires` | Optional or processor-dependent elements needed, by stable `constructs/` module id (`module-report-writer`), never by A.4 number, which differs between editions. The module row records the element's status per edition; a profile not claiming it where it is optional or processor-dependent gets NOT APPLICABLE |
+| `requires` | Optional or processor-dependent elements needed. A name is one of two forms: a 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (read from the 2023 transcription, `generate.annex_names`; an element an older edition also has is named by its 2023 number, e.g. A.4.7 for 2002 file sharing and record locking), or the id of a `tests/version-matrix/constructs/` row whose `optionalIn` lists the editions where its element is optional, for an element the 2023 annexes do not name (`communication-facility-removed-2014`, `optionalIn` [85, 2002]: the 1985 Communication module and the 2002 communications facility, both optional). The generator refuses any other name, and a construct row named by a test accepted at an edition outside its `optionalIn`. A profile not claiming the name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
 | `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
@@ -1016,7 +1016,8 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
   in an 85 comment-entry is part of the comment-entry, §1985:XII.2.3 SR10, and is none) or file,
   an output section naming no test of the file or equal to the section it narrows, an unknown field, a block in the
-  other form; a `requires` name that is no module row; a lint violation in a suite test or a
+  other form; a `requires` name that is no annex name or optional construct row, or a construct row named outside its
+  `optionalIn`; a lint violation in a suite test or a
   driver; a `wiseowl/` line naming no test of its file, a code `DiagnosticCatalog` lacks, an accepted edition recorded
   without a warning severity, or a points entry naming an unknown point or edition; a file under the removed
   `tests/conformance/`.
@@ -1097,7 +1098,10 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
-  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile states
+  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile's
+  `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
+  communication facility (kb/Work PB4677); GnuCOBOL claims none, since cobc refuses a COMMUNICATION SECTION at
+  `-std=cobol85` ("not implemented") and at `-std=cobol2002`, so its tests are NOT APPLICABLE to it, not its failures. A profile states
   each enumerating A.1 item's value and its extra reserved words per edition (GnuCOBOL's: what `cobc --list-reserved`
   lists beyond `reserved-words.json`).
 - **Each program runs in its own fresh directory** with its tests' declared files and stdin closed, or fed the file the
