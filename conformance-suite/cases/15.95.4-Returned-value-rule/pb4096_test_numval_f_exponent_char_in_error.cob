@@ -3,7 +3,6 @@
 *> rules: [RV-15.95.4-1, AR-15.69.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4096 - ISO 15.95.4 r1 b): "Otherwise, if one or more characters are in error, the position of
       *> the first character in error"; r1 c) (LENGTH + 1) is only the "Otherwise" of no character in error. The
@@ -35,39 +34,56 @@
        01 A7 PIC X(4)  VALUE "1E+ ".
        01 A8 PIC X(5)  VALUE "1E+12".
        01 R PIC S9(9).
+01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL-F("12.34E+AB")
-           DISPLAY "L1=" R
+           MOVE R TO R-E
+           DISPLAY "L1=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A1)
-           DISPLAY "D1=" R
+           MOVE R TO R-E
+           DISPLAY "D1=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E++2")
-           DISPLAY "L2=" R
+           MOVE R TO R-E
+           DISPLAY "L2=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A2)
-           DISPLAY "D2=" R
+           MOVE R TO R-E
+           DISPLAY "D2=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E-X")
-           DISPLAY "L3=" R
+           MOVE R TO R-E
+           DISPLAY "L3=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A3)
-           DISPLAY "D3=" R
+           MOVE R TO R-E
+           DISPLAY "D3=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+ A")
-           DISPLAY "L4=" R
+           MOVE R TO R-E
+           DISPLAY "L4=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A4)
-           DISPLAY "D4=" R
+           MOVE R TO R-E
+           DISPLAY "D4=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+1A")
-           DISPLAY "L5=" R
+           MOVE R TO R-E
+           DISPLAY "L5=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A5)
-           DISPLAY "D5=" R
+           MOVE R TO R-E
+           DISPLAY "D5=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+")
-           DISPLAY "L6=" R
+           MOVE R TO R-E
+           DISPLAY "L6=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A6)
-           DISPLAY "D6=" R
+           MOVE R TO R-E
+           DISPLAY "D6=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+ ")
-           DISPLAY "L7=" R
+           MOVE R TO R-E
+           DISPLAY "L7=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A7)
-           DISPLAY "D7=" R
+           MOVE R TO R-E
+           DISPLAY "D7=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+12")
-           DISPLAY "L8=" R
+           MOVE R TO R-E
+           DISPLAY "L8=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(A8)
-           DISPLAY "D8=" R
+           MOVE R TO R-E
+           DISPLAY "D8=" R-E
            STOP RUN.
        END PROGRAM PB4096EXPCH.

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.13.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR1 - "The EXIT statement shall appear in a
       *>   sentence by itself that shall be the only sentence in the

@@ -2,6 +2,7 @@
       *> id: pb2635_nan_selection_agrees_with_ordinal
       *> rules: [RV-15.59.4-1, RV-15.63.4-1, RV-15.71.4-1, RV-15.71.4-3, RV-15.72.4-1, RV-15.72.4-3]
       *> accept: {from: 2014}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

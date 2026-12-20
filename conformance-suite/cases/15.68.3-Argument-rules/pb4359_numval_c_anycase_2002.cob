@@ -3,7 +3,6 @@
 *> rules: [FMT-15.68.2, FMT-15.94.2, AR-15.68.3-4, AR-15.94.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ANYCASE, THE KEYWORD OF FUNCTION NUMVAL-C / TEST-NUMVAL-C, IS A 2002 INTRODUCTION (kb/Work PB4359).
       *> 15.68.2 prints  FUNCTION NUMVAL-C ( argument-1 { LOCALE [ locale-name-1 ] / argument-2 } [ ANYCASE ] )  and
@@ -28,14 +27,24 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(7)V99.
        01 T PIC 9(2).
+01  R-E PIC +9999999.99.
+01  T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION NUMVAL-C("usd 1,234.56" "USD" ANYCASE)
-           IF R = 1234.56 DISPLAY "ANYSTR OK" ELSE DISPLAY "ANYSTR BAD " R END-IF
+           IF R = 1234.56 DISPLAY "ANYSTR OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "ANYSTR BAD " R-E END-IF
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.56" ANYCASE)
-           IF R = 1234.56 DISPLAY "ANYDEF OK" ELSE DISPLAY "ANYDEF BAD " R END-IF
+           IF R = 1234.56 DISPLAY "ANYDEF OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "ANYDEF BAD " R-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("usd 1,234.56" "USD" ANYCASE) TO T
-           IF T = 0 DISPLAY "TANY OK" ELSE DISPLAY "TANY BAD " T END-IF
+           IF T = 0 DISPLAY "TANY OK" ELSE
+           MOVE T TO T-E
+           DISPLAY "TANY BAD " T-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("usd 1,234.56" "USD") TO T
-           IF T = 1 DISPLAY "TPLAIN OK" ELSE DISPLAY "TPLAIN BAD " T END-IF
+           IF T = 1 DISPLAY "TPLAIN OK" ELSE
+           MOVE T TO T-E
+           DISPLAY "TPLAIN BAD " T-E END-IF
            STOP RUN.

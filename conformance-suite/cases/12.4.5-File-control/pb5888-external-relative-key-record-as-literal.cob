@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5888. §2023:13.18.22.4 GR5: "If literal-1 is not
       *> specified, the externalized name of the file connector or record
@@ -63,12 +62,14 @@
        01  KB IS EXTERNAL AS "PB5888KEYS".
            05  GB.
                10  REL-KEY PIC 9(4).
+       01  REL-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN INPUT EXT-REL.
            MOVE 2 TO REL-KEY.
            READ EXT-REL INVALID KEY DISPLAY "NOREC".
-           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY "]".
+           MOVE REL-KEY TO REL-KEY-E
+           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY-E "]".
            CLOSE EXT-REL.
            GOBACK.
        END PROGRAM PB5888F.

@@ -2,8 +2,8 @@
 *> id: pb4795-max-identity-sum-non-integral
 *> rules: [AR-15.3-6]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4795 refused S2 + FUNCTION MAX (S2).
       *>

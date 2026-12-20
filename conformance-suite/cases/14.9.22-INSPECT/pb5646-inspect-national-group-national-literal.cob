@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.22.3 SR4, the legal neighbour of
       *> pb5646-inspect-national-group-literal: a national group
@@ -18,8 +17,10 @@
           05 NA PIC N(3) VALUE N"ABA".
           05 NB PIC N(3) VALUE N"AAA".
        01 C1 PIC 99 VALUE 0.
+       01  C1-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT NG TALLYING C1 FOR ALL N"A".
-           DISPLAY C1.
+           MOVE C1 TO C1-E
+           DISPLAY C1-E.
            STOP RUN.

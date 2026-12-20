@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.36.3-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.36.3 GR9 (cite.py --check): "If the range of the input procedure
       *> causes the execution of any MERGE, RETURN, or format 1 SORT statements, the EC-SORT-MERGE-ACTIVE exception

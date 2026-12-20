@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.2.1-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.4.2.12 (kb/Work PB1469): two strongly-typed group items compare ELEMENT BY ELEMENT - "each
       *> elementary item of the first operand is compared with the corresponding elementary item of the second

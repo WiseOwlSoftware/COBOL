@@ -2,8 +2,8 @@
 *> id: ec_bound_subscript
 *> rules: [GR-8.4.2.3.4-2, GR-14.6.13.1.3-5]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.2.3.4 GR2: "The value of a subscript shall be a positive integer. … If the value of the
       *> subscript is not a positive integer or is less than one or is greater than the highest permissible

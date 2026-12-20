@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.9.3-1, GR-14.9.41.4-16, GR-14.9.41.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.4.5.6 SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause
       *> (COBOL-2023; Introduction p.27 / Annex E.3.3 item 42). literal-1 is the

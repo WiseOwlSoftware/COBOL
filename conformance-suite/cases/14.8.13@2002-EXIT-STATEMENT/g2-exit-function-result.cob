@@ -67,16 +67,21 @@
        01 W  PIC 9(2).
        01 A8 PIC 9(2) VALUE 8.
        01 A3 PIC 9(2) VALUE 3.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION G2XF1 TO W.
-           DISPLAY "R1=" W.
+           MOVE W TO W-E
+           DISPLAY "R1=" W-E.
            COMPUTE W = FUNCTION G2XF1 + 1.
-           DISPLAY "R2=" W.
+           MOVE W TO W-E
+           DISPLAY "R2=" W-E.
            MOVE FUNCTION G2XF2 (A8) TO W.
-           DISPLAY "R3=" W.
+           MOVE W TO W-E
+           DISPLAY "R3=" W-E.
            MOVE FUNCTION G2XF2 (A3) TO W.
-           DISPLAY "R4=" W.
+           MOVE W TO W-E
+           DISPLAY "R4=" W-E.
            DISPLAY "DONE".
            STOP RUN.
        END PROGRAM G2XFMAIN.

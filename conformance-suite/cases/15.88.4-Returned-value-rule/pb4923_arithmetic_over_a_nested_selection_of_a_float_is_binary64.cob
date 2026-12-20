@@ -2,9 +2,12 @@
       *> id: pb4923_arithmetic_over_a_nested_selection_of_a_float_is_binary64
       *> rules: [RV-15.88.4-1, RV-15.60.4-1, RV-15.62.4-1, RV-15.76.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: binary64 evaluation of native arithmetic over
+      *> float items is an implementor choice (§2023:8.8.1.3).
       *> kb/Work PB4923: MAX and MIN return "the content of the argument" they select (ISO 15.59.4 1), 15.63.4 1)), so a nested
       *> selection that selected a float item returns that binary64, and SUM, MEAN, MIDRANGE and RANGE of it, like an arithmetic
       *> expression over it, are evaluated in binary64 under native arithmetic (15.4.1: "an implementor-defined approximation of

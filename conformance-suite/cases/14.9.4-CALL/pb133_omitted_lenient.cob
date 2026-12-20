@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads an omitted parameter with checking off: continuing and the value read are the implementor's choice (§2023:14.6.13.1.3 GR8).
       *> kb/Work PB133 wave C - ISO 14.9.4.4 GR12 with checking NOT enabled (14.6.13.1.1: "if checking
       *> for an exception that occurs is not enabled, no exception condition is raised"): the content of an
       *> omitted formal is undefined, and WiseOwl COBOL's DOCUMENTED implementor choice (the CA10 lenient

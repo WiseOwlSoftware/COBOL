@@ -16,7 +16,9 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5) VALUE "ABCDE".
        01 WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION BYTE-LENGTH(WS-A) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

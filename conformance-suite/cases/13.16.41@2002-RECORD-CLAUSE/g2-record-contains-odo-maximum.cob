@@ -57,6 +57,7 @@
        01  WL  PIC 9(4).
        01  K   PIC 99.
        01  SRC PIC X(10) VALUE "ABCDEFGHIJ".
+       01  WL-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F
@@ -79,6 +80,7 @@
            OPEN INPUT G
            MOVE 0 TO WL
            READ G
-           DISPLAY "G=" FS2 " WL=" WL " [" GR(1:WL) "]"
+           MOVE WL TO WL-E
+           DISPLAY "G=" FS2 " WL=" WL-E " [" GR(1:WL) "]"
            CLOSE G
            STOP RUN.

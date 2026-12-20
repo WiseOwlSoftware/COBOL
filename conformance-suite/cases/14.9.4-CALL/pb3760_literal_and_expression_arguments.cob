@@ -2,8 +2,8 @@
 *> id: pb3760_literal_and_expression_arguments
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-8.4.3.2.4-5]
 *> accept: {from: 2002}
+*> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3760: every lane tells a written literal from a parenthesized one by what was WRITTEN, and an
 *> arithmetic expression is accepted wherever a numeric formal takes one. Opposite a numeric formal BY CONTENT or
@@ -29,11 +29,14 @@
 IDENTIFICATION DIVISION.
 FUNCTION-ID. PB3760DF.
 DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LF-E PIC X.
 LINKAGE SECTION.
 01 LF PIC 9.
 01 LR PIC 9.
 PROCEDURE DIVISION USING LF RETURNING LR.
-    DISPLAY "F " LF
+    MOVE LF TO LF-E
+    DISPLAY "F " LF-E
     MOVE 1 TO LR
     GOBACK.
 END FUNCTION PB3760DF.
@@ -73,10 +76,13 @@ END PROGRAM PB3760DV.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB3760DC.
 DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LC-E PIC X.
 LINKAGE SECTION.
 01 LC PIC 9.
 PROCEDURE DIVISION USING LC.
-    DISPLAY "C " LC
+    MOVE LC TO LC-E
+    DISPLAY "C " LC-E
     GOBACK.
 END PROGRAM PB3760DC.
 END PROGRAM PB3760D.

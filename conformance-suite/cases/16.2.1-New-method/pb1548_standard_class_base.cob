@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb1548_standard_class_base
-*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1]
+*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, 2002-GR-16.1.2.1-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 clause 16 - THE STANDARD CLASS BASE (kb/Work PB1548, PB1506, PB1524).
       *> 16.1: "A standard class BASE shall be provided by the implementation. It may be used as the root of

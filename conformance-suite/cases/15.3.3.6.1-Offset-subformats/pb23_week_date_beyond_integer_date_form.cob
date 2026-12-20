@@ -3,8 +3,8 @@
 *> rules: [GR-15.3.3.6.1-3, AR-15.48.3-4, AR-15.48.3-5, RV-15.48.4-1,
 *>    AR-15.79.3-5, RV-15.92.4-1, FMT-15.92.2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.5.2 - "A value in integer date form ... shall be greater than zero
       *> and shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE
@@ -46,6 +46,9 @@
        01 W-T  PIC 9(2) VALUE 0.
        01 W-S  PIC 9(5) VALUE 0.
        01 W-F  PIC 9(5).99 VALUE 0.
+01  W-N-E PIC ZZZZZZ9.
+01  W-T-E PIC Z9.
+01  W-S-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -62,7 +65,8 @@
            MOVE "9999W525" TO W-WD.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYWwwD" W-WD)
                TO W-N.
-           DISPLAY "  " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "  " W-N-E.
       *> The two days past it. Each raises; RESUME leaves W-N untouched, so the
       *> printed value is still the previous one - CAUGHT is the assertion.
            DISPLAY "2-W52-6-NO-INTEGER-DATE-FORM".
@@ -83,18 +87,21 @@
       *> date form. A CAUGHT here would mean the wrong-stage reading won.
            DISPLAY "5-TEST-SAYS-VALID".
            MOVE FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD" "9999W526") TO W-T.
-           DISPLAY "  " W-T.
+           MOVE W-T TO W-T-E
+           DISPLAY "  " W-T-E.
       *> ...and still reports the right POSITION for data that is genuinely wrong:
       *> week 53 in a common ISO year, detectable at the second week digit.
            DISPLAY "6-TEST-STILL-CATCHES-BAD-WEEK".
            MOVE FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD" "9999W531") TO W-T.
-           DISPLAY "  " W-T.
+           MOVE W-T TO W-T-E
+           DISPLAY "  " W-T-E.
       *> The time subfields are unaffected by an unrepresentable date:
       *> 10*3600 + 11*60 + 12 = 36672.
            DISPLAY "7-SECONDS-UNAFFECTED".
            MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME("YYYYWwwDThhmmss"
                "9999W527T101112") TO W-S.
-           DISPLAY "  " W-S.
+           MOVE W-S TO W-S-E
+           DISPLAY "  " W-S-E.
       *> INTEGER-OF-FORMATTED-DATE still raises for genuinely INVALID data - the
       *> other arm of the same function, so the new arm did not displace it.
            DISPLAY "8-INVALID-WEEK-STILL-RAISES".
@@ -106,7 +113,8 @@
            MOVE "99991231" TO W-WD.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" W-WD)
                TO W-N.
-           DISPLAY "  " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "  " W-N-E.
       *> THE STANDARD'S OWN WORKED EXAMPLES (Annex D.31.5.8 / D.31.5.9), which no
       *> test exercised: a COMBINED format must give the SAME answer as its date-
       *> only or time-only half, because 15.48.4's NOTE says the time portion "is
@@ -119,12 +127,14 @@
            MOVE "19950215" TO W-WD.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" W-WD)
                TO W-N.
-           DISPLAY "  " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "  " W-N-E.
            DISPLAY "11-D31.5.8-COMBINED-SAME".
            MOVE "19950215T05142781+0500" TO W-WD23.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDDThhmmss.ss+hhmm"
                W-WD23) TO W-N.
-           DISPLAY "  " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "  " W-N-E.
            DISPLAY "12-D31.5.9-TIME-ONLY".
            MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss.ss+hhmm"
                "05142781+0500") TO W-F.

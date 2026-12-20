@@ -2,8 +2,8 @@
       *> id: pb7249-validate-default-is-counter
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-4, GR-13.18.17.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.64.4 GR4 NOTE: a VARYING counter may be "used
       *> as a source data item, as a subscript to a source data item or

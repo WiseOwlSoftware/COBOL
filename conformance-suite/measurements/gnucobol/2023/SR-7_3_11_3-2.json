@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: duplicate DEFINE directive 'N'", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.11.3 SR2"}

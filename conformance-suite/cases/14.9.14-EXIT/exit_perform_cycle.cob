@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-5]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA32 (CONFORMANCE-FIX-QUEUE): EXIT PERFORM CYCLE inside an inline PERFORM VARYING passes control to
       *> the implicit CONTINUE preceding END-PERFORM (ISO 14.9.14.4 GR5b), so the VARYING augment + re-test
@@ -14,13 +13,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 9.
+01  I-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
                IF I = 2
                    EXIT PERFORM CYCLE
                END-IF
-               DISPLAY I
+               MOVE I TO I-E
+               DISPLAY I-E
            END-PERFORM
            DISPLAY "DONE"
            STOP RUN.

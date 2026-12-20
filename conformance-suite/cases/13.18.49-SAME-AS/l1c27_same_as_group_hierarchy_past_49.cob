@@ -61,14 +61,19 @@
              48 S SAME AS T.
        01 WS-LEN PIC 99.
        01 WS-LO  PIC 99.
+       01  H-E1 PIC Z9.
+       01  WS-LEN-E PIC Z9.
+       01  WS-LO-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 55 TO H OF S.
            MOVE "XY" TO G OF S.
-           DISPLAY "G1=" G1 OF S " G2=" G2 OF S " H=" H OF S.
+           MOVE H OF S TO H-E1
+           DISPLAY "G1=" G1 OF S " G2=" G2 OF S " H=" H-E1.
            MOVE 7 TO H OF S.
            SET H-TEN OF S TO TRUE.
-           DISPLAY "H=" H OF S.
+           MOVE H OF S TO H-E1
+           DISPLAY "H=" H-E1.
            IF H-TEN OF S
                DISPLAY "H-TEN"
            ELSE
@@ -78,5 +83,7 @@
            DISPLAY "T-G1=" G1 OF T " S-G1=" G1 OF S.
            MOVE FUNCTION LENGTH(S) TO WS-LEN.
            MOVE FUNCTION LENGTH(O) TO WS-LO.
-           DISPLAY "LS=" WS-LEN " LO=" WS-LO.
+           MOVE WS-LEN TO WS-LEN-E
+           MOVE WS-LO TO WS-LO-E
+           DISPLAY "LS=" WS-LEN-E " LO=" WS-LO-E.
            STOP RUN.

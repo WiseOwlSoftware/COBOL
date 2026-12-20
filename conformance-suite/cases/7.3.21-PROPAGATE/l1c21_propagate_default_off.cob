@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c21_propagate_default_off
-      *> rules: [GR-7.3.21.4-4]
+      *> rules: [GR-7.3.21.4-4, 2002-GR-7.2.17.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

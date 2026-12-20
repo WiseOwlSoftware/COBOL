@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.4.4-3, DOC-A.1-187]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.4.4.4 GR3 a (kb/Work PB109 - it was a loud staged value): "If alphabet-name-1 is specified, the
       *> condition is true if the content of the data item referenced by identifier-1 consists entirely of characters

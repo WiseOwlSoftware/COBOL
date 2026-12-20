@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.2.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.2.3 GR3 - "If the FINAL clause is specified, the class
       *> shall not be the superclass for any other class." The rule

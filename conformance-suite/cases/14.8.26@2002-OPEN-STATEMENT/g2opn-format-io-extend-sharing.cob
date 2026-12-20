@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.26.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.1 (general format) - the arms the other 2002
       *>   OPEN cases do not write: EXTEND, I-O, SHARING WITH NO OTHER,

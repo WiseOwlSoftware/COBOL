@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.4.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 8.8.4.4.4 GR3 a): an alphabet-name class
       *>   condition is true when each character of the operand is in

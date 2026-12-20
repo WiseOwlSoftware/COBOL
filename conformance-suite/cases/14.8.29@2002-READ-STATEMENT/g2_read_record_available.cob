@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.29.3-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR14 - "a record is available to the runtime
       *> element prior to the execution of imperative-statement-2 or

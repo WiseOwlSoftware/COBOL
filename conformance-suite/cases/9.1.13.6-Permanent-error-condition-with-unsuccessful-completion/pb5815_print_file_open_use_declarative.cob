@@ -2,9 +2,13 @@
       *> id: pb5815_print_file_open_use_declarative
       *> rules: [GR-9.1.13.6-6, GR-14.9.27.4-16, GR-14.9.27.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether a file written with ADVANCING or LINAGE
+      *> supports read operations (37 at OPEN INPUT) is the
+      *> implementor's file model (§2023:9.1.13.6 GR6).
       *> kb/Work PB5815 - the exception paths of the print file's OPEN
       *> 37, with a USE declarative and with an OPTIONAL file. A record
       *> sequential file written AFTER ADVANCING carries its print

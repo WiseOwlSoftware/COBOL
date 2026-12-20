@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.2.2 SR5 - "The words CORR and CORRESPONDING are
       *> equivalent." Format 3 of the 2002 ADD statement (14.8.2.1)

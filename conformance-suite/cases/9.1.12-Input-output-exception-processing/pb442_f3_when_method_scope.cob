@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.12-1, GR-14.9.28.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB442 - an exception-checking PERFORM's WHEN phrase never selects a condition raised in
       *> a METHOD it INVOKEs, whatever the method contains (docs/CONFORMANCE.md §3 D-F3S).

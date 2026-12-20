@@ -2,6 +2,7 @@
       *> id: pb1965_annex_c_word_keys
       *> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

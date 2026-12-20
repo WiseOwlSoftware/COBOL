@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1126_inspect_size_ec
-*> rules: [GR-14.9.22.4-14, GR-14.9.22.4-15, GR-14.9.22.4-22]
+*> rules: [GR-14.9.22.4-14, GR-14.9.22.4-15, GR-14.9.22.4-22, 2002-GR-14.8.21.3-13,
+*>    2002-GR-14.8.21.3-14, 2002-GR-14.8.21.3-21]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

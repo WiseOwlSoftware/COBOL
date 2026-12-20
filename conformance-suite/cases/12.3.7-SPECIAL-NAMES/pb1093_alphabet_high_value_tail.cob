@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: HIGH-VALUE and the tail ordinals depend on the native character set's size and order (§2023:12.3.7.4 GR6).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1093AL.
       *> kb/Work PB1093 (owner decision R52) - A SPECIAL-NAMES

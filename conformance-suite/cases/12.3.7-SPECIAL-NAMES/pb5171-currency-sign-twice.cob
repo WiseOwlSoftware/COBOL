@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.7.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5171. From 2002 the CURRENCY SIGN clause carries an
       *> ellipsis (§2023:12.3.7.2 "[ CURRENCY SIGN IS literal-7 [ WITH PICTURE

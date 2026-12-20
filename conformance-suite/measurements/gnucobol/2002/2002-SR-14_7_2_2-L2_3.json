@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: invalid RETURNING field", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.2.2 SRL2.3"}

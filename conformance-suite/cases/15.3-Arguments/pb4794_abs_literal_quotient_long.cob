@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4794 - ISO §2023:15.7.4 RV1a (cite.py --check 15.7.4 OK): FUNCTION ABS of a zero or positive argument is "(argument-1)", the
       *> equivalent arithmetic expression, so FUNCTION ABS (1 / 1048576 * 1048576) is the value the arithmetic expression has, into

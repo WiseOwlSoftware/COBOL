@@ -2,8 +2,8 @@
 *> id: pb5605-fd-second-record-odo-bound-2023
 *> rules: [GR-13.18.38.4-7]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5605 - EC-BOUND-ODO AT A REFERENCE THROUGH THE SECOND RECORD OF AN FD.
       *> RULE (2023): "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist"
@@ -38,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01 N PIC 99 VALUE 5.
        01 CNT PIC 99 VALUE 0.
+01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -56,5 +57,6 @@
            MOVE "Z" TO U(1)
            MOVE 3 TO N
            DISPLAY "3 " UX(2)
-           DISPLAY "4 CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "4 CNT=" CNT-E
            STOP RUN.

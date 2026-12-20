@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3557, review finding R2-1's sibling. A container's GLOBAL file-name qualifies its record's
       *> data-names in a contained program's own DATA DIVISION clauses, as it does in the PROCEDURE DIVISION.

@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOIF3.

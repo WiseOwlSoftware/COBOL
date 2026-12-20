@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_alnum_equality
-      *> rules: [GR-7.3.13.4-7]
+      *> rules: [GR-7.3.13.4-7, 2002-GR-7.2.10.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.4 GR7 — alphanumeric / national literal subject of
       *> the EVALUATE directive: binary per-character equality, and

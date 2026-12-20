@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.10.4-2, SR-12.3.7.3-23]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 7.3.10.4 GR2 (kb/Work PB4572): "When the EQUATE option is specified, the COBOL word that is the
 *> content of literal-2 shall be treated as a synonym for the COBOL word that is the content of literal-1, and may

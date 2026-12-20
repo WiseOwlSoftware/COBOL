@@ -2,8 +2,8 @@
       *> id: pb722_return_into_unsuccessful
       *> rules: [GR-14.9.34.4-4, GR-14.9.34.4-5]
       *> accept: [2002, 2023]
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB722 (campaign PB3353: the abnormal path of RETURN ... INTO).
       *> ISO §2023:14.9.34.4 GR5b: "The implied MOVE statement does not occur

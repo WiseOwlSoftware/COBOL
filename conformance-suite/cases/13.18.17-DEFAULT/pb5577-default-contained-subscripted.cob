@@ -2,8 +2,8 @@
       *> id: pb5577-default-contained-subscripted
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.18.4-6, GR-13.18.27.4-2, GR-8.4.6.2.1-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's GLOBAL R writes DEFAULT D(J), over its local
       *> table T and local subscript J, and DESTINATION G-OUT(K), over
@@ -46,10 +46,14 @@
        WORKING-STORAGE SECTION.
        01 T PIC 9 VALUE 9.
        01 D PIC 9 VALUE 7.
+       01  D-E PIC X.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
            MOVE SPACES TO R
            VALIDATE R
-           DISPLAY "INNER " D T
+           MOVE D TO D-E
+           MOVE T TO T-E
+           DISPLAY "INNER " D-E T-E
            GOBACK.
        END PROGRAM PB5577SI.
        END PROGRAM PB5577SM.

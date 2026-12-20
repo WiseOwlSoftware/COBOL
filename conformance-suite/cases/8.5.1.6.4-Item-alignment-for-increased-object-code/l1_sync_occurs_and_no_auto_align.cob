@@ -3,9 +3,11 @@
 *> rules: [GR-8.5.1.6.4-1, GR-8.5.1.6.4-2, GR-13.18.55.4-8,
 *>    GR-13.18.55.4-10]
 *> accept: {from: 2023}
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: SYNCHRONIZED alignment and binary item sizes are implementor-defined (§2023:13.18.55.4 GR9).
       *> ISO §2023:13.18.55.4 GR8 + GR10 — the SYNCHRONIZED clause inside a table
       *> applies to EVERY occurrence (and its implicit FILLER is generated per
       *> occurrence), and the OPTIONAL automatic alignment GR10 offers is not

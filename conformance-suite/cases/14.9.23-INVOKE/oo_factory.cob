@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_factory
-*> rules: [SR-14.9.23.3-3]
+*> rules: [SR-14.9.23.3-3, 2002-SR-14.8.22.2-3]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.4.5.2-1, 2002-SR-12.3.4.12.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.5.2 SR1 - "Data-name-1 and data-name-2 may be
       *> qualified." (ALTERNATE RECORD KEY)

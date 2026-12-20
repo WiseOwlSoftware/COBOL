@@ -17,9 +17,12 @@
        01 WS-A PIC X(5) VALUE "ABCDE".
        01 WS-N PIC 9(4) VALUE 1234.
        01 WS-R PIC 9(3).
+       01  WS-R-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(WS-A) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION LENGTH(WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

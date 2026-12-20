@@ -2,8 +2,8 @@
       *> id: pb5475_code_figurative_constant
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5475. 2023:8.3.3.6.3 SR1: "A figurative constant may
       *> be used whenever 'literal' appears in a format" (cite.py: OK),

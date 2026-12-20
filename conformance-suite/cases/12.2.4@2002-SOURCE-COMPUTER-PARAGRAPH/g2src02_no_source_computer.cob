@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4.3 GR2 - "When the SOURCE-COMPUTER paragraph is
       *> not specified and the source unit is not contained within a

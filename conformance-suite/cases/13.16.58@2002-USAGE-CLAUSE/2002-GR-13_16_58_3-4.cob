@@ -17,11 +17,17 @@
        01 B4 PIC 9(4) USAGE BINARY.
        01 B9 PIC 9(9) USAGE BINARY.
        01 B18 PIC 9(18) USAGE BINARY.
+       01  B4-E PIC ZZZ9.
+       01  B9-E PIC ZZZZZZZZ9.
+       01  B18-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE 9999 TO B4
            MOVE 999999999 TO B9
            ADD 999999999999999998 1 GIVING B18
-           DISPLAY B4
-           DISPLAY B9
-           DISPLAY B18
+           MOVE B4 TO B4-E
+           DISPLAY B4-E
+           MOVE B9 TO B9-E
+           DISPLAY B9-E
+           MOVE B18 TO B18-E
+           DISPLAY B18-E
            STOP RUN.

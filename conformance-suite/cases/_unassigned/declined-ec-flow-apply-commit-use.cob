@@ -2,6 +2,7 @@
 *> id: declined-ec-flow-apply-commit-use
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

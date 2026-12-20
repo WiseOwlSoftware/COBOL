@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb405_exit_paragraph_section_in_inline_perform
-*> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7]
+*> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7, 2002-GR-14.8.13.3-11, 2002-GR-14.8.13.3-12]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

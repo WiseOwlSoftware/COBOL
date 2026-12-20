@@ -35,12 +35,14 @@
        WORKING-STORAGE SECTION.
        01  OB USAGE OBJECT REFERENCE G2MIDS.
        01  V  PIC 9(4).
+       01  V-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE G2MIDS "NEW" RETURNING OB.
            MOVE 42 TO BAL OF OB.
            MOVE BAL OF OB TO V.
-           DISPLAY "BAL=" V.
+           MOVE V TO V-E
+           DISPLAY "BAL=" V-E.
            STOP RUN.
        END PROGRAM G2MID07.
 

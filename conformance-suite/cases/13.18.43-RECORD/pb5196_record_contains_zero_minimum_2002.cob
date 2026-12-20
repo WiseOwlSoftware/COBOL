@@ -2,8 +2,8 @@
       *> id: pb5196_record_contains_zero_minimum_2002
       *> rules: [SR-13.18.43.3-8]
       *> accept: {from: 2002}
+      *> requires: [A.3-43]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5196 - §2002:13.16.41.2 SR7 (cite.py --check OK): "Integer-4
       *> shall be greater than or equal to zero." (§2023:13.18.43.3 SR8, the same

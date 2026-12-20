@@ -2,8 +2,8 @@
       *> id: l1_start_dup_set_entry
       *> rules: [GR-14.9.30.4-21, GR-14.9.30.4-26]
       *> accept: {from: 2023}
+      *> requires: [A.3-39]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.41.4 GR17 e) 1 - after a START the file position
       *> indicator holds a KEY VALUE and nothing else:

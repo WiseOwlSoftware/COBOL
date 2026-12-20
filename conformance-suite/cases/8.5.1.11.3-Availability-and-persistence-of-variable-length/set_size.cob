@@ -3,8 +3,8 @@
 *> rules: [GR-8.5.1.11.3-6, SR-14.9.39.3-33, SR-14.9.39.3-34,
 *>    GR-14.9.39.4-38, GR-14.9.39.4-39]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 2023 §2023:14.9.39 Format 16 — SET [SIZE OF] data-name TO n sets the current length of a DYNAMIC LENGTH
       *> elementary item. GR38 sets the length; GR39 initializes the positions ADDED when growing to SPACES (it
@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-D  PIC X DYNAMIC LENGTH.
        01 WS-N  PIC 9(2).
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "HELLO" TO WS-D.
@@ -25,5 +26,6 @@
            SET SIZE OF WS-D TO 6.
            DISPLAY "C[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LEN=" WS-N-E.
            STOP RUN.

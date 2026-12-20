@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.48.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2586. ISO 14.9.48.3 SR2: "Identifier-1, identifier-2, identifier-3, and
       *> identifier-5 shall reference data items of category alphanumeric or national."

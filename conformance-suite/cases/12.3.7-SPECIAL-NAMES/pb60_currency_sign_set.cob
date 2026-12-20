@@ -4,7 +4,6 @@
 *>    SR-12.3.7.3-27, GR-12.3.7.4-13, GR-13.18.40.4-14, AR-15.68.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB60 (AR-15.68.3-3) - the CURRENCY SIGN SET and the multi-character currency string. 12.3.7.3 r23:
       *> "If the PICTURE SYMBOL phrase is specified, literal-7 is the currency string and literal-8 is the
@@ -48,6 +47,8 @@
        01 BW   PIC UU9 BLANK WHEN ZERO.
        01 NG   PIC -UUU9.
        01 R    PIC S9(9)V99.
+       01 NE   PIC 9.99.
+       01 RE   PIC +9(9).99.
        PROCEDURE DIVISION.
            MOVE 5.25 TO FU.
            DISPLAY "FU=[" FU "]".
@@ -66,12 +67,15 @@
            MOVE 7 TO FG.
            DISPLAY "FG=[" FG "]".
            MOVE FU TO N.
-           DISPLAY "DEEDIT-FU=" N.
+           MOVE N TO NE.
+           DISPLAY "DEEDIT-FU=" NE.
            MOVE FLU TO N.
-           DISPLAY "DEEDIT-FLU0=" N.
+           MOVE N TO NE.
+           DISPLAY "DEEDIT-FLU0=" NE.
            MOVE 123 TO FLU.
            MOVE FLU TO N.
-           DISPLAY "DEEDIT-FLU123=" N.
+           MOVE N TO NE.
+           DISPLAY "DEEDIT-FLU123=" NE.
            MOVE 5.25 TO GA.
            MOVE GRP TO X8.
            DISPLAY "GRP=[" X8 "]".
@@ -82,6 +86,7 @@
            MOVE -12 TO NG.
            DISPLAY "NG=[" NG "]".
            COMPUTE R = FUNCTION NUMVAL-C("USD1,234.56", "USD").
-           DISPLAY "NVC=" R.
+           MOVE R TO RE.
+           DISPLAY "NVC=" RE.
            STOP RUN.
        END PROGRAM PB60CURSET.

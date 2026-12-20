@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9.
        01 WS-Z PIC 9.
+       01  WS-R-E PIC X.
+       01  WS-Z-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE WS-R ROUNDED = FUNCTION SQRT(16)
            COMPUTE WS-Z ROUNDED = FUNCTION SQRT(0)
-           DISPLAY WS-R
-           DISPLAY WS-Z
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
+           MOVE WS-Z TO WS-Z-E
+           DISPLAY WS-Z-E
            STOP RUN.

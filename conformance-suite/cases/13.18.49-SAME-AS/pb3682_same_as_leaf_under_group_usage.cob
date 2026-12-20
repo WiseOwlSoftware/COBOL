@@ -2,8 +2,8 @@
 *> id: pb3682_same_as_leaf_under_group_usage
 *> rules: [SR-13.18.49.3-7, GR-13.18.49.4-3, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - 13.18.49.3 SR7 (cite.py: OK  13.18.49.3 7)): data-name-1 "shall reference an elementary item or a level 1
       *> group item", and E, with no subordinate entries, is an elementary item. Its USAGE comes from the group G
@@ -19,12 +19,15 @@
           05 E.
        01 S SAME AS E.
        01 N PIC 9(2).
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO E
            MOVE E TO S
            ADD 2 TO S
            MOVE S TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE E TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

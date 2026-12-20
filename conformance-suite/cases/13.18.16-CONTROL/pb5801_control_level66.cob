@@ -2,8 +2,8 @@
       *> id: pb5801_control_level66
       *> rules: [SR-13.18.16.3-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:13.18.16.3 SR6: "Data-name-1 shall be
       *>   unique in any given CONTROL clause. Two or more instances of
@@ -35,6 +35,8 @@
        01  WS-REC.
            02  WS-KEY          PIC 9 VALUE 1.
        66  RX RENAMES WS-KEY.
+       01  RX-E PIC X.
+       01  WS-KEY-E PIC X.
        REPORT SECTION.
        RD  RPT-ONE CONTROLS ARE WS-KEY RX
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 5
@@ -50,11 +52,13 @@
        D-CFX SECTION.
            USE BEFORE REPORTING CF-X.
        D1.
-           DISPLAY "CF-RX " RX.
+           MOVE RX TO RX-E
+           DISPLAY "CF-RX " RX-E.
        D-CFK SECTION.
            USE BEFORE REPORTING CF-K.
        D2.
-           DISPLAY "CF-KEY " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "CF-KEY " WS-KEY-E.
        END DECLARATIVES.
        M SECTION.
        MAIN-PARA.

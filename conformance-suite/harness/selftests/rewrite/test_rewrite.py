@@ -64,7 +64,7 @@ def case_04_a_one_digit_item_goes_through_a_one_character_alphanumeric_item(expe
 
 def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
     expect.equal("a program with no PROGRAM-ID paragraph", _skipped("       PROCEDURE DIVISION.\n"),
-                 "no PROGRAM-ID paragraph")
+                 "no PROGRAM-ID, FUNCTION-ID, METHOD-ID or CLASS-ID paragraph")
     refmod = T.rewrite(_prog(["01  A PIC 99.", "01  B PIC 99."], ["DISPLAY A (1:1) B."]))
     expect("a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2): left as written, the whole one edited",
            "DISPLAY A (1:1) B-E." in refmod and "A-E" not in refmod, refmod)
@@ -158,10 +158,59 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
     expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
-    case.write_text("*> source-format: free\n" + src, encoding="utf-8", newline="")
+    case.write_text("*> source-format: free\n" + "\n".join(x.strip() for x in src.split("\n")), encoding="utf-8",
+                    newline="")
     line5, new5, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n")
-    expect("a free-form test is skipped, never run as fixed form", line5.startswith("SKIP") and "free-form" in line5
-           and new5 is None, line5)
+    expect("a free-form test is rewritten in free form, no fixed-form margin added",
+           line5.startswith("OK") and "\nMOVE CNT TO CNT-E\nDISPLAY CNT-E." in new5 and "\n01  CNT-E PIC ZZ9.\n" in new5,
+           f"{line5}\n{new5}")
+
+
+def _free(data, proc):
+    """A free-form program: its header names the format, its text starts in column 1."""
+    return ("*> source-format: free\nIDENTIFICATION DIVISION.\nPROGRAM-ID. P1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+            + "".join(f"{d}\n" for d in data) + "PROCEDURE DIVISION.\n" + "".join(f"    {p}\n" for p in proc))
+
+
+def case_09a_free_form_is_read_and_written_as_free_form(expect):
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ['DISPLAY "N=" CNT.', "STOP RUN."]))
+    expect.equal("the edited item ends WORKING-STORAGE at column 1, the MOVE precedes the DISPLAY at its indent",
+                 got, _free(["01  CNT PIC 9(3) VALUE 7.", "01  CNT-E PIC ZZ9."],
+                            ["MOVE CNT TO CNT-E", 'DISPLAY "N=" CNT-E.', "STOP RUN."]))
+    long_line = "DISPLAY " + " ".join(['"' + "X" * 70 + '"'] * 3) + " CNT."
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], [long_line]))
+    expect("a free-form line past column 72 is program text, never cut there",
+           ("    " + long_line.replace(" CNT.", " CNT-E.")) in got.split("\n"), got)
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7.", "01  TOT PIC 99 VALUE 3."], ["DISPLAY CNT", "   TOT.", "STOP RUN."]))
+    expect("a DISPLAY whose last operand stands alone with its period goes on to it: no paragraph follows an open sentence",
+           "    MOVE TOT TO TOT-E" in got and "   TOT-E." in got, got)
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ["DISPLAY CNT", "INVOKE SELF \"M\" USING CNT.", "STOP RUN."]))
+    expect("a DISPLAY ends where an INVOKE statement begins: the INVOKE's operand stays as written",
+           "INVOKE SELF \"M\" USING CNT." in got and "DISPLAY CNT-E" in got, got)
+    expect("a free-form comment line holding DISPLAY is never rewritten",
+           "*> DISPLAY CNT" in T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ["*> DISPLAY CNT", "DISPLAY CNT."])))
+    expect.equal("a SOURCE FORMAT directive is skipped with its reason",
+                 _skipped(_free(["01  CNT PIC 9(3) VALUE 7."], [">>SOURCE FORMAT FIXED", "DISPLAY CNT."])),
+                 "a SOURCE FORMAT directive changes the reference format, which one layout cannot follow")
+
+
+def case_09c_a_method_gets_its_own_edited_items(expect):
+    cls = ["       IDENTIFICATION DIVISION.", "       CLASS-ID. C1.", "       IDENTIFICATION DIVISION.", "       OBJECT.",
+           "       PROCEDURE DIVISION.", "       IDENTIFICATION DIVISION.", "       METHOD-ID. M1.", "       DATA DIVISION.",
+           "       LINKAGE SECTION.", "       01  LN PIC 9(8).", "       PROCEDURE DIVISION USING LN.",
+           '           DISPLAY "M1:" LN.', "       END METHOD M1.", "       END OBJECT.", "       END CLASS C1."]
+    got = T.rewrite("\n".join(cls) + "\n").split("\n")
+    at = got.index("       LOCAL-STORAGE SECTION.")
+    expect("the method's edited item is declared in a LOCAL-STORAGE of the method's own (a method has no WORKING-STORAGE, "
+           "§2023:13.5.3 SR1), before its LINKAGE SECTION",
+           got.index("       METHOD-ID. M1.") < at < got.index("       LINKAGE SECTION.")
+           and got[at + 1] == "       01  LN-E PIC ZZZZZZZ9." and "           MOVE LN TO LN-E" in got
+           and "       WORKING-STORAGE SECTION." not in got, "\n".join(got))
+    with_ls = cls[:8] + ["       LOCAL-STORAGE SECTION.", "       01  K PIC X."] + cls[8:]
+    got = T.rewrite("\n".join(with_ls) + "\n").split("\n")
+    at = got.index("       01  K PIC X.")
+    expect("an existing LOCAL-STORAGE SECTION of the method takes the edited item at its end",
+           got[at + 1] == "       01  LN-E PIC ZZZZZZZ9." and got[at + 2] == "       LINKAGE SECTION.", "\n".join(got))
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
@@ -188,6 +237,15 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     good.write_text("OUT, ERR, CODE = 'HELLO\\n', '', 0\n" + maker, encoding="utf-8", newline="\n")
     work = root / "work2"
     expect.equal("a run's own output", T.probe_runner(work, good)(program, "85", [], None), "HELLO\n")
+    echo = root / "echo_probe.py"
+    echo.write_text("import sys\nOUT, ERR, CODE = repr(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []), '', 0\n"
+                    + maker, encoding="utf-8", newline="\n")
+    free = root / "f.cob"
+    free.write_text("*> source-format: free\nDISPLAY 1.\n", encoding="utf-8", newline="\n")
+    expect.equal("a free-form program is compiled in free form", T.probe_runner(work, echo)(free, "85", [], None),
+                 "['--source-format', 'free']")
+    expect.equal("a fixed-form program is compiled as the compiler starts, in fixed form",
+                 T.probe_runner(work, echo)(program, "85", [], None), "[]")
     try:
         T.probe_runner(work, refusing)(program, "85", [], None)
     except T.ProbeFailed as e:
@@ -283,9 +341,10 @@ def case_15_a_separate_sign_and_a_decimal_point_are_kept_by_the_edited_picture(e
            "01  S-E PIC +9999." in lead, lead)
     trail = T.rewrite(_prog(["01  S PIC S99V9 SIGN IS TRAILING SEPARATE CHARACTER."], ["DISPLAY S."]))
     expect("a trailing separate sign and the decimal point", "01  S-E PIC 99.9+." in trail, trail)
-    dec = T.rewrite(_prog(["01  D PIC 9(3)V99.", "01  E PIC 9V9."], ["DISPLAY D E."]))
-    expect("an unsigned decimal item shows its point and suppresses the leading zeros of its integer part",
-           "01  D-E PIC ZZ9.99." in dec and "01  E-E PIC Z9.9." in dec, dec)
+    dec = T.rewrite(_prog(["01  D PIC 9(3)V99.", "01  E PIC 9V9.", "01  F PIC 9V9(30)."], ["DISPLAY D E F."]))
+    expect("an unsigned decimal item shows its point and suppresses the leading zeros of its integer part, with as many "
+           "digit positions as the item (31 at most, §2023:13.18.40.3 SR14)",
+           "01  D-E PIC ZZ9.99." in dec and "01  E-E PIC 9.9." in dec and "01  F-E PIC 9." + "9" * 30 + "." in dec, dec)
     signed = T.rewrite(_prog(["01  A PIC S9(4) VALUE -12.", "01  B PIC S9V9 SIGN IS TRAILING."], ["DISPLAY A B."]))
     expect("a signed item whose sign is not separate shows its value through a leading `+`, where it keeps its sign being "
            "the implementor's", "01  A-E PIC +9999." in signed and "01  B-E PIC +9.9." in signed, signed)
@@ -368,7 +427,7 @@ def case_21_a_comma_for_the_decimal_point_is_the_edited_pictures_too(expect):
             "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n")
     got = T.rewrite(head + "       01  R PIC S9(3)V99.\n       01  U PIC 9V9.\n       PROCEDURE DIVISION.\n"
                     "           DISPLAY R U.\n")
-    expect("the point is a comma in the edited pictures", "01  R-E PIC +999,99." in got and "01  U-E PIC Z9,9." in got, got)
+    expect("the point is a comma in the edited pictures", "01  R-E PIC +999,99." in got and "01  U-E PIC 9,9." in got, got)
 
 
 def case_22_an_expected_output_that_differs_by_edition_is_proved_by_its_own_run(expect):
@@ -442,6 +501,41 @@ def case_24_a_declared_stdin_reaches_the_run(expect):
     got = []
     T.verdict(case, root / "work", lambda program, std, beside, stdin: got.append(stdin) or "  7\n")
     expect.equal("the program is run with the test's own input file", got, [case.parent / "t.in"])
+
+
+
+def case_25_an_unsigned_integer_function_result_goes_through_an_edited_item(expect):
+    got = T.rewrite(_prog(["01  W PIC X(5)."], ['DISPLAY "L=" FUNCTION LENGTH ( W ) " O=" FUNCTION ORD (W).']))
+    expect("each function-identifier is moved to its own nine-position edited item and replaced by it", all(s in got for s in (
+        "MOVE FUNCTION LENGTH (W) TO FN-LENGTH-E1", "MOVE FUNCTION ORD (W) TO FN-ORD-E1",
+        'DISPLAY "L=" FN-LENGTH-E1 " O=" FN-ORD-E1.', "01  FN-LENGTH-E1 PIC ZZZZZZZZ9.",
+        "01  FN-ORD-E1 PIC ZZZZZZZZ9.")), got)
+    nested = T.rewrite(_prog(["01  W PIC X(5).", "01  I PIC 99."], ["DISPLAY FUNCTION LENGTH (W (I:2))."]))
+    expect("an argument list with parentheses of its own is kept whole",
+           "MOVE FUNCTION LENGTH (W (I:2)) TO FN-LENGTH-E1" in nested and "I-E" not in nested, nested)
+    other = T.rewrite(_prog(["01  N PIC 99."], ["DISPLAY FUNCTION MOD (N 7) N."]))
+    expect("a function that may return a negative or fractional value is left as written, and so is its argument",
+           "FUNCTION MOD (N 7)" in other and "MOVE FUNCTION MOD" not in other and "MOVE N TO N-E" in other, other)
+    lit = T.rewrite(_prog([], ['DISPLAY FUNCTION LENGTH ( "A  )B" ) FUNCTION LENGTH (\'X\').']))
+    expect("an argument that is a literal is kept as written, its spaces and parentheses included",
+           all(x in lit for x in ('MOVE FUNCTION LENGTH ("A  )B") TO FN-LENGTH-E1', "MOVE FUNCTION LENGTH ('X') TO FN-LENGTH-E2",
+                                  "DISPLAY FN-LENGTH-E1 FN-LENGTH-E2.")), lit)
+    expect.equal("an argument list that does not close on its line is left as written",
+                 _skipped(_prog([], ["DISPLAY FUNCTION LENGTH (", '    "AB").'])), "no numeric operand found")
+
+
+
+def case_26_a_subscript_with_parentheses_of_its_own_is_kept_whole(expect):
+    got = T.rewrite(_prog(["01  T.", "    05 DOG PIC 99 OCCURS 9.", "01  X PIC 9.", "01  Y PIC 9."],
+                          ["DISPLAY \"N=\" DOG (X (- Y + 3)) \" END\"."]))
+    expect("the whole subscript, its inner parentheses included, is the reference moved",
+           "MOVE DOG (X (- Y + 3)) TO DOG-E1" in got and 'DISPLAY "N=" DOG-E1 " END".' in got, got)
+    sep = T.rewrite(_prog(["01  T.", "    05 EL PIC 99 OCCURS 9.", "01  J PIC 9."], ["DISPLAY EL (J **, 1 -, 1;  )."]))
+    expect("a comma or semicolon that ends the subscript keeps the space that makes it a separator",
+           "MOVE EL (J **, 1 -, 1; ) TO EL-E1" in sep, sep)
+    arg = T.rewrite(_prog(["01  W PIC X(5)."], ['DISPLAY FUNCTION LENGTH (W "A") FUNCTION LENGTH ("A"W).']))
+    expect("the space between an argument and a literal stays; none is added where the test wrote none",
+           'MOVE FUNCTION LENGTH (W "A") TO FN-LENGTH-E1' in arg and 'MOVE FUNCTION LENGTH ("A"W) TO FN-LENGTH-E2' in arg, arg)
 
 
 if __name__ == "__main__":

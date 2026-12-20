@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1210_any_length_count_one_spellings
-*> rules: [SR-13.18.2.3-1]
+*> rules: [SR-13.18.2.3-1, 2002-SR-13.16.2.2-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

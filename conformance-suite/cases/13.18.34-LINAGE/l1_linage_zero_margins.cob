@@ -2,6 +2,7 @@
       *> id: l1_linage_zero_margins
       *> rules: [SR-13.18.34.3-4]
       *> accept: [85, 2002, 2023]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.34.3 SR4 LINAGE clause — "Integer-3, integer-4 may

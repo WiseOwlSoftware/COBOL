@@ -18,10 +18,15 @@
            05  FA  PIC X(3) VALUE "ABC".
            05  FB  PIC 9(3) VALUE 42.
        66  RB RENAMES FB.
+       01  RB-E PIC ZZ9.
+       01  FB-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY RB
+           MOVE RB TO RB-E
+           DISPLAY RB-E
            ADD 1 TO RB
-           DISPLAY FB
+           MOVE FB TO FB-E
+           DISPLAY FB-E
            MOVE 7 TO FB
-           DISPLAY RB
+           MOVE RB TO RB-E
+           DISPLAY RB-E
            STOP RUN.

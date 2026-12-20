@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [l1c07cb.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.4 GR1 — text words inside EVALUATE directive text
       *> are subject to COPY and REPLACE matching and replacing.

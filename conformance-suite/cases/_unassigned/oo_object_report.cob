@@ -2,6 +2,7 @@
 *> id: oo_object_report
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

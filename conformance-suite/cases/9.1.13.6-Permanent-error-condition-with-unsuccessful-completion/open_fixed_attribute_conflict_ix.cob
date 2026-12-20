@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: expects 39 for key-window and key-count
+      *> mismatches; which fixed file attributes OPEN validates is the
+      *> implementor's (§2023:14.9.27.4 GR10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNFATIX.
       *> ISO/IEC 1989:2023 §2023:14.9.27.4 GR10 — the INDEXED half of the

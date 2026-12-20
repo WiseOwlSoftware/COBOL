@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: pb#_set_index_amount_guards.cob: error: numeric literal 'N' exceeds limit 'N'", "cause": "non-portable-test"}

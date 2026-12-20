@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: l1m7_program_address_prototype_restricted
-*> rules: [GR-8.4.3.13.4-3]
+*> rules: [GR-8.4.3.13.4-3, 2002-GR-8.4.2.12.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.13.4 GR3 — ADDRESS OF PROGRAM program-prototype-name-1 has the characteristics of a
       *> program-pointer RESTRICTED to that prototype, so it may be SET into a restricted program-pointer.

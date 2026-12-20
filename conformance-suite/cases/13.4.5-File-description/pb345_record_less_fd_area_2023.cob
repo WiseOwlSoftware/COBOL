@@ -3,6 +3,7 @@
 *> rules: [SR-13.4.5.3-3, SR-13.4.5.3-7, GR-13.4.5.4-1, SR-13.18.43.3-1,
 *>    GR-14.9.30.4-6, GR-14.9.47.4-2, GR-14.9.47.4-3]
 *> accept: [2002, 2023]
+*> requires: [A.3-32, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

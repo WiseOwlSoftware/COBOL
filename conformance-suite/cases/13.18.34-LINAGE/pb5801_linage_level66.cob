@@ -2,8 +2,8 @@
       *> id: pb5801_linage_level66
       *> rules: [SR-13.18.34.3-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:13.18.34.3 SR2: each data-name shall
       *>   reference an "elementary unsigned numeric integer" item. Each is
@@ -44,24 +44,28 @@
        66  T66 RENAMES G-T.
        66  B66 RENAMES G-B.
        01  W-LC PIC 9.
+       01  W-LC-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "OPEN " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "OPEN " W-LC-E.
            MOVE "LINE ONE" TO R1.
            WRITE R1 BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP-1"
                NOT AT END-OF-PAGE DISPLAY "NOEOP-1"
            END-WRITE.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "LC " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC " W-LC-E.
            MOVE "LINE TWO" TO R1.
            WRITE R1 BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP-2"
                NOT AT END-OF-PAGE DISPLAY "NOEOP-2"
            END-WRITE.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "LC " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC " W-LC-E.
            CLOSE F1.
            STOP RUN.

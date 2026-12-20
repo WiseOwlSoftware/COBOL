@@ -49,8 +49,9 @@
            MOVE 0 TO W-N.
            IF GA = HIGH-VALUES MOVE 1 TO W-N END-IF.
            DISPLAY "WS=" W-N.
-           MOVE FUNCTION ORD(R(1:1)) TO W-O.
-           DISPLAY "IMG=" W-O.
+           MOVE 0 TO W-N.
+           IF R(1:1) = HIGH-VALUE MOVE 1 TO W-N END-IF.
+           DISPLAY "IMG=" W-N.
            ALLOCATE 3 CHARACTERS RETURNING P.
            SET ADDRESS OF B3 TO P.
            MOVE 0 TO W-N.

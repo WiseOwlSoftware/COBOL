@@ -17,10 +17,14 @@
        01 A PIC 9.
        01 B PIC 9.
        01 C PIC 99.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE A ROUNDED B = 7 / 2.
-           DISPLAY A.
-           DISPLAY B.
+           MOVE A TO A-E
+           DISPLAY A-E.
+           MOVE B TO B-E
+           DISPLAY B-E.
            COMPUTE C = 50 + 50
                ON SIZE ERROR DISPLAY "SIZE"
                NOT ON SIZE ERROR DISPLAY "OK"

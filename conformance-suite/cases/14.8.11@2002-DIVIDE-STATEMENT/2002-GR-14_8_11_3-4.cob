@@ -18,9 +18,15 @@
        01 TBL-V PIC X(8) VALUE "10203040".
        01 TBL REDEFINES TBL-V.
           05 A PIC 99 OCCURS 4 TIMES.
+       01  I-E PIC X.
+       01  A-E1 PIC Z9.
+       01  A-E2 PIC Z9.
        PROCEDURE DIVISION.
            DIVIDE 2 INTO I A(I).
-           DISPLAY I.
-           DISPLAY A(2).
-           DISPLAY A(4).
+           MOVE I TO I-E
+           DISPLAY I-E.
+           MOVE A (2) TO A-E1
+           DISPLAY A-E1.
+           MOVE A (4) TO A-E2
+           DISPLAY A-E2.
            STOP RUN.

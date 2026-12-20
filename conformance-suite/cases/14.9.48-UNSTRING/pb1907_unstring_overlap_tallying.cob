@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-18]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap: identifier-4 (INTO) or
       *> identifier-6 (COUNT IN) shares storage with identifier-8
@@ -31,24 +30,29 @@
        01 WS-P2  PIC XXX  VALUE "zzz".
        01 WS-T   PIC 99   VALUE 0.
        01 WS-PT  PIC 99   VALUE 1.
+       01  WS-T-E PIC Z9.
+       01  WS-PT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 0 TO WS-T
            UNSTRING WS-S DELIMITED BY ","
                INTO WS-P1 COUNT IN WS-T WS-P2
                TALLYING IN WS-T
            END-UNSTRING
-           DISPLAY "C1 P1=[" WS-P1 "] P2=[" WS-P2 "] T=" WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C1 P1=[" WS-P1 "] P2=[" WS-P2 "] T=" WS-T-E
            MOVE 0 TO WS-T
            UNSTRING WS-S2 DELIMITED BY ","
                INTO WS-T WS-P2
                TALLYING IN WS-T
            END-UNSTRING
-           DISPLAY "C2 P2=[" WS-P2 "] T=" WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C2 P2=[" WS-P2 "] T=" WS-T-E
            MOVE 1 TO WS-PT
            UNSTRING WS-S DELIMITED BY ","
                INTO WS-P1 WS-P2
                WITH POINTER WS-PT
                TALLYING IN WS-PT
            END-UNSTRING
-           DISPLAY "D1 P1=[" WS-P1 "] P2=[" WS-P2 "] PT=" WS-PT
+           MOVE WS-PT TO WS-PT-E
+           DISPLAY "D1 P1=[" WS-P1 "] P2=[" WS-P2 "] PT=" WS-PT-E
            STOP RUN.

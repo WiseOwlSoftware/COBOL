@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5118 - 13.18.40.3 SR6: "An unsigned nonzero integer that is enclosed in parentheses indicates the
       *> number of consecutive occurrences of the symbol that immediately precedes the left parenthesis." (cite.py: OK;

@@ -3,7 +3,6 @@
       *> rules: [SR-11.3.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1505 -- ISO 11.3.3 SR6, second sentence: "If the same
       *> method is inherited from one superclass through two or more

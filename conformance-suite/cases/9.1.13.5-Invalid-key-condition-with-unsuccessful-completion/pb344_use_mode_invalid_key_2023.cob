@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.13.5-2, GR-9.1.13.5-3, GR-14.9.30.4-28,
       *>    GR-14.9.49.4-6]
       *> accept: {from: 85}
+      *> requires: [A.3-32, A.3-36]
       *> source-format: fixed
       *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.13.3-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5179 - a partial expression as an EVALUATE selection object. §2023:14.9.13.3 SR5: "A selection
       *> object is a partial-expression if the leftmost portion of the selection object is a relational operator, a

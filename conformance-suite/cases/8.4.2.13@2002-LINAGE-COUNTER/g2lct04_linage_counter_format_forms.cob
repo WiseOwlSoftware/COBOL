@@ -36,6 +36,7 @@
        01  R2 PIC X(10).
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
@@ -46,13 +47,17 @@
            MOVE "C" TO R2.
            WRITE R2.
            MOVE LINAGE-COUNTER IN F1 TO N.
-           DISPLAY "IN-F1=" N.
+           MOVE N TO N-E
+           DISPLAY "IN-F1=" N-E.
            MOVE LINAGE-COUNTER OF F1 TO N.
-           DISPLAY "OF-F1=" N.
+           MOVE N TO N-E
+           DISPLAY "OF-F1=" N-E.
            MOVE LINAGE-COUNTER IN F2 TO N.
-           DISPLAY "IN-F2=" N.
+           MOVE N TO N-E
+           DISPLAY "IN-F2=" N-E.
            MOVE LINAGE-COUNTER OF F2 TO N.
-           DISPLAY "OF-F2=" N.
+           MOVE N TO N-E
+           DISPLAY "OF-F2=" N-E.
            CLOSE F1 F2.
            CALL "G2LCT04B".
            STOP RUN.
@@ -69,13 +74,15 @@
        01  GR PIC X(10).
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT G.
            MOVE "D" TO GR.
            WRITE GR AFTER ADVANCING 2 LINES.
            MOVE LINAGE-COUNTER TO N.
-           DISPLAY "BARE=" N.
+           MOVE N TO N-E
+           DISPLAY "BARE=" N-E.
            CLOSE G.
            EXIT PROGRAM.
        END PROGRAM G2LCT04B.

@@ -67,9 +67,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-COUNT PIC 9 VALUE 0.
+       01  W-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO W-COUNT
-           DISPLAY "SUB-COUNT=" W-COUNT
+           MOVE W-COUNT TO W-COUNT-E
+           DISPLAY "SUB-COUNT=" W-COUNT-E
            GOBACK.
        END PROGRAM L1C02D.

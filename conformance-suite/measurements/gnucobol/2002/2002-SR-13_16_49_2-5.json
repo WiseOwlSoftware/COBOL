@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FORMAT, expecting EXTERNAL or GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.49.2 SR5"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: RAISE statement is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.28.3 SR14"}

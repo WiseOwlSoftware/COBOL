@@ -23,19 +23,30 @@
        01 G2.
            05 X PIC 99 VALUE 10.
            05 Y PIC 99 VALUE 20.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  X-E1 PIC Z9.
+       01  Y-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 3 TO A B
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            ADD A TO 4 GIVING C
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            ADD CORRESPONDING G1 TO G2
-           DISPLAY X OF G2
-           DISPLAY Y OF G2
+           MOVE X OF G2 TO X-E1
+           DISPLAY X-E1
+           MOVE Y OF G2 TO Y-E1
+           DISPLAY Y-E1
            ADD 95 TO B
                ON SIZE ERROR DISPLAY "SIZE"
                NOT ON SIZE ERROR DISPLAY "OK"
            END-ADD
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

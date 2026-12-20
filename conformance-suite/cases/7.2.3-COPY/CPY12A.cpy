@@ -1,0 +1,1 @@
+       01  PRE-FLD PIC X(5) VALUE "HELLO".

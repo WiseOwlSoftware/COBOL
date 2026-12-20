@@ -18,7 +18,11 @@
            05 ELEM PIC X(3) VALUE "ABC" OCCURS 3 TIMES.
            05 GRP OCCURS 2 TIMES.
                10 SUB PIC 9(2) VALUE 42.
+       01  SUB-E1 PIC Z9.
+       01  SUB-E2 PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY ELEM (1) ELEM (2) ELEM (3)
-           DISPLAY SUB (1) SUB (2)
+           MOVE SUB (1) TO SUB-E1
+           MOVE SUB (2) TO SUB-E2
+           DISPLAY SUB-E1 SUB-E2
            STOP RUN.

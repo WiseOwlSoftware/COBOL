@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.44.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.44.3 RV1 - "The returned value is the approximation of
       *> the logarithm to the base 10 of argument-1." Exercised under

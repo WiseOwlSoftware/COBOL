@@ -2,8 +2,8 @@
       *> id: l1_open_position_input_io
       *> rules: [GR-14.9.27.4-14]
       *> accept: [2002, 2023]
+      *> requires: [A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR14 — "When the organization of the file
       *> referenced by file-name-1 is sequential or relative and the
@@ -73,6 +73,7 @@
        01 ST-Q PIC XX.
        01 ST-R PIC XX.
        01 ST-X PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ---- sequential organization -----------------------------
@@ -112,13 +113,16 @@
            CLOSE FR
            OPEN INPUT FR
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R1=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R1=" RK-E " " R-VAL
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R2=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R2=" RK-E " " R-VAL
            CLOSE FR
            OPEN I-O FR
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R3=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R3=" RK-E " " R-VAL
            CLOSE FR
       *> ---- indexed organization --------------------------------
            OPEN OUTPUT FX

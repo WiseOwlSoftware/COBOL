@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB418CAT.

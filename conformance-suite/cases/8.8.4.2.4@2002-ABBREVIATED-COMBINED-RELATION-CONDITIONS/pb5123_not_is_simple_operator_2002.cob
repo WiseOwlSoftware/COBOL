@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.8.4.2.4.1, 2002-GR-8.8.4.2.4.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5123, review R1-1. §2002:8.8.4.2.4.1 prints
       *> "[ NOT ] simple-relational-operator" in the abbreviated tail,

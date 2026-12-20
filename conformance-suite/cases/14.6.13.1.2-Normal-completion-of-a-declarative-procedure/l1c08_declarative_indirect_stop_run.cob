@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.13.1.2 GR2 — a declarative whose indirectly activated
       *> element terminates the run unit does not complete normally

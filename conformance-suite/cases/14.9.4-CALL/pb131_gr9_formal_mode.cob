@@ -4,7 +4,6 @@
 *>    GR-14.9.4.4-6, GR-14.9.4.4-9]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB131 — Format 2's keyword-less argument takes its mode from the CORRESPONDING FORMAL
       *> (ISO 14.9.4.4 GR9 a)1 — GR5's transitivity is printed under FORMAT 1 and names only BY REFERENCE
@@ -19,10 +18,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 5.
        01 B PIC 9(4) VALUE 0.
+01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "S1" AS NESTED USING BY VALUE A B
-           DISPLAY "B=" B
+           MOVE B TO B-E
+           DISPLAY "B=" B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S1.

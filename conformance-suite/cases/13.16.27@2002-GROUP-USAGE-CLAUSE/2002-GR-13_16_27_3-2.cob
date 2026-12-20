@@ -18,11 +18,14 @@
           05 N1 PIC N(3).
           05 N2 PIC N(3).
        01 CNT PIC 99 VALUE 0.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE N"AB" TO NG.
            INSPECT NG TALLYING CNT FOR ALL N" ".
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
            MOVE 0 TO CNT.
            INSPECT N2 TALLYING CNT FOR ALL N" ".
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
            STOP RUN.

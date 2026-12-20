@@ -2,6 +2,7 @@
 *> id: pb253_prose_float_sdidi_container_2023
 *> rules: [RV-15.89.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

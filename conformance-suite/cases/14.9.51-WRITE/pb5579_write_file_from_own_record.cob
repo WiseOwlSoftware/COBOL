@@ -2,8 +2,8 @@
       *> id: pb5579_write_file_from_own_record
       *> rules: [GR-14.9.51.4-7]
       *> accept: {from: 2023}
+      *> requires: [A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5579 - §2023:14.9.51.4 GR7 "For a WRITE statement with the FILE phrase in which identifier-1 references
       *> a record description entry that is associated with file-name-1, then the result of execution of the WRITE

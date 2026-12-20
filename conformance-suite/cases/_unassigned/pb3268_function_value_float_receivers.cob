@@ -2,6 +2,7 @@
 *> id: pb3268_function_value_float_receivers
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -28,12 +29,12 @@
        PROGRAM-ID. PB3268FL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 F1 COMP-2.
-       01 F2 COMP-2.
-       01 F3 COMP-2.
-       01 G1 COMP-1.
-       01 G2 COMP-1.
-       01 G3 COMP-1.
+       01 F1 FLOAT-LONG.
+       01 F2 FLOAT-LONG.
+       01 F3 FLOAT-LONG.
+       01 G1 FLOAT-SHORT.
+       01 G2 FLOAT-SHORT.
+       01 G3 FLOAT-SHORT.
        01 Q1 PIC 9V9(15).
        PROCEDURE DIVISION.
            MOVE FUNCTION PI TO F1 F2

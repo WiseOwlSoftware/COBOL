@@ -53,30 +53,43 @@
        01  W-N   PIC N VALUE N"B".
        01  W-N2  PIC N VALUE N"A".
        01  I     PIC 9(3).
+       01  I-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION ORD-MAX(3 9 4) TO I
-           DISPLAY "NUM=" I
+           MOVE I TO I-E
+           DISPLAY "NUM=" I-E
            MOVE FUNCTION ORD-MAX(-5 W-S -2) TO I
-           DISPLAY "NEG=" I
+           MOVE I TO I-E
+           DISPLAY "NEG=" I-E
            MOVE FUNCTION ORD-MAX(W-SC 1.30 W-PK) TO I
-           DISPLAY "SCALE=" I
+           MOVE I TO I-E
+           DISPLAY "SCALE=" I-E
            MOVE FUNCTION ORD-MAX(5) TO I
-           DISPLAY "ONE=" I
+           MOVE I TO I-E
+           DISPLAY "ONE=" I-E
            MOVE FUNCTION ORD-MAX(3 7 7 1) TO I
-           DISPLAY "TIE=" I
+           MOVE I TO I-E
+           DISPLAY "TIE=" I-E
            MOVE FUNCTION ORD-MAX(4 4 4) TO I
-           DISPLAY "TIEALL=" I
+           MOVE I TO I-E
+           DISPLAY "TIEALL=" I-E
            MOVE FUNCTION ORD-MAX(W-NN W-D W-NU) TO I
-           DISPLAY "NATNUM=" I
+           MOVE I TO I-E
+           DISPLAY "NATNUM=" I-E
            MOVE FUNCTION ORD-MAX("BETA" "ALPHA" "GAMMA") TO I
-           DISPLAY "ALNUM=" I
+           MOVE I TO I-E
+           DISPLAY "ALNUM=" I-E
            MOVE FUNCTION ORD-MAX(W-A W-X "AB") TO I
-           DISPLAY "MIX=" I
+           MOVE I TO I-E
+           DISPLAY "MIX=" I-E
            MOVE FUNCTION ORD-MAX("AB" W-X2 "A") TO I
-           DISPLAY "PADTIE=" I
+           MOVE I TO I-E
+           DISPLAY "PADTIE=" I-E
            MOVE FUNCTION ORD-MAX(N"B" N"C" N"A") TO I
-           DISPLAY "NAT=" I
+           MOVE I TO I-E
+           DISPLAY "NAT=" I-E
            MOVE FUNCTION ORD-MAX(N"B" W-N N"A") TO I
-           DISPLAY "NATTIE=" I
+           MOVE I TO I-E
+           DISPLAY "NATTIE=" I-E
            STOP RUN.

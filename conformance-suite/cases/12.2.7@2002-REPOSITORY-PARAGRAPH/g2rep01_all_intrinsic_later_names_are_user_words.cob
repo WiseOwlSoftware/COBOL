@@ -44,9 +44,15 @@
        01  FORMATTED-DATE  PIC 9 VALUE 8.
        01  CONCAT          PIC 9 VALUE 9.
        01  W               PIC X(3).
+       01  TRIM-E PIC X.
+       01  FORMATTED-DATE-E PIC X.
+       01  CONCAT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "NAMES=" TRIM FORMATTED-DATE CONCAT.
+           MOVE TRIM TO TRIM-E
+           MOVE FORMATTED-DATE TO FORMATTED-DATE-E
+           MOVE CONCAT TO CONCAT-E
+           DISPLAY "NAMES=" TRIM-E FORMATTED-DATE-E CONCAT-E.
            MOVE UPPER-CASE("abc") TO W.
            DISPLAY "UC=" W.
            STOP RUN.

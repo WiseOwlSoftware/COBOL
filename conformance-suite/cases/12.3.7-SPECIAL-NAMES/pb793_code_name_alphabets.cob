@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: code-names ASCII and EBCDIC, and their ordinals and collating positions, are implementor-defined (§2023:12.3.7.3 SR15).
       *> ISO 12.3.7.3 SR15 - "The implementor shall specify the names supported for code-name-1 and
       *> code-name-2 in the ALPHABET clause, if any." Owner decision kb/Work PB793: the code-name-1 set is
       *> ASCII and EBCDIC (the code-name-2 set stays empty). 12.3.7.4 Table 6 gives code-name-1 a Y in BOTH

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.4.4-8]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6771. §1985:VIII.2.4.4 GR8 (the RELATIVE KEY of each associated file control entry of an external file connector must
       *> reference "that same external data item in each case"), with §1985:II.6.2.2.2 ("References to an external object from

@@ -29,6 +29,8 @@
              10 E PIC X OCCURS 3 INDEXED BY IX.
        01 N1 PIC 9.
        01 N2 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            SET OX TO 2.
@@ -38,15 +40,19 @@
                WHEN E(OX, IX) = "E"
                    SET N1 TO OX
                    SET N2 TO IX
-                   DISPLAY "FOUND OX=" N1 " IX=" N2
+                   MOVE N1 TO N1-E
+                   MOVE N2 TO N2-E
+                   DISPLAY "FOUND OX=" N1-E " IX=" N2-E
            END-SEARCH.
            SET IX TO 1.
            SEARCH E
                AT END
                    SET N1 TO OX
-                   DISPLAY "AT END B OX=" N1
+                   MOVE N1 TO N1-E
+                   DISPLAY "AT END B OX=" N1-E
                WHEN E(OX, IX) = "B"
                    SET N2 TO IX
-                   DISPLAY "FOUND B IX=" N2
+                   MOVE N2 TO N2-E
+                   DISPLAY "FOUND B IX=" N2-E
            END-SEARCH.
            STOP RUN.

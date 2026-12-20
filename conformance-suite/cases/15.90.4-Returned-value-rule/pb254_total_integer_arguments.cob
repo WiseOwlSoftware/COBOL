@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb254_total_integer_arguments
-*> rules: [RV-15.90.4-1, RV-15.91.4-1]
+*> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

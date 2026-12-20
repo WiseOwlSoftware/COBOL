@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R20 (ledger F28) - FIND-STRING's general format fixes phrase ORDER and MULTIPLICITY:
       *> argument-1 argument-2 [LAST] [[START AFTER] argument-3] [ANYCASE] (ISO 15.37.2, the underlined
@@ -18,15 +17,21 @@
        01 H PIC X(9) VALUE "ABCABCABC".
        01 N PIC X(3) VALUE "ABC".
        01 P PIC 9.
+01  P-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION FIND-STRING(H N) TO P.
-           DISPLAY "PLAIN=" P.
+           MOVE P TO P-E
+           DISPLAY "PLAIN=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST) TO P.
-           DISPLAY "LAST=" P.
+           MOVE P TO P-E
+           DISPLAY "LAST=" P-E.
            MOVE FUNCTION FIND-STRING(H N START AFTER 1) TO P.
-           DISPLAY "SKIP=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP=" P-E.
            MOVE FUNCTION FIND-STRING(H N 1 ANYCASE) TO P.
-           DISPLAY "BARE3=" P.
+           MOVE P TO P-E
+           DISPLAY "BARE3=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST ANYCASE) TO P.
-           DISPLAY "BOTH=" P.
+           MOVE P TO P-E
+           DISPLAY "BOTH=" P-E.
            STOP RUN.

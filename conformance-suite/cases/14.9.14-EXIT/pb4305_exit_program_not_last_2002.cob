@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.14.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - EXIT PROGRAM may stand before other
       *>   statements of its sequence (2002 Annex F.2 item 50);

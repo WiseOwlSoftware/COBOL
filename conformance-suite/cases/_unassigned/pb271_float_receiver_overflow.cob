@@ -2,6 +2,7 @@
 *> id: pb271_float_receiver_overflow
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-17, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

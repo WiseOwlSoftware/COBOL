@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB548 - the CONFORMING face of the third SET Format 7 arm: a plain pointer-item sender
       *> (`SET P2 TO P1`, setToValueStatement -> SetPointerBinder.BindSetPointer) between two data-pointers

@@ -40,20 +40,25 @@
        WORKING-STORAGE SECTION.
        01  O USAGE OBJECT REFERENCE G2OPR03C.
        01  W PIC 9.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 7 TO FCNT OF G2OPR03C.
            MOVE FCNT OF G2OPR03C TO W.
-           DISPLAY "FCNT=" W.
+           MOVE W TO W-E
+           DISPLAY "FCNT=" W-E.
            MOVE FRO OF G2OPR03C TO W.
-           DISPLAY "FRO=" W.
+           MOVE W TO W-E
+           DISPLAY "FRO=" W-E.
            MOVE 9 TO FWO OF G2OPR03C.
            INVOKE G2OPR03C "NEW" RETURNING O.
            MOVE 5 TO IVAL OF O.
            MOVE IVAL OF O TO W.
-           DISPLAY "IVAL=" W.
+           MOVE W TO W-E
+           DISPLAY "IVAL=" W-E.
            MOVE IRO OF O TO W.
-           DISPLAY "IRO=" W.
+           MOVE W TO W-E
+           DISPLAY "IRO=" W-E.
            MOVE 8 TO IWO OF O.
            STOP RUN.
        END PROGRAM G2OPR03.

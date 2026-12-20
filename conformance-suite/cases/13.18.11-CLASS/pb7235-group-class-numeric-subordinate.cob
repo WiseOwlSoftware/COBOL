@@ -2,6 +2,7 @@
       *> id: pb7235-group-class-numeric-subordinate
       *> rules: [GR-13.18.11.4-2, GR-13.18.11.4-3, GR-13.18.11.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

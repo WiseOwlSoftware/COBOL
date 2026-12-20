@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 14.4.3: a paragraph-name may be omitted, "one
       *>   or more successive sentences following the procedure

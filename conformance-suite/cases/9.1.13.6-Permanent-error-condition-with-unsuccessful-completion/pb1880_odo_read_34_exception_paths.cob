@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: whether the run unit continues or terminates after a fatal '34' (with or without FILE STATUS or USE) is the implementor's (§2023:9.1.13.1).
       *> ISO 1989:2023 §2023:9.1.13.6 item 4 b): the '34' of a READ whose OCCURS DEPENDING ON item makes the record too long,
       *> through every way a program can be equipped (or not) to see it. The record is a 2-byte header plus a table of
       *> 1 TO 10 characters counted by the header's own field; the file description implies 12 bytes (§2023:13.18.43.4 GR5a),

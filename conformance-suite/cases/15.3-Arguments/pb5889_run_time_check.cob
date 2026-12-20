@@ -2,6 +2,7 @@
       *> id: pb5889_run_time_check
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

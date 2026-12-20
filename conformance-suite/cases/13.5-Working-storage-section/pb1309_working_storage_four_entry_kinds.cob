@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1309_working_storage_four_entry_kinds
-*> rules: [FMT-13.5.2]
+*> rules: [FMT-13.5.2, 2002-FMT-13.4.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

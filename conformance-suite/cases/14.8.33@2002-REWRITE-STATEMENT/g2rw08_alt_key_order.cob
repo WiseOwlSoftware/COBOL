@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.33.3-23]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR23 (cite.py: OK) - REWRITE of a record with
       *>   alternate keys: a) "When the value of a specific alternate

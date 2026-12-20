@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exception_file_n
-*> rules: [RV-15.31.3-1, FMT-15.29.2, FMT-15.31.2]
+*> rules: [RV-15.31.3-1, FMT-15.29.2, FMT-15.31.2, 2002-FMT-15.24.1, 2002-FMT-15.26.1,
+*>    2002-RV-15.26.2-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

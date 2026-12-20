@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: l1c24_replace_source_text_is_cc_group
-      *> rules: [GR-7.2.4.4-1]
+      *> rules: [GR-7.2.4.4-1, 2002-GR-7.1.3.3-1]
       *> accept: [2002]
       *> files: [l1c24ca.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.2.4.4 GR1 — REPLACE acts on the conditionally-processed
       *> compilation group (after >>IF selection and COPY REPLACING)

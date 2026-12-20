@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.25.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5725 - what "specified more than once" means in a
       *> TURN directive is the edition's. §2023:7.3.25.3 SR3: "No

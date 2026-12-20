@@ -51,6 +51,7 @@
            05 BT PIC 99 VALUE 9.
        01  MAXLC PIC 99 VALUE 0.
        01  EOP-SEEN PIC X VALUE "N".
+       01  MAXLC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PFL
@@ -64,6 +65,7 @@
               END-IF
            END-PERFORM
            CLOSE PFL
-           DISPLAY "MAXLC=" MAXLC
+           MOVE MAXLC TO MAXLC-E
+           DISPLAY "MAXLC=" MAXLC-E
            DISPLAY "EOP-SEEN=" EOP-SEEN
            STOP RUN.

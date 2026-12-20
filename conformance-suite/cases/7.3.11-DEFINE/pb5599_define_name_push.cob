@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.11.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - the compiler-directive words are an edition's
       *> own list. §2002:8.12 and §2014:8.12 do not print PUSH or EQUATE

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: Control field WS-A is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.16.3 SR6"}

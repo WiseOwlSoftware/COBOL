@@ -4,7 +4,6 @@
 *>    FMT-8.8.4.8.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB133 wave C - the OMITTED-argument facility whole (ISO 14.9.4.4 GR11, 8.8.4.8, 14.2.2
       *> OPTIONAL, 14.8.2.1 trailing omission): the written OMITTED (B-OMITTED), the TRAILING omission
@@ -22,6 +21,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S1.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  L-A-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-A PIC 9(4).
        01 L-B PIC 9(4).
@@ -30,7 +31,9 @@
        P.
            IF L-B IS OMITTED DISPLAY "B-OMITTED" END-IF
            IF L-C IS OMITTED DISPLAY "C-OMITTED" END-IF
-           IF L-A IS NOT OMITTED DISPLAY "A=" L-A END-IF
+           IF L-A IS NOT OMITTED
+           MOVE L-A TO L-A-E
+           DISPLAY "A=" L-A-E END-IF
            GOBACK.
        END PROGRAM S1.
        END PROGRAM OM1.

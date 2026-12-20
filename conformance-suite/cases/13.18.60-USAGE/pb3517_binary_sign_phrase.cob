@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.60.2, GR-13.18.60.4-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.60.2 general format (the printed page, rendered):
       *> BINARY-CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE

@@ -2,8 +2,8 @@
 *> id: wave_h_facilities_inert
 *> rules: [GR-14.9.7.4-1, GR-14.9.36.4-1, FMT-14.9.36.2]
 *> accept: {from: 2023}
+*> requires: [A.3-4, A.3-6, A.4.3, A.4.14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> Wave H — facility statements that change nothing the program can see here. With no APPLY COMMIT clause
       *> active COMMIT and ROLLBACK each have "the same effect as a CONTINUE statement" (§2023:14.9.7.4 GR1,
@@ -18,6 +18,7 @@
        01 MSG-BODY  PIC X(8)  VALUE "BODY".
        01 MSG-LEN   PIC 9(4)  VALUE 0.
        01 COUNTER   PIC 9     VALUE 0.
+01  COUNTER-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "START".
@@ -32,6 +33,7 @@
            PERFORM 3 TIMES
                ADD 1 TO COUNTER
            END-PERFORM.
-           DISPLAY "COUNT=" COUNTER.
+           MOVE COUNTER TO COUNTER-E
+           DISPLAY "COUNT=" COUNTER-E.
            DISPLAY "END".
            STOP RUN.

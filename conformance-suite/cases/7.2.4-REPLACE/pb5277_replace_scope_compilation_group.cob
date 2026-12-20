@@ -3,7 +3,6 @@
       *> rules: [GR-7.2.4.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.3 GR5 (cite.py --check: OK): "A REPLACE statement that is
       *> placed in the active state remains active until it is placed in the

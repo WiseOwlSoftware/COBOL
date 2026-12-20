@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-11, GR-14.9.4.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB133 wave C - ISO 8.8.4.8 GR1c: the omitted-argument condition is true when "the
       *> argument corresponding to data-name-1 is itself a formal parameter for which the omitted-argument
@@ -32,12 +31,15 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S2.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  M-A-E PIC ZZZ9.
        LINKAGE SECTION.
        01 M-A PIC 9(4).
        01 M-B PIC 9(4).
        PROCEDURE DIVISION USING M-A OPTIONAL M-B.
        Q.
-           DISPLAY "A2=" M-A
+           MOVE M-A TO M-A-E
+           DISPLAY "A2=" M-A-E
            IF M-B IS OMITTED DISPLAY "B2-TRANSITIVE-OMITTED" END-IF
            GOBACK.
        END PROGRAM S2.

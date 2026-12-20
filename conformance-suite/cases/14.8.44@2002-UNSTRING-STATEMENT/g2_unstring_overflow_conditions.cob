@@ -40,18 +40,26 @@
        01 R2 PIC X(4).
        01 P  PIC 99.
        01 T  PIC 99.
+       01  P-E PIC Z9.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "####" TO R1 MOVE 0 TO P MOVE 0 TO T
            UNSTRING S DELIMITED BY "," INTO R1
                WITH POINTER P TALLYING IN T
-               ON OVERFLOW DISPLAY "A0 OVF " P " " T " [" R1 "]"
+               ON OVERFLOW
+               MOVE P TO P-E
+               MOVE T TO T-E
+               DISPLAY "A0 OVF " P-E " " T-E " [" R1 "]"
                NOT ON OVERFLOW DISPLAY "A0 NOOVF"
            END-UNSTRING
            MOVE "####" TO R1 MOVE 11 TO P MOVE 0 TO T
            UNSTRING S DELIMITED BY "," INTO R1
                WITH POINTER P TALLYING IN T
-               ON OVERFLOW DISPLAY "A11 OVF " P " " T " [" R1 "]"
+               ON OVERFLOW
+               MOVE P TO P-E
+               MOVE T TO T-E
+               DISPLAY "A11 OVF " P-E " " T-E " [" R1 "]"
                NOT ON OVERFLOW DISPLAY "A11 NOOVF"
            END-UNSTRING
            MOVE "####" TO R1 MOVE 10 TO P MOVE 0 TO T
@@ -59,13 +67,17 @@
                WITH POINTER P TALLYING IN T
                ON OVERFLOW DISPLAY "A10 OVF"
                NOT ON OVERFLOW
-                   DISPLAY "A10 NOOVF " P " " T " [" R1 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "A10 NOOVF " P-E " " T-E " [" R1 "]"
            END-UNSTRING
            MOVE "####" TO R1 R2 MOVE 1 TO P MOVE 0 TO T
            UNSTRING S DELIMITED BY "," INTO R1 R2
                WITH POINTER P TALLYING IN T
                ON OVERFLOW
-                   DISPLAY "B OVF " P " " T " [" R1 "][" R2 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "B OVF " P-E " " T-E " [" R1 "][" R2 "]"
                NOT ON OVERFLOW DISPLAY "B NOOVF"
            END-UNSTRING
            MOVE "####" TO R1 R2 MOVE 1 TO P MOVE 0 TO T
@@ -73,13 +85,17 @@
                WITH POINTER P TALLYING IN T
                ON OVERFLOW DISPLAY "B2 OVF"
                NOT ON OVERFLOW
-                   DISPLAY "B2 NOOVF " P " " T " [" R1 "][" R2 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "B2 NOOVF " P-E " " T-E " [" R1 "][" R2 "]"
            END-UNSTRING
            MOVE "####" TO R1 R2 MOVE 1 TO P MOVE 0 TO T
            UNSTRING S3 DELIMITED BY "," INTO R1 R2
                WITH POINTER P TALLYING IN T
                ON OVERFLOW DISPLAY "B3 OVF"
                NOT ON OVERFLOW
-                   DISPLAY "B3 NOOVF " P " " T " [" R1 "][" R2 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "B3 NOOVF " P-E " " T-E " [" R1 "][" R2 "]"
            END-UNSTRING
            STOP RUN.

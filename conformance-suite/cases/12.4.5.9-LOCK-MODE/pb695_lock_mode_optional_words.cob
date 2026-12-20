@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb695_lock_mode_optional_words
-*> rules: [FMT-12.4.5.9.2]
+*> rules: [FMT-12.4.5.9.2, 2002-FMT-12.3.4.8.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

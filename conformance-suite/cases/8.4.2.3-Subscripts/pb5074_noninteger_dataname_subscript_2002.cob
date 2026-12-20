@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.2.3.2, GR-8.4.2.3.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5074 - 8.4.2.3.2 prints arithmetic-expression-1 as a
       *>   subscript, and an identifier of a numeric item is one

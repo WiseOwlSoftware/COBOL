@@ -2,6 +2,7 @@
       *> id: pb2834_ls_rewrite_size_before_charset
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

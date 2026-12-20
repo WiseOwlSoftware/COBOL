@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.33.3-6, 2002-SR-14.8.33.2-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5645. §2002:14.8.33.2 SR9 - "If identifier-1
       *>   references an intrinsic function and the FILE phrase is

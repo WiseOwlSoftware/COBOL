@@ -2,6 +2,7 @@
       *> id: pb5577-validate-record-varying-fill
       *> rules: [GR-14.9.50.4-8]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -39,6 +40,7 @@
        01  O-HEAD        PIC X(4).
        01  O-TAIL        PIC X(4).
        01  O-NUM         PIC 99.
+       01  O-NUM-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-FORMAT SECTION.
@@ -53,12 +55,14 @@
            MOVE "ABCDEFGH12" TO VREC
            MOVE 6 TO REC-LEN
            VALIDATE VREC
-           DISPLAY "[" O-HEAD "][" O-TAIL "][" O-NUM "] [" VREC "]"
+           MOVE O-NUM TO O-NUM-E
+           DISPLAY "[" O-HEAD "][" O-TAIL "][" O-NUM-E "] [" VREC "]"
            MOVE SPACES TO O-TAIL
            VALIDATE F-TAIL
            DISPLAY "F-TAIL [" O-TAIL "]"
            MOVE 10 TO REC-LEN
            VALIDATE VREC
-           DISPLAY "[" O-HEAD "][" O-TAIL "][" O-NUM "] [" VREC "]"
+           MOVE O-NUM TO O-NUM-E
+           DISPLAY "[" O-HEAD "][" O-TAIL "][" O-NUM-E "] [" VREC "]"
            CLOSE VF
            STOP RUN.

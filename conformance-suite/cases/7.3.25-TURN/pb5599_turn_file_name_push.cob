@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - a user-defined word that duplicates a
       *> compiler-directive word is interpreted as that word rather than

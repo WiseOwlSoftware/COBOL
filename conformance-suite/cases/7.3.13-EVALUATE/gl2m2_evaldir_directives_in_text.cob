@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.13.3-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:7.3.13.3 SR8 — EVALUATE directive text-1 / text-2 holding
       *>   compiler directives and spanning several lines

@@ -2,6 +2,7 @@
 *> id: delete_file
 *> rules: [DOC-A.1-51]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---

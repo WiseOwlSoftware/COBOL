@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb972_raising_conformance
-*> rules: [GR-9.3.8.2.3-9, SR-11.7.3-9]
+*> rules: [GR-9.3.8.2.3-9, SR-11.7.3-9, 2002-SR-11.6.2-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB972 - ISO 9.3.8.2.3 rule 9, the CONFORMING shapes.
       *> "If the RAISING phrase is specified in the procedure division

@@ -3,6 +3,6 @@
  "rule-digest": "aefc05482ff0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
- "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-redefines-typedef; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-redefines-based; conformance:cases/13.14@2002-Data-description-entry/2002-SR-13_14_2-3",
+ "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-redefines-typedef; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-redefines-based; conformance:cases/13.14@2002-Data-description-entry/2002-SR-13_14_2-3; conformance:cases/13.14@2002-Data-description-entry/2002-SR-13_14_2-3-legal",
  "notes": "§2002:13.14.2 SR3 bars REDEFINES with TYPEDEF or BASED in one entry; at --std 2002 the TYPEDEF leg is refused with COBOL1529 and the BASED leg with COBOL0881 at the violating entry (rc 65)."
 }

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: allocate_initialized
-*> rules: [GR-14.9.3.4-4, GR-14.9.3.4-6, GR-14.9.3.4-7, GR-14.9.3.4-10, FMT-14.9.3.2]
+*> rules: [GR-14.9.3.4-4, GR-14.9.3.4-6, GR-14.9.3.4-7, GR-14.9.3.4-10, FMT-14.9.3.2,
+*>    2002-FMT-14.8.3.1, 2002-GR-14.8.3.3-4, 2002-GR-14.8.3.3-6, 2002-GR-14.8.3.3-10]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

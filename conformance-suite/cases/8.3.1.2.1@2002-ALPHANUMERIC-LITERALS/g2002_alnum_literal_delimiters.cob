@@ -32,24 +32,34 @@
        WORKING-STORAGE SECTION.
        01  L   PIC 9(3).
        01  W4  PIC X(4) VALUE "AB".
+       01  L-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH("A""B") TO L.
-           DISPLAY "Q1 [" "A""B" "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q1 [" "A""B" "] " L-E.
            MOVE FUNCTION LENGTH('C''D') TO L.
-           DISPLAY "Q2 [" 'C''D' "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q2 [" 'C''D' "] " L-E.
            MOVE FUNCTION LENGTH("""") TO L.
-           DISPLAY "Q3 [" """" "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q3 [" """" "] " L-E.
            MOVE FUNCTION LENGTH('''') TO L.
-           DISPLAY "Q4 [" '''' "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q4 [" '''' "] " L-E.
            MOVE FUNCTION LENGTH('G""H') TO L.
-           DISPLAY "Q5 [" 'G""H' "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q5 [" 'G""H' "] " L-E.
            MOVE FUNCTION LENGTH("E''F") TO L.
-           DISPLAY "Q6 [" "E''F" "] " L.
+           MOVE L TO L-E
+           DISPLAY "Q6 [" "E''F" "] " L-E.
            MOVE FUNCTION LENGTH("ABC") TO L.
-           DISPLAY "S1 [" "ABC" "] " L.
+           MOVE L TO L-E
+           DISPLAY "S1 [" "ABC" "] " L-E.
            MOVE FUNCTION LENGTH('ABC') TO L.
-           DISPLAY "S2 [" 'ABC' "] " L.
+           MOVE L TO L-E
+           DISPLAY "S2 [" 'ABC' "] " L-E.
            MOVE FUNCTION LENGTH(X"414243") TO L.
-           DISPLAY "S3 [" X"414243" "] " L.
+           MOVE L TO L-E
+           DISPLAY "S3 [" X"414243" "] " L-E.
            DISPLAY "S4 [" W4 "]".
            STOP RUN.

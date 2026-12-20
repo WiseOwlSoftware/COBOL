@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-99, DOC-A.1-100]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.13.1.1 — the level-2 name EC-IMP stays valid when
       *> no EC-IMP-suffix is provided (Annex A.1 item 99, Not provided):

@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-23]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5595 - the currency string X"3132" (the digits 12) in hexadecimal format. §2002:12.2.6.2 SR20b (cite.py
       *> --check "§2002:12.2.6.2 SR20" with the quotation "may consist of any characters from the computer's coded

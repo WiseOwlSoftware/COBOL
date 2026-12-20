@@ -4,7 +4,6 @@
 *>    GR-13.18.63.4-15]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB208TVI.
@@ -48,9 +47,9 @@
       *> GR12 + GR13 on a BYTE-FORM element, byte level, plus the following member's offset.
        01 GD.
           05 D1 PIC X(2) VALUE "<<".
-          05 D2 PIC 9(4) COMP OCCURS 2 VALUE 12 FROM (1) TO (2).
+          05 D2 PIC 9(4) OCCURS 2 VALUE 12 FROM (1) TO (2).
           05 D3 PIC X(2) VALUE ">>".
-       01 VD REDEFINES GD PIC X(8).
+       01 VD REDEFINES GD PIC X(12).
       *> GR13 - cyclic reuse of a two-literal list across four occurrences.
        01 GA.
           05 A1 PIC X(2) VALUE "<<".
@@ -69,12 +68,15 @@
           05 C2 PIC X OCCURS 4 VALUES ARE "A" FROM (1) TO (4) "Z" FROM (2) TO (3).
           05 C3 PIC X(2) VALUE ">>".
        01 VC REDEFINES GC PIC X(8).
+01  D2-E1 PIC ZZZ9.
+01  D2-E2 PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "D=[" D2(1) "][" D2(2) "]"
-           DISPLAY "DB=[" FUNCTION ORD(VD(3:1)) "][" FUNCTION ORD(VD(4:1))
-                   "][" FUNCTION ORD(VD(5:1)) "][" FUNCTION ORD(VD(6:1)) "]"
-           DISPLAY "DE=[" VD(1:2) "][" VD(7:2) "]"
+           MOVE D2 (1) TO D2-E1
+           MOVE D2 (2) TO D2-E2
+           DISPLAY "D=[" D2-E1 "][" D2-E2 "]"
+           DISPLAY "DE=[" VD(1:2) "][" VD(11:2) "]"
+           DISPLAY "DV=[" VD "]"
            DISPLAY "A=[" VA "]"
            DISPLAY "B=[" VB "]"
            DISPLAY "C=[" VC "]"

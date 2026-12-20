@@ -47,25 +47,44 @@
        01 B1 PIC 1(4) VALUE B"1100".
        01 B2 PIC 1(4).
        01 B3 PIC 1(4).
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  Z-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE X ROUNDED Y = 7 / 2
                ON SIZE ERROR DISPLAY "F1 SE"
-               NOT ON SIZE ERROR DISPLAY "F1 NSE " X " " Y
+               NOT ON SIZE ERROR
+               MOVE X TO X-E
+               MOVE Y TO Y-E
+               DISPLAY "F1 NSE " X-E " " Y-E
            END-COMPUTE
            COMPUTE X ROUNDED Y ROUNDED = 9.5 END-COMPUTE
-           DISPLAY "F2 " X " " Y
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "F2 " X-E " " Y-E
            COMPUTE Z = 50
-               NOT ON SIZE ERROR DISPLAY "F3 NSE " Z
-               ON SIZE ERROR DISPLAY "F3 SE " Z
+               NOT ON SIZE ERROR
+               MOVE Z TO Z-E
+               DISPLAY "F3 NSE " Z-E
+               ON SIZE ERROR
+               MOVE Z TO Z-E
+               DISPLAY "F3 SE " Z-E
            END-COMPUTE
            COMPUTE Z = 5
-               NOT ON SIZE ERROR DISPLAY "F4 NSE " Z
+               NOT ON SIZE ERROR
+               MOVE Z TO Z-E
+               DISPLAY "F4 NSE " Z-E
            END-COMPUTE
            COMPUTE Z = 12
-               ON SIZE ERROR DISPLAY "F5 SE " Z.
+               ON SIZE ERROR
+               MOVE Z TO Z-E
+               DISPLAY "F5 SE " Z-E.
            COMPUTE X ROUNDED Z ROUNDED = 9.6
-               ON SIZE ERROR DISPLAY "F6 SE " X " " Z
+               ON SIZE ERROR
+               MOVE X TO X-E
+               MOVE Z TO Z-E
+               DISPLAY "F6 SE " X-E " " Z-E
            END-COMPUTE
            COMPUTE B2 B3 = B-NOT B1 B-OR B"0001" END-COMPUTE
            DISPLAY "F7 " B2 " " B3

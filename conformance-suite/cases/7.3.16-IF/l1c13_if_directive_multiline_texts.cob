@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.16.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.16.3 SR6 — multi-line text-1/text-2 holding directives
       *> "Text-1 and text-2 may be any kind of source lines, including

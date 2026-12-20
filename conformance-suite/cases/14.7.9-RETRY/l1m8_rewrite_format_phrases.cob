@@ -2,8 +2,8 @@
 *> id: l1m8_rewrite_format_phrases
 *> rules: [FMT-14.7.9.2, FMT-14.9.35.2]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.35.2 REWRITE general format — every optional phrase of
       *> the record-name-1 form, alone and combined, in the printed order

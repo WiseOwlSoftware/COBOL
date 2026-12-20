@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 6.5: "Source text and library text in fixed-form
       *> reference format are logically converted to free-form reference

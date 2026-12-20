@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.6.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR1 - 'Literal-1 shall be an alphanumeric literal
       *> or a national literal': METHOD-ID ALPHM AS an alphanumeric

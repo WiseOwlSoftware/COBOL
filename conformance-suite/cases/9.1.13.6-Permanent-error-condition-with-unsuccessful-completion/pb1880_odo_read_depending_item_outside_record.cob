@@ -11,8 +11,8 @@
       *> field of the record, and a record whose table is counted by a WORKING-STORAGE item is judged by that item's
       *> value when the READ completes (docs/CONFORMANCE.md D-ODO2). The READ itself does not set
       *> the item, so the program does; the record on the medium is the same 12 bytes in every case.
-      *> The record is 2 bytes of header plus a table of 1 TO 10 characters; the file description implies the largest
-      *> description, 12 bytes (§2023:13.18.43.4 GR5a), and the record's size at the count N is 2 + N (GR13 c)). So:
+      *> The record is 2 bytes of header plus a table of 1 TO 10 characters; the file description (and the writer's) gives
+      *> VARYING FROM 3 TO 12, the largest description, 12 bytes (§2023:13.18.43.4 GR7), and the record's size at the count N is 2 + N (GR13 c)). So:
       *>   WS-N = 03  ->  5 bytes   '00'
       *>   WS-N = 10  -> 12 bytes   '00'
       *>   WS-N = 11  -> 13 bytes   '34'
@@ -32,11 +32,11 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  OU.
+       FD  OU RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  OU-R.
            05 OU-H PIC XX.
            05 OU-T PIC X OCCURS 1 TO 10 TIMES DEPENDING ON WS-N.
-       FD  OUW.
+       FD  OUW RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  OUW-R PIC X(12).
        WORKING-STORAGE SECTION.
        01  FS   PIC XX.

@@ -16,9 +16,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 999.
        01 E PIC -99.9.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION NUMVAL("  123  ")
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE E = FUNCTION NUMVAL(" -12.5 ")
            DISPLAY E
            STOP RUN.

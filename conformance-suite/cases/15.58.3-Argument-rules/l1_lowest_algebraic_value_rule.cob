@@ -2,8 +2,8 @@
 *> id: l1_lowest_algebraic_value_rule
 *> rules: [AR-15.58.3-1, AR-15.58.3-2, RV-15.58.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-15, A.3-16, A.3-17]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.58.4 RV2 — the LOWEST-ALGEBRAIC returned value, over the shapes the clause's own NOTE
       *> enumerates, plus the §2023:15.58.3 AR2 ADMIT side (that bar is CONDITIONAL on standard-decimal).

@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: No OPTIONS ARITHMETIC IS STANDARD is given, and
+      *> FLOAT-LONG operands force native arithmetic anyway (8.8.1.3).
+      *> Under native arithmetic the size error, and so EC-SIZE-
+      *> UNDERFLOW, arises from A * A only if the implementor checks the
+      *> intermediate range. So the expected UNDERFLOW depends on the
+      *> implementor; GnuCOBOL's NO UNDERFLOW does not break a 2002
+      *> rule.
       *> §2002:14.5.12.1.5 Table 14 row 104 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

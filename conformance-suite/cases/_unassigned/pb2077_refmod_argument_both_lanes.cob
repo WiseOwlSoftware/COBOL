@@ -2,6 +2,7 @@
 *> id: pb2077_refmod_argument_both_lanes
 *> rules: []
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

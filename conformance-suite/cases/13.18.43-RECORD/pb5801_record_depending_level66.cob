@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.43.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:13.18.43.3 SR6: "Data-name-1 shall describe
       *>   an elementary unsigned integer in the working-storage" (or
@@ -35,6 +34,7 @@
        01  G1.
            02  G-LN PIC 99.
        66  LN66 RENAMES G-LN.
+       01  G-LN-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
@@ -48,9 +48,11 @@
            OPEN INPUT F1.
            MOVE 0 TO G-LN.
            READ F1 AT END DISPLAY "EOF".
-           DISPLAY "LEN " G-LN " " R1 (1:LN66).
+           MOVE G-LN TO G-LN-E
+           DISPLAY "LEN " G-LN-E " " R1 (1:LN66).
            MOVE 0 TO G-LN.
            READ F1 AT END DISPLAY "EOF".
-           DISPLAY "LEN " G-LN " " R1 (1:LN66).
+           MOVE G-LN TO G-LN-E
+           DISPLAY "LEN " G-LN-E " " R1 (1:LN66).
            CLOSE F1.
            STOP RUN.

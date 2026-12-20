@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: GLOBAL is not allowed with RD", "cause": "gnucobol-nonconformance", "citation": "§2023:13.14.4 GR1"}

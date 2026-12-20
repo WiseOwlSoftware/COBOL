@@ -2,8 +2,8 @@
       *> id: pb7235-default-read-in-position
       *> rules: [GR-13.18.17.4-1, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: where stage one establishes a default
       *> for an item invalid on format, "any subsequent reference to that
@@ -43,15 +43,26 @@
                10  F2 PIC X INVALID WHEN NM(S2(K):1) = "q".
            05  G2     PIC X INVALID WHEN NM(S2(2):S2(1)) = "q".
            05  H2     PIC X INVALID WHEN NM(S2(1) + 2:1) = "r".
+       01  ST-F-E PIC X.
+       01  ST-G-E PIC X.
+       01  ST-H-E PIC X.
+       01  ST-G2-E PIC X.
+       01  ST-H2-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "xabcfgh" TO REC
            MOVE 0 TO ST-F ST-G ST-H
            VALIDATE REC
-           DISPLAY "1 ST-F=" ST-F " ST-G=" ST-G " ST-H=" ST-H
+           MOVE ST-F TO ST-F-E
+           MOVE ST-G TO ST-G-E
+           MOVE ST-H TO ST-H-E
+           DISPLAY "1 ST-F=" ST-F-E " ST-G=" ST-G-E " ST-H=" ST-H-E
            MOVE "x-x-gh" TO REC2
            MOVE "00" TO ST-F2G
            MOVE 0 TO ST-G2 ST-H2
            VALIDATE REC2
-           DISPLAY "2 ST-F2=[" ST-F2G "] ST-G2=" ST-G2 " ST-H2=" ST-H2
+           MOVE ST-G2 TO ST-G2-E
+           MOVE ST-H2 TO ST-H2-E
+           DISPLAY "2 ST-F2=[" ST-F2G "] ST-G2=" ST-G2-E " ST-H2="
+               ST-H2-E
            STOP RUN.

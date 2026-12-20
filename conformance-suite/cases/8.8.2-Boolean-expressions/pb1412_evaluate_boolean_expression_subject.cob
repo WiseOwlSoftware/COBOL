@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.2-8, GR-14.9.13.4-3, FMT-14.9.13.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1412 - the EVALUATE boolean-expression SUBJECT. ISO 1989:2023 14.9.13.2 prints boolean-expression-1
       *> as a selection subject and Table 15 (14.9.13.3 SR10) has a Boolean-expression column; GR3 d) "Any selection

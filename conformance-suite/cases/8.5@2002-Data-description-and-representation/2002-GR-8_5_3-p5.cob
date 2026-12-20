@@ -19,10 +19,12 @@
           05 PART-B PIC 9(2).
        01 SRC TYPE PAIR-T.
        01 DST TYPE PAIR-T.
+       01  PART-B-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO PART-A OF SRC
            MOVE 42 TO PART-B OF SRC
            MOVE SRC TO DST
            DISPLAY PART-A OF DST
-           DISPLAY PART-B OF DST
+           MOVE PART-B OF DST TO PART-B-E1
+           DISPLAY PART-B-E1
            STOP RUN.

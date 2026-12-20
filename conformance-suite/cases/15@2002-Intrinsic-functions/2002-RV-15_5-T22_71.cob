@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION TEST-NUMVAL-C("1234.56") TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            MOVE FUNCTION TEST-NUMVAL-C("12X4") TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

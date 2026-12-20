@@ -47,12 +47,14 @@
        01 BR PIC X(4).
        WORKING-STORAGE SECTION.
        01 NB PIC 99.
+       01  NB-E PIC Z9.
        PROCEDURE DIVISION.
        PB.
            OPEN OUTPUT BF.
            MOVE "BBBB" TO BR. WRITE BR. WRITE BR. WRITE BR.
            MOVE LINAGE-COUNTER TO NB.
-           DISPLAY "B UNQ=" NB.
+           MOVE NB TO NB-E
+           DISPLAY "B UNQ=" NB-E.
            CALL "P5788D".
            CLOSE BF.
            EXIT PROGRAM.
@@ -61,10 +63,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ND PIC 99.
+       01  ND-E PIC Z9.
        PROCEDURE DIVISION.
        PD.
            MOVE LINAGE-COUNTER TO ND.
-           DISPLAY "D UNQ=" ND.
+           MOVE ND TO ND-E
+           DISPLAY "D UNQ=" ND-E.
            EXIT PROGRAM.
        END PROGRAM P5788D.
        END PROGRAM P5788B.

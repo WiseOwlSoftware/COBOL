@@ -21,9 +21,12 @@
            05 C2 PIC X.
            05 B2 PIC 1 USAGE BIT.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH (G1) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION LENGTH (G2) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

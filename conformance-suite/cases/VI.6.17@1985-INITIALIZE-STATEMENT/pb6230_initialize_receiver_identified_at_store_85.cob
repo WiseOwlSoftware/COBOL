@@ -23,18 +23,22 @@
        01  W     PIC X(6) VALUE "abcdef".
        01  T.
            05  E OCCURS 4 TIMES PIC X(4).
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        P0.
            INITIALIZE K W(K:1)
                REPLACING NUMERIC DATA BY 2
                          ALPHANUMERIC DATA BY "Z".
-           DISPLAY "I1=" K " " W.
+           MOVE K TO K-E
+           DISPLAY "I1=" K-E " " W.
            MOVE 3 TO K. MOVE "abcdef" TO W.
            INITIALIZE K W(K + 1:2).
-           DISPLAY "I2=" K " " W.
+           MOVE K TO K-E
+           DISPLAY "I2=" K-E " " W.
            MOVE 2 TO K. MOVE "aaaabbbbccccdddd" TO T.
            INITIALIZE K E(K)(K:1)
                REPLACING NUMERIC DATA BY 4
                          ALPHANUMERIC DATA BY "Q".
-           DISPLAY "I3=" K " " T.
+           MOVE K TO K-E
+           DISPLAY "I3=" K-E " " T.
            STOP RUN.

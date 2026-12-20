@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
-      *> rules: [GR-14.9.41.4-9]
+      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -68,6 +68,8 @@
        01 BK PIC 9(4) COMP.
        01 ST PIC XX.
        01 SB PIC XX.
+       01  RK-E PIC ZZZ9.
+       01  BK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT FR
@@ -86,31 +88,36 @@
                INVALID KEY DISPLAY "LT5 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "LT5 AT END" END-READ
-           DISPLAY "LT5 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "LT5 " ST " " RK-E " " R-REC
            MOVE 5 TO RK
            START FR KEY IS NOT GREATER THAN RK
                INVALID KEY DISPLAY "NG5 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "NG5 AT END" END-READ
-           DISPLAY "NG5 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "NG5 " ST " " RK-E " " R-REC
            MOVE 4 TO RK
            START FR KEY IS LESS THAN OR EQUAL TO RK
                INVALID KEY DISPLAY "LE4 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "LE4 AT END" END-READ
-           DISPLAY "LE4 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "LE4 " ST " " RK-E " " R-REC
            MOVE 4 TO RK
            START FR KEY > RK
                INVALID KEY DISPLAY "GT4 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "GT4 AT END" END-READ
-           DISPLAY "GT4 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "GT4 " ST " " RK-E " " R-REC
            MOVE 5 TO RK
            START FR KEY IS NOT LESS THAN RK
                INVALID KEY DISPLAY "NL5 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "NL5 AT END" END-READ
-           DISPLAY "NL5 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "NL5 " ST " " RK-E " " R-REC
            MOVE 3 TO RK
            START FR KEY = RK
                INVALID KEY DISPLAY "EQ3 INVALID"
@@ -130,6 +137,7 @@
                INVALID KEY DISPLAY "NUM INVALID"
            END-START
            READ FB NEXT AT END DISPLAY "NUM AT END" END-READ
-           DISPLAY "NUM " SB " " BK " " B-REC
+           MOVE BK TO BK-E
+           DISPLAY "NUM " SB " " BK-E " " B-REC
            CLOSE FB
            STOP RUN.

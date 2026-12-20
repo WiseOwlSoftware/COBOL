@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_year_to_yyyy_defaults_and_sum_window
-*> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1]
+*> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1, 2002-AR-15.81.2-3, 2002-RV-15.81.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

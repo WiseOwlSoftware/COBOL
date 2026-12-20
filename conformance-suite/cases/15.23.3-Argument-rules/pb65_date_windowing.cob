@@ -4,7 +4,6 @@
 *>    RV-15.25.4-1, AR-15.100.3-4, AR-15.100.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.100.3 / §2023:15.23 / §2023:15.25 — omitted-ness is the ARITY, never a value (fix-queue PB65).
       *> An EXPLICIT argument-3 of 0 violates r4 ("greater than 1600") and takes the EC-ARGUMENT-
@@ -21,14 +20,21 @@
        01 D8 PIC 9(8).
        01 D7 PIC 9(7).
        01 Y4 PIC 9(4).
+01  D8-E PIC ZZZZZZZ9.
+01  Y4-E PIC ZZZ9.
+01  D7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(851003, 10, 1900)
-           DISPLAY "OK-A3=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "OK-A3=" D8-E
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(50, 10, 1900)
-           DISPLAY "YY-A3=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "YY-A3=" Y4-E
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(851003, 10, 0)
-           DISPLAY "ZERO-A3=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "ZERO-A3=" D8-E
            COMPUTE D7 = FUNCTION DAY-TO-YYYYDDD(85365, 9000, 1995)
-           DISPLAY "R6VIOL=" D7
+           MOVE D7 TO D7-E
+           DISPLAY "R6VIOL=" D7-E
            STOP RUN.

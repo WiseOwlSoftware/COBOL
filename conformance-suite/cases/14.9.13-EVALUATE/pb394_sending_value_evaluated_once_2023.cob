@@ -108,6 +108,12 @@
        01 J1             PIC X(5) JUSTIFIED RIGHT.
        01 J2             PIC X(5) JUSTIFIED RIGHT.
        01 J3             PIC X(5) JUSTIFIED RIGHT.
+01  B-E PIC X.
+01  C-E1 PIC ZZZZ9.
+01  K-E PIC X.
+01  T-E1 PIC ZZ9.
+01  W-P-E PIC X.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE 1 TO A(1)
            MOVE 2 TO A(2)
@@ -116,13 +122,17 @@
            MOVE 9 TO A(5)
            MOVE 3 TO B
            MOVE A(B) TO B, C(B)
-           DISPLAY "GR1-EX-B=" B
-           DISPLAY "GR1-EX-C5=" C(5)
+           MOVE B TO B-E
+           DISPLAY "GR1-EX-B=" B-E
+           MOVE C (5) TO C-E1
+           DISPLAY "GR1-EX-C5=" C-E1
 
            MOVE 1 TO K
            MOVE 3 TO K, T(K)
-           DISPLAY "GR1-RECV-K=" K
-           DISPLAY "GR1-RECV-T3=" T(3)
+           MOVE K TO K-E
+           DISPLAY "GR1-RECV-K=" K-E
+           MOVE T (3) TO T-E1
+           DISPLAY "GR1-RECV-T3=" T-E1
 
            MOVE "ABCDEF" TO W-G
            MOVE W-G TO G2, W-R1
@@ -130,7 +140,8 @@
            DISPLAY "GR1-OVER-R=" W-R1
 
            MOVE W-S(W-P:2) TO W-P, W-RM2
-           DISPLAY "GR1-REFMOD-P=" W-P
+           MOVE W-P TO W-P-E
+           DISPLAY "GR1-REFMOD-P=" W-P-E
            DISPLAY "GR1-REFMOD-R=" W-RM2
 
            MOVE FUNCTION RANDOM(1) TO F0
@@ -155,7 +166,8 @@
 
            MOVE 3 TO N
            MOVE ODO-G TO N, J3
-           DISPLAY "GR1-ODO-N=" N
+           MOVE N TO N-E
+           DISPLAY "GR1-ODO-N=" N-E
            DISPLAY "GR1-ODO-J3=[" J3 "]"
 
            MOVE FUNCTION RANDOM(1) TO F0

@@ -30,13 +30,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO N
-           DISPLAY "PPNA N=" N
+           MOVE N TO N-E
+           DISPLAY "PPNA N=" N-E
            IF N = 1
                CALL "PPNB"
-               DISPLAY "PPNA END N=" N
+               MOVE N TO N-E
+               DISPLAY "PPNA END N=" N-E
            END-IF
            GOBACK.
        IDENTIFICATION DIVISION.

@@ -2,8 +2,8 @@
       *> id: pb5577-default-contained-local
       *> rules: [SR-13.18.17.3-2, GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.18.4-6, GR-13.18.27.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A GLOBAL record's DEFAULT clause names D, a local item of the
       *> program that declares the record: legal, since the DEFAULT clause
@@ -23,9 +23,11 @@
           05 A PIC 9 DEFAULT D DESTINATION G-OUT.
        01 D PIC 9 VALUE 5.
        01 G-OUT PIC 9 VALUE 0 GLOBAL.
+       01  G-OUT-E PIC X.
        PROCEDURE DIVISION.
            CALL "PB5577LI"
-           DISPLAY "OUTER " G-OUT
+           MOVE G-OUT TO G-OUT-E
+           DISPLAY "OUTER " G-OUT-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577LI.

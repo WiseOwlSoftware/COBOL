@@ -2,6 +2,7 @@
       *> id: pb5316_level_49_format_3
       *> rules: [SR-13.15.3-3]
       *> accept: [85, 2014, 2023]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5316 - 1985:XIII.3.9.3 SR3: "In format 2 the level-

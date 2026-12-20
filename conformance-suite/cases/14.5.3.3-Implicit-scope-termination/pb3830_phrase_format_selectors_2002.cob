@@ -2,8 +2,8 @@
       *> id: pb3830_phrase_format_selectors_2002
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-39, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830, branch review R1-1: the format selectors COBOL 2002
       *> introduced. ISO 14.5.3.3: "Any phrase encountered is the next
@@ -50,6 +50,7 @@
        01  B1   PIC 1(4) VALUE B"1100".
        01  B2   PIC 1(4) VALUE B"1010".
        01  B3   PIC 1(4).
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT RELF
@@ -80,6 +81,7 @@
                ON SIZE ERROR COMPUTE B3 = B1 B-AND B2
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD.
-           DISPLAY "3 F=" F " N=" N.
+           MOVE N TO N-E
+           DISPLAY "3 F=" F " N=" N-E.
            CLOSE RELF IXG.
            STOP RUN.

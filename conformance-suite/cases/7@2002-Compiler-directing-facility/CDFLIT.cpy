@@ -1,0 +1,1 @@
+       01 WS-A PIC X(4) VALUE "A*>B".

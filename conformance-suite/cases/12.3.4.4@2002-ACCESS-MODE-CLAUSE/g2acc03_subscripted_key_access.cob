@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.3.4.4.3-2, 2002-GR-12.3.4.4.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.4.3 GR2 and GR3, the arms whose key data item is
       *> a subscripted data-name (legal at 2002: §2002:12.3.4.12.2 SR1

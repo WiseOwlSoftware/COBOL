@@ -796,7 +796,10 @@ public enum DialectBehavior
     /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
     /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
     /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION
-    /// (VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// (VCR row 7.141). §2014:15.64.2 AR5 also makes a space inside `n` ignored ("Embedded spaces in argument-1 are ignored
+    /// except between the first numeric digit and the last digit that precedes a letter 'E'"), so "1E+1 234" conforms from 2014;
+    /// §2002:15.56.2 has no such rule, its figure admits spaces only around `n`, and at 2002 the space ends `n` and the '2' after
+    /// it is in error (6). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
     /// <summary>§2014:15.39.3 RV1 — "When argument-1 is a floating-point numeric-edited item, the data description entry with which
@@ -1255,7 +1258,8 @@ public static class DialectBehaviors
             "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
-            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
+            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg; a space "
+            + "inside the exponent's digits is ignored only from COBOL-2014, and ends the exponent at COBOL-2002"),
         new(DialectBehavior.AlgebraicArgumentInArithmeticRange, "algebraic-argument-in-arithmetic-range", 2014,
             "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
             "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "

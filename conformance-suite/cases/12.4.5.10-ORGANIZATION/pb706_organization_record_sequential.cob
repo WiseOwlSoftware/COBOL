@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.10.3-3, GR-12.4.5.10.3-6, FMT-12.4.5.10.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ORGANIZATION IS RECORD SEQUENTIAL (kb/Work PB706).
       *> ISO 12.4.5.10.2 prints the ORGANIZATION clause as

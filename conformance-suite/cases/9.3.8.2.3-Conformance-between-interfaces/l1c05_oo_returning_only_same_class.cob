@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR5c.1 — prototype returns X ONLY;
       *>   implementation X ONLY conforms

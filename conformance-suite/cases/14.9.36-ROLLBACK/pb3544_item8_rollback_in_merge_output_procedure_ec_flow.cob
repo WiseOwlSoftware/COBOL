@@ -2,6 +2,7 @@
 *> id: pb3544_item8_rollback_in_merge_output_procedure_ec_flow
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-5, GR-14.6.13.1.3-8]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

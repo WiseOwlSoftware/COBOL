@@ -4,7 +4,6 @@
 *>    GR-13.18.40.5-3, GR-13.18.40.5-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB490 - a PICTURE EDITING character-1 in the IS form is one of the SIMPLE INSERTION
       *> editing symbols (13.18.40.5 rule 3: "the symbols 'B', '0', '/', ',' and, if literal=1 is

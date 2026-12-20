@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 99.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE X = FUNCTION MEAN(1 2 3) + 1
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>COBOL-WORDS UNDEFINE "SQRT"
        >>COBOL-WORDS EQUATE "PI" WITH "MYPI"
@@ -31,9 +30,13 @@
        WORKING-STORAGE SECTION.
        01 SQRT PIC 9 VALUE 7.
        01 E PIC 9 VALUE 8.
+01  SQRT-E PIC X.
+01  E-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "SQRT=" SQRT
-           DISPLAY "E=" E
+           MOVE SQRT TO SQRT-E
+           DISPLAY "SQRT=" SQRT-E
+           MOVE E TO E-E
+           DISPLAY "E=" E-E
            IF MYPI > 3.14159 AND MYPI < 3.14160
                DISPLAY "MYPI IS PI"
            ELSE

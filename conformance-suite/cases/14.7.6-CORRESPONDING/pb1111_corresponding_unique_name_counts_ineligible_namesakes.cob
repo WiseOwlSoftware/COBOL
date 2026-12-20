@@ -3,7 +3,6 @@
 *> rules: [GR-14.7.6-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1111 - ISO 14.7.6 rule 6: a pair corresponds only if "the name
       *>   of each data item that satisfies the above conditions is unique
@@ -43,9 +42,11 @@
           05 BB PIC 9 VALUE 1.
           05 CC PIC 9 VALUE 1.
           05 CC PIC 9 OCCURS 2 VALUE 1.
+01  BB-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE CORRESPONDING G1 TO G2
            DISPLAY G2
            ADD CORRESPONDING G1 TO G3
-           DISPLAY BB OF G3
+           MOVE BB OF G3 TO BB-E1
+           DISPLAY BB-E1
            STOP RUN.

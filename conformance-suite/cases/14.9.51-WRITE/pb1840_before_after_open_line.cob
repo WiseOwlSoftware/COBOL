@@ -2,8 +2,12 @@
       *> id: pb1840_before_after_open_line
       *> rules: [GR-14.9.51.4-25]
       *> accept: {from: 85}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2023: expects WiseOwl's print bytes (CR
+      *> overprint, LF) via a 1-byte record sequential FD; device form
+      *> is implementor's (§2023:9.1.7.2 p3).
       *> kb/Work PB1840 -- a line presented while an earlier write's
       *> line is still open is presented at the SAME vertical position
       *> as that line: an overprint from column 1, never a continuation

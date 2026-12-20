@@ -37,6 +37,7 @@
        01  J   PIC 9 VALUE 3.
        01  R   PIC 9(2) VALUE 0.
        01  HIT PIC X VALUE "N".
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        BOUND-HANDLER SECTION.
@@ -63,11 +64,13 @@
            MOVE 1 TO IDX.
            MOVE "N" TO HIT.
            MOVE T (IDX) TO R.
-           DISPLAY "B1 " HIT " " R.
+           MOVE R TO R-E
+           DISPLAY "B1 " HIT " " R-E.
            MOVE 3 TO IDX.
            MOVE "N" TO HIT.
            MOVE T (IDX) TO R.
-           DISPLAY "B3 " HIT " " R.
+           MOVE R TO R-E
+           DISPLAY "B3 " HIT " " R-E.
            MOVE 4 TO IDX.
            MOVE "N" TO HIT.
            MOVE T (IDX) TO R.

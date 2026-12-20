@@ -2,8 +2,8 @@
       *> id: pb5577-validate-redefines-boolean
       *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-6, FMT-14.9.50.2, GR-13.18.44.4-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2002 §13.16.42.3 GR3 (REDEFINES clause): "If a REDEFINES clause is specified in the data description entry for a
       *> data item subordinate to the operand of a VALIDATE statement, each definition is used by the VALIDATE statement independently

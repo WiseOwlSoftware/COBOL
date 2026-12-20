@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.3-7]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - a compiler-directive word is reserved within the
       *> context of the directive that specifies it, so outside a
@@ -19,6 +18,10 @@
        WORKING-STORAGE SECTION.
        01 SOURCE-FORMAT PIC 9 VALUE 1.
        01 LISTING PIC 9 VALUE 2.
+       01  SOURCE-FORMAT-E PIC X.
+       01  LISTING-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY SOURCE-FORMAT LISTING.
+           MOVE SOURCE-FORMAT TO SOURCE-FORMAT-E
+           MOVE LISTING TO LISTING-E
+           DISPLAY SOURCE-FORMAT-E LISTING-E.
            STOP RUN.

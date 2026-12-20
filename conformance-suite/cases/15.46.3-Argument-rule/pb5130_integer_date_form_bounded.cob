@@ -3,7 +3,6 @@
       *> rules: [AR-15.46.3-1, AR-15.22.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5130 - from COBOL-2002 the integer date form ends
       *> at 9999-12-31.
@@ -26,18 +25,26 @@
        01  WS-DATE             PIC 9(9) VALUE 100000101.
        01  WS-DAYS             PIC 9(8).
        01  WS-W                PIC 9(9).
+       01  WS-DAYS-E PIC ZZZZZZZ9.
+       01  WS-W-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (99991231).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (WS-DATE).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DAY (10000001).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-W = FUNCTION DATE-OF-INTEGER (3067671).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            COMPUTE WS-W = FUNCTION DATE-OF-INTEGER (3067672).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            COMPUTE WS-W = FUNCTION DAY-OF-INTEGER (3067672).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            STOP RUN.

@@ -2,8 +2,8 @@
 *> id: file-record-pointer-keyed-round-trip
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-23, DOC-A.1-216]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4838 - an INDEXED and a RELATIVE file whose record is a strongly-typed group (13.18.60.3 SR14) holding a
       *> data-pointer: the pointer rides the file as its 8-position token (DOC-A.1-216) and a READ, a READ KEY and a REWRITE
@@ -43,6 +43,7 @@
        01 X PIC X(4) VALUE "AAAA".
        01 Y PIC X(4) VALUE "BBBB".
        01 BX PIC X(4) BASED.
+01  TA-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT IX
@@ -73,8 +74,6 @@
            MOVE "99" TO KK OF IREC
            READ IX KEY KK OF IREC
            DISPLAY "ABSENT " FS
-           SET ADDRESS OF BX TO IP OF IREC
-           DISPLAY KK OF IREC " " BX
            CLOSE IX
            OPEN OUTPUT RL
            SET TP OF RREC TO ADDRESS OF Y
@@ -87,6 +86,7 @@
            READ RL
            DISPLAY "READ " FS
            SET ADDRESS OF BX TO TP OF RREC
-           DISPLAY TA OF RREC " " BX
+           MOVE TA OF RREC TO TA-E1
+           DISPLAY TA-E1 " " BX
            CLOSE RL
            STOP RUN.

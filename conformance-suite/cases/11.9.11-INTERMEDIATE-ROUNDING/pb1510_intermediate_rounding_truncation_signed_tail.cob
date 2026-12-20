@@ -2,8 +2,8 @@
 *> id: pb1510_intermediate_rounding_truncation_signed_tail
 *> rules: [GR-11.9.11.2-3]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1510 (row GR-11.9.11.2-3) - 11.9.11.2 GR3 e): "If the TRUNCATION phrase is specified
       *>   and an intermediate data item cannot be represented exactly in SDIDI form, the value shall be
@@ -28,12 +28,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9 SIGN LEADING SEPARATE.
+01  R-E PIC +9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = ((1 - 1.0E-50) - 1) * 1.0E+34
-           DISPLAY "SUB-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "SUB-FAR=" R-E
            COMPUTE R = ((1.0E-50 - 1) + 1) * 1.0E+34
-           DISPLAY "ADD-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "ADD-FAR=" R-E
            COMPUTE R = ((1 - 1.0E-36) - 1) * 1.0E+34
-           DISPLAY "CONTROL=" R
+           MOVE R TO R-E
+           DISPLAY "CONTROL=" R-E
            STOP RUN.

@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-LEN  PIC 9.
+       01  W-LEN-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE W-LEN = FUNCTION LENGTH (NX"00650301")
-           DISPLAY W-LEN
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY W-LEN-E
            STOP RUN.

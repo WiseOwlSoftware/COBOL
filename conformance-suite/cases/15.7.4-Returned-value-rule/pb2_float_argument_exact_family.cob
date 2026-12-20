@@ -4,8 +4,8 @@
 *>    RV-15.72.4-1, RV-15.76.4-1, RV-15.77.4-1, AR-15.81.3-1,
 *>    RV-15.81.4-1, FMT-15.7.2, FMT-15.42.2, DOC-A.1-92]
 *> accept: [2002, 2023]
+*> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB2 - a FLOATING-POINT argument to an exact-family intrinsic. Each argument rule below requires
       *> class numeric, and a FLOAT-LONG item is of class numeric, so every call is legal COBOL. MOD is the

@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.40.3-16, SR-13.18.40.3-19, GR-13.18.40.4-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3221 - a 'P' string to the RIGHT of an extended editing sign control symbol's floating
       *> string. ISO 1989:2023 13.18.40.5 rule 6 names "the extended editing sign control symbols, if

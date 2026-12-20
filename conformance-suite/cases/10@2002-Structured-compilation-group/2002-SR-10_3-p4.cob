@@ -3,7 +3,6 @@
       *> rules: [2002-SR-10.3-p4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:10.3 p4 (Structured compilation group). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

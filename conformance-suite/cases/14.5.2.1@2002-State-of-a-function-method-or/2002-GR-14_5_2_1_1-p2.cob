@@ -33,9 +33,11 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 21.
        01 B PIC 9(4) VALUE 0.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER(A) TO B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            DISPLAY "DONE"
            STOP RUN.
        END PROGRAM MAINPROG.

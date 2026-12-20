@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.1.4-1, SR-8.4.3.3.3-3, GR-8.4.3.3.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6304 - a reference-modified inline method invocation obeys the rules a reference-modified data
       *> item obeys; this is the legal edge of them, the control of the two refusals beside it

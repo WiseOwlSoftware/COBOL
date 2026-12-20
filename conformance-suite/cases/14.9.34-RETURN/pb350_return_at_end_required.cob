@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.34.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.34.2 — RETURN's AT END phrase is MANDATORY, and the two shapes that keep it so are legal.
       *> The general format (rendered from the printed page, folio 708) writes

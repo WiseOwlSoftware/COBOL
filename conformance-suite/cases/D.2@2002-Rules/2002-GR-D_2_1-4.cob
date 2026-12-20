@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: Declaring the Armenian word and referencing it in
+      *> lowercase works only if Armenian letters are extended letters
+      *> of the implementation, which 8.1.2.1 GR4a leaves to the
+      *> implementor's compile-time character set (NOTE 1: portable
+      *> source uses basic letters). GnuCOBOL accepts the letters but
+      *> does not fold them (contrary to GR4c once accepted); the test
+      *> itself is not portable. Withdraw.
       *> §2002:D.2.1 GR4 (?). An output test: the program must translate
       *> and run at 2002 and DISPLAY exactly the lines its .out holds,
       *> the outcome the rule requires. Placed from the confirmation

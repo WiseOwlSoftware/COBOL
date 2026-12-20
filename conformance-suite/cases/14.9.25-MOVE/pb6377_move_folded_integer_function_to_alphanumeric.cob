@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.25.3-10, GR-15.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6377. ISO 15.43.1: "The type of this function depends upon the argument types as follows" - an
       *> Integer argument makes HIGHEST-ALGEBRAIC an INTEGER function (cite.py OK). An integer function has "no digits

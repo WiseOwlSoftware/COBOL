@@ -100,9 +100,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION G5715F TO W.
-           DISPLAY "R=" W.
+           MOVE W TO W-E
+           DISPLAY "R=" W-E.
            STOP RUN.
        END PROGRAM G5715FM.

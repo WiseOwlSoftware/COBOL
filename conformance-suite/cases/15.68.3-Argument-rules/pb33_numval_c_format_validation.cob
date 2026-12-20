@@ -3,7 +3,6 @@
 *> rules: [AR-15.68.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.68.3 r4a: "Argument-1 shall have one of the following two
       *> formats" — the sign-before-currency form and the trailing sign/CR/DB
@@ -31,31 +30,41 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(9)V99.
        01 T PIC S9(4).
+01  R-E PIC +999999999.99.
+01  T-E PIC +9999.
        PROCEDURE DIVISION.
        MAIN.
       *> ── CONFORMING (both 15.68.3 r4a formats) — the value is unchanged. ──
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.5").
-           DISPLAY "01-A-FORM=" R.
+           MOVE R TO R-E
+           DISPLAY "01-A-FORM=" R-E.
            COMPUTE R = FUNCTION NUMVAL-C("-$890.05").
-           DISPLAY "02-A-SIGNED=" R.
+           MOVE R TO R-E
+           DISPLAY "02-A-SIGNED=" R-E.
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.5CR").
-           DISPLAY "03-B-CR=" R.
+           MOVE R TO R-E
+           DISPLAY "03-B-CR=" R-E.
            COMPUTE R = FUNCTION NUMVAL-C("$12.34-").
-           DISPLAY "04-B-TRAIL=" R.
+           MOVE R TO R-E
+           DISPLAY "04-B-TRAIL=" R-E.
       *> r4a's grouping is `digit [, digit]…` with NO 3-digit constraint.
            COMPUTE R = FUNCTION NUMVAL-C("$1,23,4.5").
-           DISPLAY "05-ODD-GROUPS=" R.
+           MOVE R TO R-E
+           DISPLAY "05-ODD-GROUPS=" R-E.
       *> ── NONCONFORMING — 15.3's implementor-defined result with checking OFF.
       *> Each is paired with TEST-NUMVAL-C, which reports the offending position:
       *> the two functions now share ONE validator and cannot disagree. ──
            COMPUTE R = FUNCTION NUMVAL-C("$1,2X4.5").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("$1,2X4.5").
-           DISPLAY "06-BADCHAR=" R " POS=" T.
+           MOVE T TO T-E
+           DISPLAY "06-BADCHAR POS=" T-E.
       *> The wrong answer this fix removes: interior currency used to give 1234.
            COMPUTE R = FUNCTION NUMVAL-C("12$34").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("12$34").
-           DISPLAY "07-INTERIOR-CUR=" R " POS=" T.
+           MOVE T TO T-E
+           DISPLAY "07-INTERIOR-CUR POS=" T-E.
            COMPUTE R = FUNCTION NUMVAL-C("1.2.3").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("1.2.3").
-           DISPLAY "08-TWO-DECIMALS=" R " POS=" T.
+           MOVE T TO T-E
+           DISPLAY "08-TWO-DECIMALS POS=" T-E.
            STOP RUN.

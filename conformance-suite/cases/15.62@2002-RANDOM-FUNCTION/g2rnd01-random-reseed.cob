@@ -42,6 +42,7 @@
        01  U3              PIC 9V9(9).
        01  K               PIC 9(5).
        01  BAD             PIC 9 VALUE 0.
+       01  BAD-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE R1 = FUNCTION RANDOM (7)
@@ -83,5 +84,6 @@
                  MOVE 1 TO BAD
               END-IF
            END-PERFORM
-           DISPLAY "RESEED-0-500-MISMATCH=" BAD
+           MOVE BAD TO BAD-E
+           DISPLAY "RESEED-0-500-MISMATCH=" BAD-E
            STOP RUN.

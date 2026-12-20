@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.18.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB411 — THE TERMINATION-STATUS OPERAND, at the edition that introduced it on GOBACK.
       *>

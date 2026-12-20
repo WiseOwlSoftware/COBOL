@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.29.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.29.3 SR3 — RAISE identifier-1 is a SENDING operand
       *> Rule: "Identifier-1 is a sending operand."

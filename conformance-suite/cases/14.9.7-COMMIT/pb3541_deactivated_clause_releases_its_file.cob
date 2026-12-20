@@ -2,8 +2,8 @@
 *> id: pb3541_deactivated_clause_releases_its_file
 *> rules: [GR-14.9.7.4-3, GR-12.4.6.3.4-5, GR-14.9.36.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3541 - a file connector leaves commit control when the last APPLY COMMIT clause naming it is deactivated.
 *> ISO 14.9.7.4 GR3: "The COMMIT statement also deactivates any APPLY COMMIT clauses in exited initial programs and
@@ -26,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9(4) VALUE 1.
        01 WS-OP PIC X.
+01  WS-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "PB3541S"
            CANCEL "PB3541S"
@@ -34,7 +35,8 @@
            CALL "PB3541T" USING WS-OP
            MOVE 5 TO WS-X
            ROLLBACK
-           DISPLAY "AFTER ROLLBACK WS-X=" WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "AFTER ROLLBACK WS-X=" WS-X-E
            MOVE "R" TO WS-OP
            CALL "PB3541T" USING WS-OP
            STOP RUN.

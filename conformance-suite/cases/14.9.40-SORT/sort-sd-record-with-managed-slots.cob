@@ -2,8 +2,8 @@
 *> id: sort-sd-record-with-managed-slots
 *> rules: [GR-14.9.40.4-2, GR-14.9.32.4-2, GR-14.9.34.4-3, GR-14.9.34.4-5, DOC-A.1-212]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4772 - a SORT whose SD record is a strongly-typed group holding a pointer and a message-tag leaf
       *> (13.18.60.3 SR14 admits both only in a strongly-typed group), sorted on another item of the record.
@@ -39,6 +39,8 @@
        01 WS-C PIC X(5) VALUE "CCCCC".
        01 BX PIC X(5) BASED.
        01 WS-I PIC 9(2).
+01  SKEY-E1 PIC Z9.
+01  SKEY-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
            SORT SF ON ASCENDING KEY SKEY OF SREC
@@ -60,9 +62,11 @@
            PERFORM 3 TIMES
               RETURN SF INTO WS-OUT AT END EXIT PERFORM END-RETURN
               SET ADDRESS OF BX TO SPTR OF SREC
-              DISPLAY SKEY OF SREC " " BX " area"
+              MOVE SKEY OF SREC TO SKEY-E1
+              DISPLAY SKEY-E1 " " BX " area"
               SET ADDRESS OF BX TO SPTR OF WS-OUT
-              DISPLAY SKEY OF WS-OUT " " BX " into"
+              MOVE SKEY OF WS-OUT TO SKEY-E2
+              DISPLAY SKEY-E2 " " BX " into"
               IF STAG OF SREC = NULL AND STAG OF WS-OUT = NULL
                  DISPLAY "tags null"
               END-IF

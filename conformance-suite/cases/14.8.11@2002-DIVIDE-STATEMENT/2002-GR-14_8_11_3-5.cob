@@ -17,9 +17,15 @@
        01 A PIC 99 VALUE 2.
        01 B PIC 99 VALUE 10.
        01 C PIC 99 VALUE 0.
+       01  A-E PIC Z9.
+       01  C-E PIC Z9.
+       01  B-E PIC Z9.
        PROCEDURE DIVISION.
            DIVIDE A INTO B GIVING A C
-           DISPLAY A
-           DISPLAY C
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE C TO C-E
+           DISPLAY C-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

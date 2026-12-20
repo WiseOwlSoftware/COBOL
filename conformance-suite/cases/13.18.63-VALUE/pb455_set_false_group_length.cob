@@ -1,10 +1,8 @@
 *>--- conformance-case
 *> id: pb455_set_false_group_length
-*> rules: [GR-13.18.63.4-20, SR-14.9.39.3-7, GR-14.9.39.4-7,
-*>    FMT-13.18.63.2]
+*> rules: [GR-13.18.63.4-20, SR-14.9.39.3-7, GR-14.9.39.4-7, FMT-13.18.63.2, 2002-GR-14.8.35.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! GR6/GR7's TAIL: A GROUP CONDITIONAL VARIABLE'S LENGTH IS THE OCCURS CLAUSE'S, AND A
       *> ZERO-LENGTH ONE IS LEFT UNCHANGED.  kb/Work PB455 / PB561.

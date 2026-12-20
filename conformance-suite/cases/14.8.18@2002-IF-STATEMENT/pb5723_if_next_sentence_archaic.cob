@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.18.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.18.1 Format 2 (historic): IF condition-1 THEN
       *>   {statement-1 | NEXT SENTENCE} ... with the NOTE "NEXT

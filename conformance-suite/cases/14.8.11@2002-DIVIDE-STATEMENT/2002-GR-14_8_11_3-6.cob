@@ -17,10 +17,16 @@
        01 Q PIC 9 VALUE 1.
        01 TBL.
           05 T PIC 9 OCCURS 5 TIMES.
+       01  Q-E PIC X.
+       01  T-E1 PIC X.
+       01  T-E2 PIC X.
        PROCEDURE DIVISION.
            MOVE ZEROS TO TBL.
            DIVIDE 7 INTO 23 GIVING Q REMAINDER T (Q).
-           DISPLAY "Q=" Q.
-           DISPLAY "T1=" T (1).
-           DISPLAY "T3=" T (3).
+           MOVE Q TO Q-E
+           DISPLAY "Q=" Q-E.
+           MOVE T (1) TO T-E1
+           DISPLAY "T1=" T-E1.
+           MOVE T (3) TO T-E2
+           DISPLAY "T3=" T-E2.
            STOP RUN.

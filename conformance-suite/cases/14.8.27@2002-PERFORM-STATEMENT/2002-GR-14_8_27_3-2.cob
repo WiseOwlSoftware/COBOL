@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM P1 THRU P3
@@ -22,7 +23,8 @@
            PERFORM P2
            PERFORM
                ADD 1 TO WS-N
-               DISPLAY "INLINE " WS-N
+               MOVE WS-N TO WS-N-E
+               DISPLAY "INLINE " WS-N-E
            END-PERFORM
            STOP RUN.
        P1.

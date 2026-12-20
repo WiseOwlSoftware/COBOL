@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.40.3-12, SR-13.18.40.3-14, SR-13.18.40.3-24]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB528 / PB855 - the COBOL-2023 leg: an IS-form PICTURE EDITING character-1 is DELIBERATELY
       *> TRANSPARENT to the 13.18.40.6 Table 10 precedence walk, and this golden is what holds that determination

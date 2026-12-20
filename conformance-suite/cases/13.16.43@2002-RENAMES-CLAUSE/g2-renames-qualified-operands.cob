@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.43.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.43.2 SR6 - "Data-name-2 and data-name-3 may be
       *> qualified." A and B are each declared twice in R1 (under G1 and

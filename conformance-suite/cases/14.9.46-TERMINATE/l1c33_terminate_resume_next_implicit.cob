@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c33_terminate_resume_next_implicit
-      *> rules: [GR-14.9.46.4-4]
+      *> rules: [GR-14.9.46.4-4, 2002-GR-14.8.42.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

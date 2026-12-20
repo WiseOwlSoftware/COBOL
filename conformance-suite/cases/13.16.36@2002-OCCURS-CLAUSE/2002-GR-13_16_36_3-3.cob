@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.36.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.36.3 GR3 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

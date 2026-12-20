@@ -3,7 +3,6 @@
 *> rules: [AR-15.50.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4764 review R1-1 - a class test over FUNCTION LENGTH (VG), a variable-length group's run-time LENGTH. ISO §2023:8.8.4.4.3 SR6
       *> needs a numeric identifier-1 and §2023:8.4.3.2.4 GR1 makes the function-identifier a temporary data item, so FARTHEST-FROM-ZERO and

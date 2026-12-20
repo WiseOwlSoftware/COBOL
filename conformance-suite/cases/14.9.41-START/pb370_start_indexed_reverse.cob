@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-17]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR17 (INDEXED FILES). START behaves as if:
       *>   b) the first temporary area's length is the LENGTH value if

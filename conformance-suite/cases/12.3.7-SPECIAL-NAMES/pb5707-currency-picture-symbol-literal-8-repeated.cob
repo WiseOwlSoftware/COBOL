@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-21]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5707. §2023:12.3.7.3 SR21: "No two CURRENCY SIGN clauses within a single source unit shall specify
       *> equivalent currency symbols unless they specify identical currency strings" (§2014:12.3.6.2 SR21 the same;

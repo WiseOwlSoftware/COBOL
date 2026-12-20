@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5121 - a format 1 SEARCH entered with the index BELOW the table, from COBOL-2002.
       *>

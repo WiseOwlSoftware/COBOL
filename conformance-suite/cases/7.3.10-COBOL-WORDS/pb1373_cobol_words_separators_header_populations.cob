@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.10.3-1, SR-7.3.10.3-4, FMT-7.3.10.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1373 (and PB2003) - ISO/IEC 1989:2023 7.3.10 COBOL-WORDS, read as the standard writes it.
       *> (1) 8.3.5 2): "The COBOL characters comma and semicolon, immediately followed by a space, are separators that

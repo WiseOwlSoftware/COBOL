@@ -15,27 +15,21 @@
       *> and §1985:VII.3.8.4 GR14 do not (see the COBOL-85 twin in the VII.1.3 LANGUAGE-CONCEPTS 1985 directory).
       *>
       *> FD FX is 3 TO 5: RX2 (2 bytes) 44, RX4 (4 bytes) 00, RX6 (6 bytes) 44.  Only the 4-byte record reaches the
-      *> file, so the read-back through the Format 2 file GX (2 TO 6) finds exactly one record of size 4.
+      *> file, so reading FX back finds exactly one record, 4444 (fixed or variable: A.1 item 148).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5197A.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FX ASSIGN TO "PB5197A.DAT" FILE STATUS IS ST.
-           SELECT GX ASSIGN TO "PB5197A.DAT" FILE STATUS IS SG.
        DATA DIVISION.
        FILE SECTION.
        FD  FX RECORD CONTAINS 3 TO 5 CHARACTERS.
        01  RX2 PIC X(2).
        01  RX4 PIC X(4).
        01  RX6 PIC X(6).
-       FD  GX RECORD IS VARYING IN SIZE FROM 2 TO 6 CHARACTERS
-               DEPENDING ON LG.
-       01  RG PIC X(6).
        WORKING-STORAGE SECTION.
        01  ST PIC XX VALUE "XX".
-       01  SG PIC XX VALUE "XX".
-       01  LG PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FX.
@@ -46,10 +40,10 @@
            MOVE "XX" TO ST. MOVE "666666" TO RX6. WRITE RX6.
            DISPLAY "WRITE 6 UNDER 3 TO 5 " ST.
            CLOSE FX.
-           OPEN INPUT GX.
-           READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG " L=" LG " [" RG (1:LG) "]".
-           READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG.
-           CLOSE GX.
+           OPEN INPUT FX.
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "G " ST " [" RX4 "]".
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "G " ST.
+           CLOSE FX.
            STOP RUN.

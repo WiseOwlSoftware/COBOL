@@ -1,0 +1,1 @@
+       01 WS-MSG PIC X(11) VALUE "FROM-LIBTXT".

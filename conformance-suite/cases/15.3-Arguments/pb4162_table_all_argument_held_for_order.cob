@@ -102,43 +102,54 @@
           05 WS-OD PIC 9(3) OCCURS 1 TO 5 DEPENDING ON WS-CNT.
        01 WS-LO PIC 9(8) VALUE 0.
        01 WS-HI PIC 9(8) VALUE 99999999.
-       01 WS-R  PIC S9(5)V99.
+       01 WS-R  PIC +9(5).99.
        01 WS-I  PIC 9(4).
        01 WS-U  PIC 9(4).
        01 WS-H  PIC 9(4).
        01 WS-X  PIC X(2).
+       01 WS-FE PIC 9(4).9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MAX (WS-F (ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "MAX=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "MAX=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MIN (WS-F (ALL), FUNCTION PB4162B (WS-HI))
-           DISPLAY "MIN=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "MIN=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (WS-F (ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "SUM=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "SUM=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MEAN (WS-F (ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "MEAN=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "MEAN=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MEDIAN (WS-F (ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "MEDIAN=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "MEDIAN=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (WS-GC (ALL, ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "G-SUM=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "G-SUM=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (WS-GC (2, ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "G-ROW=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "G-ROW=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (WS-GC (ALL, 1), FUNCTION PB4162B (WS-LO))
-           DISPLAY "G-COL=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "G-COL=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-I = FUNCTION ORD-MAX (WS-GC (ALL, ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "G-OMAX=" WS-I " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "G-OMAX=" WS-I " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-I = FUNCTION ORD-MIN (WS-GC (ALL, ALL), FUNCTION PB4162B (WS-LO))
-           DISPLAY "G-OMIN=" WS-I " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "G-OMIN=" WS-I " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (WS-OD (ALL), FUNCTION PB4162B (WS-LO))
            DISPLAY "ODO=" WS-R " CNT=" WS-CNT
@@ -147,7 +158,8 @@
            DISPLAY "TEXT=" WS-X " S1=" WS-S (1)
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MAX (FUNCTION MAX (WS-F (ALL), 1), FUNCTION PB4162B (WS-LO))
-           DISPLAY "NEST=" WS-R " F1=" WS-F (1)
+           MOVE WS-F (1) TO WS-FE
+           DISPLAY "NEST=" WS-R " F1=" WS-FE
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MIN (FUNCTION MAX (WS-OD (ALL), 1), FUNCTION PB4162B (WS-HI))
            DISPLAY "NESTOD=" WS-R " CNT=" WS-CNT

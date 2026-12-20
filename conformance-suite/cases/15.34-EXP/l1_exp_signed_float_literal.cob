@@ -3,7 +3,6 @@
 *> rules: [FMT-15.34.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.34.2 — the EXP general format `FUNCTION EXP ( argument-1 )`, with argument-1 a
       *> SIGNED floating-point numeric literal whose EXPONENT is also signed.

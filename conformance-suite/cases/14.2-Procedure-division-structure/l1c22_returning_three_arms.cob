@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c22_returning_three_arms
-      *> rules: [SR-14.2.2-4]
+      *> rules: [SR-14.2.2-4, 2002-SR-14.1.2-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -56,19 +56,24 @@
        01 W-M PIC 9(4) VALUE 21.
        01 W-K PIC 9(4) VALUE 50.
        01 W-R PIC 9(6) VALUE 0.
+       01  W-R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL "L1C22B" USING W-N RETURNING W-R
-           DISPLAY "R1=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R1=" W-R-E
            MOVE 0 TO W-R
            CALL L1C22P USING W-N RETURNING W-R
-           DISPLAY "R2=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R2=" W-R-E
            MOVE 0 TO W-R
            INVOKE L1C22K "TWICE" USING W-M RETURNING W-R
-           DISPLAY "R3=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R3=" W-R-E
            MOVE 0 TO W-R
            MOVE L1C22K :: "TWICE" (W-K) TO W-R
-           DISPLAY "R4=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R4=" W-R-E
            STOP RUN.
        END PROGRAM L1C22A.
        IDENTIFICATION DIVISION.

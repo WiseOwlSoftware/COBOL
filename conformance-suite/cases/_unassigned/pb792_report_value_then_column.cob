@@ -2,6 +2,7 @@
 *> id: pb792_report_value_then_column
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

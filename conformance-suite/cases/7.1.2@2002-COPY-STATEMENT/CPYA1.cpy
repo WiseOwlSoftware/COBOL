@@ -1,0 +1,1 @@
+       01 WS-A PIC X(5) VALUE "ALPHA".

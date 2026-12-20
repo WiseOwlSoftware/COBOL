@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-12, GR-14.9.22.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1124 - ISO 14.9.22.4 GR12 b) / GR17 c): the first LEADING
       *>   occurrence must be "at the point where comparison began in the
@@ -31,29 +30,37 @@
        01 S1 PIC X(4).
        01 NX PIC 99.
        01 NA PIC 99.
+01  NX-E PIC Z9.
+01  NA-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 0 TO NX NA
            MOVE "XAAB" TO S1
            INSPECT S1 TALLYING NX FOR ALL "X" NA FOR LEADING "A"
-           DISPLAY "T1 " NX " " NA
+           MOVE NX TO NX-E
+           MOVE NA TO NA-E
+           DISPLAY "T1 " NX-E " " NA-E
            MOVE "XAAB" TO S1
            INSPECT S1 REPLACING ALL "X" BY "Y" LEADING "A" BY "Z"
            DISPLAY "T2 " S1
            MOVE 0 TO NX NA
            MOVE "ABBC" TO S1
            INSPECT S1 TALLYING NX FOR ALL "A" NA FOR LEADING "B"
-           DISPLAY "T3 " NX " " NA
+           MOVE NX TO NX-E
+           MOVE NA TO NA-E
+           DISPLAY "T3 " NX-E " " NA-E
            MOVE "ABBC" TO S1
            INSPECT S1 REPLACING ALL "A" BY "a" LEADING "B" BY "b"
            DISPLAY "T4 " S1
            MOVE 0 TO NA
            MOVE "AAXA" TO S1
            INSPECT S1 TALLYING NA FOR LEADING "A"
-           DISPLAY "T5 " NA
+           MOVE NA TO NA-E
+           DISPLAY "T5 " NA-E
            MOVE 0 TO NA
            MOVE "XAAB" TO S1
            INSPECT S1 TALLYING NA FOR LEADING "A" AFTER INITIAL "X"
-           DISPLAY "T6 " NA
+           MOVE NA TO NA-E
+           DISPLAY "T6 " NA-E
            MOVE "AAXA" TO S1
            INSPECT S1 REPLACING LEADING "A" BY "Z"
            DISPLAY "T7 " S1

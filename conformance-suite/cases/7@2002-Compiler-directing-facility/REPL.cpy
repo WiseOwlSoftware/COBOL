@@ -1,0 +1,1 @@
+           REPLACE ==MSG-TOKEN== BY ==ZZTEXT==.

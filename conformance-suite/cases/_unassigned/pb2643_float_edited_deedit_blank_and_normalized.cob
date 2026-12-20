@@ -2,6 +2,7 @@
 *> id: pb2643_float_edited_deedit_blank_and_normalized
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

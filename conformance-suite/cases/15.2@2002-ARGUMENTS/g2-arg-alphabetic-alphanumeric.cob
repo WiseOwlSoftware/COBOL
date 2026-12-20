@@ -51,12 +51,19 @@
        01 N1B     PIC 9.
        01 N1C     PIC 9.
        01 W5      PIC X(5).
+       01  N2A-E PIC Z9.
+       01  N2B-E PIC Z9.
+       01  N1C-E PIC X.
+       01  N1A-E PIC X.
+       01  N1B-E PIC X.
        PROCEDURE DIVISION.
        P0.
            DISPLAY "AL1 " FUNCTION UPPER-CASE(A-LOW)
            MOVE FUNCTION LENGTH(A-LOW) TO N2A
            MOVE FUNCTION LENGTH("abc") TO N2B
-           DISPLAY "AL2 " N2A " " N2B
+           MOVE N2A TO N2A-E
+           MOVE N2B TO N2B-E
+           DISPLAY "AL2 " N2A-E " " N2B-E
            DISPLAY "AL3 " FUNCTION REVERSE("abc")
            DISPLAY "AL4 " FUNCTION REVERSE(A-LOW)
            DISPLAY "AL5 " FUNCTION MAX(A-ONE)
@@ -65,17 +72,22 @@
            COMPUTE N1C = N1A + N1B
            MOVE FUNCTION MAX(A-ONE A-TWO) TO W5
            IF (N1A = 1 AND W5 = A-ONE) OR (N1A = 2 AND W5 = A-TWO)
-               DISPLAY "AL6 " N1C " OK"
+               MOVE N1C TO N1C-E
+               DISPLAY "AL6 " N1C-E " OK"
            ELSE
-               DISPLAY "AL6 " N1C " BAD " W5
+               MOVE N1C TO N1C-E
+               DISPLAY "AL6 " N1C-E " BAD " W5
            END-IF
            DISPLAY "AN1 " FUNCTION LOWER-CASE(X-AN)
            DISPLAY "AN2 " FUNCTION LOWER-CASE("AB-1")
            MOVE "aBc" TO STF OF ST1
            MOVE FUNCTION LENGTH(ST1) TO N2A
-           DISPLAY "AN3 " N2A " " FUNCTION UPPER-CASE(ST1) " "
+           MOVE N2A TO N2A-E
+           DISPLAY "AN3 " N2A-E " " FUNCTION UPPER-CASE(ST1) " "
                    FUNCTION REVERSE(ST1)
            MOVE FUNCTION ORD-MAX(A-TWO X-TWO) TO N1A
            MOVE FUNCTION ORD-MIN(X-TWO A-TWO) TO N1B
-           DISPLAY "AN4 " N1A " " N1B
+           MOVE N1A TO N1A-E
+           MOVE N1B TO N1B-E
+           DISPLAY "AN4 " N1A-E " " N1B-E
            STOP RUN.

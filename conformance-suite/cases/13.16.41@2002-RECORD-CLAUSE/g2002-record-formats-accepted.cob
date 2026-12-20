@@ -71,6 +71,9 @@
        01  WL6 PIC 99 VALUE 5.
        01  SL  PIC 99.
        01  EOF PIC 9.
+       01  WL-E PIC Z9.
+       01  WL6-E PIC Z9.
+       01  SL-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F1 F2 F3 F4 F5 F6 F8
@@ -86,8 +89,10 @@
            MOVE 0 TO WL WL6
            READ F1 READ F2 READ F3 READ F4 READ F5 READ F6 READ F8
            DISPLAY "F1 [" R1 "] F2 [" R2 "]"
-           DISPLAY "F3 " WL " [" R3(1:WL) "]"
-           DISPLAY "F6 " WL6 " [" R6(1:WL6) "] F5 [" R5 "]"
+           MOVE WL TO WL-E
+           DISPLAY "F3 " WL-E " [" R3(1:WL) "]"
+           MOVE WL6 TO WL6-E
+           DISPLAY "F6 " WL6-E " [" R6(1:WL6) "] F5 [" R5 "]"
            DISPLAY "F4 [" R4A "] F8 [" R8A "]"
            CLOSE F1 F2 F3 F4 F5 F6 F8
            SORT S1 ON ASCENDING KEY S1-REC
@@ -113,6 +118,8 @@
            PERFORM UNTIL EOF = 1
                MOVE 0 TO SL
                RETURN SV AT END MOVE 1 TO EOF
-                   NOT AT END DISPLAY "SV " SV-REC(1:SL) " " SL
+                   NOT AT END
+                   MOVE SL TO SL-E
+                   DISPLAY "SV " SV-REC(1:SL) " " SL-E
                END-RETURN
            END-PERFORM.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.51.3-4]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3229 review R1-1. §2023:14.9.51.3 SR4: "If identifier-1 is a function-identifier, it shall
       *> reference an alphanumeric or national function." A user-defined function's temporary item has "the

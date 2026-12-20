@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-7, FMT-15.50.2, FMT-15.96.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB124 (AR-15.3-7 / FMT-15.96.2) — the intrinsic phrase keywords bind POSITIONALLY, and a
       *> word in a non-keyword position is the user's own name. ISO 15.50.2: LENGTH(argument-1 [PHYSICAL]) —
@@ -25,12 +24,17 @@
        01 R PIC 9(3).
        01 RS PIC X(8).
        01 SX PIC X(4) VALUE "  x ".
+01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION LENGTH(PHYSICAL)
-           IF R = 3 DISPLAY "NAME OK" ELSE DISPLAY "NAME BAD " R END-IF
+           IF R = 3 DISPLAY "NAME OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NAME BAD " R-E END-IF
            COMPUTE R = FUNCTION LENGTH(WS-G PHYSICAL)
-           IF R = 10 DISPLAY "KEYW OK" ELSE DISPLAY "KEYW BAD " R END-IF
+           IF R = 10 DISPLAY "KEYW OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "KEYW BAD " R-E END-IF
            MOVE FUNCTION TRIM(SX LEADING) TO RS
            IF RS = "x " DISPLAY "TRIM OK" ELSE DISPLAY "TRIM BAD [" RS "]"
            END-IF

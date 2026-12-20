@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: S3, S4 and S5 expect status 39 for a moved
+      *> alternate key or a different key count, but which fixed file
+      *> attributes OPEN validates is the implementor's choice; the test
+      *> header itself relies on WiseOwl's documented choice. GnuCOBOL
+      *> validates fewer and reports 00, 00 and 35.
       *> §1985:IX.2.5.4 GR2 - the alternate record keys presented when
       *> an indexed file is opened are those it was created with.
       *  GR2: "The data description of data-name-1 as well as its

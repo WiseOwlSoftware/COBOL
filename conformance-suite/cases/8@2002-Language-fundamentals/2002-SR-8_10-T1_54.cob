@@ -17,8 +17,10 @@
        01 UNSIGNED PIC X(3) VALUE "ABC".
        01 B USAGE BINARY-CHAR UNSIGNED VALUE 200.
        01 D PIC 999.
+       01  D-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE B TO D
            DISPLAY UNSIGNED
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

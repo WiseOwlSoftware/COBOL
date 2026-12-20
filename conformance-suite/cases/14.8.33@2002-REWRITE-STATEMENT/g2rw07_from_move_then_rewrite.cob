@@ -63,6 +63,7 @@
        WORKING-STORAGE SECTION.
        01  W-2  PIC X(2) VALUE "AB".
        01  W-NE PIC 9,999.
+       01  R-N-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FA.
@@ -89,13 +90,15 @@
            REWRITE R-N FROM W-NE.
            CLOSE FN.
            OPEN INPUT FN. READ FN.
-           DISPLAY "M2 [" R-N "] " W-NE.
+           MOVE R-N TO R-N-E
+           DISPLAY "M2 [" R-N-E "] " W-NE.
            CLOSE FN.
            OPEN I-O FN. READ FN.
            REWRITE R-N FROM 42.
            CLOSE FN.
            OPEN INPUT FN. READ FN.
-           DISPLAY "M3 [" R-N "]".
+           MOVE R-N TO R-N-E
+           DISPLAY "M3 [" R-N-E "]".
            CLOSE FN.
            OPEN I-O FA. READ FA.
            REWRITE R-A FROM SPACE.

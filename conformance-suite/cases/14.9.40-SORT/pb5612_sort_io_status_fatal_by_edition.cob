@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: needs OPEN OUTPUT to fail on a path in a missing directory; what an ASSIGN literal names is implementor-defined (§2023:12.4.5.2 SR5).
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
       *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
       *> statement, then the rules for those statements apply."  The verb's rule here says the statement

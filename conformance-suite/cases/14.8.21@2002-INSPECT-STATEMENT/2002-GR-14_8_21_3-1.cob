@@ -18,15 +18,18 @@
        01 WS-GRP.
           05 WS-CH PIC X OCCURS 0 TO 5 TIMES DEPENDING ON WS-N.
        01 WS-CNT PIC 99 VALUE 7.
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO WS-N
            MOVE "ABA" TO WS-GRP
            MOVE 0 TO WS-N
            INSPECT WS-GRP TALLYING WS-CNT FOR ALL "A"
            INSPECT WS-GRP REPLACING ALL "A" BY "Z"
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            MOVE 3 TO WS-N
            DISPLAY WS-GRP
            INSPECT WS-GRP TALLYING WS-CNT FOR ALL "A"
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            STOP RUN.

@@ -4,8 +4,8 @@
       *>    GR-13.18.64.4-3, GR-13.18.64.4-4, GR-14.9.50.4-7,
       *>    GR-13.18.18.4-5]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.64 VARYING clause (§2002:13.16.62) in a
       *> VALIDATE statement (§2023:14.9.50). TRV displays its tag and
@@ -26,12 +26,15 @@
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TRV.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  V-E PIC +9999.
        LINKAGE SECTION.
        01  TAG           PIC X(4).
        01  V             PIC S9(4).
        01  RES           PIC 9.
        PROCEDURE DIVISION USING TAG V RETURNING RES.
-           DISPLAY "  " TAG " " V
+           MOVE V TO V-E
+           DISPLAY "  " TAG " " V-E
            MOVE 1 TO RES
            GOBACK.
        END FUNCTION TRV.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1115_prototype_group_description
-*> rules: [SR-13.7.3-2]
+*> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

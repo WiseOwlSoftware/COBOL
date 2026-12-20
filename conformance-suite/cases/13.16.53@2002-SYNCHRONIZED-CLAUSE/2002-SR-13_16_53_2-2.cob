@@ -18,8 +18,12 @@
        01  B-ITEM PIC 9(4) USAGE BINARY SYNC LEFT VALUE 1234.
        01  C-ITEM PIC 9(4) USAGE BINARY SYNCHRONIZED RIGHT
                VALUE 5678.
+       01  B-ITEM-E PIC ZZZ9.
+       01  C-ITEM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            DISPLAY A-ITEM
-           DISPLAY B-ITEM
-           DISPLAY C-ITEM
+           MOVE B-ITEM TO B-ITEM-E
+           DISPLAY B-ITEM-E
+           MOVE C-ITEM TO C-ITEM-E
+           DISPLAY C-ITEM-E
            STOP RUN.

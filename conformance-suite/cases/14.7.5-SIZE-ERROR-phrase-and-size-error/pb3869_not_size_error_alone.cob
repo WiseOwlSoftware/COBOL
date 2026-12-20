@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.5-L2.3, GR-14.7.5-L3.4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3869 (retired) - an arithmetic statement written with ONLY a
       *> NOT ON SIZE ERROR phrase, checking not enabled.
@@ -100,29 +99,48 @@
        01 RD1   PIC 9V9(8) VALUE 0.
        01 RD2   PIC 9V9(8) VALUE 0.
        01 OKAY  PIC X VALUE "N".
+       01  X-E PIC X.
+       01  M-E PIC Z9.
+       01  R-E PIC Z9.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  Q-E PIC Z9.
+       01  REM-E PIC X.
+       01  P-E1 PIC X.
+       01  Q2-E1 PIC Z9.
+       01  TE-E1 PIC X.
+       01  TE-E2 PIC X.
+       01  TE-E3 PIC X.
        PROCEDURE DIVISION.
            MOVE "-" TO F.
            ADD 1 TO X NOT ON SIZE ERROR MOVE "N" TO F END-ADD.
-           DISPLAY "ADD1 X=" X " F=" F.
+           MOVE X TO X-E
+           DISPLAY "ADD1 X=" X-E " F=" F.
            MOVE 5 TO X.
            MOVE "-" TO F.
            ADD 1 TO X NOT ON SIZE ERROR MOVE "N" TO F END-ADD.
-           DISPLAY "ADD2 X=" X " F=" F.
+           MOVE X TO X-E
+           DISPLAY "ADD2 X=" X-E " F=" F.
            MOVE "-" TO F.
            MULTIPLY 50 BY M NOT ON SIZE ERROR MOVE "N" TO F
            END-MULTIPLY.
-           DISPLAY "MUL M=" M " F=" F.
+           MOVE M TO M-E
+           DISPLAY "MUL M=" M-E " F=" F.
            MOVE "-" TO F.
            COMPUTE R = 40 + 2 NOT ON SIZE ERROR MOVE "N" TO F
            END-COMPUTE.
-           DISPLAY "CMP R=" R " F=" F.
+           MOVE R TO R-E
+           DISPLAY "CMP R=" R-E " F=" F.
            MOVE "-" TO F.
            COMPUTE R ROUNDED = 99.6 NOT ON SIZE ERROR MOVE "N" TO F
            END-COMPUTE.
-           DISPLAY "CMPR R=" R " F=" F.
+           MOVE R TO R-E
+           DISPLAY "CMPR R=" R-E " F=" F.
            MOVE "-" TO F.
            ADD 1 TO A B NOT ON SIZE ERROR MOVE "N" TO F END-ADD.
-           DISPLAY "MULTI A=" A " B=" B " F=" F.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "MULTI A=" A-E " B=" B-E " F=" F.
            MOVE "-" TO F.
            SUBTRACT 5 FROM 3 GIVING N
                NOT ON SIZE ERROR MOVE "N" TO F
@@ -133,7 +151,9 @@
            DIVIDE 150 BY 4 GIVING Q REMAINDER REM
                NOT ON SIZE ERROR MOVE "N" TO F
            END-DIVIDE.
-           DISPLAY "REM Q=" Q " R=" REM " F=" F.
+           MOVE Q TO Q-E
+           MOVE REM TO REM-E
+           DISPLAY "REM Q=" Q-E " R=" REM-E " F=" F.
            MOVE 5 TO E.
            MOVE "-" TO F.
            COMPUTE E = 123 NOT ON SIZE ERROR MOVE "N" TO F
@@ -143,21 +163,29 @@
            ADD CORRESPONDING G2 TO G1
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD.
-           DISPLAY "CORR P=" P OF G1 " Q=" Q2 OF G1 " F=" F.
+           MOVE P OF G1 TO P-E1
+           MOVE Q2 OF G1 TO Q2-E1
+           DISPLAY "CORR P=" P-E1 " Q=" Q2-E1 " F=" F.
            MOVE "-" TO F.
            ADD 1 TO TE (I) NOT ON SIZE ERROR MOVE "N" TO F END-ADD.
-           DISPLAY "SUBS TE=" TE (1) TE (2) TE (3) " F=" F.
+           MOVE TE (1) TO TE-E1
+           MOVE TE (2) TO TE-E2
+           MOVE TE (3) TO TE-E3
+           DISPLAY "SUBS TE=" TE-E1 TE-E2 TE-E3 " F=" F.
            MOVE 9 TO X.
            MOVE "-" TO F.
            ADD 1 TO X ON SIZE ERROR MOVE "S" TO F
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD.
-           DISPLAY "BOTH X=" X " F=" F.
+           MOVE X TO X-E
+           DISPLAY "BOTH X=" X-E " F=" F.
            MOVE "-" TO F.
            DIVIDE 59 BY 30 GIVING Q REMAINDER REM
                NOT ON SIZE ERROR MOVE "N" TO F
            END-DIVIDE.
-           DISPLAY "REMOV Q=" Q " R=" REM " F=" F.
+           MOVE Q TO Q-E
+           MOVE REM TO REM-E
+           DISPLAY "REMOV Q=" Q-E " R=" REM-E " F=" F.
            COMPUTE RD1 = FUNCTION RANDOM (7).
            COMPUTE RR = FUNCTION RANDOM * 1000
                NOT ON SIZE ERROR MOVE "N" TO F

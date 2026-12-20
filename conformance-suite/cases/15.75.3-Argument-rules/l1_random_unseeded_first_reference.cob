@@ -3,7 +3,6 @@
       *> rules: [AR-15.75.3-4]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.75.3 AR4 — RANDOM's UNSEEDED FIRST reference in the run
       *> unit: "If the first reference to this function in the run unit

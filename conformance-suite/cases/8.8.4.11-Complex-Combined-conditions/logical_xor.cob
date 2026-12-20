@@ -3,7 +3,6 @@
 *> rules: [FMT-8.8.4.11.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.4.9 / 8.8.4.11.3 — logical exclusive-or (XOR / EXCLUSIVE-OR): true iff exactly one operand
       *> condition is true. Precedence NOT > AND > XOR > OR, so `A OR B XOR C` parses as `A OR (B XOR C)`.

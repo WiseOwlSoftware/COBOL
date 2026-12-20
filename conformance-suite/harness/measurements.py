@@ -89,8 +89,9 @@ HEADER_FIELDS = frozenset({"version", COMPLETE})
 FAILURE_FIELDS = ("bucket", "cause", "citation")
 #: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
 #: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
-#: catalog), at 2002 `§2002:`; checked with `python scripts/spec/cite.py --edition <year> --check` before it is recorded.
-CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S")}
+#: catalog), at 2002 `§2002:`, at 2023 `§2023:`; checked with `python scripts/spec/cite.py --check` (and `--edition <year>` for an
+#: older text) before it is recorded.
+CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S"), "2023": re.compile(r"^§2023:\S")}
 
 
 def path_of(root: Path, compiler: str) -> Path:
@@ -115,9 +116,10 @@ def judged_at(case: Any, edition: str) -> bool:
 
 
 #: The editions whose population is every test judged there (`judged_at`), a catalog row or not: a test the 85 suite wrote and
-#: placed at the edition (`accept: [85, 2002]`) names the 85 rows only, and a second compiler's verdict at the edition is as owed
-#: for it as for a test that names an edition row. An edition not named keeps the tests that name a row of its catalog.
-WHOLE_POPULATION = frozenset({"2002"})
+#: placed at the edition (`accept: [85, 2002]`, `accept: {from: 85}`) names the 85 rows only, and a second compiler's verdict at
+#: the edition is as owed for it as for a test that names an edition row. An edition not named keeps the tests that name a row
+#: of its catalog.
+WHOLE_POPULATION = frozenset({"2002", "2023"})
 
 
 def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
@@ -131,11 +133,13 @@ def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
 
 
 def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
-    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own); an
-    edition's rows are its catalog's rules (`Edition.rules`), the rows its inventory holds."""
+    """edition spelling -> its population, for every held edition, the newest included (a second compiler with no dialect of
+    the newest edition runs it at the dialect its adapter maps the edition to, and a facility it lacks is a measured failure,
+    adjudicated against that edition's text); an edition's rows are its catalog's rules (`Edition.rules`), the rows its
+    inventory holds."""
     cases = list(cases)
     return {ed.spelling: set(population(cases, ed.spelling, {r["id"] for r in ed.rules()}))
-            for ed in schema.all_editions if ed.held and not ed.newest}
+            for ed in schema.all_editions if ed.held}
 
 
 # ── the bucket ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -323,15 +327,27 @@ def load_all(root: Path) -> Measured:
     return {name: load(root, name) for name in names}
 
 
-def check_tree(measured: Measured, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+def failure_editions(schema: Any) -> frozenset[str]:
+    """The editions a failures-only compiler records its own failures at: every held edition, the newest included. WiseOwl
+    is judged at each edition it supports against each test's own expectation (`failure_population`, the module
+    docstring), so a test of the newest edition it fails lands with its failure recorded as an older edition's does
+    (DESIGN-conformance-suite.md section 8, the owner's order of work step 1), the editions of the second compiler's measured
+    populations (`populations`)."""
+    return frozenset(ed.spelling for ed in schema.all_editions if ed.held)
+
+
+def check_tree(measured: Measured, populations: dict[str, set[str]],
+               failure_eds: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """Every problem of every measurement (`load_all`), as `(relative path, message)`: its shape and an edition with no
-    population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
-    `stale_records`, and a test of a complete edition with no verdict is `unrecorded_verdicts`."""
+    population (`populations`: edition -> the ids of that edition's population; for a failures-only compiler
+    `failure_eds`, `failure_editions`). A test no population holds any more is `stale_records`, and a test of a complete
+    edition with no verdict is `unrecorded_verdicts`."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, problems) in measured.items():
         out += problems
+        known = failure_eds if compiler in FAILURES_ONLY else populations
         out += [(f"{DIRECTORY}/{compiler}/{edition}", f"edition {edition!r} has no population")
-                for edition in ((raw or {}).get("editions") or {}) if edition not in populations]
+                for edition in ((raw or {}).get("editions") or {}) if edition not in known]
     return out
 
 
@@ -429,7 +445,7 @@ def withdraw(measured: Measured, cases: Iterable[Any]) -> None:
                     failed.setdefault(t, set()).add(edition)
     for c in cases:
         if c.tree == "cases" and c.test_id in failed:
-            c.withdrawn_at = frozenset(failed[c.test_id])
+            c.withdrawn_at = c.withdrawn_at | frozenset(failed[c.test_id])
 
 
 def failure_records(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:
@@ -551,10 +567,11 @@ def verify(root: Path, compiler: str, edition: str, results_files: list[Path],
 
 
 def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
-           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int, int]:
+           population_ids: set[str], in_suite: set[str], held: set[str] | None = None) -> tuple[dict[str, Any], int, int]:
     """Write the measurement of `edition` from the population's results in run.py's results files (`select`; a test no
     file holds keeps its recorded verdict while it is in the population), and the verdicts of the `in_suite` tests into the
-    compiler's baseline; return the edition's record, the number of baseline verdicts written and the number of results
+    compiler's baseline, from which an entry for a test the edition's suite no longer holds (`held`, generate.suite_ids:
+    a test withdrawn at the edition) is dropped; return the edition's record, the number of baseline verdicts written and the number of results
     outside the population that were set aside."""
     merged, aside = select(results_files, edition, population_ids)
     previous, problems = load(root, compiler)
@@ -576,7 +593,8 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
         raise ValueError("; ".join(problems))
     verdicts = {e: dict(t) for e, t in (baseline or {}).items()}
     cleared = {t: v for t, v in body["verdicts"].items() if t in in_suite}
-    verdicts.setdefault(edition, {}).update(cleared)
+    kept = verdicts.get(edition, {})
+    verdicts[edition] = {**({t: v for t, v in kept.items() if t in held} if held is not None else kept), **cleared}
     config.write_baseline(root, compiler, verdicts)
     return body, len(cleared), aside
 
@@ -622,8 +640,12 @@ def main(argv: list[str]) -> int:
         print(f"{VERDICT}ERROR — generate.py refuses the tree ===")
         return 2
     held = populations(reader.cases, inputs.schema)
-    if args.edition not in held:
-        print(f"{VERDICT}ERROR — {args.edition} is no held edition older than the newest ({', '.join(held)}) ===")
+    own = failure_editions(inputs.schema)
+    if args.compiler in FAILURES_ONLY and args.edition not in own:
+        print(f"{VERDICT}ERROR — {args.edition} is no held edition ({', '.join(sorted(own))}) ===")
+        return 2
+    if args.compiler not in FAILURES_ONLY and args.edition not in held:
+        print(f"{VERDICT}ERROR — {args.edition} is no held edition ({', '.join(held)}) ===")
         return 2
     if args.compiler in FAILURES_ONLY:
         ids = failure_population(reader.cases, args.edition)
@@ -641,7 +663,8 @@ def main(argv: list[str]) -> int:
         return 0
     ids = held[args.edition]
     cleared = {c.test_id for c in reader.cases if c.cleared_at(args.edition) and args.edition in c.accept}
-    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
+    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared,
+                                  g.suite_ids(reader.cases, [args.edition])[args.edition])
     by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
           f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "

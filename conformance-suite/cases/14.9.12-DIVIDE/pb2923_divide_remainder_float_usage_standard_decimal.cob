@@ -2,6 +2,7 @@
 *> id: pb2923_divide_remainder_float_usage_standard_decimal
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -48,22 +49,35 @@
        01 R2   PIC 9V99.
        01 R5   PIC S9(5)V9(6).
        01 R30  PIC S9V9(30).
+01  T9-E PIC +999.999999999.
+01  R5-E PIC +99999.999999.
+01  R2-E PIC Z9.99.
+01  R30-E PIC +9.999999999999999999999999999999.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 1000 BY 3 GIVING FL REMAINDER R5.
            MOVE FL TO T9.
-           DISPLAY "B1 [" T9 "] [" R5 "]".
+           MOVE T9 TO T9-E
+           MOVE R5 TO R5-E
+           DISPLAY "B1 [" T9-E "] [" R5-E "]".
            DIVIDE 1 BY HUGE GIVING FL REMAINDER R2.
            MOVE FL TO T30.
-           DISPLAY "B2 [" T30 "] [" R2 "]".
+           MOVE R2 TO R2-E
+           DISPLAY "B2 [" T30 "] [" R2-E "]".
            DIVIDE 2 BY 3 GIVING FS REMAINDER R30.
            MOVE FS TO T9.
-           DISPLAY "B3 [" T9 "] [" R30 "]".
+           MOVE T9 TO T9-E
+           MOVE R30 TO R30-E
+           DISPLAY "B3 [" T9-E "] [" R30-E "]".
            DIVIDE 10 BY 3 GIVING FS REMAINDER R30.
            MOVE FS TO T9.
-           DISPLAY "B4 [" T9 "] [" R30 "]".
+           MOVE T9 TO T9-E
+           MOVE R30 TO R30-E
+           DISPLAY "B4 [" T9-E "] [" R30-E "]".
            DIVIDE -2 BY 3 GIVING FS REMAINDER R30.
            MOVE FS TO T9.
-           DISPLAY "B5 [" T9 "] [" R30 "]".
+           MOVE T9 TO T9-E
+           MOVE R30 TO R30-E
+           DISPLAY "B5 [" T9-E "] [" R30-E "]".
            STOP RUN.
        END PROGRAM PB2923FLSD.

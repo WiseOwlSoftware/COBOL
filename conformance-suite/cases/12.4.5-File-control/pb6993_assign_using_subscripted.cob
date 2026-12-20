@@ -26,8 +26,9 @@
       *>
       *> Derived: OUT-F is associated with the content of F-NAME (2),
       *> "P6993A2.DAT", at its OPEN (§2023:12.4.5.3 GR3b). The record
-      *> written there is read back through IN-F, assigned to the
-      *> literal "P6993A2.DAT": status "00" and the record "SECOND". An
+      *> written there is read back through IN-F, assigned USING
+      *> IN-NAME, holding "P6993A2.DAT" (the content's meaning is the
+      *> implementor's, 12.4.5.3 GR4, so both name it alike): status "00" and the record "SECOND". An
       *> association with F-NAME (1) would have written "P6993A1.DAT",
       *> and the OPEN INPUT of IN-F would then fail with status "35".
        IDENTIFICATION DIVISION.
@@ -37,7 +38,7 @@
        FILE-CONTROL.
            SELECT OUT-F ASSIGN USING F-NAME (2)
                ORGANIZATION IS SEQUENTIAL.
-           SELECT IN-F ASSIGN TO "P6993A2.DAT"
+           SELECT IN-F ASSIGN USING IN-NAME
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS IN-FS.
        DATA DIVISION.
@@ -48,6 +49,7 @@
        01 IN-R PIC X(6).
        WORKING-STORAGE SECTION.
        01 IN-FS PIC XX.
+       01 IN-NAME PIC X(11) VALUE "P6993A2.DAT".
        01 NAMES.
           05 F-NAME PIC X(11) OCCURS 2.
        PROCEDURE DIVISION.

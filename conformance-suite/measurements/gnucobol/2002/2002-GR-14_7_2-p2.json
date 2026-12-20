@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7@2002-Conformance-for-parameters-and-returning-items", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.7@2002-Conformance-for-parameters-and-returning-items", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.2 p2"}

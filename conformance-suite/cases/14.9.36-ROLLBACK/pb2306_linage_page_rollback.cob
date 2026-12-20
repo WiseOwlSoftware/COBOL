@@ -2,8 +2,8 @@
 *> id: pb2306_linage_page_rollback
 *> rules: [GR-14.9.36.4-3, GR-9.1.18.2-p1, GR-13.18.34.4-4, GR-13.18.34.4-7, GR-14.9.51.4-26]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.3-37, A.4.3, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB2306 - a LINAGE file under an APPLY COMMIT clause: a ROLLBACK restores its logical page with its records.
 *> ISO 9.1.18.2: "Apart from sort-merge files and report writer files, any type of file on a mass storage device may be
@@ -49,28 +49,35 @@
        01 RS PIC XX.
        01 LC PIC 99.
        01 N PIC 99 VALUE 0.
+01  LC-E PIC Z9.
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT P
            MOVE "AAAA" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W1 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W1 FS=" FS " LC=" LC-E
            COMMIT
            MOVE "BBBB" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W2 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W2 FS=" FS " LC=" LC-E
            MOVE "CCCC" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W3 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W3 FS=" FS " LC=" LC-E
            ROLLBACK
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "ROLLBACK LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "ROLLBACK LC=" LC-E
            MOVE "DDDD" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W4 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W4 FS=" FS " LC=" LC-E
            CLOSE P
            COMMIT
            OPEN INPUT R
@@ -80,7 +87,8 @@
                    AT END CONTINUE
                    NOT AT END
                        ADD 1 TO N
-                       DISPLAY "R" N "=[" RREC "]"
+                       MOVE N TO N-E
+                       DISPLAY "R" N-E "=[" RREC "]"
                END-READ
            END-PERFORM
            CLOSE R

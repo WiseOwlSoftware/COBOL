@@ -2,6 +2,7 @@
 *> id: ec_size_truncation_prohibited
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

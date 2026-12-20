@@ -2,9 +2,11 @@
 *> id: pb964_ls_plain_write_after_after
 *> rules: [GR-14.9.51.4-25, DOC-A.1-114]
 *> accept: {from: 2023}
+*> requires: [A.3-37]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads a line file's raw bytes via a 1-byte record sequential FD; record format, line delimiter are implementor's (§2023:9.1.7.2 p3).
       *> kb/Work PB964 -- a WRITE with no ADVANCING phrase, after a
       *> WRITE ... AFTER ADVANCING, on a LINE SEQUENTIAL file.
       *>   python scripts/spec/cite.py --check 14.9.51.4 "If the

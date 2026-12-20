@@ -37,24 +37,34 @@
        WORKING-STORAGE SECTION.
        01 WS-B PIC 9(15) EXTERNAL.
        01 WS-R PIC 9(8).
+01  WS-R-E PIC ZZZZZZZ9.
+01  WS-B-E PIC ZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION SUM(WS-B * 2.0, FUNCTION RVBMP(WS-B)).
-           DISPLAY "MUL=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "MUL=" WS-R-E " B=" WS-B-E.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION SUM(WS-B + 1.0, FUNCTION RVBMP(WS-B)).
-           DISPLAY "ADD=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "ADD=" WS-R-E " B=" WS-B-E.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION MAX(WS-B * 2.0, FUNCTION RVBMP(WS-B) - 3).
-           DISPLAY "MAX=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "MAX=" WS-R-E " B=" WS-B-E.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION SUM(FUNCTION ABS(WS-B + 1.0),
                    FUNCTION RVBMP(WS-B)).
-           DISPLAY "NEST=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "NEST=" WS-R-E " B=" WS-B-E.
            STOP RUN.
        END PROGRAM PB4709ORD.

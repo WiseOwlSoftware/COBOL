@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb989_function_externalized_name_wins
-*> rules: [GR-11.5.4-2, GR-12.3.8.4-11]
+*> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

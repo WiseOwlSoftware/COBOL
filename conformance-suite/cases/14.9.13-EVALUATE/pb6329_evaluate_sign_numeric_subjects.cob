@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.13.3-8, SR-8.8.4.7.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6329, the control of pb6329-evaluate-sign-refmod-subject: the screen that refuses a reference-modified
       *> or index data item subject must still admit a numeric data item and an arithmetic expression, whether the

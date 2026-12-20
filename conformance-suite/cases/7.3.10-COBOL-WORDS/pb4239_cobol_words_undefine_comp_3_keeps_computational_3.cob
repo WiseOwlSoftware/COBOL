@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: COMP-3 and COMPUTATIONAL-3 are implementor-added words; UNDEFINE of them is legal only where the implementor reserves them (§2023:4.2.10).
 *> ISO/IEC 1989:2023 7.3.10.3 SR3 (cite.py --check 7.3.10.3 "The content of literal-1, literal-3, and literal-4 shall be a
 *> reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)) with 4.2.10 3) and 8.3.2.1 1): COMP-3 is a
 *> reserved word this implementation adds (docs/CONFORMANCE.md D-RW1), so UNDEFINE "COMP-3" is legal and, by 7.3.10.4 GR3,

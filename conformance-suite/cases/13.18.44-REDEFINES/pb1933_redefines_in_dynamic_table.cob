@@ -2,6 +2,7 @@
 *> id: pb1933_redefines_in_dynamic_table
 *> rules: [GR-13.18.44.4-1]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -27,10 +28,12 @@
              10 B REDEFINES A.
                 15 B1 PIC X(2).
                 15 B2 PIC 99.
+01  B2-E1 PIC Z9.
        PROCEDURE DIVISION.
       *> 1 - a store through A is read through B, and back.
            MOVE "ab12" TO A (2).
-           DISPLAY "B=" B1 (2) "/" B2 (2).
+           MOVE B2 (2) TO B2-E1
+           DISPLAY "B=" B1 (2) "/" B2-E1.
            MOVE "zz" TO B1 (2).
            ADD 5 TO B2 (2).
            DISPLAY "A=" A (2).

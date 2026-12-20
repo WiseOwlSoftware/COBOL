@@ -2,8 +2,8 @@
 *> id: pb84_standard_decimal_intermediate_consumers
 *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB84 — the STANDARD-DECIMAL twin. Under ARITHMETIC IS
       *> STANDARD-DECIMAL every arithmetic expression is an SDIDI intermediate
@@ -33,6 +33,8 @@
        01 R   PIC 9(4)V99.
        01 P   USAGE POINTER.
        01 P2  USAGE POINTER.
+01  Q-E PIC ZZZ9.
+01  R-E PIC ZZZ9.99.
        PROCEDURE DIVISION.
        MAIN.
            IF A * B - 60 IS ZERO DISPLAY "S1 ZERO"
@@ -62,19 +64,26 @@
            INVOKE O "TAKEN" USING BY CONTENT A * B + 1.
            INVOKE O "TAKEF" USING BY CONTENT A / 8.
            DIVIDE F BY 2 GIVING Q REMAINDER R.
-           DISPLAY "S10 Q=" Q " R=" R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "S10 Q=" Q-E " R=" R-E.
            DIVIDE A BY B GIVING Q REMAINDER R.
-           DISPLAY "S11 Q=" Q " R=" R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "S11 Q=" Q-E " R=" R-E.
            STOP RUN.
 
       *> kb/Work PB131 - AS NESTED requires CONTAINMENT (§2023:14.9.4.3 SR15 sentence 2, enforced at bind).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB84SDSUB.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  V-E PIC ZZZ9.9999.
        LINKAGE SECTION.
        01 V PIC 9(4)V9(4).
        PROCEDURE DIVISION USING BY VALUE V.
-           DISPLAY "SUB V=" V.
+           MOVE V TO V-E
+           DISPLAY "SUB V=" V-E.
            GOBACK.
        END PROGRAM PB84SDSUB.
        END PROGRAM PB84STDDEC.
@@ -90,19 +99,25 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKEN.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  P-E PIC ZZZZZ9.
        LINKAGE SECTION.
        01 P PIC 9(6).
        PROCEDURE DIVISION USING P.
        M.
-           DISPLAY "N=[" P "]".
+           MOVE P TO P-E
+           DISPLAY "N=[" P-E "]".
        END METHOD TAKEN.
        METHOD-ID. TAKEF.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  P-E PIC Z9.99.
        LINKAGE SECTION.
        01 P PIC 9V99.
        PROCEDURE DIVISION USING P.
        M.
-           DISPLAY "F=[" P "]".
+           MOVE P TO P-E
+           DISPLAY "F=[" P-E "]".
        END METHOD TAKEF.
        END OBJECT.
        END CLASS CPB84SDX.

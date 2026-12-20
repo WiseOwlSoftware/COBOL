@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.44.3-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2071 - COMPILE-ONLY positive: REDEFINES clauses written in UNUSED TYPEDEF templates that conform, so
       *> the template screen added for PB2071 must keep them clean. ISO 13.18.44.3 SR14 (cite.py OK) bars a data-name-2

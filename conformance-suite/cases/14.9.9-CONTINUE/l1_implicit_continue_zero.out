@@ -1,6 +1,6 @@
 ARMED  =[EC-CONTINUE-LESS-THAN-ZERO     ]
 CLEARED=[                               ]
 NEXTSNT=REACHED
-EXITPFM=03
+EXITPFM= 3
 EXITPAR=BEFORE
 SILENT =[                               ]

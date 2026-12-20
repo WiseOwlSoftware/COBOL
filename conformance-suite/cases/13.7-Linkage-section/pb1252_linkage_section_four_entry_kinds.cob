@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1252_linkage_section_four_entry_kinds
-*> rules: [FMT-13.7.2]
+*> rules: [FMT-13.7.2, 2002-FMT-13.6.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

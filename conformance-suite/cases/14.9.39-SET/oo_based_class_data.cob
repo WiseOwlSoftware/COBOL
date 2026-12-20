@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_based_class_data
-*> rules: [SR-14.9.39.3-18]
+*> rules: [SR-14.9.39.3-18, 2002-SR-14.8.35.2-18]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

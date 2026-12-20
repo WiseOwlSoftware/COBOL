@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.6.4.4-2]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5025 - below COBOL-2023, APPLY and COMMIT are user-defined words: neither is in the ISO/IEC 1989:2002
 *> or 2014 reserved-word list, APPLY is a COBOL-2023 context-sensitive word (ISO 2023 8.10, "APPLY | I-O-CONTROL

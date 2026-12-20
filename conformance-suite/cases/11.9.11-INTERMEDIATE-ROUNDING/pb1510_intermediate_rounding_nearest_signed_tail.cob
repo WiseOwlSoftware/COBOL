@@ -2,8 +2,8 @@
 *> id: pb1510_intermediate_rounding_nearest_signed_tail
 *> rules: [GR-11.9.11.2-3]
 *> accept: {from: 2023}
+*> requires: [A.3-1, A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1510 (row GR-11.9.11.2-3) - the NEAREST modes of the same defect.  11.9.11.2 GR3 a)
       *>   (NEAREST-AWAY-FROM-ZERO, the default) and c) (NEAREST-EVEN): an intermediate that cannot be
@@ -33,25 +33,33 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9 SIGN LEADING SEPARATE.
        01 T PIC S9 SIGN LEADING SEPARATE.
+01  R-E PIC +9.
+01  T-E PIC +9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = ((1 - 1.0E-50) - 1) * 1.0E+34
-           DISPLAY "SUB-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "SUB-FAR=" R-E
            COMPUTE R = ((1.0E-50 - 1) + 1) * 1.0E+34
-           DISPLAY "ADD-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "ADD-FAR=" R-E
            COMPUTE R = ((1 - (5.0E-35 + 1.0E-60)) - 1) * 1.0E+34
-           DISPLAY "BELOW-TIE=" R
+           MOVE R TO R-E
+           DISPLAY "BELOW-TIE=" R-E
            COMPUTE R = ((1 - 5.0E-35) - 1) * 1.0E+34
-           DISPLAY "TIE=" R
+           MOVE R TO R-E
+           DISPLAY "TIE=" R-E
       *> (1 + 2.5E-33) is the exact tie between ...002 and ...003 at the 34th digit: NEAREST-AWAY-
       *> FROM-ZERO delivers the one farther from zero, ...003 - minus 1 is 3.0E-33, times 1.0E+33 is 3
       *> (the NEAREST-EVEN sibling delivers ...002 and 2: the two modes are told apart here).
            COMPUTE T = ((1 + 2.5E-33) - 1) * 1.0E+33
-           DISPLAY "TIE-AWAY-DIFFERS=" T
+           MOVE T TO T-E
+           DISPLAY "TIE-AWAY-DIFFERS=" T-E
       *> (1.000000000000000000000000000000003 - 5.0000001E-34) is BELOW that tie (exact value
       *> 1.0000000000000000000000000000000024999999): the nearest is ...002, so the result is 2 -
       *> the opposite-sign tail the defect read as excess.
            COMPUTE T = ((1.000000000000000000000000000000003E+0
                - 5.0000001E-34) - 1) * 1.0E+33
-           DISPLAY "BELOW-TIE-2=" T
+           MOVE T TO T-E
+           DISPLAY "BELOW-TIE-2=" T-E
            STOP RUN.

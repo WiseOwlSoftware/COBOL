@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 WS-ED PIC ZZ9.99.
        01 WS-NUM PIC 9(3) VALUE 5.
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE ZERO TO WS-ED
            DISPLAY "[" WS-ED "]"
            MOVE ZERO TO WS-NUM
            ADD 1 TO WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            STOP RUN.

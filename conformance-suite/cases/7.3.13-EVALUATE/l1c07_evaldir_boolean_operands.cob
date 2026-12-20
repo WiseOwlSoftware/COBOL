@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_boolean_operands
-      *> rules: [GR-7.3.13.4-3]
+      *> rules: [GR-7.3.13.4-3, 2002-GR-7.2.10.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.4 GR3 — boolean-expression subject and object of
       *> the EVALUATE directive are evaluated per 7.3.7 (-> 8.8.2).

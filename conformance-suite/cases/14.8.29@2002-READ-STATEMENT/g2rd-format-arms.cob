@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.29.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.1 (general format) - the READ arms the other
       *>   2002 READ cases do not write: format 1 PREVIOUS, INTO, AT END

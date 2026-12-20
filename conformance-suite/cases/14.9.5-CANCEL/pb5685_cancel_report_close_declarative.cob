@@ -2,8 +2,8 @@
       *> id: pb5685_cancel_report_close_declarative
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
+      *> requires: [A.4.7, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -40,13 +40,15 @@
        01 MS1 PIC XX.
        01 ES  PIC X(31).
        01 DN  PIC 9 VALUE 0.
+       01  DN-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
            USE AFTER EXCEPTION CONDITION EC-REPORT-NOT-TERMINATED.
        D1P.
            ADD 1 TO DN
-           DISPLAY "DECL " DN " " FUNCTION EXCEPTION-STATUS.
+           MOVE DN TO DN-E
+           DISPLAY "DECL " DN-E " " FUNCTION EXCEPTION-STATUS.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.

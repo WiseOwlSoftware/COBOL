@@ -22,6 +22,7 @@
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
        01  WS-L PIC 99 VALUE 0.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT 20 LINES FIRST DETAIL 1.
        01  DET TYPE IS DETAIL LINE PLUS 1.
@@ -33,11 +34,13 @@
            MOVE 1 TO WS-N.
            GENERATE DET.
            MOVE LINE-COUNTER TO WS-L.
-           DISPLAY "LINE " WS-L.
+           MOVE WS-L TO WS-L-E
+           DISPLAY "LINE " WS-L-E.
            MOVE 2 TO WS-N.
            GENERATE DET.
            MOVE LINE-COUNTER TO WS-L.
-           DISPLAY "LINE " WS-L.
+           MOVE WS-L TO WS-L-E
+           DISPLAY "LINE " WS-L-E.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            STOP RUN.

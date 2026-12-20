@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: invalid exception-name: EC-I-O-WARNING", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.25.4 GR4"}

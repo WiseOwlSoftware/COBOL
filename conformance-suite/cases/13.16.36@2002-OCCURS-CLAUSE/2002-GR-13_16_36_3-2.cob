@@ -17,13 +17,16 @@
        01 T.
           05 E PIC X OCCURS 5 TIMES INDEXED BY IX.
        01 N PIC S99 SIGN LEADING SEPARATE.
+       01  N-E PIC +99.
        PROCEDURE DIVISION.
            SET IX TO 5
            SET IX UP BY 5
            SET N TO IX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            SET IX TO 1
            SET IX DOWN BY 5
            SET N TO IX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

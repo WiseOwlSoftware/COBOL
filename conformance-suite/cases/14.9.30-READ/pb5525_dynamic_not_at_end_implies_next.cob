@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.30.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.30.3 SR9: "If neither the NEXT phrase nor the PREVIOUS
       *> phrase is specified and ACCESS MODE DYNAMIC is specified in the
@@ -44,6 +43,7 @@
        01  RREC PIC X(4).
        WORKING-STORAGE SECTION.
        01  RKEY PIC 9(4).
+       01  RKEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE.
@@ -74,6 +74,8 @@
            READ RFILE INVALID KEY DISPLAY "NOREL".
            DISPLAY RREC.
            READ RFILE RECORD
-               NOT AT END DISPLAY "NEXT " RREC " " RKEY.
+               NOT AT END
+               MOVE RKEY TO RKEY-E
+               DISPLAY "NEXT " RREC " " RKEY-E.
            CLOSE RFILE.
            STOP RUN.

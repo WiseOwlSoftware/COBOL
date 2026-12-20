@@ -2,6 +2,7 @@
       *> id: pb174_float_item_endianness_default
       *> rules: [GR-13.18.60.4-19, DOC-A.1-48]
       *> accept: {from: 2023}
+      *> requires: [A.3-17, A.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -34,18 +35,32 @@
           05 B32-D USAGE FLOAT-BINARY-32 VALUE 1.5.
           05 B64-R USAGE FLOAT-BINARY-64 HIGH-ORDER-RIGHT VALUE -2.25.
        01 XH PIC X(16).
+       01  FN-ORD-E1 PIC ZZZZZZZZ9.
+       01  FN-ORD-E2 PIC ZZZZZZZZ9.
+       01  FN-ORD-E3 PIC ZZZZZZZZ9.
+       01  FN-ORD-E4 PIC ZZZZZZZZ9.
+       01  FN-ORD-E5 PIC ZZZZZZZZ9.
+       01  FN-ORD-E6 PIC ZZZZZZZZ9.
+       01  FN-ORD-E7 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE GH TO XH
       *> BYTES 1-4: THE ITEM'S HIGH-ORDER-RIGHT BEATS THE IMPLIED
       *> HIGH-ORDER-LEFT -> 00 00 C0 3F.
-           DISPLAY "R=[" FUNCTION ORD(XH(1:1)) " "
-               FUNCTION ORD(XH(4:1)) "]"
+           MOVE FUNCTION ORD (XH(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (XH(4:1)) TO FN-ORD-E2
+           DISPLAY "R=[" FN-ORD-E1 " "
+               FN-ORD-E2 "]"
       *> BYTES 5-8: NO PHRASE -> SR1'S DOCUMENTED DEFAULT, BIG-ENDIAN.
-           DISPLAY "D=[" FUNCTION ORD(XH(5:1)) " "
-               FUNCTION ORD(XH(8:1)) "]"
+           MOVE FUNCTION ORD (XH(5:1)) TO FN-ORD-E3
+           MOVE FUNCTION ORD (XH(8:1)) TO FN-ORD-E4
+           DISPLAY "D=[" FN-ORD-E3 " "
+               FN-ORD-E4 "]"
       *> BYTES 9-16: BINARY64 -2.25 LITTLE-ENDIAN -> LAST TWO 02 C0.
-           DISPLAY "W=[" FUNCTION ORD(XH(9:1)) " "
-               FUNCTION ORD(XH(15:1)) " " FUNCTION ORD(XH(16:1)) "]"
+           MOVE FUNCTION ORD (XH(9:1)) TO FN-ORD-E5
+           MOVE FUNCTION ORD (XH(15:1)) TO FN-ORD-E6
+           MOVE FUNCTION ORD (XH(16:1)) TO FN-ORD-E7
+           DISPLAY "W=[" FN-ORD-E5 " "
+               FN-ORD-E6 " " FN-ORD-E7 "]"
            DISPLAY "V=[" B32-R " " B32-D " " B64-R "]"
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [AR-15.87.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB247 - ISO 15.87.3 r3's NEGATIVE SPACE on the table(ALL) (flat) bind path. r3 is
       *> "Neither argument-1 nor argument-2 shall be of zero length" - it names argument-1 and argument-2 and

@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work R10 (Phase-B F73/F74/F75) - unsigned COMP-5 carriers own the full container range.
       *> Derived from ISO/IEC 1989:2023:
       *>   15.43.4 r2 - HIGHEST-ALGEBRAIC returns "the positive algebraic value of greatest finite

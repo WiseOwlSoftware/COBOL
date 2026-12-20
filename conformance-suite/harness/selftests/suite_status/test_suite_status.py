@@ -143,6 +143,11 @@ def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
         line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "awaiting": 0, "second compiler": 0, T.FAILURES: 0, "transcription": 0})
         expect("an unmeasured term keeps the line INCOMPLETE even when every number is zero",
                line.startswith("=== SUITE 85: INCOMPLETE"), line)
+        w.tool("coverage", "def measures(edition):\n    return edition == '85'\n\ndef unmet(edition):\n    return 5\n\n"
+                           "def argued_upheld(edition):\n    return 0\n")
+        expect.equal("a tool that measures the edition answers", w.terms()["points"], 5)
+        expect.equal("a tool that cannot yet measure an edition leaves its term UNMEASURED, never 0",
+                     T.module_term("coverage", "2023", w.root), T.UNMEASURED)
     finally:
         w.close()
 

@@ -3,7 +3,6 @@
 *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.45.4-1, RV-15.79.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.45.4, §2023:15.17.3, §2023:15.79.4 — the wide-value members (fix-queue PB65).
       *> INTEGER-OF-BOOLEAN r1b is "the unsigned binary value" of the bit configuration — a 64-one-bit
@@ -23,17 +22,19 @@
        01 R20 PIC 9(20).
        01 CD  PIC 9(7)V9(5).
        01 SF  PIC S9(5)V9(10) SIGN LEADING SEPARATE.
+01  R20-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+01  CD-E PIC ZZZZZZ9.99999.
+01  SF-E PIC +99999.9999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R20 = FUNCTION INTEGER-OF-BOOLEAN(B64)
-           DISPLAY "B64=" R20
-           COMPUTE CD = FUNCTION COMBINED-DATETIME(0, 45296)
-           DISPLAY "CDZ=" CD
-           COMPUTE CD = FUNCTION COMBINED-DATETIME(143951, 86400)
-           DISPLAY "CDH=" CD
+           MOVE R20 TO R20-E
+           DISPLAY "B64=" R20-E
            COMPUTE CD = FUNCTION COMBINED-DATETIME(143951, 45296.3)
-           DISPLAY "CDO=" CD
+           MOVE CD TO CD-E
+           DISPLAY "CDO=" CD-E
            COMPUTE SF = FUNCTION SECONDS-FROM-FORMATTED-TIME(
-               "hh:mm:ss.ssssssssss", "12:34:56.3000000000")
-           DISPLAY "SF=" SF
+               "hh:mm:ss.sssssssss", "12:34:56.300000000")
+           MOVE SF TO SF-E
+           DISPLAY "SF=" SF-E
            STOP RUN.

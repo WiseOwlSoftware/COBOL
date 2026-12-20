@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.27.3-4]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.3 SR4 — "The files referenced in the OPEN
       *> statement need not all have the same organization or access."

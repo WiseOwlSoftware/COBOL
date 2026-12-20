@@ -18,10 +18,13 @@
        01 G.
           05 E PIC X(2) OCCURS 1 TO 10 TIMES DEPENDING ON N.
        01 L PIC 99.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(G) TO L
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            MOVE 5 TO N
            MOVE FUNCTION LENGTH(G) TO L
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            STOP RUN.

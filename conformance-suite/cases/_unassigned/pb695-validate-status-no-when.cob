@@ -2,6 +2,7 @@
 *> id: pb695-validate-status-no-when
 *> rules: [FMT-13.18.62.2]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -29,6 +29,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 9.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        M-SEC SECTION.
        M-P.
@@ -39,9 +40,11 @@
                IF I = 4
                    EXIT PERFORM
                END-IF
-               DISPLAY "LOOP " I
+               MOVE I TO I-E
+               DISPLAY "LOOP " I-E
            END-PERFORM
-           DISPLAY "AFTER-LOOP " I
+           MOVE I TO I-E
+           DISPLAY "AFTER-LOOP " I-E
            PERFORM P-PARA
            PERFORM P-A THRU P-EXIT
            DISPLAY "THRU BACK"

@@ -56,6 +56,9 @@
        01 WS-PC  PIC 999.
        01 WS-EA  PIC X(16).
        01 WS-EI  PIC X(18).
+       01  WS-S-E PIC ZZ9.
+       01  WS-LC-E PIC ZZ9.
+       01  WS-PC-E PIC ZZ9.
        REPORT SECTION.
        RD R-ACT CONTROL IS WS-G
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
@@ -84,15 +87,20 @@
            OPEN OUTPUT RPT.
            INITIATE R-ACT.
            PERFORM SHOW-STATE.
-           DISPLAY "I1 S=" WS-S " LC=" WS-LC " PC=" WS-PC.
+           MOVE WS-S TO WS-S-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "I1 S=" WS-S-E " LC=" WS-LC-E " PC=" WS-PC-E.
            GENERATE DET-A.
            PERFORM SHOW-STATE.
            MOVE WS-LC TO WS-LC1.
-           DISPLAY "G1 S=" WS-S.
+           MOVE WS-S TO WS-S-E
+           DISPLAY "G1 S=" WS-S-E.
            IF WS-LC1 > 0 DISPLAY "G1 LC>0" ELSE DISPLAY "G1 LC=0".
            INITIATE R-ACT.
            PERFORM SHOW-STATE.
-           DISPLAY "I2 S=" WS-S.
+           MOVE WS-S TO WS-S-E
+           DISPLAY "I2 S=" WS-S-E.
            IF WS-LC = WS-LC1
                DISPLAY "I2 LC-KEPT"
            ELSE
@@ -100,16 +108,20 @@
            END-IF.
            GENERATE DET-A.
            PERFORM SHOW-STATE.
-           DISPLAY "G2 S=" WS-S.
+           MOVE WS-S TO WS-S-E
+           DISPLAY "G2 S=" WS-S-E.
            TERMINATE R-ACT.
            GENERATE DET-A.
            DISPLAY "AFTER-TERM".
            INITIATE R-ACT.
            PERFORM SHOW-STATE.
-           DISPLAY "I3 S=" WS-S " LC=" WS-LC.
+           MOVE WS-S TO WS-S-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "I3 S=" WS-S-E " LC=" WS-LC-E.
            GENERATE DET-A.
            PERFORM SHOW-STATE.
-           DISPLAY "G3 S=" WS-S.
+           MOVE WS-S TO WS-S-E
+           DISPLAY "G3 S=" WS-S-E.
            TERMINATE R-ACT.
            CLOSE RPT.
            DISPLAY "DONE".

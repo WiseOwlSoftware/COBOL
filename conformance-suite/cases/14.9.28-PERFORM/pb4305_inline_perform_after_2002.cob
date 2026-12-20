@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.28.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - The inline PERFORM format takes the
       *>   varying-phrase whole, AFTER phrases included (2002 Annex F.2
@@ -16,10 +15,14 @@
        WORKING-STORAGE SECTION.
        01 I PIC 9.
        01 J PIC 9.
+       01  I-E PIC X.
+       01  J-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2
                    AFTER J FROM 1 BY 1 UNTIL J > 2
-               DISPLAY I J
+               MOVE I TO I-E
+               MOVE J TO J-E
+               DISPLAY I-E J-E
            END-PERFORM
            STOP RUN.

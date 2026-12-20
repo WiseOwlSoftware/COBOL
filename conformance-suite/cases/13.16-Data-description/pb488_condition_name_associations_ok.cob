@@ -3,7 +3,6 @@
 *> rules: [SR-13.16.3-15, SR-13.16.3-24, SR-13.18.60.3-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB488 - THE OVER-REJECTION GUARD for the ISO 13.16.3 SR24 condition-name association screen.
       *> SR24 is an EXCLUSION list, so the hazard a screen for it creates is refusing legal COBOL, not

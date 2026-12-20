@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.44.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.44.2 SR3 - "The subject of a file description
       *> entry that specifies a REPORT clause may be referenced in the

@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: oo_override_final
-*> rules: [GR-11.7.4-2, FMT-11.7.2]
+*> rules: [GR-11.7.4-2, FMT-11.7.2, 2002-FMT-11.6.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.7.3 SR3/SR4a/GR3 + §2023:11.3 (OVERRIDE / IS FINAL — the attribute wave, DEVLOG 605):
       *> DOG overrides SPEAK with OVERRIDE IS FINAL (emits C# `sealed override`; virtual dispatch through an

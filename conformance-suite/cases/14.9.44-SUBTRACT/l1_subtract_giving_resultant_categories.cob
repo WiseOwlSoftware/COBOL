@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.44.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.44.3 SR4 (FORMAT 2) — "Identifier-3 shall reference
       *> a numeric data item or a numeric-edited data item."  BOTH
@@ -52,9 +51,11 @@
        WORKING-STORAGE SECTION.
        01 G  PIC 9(4).
        01 NE PIC ZZZ9.
+       01  G-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            SUBTRACT 1 FROM 20 GIVING G NE.
-           DISPLAY "G=" G
+           MOVE G TO G-E
+           DISPLAY "G=" G-E
            DISPLAY "NE=[" NE "]"
            STOP RUN.

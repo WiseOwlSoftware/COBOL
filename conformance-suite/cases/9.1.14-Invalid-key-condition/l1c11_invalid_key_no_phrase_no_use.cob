@@ -2,8 +2,8 @@
       *> id: l1c11_invalid_key_no_phrase_no_use
       *> rules: [GR-9.1.14-1, GR-9.1.14-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.1.14 1) and 4) — invalid key with no INVALID KEY phrase
       *>   and no applicable exception processing statement; phrase

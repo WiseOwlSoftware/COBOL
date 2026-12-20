@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2.2 GR2"}

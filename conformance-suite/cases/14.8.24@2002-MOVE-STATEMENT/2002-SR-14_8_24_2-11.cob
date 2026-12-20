@@ -22,9 +22,11 @@
            05 B PIC 9(5) VALUE 0.
            05 A PIC X(3) VALUE SPACES.
            05 D PIC X(3) VALUE "DDD".
+       01  B-E1 PIC ZZZZ9.
        PROCEDURE DIVISION.
            MOVE CORRESPONDING SRC TO DST
            DISPLAY A OF DST
-           DISPLAY B OF DST
+           MOVE B OF DST TO B-E1
+           DISPLAY B-E1
            DISPLAY D OF DST
            STOP RUN.

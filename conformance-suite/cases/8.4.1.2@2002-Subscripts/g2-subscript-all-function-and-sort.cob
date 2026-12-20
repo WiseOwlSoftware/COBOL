@@ -48,18 +48,28 @@
        01  C2 PIC X.
        01  N4 PIC 9.
        01  N5 PIC 9.
+       01  N2-E PIC Z9.
+       01  N1-E PIC X.
+       01  N3-E PIC X.
+       01  N4-E PIC X.
+       01  N5-E PIC X.
        PROCEDURE DIVISION.
            MOVE "4132" TO G.
            MOVE "cabfed" TO M.
            COMPUTE N2 = FUNCTION SUM (K (ALL)).
            COMPUTE N1 = FUNCTION MAX (K (ALL)).
            COMPUTE N3 = FUNCTION ORD-MIN (K (ALL)).
-           DISPLAY "A1 " N2 " " N1 " " N3.
+           MOVE N2 TO N2-E
+           MOVE N1 TO N1-E
+           MOVE N3 TO N3-E
+           DISPLAY "A1 " N2-E " " N1-E " " N3-E.
            MOVE FUNCTION MAX (E (ALL, ALL)) TO C1.
            COMPUTE N4 = FUNCTION ORD-MAX (E (ALL, ALL)).
            MOVE FUNCTION MIN (E (2, ALL)) TO C2.
            COMPUTE N5 = FUNCTION ORD-MIN (E (ALL, ALL)).
-           DISPLAY "A2 " C1 " " N4 " " C2 " " N5.
+           MOVE N4 TO N4-E
+           MOVE N5 TO N5-E
+           DISPLAY "A2 " C1 " " N4-E " " C2 " " N5-E.
            SORT E (2, ALL) ASCENDING KEY E.
            DISPLAY "A3 " M.
            SORT E (1, ALL) DESCENDING KEY E.

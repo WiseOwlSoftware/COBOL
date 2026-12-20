@@ -41,6 +41,7 @@
        01 FS PIC XX.
        01 RK PIC 9(4).
        01 DK PIC 9(4).
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RRF
@@ -62,8 +63,12 @@
            PERFORM VARYING RK FROM 1 BY 1 UNTIL RK > 5
                MOVE SPACES TO RR
                READ RRF
-                   INVALID KEY DISPLAY "READ-" RK " " FS
-                   NOT INVALID KEY DISPLAY "READ-" RK " " FS " " RR
+                   INVALID KEY
+                   MOVE RK TO RK-E
+                   DISPLAY "READ-" RK-E " " FS
+                   NOT INVALID KEY
+                   MOVE RK TO RK-E
+                   DISPLAY "READ-" RK-E " " FS " " RR
                END-READ
            END-PERFORM
            CLOSE RRF

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-17, GR-14.9.39.4-12, GR-14.9.39.4-13, FMT-14.9.39.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4231 — SET Format 7 with an `ADDRESS OF data-name-1` receiver takes ANY identifier as its sender
       *> identifier-6, a function-identifier included: §2023:14.9.39.2 Format 7 prints `SET { ADDRESS OF data-name-1 |

@@ -15,8 +15,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 D1 PIC 9(8).
+       01  D1-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE D1 = FUNCTION MOD(
                FUNCTION DATE-OF-INTEGER(1), 100000)
-           DISPLAY D1
+           MOVE D1 TO D1-E
+           DISPLAY D1-E
            STOP RUN.

@@ -174,6 +174,60 @@ internal sealed partial class OoEmitter
                 new ModuleType(a.Iface.ClrName)));
         })];
 
+    /// <summary>⛔ THE CLASS-INTERFACE ADAPTERS of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
+    /// k-th copy), <paramref name="self"/>, in one half. A class that inherits one method-name from two superclasses whose prototypes differ declares its own method of that
+    /// name, which conforms to each (§2002:11.2.2 SR7 and its NOTE: B's M returns X, C's returns Y, A's override returns a Z that inherits both; §2002:11.6.2 SR9, which
+    /// <c>OoConformance.ValidateMultipleInheritance</c> asks). C# gives the type one slot of that name, rooted in the method the emitted derivation reaches first, so a class
+    /// interface the type lists (<see cref="ClassInterfacesListedAt"/>, with every carried class's interface it extends) whose member returns another root's type
+    /// (<see cref="OverriddenRoot"/>, as <c>EmitClassInterfaces</c> declares it) has no implicit implementation: the type would not load. Each such member is
+    /// implemented explicitly here, with the member's own signature; its body calls the method a call on <c>this</c> names in the type
+    /// (<see cref="OoClassSymbol.SelfCallReach"/>), whose dispatch runs the object's override (§2023:8.4.3.8.4 GR1), and casts the result to the member's type, which SR9's
+    /// conformance makes an upcast at run time. An adapter is no COBOL method (§2023:6.2 "Anchoring").</summary>
+    private ImmutableArray<EmitMember> ClassInterfaceAdapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, bool factory)
+    {
+        var adapters = ImmutableArray.CreateBuilder<EmitMember>();
+        var seen = new HashSet<(string, ExternalizedMethodName)>();
+        foreach (var carried in ClassInterfacesListedAt(stack, position).SelectMany(c => c.Lineage().Where(a => ReferenceEquals(a, c) || a.IsCarried)))
+        {
+            string iface = factory ? NamingConvention.FactoryInterfaceName(carried.ClrName) : NamingConvention.ClassInterfaceName(carried.ClrName);
+            var declared = new HashSet<ExternalizedMethodName>();
+            foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
+            {
+                // the interface's member of this name is the first in lineage order, as EmitClassInterfaces declares it
+                if (!declared.Add(member.RosterKey) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.RosterKey))) continue;
+                var typed = OverriddenRoot(member);
+                if (stack.SelfCallReach(position, member.RosterKey, factory) is not { } slot || SlotRoot(stack, slot, factory) is not { Standard: StandardMethod.None } root
+                    || EmitTypeText.Same(ReturnTypeOf(root), ReturnTypeOf(typed))) continue;
+                var parameters = OoSignatureNodes.Parameters(b, member, null);
+                var (returns, nullability) = OoSignatureNodes.Return(typed);
+                var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, slot), slot.ClrName, slot), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
+                adapters.Add(b.Stamp(new MethodDecl(member.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
+                    new ModuleType(iface))));
+            }
+        }
+        return adapters.ToImmutable();
+    }
+
+    /// <summary>The classes whose class interfaces the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation lists: at 0 the class's own when
+    /// it is carried, and at every position the copies implemented there (<see cref="OoClassSymbol.CopiesImplementedAt"/>).</summary>
+    private static IEnumerable<OoClassSymbol> ClassInterfacesListedAt(OoClassSymbol stack, int position) =>
+        position == 0 && stack.IsCarried ? stack.CopiesImplementedAt(0).Prepend(stack) : stack.CopiesImplementedAt(position);
+
+    /// <summary>The root of the C# override chain of <paramref name="m"/>, a method of <paramref name="stack"/>'s emitted derivation: the method each override's base call
+    /// reaches (<see cref="Overrides"/>' rule: in a copy whenever a base call there reaches one, in a class's own type when the method overrides), until one overrides
+    /// nothing. C# implements an interface member through that root's signature.</summary>
+    private static OoMethodSymbol SlotRoot(OoClassSymbol stack, OoMethodSymbol m, bool factory)
+    {
+        var host = stack;
+        while (m.Standard is StandardMethod.None)
+        {
+            (host, int at) = host.DefinitionSite(m.Owner);
+            if ((at > 0 || m.OverrideOf is not null ? host.BaseCallReach(at, m.RosterKey, factory) : null) is not { } below) break;
+            m = below;
+        }
+        return m;
+    }
+
     /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of the class whose definitions it renders
     /// (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's superclass resolves the name to, and, in a class's own type, an override of each entry
     /// of its lineage where the class, as the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the signature of

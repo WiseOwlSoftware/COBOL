@@ -4,6 +4,9 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2023: equality of two quotients depends on the
+      *> implementor's native intermediate precision and function-result
+      *> scale (§2023:8.8.1.3).
       *> kb/Work PB3538 branch review finding R5-1: a ZERO operand
       *> carries its places like any other value. A function's
       *> returned value has the precision it is held at

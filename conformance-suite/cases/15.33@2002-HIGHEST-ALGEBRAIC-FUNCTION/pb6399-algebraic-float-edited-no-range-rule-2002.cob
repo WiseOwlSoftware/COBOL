@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-15.33.1, 2002-FMT-15.46.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6399 - §2002:15.33.3 RV1 (cite.py --check: OK): "The value returned is equal to the positive
       *> algebraic value of greatest magnitude that may be represented in argument-1", with no condition on the

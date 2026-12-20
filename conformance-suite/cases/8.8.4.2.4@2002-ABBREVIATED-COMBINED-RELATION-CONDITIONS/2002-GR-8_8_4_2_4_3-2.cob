@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.4.2.4.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.2.4.3 GR2 (Abbreviated combined relation
       *> conditions). An output test: the program must translate and run

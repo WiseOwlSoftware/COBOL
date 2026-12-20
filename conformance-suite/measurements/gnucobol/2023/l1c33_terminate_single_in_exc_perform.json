@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.46.3 SR3"}

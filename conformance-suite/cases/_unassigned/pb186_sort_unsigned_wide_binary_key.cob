@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB186SRTUW.
       *> kb/Work PB186 - A SORT key that is an UNSIGNED 16-byte binary

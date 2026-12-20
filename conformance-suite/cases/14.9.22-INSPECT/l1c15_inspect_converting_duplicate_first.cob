@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-23]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.22.4 GR23 — CONVERTING: a character repeated in
       *> the FROM operand is replaced per its FIRST occurrence.

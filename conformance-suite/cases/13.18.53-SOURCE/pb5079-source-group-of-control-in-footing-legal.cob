@@ -2,8 +2,8 @@
       *> id: pb5079-source-group-of-control-in-footing-legal
       *> rules: [SR-13.18.53.3-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.20.3 SR5 a: in a control footing SOURCE clauses must not reference "Group data items containing a
       *> control data item." (cite.py: OK). WS-G holds the control data item WS-KEY. COBOL-2002 and later carry no such rule.

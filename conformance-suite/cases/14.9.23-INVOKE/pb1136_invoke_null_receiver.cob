@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1136_invoke_null_receiver
-*> rules: [SR-14.9.23.3-1, SR-8.4.3.7.3-2, GR-14.9.23.4-5]
+*> rules: [SR-14.9.23.3-1, SR-8.4.3.7.3-2, GR-14.9.23.4-5, 2002-SR-8.4.2.7.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

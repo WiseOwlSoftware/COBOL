@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5,
+      *> nonstandard extensions outside the 2023 USAGE clause
+      *> (§2023:4.2.10).
       *> kb/Work PB5891 review R5-1 - a function's argument is still
       *> evaluated at the receiver's scale: a nested quotient in it
       *> keeps the receiver's fraction digits and the guard digits

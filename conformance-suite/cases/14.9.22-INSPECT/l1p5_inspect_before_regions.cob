@@ -2,8 +2,8 @@
       *> id: l1p5_inspect_before_regions
       *> rules: [GR-14.9.22.4-9]
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.22.4 GR9 a) b) — INSPECT eligibility regions: no
       *> phrase, a zero-length identifier-4, and the BEFORE phrase.
@@ -46,34 +46,45 @@
        01 X3    PIC X(4)  VALUE "AAXA".
        01 X4    PIC X(5)  VALUE "AAXAA".
        01 X5    PIC X(11) VALUE "A12C21D12EF".
+       01  N-E PIC Z9.
+       01  NA-E PIC Z9.
+       01  NB-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO N.
            INSPECT X1 TALLYING N FOR CHARACTERS.
-           DISPLAY "R1=" N.
+           MOVE N TO N-E
+           DISPLAY "R1=" N-E.
            MOVE "" TO DZ.
            MOVE 0 TO N.
            INSPECT X1 TALLYING N FOR CHARACTERS BEFORE INITIAL DZ.
-           DISPLAY "R2=" N.
+           MOVE N TO N-E
+           DISPLAY "R2=" N-E.
            MOVE 0 TO N.
            INSPECT X1 TALLYING N FOR CHARACTERS AFTER INITIAL DZ.
-           DISPLAY "R3=" N.
+           MOVE N TO N-E
+           DISPLAY "R3=" N-E.
            MOVE 0 TO N.
            INSPECT X2 TALLYING N FOR CHARACTERS BEFORE INITIAL "X".
-           DISPLAY "R4=" N.
+           MOVE N TO N-E
+           DISPLAY "R4=" N-E.
            MOVE 0 TO N.
            INSPECT X2 TALLYING N FOR CHARACTERS BEFORE INITIAL "Z".
-           DISPLAY "R5=" N.
+           MOVE N TO N-E
+           DISPLAY "R5=" N-E.
            INSPECT X3 REPLACING ALL "A" BY "X" BEFORE INITIAL "X".
            DISPLAY "R6=[" X3 "]".
            MOVE 0 TO NA.
            MOVE 0 TO NB.
            INSPECT X4 TALLYING NA FOR ALL "A" BEFORE INITIAL "X"
                                NB FOR ALL "A".
-           DISPLAY "R7=" NA " " NB.
+           MOVE NA TO NA-E
+           MOVE NB TO NB-E
+           DISPLAY "R7=" NA-E " " NB-E.
            MOVE 0 TO N.
            INSPECT BACKWARD X5 TALLYING N
                FOR CHARACTERS BEFORE INITIAL "12".
-           DISPLAY "R8=" N.
+           MOVE N TO N-E
+           DISPLAY "R8=" N-E.
            STOP RUN.
        END PROGRAM L1P5RGN.

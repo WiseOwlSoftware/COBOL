@@ -2,6 +2,7 @@
       *> id: pb5245_terminate_saved_next_group
       *> rules: [GR-13.18.37.4-4]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5245 - a saved absolute NEXT GROUP integer and the control footings TERMINATE produces. §2023:13.18.37.4 GR4a (cite.py: OK;

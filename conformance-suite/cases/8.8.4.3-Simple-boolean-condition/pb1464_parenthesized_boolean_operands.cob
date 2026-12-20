@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb1464_parenthesized_boolean_operands
-*> rules: [GR-8.8.4.3.4-1, GR-8.8.4.3.4-2, FMT-8.8.4.2.2, FMT-8.8.4.3.2]
+*> rules: [GR-8.8.4.3.4-1, GR-8.8.4.3.4-2, FMT-8.8.4.2.2, FMT-8.8.4.3.2, 2002-GR-8.8.4.1.2.3-1,
+*>    2002-GR-8.8.4.1.2.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1464. ISO 1989:2023 8.8.2: "a boolean expression enclosed in parentheses" is a boolean
       *> expression, and 8.8.4.2.1 says "The inclusion in parentheses of simple conditions does not change the

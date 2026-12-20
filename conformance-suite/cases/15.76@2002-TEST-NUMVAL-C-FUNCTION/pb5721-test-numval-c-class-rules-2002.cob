@@ -22,15 +22,20 @@
        01 NE  PIC $$9.99.
        01 CUR PIC XX VALUE "U1".
        01 T   PIC 9(3).
+       01  T-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1.5 TO NE
            MOVE FUNCTION TEST-NUMVAL-C(NE) TO T
-           DISPLAY "NE " T
+           MOVE T TO T-E
+           DISPLAY "NE " T-E
            MOVE FUNCTION TEST-NUMVAL-C(AE) TO T
-           DISPLAY "AE " T
+           MOVE T TO T-E
+           DISPLAY "AE " T-E
            MOVE FUNCTION TEST-NUMVAL-C("U1 12.5" "U1") TO T
-           DISPLAY "LIT " T
+           MOVE T TO T-E
+           DISPLAY "LIT " T-E
            MOVE FUNCTION TEST-NUMVAL-C("U1 12.5" CUR) TO T
-           DISPLAY "ITEM " T
+           MOVE T TO T-E
+           DISPLAY "ITEM " T-E
            STOP RUN.

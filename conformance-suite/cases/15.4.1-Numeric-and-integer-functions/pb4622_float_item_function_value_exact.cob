@@ -2,9 +2,11 @@
 *> id: pb4622_float_item_function_value_exact
 *> rules: [RV-15.4.1-1, RV-15.7.4-1, RV-15.42.4-1, RV-15.44.4-1, RV-15.49.4-1, RV-15.59.4-1, RV-15.61.4-1, RV-15.63.4-1, RV-15.77.4-1, RV-15.88.4-1, RV-15.60.4-1, RV-15.62.4-1, RV-15.76.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: values rest on the FLOAT-LONG representation and its conversion to fixed point, both implementor-defined (§2023:13.18.60.4 GR21).
       *> kb/Work PB4622 - a value-preserving function of a FLOAT ITEM returns the item's EXACT binary value.
       *>
       *> ISO 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value." (MIN: 15.63.4 r1,

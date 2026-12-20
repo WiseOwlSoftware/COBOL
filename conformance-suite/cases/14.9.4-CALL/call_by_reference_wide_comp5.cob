@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work R12 - a native fixed-point leaf crosses the CALL boundary in a cell of its OWN carrier
       *> type, so a BinaryCapacity item's full container range survives BY REFERENCE aliasing.
       *> Derived from ISO/IEC 1989:2023:

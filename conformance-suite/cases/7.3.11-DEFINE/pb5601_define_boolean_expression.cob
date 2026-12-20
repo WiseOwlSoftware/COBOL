@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.11.3-4, GR-7.3.11.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5601 - a boolean EXPRESSION as the DEFINE operand.
       *> §2023:7.3.11.2 prints boolean-expression-1 beside arithmetic-

@@ -38,23 +38,42 @@
        01 Q  PIC 99 VALUE 0.
        01 QT PIC 99 VALUE 0.
        01 S  PIC 9  VALUE 9.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  Q-E PIC Z9.
+       01  QT-E PIC Z9.
+       01  S-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MULTIPLY 1.5 BY A ROUNDED B
                ON SIZE ERROR DISPLAY "M1 SE"
-               NOT ON SIZE ERROR DISPLAY "M1 OK " A " " B
+               NOT ON SIZE ERROR
+               MOVE A TO A-E
+               MOVE B TO B-E
+               DISPLAY "M1 OK " A-E " " B-E
            END-MULTIPLY.
            MULTIPLY 2.5 BY 3 GIVING Q ROUNDED QT
                ON SIZE ERROR DISPLAY "M2 SE"
-               NOT ON SIZE ERROR DISPLAY "M2 OK " Q " " QT
+               NOT ON SIZE ERROR
+               MOVE Q TO Q-E
+               MOVE QT TO QT-E
+               DISPLAY "M2 OK " Q-E " " QT-E
            END-MULTIPLY.
            MULTIPLY 1.9 BY 5 GIVING S ROUNDED
-               ON SIZE ERROR DISPLAY "M2R SE " S
-               NOT ON SIZE ERROR DISPLAY "M2R NSE " S
+               ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M2R SE " S-E
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M2R NSE " S-E
            END-MULTIPLY.
            MULTIPLY 5 BY S
-               ON SIZE ERROR DISPLAY "M1S SE " S
-               NOT ON SIZE ERROR DISPLAY "M1S NSE " S
+               ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M1S SE " S-E
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "M1S NSE " S-E
            END-MULTIPLY.
            STOP RUN.
        END PROGRAM G2MUL03.

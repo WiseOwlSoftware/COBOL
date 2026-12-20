@@ -2,8 +2,8 @@
       *> id: pb5891-wide-exponent-power
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 refused 1 ** (X * X), a power with a wide
       *> exponent, in a sum on the SDIDI.

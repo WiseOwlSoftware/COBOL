@@ -1,0 +1,74 @@
+      *>--- conformance-case
+      *> id: 2002-GR-9_3_7_1_2-3
+      *> rules: [2002-GR-9.3.7.1.2-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *>---
+      *> §2002:9.3.7.1.2 GR3 (Conformance for object orientation). An
+      *> output test: the program must translate and run at 2002 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from written and run by the review pass of the
+      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
+      *> test WRONG: 14.8.35.2 SR10: a SET whose receiver is described
+      *> with an interface-name does not admit a universal object
+      *> reference as sender; SET O2 TO OU is invalid; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      * I2: TARGET INTERFACE; C CONFORMS TO IT BY SAME PIC AND USAGE
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. I2.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC X(5).
+       01 N PIC 9(3) USAGE DISPLAY.
+       PROCEDURE DIVISION USING P N.
+       END METHOD SHOW.
+       END INTERFACE I2.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. C INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE I2.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+           IMPLEMENTS I2.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 X PIC X(5).
+       01 Y PIC 9(3) USAGE DISPLAY.
+       PROCEDURE DIVISION USING X Y.
+           DISPLAY X
+           IF Y = 42
+               DISPLAY "N=042"
+           ELSE
+               DISPLAY "N BAD"
+           END-IF.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS C.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS C
+           INTERFACE I2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OC USAGE OBJECT REFERENCE C.
+       01 O2 USAGE OBJECT REFERENCE I2.
+       01 A PIC X(5) VALUE "HELLO".
+       01 N PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+           INVOKE C "New" RETURNING OC
+           SET O2 TO OC
+           INVOKE O2 "SHOW" USING A N
+           STOP RUN.
+       END PROGRAM MAINP.

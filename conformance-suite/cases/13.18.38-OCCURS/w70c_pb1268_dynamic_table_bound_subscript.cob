@@ -2,6 +2,7 @@
 *> id: w70c_pb1268_dynamic_table_bound_subscript
 *> rules: [GR-13.18.38.4-14]
 *> accept: {from: 2023}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

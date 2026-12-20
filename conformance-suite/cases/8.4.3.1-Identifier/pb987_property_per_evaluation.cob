@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb987_property_per_evaluation
-*> rules: [SR-8.4.3.1.3-8, GR-8.8.4.13-2]
+*> rules: [SR-8.4.3.1.3-8, GR-8.8.4.13-2, 2002-SR-8.4.2.1.2-8]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

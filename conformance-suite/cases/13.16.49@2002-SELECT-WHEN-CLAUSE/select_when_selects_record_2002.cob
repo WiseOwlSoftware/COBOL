@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: select_when_selects_record_2002
-*> rules: [2002-GR-13.16.49.3-3, 2002-SR-13.16.49.2-1, 2002-SR-13.16.49.2-2, 2002-SR-13.16.49.2-6]
+*> rules: [2002-GR-13.16.49.3-3, 2002-SR-13.16.49.2-1, 2002-SR-13.16.49.2-2, 2002-SR-13.16.49.2-6,
+*>    2002-GR-13.16.49.3-1]
 *> accept: [2002]
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> source-format: free

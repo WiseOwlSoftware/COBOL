@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5640. §2023:14.9.23.3 SR12: a bit identifier-3 or identifier-4 "shall be described such that it is aligned on a byte boundary and that
       *> subscripting and the leftmost position in a reference modification of that identifier consist of only fixed-point numeric literals or

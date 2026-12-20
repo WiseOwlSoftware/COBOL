@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4592, PB4729 (docs/CONFORMANCE.md DOC-A.1-123): under
       *> NATIVE arithmetic an intermediate past the 256-bit wide form
@@ -56,29 +55,39 @@
        01 A   PIC 9(20) VALUE 10000000000000000001.
        01 R   PIC S9(9).
        01 RV  PIC S9(9)V9(4).
+       01  R-E PIC +999999999.
+       01  RV-E PIC +999999999.9999.
        PROCEDURE DIVISION.
            COMPUTE R = (BIG * BIG * K3 * 1.0E0) ** 2 / (BIG * BIG * K3)
                        - BIG * BIG * K3
-           DISPLAY "W1    " R
+           MOVE R TO R-E
+           DISPLAY "W1    " R-E
            COMPUTE RV = (BIG * BIG * K3 + 1.0E-50) - BIG * BIG * K3
-           DISPLAY "W2    " RV
+           MOVE RV TO RV-E
+           DISPLAY "W2    " RV-E
            COMPUTE RV = (BIG * BIG * K3 + 1.0E-100) - BIG * BIG * K3
-           DISPLAY "E100  " RV
+           MOVE RV TO RV-E
+           DISPLAY "E100  " RV-E
            COMPUTE RV = (BIG * BIG * K3 + 0.5E0) ** 2
                        - (BIG * BIG * K3) ** 2 - BIG * BIG * K3
-           DISPLAY "PSQ   " RV
+           MOVE RV TO RV-E
+           DISPLAY "PSQ   " RV-E
            COMPUTE R = (BIG * BIG * K3 * BIG * BIG * K3 + 1.0E0)
                        - BIG * BIG * K3 * BIG * BIG * K3
-           DISPLAY "ADDF  " R
+           MOVE R TO R-E
+           DISPLAY "ADDF  " R-E
            COMPUTE R = (BIG * BIG * K3 * BIG * BIG * K3 + 1)
                        - BIG * BIG * K3 * BIG * BIG * K3
-           DISPLAY "ADDI  " R
+           MOVE R TO R-E
+           DISPLAY "ADDI  " R-E
            COMPUTE R = FUNCTION MOD (BIG * BIG * K3 * BIG * BIG * K3
                        + 1.0E0, 1000)
-           DISPLAY "MOD   " R
+           MOVE R TO R-E
+           DISPLAY "MOD   " R-E
            COMPUTE R = FUNCTION MOD (BIG * BIG * K3 * BIG * BIG * K3
                        + 1, 1000)
-           DISPLAY "MODI  " R
+           MOVE R TO R-E
+           DISPLAY "MODI  " R-E
            IF BIG * BIG * K3 * BIG * BIG * K3 + 1.0E-50
               > BIG * BIG * K3 * BIG * BIG * K3
               DISPLAY "REL   GT" ELSE DISPLAY "REL   NOT-GT".
@@ -87,19 +96,25 @@
               DISPLAY "RELI  GT" ELSE DISPLAY "RELI  NOT-GT".
            COMPUTE R = FUNCTION SUM (BIG * BIG * K3 * BIG * BIG * K3,
                        1, - (BIG * BIG * K3 * BIG * BIG * K3))
-           DISPLAY "SUMW  " R
+           MOVE R TO R-E
+           DISPLAY "SUMW  " R-E
            COMPUTE R = (BIG * BIG * K3) ** N8 / (BIG * BIG * K3) ** N7
                        - BIG * BIG * K3
-           DISPLAY "P8P7  " R
+           MOVE R TO R-E
+           DISPLAY "P8P7  " R-E
            COMPUTE R = ((BIG * BIG * K3) ** N40 + 1)
                        - (BIG * BIG * K3) ** N40
-           DISPLAY "P40   " R
+           MOVE R TO R-E
+           DISPLAY "P40   " R-E
            COMPUTE R = ((BIG * BIG * K3) ** N40 + 1.0E0)
                        - (BIG * BIG * K3) ** N40
-           DISPLAY "P40F  " R
+           MOVE R TO R-E
+           DISPLAY "P40F  " R-E
            COMPUTE R = A * A * A * A + 1 - A * A * A * A
-           DISPLAY "ABCD  " R
+           MOVE R TO R-E
+           DISPLAY "ABCD  " R-E
            COMPUTE R = A * A * A * A * 1.0E0 + 1 - A * A * A * A
-           DISPLAY "ABCDF " R
+           MOVE R TO R-E
+           DISPLAY "ABCDF " R-E
            STOP RUN.
        END PROGRAM PB4592EXACT.

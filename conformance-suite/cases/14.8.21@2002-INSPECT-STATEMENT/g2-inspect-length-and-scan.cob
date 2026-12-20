@@ -69,16 +69,22 @@
        01  T1 PIC 99 VALUE 0.
        01  T3 PIC 99 VALUE 0.
        01  T4 PIC 99 VALUE 0.
+       01  T-E PIC Z9.
+       01  T1-E PIC Z9.
+       01  T3-E PIC Z9.
+       01  T4-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT G TALLYING T FOR CHARACTERS
                    REPLACING CHARACTERS BY "Z".
-           DISPLAY "Z1=" T " [" G "]".
+           MOVE T TO T-E
+           DISPLAY "Z1=" T-E " [" G "]".
            MOVE 2 TO N.
            MOVE "AB" TO G.
            INSPECT G TALLYING T FOR CHARACTERS
                    REPLACING CHARACTERS BY "Z".
-           DISPLAY "Z2=" T " [" G "]".
+           MOVE T TO T-E
+           DISPLAY "Z2=" T-E " [" G "]".
            MOVE 5 TO HC.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
                MOVE "A" TO HE(I)
@@ -88,14 +94,18 @@
            INSPECT H TALLYING T FOR ALL "A"
                    REPLACING ALL "A" BY "B".
            MOVE 5 TO HC.
-           DISPLAY "S1=" T " [" H "]".
+           MOVE T TO T-E
+           DISPLAY "S1=" T-E " [" H "]".
            INSPECT S1 TALLYING T1 FOR CHARACTERS BEFORE INITIAL "12".
-           DISPLAY "L1=" T1.
+           MOVE T1 TO T1-E
+           DISPLAY "L1=" T1-E.
            INSPECT S2 REPLACING FIRST "AA" BY "XY".
            DISPLAY "L2=[" S2 "]".
            INSPECT S3 TALLYING T3 FOR ALL "AB"
                    REPLACING FIRST "A" BY "Q" AFTER INITIAL "B".
-           DISPLAY "L3=" T3 " [" S3 "]".
+           MOVE T3 TO T3-E
+           DISPLAY "L3=" T3-E " [" S3 "]".
            INSPECT S4 TALLYING T4 FOR LEADING "A".
-           DISPLAY "L4=" T4.
+           MOVE T4 TO T4-E
+           DISPLAY "L4=" T4-E.
            STOP RUN.

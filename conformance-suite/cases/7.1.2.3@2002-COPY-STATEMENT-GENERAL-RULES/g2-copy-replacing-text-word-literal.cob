@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> files: [G2CRTW.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR8 - "Each matched occurrence of pseudo-text-1,
       *> text-1, word-1, literal-3, or partial-word-1 in the library

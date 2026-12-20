@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.25.4 GR4 — EC-I-O-WARNING only explicitly on/off
       *> GR4: "The exception-name EC-I-O-WARNING may be turned on only

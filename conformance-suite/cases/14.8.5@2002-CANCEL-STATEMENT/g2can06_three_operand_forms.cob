@@ -62,10 +62,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        S1.
            ADD 1 TO CNT
-           DISPLAY "A=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "A=" CNT-E
            GOBACK.
        END PROGRAM G2CN6A.
        IDENTIFICATION DIVISION.
@@ -73,10 +75,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        S1.
            ADD 1 TO CNT
-           DISPLAY "B=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "B=" CNT-E
            GOBACK.
        END PROGRAM G2CN6B.
        IDENTIFICATION DIVISION.
@@ -84,9 +88,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        S1.
            ADD 1 TO CNT
-           DISPLAY "C=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "C=" CNT-E
            GOBACK.
        END PROGRAM G2CN6C.

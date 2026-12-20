@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6905 - ISO 2023 13.18.27.4 GR2: "A statement in a program
       *>   contained directly or indirectly within a program that
@@ -49,14 +48,22 @@
        END PROGRAM PB6905INP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6905IN2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        Q-PARA.
-           DISPLAY G-X.
+           MOVE G-X TO G-X-E
+           DISPLAY G-X-E.
        END PROGRAM PB6905IN2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6905INB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        B-PARA.
-           DISPLAY G-B.
+           MOVE G-B TO G-B-E
+           DISPLAY G-B-E.
        END PROGRAM PB6905INB.
        END PROGRAM PB6905OUT.

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.18.2 / §2023:14.9.18.4 GR3 — GOBACK … WITH {ERROR|NORMAL} STATUS [id|lit] (COBOL-2023: annex
       *> item 32 adds to GOBACK the same status phrase STOP allows). In a main program a GOBACK operates as a

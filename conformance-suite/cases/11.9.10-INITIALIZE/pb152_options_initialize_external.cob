@@ -33,7 +33,6 @@
        01 CT IS EXTERNAL CONSTANT RECORD TYPE CTT.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "E=[" E "]".
            DISPLAY "P=[" P "]".
            DISPLAY "CTK=[" CT-K IN CT "]".
            STOP RUN.

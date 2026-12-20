@@ -24,6 +24,7 @@
        01  R1 PIC 9V9(6).
        01  R2 PIC 9V9(6).
        01  N  PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R1 = FUNCTION RANDOM (5).
@@ -32,5 +33,6 @@
            COMPUTE R2 = FUNCTION RANDOM ().
            IF R1 = R2 DISPLAY "SAME" ELSE DISPLAY "DIFFERENT".
            COMPUTE N = FUNCTION LENGTH (FUNCTION CURRENT-DATE ()).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

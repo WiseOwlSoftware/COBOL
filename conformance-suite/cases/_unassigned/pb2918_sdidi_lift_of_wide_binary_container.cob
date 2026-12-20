@@ -2,6 +2,7 @@
 *> id: pb2918_sdidi_lift_of_wide_binary_container
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

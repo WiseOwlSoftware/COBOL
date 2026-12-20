@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.38.2-8, 2002-SR-8.3.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.38.2 SR8: "If the symbol ',' or the symbol '.' is
       *> the last symbol of character-string-1, the PICTURE clause shall

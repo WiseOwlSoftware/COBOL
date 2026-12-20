@@ -7,6 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: NX digits per national character (§2023:8.3.3.5.3 SR5) and DISPLAY of national/bit data (14.9.11.4 GR1) are implementor-defined (§2023:8.3.3.5.3 SR5).
       *> ISO 8.3.3.5.2 Format 2 (hexadecimal-national, NX"...") and 8.3.3.4.2
       *> Format 2 (hexadecimal-boolean, BX"...") had NO lexer rule at all
       *> (fix-queue R03). The lexer's own comment said so: "NX"..." (hex

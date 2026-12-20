@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.3 SR6 — the two §2023:8.8.4 sub-forms that need a
       *> carrier the one-table breadth golden cannot supply: the simple
@@ -19,6 +18,7 @@
              10 WS-B PIC 1.
        01 WS-N PIC 9 VALUE 0.
        01 WS-ARG PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE B"0" TO WS-B (1).
@@ -33,7 +33,8 @@
                AT END DISPLAY "B1=ATEND"
                WHEN WS-B(IX)
                    SET WS-N TO IX
-                   DISPLAY "B1=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "B1=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.3.4 GR2: NOT reverses it — true at occurrence 1.
            SET IX TO 1.
@@ -41,7 +42,8 @@
                AT END DISPLAY "B2=ATEND"
                WHEN NOT WS-B(IX)
                    SET WS-N TO IX
-                   DISPLAY "B2=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "B2=" WS-N-E
            END-SEARCH.
            CALL "L1SRWBOS" AS NESTED USING OMITTED.
            CALL "L1SRWBOS" AS NESTED USING WS-ARG.
@@ -53,6 +55,7 @@
        01 WS-U.
           05 WS-Z PIC 9 OCCURS 3 TIMES INDEXED BY JX.
        01 WS-M PIC 9 VALUE 0.
+       01  WS-M-E PIC X.
        LINKAGE SECTION.
        01 L-Q PIC 9.
        PROCEDURE DIVISION USING OPTIONAL L-Q.
@@ -70,7 +73,8 @@
                AT END DISPLAY "OM=ATEND"
                WHEN L-Q IS OMITTED
                    SET WS-M TO JX
-                   DISPLAY "OM=" WS-M
+                   MOVE WS-M TO WS-M-E
+                   DISPLAY "OM=" WS-M-E
            END-SEARCH.
            GOBACK.
        END PROGRAM L1SRWBOS.

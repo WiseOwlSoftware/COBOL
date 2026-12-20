@@ -2,6 +2,7 @@
       *> id: pb6042_nan_argument_is_not_a_domain_breach
       *> rules: [GR-14.6.13.2-3, RV-15.59.4-1, AR-15.84.3-2]
       *> accept: {from: 2014}
+      *> requires: [A.3-17, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

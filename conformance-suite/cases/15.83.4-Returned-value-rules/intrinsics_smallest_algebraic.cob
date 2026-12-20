@@ -2,8 +2,8 @@
 *> id: intrinsics_smallest_algebraic
 *> rules: [RV-15.83.4-2, AR-15.83.3-1, FMT-15.83.2]
 *> accept: {from: 2023}
+*> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.83 SMALLEST-ALGEBRAIC — the smallest positive value that may increment argument-1 (P11 Step 7
       *> golden; the function itself was already a compile-time PICTURE fold via BindAlgebraicFold). Values from
@@ -18,10 +18,15 @@
        01 X-FRAC  PIC 99V9(3).
        01 X-PSCL  PIC S9PP.
        01 X-BC    USAGE BINARY-CHAR UNSIGNED.
+       01 R       PIC 999.999.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "SA-INT=" FUNCTION SMALLEST-ALGEBRAIC(X-INT)
-           DISPLAY "SA-FRAC=" FUNCTION SMALLEST-ALGEBRAIC(X-FRAC)
-           DISPLAY "SA-PSCL=" FUNCTION SMALLEST-ALGEBRAIC(X-PSCL)
-           DISPLAY "SA-BC=" FUNCTION SMALLEST-ALGEBRAIC(X-BC)
+           MOVE FUNCTION SMALLEST-ALGEBRAIC(X-INT) TO R
+           DISPLAY "SA-INT=" R
+           MOVE FUNCTION SMALLEST-ALGEBRAIC(X-FRAC) TO R
+           DISPLAY "SA-FRAC=" R
+           MOVE FUNCTION SMALLEST-ALGEBRAIC(X-PSCL) TO R
+           DISPLAY "SA-PSCL=" R
+           MOVE FUNCTION SMALLEST-ALGEBRAIC(X-BC) TO R
+           DISPLAY "SA-BC=" R
            STOP RUN.

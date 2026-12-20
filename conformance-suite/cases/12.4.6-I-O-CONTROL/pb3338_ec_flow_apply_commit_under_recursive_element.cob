@@ -2,8 +2,8 @@
 *> id: pb3338_ec_flow_apply_commit_under_recursive_element
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3338, review finding w1154a R1-2 - the COMPILED path of ISO 12.4.6.3.4 GR3: "If a runtime element that
 *> contains an APPLY COMMIT clause is attempted to be activated under the control of a recursive runtime element, then

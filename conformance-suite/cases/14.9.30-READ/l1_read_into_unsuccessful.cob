@@ -2,8 +2,8 @@
       *> id: l1_read_into_unsuccessful
       *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR5 — "If the execution of a READ statement with
       *> the INTO phrase is unsuccessful, the content of the data item

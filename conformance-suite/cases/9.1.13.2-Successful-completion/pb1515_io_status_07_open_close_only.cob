@@ -5,6 +5,7 @@
       *>    GR-9.1.13.6-5, GR-9.1.13.7-1, GR-9.1.13.7-2, GR-9.1.13.7-6,
       *>    GR-14.9.49.4-6, DOC-A.1-103]
       *> accept: {from: 85}
+      *> requires: [A.3-28, A.3-29, A.3-30, A.3-33]
       *> source-format: fixed
       *> portable: unverified
       *>---

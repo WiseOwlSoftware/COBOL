@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.12.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.12.2 SR4 - "The two operands in a range-expression
       *> shall be of the same class and shall not be of class boolean,

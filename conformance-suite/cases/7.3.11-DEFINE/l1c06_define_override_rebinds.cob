@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.11.4-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.11.4 GR3 DEFINE directive — OVERRIDE unconditionally
       *>   rebinds the compilation variable

@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ALL literal in a relation, from 2002. §2002:8.3.1.2.5.3 GR2b
       *> repeats a figurative constant specified "in association with a

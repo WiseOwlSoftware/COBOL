@@ -2,6 +2,7 @@
 *> id: pb3365_search_nested_dynamic_table
 *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, GR-14.9.37.4-1]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -48,6 +49,9 @@
        01 J PIC 9 VALUE 0.
        01 K PIC 9.
        01 T PIC S9 SIGN IS LEADING SEPARATE.
+01  K-E PIC X.
+01  J-E PIC X.
+01  T-E PIC +9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "A" TO EP(1, 1)
@@ -70,14 +74,17 @@
                AT END DISPLAY "S1 END"
                WHEN EP(I, EX) = "C"
                    SET K TO EX
-                   DISPLAY "S1 FOUND " K " J=" J
+                   MOVE K TO K-E
+                   MOVE J TO J-E
+                   DISPLAY "S1 FOUND " K-E " J=" J-E
            END-SEARCH
            SET EX TO 1
            SEARCH EP
                AT END DISPLAY "S2 END"
                WHEN EP(I, EX) = "C"
                    SET K TO EX
-                   DISPLAY "S2 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S2 FOUND " K-E
            END-SEARCH
            MOVE 3 TO I
            SET EX TO 1
@@ -85,7 +92,8 @@
                AT END DISPLAY "S3 END"
                WHEN EP(I, EX) = "S"
                    SET K TO EX
-                   DISPLAY "S3 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S3 FOUND " K-E
            END-SEARCH
            MOVE 2 TO I
            SET EX TO 1
@@ -93,28 +101,32 @@
                AT END DISPLAY "S4 END"
                WHEN EP(I, EX) = "C"
                    SET K TO EX
-                   DISPLAY "S4 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S4 FOUND " K-E
            END-SEARCH
            SET EX TO 1
            SEARCH EP
                AT END DISPLAY "S5 END"
                WHEN EP(I, EX) = SPACE
                    SET K TO EX
-                   DISPLAY "S5 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S5 FOUND " K-E
            END-SEARCH
            MOVE 3 TO I
            SEARCH ALL EQ
                AT END DISPLAY "S6 END"
                WHEN EQ(I, QX) = "D"
                    SET K TO QX
-                   DISPLAY "S6 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S6 FOUND " K-E
            END-SEARCH
            MOVE 2 TO I
            SEARCH ALL EQ(I)
                AT END DISPLAY "S7 END"
                WHEN EQ(I, QX) = "D"
                    SET K TO QX
-                   DISPLAY "S7 FOUND " K
+                   MOVE K TO K-E
+                   DISPLAY "S7 FOUND " K-E
            END-SEARCH
            MOVE 1 TO I
            SET EX TO 1
@@ -129,23 +141,32 @@
                AT END DISPLAY "S8 END3"
                WHEN EP(I, EX) = "R"
                    SET K TO EX
-                   DISPLAY "S8 FOUND3 " K
+                   MOVE K TO K-E
+                   DISPLAY "S8 FOUND3 " K-E
            END-SEARCH
            PERFORM VARYING T FROM 3 BY -2 UNTIL T < 1
                SET EX TO 1
                SEARCH EP
-                   AT END DISPLAY "S9 END T=" T
+                   AT END
+                   MOVE T TO T-E
+                   DISPLAY "S9 END T=" T-E
                    WHEN EP(FUNCTION INTEGER(T), EX) = "S"
                        SET K TO EX
-                       DISPLAY "S9 FOUND " K " T=" T
+                       MOVE K TO K-E
+                       MOVE T TO T-E
+                       DISPLAY "S9 FOUND " K-E " T=" T-E
                END-SEARCH
            END-PERFORM
            PERFORM VARYING T FROM 3 BY -1 UNTIL T < 2
                SEARCH ALL EQ
-                   AT END DISPLAY "S10 END T=" T
+                   AT END
+                   MOVE T TO T-E
+                   DISPLAY "S10 END T=" T-E
                    WHEN EQ(FUNCTION INTEGER(T), QX) = "D"
                        SET K TO QX
-                       DISPLAY "S10 FOUND " K " T=" T
+                       MOVE K TO K-E
+                       MOVE T TO T-E
+                       DISPLAY "S10 FOUND " K-E " T=" T-E
                END-SEARCH
            END-PERFORM
            STOP RUN.

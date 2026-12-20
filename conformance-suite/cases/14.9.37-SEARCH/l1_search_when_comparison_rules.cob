@@ -2,8 +2,8 @@
       *> id: l1_search_when_comparison_rules
       *> rules: [GR-14.9.37.4-2]
       *> accept: {from: 2023}
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR2 — "The comparison associated with each WHEN
       *> phrase is executed in accordance with the rules specified for
@@ -33,6 +33,7 @@
              10 WS-K PIC 9(2).
                 88 WS-K-IS-FIVE VALUE 5.
        01 WS-R PIC 9 VALUE 0.
+       01  WS-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 7 TO WS-NB (1).
@@ -53,27 +54,31 @@
                AT END DISPLAY "N1=ATEND"
                WHEN WS-NB(IX) = 1
                    SET WS-R TO IX
-                   DISPLAY "N1=" WS-R
+                   MOVE WS-R TO WS-R-E
+                   DISPLAY "N1=" WS-R-E
            END-SEARCH.
            SET IX TO 1.
            SEARCH WS-E
                AT END DISPLAY "A1=ATEND"
                WHEN WS-A(IX) = "ZZ"
                    SET WS-R TO IX
-                   DISPLAY "A1=" WS-R
+                   MOVE WS-R TO WS-R-E
+                   DISPLAY "A1=" WS-R-E
            END-SEARCH.
            SET KX TO 1.
            SEARCH ALL WS-KE
                AT END DISPLAY "K1=ATEND"
                WHEN WS-K(KX) = 5
                    SET WS-R TO KX
-                   DISPLAY "K1=" WS-R
+                   MOVE WS-R TO WS-R-E
+                   DISPLAY "K1=" WS-R-E
            END-SEARCH.
            SET KX TO 1.
            SEARCH ALL WS-KE
                AT END DISPLAY "K2=ATEND"
                WHEN WS-K-IS-FIVE (KX)
                    SET WS-R TO KX
-                   DISPLAY "K2=" WS-R
+                   MOVE WS-R TO WS-R-E
+                   DISPLAY "K2=" WS-R-E
            END-SEARCH.
            STOP RUN.

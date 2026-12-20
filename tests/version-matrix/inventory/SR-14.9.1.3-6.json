@@ -3,7 +3,7 @@
  "rule-digest": "d604c38bb519",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
- "test-ref": "conformance:cases/14.9.1-ACCEPT/pb139-accept-vlg",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/pb139-accept-vlg; conformance:cases/14.9.1-ACCEPT/SR-14_9_1_3-6",
  "editions": "2002,2014,2023",
  "notes": "LANDED (kb/Work PB139): both formats screen a variable-length group receiver with COBOL1691 through the ONE predicate (ReferenceResolver.HasVariableLengthSubordinate - the same one CALL SR12 and the PB124 function-argument screens ask).",
  "restricts": "yes",

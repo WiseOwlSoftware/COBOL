@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' unknown", "cause": "gnucobol-nonconformance", "citation": "§2023:15.18.4 RV4"}

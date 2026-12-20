@@ -18,10 +18,16 @@
           05 TROW OCCURS 2 TIMES.
              10 TCOLM OCCURS 3 TIMES.
                 15 TCELL PIC 9.
+       01  TCELL-E1 PIC X.
+       01  TCELL-E2 PIC X.
+       01  TCELL-E3 PIC X.
        PROCEDURE DIVISION.
            MOVE ZERO TO TBL
            MOVE 5 TO TCELL (2, 3)
            MOVE 7 TO TCELL (1, 1)
-           DISPLAY TCELL (2, 3) TCELL (1, 1)
-           DISPLAY TCELL (1, 2)
+           MOVE TCELL (2, 3) TO TCELL-E1
+           MOVE TCELL (1, 1) TO TCELL-E2
+           DISPLAY TCELL-E1 TCELL-E2
+           MOVE TCELL (1, 2) TO TCELL-E3
+           DISPLAY TCELL-E3
            STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.38.4 GR7: "Data-name-2 shall contain a message tag that identifies a requestor run unit that was
       *> received by the current run unit via a RECEIVE statement and has not yet been responded to by a SEND

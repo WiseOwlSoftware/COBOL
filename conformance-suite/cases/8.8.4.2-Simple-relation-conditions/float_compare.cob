@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.2.1-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTCMP.

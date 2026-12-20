@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
        01  WS-STAT PIC XX.
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT RFILE
            MOVE 2 TO WS-KEY
@@ -39,15 +40,21 @@
            OPEN INPUT RFILE
            READ RFILE NEXT
                AT END DISPLAY "EOF1 " WS-STAT
-               NOT AT END DISPLAY WS-KEY " " RREC
+               NOT AT END
+               MOVE WS-KEY TO WS-KEY-E
+               DISPLAY WS-KEY-E " " RREC
            END-READ
            READ RFILE NEXT
                AT END DISPLAY "EOF2 " WS-STAT
-               NOT AT END DISPLAY WS-KEY " " RREC
+               NOT AT END
+               MOVE WS-KEY TO WS-KEY-E
+               DISPLAY WS-KEY-E " " RREC
            END-READ
            READ RFILE NEXT
                AT END DISPLAY "EOF3 " WS-STAT
-               NOT AT END DISPLAY WS-KEY " " RREC
+               NOT AT END
+               MOVE WS-KEY TO WS-KEY-E
+               DISPLAY WS-KEY-E " " RREC
            END-READ
            CLOSE RFILE
            STOP RUN.

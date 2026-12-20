@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4512NL.

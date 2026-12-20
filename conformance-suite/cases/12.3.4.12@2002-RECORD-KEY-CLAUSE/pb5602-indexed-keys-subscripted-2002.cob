@@ -4,7 +4,6 @@
 *>    2002-SR-12.3.4.5.2-6, 2002-SR-12.3.4.7.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the RECORD KEY and ALTERNATE RECORD KEY clauses take a subscripted data-name.
       *> §2002:12.3.4.12.2 SR1 ("Data-name-1 and data-name-2 may be qualified") and §2002:12.3.4.5.2 SR1 say only that

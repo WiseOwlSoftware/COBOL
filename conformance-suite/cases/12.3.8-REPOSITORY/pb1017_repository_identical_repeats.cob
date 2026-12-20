@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1017_repository_identical_repeats
-      *> rules: [SR-12.3.8.3-1]
+      *> rules: [SR-12.3.8.3-1, 2002-SR-12.2.7.2-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -45,8 +45,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N = MAX(3 5).
-           DISPLAY "MAX " N.
+           MOVE N TO N-E
+           DISPLAY "MAX " N-E.
            STOP RUN.
        END PROGRAM PB1017OK.

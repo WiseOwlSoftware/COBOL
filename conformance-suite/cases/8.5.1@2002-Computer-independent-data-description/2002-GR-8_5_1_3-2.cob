@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: GnuCOBOL's 04 is wrong (a PIC N(2) item has 2
+      *> national character positions whatever its content), but the
+      *> test as a whole rests on implementor choices: how many hex
+      *> digits of NX"D83DDE00" make one national character (8.3.1.2.4.2
+      *> SR5) and that the national set is UTF-16 (8.5.1.3 applies 'when
+      *> ISO/IEC 10646 is chosen'); under a 8-digit implementor NX"D83D"
+      *> is not even legal. Withdraw.
       *> §2002:8.5.1.3 GR2 (Computer independent data description). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

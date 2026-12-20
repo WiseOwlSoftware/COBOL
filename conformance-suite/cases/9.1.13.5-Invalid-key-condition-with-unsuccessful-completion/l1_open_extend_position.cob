@@ -3,8 +3,8 @@
       *> rules: [GR-9.1.13.5-1, GR-14.9.27.4-15, GR-14.9.51.4-17,
       *>    GR-14.9.51.4-18, GR-14.9.51.4-30, GR-14.9.51.4-38]
       *> accept: [2002, 2023]
+      *> requires: [A.3-34]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR15 — "When the EXTEND phrase is specified,
       *> the OPEN statement positions the file immediately after the
@@ -85,6 +85,8 @@
        01 ST-D PIC XX.
        01 ST-S PIC XX.
        01 ST-X PIC XX.
+       01  RKS-E PIC ZZZ9.
+       01  RKD-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ---- sequential ------------------------------------------
@@ -123,15 +125,19 @@
            DISPLAY "REXT=" ST-S
            MOVE "REL005" TO S-VAL
            WRITE S-REC
-           DISPLAY "RW=" ST-S " RK=" RKS
+           MOVE RKS TO RKS-E
+           DISPLAY "RW=" ST-S " RK=" RKS-E
            CLOSE FRS
            OPEN INPUT FRD
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D1=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D1=" RKD-E " " D-VAL
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D2=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D2=" RKD-E " " D-VAL
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D3=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D3=" RKD-E " " D-VAL
            CLOSE FRD
       *> ---- indexed ---------------------------------------------
            OPEN OUTPUT FXS

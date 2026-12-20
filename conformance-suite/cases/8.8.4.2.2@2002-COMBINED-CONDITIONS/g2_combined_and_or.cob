@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.8.4.2.2.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.2.2.1 - condition-1 {AND | OR} condition-2 ...
       *> (the format has no quotable four-word line; rendered PDF p157

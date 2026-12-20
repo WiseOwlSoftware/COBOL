@@ -1,0 +1,1 @@
+           MOVE WS-STR(WS-POS:1) TO WS-OUT

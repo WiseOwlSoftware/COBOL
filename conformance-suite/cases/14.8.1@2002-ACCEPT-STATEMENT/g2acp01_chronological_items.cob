@@ -85,16 +85,24 @@
        01  EXP7         PIC 9(7).
        01  EXPW         PIC 9.
        01  TRIES        PIC 99 VALUE 0.
+       01  D8A-E PIC ZZZZZZZ9.
+       01  D8-E PIC ZZZZZZZ9.
+       01  EXPW-E PIC X.
+       01  EXP5-E PIC ZZZZ9.
+       01  EXP7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        P0.
            PERFORM CAPTURE WITH TEST AFTER
                UNTIL D8A = D8 OR TRIES > 5.
            IF D8A NOT = D8
-               DISPLAY "CLOCK UNSTABLE " D8A " " D8
+               MOVE D8A TO D8A-E
+               MOVE D8 TO D8-E
+               DISPLAY "CLOCK UNSTABLE " D8A-E " " D8-E
            END-IF.
            COMPUTE EXPW = FUNCTION MOD
                (FUNCTION INTEGER-OF-DATE (20261116) - 1, 7) + 1.
-           DISPLAY "ORACLE 2026-11-16 IS DAY " EXPW.
+           MOVE EXPW TO EXPW-E
+           DISPLAY "ORACLE 2026-11-16 IS DAY " EXPW-E.
       *> GR8
            IF G8 IS NUMERIC AND M2 >= 1 AND M2 <= 12
               AND DD2 >= 1 AND DD2 <= 31 AND G8 = CD21 (1:8)
@@ -138,7 +146,8 @@
               AND DDD >= 1 AND DDD <= 366
                DISPLAY "GR9 DAY: 5 DIGITS = YYDDD"
            ELSE
-               DISPLAY "GR9 WRONG [" G5 "] " EXP5
+               MOVE EXP5 TO EXP5-E
+               DISPLAY "GR9 WRONG [" G5 "] " EXP5-E
            END-IF.
            IF DX7 (1:5) = G5 AND DX7 (6:2) = SPACES
                DISPLAY "GR9 INTO X(7): YYDDD THEN 2 SPACES"
@@ -151,7 +160,8 @@
               AND D7 = FUNCTION DAY-OF-INTEGER (N-TODAY)
                DISPLAY "GR10 DAY YYYYDDD: 7 DIGITS = YYYYDDD"
            ELSE
-               DISPLAY "GR10 WRONG [" G7 "] " EXP7
+               MOVE EXP7 TO EXP7-E
+               DISPLAY "GR10 WRONG [" G7 "] " EXP7-E
            END-IF.
            IF DX9 (1:7) = G7 AND DX9 (8:2) = SPACES
                DISPLAY "GR10 INTO X(9): YYYYDDD THEN 2 SPACES"
@@ -163,7 +173,8 @@
            IF GW IS NUMERIC AND DW = EXPW AND DW >= 1 AND DW <= 7
                DISPLAY "GR12 DAY-OF-WEEK: 1 DIGIT, 1 = MONDAY"
            ELSE
-               DISPLAY "GR12 WRONG [" GW "] " EXPW
+               MOVE EXPW TO EXPW-E
+               DISPLAY "GR12 WRONG [" GW "] " EXPW-E
            END-IF.
            IF DWX (1:1) = GW AND DWX (2:2) = SPACES
               AND GW99 (1:1) = "0" AND GW99 (2:1) = GW

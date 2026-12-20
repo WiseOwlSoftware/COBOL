@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c30_full_alphabet_in_ordinals
-*> rules: [SR-12.3.7.3-14, SR-12.3.7.3-17]
+*> rules: [SR-12.3.7.3-14, SR-12.3.7.3-17, 2002-SR-12.2.6.2-17]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

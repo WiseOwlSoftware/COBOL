@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.14-L2.2, GR-14.6.13.1.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1120 - ISO 14.6.13.1.4 3): the second WRITE completes with status 02 (duplicate alternate
       *>   key), EC-I-O-WARNING is on, the USE declarative runs, and "the imperative-statement in

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.58.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> level-88 condition-names inside a TYPEDEF (data-model D17 inc 3; ISO 13.18.58.4 GR1 - the 88s are PART of
       *> the type). Each TYPE reference clones its OWN copy of the condition-names, testing / SETting its own storage;

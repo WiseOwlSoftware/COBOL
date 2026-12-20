@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5702-annex-d-roman-numeral-is-not-folded-2002
-*> rules: [GR-8.1.3.2-4]
+*> rules: [GR-8.1.3.2-4, 2002-GR-8.1.2.1-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

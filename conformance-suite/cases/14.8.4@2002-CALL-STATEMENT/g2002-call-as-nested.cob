@@ -32,31 +32,39 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 5.
        01 M PIC X(4) VALUE "MMMM".
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "G2CAL03D" AS NESTED USING BY CONTENT N BY REFERENCE M
-           DISPLAY "N=" N " M=" M
+           MOVE N TO N-E
+           DISPLAY "N=" N-E " M=" M
            CALL "G2CAL03C" AS NESTED USING BY CONTENT (N + 1)
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CAL03C IS COMMON PROGRAM.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  P-E PIC ZZZ9.
        LINKAGE SECTION.
        01 P PIC 9(4).
        PROCEDURE DIVISION USING P.
        MAIN.
-           DISPLAY "C GOT " P
+           MOVE P TO P-E
+           DISPLAY "C GOT " P-E
            GOBACK.
        END PROGRAM G2CAL03C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CAL03D.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  P-E PIC ZZZ9.
        LINKAGE SECTION.
        01 P PIC 9(4).
        01 Q PIC X(4).
        PROCEDURE DIVISION USING P Q.
        MAIN.
-           DISPLAY "D GOT " P " " Q
+           MOVE P TO P-E
+           DISPLAY "D GOT " P-E " " Q
            ADD 1 TO P
            MOVE "DDDD" TO Q
            CALL "G2CAL03C" AS NESTED USING BY CONTENT 42

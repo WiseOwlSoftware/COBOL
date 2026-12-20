@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1498 - ISO 9.3.8.2.3: "If the description of the
       *> returning item of a method in interface-1 directly or indirectly

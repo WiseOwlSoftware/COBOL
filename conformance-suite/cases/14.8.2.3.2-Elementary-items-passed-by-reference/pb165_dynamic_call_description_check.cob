@@ -4,7 +4,6 @@
       *>    GR-14.9.4.4-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB165 - the DYNAMIC Format-1 CALL checks an argument
       *> against the activated program's formal parameter.

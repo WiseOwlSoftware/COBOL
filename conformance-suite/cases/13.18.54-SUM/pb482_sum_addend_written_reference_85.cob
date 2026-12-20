@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb482_sum_addend_written_reference_85
-      *> rules: [SR-13.18.54.3-5, SR-13.18.54.3-7]
+      *> rules: [SR-13.18.54.3-5, SR-13.18.54.3-7, 2002-SR-13.16.52.2-6]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -65,6 +65,7 @@
        01 EOF-SW    PIC 9    VALUE 0.
        01 NDIG      PIC 99   VALUE 0.
        01 DIGIT-BUF PIC X(20) VALUE SPACES.
+       01  NDIG-E PIC Z9.
        REPORT SECTION.
        RD R-1 CONTROL IS FINAL
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 3
@@ -106,5 +107,6 @@
            END-PERFORM.
            CLOSE RDR.
            DISPLAY "DIGITS=" DIGIT-BUF.
-           DISPLAY "NDIG=" NDIG.
+           MOVE NDIG TO NDIG-E
+           DISPLAY "NDIG=" NDIG-E.
            STOP RUN.

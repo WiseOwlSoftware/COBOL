@@ -3,7 +3,6 @@
 *> rules: [2002-GR-13.16.41.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5578 - the size of a record holding a variable-occurrence table, at COBOL-2002.
 *> THE RULE (cite.py --check, each OK):

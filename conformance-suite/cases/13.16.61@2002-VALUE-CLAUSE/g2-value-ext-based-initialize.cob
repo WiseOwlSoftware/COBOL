@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.61.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.3 GR4 legs a) and b), showing ONLY content the
       *> 2002 text defines. GR4 closes: "the values of other data items

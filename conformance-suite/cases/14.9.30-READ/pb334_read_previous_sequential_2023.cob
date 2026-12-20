@@ -2,8 +2,8 @@
 *> id: pb334_read_previous_sequential_2023
 *> rules: [GR-14.9.30.4-19, GR-14.9.30.4-21]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35, A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB334 — READ ... PREVIOUS on a file with SEQUENTIAL organization, the 2023 leg.
       *> Until PB334 this arm of the binder never called readDirection(): PREVIOUS bound as a forward
@@ -60,6 +60,7 @@
        01  WS-V          PIC XX.
        01  WS-E          PIC XX.
        01  WS-LEN        PIC 9(4) COMP.
+01  WS-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT SQF
@@ -125,11 +126,14 @@
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
-           DISPLAY "V3=" VR-REC "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V3=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V4=" VR-REC "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V4=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V5=" VR-REC "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V5=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
                AT END DISPLAY "V6=ATEND|" WS-V
            END-READ

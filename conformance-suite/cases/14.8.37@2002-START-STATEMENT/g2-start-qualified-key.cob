@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.37.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.2 SR4 - "Data-name-1 or record-key-name-1 may be
       *> qualified." Each KEY data-name below is qualified, and the

@@ -65,13 +65,17 @@
        01 W  PIC X(4) VALUE "WXYZ".
        01 TB.
           05 TE PIC X OCCURS 9 INDEXED BY IDX.
+       01  WF-E PIC Z9.
+       01  WN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FP OF G2PRKC TO WF
-           DISPLAY "FP=" WF
+           MOVE WF TO WF-E
+           DISPLAY "FP=" WF-E
            MOVE 8 TO FP OF G2PRKC
            MOVE FP OF G2PRKC TO WF
-           DISPLAY "FP=" WF
+           MOVE WF TO WF-E
+           DISPLAY "FP=" WF-E
            INVOKE G2PRKC "NEW" RETURNING A
            MOVE 12.5 TO E OF A
            MOVE E OF A TO WD
@@ -91,10 +95,12 @@
            SET IDX TO 1
            SET IDX TO IX OF A
            SET WN TO IDX
-           DISPLAY "IX=" WN
+           MOVE WN TO WN-E
+           DISPLAY "IX=" WN-E
            MOVE 42 TO N OF A
            MOVE N OF A TO WN
-           DISPLAY "N=" WN
+           MOVE WN TO WN-E
+           DISPLAY "N=" WN-E
            SET OB OF A TO A
            IF OB OF A = A
                DISPLAY "OB=SAME"

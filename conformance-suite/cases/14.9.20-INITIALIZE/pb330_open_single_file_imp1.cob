@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.20.3-2, SR-14.9.27.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ONE OPERAND IN IMPERATIVE-STATEMENT-1 IS CONFORMING (kb/Work PB330, PB417).
       *> ISO 14.9.27.3 SR3 bans an OPEN that "specifies file-name-1 more
@@ -34,6 +33,8 @@
        01 S2 PIC XX.
        01 N  PIC 9 VALUE 7.
        01 M  PIC 9 VALUE 8.
+01  N-E PIC X.
+01  M-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
@@ -44,6 +45,8 @@
            WHEN EXCEPTION F1
                OPEN OUTPUT F1 F2
            END-PERFORM.
-           DISPLAY "S1=" S1 " S2=" S2 " N=" N " M=" M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "S1=" S1 " S2=" S2 " N=" N-E " M=" M-E.
            CLOSE F1 F2.
            STOP RUN.

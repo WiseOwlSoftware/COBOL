@@ -16,9 +16,12 @@
        WORKING-STORAGE SECTION.
        01 C-VAL CONSTANT AS 2 + 3 * 4.
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE C-VAL TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = C-VAL + 1
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

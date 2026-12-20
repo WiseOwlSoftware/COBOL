@@ -3,7 +3,6 @@
       *> rules: [AR-15.18.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5892 - a numeric CONCAT argument is an unsigned
       *> integer by its VALUE, not by the spelling of its PICTURE.

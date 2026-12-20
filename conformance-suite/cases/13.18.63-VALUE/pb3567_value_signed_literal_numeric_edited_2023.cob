@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-3, SR-13.18.63.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3567 - a numeric-edited item "with a representation of a sign" takes a signed literal (13.18.63.3 SR3),
 *> written with either sign. A numeric literal on a numeric-edited item is a COBOL-2023 permission (SR6, Annex E.3.3

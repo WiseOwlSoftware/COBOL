@@ -2,8 +2,8 @@
 *> id: l1_external_fd_agreement
 *> rules: [GR-13.4.5.4-2]
 *> accept: [2002, 2023]
+*> requires: [A.3-27, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.4.5.4 GR2 a)-d) — two programs' agreeing EXTERNAL FDs (BLOCK, CODE-SET, LINAGE, record size) share one connector
       *> RULE (§2023:13.4.5.4 GR2, cite.py OK a) b) c) 1. c) 2. d)): "If the
@@ -74,6 +74,7 @@
        WORKING-STORAGE SECTION.
        01 L1FDX-PG PIC 99 EXTERNAL.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 20 TO L1FDX-PG.
@@ -85,7 +86,8 @@
            WRITE XF-REC FROM "MAIN-2".
            WRITE YF-REC FROM "CCCC".
            MOVE LINAGE-COUNTER OF XF TO WS-LC.
-           DISPLAY "MAIN LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "MAIN LC=" WS-LC-E.
            CLOSE XF YF ZF.
            OPEN INPUT YF.
            READ YF.
@@ -133,14 +135,17 @@
        WORKING-STORAGE SECTION.
        01 L1FDX-PG PIC 99 EXTERNAL.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SB1.
            WRITE XF-REC FROM "SUB--1".
            WRITE YF-REC FROM "BBBB".
            MOVE LINAGE-COUNTER OF XF TO WS-LC.
-           DISPLAY "SUB LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "SUB LC=" WS-LC-E.
            WRITE ZF-REC FROM "ZZZ2".
            MOVE LINAGE-COUNTER OF ZF TO WS-LC.
-           DISPLAY "SUB ZLC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "SUB ZLC=" WS-LC-E.
            GOBACK.
        END PROGRAM L1FDXSB.

@@ -4,7 +4,6 @@
 *>     2002-GR-13.16.40.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5598 - the ACTIVE-CLASS bans on a GET/SET property
 *> method's returning/USING item (2023 11.7.3 SR6/SR7), on the

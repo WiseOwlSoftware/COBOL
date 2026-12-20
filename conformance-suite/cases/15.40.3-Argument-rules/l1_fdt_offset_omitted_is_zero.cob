@@ -3,7 +3,6 @@
 *> rules: [AR-15.40.3-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.3 AR7 - "If argument-4 is omitted and the time portion of
       *> the format in argument-1 is a UTC format or an offset format, the

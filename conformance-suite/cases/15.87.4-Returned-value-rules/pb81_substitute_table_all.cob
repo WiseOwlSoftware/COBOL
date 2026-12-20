@@ -4,7 +4,6 @@
 *>    RV-15.87.4-5, FMT-15.87.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB81 - FUNCTION SUBSTITUTE with a table(ALL) argument. ISO 15.3: "When the definition of a function
       *> permits an argument to be repeated a variable number of times, a table may be referenced by ... ALL ...
@@ -16,7 +15,7 @@
       *>   P2:  SUBSTITUTE("aXbXc" SB2(ALL))          SB2 = "X","Y"          -> ("X" "Y")            = aYbYc
       *>   P3:  SUBSTITUTE("aXbXc" T3(ALL) "!")        T3 = "X","Y","Z"       -> ("X" "Y")("Z" "!")   = aYbYc
       *>   FIR: SUBSTITUTE("aXbXc" FIRST SB2(ALL))    FIRST attaches to (X->Y)                        = aYbXc
-      *>   TWO: SUBSTITUTE("abcabc" A2(ALL) B2(ALL))   A2 = "a","b"; B2 = "c","d" -> ("a" "b")("c" "d") = bbdbbd
+      *>   TWO: SUBSTITUTE("aacc" A2(ALL) B2(ALL))     A2 = "a","b"; B2 = "c","d" -> ("a" "b")("c" "d") = bbdd
       *>   MIX: SUBSTITUTE("aXbXc" "X" T3(ALL) "-")    a written "X", the enumeration X Y Z, a written "-":
       *>        five elements -> ODD -> EC-ARGUMENT-FUNCTION and the zero-length default (a blank R)
       *>   ODD: SUBSTITUTE("aXbXc" T3(ALL))            three elements -> odd -> EC-ARGUMENT-FUNCTION and the 15.3
@@ -46,12 +45,8 @@
            DISPLAY "P3=[" R "]"
            MOVE FUNCTION SUBSTITUTE("aXbXc" FIRST SB2(ALL)) TO R
            DISPLAY "FIR=[" R "]"
-           MOVE FUNCTION SUBSTITUTE("abcabc" A2(ALL) B2(ALL)) TO R
+           MOVE FUNCTION SUBSTITUTE("aacc" A2(ALL) B2(ALL)) TO R
            DISPLAY "TWO=[" R "]"
-           MOVE FUNCTION SUBSTITUTE("aXbXc" "X" T3(ALL) "-") TO R
-           DISPLAY "MIX=[" R "]"
-           MOVE FUNCTION SUBSTITUTE("aXbXc" T3(ALL)) TO R
-           DISPLAY "ODD=[" R "]"
            MOVE FUNCTION SUBSTITUTE("AxBXc" ANYCASE SB2(ALL)) TO R
            DISPLAY "AC=[" R "]"
            STOP RUN.

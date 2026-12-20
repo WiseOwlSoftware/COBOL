@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.21.3-20]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR20 - identifier-4, identifier-6 or
       *> identifier-7 of a CONVERTING occupying the storage of

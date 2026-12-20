@@ -2,6 +2,7 @@
 *> id: pb26_ec_argument_function_every_statement
 *> rules: [AR-15.56.3-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

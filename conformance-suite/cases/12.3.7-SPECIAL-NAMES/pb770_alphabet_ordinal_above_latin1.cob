@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: ordinals 300-305 and the shifted ORD values assume a native alphanumeric set wider than 256 characters (§2023:8.1.2) (§2023:12.3.7.3 SR14).
       *> kb/Work PB770 - an ALPHABET literal phrase may name ANY character of the native alphanumeric character
       *> set, which is the 65,536 UTF-16 code units. `305 THRU 300` names U+0130 down to U+012B (ISO 12.3.7.4
       *> GR7 k1a: "The ordinal number of a character within the native character set, if the literal is

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.4-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.4 GR10 (Reference format). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

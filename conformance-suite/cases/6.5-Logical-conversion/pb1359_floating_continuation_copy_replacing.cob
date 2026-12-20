@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [PB1359BK.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1359 - a literal continued with the FLOATING indicator
       *> inside COPY REPLACING pseudo-text. 7.2.3.3 SR8 lets pseudo-text be

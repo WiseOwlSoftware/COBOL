@@ -67,6 +67,9 @@
        01 HAS-B PIC 9.
        01 R1    PIC X(8).
        01 EOF-SW PIC X.
+       01  HAS-A-E PIC X.
+       01  HAS-B-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM FIXED-CASE
@@ -104,9 +107,12 @@
            END-PERFORM
            CLOSE FS
            DISPLAY "F-R1=" R1(1:4)
-           DISPLAY "F-HAS-AAAA=" HAS-A
-           DISPLAY "F-HAS-BBBB=" HAS-B
-           DISPLAY "F-COUNT=" N.
+           MOVE HAS-A TO HAS-A-E
+           DISPLAY "F-HAS-AAAA=" HAS-A-E
+           MOVE HAS-B TO HAS-B-E
+           DISPLAY "F-HAS-BBBB=" HAS-B-E
+           MOVE N TO N-E
+           DISPLAY "F-COUNT=" N-E.
        VARY-CASE.
            OPEN OUTPUT VS
            MOVE "SEED" TO VS-REC
@@ -146,6 +152,9 @@
            END-PERFORM
            CLOSE VS
            DISPLAY "V-R1=" R1(1:4)
-           DISPLAY "V-HAS-AAAA=" HAS-A
-           DISPLAY "V-HAS-BBBBB=" HAS-B
-           DISPLAY "V-COUNT=" N.
+           MOVE HAS-A TO HAS-A-E
+           DISPLAY "V-HAS-AAAA=" HAS-A-E
+           MOVE HAS-B TO HAS-B-E
+           DISPLAY "V-HAS-BBBBB=" HAS-B-E
+           MOVE N TO N-E
+           DISPLAY "V-COUNT=" N-E.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.27.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OPEN EXTEND KEYS ON THE ACCESS MODE, NOT THE ORGANIZATION (kb/Work PB318).
       *> ISO 14.9.27.3 SR2: "The EXTEND phrase shall be specified only if the access mode of

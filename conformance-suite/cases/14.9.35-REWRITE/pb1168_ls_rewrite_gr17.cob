@@ -2,6 +2,7 @@
 *> id: pb1168_ls_rewrite_gr17
 *> rules: [GR-14.9.35.4-14, GR-14.9.35.4-17]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -24,9 +25,9 @@
       *> GR17 b) makes the REWRITE unsuccessful ('44') and the line
       *> stays AB. GR17 has no trailing-space rule: comparing HI's
       *> trimmed length (2) instead would have replaced the line.
-      *> The lines are read back through a second FD over each file
-      *> with a ONE-character record sequential record (§2023:12.4.5.10.3
-      *> GR3), counting the characters before the line delimiter.
+      *> The lines are read back through a second LINE SEQUENTIAL FD
+      *> over each file whose DEPENDING item receives the number of
+      *> bytes in the line read (§2023:13.18.43.4 GR15).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1168LS.
        ENVIRONMENT DIVISION.
@@ -37,9 +38,9 @@
            SELECT G ASSIGN TO "pb1168lg.txt"
                ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS ST.
            SELECT FB ASSIGN TO "pb1168lf.txt"
-               ORGANIZATION IS SEQUENTIAL.
+               ORGANIZATION IS LINE SEQUENTIAL.
            SELECT GB ASSIGN TO "pb1168lg.txt"
-               ORGANIZATION IS SEQUENTIAL.
+               ORGANIZATION IS LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD F RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS.
@@ -47,10 +48,10 @@
        01 R2 PIC X(20).
        FD G.
        01 G1 PIC X(10).
-       FD FB.
-       01 FB-REC PIC X.
-       FD GB.
-       01 GB-REC PIC X.
+       FD FB RECORD IS VARYING IN SIZE FROM 1 TO 20 DEPENDING ON WS-N.
+       01 FB-REC PIC X(20).
+       FD GB RECORD IS VARYING IN SIZE FROM 1 TO 20 DEPENDING ON WS-N.
+       01 GB-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01 ST     PIC XX.
        01 WS-EOF PIC X.
@@ -82,36 +83,16 @@
            MOVE 0 TO WS-N
            MOVE SPACES TO WS-TXT
            OPEN INPUT FB
-           PERFORM UNTIL WS-EOF = "Y"
-               READ FB
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       IF FB-REC = X"0D" OR FB-REC = X"0A"
-                           MOVE "Y" TO WS-EOF
-                       ELSE
-                           ADD 1 TO WS-N
-                           MOVE FB-REC TO WS-TXT(WS-N:1)
-                       END-IF
-               END-READ
-           END-PERFORM
+           READ FB
+           MOVE FB-REC (1:WS-N) TO WS-TXT
            CLOSE FB
            DISPLAY "FLINE=" WS-TXT "|" WS-N
            MOVE "N" TO WS-EOF
            MOVE 0 TO WS-N
            MOVE SPACES TO WS-TXT
            OPEN INPUT GB
-           PERFORM UNTIL WS-EOF = "Y"
-               READ GB
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       IF GB-REC = X"0D" OR GB-REC = X"0A"
-                           MOVE "Y" TO WS-EOF
-                       ELSE
-                           ADD 1 TO WS-N
-                           MOVE GB-REC TO WS-TXT(WS-N:1)
-                       END-IF
-               END-READ
-           END-PERFORM
+           READ GB
+           MOVE GB-REC (1:WS-N) TO WS-TXT
            CLOSE GB
            DISPLAY "GLINE=" WS-TXT "|" WS-N
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.7.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.7.3 RV1 - "The returned value is the approximation
       *> of the arccosine of argument-1 and is greater than or equal

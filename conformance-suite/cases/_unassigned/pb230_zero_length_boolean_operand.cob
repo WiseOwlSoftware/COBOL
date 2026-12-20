@@ -2,6 +2,7 @@
 *> id: pb230_zero_length_boolean_operand
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

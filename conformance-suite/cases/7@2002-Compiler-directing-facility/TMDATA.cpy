@@ -1,0 +1,1 @@
+       01 WS-MSG PIC X(5) VALUE "FINAL".

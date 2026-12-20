@@ -2,8 +2,8 @@
 *> id: pb3682_typedef_picture_less_group_usage
 *> rules: [GR-13.18.57.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - 13.18.60.4 GR1: "If the USAGE clause is specified or implied at a group level, it applies only to each elementary
       *> item in the group" (cite.py: OK  13.18.60.4 1)), and 13.18.57.4 GR1: the effect of a TYPE clause is "as though the data
@@ -21,9 +21,11 @@
           05 B.
        01 W TYPE TG.
        01 N PIC 9(2).
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO A OF W
            MOVE 4 TO B OF W
            ADD A OF W TO B OF W GIVING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

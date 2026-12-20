@@ -2,8 +2,8 @@
 *> id: pb204_vlg_invoke
 *> rules: [GR-8.5.1.12.1-3]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB204 - A VARIABLE-LENGTH GROUP ACROSS AN INVOKE BOUNDARY, both directions.
       *>

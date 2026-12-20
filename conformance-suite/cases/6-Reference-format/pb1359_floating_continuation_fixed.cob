@@ -4,7 +4,6 @@
       *>    GR-6.5-4, GR-6.5-8, SR-7.2.3.3-8, SR-7.2.4.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1359 - the FLOATING literal continuation indicator,
       *> fixed form. THE RULES (each run through cite.py --check):

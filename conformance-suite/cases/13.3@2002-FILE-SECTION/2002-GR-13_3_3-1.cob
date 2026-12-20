@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.3.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.3.3 GR1 - "A data-item format or table format VALUE
       *> clause specified in the file section is ignored except in the

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-5, GR-14.8.2.3.3-2, SR-14.9.39.3-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6342 - the INVOKE twin of pb6342_restricted_address_content_value_unrestricted_formal: the INVOKE
       *> argument lane hands the passing mode to the same program-pointer store predicate the CALL lane asks.

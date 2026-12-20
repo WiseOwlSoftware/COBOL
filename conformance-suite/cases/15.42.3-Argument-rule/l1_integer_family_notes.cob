@@ -3,8 +3,8 @@
 *> rules: [AR-15.42.3-1, RV-15.42.4-1, RV-15.44.4-1, RV-15.49.4-1,
 *>    FMT-15.42.2, FMT-15.44.2, FMT-15.49.2]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.44.4 RV1 / §2023:15.49.4 RV1 / §2023:15.42.4 RV1 — INTEGER (the floor), INTEGER-PART (the split at zero)
       *> and FRACTION-PART (the remainder of THAT split) read off ONE argument ladder, so the three rules are

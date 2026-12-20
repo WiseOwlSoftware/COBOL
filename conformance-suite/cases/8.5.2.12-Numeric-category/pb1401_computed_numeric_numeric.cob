@@ -4,7 +4,6 @@
       *>    GR-8.5.2.12-6, GR-8.5.2.12-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1401 / PB1466 - NUMERIC over a COMPUTED category-numeric operand, at the edition
       *> that introduced the operands (the 2014 alternatives are pinned by

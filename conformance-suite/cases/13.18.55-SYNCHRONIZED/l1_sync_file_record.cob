@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: pins that SYNCHRONIZED adds no bytes to a file record; record synchronization and implicit FILLER are the implementor's (§2023:13.18.55.4 GR11).
       *> ISO §2023:13.18.55.4 GR11 — the implementor's rules for synchronizing the
       *> RECORDS OF A FILE, as that affects the synchronization of elementary
       *> items. WiseOwl COBOL's stated rule is that there are none: a file record

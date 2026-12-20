@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb414_next_sentence_last_sentence_inline
-      *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6]
+      *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6, 2002-GR-14.8.18.3-6]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -30,13 +30,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K PIC 9 VALUE 0.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        GR4-P.
            MOVE 0 TO K
            PERFORM UNTIL K > 3
                ADD 1 TO K
                IF K = 2 NEXT SENTENCE END-IF
-               DISPLAY "GR4-IT " K
+               MOVE K TO K-E
+               DISPLAY "GR4-IT " K-E
            END-PERFORM
            DISPLAY "GR4-TAIL".
        GR6-P.
@@ -44,7 +46,8 @@
            PERFORM UNTIL K > 3
                ADD 1 TO K
                IF K NOT = 2 CONTINUE ELSE NEXT SENTENCE END-IF
-               DISPLAY "GR6-IT " K
+               MOVE K TO K-E
+               DISPLAY "GR6-IT " K-E
            END-PERFORM
            DISPLAY "GR6-TAIL".
        CTL-P.
@@ -52,7 +55,8 @@
            PERFORM UNTIL K > 3
                ADD 1 TO K
                IF K = 2 NEXT SENTENCE END-IF
-               DISPLAY "CTL-IT " K
+               MOVE K TO K-E
+               DISPLAY "CTL-IT " K-E
            END-PERFORM
            DISPLAY "CTL-TAIL".
            DISPLAY "CTL-SENT2".

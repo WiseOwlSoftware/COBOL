@@ -2,8 +2,8 @@
 *> id: pb5622-case-reverse-zero-length
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5622 - §2023:15.78.3 AR1 (REVERSE), §2023:15.97.3 AR1 (UPPER-CASE), §2023:15.57.3 AR1 (LOWER-CASE):
       *> "Argument-1 shall be of class alphabetic, alphanumeric, or national and shall be at least one character
@@ -25,9 +25,11 @@
        01 CNT PIC 9 VALUE 0.
        01 V.
           05 E PIC X OCCURS 0 TO 5 DEPENDING ON CNT.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "LEN=" FUNCTION LENGTH(V)
+           MOVE FUNCTION LENGTH (V) TO FN-LENGTH-E1
+           DISPLAY "LEN=" FN-LENGTH-E1
            MOVE 0 TO CNT
            DISPLAY "REVERSE-OFF=[" FUNCTION REVERSE(V) "]"
            MOVE 3 TO CNT

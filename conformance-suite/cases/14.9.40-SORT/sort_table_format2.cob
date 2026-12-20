@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: sort_table_format2
-*> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24]
+*> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24, 2002-GR-14.8.36.3-22]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

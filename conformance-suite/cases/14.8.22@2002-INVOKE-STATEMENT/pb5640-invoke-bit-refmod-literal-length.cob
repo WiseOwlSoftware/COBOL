@@ -3,7 +3,6 @@
 *> rules: [2002-SR-14.8.22.2-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5640. §2002:14.8.22.2 SR12: "If identifier-3 or identifier-4 references a bit data item, it shall be described such that:
       *> a) subscripting and reference modification in that identifier consist of only fixed-point numeric literals or arithmetic expressions

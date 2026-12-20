@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB3019 and PB3017 - under NATIVE arithmetic a binary64
       *>   operand that the 128-bit integer intermediate cannot hold is the
       *>   SIZE ERROR condition of the intermediate, never a saturated

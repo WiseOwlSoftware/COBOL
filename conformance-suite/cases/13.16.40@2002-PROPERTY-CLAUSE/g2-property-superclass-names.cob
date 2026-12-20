@@ -36,15 +36,19 @@
        WORKING-STORAGE SECTION.
        01 S USAGE OBJECT REFERENCE G2PRSS.
        01 W PIC 9.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2PRSS "NEW" RETURNING S
            MOVE P OF S TO W
-           DISPLAY "P=" W
+           MOVE W TO W-E
+           DISPLAY "P=" W-E
            MOVE Q OF S TO W
-           DISPLAY "Q=" W
+           MOVE W TO W-E
+           DISPLAY "Q=" W-E
            MOVE R OF S TO W
-           DISPLAY "R=" W
+           MOVE W TO W-E
+           DISPLAY "R=" W-E
            STOP RUN.
        END PROGRAM G2PRS01.
 

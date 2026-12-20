@@ -2,6 +2,7 @@
 *> id: optional_words_mcs
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

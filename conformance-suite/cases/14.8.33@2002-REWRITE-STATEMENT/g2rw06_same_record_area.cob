@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.33.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR5 - "The logical record released by a
       *>   successful execution of the REWRITE statement is no longer

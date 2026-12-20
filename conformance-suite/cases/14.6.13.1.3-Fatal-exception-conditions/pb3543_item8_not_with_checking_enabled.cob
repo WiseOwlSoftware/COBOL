@@ -2,8 +2,8 @@
 *> id: pb3543_item8_not_with_checking_enabled
 *> rules: [GR-14.6.13.1.3-5, GR-14.6.13.1.3-8]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3543 - ISO 14.6.13.1.3 item 8's ROLLBACK is the CHECKING-NOT-ENABLED arm:
       *>   cite.py: OK 14.6.13.1.3 8) "If checking for the exception condition is not enabled, the
@@ -39,6 +39,7 @@
        01 RK PIC 9(4).
        01 FS PIC XX.
        01 WS-COUNT PIC 9(4) VALUE 0.
+01  WS-COUNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -60,7 +61,8 @@
            WRITE RREC
            ADD 1 TO WS-COUNT
            READ RELF
-           DISPLAY "AFTER READ COUNT=" WS-COUNT " FS=" FS
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "AFTER READ COUNT=" WS-COUNT-E " FS=" FS
            CLOSE RELF
            OPEN INPUT RELF
            MOVE 2 TO RK

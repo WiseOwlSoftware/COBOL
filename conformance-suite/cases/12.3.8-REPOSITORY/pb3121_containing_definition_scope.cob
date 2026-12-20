@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3121_containing_definition_scope
-      *> rules: [SR-12.3.8.3-15]
+      *> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -76,6 +76,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        RSELF-P.
            ADD 1 TO N
@@ -84,7 +85,8 @@
            ELSE
                CALL "RINNER"
            END-IF
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RINNER.

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2722 - the 2002 legs of conformance-suite/cases/14.9.13-EVALUATE/pb2722_evaluate_object_not_ownership: a NOT that
       *> begins partial-expression-1 is THAT expression's own, and NOT boolean-expression-2 is the bracketed NOT

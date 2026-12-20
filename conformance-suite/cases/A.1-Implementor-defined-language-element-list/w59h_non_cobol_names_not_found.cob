@@ -4,7 +4,6 @@
 *>    DOC-A.1-217]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3 - Annex A.1 items 13, 15 and 142
       *> (and the optional item 143) are CONDITIONALLY REQUIRED on support for

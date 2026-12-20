@@ -2,8 +2,8 @@
       *> id: pb7235-default-read-in-function-argument
       *> rules: [GR-13.18.17.4-1, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: where stage one establishes a default
       *> for an item invalid on format, "any subsequent reference to that
@@ -37,10 +37,14 @@
            05  S      PIC 9 DEFAULT 3.
            05  F      PIC X INVALID WHEN FUNCTION TWICE(S) = 6.
            05  G      PIC X INVALID WHEN FUNCTION TWICE(S) = 0.
+       01  ST-F-E PIC X.
+       01  ST-G-E PIC X.
        PROCEDURE DIVISION.
            MOVE "xfg" TO REC
            MOVE 0 TO ST-F ST-G
            VALIDATE REC
-           DISPLAY "ST-F=" ST-F " ST-G=" ST-G
+           MOVE ST-F TO ST-F-E
+           MOVE ST-G TO ST-G-E
+           DISPLAY "ST-F=" ST-F-E " ST-G=" ST-G-E
            STOP RUN.
        END PROGRAM PDF.

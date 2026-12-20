@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5609. §2002:12.2.4.1 prints two independent brackets,
       *>   SOURCE-COMPUTER. [ computer-name-1 ] [ WITH DEBUGGING MODE ] .

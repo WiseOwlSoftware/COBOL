@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.5.3-3, SR-13.18.63.3-17]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.63.3 SR17 — "The words VALUE and VALUES are
       *> equivalent." — printed in the FORMAT 2 (table) block; SR24

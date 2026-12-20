@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1670_replacing_partial_word_copy_replace
-*> rules: [FMT-7.2.3.2, FMT-7.2.4.2]
+*> rules: [FMT-7.2.3.2, FMT-7.2.4.2, 2002-FMT-7.1.3.1]
 *> accept: [2002]
 *> files: [pb1670cb.cpy]
 *> source-format: free

@@ -3,9 +3,11 @@
 *> rules: [GR-9.1.13.6-2, SR-12.4.5.2-6, SR-12.4.5.2-7, GR-12.4.5.3-3,
 *>    GR-12.4.5.3-4, GR-14.9.27.4-26, DOC-A.1-10, DOC-A.1-73]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: the meaning of ASSIGN USING content (a file path; all spaces inconsistent) is implementor-defined (§2023:12.4.5.3 GR4).
       *> ISO 1989:2023 §2023:14.9.27.4 GR26 -> §2023:12.4.5.3 GR3/GR4 - ASSIGN ... USING (dynamic file assignment, §2023:9.1.21).
       *> GR3 b): "When the USING phrase of the ASSIGN clause is specified, the file connector referenced by
       *> file-name-1 is associated with a physical file identified by the content of the data item referenced by

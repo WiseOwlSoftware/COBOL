@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.13.4-4]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6228 - an EVALUATE selection object is evaluated only when its WHEN phrase is analyzed
       *> (14.9.13.4 GR4: the pairs of a WHEN phrase are analyzed left to right; cite.py --check "14.9.13.4 GR4" OK).

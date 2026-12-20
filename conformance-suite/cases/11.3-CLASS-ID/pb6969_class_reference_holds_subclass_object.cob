@@ -3,7 +3,6 @@
       *> rules: [GR-11.3.4-2, GR-13.18.60.4-22]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6969. ISO 1989:2023 13.18.60.4 general rule 22 d):
       *> "If object-class-name-1 is specified, the object referenced by

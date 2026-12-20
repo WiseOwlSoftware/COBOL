@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: expects a 92-digit intermediate held exactly then rounded to 34 digits; native precision is the implementor's (§2023:8.8.1.3).
       *> kb/Work PB4592 (review round 1, R1-1): a native function value past the 256-bit wide form is exact, and the one place it is
       *> reduced to the SDIDI's 34 significant digits it is reduced in the INTERMEDIATE ROUNDING mode, ROUND DIGIT INCLUDED.
       *>

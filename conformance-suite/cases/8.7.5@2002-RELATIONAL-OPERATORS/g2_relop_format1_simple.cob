@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.7.5.2-2, 2002-SR-8.7.5.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.7.5.2 SR2 - "Format 1 specifies simple relational
       *> operators." The 2002 Format 1 (§2002:8.7.5.1, PDF page 141)

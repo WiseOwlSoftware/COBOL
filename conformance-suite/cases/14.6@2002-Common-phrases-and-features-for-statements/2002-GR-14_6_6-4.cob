@@ -19,12 +19,22 @@
           05 T PIC 99 OCCURS 3 TIMES.
        01 A PIC 9 VALUE 7.
        01 B PIC 99 VALUE 1.
+       01  I-E PIC X.
+       01  T-E1 PIC Z9.
+       01  T-E2 PIC Z9.
+       01  A-E PIC X.
+       01  B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO I T(I).
-           DISPLAY I " " T(1) " " T(2).
+           MOVE I TO I-E
+           MOVE T (1) TO T-E1
+           MOVE T (2) TO T-E2
+           DISPLAY I-E " " T-E1 " " T-E2.
            ADD 5 TO A B
                ON SIZE ERROR DISPLAY "SE"
            END-ADD.
-           DISPLAY A " " B.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY A-E " " B-E.
            STOP RUN.

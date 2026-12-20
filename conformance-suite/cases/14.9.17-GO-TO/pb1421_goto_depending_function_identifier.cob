@@ -2,8 +2,8 @@
       *> id: pb1421_goto_depending_function_identifier
       *> rules: [SR-14.9.17.3-1, SR-14.9.51.3-14, FMT-14.9.17.2]
       *> accept: {from: 2002}
+      *> requires: [A.3-37]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5108: accepted from 2002 only. X3.23-1985 Amendment 1 lets a numeric or integer function stand
       *> only in an arithmetic expression (IV 4.3.8.3.3 SR4), and 2002 Annex F.2 item 60 removed that restriction.

@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1499 -- ISO 9.3.8.2.3 rule 5 a) (cite.py --check 9.3.8.2.3 "If the returning item in interface-2 is
       *> a universal object reference, the corresponding returning item in interface-1 is an object reference" ->

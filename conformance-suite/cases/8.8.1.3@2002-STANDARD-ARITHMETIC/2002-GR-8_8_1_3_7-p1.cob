@@ -18,9 +18,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC S9(3) VALUE -7.
        01 R PIC S9(3) SIGN LEADING SEPARATE.
+       01  R-E PIC +999.
        PROCEDURE DIVISION.
            COMPUTE R = + A
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = + (2 - 5) * 3
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

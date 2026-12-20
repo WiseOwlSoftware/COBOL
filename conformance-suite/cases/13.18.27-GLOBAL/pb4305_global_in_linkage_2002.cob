@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.27.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 13.18.27.3 SR1 b): GLOBAL may be written on a
       *>   level-1 entry "specified in the file, working-storage,

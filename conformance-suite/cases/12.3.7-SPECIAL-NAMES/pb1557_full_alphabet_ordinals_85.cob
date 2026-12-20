@@ -6,6 +6,16 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: ALPHABET AREV IS 65536 THRU 1 is legal only where
+      *> the native alphanumeric character set ('the computer's
+      *> alphanumeric coded character set', 4.130, the implementor's
+      *> choice) has at least 65,536 characters (§2002:12.2.6.2 SR14b.1
+      *> and SR14b.4; §2002:12.2.6.3 GR7k.1a). WiseOwl's native set is
+      *> the 65,536 UTF-16 code units; GnuCOBOL's is 256 single-byte
+      *> characters, so its diagnostic 'invalid character values in
+      *> alphabet AREV' is this syntax rule applied to its own native
+      *> set. Every expected line (ORD-A=65471, ORD-HV=65536, ...)
+      *> depends on that implementor-defined set size.
       *> kb/Work PB1557 - an ALPHABET literal phrase that names EVERY
       *> native character, used as the program collating sequence.
       *>

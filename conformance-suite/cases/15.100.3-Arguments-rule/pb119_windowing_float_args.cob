@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb119_windowing_float_args
-*> rules: [AR-15.100.3-5]
+*> rules: [AR-15.100.3-5, 2002-AR-15.81.2-5]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

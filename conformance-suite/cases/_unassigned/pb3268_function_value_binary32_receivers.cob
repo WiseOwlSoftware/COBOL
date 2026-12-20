@@ -2,6 +2,7 @@
 *> id: pb3268_function_value_binary32_receivers
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-17, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

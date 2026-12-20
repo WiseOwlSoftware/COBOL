@@ -49,10 +49,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        S1.
            ADD 1 TO CNT
-           DISPLAY "C=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "C=" CNT-E
            GOBACK.
        END PROGRAM G2CNO5S.
        END PROGRAM G2CNO5M.

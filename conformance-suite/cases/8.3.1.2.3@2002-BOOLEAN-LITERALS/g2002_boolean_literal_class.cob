@@ -30,6 +30,7 @@
        01  BB  PIC 1(4) USAGE BIT VALUE B"1010".
        01  BM  PIC 1(4) USAGE BIT VALUE B"0000".
        01  L   PIC 9(3).
+       01  L-E PIC ZZ9.
        PROCEDURE DIVISION.
            IF BB = B"101"
                DISPLAY "R1 EQUAL"
@@ -47,9 +48,11 @@
                DISPLAY "R3 UNEQUAL"
            END-IF.
            MOVE FUNCTION LENGTH(B"101") TO L.
-           DISPLAY "L1 " L.
+           MOVE L TO L-E
+           DISPLAY "L1 " L-E.
            MOVE FUNCTION LENGTH(BX"F") TO L.
-           DISPLAY "L2 " L.
+           MOVE L TO L-E
+           DISPLAY "L2 " L-E.
            DISPLAY "V1 " BB.
            MOVE BX"C" TO BM.
            DISPLAY "M1 " BM.

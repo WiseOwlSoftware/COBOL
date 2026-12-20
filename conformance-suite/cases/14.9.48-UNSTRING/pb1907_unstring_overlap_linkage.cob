@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-18]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap through CALL BY REFERENCE: the
       *> sending and receiving LINKAGE items are one storage area.
@@ -26,10 +25,12 @@
        01 WS-B   PIC X(7)  VALUE "zzzzzzz".
        01 WS-C   PIC X(3)  VALUE "zzz".
        01 WS-T   PIC 99    VALUE 0.
+       01  WS-T-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "PB1907U5S" USING WS-REC WS-REC WS-B WS-C WS-T
+           MOVE WS-T TO WS-T-E
            DISPLAY "K1 REC=[" WS-REC "] B=[" WS-B "] C=[" WS-C
-               "] T=" WS-T
+               "] T=" WS-T-E
            STOP RUN.
 
        IDENTIFICATION DIVISION.

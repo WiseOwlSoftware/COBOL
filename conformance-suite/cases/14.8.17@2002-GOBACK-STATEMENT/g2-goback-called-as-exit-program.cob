@@ -43,6 +43,8 @@
        WORKING-STORAGE SECTION.
        01  WS-A  PIC 9  VALUE 1.
        01  WS-R  PIC 99 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-ON SECTION.
@@ -54,9 +56,11 @@
        MAIN SECTION.
        MAIN-P.
            CALL "G2GOBKS1" USING WS-A.
-           DISPLAY "AFTER-1 " WS-A.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "AFTER-1 " WS-A-E.
            CALL "G2GOBKS2" RETURNING WS-R.
-           DISPLAY "AFTER-2 " WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "AFTER-2 " WS-R-E.
            CALL "G2GOBKS3".
            DISPLAY "AFTER-3".
            STOP RUN.

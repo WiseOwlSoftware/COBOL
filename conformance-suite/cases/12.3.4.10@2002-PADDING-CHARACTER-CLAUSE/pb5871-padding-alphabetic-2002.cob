@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.4.10.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5871 - §2002:12.3.4.10.2 SR3: "Data-name-1 shall be a
       *>   one-character data item of category alphanumeric, defined in

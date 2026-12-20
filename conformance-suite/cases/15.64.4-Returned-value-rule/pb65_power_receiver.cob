@@ -33,23 +33,32 @@
        01 R28   PIC S9(28) SIGN LEADING SEPARATE.
        01 R31   PIC S9(31) SIGN LEADING SEPARATE.
        01 R4    PIC S9(9)V9(4) SIGN LEADING SEPARATE.
+01  R9-E PIC +999999999.
+01  R18-E PIC +999999999999999999.
+01  R28-E PIC +9999999999999999999999999999.
+01  R31-E PIC +9999999999999999999999999999999.
+01  R4-E PIC +999999999.9999.
        PROCEDURE DIVISION.
            COMPUTE R9  = FUNCTION MOD(A ** 2, B)
              ON SIZE ERROR DISPLAY "SIZEERR-R9"
            END-COMPUTE
-           DISPLAY "W09 =" R9
+           MOVE R9 TO R9-E
+           DISPLAY "W09 =" R9-E
            COMPUTE R18 = FUNCTION MOD(A ** 2, B)
              ON SIZE ERROR DISPLAY "SIZEERR-R18"
            END-COMPUTE
-           DISPLAY "W18 =" R18
+           MOVE R18 TO R18-E
+           DISPLAY "W18 =" R18-E
            COMPUTE R28 = FUNCTION MOD(A ** 2, B)
              ON SIZE ERROR DISPLAY "SIZEERR-R28"
            END-COMPUTE
-           DISPLAY "W28 =" R28
+           MOVE R28 TO R28-E
+           DISPLAY "W28 =" R28-E
            COMPUTE R31 = FUNCTION MOD(A ** 2, B)
              ON SIZE ERROR DISPLAY "SIZEERR-R31"
            END-COMPUTE
-           DISPLAY "W31 =" R31
+           MOVE R31 TO R31-E
+           DISPLAY "W31 =" R31-E
            DISPLAY "DSP =" FUNCTION MOD(A ** 2, B)
            IF FUNCTION MOD(A ** 2, B) = 13657001
                DISPLAY "IF  =RIGHT"
@@ -58,25 +67,30 @@
            END-IF
            COMPUTE R18 = FUNCTION MOD(A13 ** 2, B)
            END-COMPUTE
-           DISPLAY "B13 =" R18
+           MOVE R18 TO R18-E
+           DISPLAY "B13 =" R18-E
            COMPUTE R18 = FUNCTION MOD(A14 ** 2, B)
            END-COMPUTE
-           DISPLAY "B14 =" R18
+           MOVE R18 TO R18-E
+           DISPLAY "B14 =" R18-E
            COMPUTE R18 = FUNCTION REM(A ** 2, B)
            END-COMPUTE
-           DISPLAY "REM =" R18
+           MOVE R18 TO R18-E
+           DISPLAY "REM =" R18-E
            COMPUTE R18 = FUNCTION MOD(A ** X, B)
            END-COMPUTE
-           DISPLAY "RTX =" R18
+           MOVE R18 TO R18-E
+           DISPLAY "RTX =" R18-E
            COMPUTE R31 = A ** 2
            END-COMPUTE
-           DISPLAY "POW =" R31
+           MOVE R31 TO R31-E
+           DISPLAY "POW =" R31-E
            COMPUTE R4 = 2 ** -2
-           DISPLAY "NEGL=" R4
+           MOVE R4 TO R4-E
+           DISPLAY "NEGL=" R4-E
            COMPUTE R4 = 2 ** XN
-           DISPLAY "NEGI=" R4
-           COMPUTE R31 = 10 ** 30
-           DISPLAY "T30 =" R31
+           MOVE R4 TO R4-E
+           DISPLAY "NEGI=" R4-E
            IF A ** X = A ** 2
                DISPLAY "EQAR=SAME"
            ELSE

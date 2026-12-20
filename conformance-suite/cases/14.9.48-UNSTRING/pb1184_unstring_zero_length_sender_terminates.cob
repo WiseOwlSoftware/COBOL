@@ -2,8 +2,8 @@
 *> id: pb1184_unstring_zero_length_sender_terminates
 *> rules: [GR-14.9.48.4-2, GR-14.9.48.4-15]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1184 - ISO 14.9.48.4 GR2: "If the data item referenced by
       *>   identifier-1 is a zero-length item, execution of the UNSTRING
@@ -26,6 +26,8 @@
        01 A1 PIC X(4) VALUE "1111".
        01 P PIC 9 VALUE 1.
        01 T PIC 9 VALUE 0.
+01  P-E PIC X.
+01  T-E PIC X.
        PROCEDURE DIVISION.
            MOVE "" TO WS-D
            UNSTRING WS-D DELIMITED BY "," INTO A1
@@ -38,7 +40,9 @@
                ON OVERFLOW DISPLAY "T2 OVF"
                NOT ON OVERFLOW DISPLAY "T2 NOVF"
            END-UNSTRING
-           DISPLAY "T2 " A1 " " P " " T
+           MOVE P TO P-E
+           MOVE T TO T-E
+           DISPLAY "T2 " A1 " " P-E " " T-E
            MOVE "A" TO WS-D
            UNSTRING WS-D DELIMITED BY "," INTO A1
                ON OVERFLOW DISPLAY "T3 OVF"

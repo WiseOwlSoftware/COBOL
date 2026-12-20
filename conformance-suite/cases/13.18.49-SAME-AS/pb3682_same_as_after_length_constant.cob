@@ -2,8 +2,8 @@
 *> id: pb3682_same_as_after_length_constant
 *> rules: [GR-13.18.49.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - A COPY OF A GROUP THE COMPILER MEASURED FIRST IS THE GROUP AS WRITTEN.
       *>   13.10.4 GR6 (cite.py: OK  13.10.4 6)) gives LENGTH OF its value "as specified in the LENGTH intrinsic function", which
@@ -24,11 +24,13 @@
        01 C CONSTANT AS LENGTH OF X.
        01 V SAME AS X.
        01 N PIC 9(2).
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO XA OF V
            MOVE 6 TO XB OF V
            ADD XA OF V TO XB OF V GIVING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            IF C = FUNCTION LENGTH(V)
               DISPLAY "SAME"
            END-IF

@@ -2,6 +2,7 @@
 *> id: pb2163_unsigned_wide_into_edited
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-14, A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

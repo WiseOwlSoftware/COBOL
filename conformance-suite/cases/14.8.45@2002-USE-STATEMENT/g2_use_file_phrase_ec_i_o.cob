@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.45.2-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.45.2 SR13 - "Exception-name-2 shall be an
       *>   exception-name beginning with 'EC-I-O'." The legal form: the

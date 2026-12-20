@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.5-1, SR-14.9.14.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.14.3 SR4 — "Identifier-1 is a sending operand."
       *> The EXIT PROGRAM RAISING statement READS the object reference

@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: Folding ЖЯЁ to жяё (Annex D) applies only if the
+      *> Cyrillic letters are extended letters, which depends on the
+      *> implementor's compile-time coded character set. GnuCOBOL takes
+      *> the UTF-8 bytes as word characters without Cyrillic case
+      *> mapping ('жяё' is not defined), so the expected OK is not
+      *> portable.
       *> §2002:D.2.1 GR3 (?). An output test: the program must translate
       *> and run at 2002 and DISPLAY exactly the lines its .out holds,
       *> the outcome the rule requires. Placed from the audit's draft,

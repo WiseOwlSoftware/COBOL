@@ -18,15 +18,18 @@
        01 L PIC 99 VALUE 0.
        01 G.
           05 E PIC XX OCCURS 1 TO 5 TIMES DEPENDING ON N.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO N
            MOVE ALL "-" TO G
            MOVE 3 TO N
            MOVE "ABCDEFGHIJ" TO G
            COMPUTE L = FUNCTION LENGTH (G)
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            MOVE 5 TO N
            DISPLAY G
            COMPUTE L = FUNCTION LENGTH (G)
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            STOP RUN.

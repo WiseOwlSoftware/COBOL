@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR12 - "The NESTED phrase may be specified only
       *>   in a program definition." The granted form: CALL literal-1 AS

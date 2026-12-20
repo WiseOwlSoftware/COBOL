@@ -53,6 +53,7 @@
        01 K  PIC 9 VALUE 0.
        01 T1 PIC X(4).
        01 T2 PIC X(4).
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HNA SECTION.
@@ -65,7 +66,8 @@
            ELSE
                MOVE "LIVE" TO T1
                IF P2 = NULL MOVE "NULL" TO T1 END-IF
-               DISPLAY "DECL-" K " P2=" T1
+               MOVE K TO K-E
+               DISPLAY "DECL-" K-E " P2=" T1
            END-IF
            RESUME AT NEXT STATEMENT.
        SHOW-PQ.
@@ -87,5 +89,6 @@
            FREE R P2 S
            MOVE "LIVE" TO T1
            IF P2 = NULL MOVE "NULL" TO T1 END-IF
-           DISPLAY "F2 P2=" T1 " K=" K
+           MOVE K TO K-E
+           DISPLAY "F2 P2=" T1 " K=" K-E
            STOP RUN.

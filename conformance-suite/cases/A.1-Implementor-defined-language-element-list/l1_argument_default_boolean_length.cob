@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: BOOLEAN-OF-INTEGER with an invalid argument and checking off returns the implementor's result (DOC-A.1-90) (§2023:15.3 AR14).
       *> ISO 15.3 rule 14 - the result when a function's ARGUMENT rules are
       *> violated and checking for EC-ARGUMENT-FUNCTION is not enabled - at
       *> the BOOLEAN-OF-INTEGER site of docs/CONFORMANCE.md row DOC-A.1-90.

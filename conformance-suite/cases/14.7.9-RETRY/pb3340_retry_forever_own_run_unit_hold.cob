@@ -2,8 +2,8 @@
 *> id: pb3340_retry_forever_own_run_unit_hold
 *> rules: [GR-14.7.9.3-3, GR-14.7.9.3-4, GR-14.9.7.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3340 - a RETRY FOREVER phrase does not wait for a hold of its OWN run unit. ISO 14.7.9.3 GR3: "If the FOREVER
 *> phrase is specified, the mass storage control system shall attempt to gain access to a locked resource until the

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb894_program_prototype_2002
-*> rules: [SR-10.6.2-1, SR-10.6.2-2, GR-11.10.4-6, SR-12.3.8.3-14,
-*>    GR-12.3.8.4-10, FMT-11.10.2]
+*> rules: [SR-10.6.2-1, SR-10.6.2-2, GR-11.10.4-6, SR-12.3.8.3-14, GR-12.3.8.4-10, FMT-11.10.2,
+*>    2002-SR-10.5.2-1, 2002-SR-10.5.2-2, 2002-GR-11.9.3-6, 2002-SR-12.2.7.2-14,
+*>    2002-GR-12.2.7.3-10]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

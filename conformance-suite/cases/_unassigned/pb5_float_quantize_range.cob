@@ -2,6 +2,7 @@
 *> id: pb5_float_quantize_range
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -26,8 +27,8 @@
        PROGRAM-ID. PB5QUANT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 D   USAGE COMP-2 VALUE 10000000000.
-       01 R   PIC 9(12)V99.
+       01 D   USAGE FLOAT-LONG VALUE 10000000000.
+       01 R   PIC 9(12).99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ABS(D)
            DISPLAY R

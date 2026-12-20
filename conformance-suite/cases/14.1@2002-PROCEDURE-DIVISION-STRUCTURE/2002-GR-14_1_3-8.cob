@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9(3) VALUE 5.
+       01  WS-X-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING BY REFERENCE WS-X
-           DISPLAY WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY WS-X-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

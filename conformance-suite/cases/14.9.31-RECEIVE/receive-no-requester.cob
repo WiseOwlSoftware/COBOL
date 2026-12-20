@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.31.4 GR1 a): "If the content of data-name-1 is the value NULL before the execution of the RECEIVE
       *> statement, the RECEIVE statement is waiting for any requestor run unit to send a message to the current run
@@ -23,6 +22,7 @@
        01 RT        USAGE MESSAGE-TAG.
        01 BUF       PIC X(8) VALUE "UNCHANGD".
        01 LEN       PIC 9(4) VALUE 7.
+       01  LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            >>TURN EC-MCS-NO-REQUESTER CHECKING ON
@@ -31,6 +31,7 @@
                    FUNCTION EXCEPTION-STATUS)
                NOT ON EXCEPTION DISPLAY "OK"
            END-RECEIVE.
-           DISPLAY "BUF=" BUF " LEN=" LEN.
+           MOVE LEN TO LEN-E
+           DISPLAY "BUF=" BUF " LEN=" LEN-E.
            IF RT = NULL DISPLAY "TAG=NULL" END-IF.
            STOP RUN.

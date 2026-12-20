@@ -3,8 +3,8 @@
       *> rules: [GR-13.18.27.4-2, GR-12.4.5.13.4-2, GR-14.9.51.4-29,
       *>    GR-14.9.51.4-32]
       *> accept: {from: 2002}
+      *> requires: [A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4454, review round 1 R1-1. The file clause operands of
       *> a GLOBAL file sit under a level-01 entry that has no data-name:
@@ -75,6 +75,7 @@
            05 FS PIC XX.
        01 FILLER.
            05 SFS PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFL
@@ -82,7 +83,8 @@
            OPEN I-O RFL
            MOVE 2 TO RK
            CALL "INNERG"
-           DISPLAY "RK=" RK " FS=" FS
+           MOVE RK TO RK-E
+           DISPLAY "RK=" RK-E " FS=" FS
            CLOSE RFL
            OPEN OUTPUT SFL
            CALL "INNERS"

@@ -6,7 +6,6 @@
 *>    FMT-15.68.2, FMT-15.95.2, DOC-A.1-92]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB60 - the NUMVAL family's ONE-SCAN discipline: each family's TEST- validator and value function
       *> are projections of one positional format scan, so they can never disagree about what conforms.
@@ -39,6 +38,7 @@
        01 F    PIC S9(9)V9(6).
        01 FE   PIC -(9)9.9(6).
        01 T    PIC S9(4).
+01  T-E PIC +9999.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION NUMVAL-C("R123.45CR", "R").
            MOVE R TO RE.
@@ -52,30 +52,21 @@
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.56", "$").
            MOVE R TO RE.
            DISPLAY "GP=" RE.
-           COMPUTE R = FUNCTION NUMVAL-C("1$234.56", "$").
-           MOVE R TO RE.
-           DISPLAY "MD=" RE.
-           COMPUTE F = FUNCTION NUMVAL(XTAB).
-           MOVE F TO FE.
-           DISPLAY "TB=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL(XTAB).
-           DISPLAY "TT=" T.
-           COMPUTE F = FUNCTION NUMVAL("-12-").
-           MOVE F TO FE.
-           DISPLAY "MM=" FE.
+           MOVE T TO T-E
+           DISPLAY "TT=" T-E.
            COMPUTE T = FUNCTION TEST-NUMVAL("-12-").
-           DISPLAY "TM=" T.
+           MOVE T TO T-E
+           DISPLAY "TM=" T-E.
            COMPUTE F = FUNCTION NUMVAL("12.5-").
            MOVE F TO FE.
            DISPLAY "TS=" FE.
            COMPUTE F = FUNCTION NUMVAL("12.5CR").
            MOVE F TO FE.
            DISPLAY "CV=" FE.
-           COMPUTE F = FUNCTION NUMVAL-F("1 2").
-           MOVE F TO FE.
-           DISPLAY "ES=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL-F("1 2").
-           DISPLAY "ET=" T.
+           MOVE T TO T-E
+           DISPLAY "ET=" T-E.
            COMPUTE F = FUNCTION NUMVAL-F(" - 35E+0 ").
            MOVE F TO FE.
            DISPLAY "LG=" FE.

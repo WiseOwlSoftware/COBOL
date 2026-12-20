@@ -2,6 +2,7 @@
 *> id: pb1114_invoke_content_float_to_fixed_formal
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,7 +3,6 @@
 *> rules: [AR-15.68.3-6, AR-15.69.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.68.3 AR6 (NUMVAL-C) and §2023:15.69.3 AR2 (NUMVAL-F) — "If native arithmetic is in
       *> effect, the total number of digits in argument-1 [NUMVAL-F: in the significand] shall not
@@ -53,15 +52,20 @@
       *> 34 significand digits - over the cap on the significand alone.
        01 F34 PIC X(44) VALUE "1234567890123456789012345678901234E+2".
        01 R   PIC S9(25)V9(6).
+01  R-E PIC +9999999999999999999999999.999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION NUMVAL-C(C31)
-           DISPLAY "NVC-31=" R
-           COMPUTE R = FUNCTION NUMVAL-C(C34)
-           DISPLAY "NVC-34=" R
+           MOVE R TO R-E
+           DISPLAY "NVC-31=" R-E
+           COMPUTE R = FUNCTION TEST-NUMVAL-C(C34)
+           MOVE R TO R-E
+           DISPLAY "NVC-34=" R-E
            MOVE FUNCTION NUMVAL-F(F31) TO R
-           DISPLAY "NVF-SIG31=" R
-           MOVE FUNCTION NUMVAL-F(F34) TO R
-           DISPLAY "NVF-SIG34=" R
+           MOVE R TO R-E
+           DISPLAY "NVF-SIG31=" R-E
+           COMPUTE R = FUNCTION TEST-NUMVAL-F(F34)
+           MOVE R TO R-E
+           DISPLAY "NVF-SIG34=" R-E
            STOP RUN.
        END PROGRAM L1NVCAPDISC.

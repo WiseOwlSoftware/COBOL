@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.25.4-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.25.4 GR10 MOVE statement — "Additional rules and explanations relative to this
       *> statement are given in 14.6.10, Overlapping operands."
@@ -81,12 +80,14 @@
        01 W-G.
            05 W-GP PIC X(2) VALUE "PQ".
            05 W-GQ PIC 9(3) VALUE 456.
+01  W-GQ-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE W-X TO W-X
            DISPLAY "ELEM=[" W-X "]"
            MOVE W-G TO W-G
-           DISPLAY "GRP=[" W-GP "|" W-GQ "]"
+           MOVE W-GQ TO W-GQ-E
+           DISPLAY "GRP=[" W-GP "|" W-GQ-E "]"
            MOVE W-N TO W-N
            MOVE W-N TO W-E
            DISPLAY "NUM=[" W-E "]"

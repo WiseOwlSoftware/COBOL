@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB437 — the §2023:14.9.28.4 GR12 evaluation WINDOW of a varying-phrase operand, proved by
       *> CARDINALITY: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7,
@@ -49,6 +48,9 @@
        01 J PIC 9(4).
        01 N PIC 9(4) VALUE 0.
        01 M PIC 9(4) VALUE 0.
+01  N-E PIC ZZZ9.
+01  I1-E PIC ZZZ9.
+01  M-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 1 TO W-E (1).
@@ -65,5 +67,8 @@
                    AFTER J FROM W-E (FUNCTION INTEGER(I)) BY 1 UNTIL J > 3
                ADD 1 TO M
            END-PERFORM.
-           DISPLAY "N=" N " I=" I1 " M=" M.
+           MOVE N TO N-E
+           MOVE I1 TO I1-E
+           MOVE M TO M-E
+           DISPLAY "N=" N-E " I=" I1-E " M=" M-E.
            STOP RUN.

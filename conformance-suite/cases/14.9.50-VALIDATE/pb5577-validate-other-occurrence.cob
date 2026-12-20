@@ -2,8 +2,8 @@
       *> id: pb5577-validate-other-occurrence
       *> rules: [GR-14.9.50.4-9, GR-14.9.50.4-10]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50.4 GR9 and GR10 (ISO/IEC 1989:2002 §14.8.46.3
       *> GR9, GR10) speak of "the data item referenced by identifier-1",
@@ -28,13 +28,16 @@
           05 E2 OCCURS 2.
              10 X       PIC 9 DESTINATION Y OF E2(IX).
              10 Y       PIC 9.
+       01  OUT1-E PIC X.
        PROCEDURE DIVISION.
            MOVE "123456789" TO TBL
            VALIDATE ENT(2)
-           DISPLAY TBL " " OUT1
+           MOVE OUT1 TO OUT1-E
+           DISPLAY TBL " " OUT1-E
            MOVE "78 " TO ENT(3)
            VALIDATE ENT(3)
-           DISPLAY TBL " " OUT1
+           MOVE OUT1 TO OUT1-E
+           DISPLAY TBL " " OUT1-E
            MOVE "1234" TO T2
            VALIDATE E2(2)
            DISPLAY T2

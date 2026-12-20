@@ -36,6 +36,7 @@
        01 FS PIC XX.
        01 N  PIC 9 VALUE 0.
        01 EOF-SW PIC X VALUE "N".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT SF
@@ -48,7 +49,9 @@
            PERFORM UNTIL EOF-SW = "Y"
                READ SF
                    AT END MOVE "Y" TO EOF-SW
-                   NOT AT END ADD 1 TO N DISPLAY "CRE-" N "=" SR
+                   NOT AT END ADD 1 TO N
+                   MOVE N TO N-E
+                   DISPLAY "CRE-" N-E "=" SR
                END-READ
            END-PERFORM
            CLOSE SF
@@ -62,9 +65,12 @@
            PERFORM UNTIL EOF-SW = "Y"
                READ SF
                    AT END MOVE "Y" TO EOF-SW
-                   NOT AT END ADD 1 TO N DISPLAY "EXT-" N "=" SR
+                   NOT AT END ADD 1 TO N
+                   MOVE N TO N-E
+                   DISPLAY "EXT-" N-E "=" SR
                END-READ
            END-PERFORM
            CLOSE SF
-           DISPLAY "COUNT=" N
+           MOVE N TO N-E
+           DISPLAY "COUNT=" N-E
            STOP RUN.

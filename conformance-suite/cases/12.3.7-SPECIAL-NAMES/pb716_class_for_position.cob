@@ -3,7 +3,6 @@
 *> rules: [FMT-12.3.7.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB716 - the CLASS clause's FOR phrase at its PRINTED position.  ISO 12.3.7.2 (rendered from the
       *> printed page, PDF p320 / folio 290) prints

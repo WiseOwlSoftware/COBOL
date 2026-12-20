@@ -3,7 +3,19 @@
       *> rules: []
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: The 2002 sum counter has no usage or
+      *> representation: it is 'an internal register that behaves as a
+      *> data item of the category numeric' and is signed
+      *> (§2002:13.16.52.3 GR1). Reference modification needs a numeric
+      *> item of usage display or national (§2002:8.4.2.3.2 SR1), and
+      *> line 2's E=[3D] is the sign overpunch of WiseOwl's chosen
+      *> representation (the test cites docs/CONFORMANCE.md A.4.11 and
+      *> --sign-encoding ibm), so both the legality of CF-T (1:2) and
+      *> the expected bytes are implementor choices. (GnuCOBOL also
+      *> rejects the qualified reference CF-T OF R1, which 8.4.1.1
+      *> allows.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1943A.
       *> kb/Work PB1943 - a REPORT SECTION sum counter may be reference-modified.

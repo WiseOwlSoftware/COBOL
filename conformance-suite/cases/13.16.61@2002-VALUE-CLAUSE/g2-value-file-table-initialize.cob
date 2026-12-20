@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.61.3-2, 2002-GR-13.16.61.3-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.3 GR2 (banded FORMATS 1 AND 2) - "In the file
       *> section, VALUE

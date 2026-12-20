@@ -2,6 +2,7 @@
       *> id: pb5047_report_sum_names_source_entry
       *> rules: [SR-13.18.54.3-4]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

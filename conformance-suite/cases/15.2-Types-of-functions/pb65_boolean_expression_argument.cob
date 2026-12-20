@@ -27,20 +27,27 @@
        01 BR    PIC 1(8) USAGE BIT.
        01 BZ    PIC 1(4) VALUE B"".
        01 R     PIC 9(6).
+01  R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BIT-A B-AND BIT-B).
-           DISPLAY "T1 IOB(A B-AND B)=" R.
+           MOVE R TO R-E
+           DISPLAY "T1 IOB(A B-AND B)=" R-E.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BIT-A B-OR BIT-B).
-           DISPLAY "T2 IOB(A B-OR B)=" R.
+           MOVE R TO R-E
+           DISPLAY "T2 IOB(A B-OR B)=" R-E.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(B-NOT BIT-A).
-           DISPLAY "T3 IOB(B-NOT A)=" R.
+           MOVE R TO R-E
+           DISPLAY "T3 IOB(B-NOT A)=" R-E.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BIT-A).
-           DISPLAY "T4 IOB(A)=" R.
+           MOVE R TO R-E
+           DISPLAY "T4 IOB(A)=" R-E.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(B"0111").
-           DISPLAY "T5 IOB(B0111)=" R.
+           MOVE R TO R-E
+           DISPLAY "T5 IOB(B0111)=" R-E.
            COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND B"00000111".
            DISPLAY "T6 BOI(5 8) B-AND=" BR.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(B"").
-           DISPLAY "T7 IOB(B empty)=" R.
+           MOVE R TO R-E
+           DISPLAY "T7 IOB(B empty)=" R-E.
            DISPLAY "T8 VALUE B empty=[" BZ "]".
            STOP RUN.

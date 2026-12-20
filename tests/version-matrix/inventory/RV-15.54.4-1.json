@@ -3,7 +3,7 @@
  "rule-digest": "cd4f605b83af",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Facts",
- "test-ref": "unit:CobolLocaleTests.NamedUnavailableLocale_IsMissing_AndTheRootAnswers",
+ "test-ref": "unit:CobolLocaleTests.NamedUnavailableLocale_IsMissing_AndTheRootAnswers; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/RV-15_54_4-1",
  "editions": "2014,2023",
  "notes": "kb/Work PB64 T4: as RV-15.52.4-1.",
  "facility": "function:LOCALE-TIME-FROM-SECONDS"

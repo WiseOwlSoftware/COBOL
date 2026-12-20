@@ -211,6 +211,9 @@ public sealed class CobolIntrinsicsDecTests
         Assert.Equal((System.Int128)1, big.Sig);
         Assert.Equal(40, big.Exp);
         AssertDec(D(-350, 1), CobolIntrinsics.NumvalFDec(Nafz, " - 35E+0 "));              // §2023:15.69.3 AR5's legal spaces
+        var split = CobolIntrinsics.NumvalFDec(Nafz, "1.5E+1 2");                          // AR5: a space inside n is ignored
+        Assert.Equal((System.Int128)15, split.Sig);
+        Assert.Equal(11, split.Exp);                                                       // 1.5 × 10^12
         // A 4-digit E-exponent can leave decimal128 (§2023:8.8.1.5.2 GR2) — the ONE range check every SDIDI result gets.
         var ex = Assert.Throws<CobolSizeError>(() => CobolIntrinsics.NumvalFDec(Nafz, "1E+9999"));
         Assert.Equal("EC-SIZE-OVERFLOW", ex.EcName);

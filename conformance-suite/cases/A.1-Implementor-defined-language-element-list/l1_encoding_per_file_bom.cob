@@ -7,6 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: per-file byte-order-mark decoding of library text and PIC X holding non-Latin-1 characters are implementor choices (§2023:8.1.3.2 GR2).
       *> ISO §2023:8.1.3.2 GR2 (Annex A.1 item 26) — more than one encoding in
       *> one compilation group: the documented method is PER FILE, by
       *> byte-order mark, with no control functions.

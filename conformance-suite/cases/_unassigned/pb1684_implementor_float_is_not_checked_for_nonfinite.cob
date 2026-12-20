@@ -2,6 +2,7 @@
 *> id: pb1684_implementor_float_is_not_checked_for_nonfinite
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

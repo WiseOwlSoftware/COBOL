@@ -25,6 +25,7 @@
        01  REL-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
@@ -44,6 +45,7 @@
            DISPLAY REL-REC
            READ REL-FILE NEXT
            DISPLAY REL-REC
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            CLOSE REL-FILE
            STOP RUN.

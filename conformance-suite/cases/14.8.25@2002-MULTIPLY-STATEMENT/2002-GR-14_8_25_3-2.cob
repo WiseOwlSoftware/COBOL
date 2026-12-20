@@ -18,11 +18,18 @@
        01 B PIC 9(3) VALUE 5.
        01 C PIC 9(4) VALUE 0.
        01 D PIC 9(4) VALUE 0.
+       01  C-E PIC ZZZ9.
+       01  D-E PIC ZZZ9.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
            MULTIPLY A BY B GIVING C D.
-           DISPLAY C.
-           DISPLAY D.
-           DISPLAY B.
+           MOVE C TO C-E
+           DISPLAY C-E.
+           MOVE D TO D-E
+           DISPLAY D-E.
+           MOVE B TO B-E
+           DISPLAY B-E.
            MULTIPLY 3 BY 7 GIVING C.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            STOP RUN.

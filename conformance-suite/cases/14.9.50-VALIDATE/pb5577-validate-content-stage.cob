@@ -11,6 +11,7 @@
       *>    GR-14.9.50.4-10, GR-13.18.40.4-15, GR-13.18.60.4-3,
       *>    DOC-A.1-86]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

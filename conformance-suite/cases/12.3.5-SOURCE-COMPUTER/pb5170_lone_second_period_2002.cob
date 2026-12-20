@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.5.3-1, SR-12.3.6.3-4, SR-12.3.7.3-31]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5170 - each configuration paragraph written as its header, its period and a second period with
       *> no entry. §2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4 and §2023:12.3.7.3 SR31 let the second period be omitted when

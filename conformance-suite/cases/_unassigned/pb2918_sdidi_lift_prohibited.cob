@@ -2,6 +2,7 @@
 *> id: pb2918_sdidi_lift_prohibited
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-10]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,8 +2,8 @@
       *> id: pb154_cancel_active
       *> rules: [GR-14.9.5.4-5, DOC-A.1-18]
       *> accept: [2002, 2023]
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
@@ -24,6 +24,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SECT SECTION.
@@ -36,6 +37,7 @@
        MAIN.
            ADD 1 TO N
            CANCEL "A154"
-           DISPLAY "A=" N
+           MOVE N TO N-E
+           DISPLAY "A=" N-E
            GOBACK.
        END PROGRAM A154.
