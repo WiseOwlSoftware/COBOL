@@ -315,6 +315,7 @@ public sealed partial class FileControlBinder
                 + $"no record description entry follows it; §1985:{module}.3.2.3 SR3: \"One or more record description "
                 + "entries must follow the file description entry.\" Write the file's record description entries "
                 + "after the FD.");
+            file.RecordLessEntryRefused = true;
             return;
         }
         // §2023:13.4.5.3 SR7 withdraws SR3's permission for an INDEXED file. Rejecting is the whole repair: a prime
@@ -327,6 +328,7 @@ public sealed partial class FileControlBinder
                 + "description entry (ISO §2023:13.4.5.3 SR7) — §2023:13.4.5.3 SR3's permission to omit them is withdrawn "
                 + "here, because the prime RECORD KEY shall reference a data item within a record description "
                 + "entry associated with this file (§2023:12.4.5.12.3 SR2).");
+            file.RecordLessEntryRefused = true;
             return;
         }
         // "the maximum size established by the RECORD clause" (§2023:14.9.30.4 GR6): format 1's integer-1, format 3's
@@ -433,7 +435,9 @@ public sealed partial class FileControlBinder
     /// {CHARACTERS | RECORDS}</c>). The clause models nothing — the physical block is implementor-defined — but each
     /// <c>integer-n</c> is an operand a constant-name may stand for (§2023:13.10.3 SR2), and a constant that is not an integer,
     /// is zero or is undefined is the program's error whether or not the clause changes the I-O, so each goes through
-    /// THE integer-n reader like every other position. The pair is ORDERED from COBOL-2002: §2023:13.18.10.3 SR1.</summary>
+    /// THE integer-n reader like every other position. The pair is ORDERED from COBOL-2002: §2023:13.18.10.3 SR1. At COBOL-85
+    /// it may be equal but not inverted: §1985:VII.3.3.3 GR4 makes integer-1 the minimum and integer-2 the maximum size of the
+    /// physical record, and a minimum above the maximum describes no physical record (kb/Work PB7375).</summary>
     private void BindBlockContainsClause(Core.BlockContainsClauseContext bc, string fileName, FileModel file)
     {
         using var _ = Edition.At(bc);
@@ -446,10 +450,22 @@ public sealed partial class FileControlBinder
         // refused (null) is already reported, so the pair is judged only when both are known.
         // The rule is the 2002 text's (§2002:13.16.10.2 SR1) and every later edition's; the 1985 clause has NO syntax rules
         // (§1985:VII.3.3.1 – .3) and says only that the two integers "refer to the minimum and maximum size of the physical
-        // record, respectively" (§1985:VII.3.3.3 GR4), so at --std 85 equal bounds translate.
-        if (DialectBehaviors.IsActive(DialectBehavior.BlockContainsRangeOrdered, Edition.DialectLevel) && values is [{ } integer1, { } integer2] && integer2 <= integer1)
-            Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
-                + $"{integer1} TO {integer2}; integer-2 shall be greater than integer-1 (ISO §2023:13.18.10.3 SR1)");
+        // record, respectively" (§1985:VII.3.3.3 GR4), so at --std 85 equal bounds translate (a physical record of one size),
+        // and an inverted pair does not: it names a minimum larger than its maximum, a size no physical record has.
+        if (values is [{ } integer1, { } integer2])
+        {
+            if (DialectBehaviors.IsActive(DialectBehavior.BlockContainsRangeOrdered, Edition.DialectLevel))
+            {
+                if (integer2 <= integer1)
+                    Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
+                        + $"{integer1} TO {integer2}; integer-2 shall be greater than integer-1 ("
+                        + Edition.Edition.CiteRuleByChain("§2023:13.18.10.3 SR1", y2002: "§2002:13.16.10.2 SR1", y2014: "§2014:13.18.10.2 SR1") + ")");
+            }
+            else if (integer2 < integer1)
+                Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
+                    + $"{integer1} TO {integer2}; integer-1 and integer-2 are the minimum and maximum size of the physical record "
+                    + "(§1985:VII.3.3.3 GR4), and a minimum of " + integer1 + " exceeds a maximum of " + integer2);
+        }
         // §1985:VII.3.3.3 GR5: an external connector's BLOCK CONTAINS clauses "must have the same value for integer-1 and integer-2".
         if (values.All(v => v is not null))
         {

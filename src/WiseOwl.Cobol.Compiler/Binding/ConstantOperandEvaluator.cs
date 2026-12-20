@@ -195,7 +195,9 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         {
             if (code == WiseOwl.Cobol.Frontend.Expressions.CtDiagCode.NumericSeparator)
                 owner.Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator, message);
-            else
+            // Below COBOL-2002 the constant entry is its gate's alone (kb/Work PB7430): the §2023:13.10.3 and §2023:7.3.6 rules
+            // of its operand are not asked (a literal's own capacity is the literal's rule, reported where it is written).
+            else if (!owner.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.ConstantEntry2002))
                 owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, message);
         }
     }

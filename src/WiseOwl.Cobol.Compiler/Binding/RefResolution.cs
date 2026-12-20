@@ -32,7 +32,7 @@ public static class DeferredShapes
         DeferredShape.UnroutedSpecialRegister =>
             "a special register in a position that does not yet read it (ISO §2023:8.4.3.14 / §2023:8.4.3.15)",
         DeferredShape.DynamicWholeTable =>
-            "a whole OCCURS DYNAMIC table in this position (data-model D9)",
+            "a whole OCCURS DYNAMIC table in this position",
         DeferredShape.NestedClassBacking =>
             "a REDEFINES view whose backing has no access path in this position",
         DeferredShape.UnbuiltAccessPath =>

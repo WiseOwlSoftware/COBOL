@@ -198,6 +198,12 @@ internal sealed class ObjectClassNames
     /// paragraph, a definition of the group not declared there, or no definition. The one reporter,
     /// <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, words each with its caller's site, code and rule; the table reports
     /// nothing (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    /// <summary>The interface of the compilation group named <paramref name="name"/>, whatever source element asks: the recovery of
+    /// a refused INHERITS or IMPLEMENTS operand that names an interface the group defines but the element's REPOSITORY does not
+    /// declare (<see cref="OoNameUnresolved.DefinedNotDeclared"/>). The refusal was reported; the definition takes the interface the
+    /// programmer wrote, so no conformance rule refuses the same mistake again at each use of the class (kb/Work PB7362).</summary>
+    internal OoInterfaceSymbol? DefinedInterface(string name) => InterfaceKeyed(name);
+
     internal OoNameUnresolved WhyUnresolved(string name, OoNameWant want)
     {
         var cls = want is OoNameWant.Class or OoNameWant.Either ? ClassKeyed(name) : null;
@@ -294,6 +300,16 @@ internal sealed class ObjectClassNames
     /// the external repository — without recording a use of the word (the NON-diagnosing, census-free half of
     /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
     /// in.</summary>
+    /// <summary>The REPOSITORY entries of the specifiers in force at <paramref name="site"/> that declare <paramref name="word"/> as
+    /// <paramref name="want"/> asks (a class-specifier, an interface-specifier, or either): the declarations a reference that
+    /// resolves to nothing answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
+    internal IEnumerable<object> SpecifierEntries(RuleContext? site, string word, OoNameWant want)
+    {
+        var scope = _elements.RepositoryScopeFor(site);
+        if (want is OoNameWant.Class or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: false) is { } cls) yield return cls;
+        if (want is OoNameWant.Interface or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: true) is { } ifc) yield return ifc;
+    }
+
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
     {
         var scope = _elements.RepositoryScopeFor(entry);

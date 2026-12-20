@@ -3,7 +3,7 @@
  "description": "The OMITTED-argument facility (ISO 14.9.4.4 GR11-12, 14.2.2 OPTIONAL, 8.8.4.8 omitted-argument condition): the OMITTED phrase in a CALL's USING list, the OPTIONAL phrase on a procedure-division-header formal, and the IS [NOT] OMITTED condition - all COBOL-2002 introductions (the 85 CALL general format has none of the three). The CALL argument is gated in CallBinder.Format1Narrowing with BY VALUE and the literal arguments (kb/Work PB4503; under --permissive at 85 the vendor extension); OPTIONAL, the condition and INVOKE's OMITTED at the VersionConformancePass parse arms (kb/Work PB133 wave C).",
  "display": "the omitted-argument facility (OMITTED / OPTIONAL / IS OMITTED)",
  "diagnosticCode": "COBOL0900",
- "citation": "ISO §2023:14.9.4.2 Format 2 / §2023:14.2.2 / §2023:8.8.4.8 - COBOL-2002 introductions",
+ "citation": "ISO §2023:14.9.4.2 Format 2 / §2023:14.2.2 / §2023:8.8.4.8",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

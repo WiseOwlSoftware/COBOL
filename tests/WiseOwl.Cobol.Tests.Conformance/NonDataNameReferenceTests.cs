@@ -220,11 +220,11 @@ public sealed class NonDataNameReferenceTests
         EditionHarness.AssertHasDiagnostic(errors, expected);
     }
 
-    /// <summary>A reference to a constant-name whose entry was refused is that one fault's consequence (COBOL2364), never
-    /// a constant-name in a data-item position, and never a refusal without a diagnostic (COBOL2362); a clause operand
-    /// naming it adds nothing to the entry's own error.</summary>
+    /// <summary>A reference to a constant-name whose entry was refused is that one fault's consequence and adds nothing
+    /// (kb/Work PB7440): never a constant-name in a data-item position, and never a refusal without a diagnostic (COBOL2362);
+    /// a clause operand naming it adds nothing to the entry's own error either.</summary>
     [Fact]
-    public void AReferenceToARefusedConstant_IsTheRefusedDeclarationConsequence()
+    public void AReferenceToARefusedConstant_AddsNothingToTheEntrysError()
     {
         string source =
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB1906K.\n"
@@ -236,9 +236,8 @@ public sealed class NonDataNameReferenceTests
         var (ok, errors) = EditionHarness.Compile(source, 2023);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1547");
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL2364");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL2362");
         EditionHarness.AssertNoDiagnostic(errors, "FILE STATUS 'K'");
-        Assert.Equal(2, errors.Count);
+        Assert.Single(errors);
     }
 }

@@ -38,6 +38,7 @@ public static class FlaggedConstructText
     /// <summary>The word a flag's kind is printed as.</summary>
     public static string KindWord(ListingFlagKind kind) => kind switch
     {
+        ListingFlagKind.Archaic => "archaic",
         ListingFlagKind.Obsolete => "obsolete",
         ListingFlagKind.Removed => "removed",
         ListingFlagKind.Extension => "extension",

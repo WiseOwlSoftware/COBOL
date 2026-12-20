@@ -66,7 +66,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Whether the validation clauses are syntax of the edition in force. Where they are not, VersionConformancePass refuses each by its
     /// edition (COBOL0900; the binder reads that gate's verdict, never asks one), and no syntax rule of a clause is asked beside that refusal.</summary>
-    private bool ClausesAreSyntax => ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.ValidationClauses2002) is null;
+    private bool ClausesAreSyntax => !ctx.Edition.GateRefuses(Constructs.ValidationClauses2002);
 
     /// <summary>⛔ THE ONE DECLARATION OF A DATA DESCRIPTION ENTRY'S VARYING COUNTERS (§2002:13.16.62; §2023:13.18.64), one
     /// <see cref="ValidateVaryingModel"/> per data-name-1, in definition order, so an entry's enclosing counters are declared before its own. Each is
@@ -1637,7 +1637,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     private void Unbuilt(string written, string why) =>
         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandUnbuilt,
-            $"VALIDATE '{written}': {why}; the VALIDATE facility is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6) and a "
+            $"VALIDATE '{written}': {why}; WiseOwl COBOL does not yet validate an operand of this form, and a "
             + "validation of part of the operand would report as valid a record the standard calls invalid (ISO §2023:14.9.50.4 GR7)");
 
     /// <summary>One identifier-1 of VALIDATE against §2023:14.9.50.3. The reference-modifier (SR1) is read off the written

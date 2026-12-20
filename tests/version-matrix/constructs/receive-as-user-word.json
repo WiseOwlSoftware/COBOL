@@ -3,7 +3,7 @@
  "description": "The word RECEIVE as a user-defined word — the RE-reservation interval in ONE f(case,V) row: 85/2002-reserved (the communication facility, obsolete at 2002 per GnuCOBOL's cobol2002.conf, its word on the ISO 2002 §2002:8.9 list, kb/Work PB4297) → user-definable at 2014 → re-reserved 2023 (Annex E.2 item 25, which compares 2023 with 2014 only: E.1). kb/Work PB656.",
  "display": "the word RECEIVE as a user-defined word",
  "diagnosticCode": "COBOL0901",
- "citation": "§2023:8.9 interval encoding of the RE-reservation: 85/2002-reserved (communication; ISO 2002 §2002:8.9) → user-definable 2014 → re-reserved 2023 (Annex E.2 item 25)",
+ "citation": "§2023:8.9: a reserved word of the COBOL-85 and COBOL-2002 communication facility (§2002:8.9), a user-defined word in COBOL-2014, and reserved again from COBOL-2023 (Annex E.2 item 25)",
  "introducedIn": 2014,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0901",

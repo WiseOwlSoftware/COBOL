@@ -84,7 +84,7 @@ internal static class RepositoryCheck
             {
                 session.SearchSpace.Inputs.RecordRepositoryRead();
                 session.Edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,
-                    $"the previous build '{output}' is not compared with this compilation: {skew} (ISO §2023:8.13; DESIGN-external-repository §9.2)");
+                    $"the previous build '{output}' is not compared with this compilation: {skew} (ISO §2023:8.13)");
                 return [];
             }
             var outcome = RepositoryReader.Read(index);

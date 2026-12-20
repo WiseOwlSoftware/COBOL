@@ -68,7 +68,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             if (!space.DirectoriesNamed || space.Inputs.DirectoryExists(full)) _locations.Add(new Location(full, IsDirectory: true));
             else
                 edition.Error(DiagnosticCatalog.RepositoryLocationUnavailable,
-                    $"--repository '{directory}': no such directory, so the external repository cannot be read there (DESIGN-external-repository §9.3)");
+                    $"--repository '{directory}': no such directory, so the external repository cannot be read there");
         }
         foreach (var reference in space.References)
         {
@@ -76,7 +76,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             if (space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
             else
                 edition.Error(DiagnosticCatalog.RepositoryLocationUnavailable,
-                    $"--reference '{reference}': no such file, so the external repository cannot be read there (DESIGN-external-repository §9.3)");
+                    $"--reference '{reference}': no such file, so the external repository cannot be read there");
         }
     }
 
@@ -240,7 +240,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                     if (Answer(later, report: false) is { } shadowed && FirstDifference(hit, shadowed) is { } difference)
                         _edition.Warning(DiagnosticCatalog.RepositoryEntryShadowedDiffers,
                             $"{hit.Origin.Describe(KindWord(family))} is used; {shadowed.Origin.Describe(KindWord(family))} "
-                            + $"comes later in the search order and differs in {difference} (ISO §2023:8.13; DESIGN-external-repository §8.6)");
+                            + $"comes later in the search order and differs in {difference} (ISO §2023:8.13)");
         }
         else if (typedMiss is not null)
         {
@@ -454,7 +454,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         {
             if (report)
                 _edition.Error(DiagnosticCatalog.RepositoryDescriptionUnbuildable,
-                    $"the repository entry '{path}': {e.Message} (ISO §2023:8.13; DESIGN-external-repository §6.3)");
+                    $"the repository entry '{path}': {e.Message} (ISO §2023:8.13)");
             return null;
         }
     }
@@ -464,6 +464,6 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     internal void Unanswered(string what, bool isInterface, string identity) =>
         _edition.Error(DiagnosticCatalog.RepositoryIdentityUnanswered,
             $"{what} the {(isInterface ? "interface" : "class")} \"{identity}\", which no {(isInterface ? "interface" : "class")} of this "
-            + "compilation group defines and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6; DESIGN-external-repository §14)");
+            + "compilation group defines and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6)");
 
 }
