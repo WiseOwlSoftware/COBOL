@@ -11,7 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// A message states the source and the rule as they are at the edition in force: it cites that edition's own rule, in
 /// that edition's terms, and names what the source wrote (kb/Work PB7377, PB7388). Each row compiles one program at one
-/// edition and asks that the code's message carries the edition's citation or wording and not the other edition's.
+/// edition and asks that the code's message carries the edition's citation or wording and not the other edition's. A COMP
+/// item is named USAGE COMPUTATIONAL at every edition: COMPUTATIONAL is its own usage, which COMP abbreviates
+/// (§2023:13.18.60.3 SR6, §1985:VI.5.14.3 SR4), whatever representation the implementor gives it (kb/Work PB7421).
 /// </summary>
 public sealed class EditionMessageTextTests
 {
@@ -76,6 +78,67 @@ public sealed class EditionMessageTextTests
            STOP RUN.
 """;
 
+    private const string InspectComp = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMPNAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) COMP.
+       01  N               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT ACCOUNT-CODE TALLYING N FOR ALL "1"
+           STOP RUN.
+""";
+
+    private const string InspectBinary = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BINNAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) BINARY.
+       01  N               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT ACCOUNT-CODE TALLYING N FOR ALL "1"
+           STOP RUN.
+""";
+
+    private const string StringIntoComp = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-CODE    PIC 9(4) COMPUTATIONAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING "12" DELIMITED BY SIZE INTO ACCOUNT-CODE
+           STOP RUN.
+""";
+
+    private const string CompAlphanumericPicture = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMPPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC XX COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+""";
+
+    private const string PackedUnderCompGroup = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS          USAGE COMP.
+           05  AMOUNT      PIC S9(4) USAGE PACKED-DECIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+""";
+
     public static TheoryData<string, int, string, string, string> Rows => new()
     {
         // COBOL1935: the precedence of the picture symbols is §1985:VI.5.9.6's chart at 85, §2002:13.16.38.5 Table 11 at
@@ -99,6 +162,20 @@ public sealed class EditionMessageTextTests
         // COBOL1971: the configuration section's paragraphs are §2002:12.2.1's and §2014:12.3.1's general format.
         { nameof(ConfigurationParagraphMisspelled), 2002, "COBOL1971", "§2002:12.2.1", "§2023" },
         { nameof(ConfigurationParagraphMisspelled), 2014, "COBOL1971", "§2014:12.3.1", "§2023" },
+        // COBOL1626 (§1985:VI.6.18.3 SR1, §2023:14.9.22.3 SR1): the operand's usage is named as declared.
+        { nameof(InspectComp), 85, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(InspectComp), 2002, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(InspectComp), 2014, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(InspectComp), 2023, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(InspectBinary), 2023, "COBOL1626", "USAGE BINARY", "COMPUTATIONAL" },
+        { nameof(StringIntoComp), 85, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(StringIntoComp), 2023, "COBOL1626", "USAGE COMPUTATIONAL", "USAGE BINARY" },
+        // COBOL0881 (§1985:VI.5.14.3 SR3, §2023:13.18.60.3 SR3).
+        { nameof(CompAlphanumericPicture), 85, "COBOL0881", "USAGE COMPUTATIONAL requires", "USAGE BINARY" },
+        { nameof(CompAlphanumericPicture), 2023, "COBOL0881", "USAGE COMPUTATIONAL requires", "USAGE BINARY" },
+        // COBOL1927 (§1985:VI.5.14.3 SR2, §2023:13.18.60.3 SR2): the group's usage is named as the group declares it.
+        { nameof(PackedUnderCompGroup), 85, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
+        { nameof(PackedUnderCompGroup), 2023, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
     };
 
     private static readonly Dictionary<string, string> Sources = new()
@@ -108,6 +185,11 @@ public sealed class EditionMessageTextTests
         [nameof(GoToTwoNames)] = GoToTwoNames,
         [nameof(UsageTwice)] = UsageTwice,
         [nameof(ConfigurationParagraphMisspelled)] = ConfigurationParagraphMisspelled,
+        [nameof(InspectComp)] = InspectComp,
+        [nameof(InspectBinary)] = InspectBinary,
+        [nameof(StringIntoComp)] = StringIntoComp,
+        [nameof(CompAlphanumericPicture)] = CompAlphanumericPicture,
+        [nameof(PackedUnderCompGroup)] = PackedUnderCompGroup,
     };
 
     [Theory]

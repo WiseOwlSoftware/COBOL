@@ -34,7 +34,7 @@ public sealed class BlankWhenZeroUsagePairDriftTests
             PicInfo pic;
             try
             {
-                pic = PictureAnalyzer.Analyze("9(5)", usage, ed, "data item 'T'", blankWhenZero: true, usageWritten: UsageFamilies.UsageWord(usage));
+                pic = PictureAnalyzer.Analyze("9(5)", usage, ed, "data item 'T'", blankWhenZero: true, explicitUsage: true);
             }
             catch (Exception ex) when (ex is not Xunit.Sdk.XunitException)
             {

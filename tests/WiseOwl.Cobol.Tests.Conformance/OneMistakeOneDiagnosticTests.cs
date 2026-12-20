@@ -460,15 +460,16 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("GLOBAL phrase", error, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB7460: the message names the usage as written ─────────────────────────────────────────────────
+    // ── kb/Work PB7460, PB7421: the message names the usage the program declared ────────────────────────────────
 
     /// <summary>§2023:13.18.60.3 SR3: BINARY, COMPUTATIONAL and PACKED-DECIMAL take a numeric PICTURE only. The message names the
-    /// usage the program wrote (COMPUTATIONAL, COMP), not its canonical synonym.</summary>
+    /// usage the entry declares: COMPUTATIONAL for COMPUTATIONAL and for its abbreviation COMP (SR6), never its BINARY
+    /// representation.</summary>
     [Theory]
-    [InlineData("COMPUTATIONAL")]
-    [InlineData("COMP")]
-    [InlineData("BINARY")]
-    public void UsageNumericOnAlphanumericPicture_NamesTheWrittenUsage(string usage)
+    [InlineData("COMPUTATIONAL", "COMPUTATIONAL")]
+    [InlineData("COMP", "COMPUTATIONAL")]
+    [InlineData("BINARY", "BINARY")]
+    public void UsageNumericOnAlphanumericPicture_NamesTheDeclaredUsage(string usage, string named)
     {
         string source = $$"""
                    IDENTIFICATION DIVISION.
@@ -479,6 +480,6 @@ public sealed class OneMistakeOneDiagnosticTests
                    PROCEDURE DIVISION.
                        STOP RUN.
             """;
-        Assert.Contains($"USAGE {usage} requires a PICTURE", SingleError(source, 2023, "COBOL0881"), StringComparison.Ordinal);
+        Assert.Contains($"USAGE {named} requires a PICTURE", SingleError(source, 2023, "COBOL0881"), StringComparison.Ordinal);
     }
 }

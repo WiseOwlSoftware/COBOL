@@ -359,7 +359,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static bool SameCharacterRepresentation(DataItem a, DataItem b)
     {
         if (a.Pic is not { } pa || b.Pic is not { } pb) return a.Pic is null && b.Pic is null;
-        return pa.Usage == pb.Usage && pa.ByteForm == pb.ByteForm && pa.Digits == pb.Digits
+        return UsageFamilies.SameRepresentation(pa.Usage, pb.Usage) && pa.ByteForm == pb.ByteForm && pa.Digits == pb.Digits
             && pa.Signed == pb.Signed && (!pa.Signed || pa.SignKind == pb.SignKind);
     }
 

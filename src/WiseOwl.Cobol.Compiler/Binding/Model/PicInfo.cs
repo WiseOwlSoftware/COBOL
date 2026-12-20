@@ -89,8 +89,14 @@ public enum Usage
 {
     /// <summary>USAGE DISPLAY (the default) — character form.</summary>
     Display,
-    /// <summary>COMP / COMP-4 / BINARY — binary integer.</summary>
+    /// <summary>USAGE BINARY (and the vendor spelling COMP-4) — radix 2 (§2023:13.18.60.4 GR4).</summary>
     Binary,
+    /// <summary>USAGE COMPUTATIONAL, which COMP abbreviates (§2023:13.18.60.3 SR6; §1985:VI.5.14.3 SR4) — a usage of its own
+    /// in every edition, whose radix and format the implementor specifies (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A
+    /// item 208). WiseOwl COBOL's choice is the BINARY representation: <see cref="UsageFamilies.Representation"/> is the one
+    /// place that says so, and every representation question asks it. The member keeps the usage the program declared,
+    /// so a message names COMPUTATIONAL, never BINARY, for a COMP item.</summary>
+    Computational,
     /// <summary>COMP-3 / PACKED-DECIMAL — packed decimal.</summary>
     Packed,
     /// <summary>COMP-5 — native binary (no PICTURE truncation).</summary>
@@ -189,6 +195,17 @@ public enum Usage
 /// and missed at others.</summary>
 public static class UsageFamilies
 {
+    /// <summary>⛔ THE ONE PLACE COMPUTATIONAL'S REPRESENTATION IS DECIDED: the usage whose storage form, width, capacity and
+    /// clause identity <paramref name="usage"/> takes. USAGE COMPUTATIONAL leaves its radix and format to the implementor
+    /// (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A item 208, docs/CONFORMANCE.md), and WiseOwl COBOL represents it
+    /// exactly as USAGE BINARY (§2023:13.18.60.4 GR4); every other usage is its own representation. A site that asks how an
+    /// item is stored, or whether two items are stored alike, asks this; a site that names the usage reads the member.</summary>
+    public static Usage Representation(Usage usage) => usage is Usage.Computational ? Usage.Binary : usage;
+
+    /// <summary>True when <paramref name="a"/> and <paramref name="b"/> are one representation (<see cref="Representation"/>):
+    /// USAGE COMP inside a USAGE BINARY group is the same usage under this implementation's identification.</summary>
+    public static bool SameRepresentation(Usage a, Usage b) => Representation(a) == Representation(b);
+
     /// <summary>ISO §2023:3.166 — the standard BINARY floating-point usages.</summary>
     public static bool IsStandardBinaryFloat(Usage u) =>
         u is Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128;
@@ -320,7 +337,8 @@ public static class UsageFamilies
     /// member's rendering is made of RESERVED COBOL words, so "automatic" stays true.</para></summary>
     public static string UsageWord(Usage usage) => usage switch
     {
-        Usage.Binary => "BINARY",                   // COMP / COMPUTATIONAL are the §2023:13.18.60.2 synonyms
+        Usage.Binary => "BINARY",                   // COMP-4 is the dialect spelling
+        Usage.Computational => "COMPUTATIONAL",     // COMP is its abbreviation (§2023:13.18.60.3 SR6)
         Usage.Packed => "PACKED-DECIMAL",           // COMP-3 / COMPUTATIONAL-3 are the dialect synonyms
         Usage.Comp5 => "COMPUTATIONAL-5",           // no §2023:13.18.60.2 spelling — the dialect word IS the name
         Usage.Float => "FLOAT-SHORT",               // §2023:13.18.60.2's word; COMP-1 / COMPUTATIONAL-1 the dialect one
@@ -1081,7 +1099,7 @@ public sealed record PicInfo(
     /// <c>RecordStructEmitter.ProfiledItems</c>); <see cref="NumericByteForm.None"/> remains only for the
     /// usages that carry no profile at all. <c>NumericByteFormDriftTests</c> pins the whole table.</para>
     /// </summary>
-    public NumericByteForm ByteForm => Usage switch
+    public NumericByteForm ByteForm => UsageFamilies.Representation(Usage) switch
     {
         // Radix 2 (GR4 BINARY / GR6 COMPUTATIONAL / GR12 the fixed-width binary usages) — two's complement,
         // big-endian, StorageWidth bytes. COMP-5 and BINARY-CHAR..DOUBLE share the form: their
@@ -1159,7 +1177,7 @@ public sealed record PicInfo(
     /// representation: BINARY truncates by PICTURE digit count exactly as DISPLAY does, while COMP-5 and the
     /// fixed-width binary usages hold the native two's-complement range of their byte width (ISO §2023:13.18.60.4
     /// GR12), and PACKED-DECIMAL's capacity follows its BCD nibbles.</summary>
-    public NumericTruncation Truncation => Usage switch
+    public NumericTruncation Truncation => UsageFamilies.Representation(Usage) switch
     {
         Usage.Packed => NumericTruncation.PackedDecimal,
         Usage.Comp5 or Usage.BinaryChar or Usage.BinaryShort or Usage.BinaryLong or Usage.BinaryDouble
@@ -1186,7 +1204,7 @@ public sealed record PicInfo(
     /// <summary>The item's storage width in BYTES for every usage that has one of its own — the width its
     /// <see cref="ByteForm"/> lays out, the width <c>FUNCTION BYTE-LENGTH</c> reports, and the width it
     /// occupies in a record image (0 for the usages whose bytes ARE their character positions).</summary>
-    public int StorageWidth => Usage switch
+    public int StorageWidth => UsageFamilies.Representation(Usage) switch
     {
         // WITH NO SIGN (§2023:13.18.60.4 GR11) drops the trailing sign nibble → exactly the digit nibbles.
         Usage.Packed => PackedNoSign ? (Digits + 1) / 2 : Digits / 2 + 1,

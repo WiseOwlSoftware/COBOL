@@ -207,7 +207,7 @@ public static partial class ConditionalCompilationProcessor
             _dialectLevel = dialectLevel;
             _edition = EditionInfo.Of(dialectLevel, permissive);
             _bag = diagnostics;
-            _diag = new DirectiveDiag(diagnostics, sourcePath, _flagScan, _edition);
+            _diag = new DirectiveDiag(diagnostics, sourcePath, _flagScan, _edition, _refusedDefines.Contains);
             // The ONE shared compile-time expression evaluator (ledger C2). Name resolution reads the CURRENT
             // `_defines` (a directive may reference a variable an earlier directive — or a copybook — set); the
             // frontend routes every formation diagnostic to COBOL1619; a directive operand is dot-decimal (§2023:5.3).
@@ -589,7 +589,7 @@ public static partial class ConditionalCompilationProcessor
                             }
                             // §2023:7.3.10.4 GR2-GR4: the directive may respell a word the division cursor reads, and the line
                             // never reaches the blocks the COPY driver reads, so the cursor is told here.
-                            if (keyword == "COBOL-WORDS") division.NoteCobolWordsDirective(rest);
+                            if (keyword == "COBOL-WORDS") { division.NoteCobolWordsDirective(rest); _diag.NoteCobolWordsDirective(rest); }
                             emit = line;
                         }
                         // A recognized ISO §2023:7.3 directive with no downstream stage: CONSUME it (the program
@@ -814,6 +814,10 @@ public static partial class ConditionalCompilationProcessor
             diag.DirectiveWordAsName(name, "a DEFINE directive", dialectLevel, CompilerDirectiveWords.Site.Define);
             return apply ? DefineEffect.RefusalOf(name) : null;
         }
+        // §2023:8.3.2.1 SR1 of the compilation-variable-name, a user-defined word (§2023:8.3.2.2.3): a word the edition reserves
+        // (§2023:8.9) is refused here, where it is written, and every later operand that names it fails silently (the refusal).
+        if (diag.IsReservedName(name) && diag.ReservedName(name, "a DEFINE directive"))
+            return apply ? DefineEffect.RefusalOf(name) : null;
         // §2023:8.3.2.1 applies to the compilation-variable-name — a word the tree-walk funnel never sees. Checked at
         // the DEFINITION site (the root: an over-long word can never become defined, so a reference-site spelling
         // is already diagnosed as an unknown variable). Report and continue, matching the funnel's posture.
@@ -917,12 +921,74 @@ public static partial class ConditionalCompilationProcessor
     // of its format, in a COMPILED branch). A fragment that fails either has no value and is returned as null — the
     // "already reported" result every caller keeps. A fourth parse site calls a funnel, never DirectiveExpressionFragment.
 
+    /// <summary>Report a directive fragment that does not parse. When it parses with some word the edition reserves read as a
+    /// name (<paramref name="parses"/> of the text with that word replaced by a word no edition reserves), the fault is that word
+    /// standing as a compilation-variable-name: §2023:8.3.2.1 SR1 bars a reserved word from a user-defined word, and a
+    /// compilation-variable-name is one (§2023:8.3.2.2.3). Each such word is reported as COBOL0901, except one whose own DEFINE
+    /// was refused and reported, which is silent; any other fragment is COBOL1619. One word at a time is tried, then every
+    /// candidate together. A keyword the fragment grammar itself spells (UPON, IS, DEFINED, AND) is never taken for a name
+    /// (<see cref="DirectiveExpressionFragment.SpellsKeyword"/>): there it is the directive's own word misplaced.</summary>
+    private static void ReportUnparsed(string text, DirectiveDiag diag, string where, Func<string, bool> parses)
+    {
+        var candidates = DirectiveWords(text).Where(w => diag.IsReservedName(w) && !DirectiveExpressionFragment.SpellsKeyword(w))
+            .Distinct(CobolNames.Comparer).ToList();
+        List<string>? names = candidates.FirstOrDefault(w => parses(WithNameFor(text, [w]))) is { } one ? [one]
+            : candidates.Count > 1 && parses(WithNameFor(text, candidates)) ? candidates : null;
+        if (names is null) { diag.Malformed(where, text); return; }
+        foreach (var w in names.Where(w => !diag.IsRefusedName(w))) diag.ReservedName(w, where);
+    }
+
+    /// <summary>The COBOL words of a directive fragment's text, outside its literals (a word glued to a quotation symbol is the
+    /// literal's prefix, X"41").</summary>
+    private static IEnumerable<string> DirectiveWords(string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (CobolSourceText.IsQuotationSymbol(text[i])) { CobolSourceText.LiteralContent(text, i, out int closing); i = closing; continue; }
+            if (!CobolCharacterRepertoire.IsWordCharacter(text[i])) continue;
+            int start = i;
+            while (i < text.Length && CobolCharacterRepertoire.IsWordCharacter(text[i])) i++;
+            bool prefix = i < text.Length && CobolSourceText.IsQuotationSymbol(text[i]);
+            if (!prefix) yield return text[start..i];
+            i--;
+        }
+    }
+
+    /// <summary><paramref name="text"/> with every occurrence of <paramref name="words"/> outside a literal replaced by a word no
+    /// edition reserves, so the fragment parses as it would had a user-defined word been written there.</summary>
+    private static string WithNameFor(string text, IReadOnlyCollection<string> words)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (CobolSourceText.IsQuotationSymbol(text[i]))
+            {
+                CobolSourceText.LiteralContent(text, i, out int closing);
+                int end = Math.Min(closing, text.Length - 1);
+                sb.Append(text, i, end - i + 1);
+                i = end;
+                continue;
+            }
+            if (!CobolCharacterRepertoire.IsWordCharacter(text[i])) { sb.Append(text[i]); continue; }
+            int start = i;
+            while (i < text.Length && CobolCharacterRepertoire.IsWordCharacter(text[i])) i++;
+            string word = text[start..i];
+            sb.Append(words.Contains(word, CobolNames.Comparer) ? "WISEOWL-NAME" : word);
+            i--;
+        }
+        return sb.ToString();
+    }
+
     /// <summary>The compile-time operand fragment of <paramref name="text"/>, or null (reported) when it is malformed or
     /// holds a literal that breaks its own rules. <paramref name="compiled"/>: the directive is in a compiled branch.</summary>
     private static CobolParserCore.CompileTimeOperandFragmentContext? ParseOperandFragment(string text, DirectiveDiag diag,
         string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseOperand(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseOperand(text, diag.Edition) is not { } frag)
+        {
+            ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseOperand(t, diag.Edition) is not null);
+            return null;
+        }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -930,7 +996,11 @@ public static partial class ConditionalCompilationProcessor
     private static CobolParserCore.ConstantConditionalExpressionFragmentContext? ParseCceFragment(string text,
         DirectiveDiag diag, string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseCce(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseCce(text, diag.Edition) is not { } frag)
+        {
+            ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseCce(t, diag.Edition) is not null);
+            return null;
+        }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -938,7 +1008,11 @@ public static partial class ConditionalCompilationProcessor
     private static CobolParserCore.DisplayDirectiveFragmentContext? ParseDisplayFragment(string text, DirectiveDiag diag,
         string where, bool compiled)
     {
-        if (DirectiveExpressionFragment.ParseDisplay(text, diag.Edition) is not { } frag) { diag.Malformed(where, text); return null; }
+        if (DirectiveExpressionFragment.ParseDisplay(text, diag.Edition) is not { } frag)
+        {
+            ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseDisplay(t, diag.Edition) is not null);
+            return null;
+        }
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -1049,9 +1123,52 @@ public static partial class ConditionalCompilationProcessor
     /// violation); the §2023:7.3.11.3 SR2 redefinition is COBOL1618. <see cref="At"/> is set before each directive
     /// (the SOURCE origin of the directive line — the copybook's own file and line when the directive
     /// is inside copied text — never an index into the text being rendered).</summary>
-    private sealed class DirectiveDiag(DiagnosticBag? bag, string? sourcePath, FlagState.Scan flagScan, EditionInfo edition)
+    private sealed class DirectiveDiag(DiagnosticBag? bag, string? sourcePath, FlagState.Scan flagScan, EditionInfo edition,
+        Func<string, bool>? isRefusedName = null)
         : ICtDiagnostics
     {
+        /// <summary>The words a <c>&gt;&gt;COBOL-WORDS</c> directive of a compiled branch has named so far, upper-case. Such a
+        /// directive may de-reserve a word (UNDEFINE, SUBSTITUTE; §2023:7.3.10.4 GR3, GR4), and it is resolved only after
+        /// this stage, so a compilation-variable-name it names is not refused here for its §2023:8.9 reservation.</summary>
+        private readonly HashSet<string> _cobolWordsNamed = new(StringComparer.Ordinal);
+
+        /// <summary>A name that resolves to nothing because its own DEFINE was refused, and was reported there.</summary>
+        public bool IsRefusedName(string name) => isRefusedName?.Invoke(name) ?? false;
+
+        /// <summary>Record the words the literals of a compiled <c>&gt;&gt;COBOL-WORDS</c> directive's operand name.</summary>
+        public void NoteCobolWordsDirective(string operand)
+        {
+            for (int i = 0; i < operand.Length; i++)
+                if (CobolSourceText.IsQuotationSymbol(operand[i]))
+                {
+                    _cobolWordsNamed.Add(CobolNames.UpperFold(CobolSourceText.LiteralContent(operand, i, out int closing).Trim()));
+                    i = closing;
+                }
+        }
+
+        /// <summary>True when <paramref name="name"/>, written as a compilation-variable-name, is a word the edition reserves
+        /// (§2023:8.9) and no <c>&gt;&gt;COBOL-WORDS</c> directive named: a compilation-variable-name is a user-defined word
+        /// (§2023:8.3.2.2.3), and "Reserved words shall not be used as user-defined words or system-names" (§2023:8.3.2.1 SR1).</summary>
+        public bool IsReservedName(string name)
+        {
+            string upper = CobolNames.UpperFold(name);
+            return !_cobolWordsNamed.Contains(upper) && ReservedWordSet.Default.RejectsAt(upper, edition.Year);
+        }
+
+        /// <summary>COBOL0901 — <paramref name="name"/> (<see cref="IsReservedName"/>) written as a compilation-variable-name
+        /// in <paramref name="where"/>, in the one §2023:8.9 sentence and at the word's own severity (an error, or a warning
+        /// under <c>--permissive</c> for a word the edition added). True when it is an error, so the name takes no effect.</summary>
+        public bool ReservedName(string name, string where)
+        {
+            string upper = CobolNames.UpperFold(name);
+            var severity = EditionSeverityPolicy.For(ReservedWordSet.Default.UserWordVerdictAt(upper, edition.Year), edition);
+            bag?.Report(EditionCodes.ReservedWord, severity,
+                ReservedWordSet.UserWordViolationMessage(name, CobolWordsMap.Empty, edition.Year) + $": {where} writes it as a "
+                + "compilation-variable-name, which is a user-defined word ("
+                + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", At, default);
+            return severity == DiagnosticSeverity.Error;
+        }
+
         /// <summary>The source file the directives are read from (the identity origin of unmapped text).</summary>
         public string? SourcePath => sourcePath;
         /// <summary>The edition the directives are compiled at, whose reserved words decide a compilation-variable-name.</summary>
