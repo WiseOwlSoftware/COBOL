@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_46_2-1
       *> rules: [2002-GR-13.16.46.2-1]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.46.2 GR1 (REVERSE-VIDEO clause). An output test:

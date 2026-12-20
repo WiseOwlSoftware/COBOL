@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_21_2-1
       *> rules: [2002-SR-13.16.21.2-1]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.21.2 SR1 (FOREGROUND-COLOR clause). An output test:

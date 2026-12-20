@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_8-p1
       *> rules: [2002-GR-13.8-p1]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.8 p1 (Data division). An output test: the program must

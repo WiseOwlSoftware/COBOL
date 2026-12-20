@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_15_3-2
       *> rules: [2002-GR-13.15.3-2]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.15.3 GR2 (Screen description entry). An output test:

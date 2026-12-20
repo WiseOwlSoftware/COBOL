@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_1_3-23
       *> rules: [2002-GR-14.8.1.3-23]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:14.8.1.3 GR23 (ACCEPT statement). An output test: the
