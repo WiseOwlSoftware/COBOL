@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2561",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "renames-range-content",
+      "severity": "error",
+      "title": "ISO §2023:13.18.45.3 syntax rule 8: \"None of the items within the range, including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table.\" This code names the class, variable-length (a dynamic-length elementary item or dynamic-capacity table, §2023:8.5.1.11.1) and occurs-depending arms; the strongly-typed arms report COBOL1532.",
+      "rule": "ISO §2023:13.18.45.3 SR8",
+      "rule1985": "§1985:VI.5.11.3 SR6"
+    }
+  ]
+}

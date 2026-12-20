@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0844",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "arithmetic-operand-not-numeric",
+      "severity": "error",
+      "title": "An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. §2023:8.8.1.1: \"An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES)\"; a concatenation expression, an alphanumeric, national or boolean literal, an object reference or any other figurative constant is not one.",
+      "rule": "ISO §2023:8.8.1.1",
+      "rule1985": "§1985:VI.6.2.1"
+    }
+  ]
+}

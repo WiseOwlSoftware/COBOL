@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5979",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "any-length-subject-not-in-header",
+      "severity": "error",
+      "title": "The subject of an ANY LENGTH clause is not referenced in the procedure division header as the rule requires. §2023:13.18.2.3 SR3 (contained program or method): \"a formal parameter with the BY REFERENCE phrase\", or \"the returning item\"; SR4 (function): \"a formal parameter with the BY REFERENCE phrase\".",
+      "rule": "ISO §2023:13.18.2.3 SR3, SR4",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

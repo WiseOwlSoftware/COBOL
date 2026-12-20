@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6863",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "index-name-not-unique-in-program",
+      "severity": "error",
+      "title": "§1985:VI.5.8.3 SR14: \"Index-name-1 must be a unique word within the program.\" Two INDEXED BY phrases (or one phrase twice) declare the same index-name. The rule is unconditional: it does not wait for a reference. (COBOL-2002 and later let an index-name be qualified, so two tables may each declare one spelling.)",
+      "rule": "§1985:VI.5.8.3 SR14"
+    }
+  ]
+}

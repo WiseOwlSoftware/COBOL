@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1685",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "call-omitted-needs-optional",
+      "severity": "error",
+      "title": "ISO §2023:14.9.4.3 syntax rule 24: \"If the OMITTED phrase is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter in the procedure division header.\"",
+      "rule": "ISO §2023:14.9.4.3 SR24",
+      "no1985Rule": "BY VALUE and OMITTED arguments, the OPTIONAL phrase of a formal parameter and the RETURNING phrase are not in ANSI X3.23-1985, whose CALL passes its USING operands BY REFERENCE or BY CONTENT, so the 1985 text has no rule of them."
+    }
+  ]
+}

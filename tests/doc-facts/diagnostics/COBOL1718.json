@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1718",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "usage-float-format-phrase-repeated",
+      "severity": "error",
+      "title": "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives contained within the choice indicators shall be specified, but any single alternative may be specified only once.\" — the FLOAT-DECIMAL-16/-34 phrase group of the §2023:13.18.60.2 general format is exactly such a bracketed choice-indicator group over { encoding-phrase, endianness-phrase }, so each phrase may appear at most once (in either order, per the same clause: \"The alternatives may be specified in any order.\"). The standard BINARY float usages carry a single bracketed endianness-phrase, which is likewise at most one.",
+      "rule": "ISO §2023:5.2.6.4 / §2023:13.18.60.2",
+      "no1985Rule": "Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

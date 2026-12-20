@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2883",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "currency-symbol-class-usage",
+      "severity": "error",
+      "title": "A currency symbol defined by an alphanumeric literal-7 defines a numeric-edited item with usage national, or one defined by a national literal-7 defines one with usage display.",
+      "rule": "ISO §2023:12.3.7.3 SR28",
+      "no1985Rule": "National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

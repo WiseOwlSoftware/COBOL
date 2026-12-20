@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2454",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "invoke-argument-zero-length-literal",
+      "severity": "error",
+      "title": "ISO §2023:14.9.23.3 syntax rule 17: \"Literal-2 shall not be a zero-length literal.\" It binds every INVOKE argument literal and, through §2023:8.4.3.4.3 SR3, every argument of an inline method invocation.",
+      "rule": "ISO §2023:14.9.23.3 SR17",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

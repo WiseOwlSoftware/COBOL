@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5776",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "intrinsic-removed-by-cobol-words",
+      "severity": "error",
+      "title": "A FUNCTION names an intrinsic function that a >>COBOL-WORDS directive of the compilation group withdrew. ISO §2023:7.3.10.4 GR3: when UNDEFINE is specified, the COBOL word that is the content of literal-3 \"shall no longer be reserved or restricted in any way\" and any syntax requiring the use of that word \"shall not be available for use in this compilation group\"; GR4 withdraws the word of SUBSTITUTE literal-4 from the group as an intrinsic function name the same way and hands its role to literal-5. The function exists (§15); the directive named in the message removed its name. Write the SUBSTITUTE's literal-5 where the function is wanted, or remove the directive.",
+      "rule": "ISO §2023:7.3.10.4 GR3; §2023:7.3.10.4 GR4",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

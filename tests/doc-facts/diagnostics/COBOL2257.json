@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2257",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "dynamic-length-structure-invalid",
+      "severity": "error",
+      "title": "A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2) cannot be accepted. Either it names a physical-structure-name — ISO §2023:12.3.7.3 SR32: \"The implementor shall specify the names supported for physical-structure-name-1\", and WiseOwl COBOL supports none (the conformance statement, section 3 D-DL3), so the layout must be described with the PREFIXED and/or DELIMITED phrases — or it declares a dynamic-length-structure-name that the same paragraph already declares, so no reference could uniquely identify one layout (ISO §2023:8.4.2.1).",
+      "rule": "ISO §2023:12.3.7.3 SR32 / §2023:8.4.2.1",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

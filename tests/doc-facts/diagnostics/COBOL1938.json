@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1938",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-content-not-numeric",
+      "severity": "error",
+      "title": "ISO §2023:14.9.39.3 syntax rule 31: \"If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14 shall reference a numeric data item.\" A NUMERIC-EDITED item is NOT one — §2023:8.5.2.13 gives it its own category — which is where this rule is narrower than the equivalent §2023:15.43 HIGHEST-ALGEBRAIC / §2023:15.58 LOWEST-ALGEBRAIC intrinsics Annex D.32 offers as alternatives: their §15.x.3 rule 1 admits \"category numeric or numeric-edited\" and this one does not. An index item, a group, an alphanumeric item and a reference-modified item are refused here for the same reason: none of them is a numeric data item under §2023:8.5.2.12.",
+      "rule": "ISO §2023:14.9.39.3 SR31",
+      "no1985Rule": "The FARTHEST-FROM-ZERO and NEAREST-TO-ZERO phrases of SET (and its SIGN phrase) are not in ANSI X3.23-1985, whose SET statement sets index-names, index data items, switches and condition-names, so the 1985 text has no rule of them."
+    }
+  ]
+}

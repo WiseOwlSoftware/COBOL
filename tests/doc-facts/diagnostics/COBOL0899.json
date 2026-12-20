@@ -1,0 +1,66 @@
+{
+  "code": "COBOL0899",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-record-not-cell-backed",
+      "severity": "error",
+      "title": "An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares (§2023:13.18.22): the record is refused rather than compiled without its EXTERNAL sharing. This is recognized but not yet implemented, and no data description WiseOwl COBOL accepts today reaches it: every category and usage with a representation is carried. A nonconforming EXTERNAL pointer or object item is COBOL1796 (§2023:13.18.22.3 SR4).",
+      "rule": "ISO §2023:13.18.22",
+      "no1985Rule": "No program of any edition reaches it (it names an implementation limit, not a rule), so there is no 1985 rule to cite; the 1985 home of EXTERNAL records is the EXTERNAL clause, §1985:X.4.5.",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "implicit-record-area-shape",
+      "severity": "error",
+      "title": "The records of one file description (ISO §2023:13.18.33.4 GR3), or of the files of one record-area SAME clause (§2023:12.4.6.4.4 GR2), share one storage area, and one of them is of a shape the storage model cannot yet carry in that shared area: a shared record area of that shape is recognized but not yet implemented.",
+      "rule": "ISO §2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2",
+      "no1985Rule": "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage WiseOwl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "national-data",
+      "severity": "error",
+      "title": "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.",
+      "rule": "ISO §2023:8.5 / §2023:13.18.60",
+      "no1985Rule": "National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "receiving-reference-shape-not-implemented",
+      "severity": "error",
+      "title": "A receiving operand names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver. The statement is rejected rather than run with the receiver dropped.",
+      "rule": "WiseOwl COBOL implementation limit (no ISO rule)",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "reference-shape-not-implemented",
+      "severity": "error",
+      "title": "An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. The statement is rejected.",
+      "rule": "WiseOwl COBOL implementation limit (no ISO rule)",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "strong-group-comparison-member",
+      "severity": "error",
+      "title": "A relation between strongly-typed group items reaches a member this implementation cannot yet compare element by element (ISO §2023:8.8.4.2.12 — \"each elementary item of the first operand is compared with the corresponding elementary item of the second operand\"): a dynamic-capacity table (whose occurrences are a run-time count per operand), an OCCURS DEPENDING ON object that is itself inside a table, or a member in a REDEFINES storage tier the element walk has no access path to.",
+      "rule": "ISO §2023:8.8.4.2.12",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.",
+      "suppressKey": "recognized-not-implemented"
+    },
+    {
+      "source": "catalog",
+      "id": "usage-keyword-unmapped-internal",
+      "severity": "error",
+      "title": "WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a compiler defect; please report the source that produced it).",
+      "rule": "ISO §2023:13.18.60",
+      "no1985Rule": "An internal compiler-defect report (a USAGE keyword the parser accepts and the data description has no meaning for) that no source program of any edition can raise by design; the 1985 USAGE clause it points at is §1985:VI.5.14.2 (general format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL).",
+      "suppressKey": "recognized-not-implemented"
+    }
+  ]
+}

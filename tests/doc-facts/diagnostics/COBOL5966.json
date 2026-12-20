@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5966",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-description-unbuildable",
+      "severity": "error",
+      "title": "A repository entry describes a formal parameter, returning item, type declaration or referenced prototype that cannot be rebuilt into a data description: an index names no row of its table, a REDEFINES or OCCURS DEPENDING ON names no entry of the record, or the link is one the description rules forbid. ISO §2023:8.13 makes \"the description of the parameters\" and of \"the returning item\" the information a separately compiled unit is checked against, so a description that cannot be rebuilt is no information.",
+      "rule": "ISO §2023:8.13",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

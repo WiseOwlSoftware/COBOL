@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1667",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-locale-user-default-source",
+      "severity": "error",
+      "title": "SET LOCALE USER-DEFAULT TO USER-DEFAULT / SYSTEM-DEFAULT: if USER-DEFAULT is specified as the first operand, identifier-10 or locale-name-1 shall be specified in the TO phrase (ISO §2023:14.9.39.3 SR25) — the user default is set FROM a named or saved locale (§2023:14.9.39.4 GR22), never from itself or the system default.",
+      "rule": "ISO §2023:14.9.39.3 SR25 / §2023:14.9.39.4 GR22",
+      "no1985Rule": "Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

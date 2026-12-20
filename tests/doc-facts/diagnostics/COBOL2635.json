@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2635",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "select-without-file-description",
+      "severity": "error",
+      "title": "A file control entry names a file that has no file description entry (FD) and no sort-merge file description entry (SD). ISO §2023:12.4.5.2 SR3: \"For each file-name specified in a SELECT clause, there shall be a file description entry or a sort-merge file description entry in the file section of the factory, function, object, or program in which the SELECT clause is specified.\" Add the FD or SD, or remove the SELECT.",
+      "rule": "ISO §2023:12.4.5.2 SR3",
+      "rule1985": "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2"
+    }
+  ]
+}

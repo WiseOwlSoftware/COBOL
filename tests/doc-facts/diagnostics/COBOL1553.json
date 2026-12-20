@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1553",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "by-value-formal-class",
+      "severity": "error",
+      "title": "A BY VALUE formal parameter is not of class numeric, message-tag, object or pointer. §2023:14.2.2 SR2: \"Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer.\"",
+      "rule": "ISO §2023:14.2.2 SR2",
+      "no1985Rule": "BY VALUE and OMITTED arguments, the OPTIONAL phrase of a formal parameter and the RETURNING phrase are not in ANSI X3.23-1985, whose CALL passes its USING operands BY REFERENCE or BY CONTENT, so the 1985 text has no rule of them."
+    }
+  ]
+}

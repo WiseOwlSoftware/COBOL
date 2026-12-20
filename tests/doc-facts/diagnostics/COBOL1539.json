@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1539",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "redefines-storage-larger-than-target",
+      "severity": "error",
+      "title": "The storage area of a REDEFINES subject is larger than that of the redefined item, which is not a level-1 item without the EXTERNAL clause. §2023:13.18.44.3 SR8: \"The storage area required for the subject of the entry shall not be larger than the storage area required for the data item referenced by data-name-2, unless the data item referenced by data-name-2 has been specified with level number 1 and without the EXTERNAL clause.\"",
+      "rule": "ISO §2023:13.18.44.3 SR8",
+      "rule1985": "§1985:VI.5.10.3 SR6"
+    }
+  ]
+}

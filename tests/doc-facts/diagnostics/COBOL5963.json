@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5963",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-entry-shadowed-differs",
+      "severity": "warning",
+      "title": "Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ. The first entry in the documented search order is used (the --repository directories in the order given, then the --reference files); the later one is not. ISO §2023:8.13 makes the repository the information \"required for activating programs, functions, or methods and for checking conformance\", so two different signatures under one name mean a caller compiled against the other entry is not checked against this one. At run time the program is activated by its name from the run unit's application directory.",
+      "rule": "ISO §2023:8.13",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

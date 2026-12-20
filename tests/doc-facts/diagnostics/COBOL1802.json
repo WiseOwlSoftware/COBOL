@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1802",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "open-norewind-organization",
+      "severity": "error",
+      "title": "An OPEN statement's WITH NO REWIND phrase on a file whose organization is not sequential: \"The NO REWIND phrase may be specified only for sequential files.\" It is the twin of the CLOSE rule COBOL1693 reports (ISO §2023:14.9.6.3 SR1), one rule the standard writes once per statement. It is also what keeps §2023:14.9.27.4 GR11 answerable: GR11 keys on the storage medium, and a relative or indexed file is §2023:14.9.6.4 GR2 category (d), for which neither GR11 nor GR12 defines a NO REWIND effect.",
+      "rule": "ISO §2023:14.9.27.3",
+      "rule1985": "§1985:VII.4.3.2"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL2319",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "unreported-condition-refusal",
+      "severity": "error",
+      "title": "WiseOwl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. The compile is failed rather than let the unbound condition reach the generated program, where it would abort the run unit when evaluated. Please report the source that produced it.",
+      "rule": "WiseOwl COBOL internal (no ISO rule)"
+    }
+  ]
+}

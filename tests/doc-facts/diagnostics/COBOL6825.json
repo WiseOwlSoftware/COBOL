@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6825",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-source-control-data",
+      "severity": "error",
+      "title": "§1985:XIII.3.20.3 SR5: in control footing, page heading, page footing and report footing report groups a SOURCE clause or an associated USE statement must not reference a group item containing a control data item, an item subordinate to one, or a redefinition or renaming of any part of one; in page heading and page footing report groups neither may reference a control data-name at all. (COBOL-2002 and later have no such restriction.)",
+      "rule": "§1985:XIII.3.20.3 SR5"
+    }
+  ]
+}

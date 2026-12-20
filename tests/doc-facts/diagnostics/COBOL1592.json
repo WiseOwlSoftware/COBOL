@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1592",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-editing-character-repeated",
+      "severity": "error",
+      "title": "Two EDITING phrases of one PICTURE clause specify the same character-1. §2023:13.18.40.3 SR11: \"If more than one EDITING phrase is specified in one PICTURE clause, no two instances of character-1 shall be the same character.\"",
+      "rule": "ISO §2023:13.18.40.3 SR11",
+      "no1985Rule": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

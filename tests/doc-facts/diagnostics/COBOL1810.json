@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1810",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "assign-using-not-alphanumeric",
+      "severity": "error",
+      "title": "ISO §2023:12.4.5.2 syntax rule 7, first half: \"Data-name-1 shall reference an alphanumeric data item…\" — data-name-1 is the operand of the ASSIGN clause's USING phrase, whose content identifies the physical file at every OPEN, SORT or MERGE (§2023:12.4.5.3 GR3 b; §2023:9.1.21, Dynamic file assignment, states the same requirement in the concepts: \"The USING phrase references an alphanumeric data item whose content at the time an OPEN, SORT, or MERGE statement for that file is executed uniquely identifies the specific physical file to be accessed\"). An alphanumeric GROUP item qualifies (§2023:13.18.29.4 GR3); a category-alphabetic, numeric, edited, national, boolean or pointer item does not.",
+      "rule": "ISO §2023:12.4.5.2 SR7",
+      "no1985Rule": "The USING phrase of the ASSIGN clause is not in ANSI X3.23-1985, whose ASSIGN clause names implementor-names or literals, so the 1985 text has no rule of it."
+    }
+  ]
+}

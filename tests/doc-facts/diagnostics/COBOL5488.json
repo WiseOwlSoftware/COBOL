@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5488",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "send-phrases-of-two-formats",
+      "severity": "error",
+      "title": "A SEND statement is written with phrases of both of its general formats. ISO §2023:14.9.38.2 prints RETURNING data-name-1 in Format 1 (to-message-server) alone and RAISING in Format 2 (message-server-response) alone; an operand that is literal-1 or a message-server-name-1 belongs to Format 1, and a message-tag data-name-2 to Format 2 (§2023:14.9.38.3 SR2, SR4). Words, phrases and operands are written in the sequence given in ONE general format (§2023:5.2.1), so a statement that carries a phrase of each is in neither. Write the statement in Format 1 (TO { literal-1 | message-server-name-1 } FROM identifier-1 RETURNING data-name-1) or in Format 2 (TO data-name-2 FROM identifier-1 [ RAISING … ]).",
+      "rule": "ISO §2023:14.9.38.2 · §2023:14.9.38.3 SR2, SR4 · §2023:5.2.1",
+      "no1985Rule": "The 1985 SEND is the communication module's statement on a cd-name (§1985:XIV.3.6.3 SR1: \"Cd-name-1 must reference an output CD or input-output CD\"; formats in §1985:XIV.3.6.2), which has no RETURNING or RAISING phrase; the 2023 asynchronous-messaging SEND is refused at 85 by the gate async-messaging-2023 (COBOL0900, VersionConformancePass on recognition)."
+    }
+  ]
+}
