@@ -61,8 +61,9 @@ internal sealed class ReferencedAssemblyCatalog
         return new ReferencedAssemblyCatalog(assembly, types);
     }
 
-    /// <summary>The canonical text of the types a signature of the assembly names (<see cref="ISignatureTypeProvider{TType, TGenericContext}"/>).</summary>
-    private sealed class SignatureText(MetadataReader md, string assembly) : ISignatureTypeProvider<string, object?>
+    /// <summary>The canonical text of the types a signature of the assembly names (<see cref="ISignatureTypeProvider{TType, TGenericContext}"/>); <see cref="ReferencedTypeShapes"/>
+    /// reads a referenced type's signatures with it too.</summary>
+    internal sealed class SignatureText(MetadataReader md, string assembly) : ISignatureTypeProvider<string, object?>
     {
         public string? Method(MethodDefinition method, string declaring)
         {
@@ -208,7 +209,7 @@ internal sealed class ReferencedAssemblyCatalog
     }
 
     /// <summary>A signature the catalogue's grammar has no text for.</summary>
-    private sealed class UnstatedSignatureException : Exception;
+    internal sealed class UnstatedSignatureException : Exception;
 }
 
 /// <summary>A top-level type of a referenced assembly (<see cref="ReferencedAssemblyCatalog"/>).</summary>
