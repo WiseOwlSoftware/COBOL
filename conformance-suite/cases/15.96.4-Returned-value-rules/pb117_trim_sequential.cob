@@ -21,16 +21,19 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC X(8).
+       01 A1 PIC X(4) VALUE "bcab".
+       01 A2 PIC X(6) VALUE "aabbcc".
+       01 A3 PIC X(5) VALUE "  x  ".
        PROCEDURE DIVISION.
        MAIN.
-           MOVE FUNCTION TRIM("bcab" "c" "b") TO R
+           MOVE FUNCTION TRIM(A1 "c" "b") TO R
            IF R = "ca" DISPLAY "SEQ OK" ELSE DISPLAY "SEQ BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("bcab" LEADING "c" "b") TO R
+           MOVE FUNCTION TRIM(A1 LEADING "c" "b") TO R
            IF R = "cab" DISPLAY "LEAD OK" ELSE DISPLAY "LEAD BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("aabbcc" "c" "b") TO R
+           MOVE FUNCTION TRIM(A2 "c" "b") TO R
            IF R = "aa" DISPLAY "NOTE OK" ELSE DISPLAY "NOTE BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("bcab" "b" "c") TO R
+           MOVE FUNCTION TRIM(A1 "b" "c") TO R
            IF R = "a" DISPLAY "ORDER OK" ELSE DISPLAY "ORDER BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("  x  ") TO R
+           MOVE FUNCTION TRIM(A3) TO R
            IF R = "x" DISPLAY "SPACE OK" ELSE DISPLAY "SPACE BAD [" R "]" END-IF
            STOP RUN.

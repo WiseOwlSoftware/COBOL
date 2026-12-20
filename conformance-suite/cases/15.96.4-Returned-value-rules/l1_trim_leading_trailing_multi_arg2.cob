@@ -56,21 +56,24 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC X(8).
+       01 S1 PIC X(5) VALUE "bbxbb".
+       01 S2 PIC X(4) VALUE "bcba".
+       01 S3 PIC X(4) VALUE "abcb".
        PROCEDURE DIVISION.
        MAIN.
-           MOVE FUNCTION TRIM("bbxbb" LEADING "b") TO R
+           MOVE FUNCTION TRIM(S1 LEADING "b") TO R
            IF R = "xbb" DISPLAY "L1 OK" ELSE DISPLAY "L1 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("bbxbb" TRAILING "b") TO R
+           MOVE FUNCTION TRIM(S1 TRAILING "b") TO R
            IF R = "bbx" DISPLAY "T1 OK" ELSE DISPLAY "T1 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("bcba" LEADING "b" "c") TO R
+           MOVE FUNCTION TRIM(S2 LEADING "b" "c") TO R
            IF R = "ba" DISPLAY "L2 OK" ELSE DISPLAY "L2 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("abcb" TRAILING "b" "c") TO R
+           MOVE FUNCTION TRIM(S3 TRAILING "b" "c") TO R
            IF R = "ab" DISPLAY "T2 OK" ELSE DISPLAY "T2 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("bcba" LEADING "c" "b") TO R
+           MOVE FUNCTION TRIM(S2 LEADING "c" "b") TO R
            IF R = "cba" DISPLAY "L3 OK" ELSE DISPLAY "L3 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("abcb" TRAILING "c" "b") TO R
+           MOVE FUNCTION TRIM(S3 TRAILING "c" "b") TO R
            IF R = "abc" DISPLAY "T3 OK" ELSE DISPLAY "T3 BAD [" R "]" END-IF
-           MOVE FUNCTION TRIM("abcb" LEADING "a" "b" "c") TO R
+           MOVE FUNCTION TRIM(S3 LEADING "a" "b" "c") TO R
            IF R = "b" DISPLAY "L4 OK" ELSE DISPLAY "L4 BAD [" R "]" END-IF
            STOP RUN.
        END PROGRAM L1TRIMLT.

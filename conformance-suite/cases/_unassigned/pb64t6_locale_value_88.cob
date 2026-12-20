@@ -10,9 +10,9 @@
       *> is itself a COBOL-2023 introduction (ISO 13.18.63 SR6; Annex E.3.3 item 43 - the value-numeric-edited
       *> gate, COBOL0900 below 2023); the format-2 semantics under test are 2002+.
       *> de-edit acceptance rule. The VALUE image is composed AT RUN TIME (ISO 13.18.40.5 r11 + 14.6.6 r6 make
-      *> the locale the one current at editing time - no compile-time image exists), and the level-88 membership
-      *> value composes the same way (13.18.63.3 SR6 converts per the MOVE rules; comparing raw literal text is
-      *> the PB97 defect). The REDEFINES sees exactly SIZE characters (13.18.40.4 GR17 - the picture is NOT the
+      *> the locale the one current at editing time - no compile-time image exists). The level-88 value is the
+      *> edited image as an alphanumeric literal (13.18.63.3 SR7; SR6 admits a numeric literal only in formats 1,
+      *> 2 and 4, kb/Work PB7278), compared with the stored characters. The REDEFINES sees exactly SIZE characters (13.18.40.4 GR17 - the picture is NOT the
       *> field size). INITIALIZE gives a numeric-edited member the edited image of ZERO (14.9.20). A ref-mod/
       *> redefines write of arbitrary text then makes the de-editing MOVE raise EC-DATA-INCOMPATIBLE
       *> (14.6.13.2 r4 - "not a possible result for any editing operation in that data item").
@@ -29,7 +29,7 @@
        WORKING-STORAGE SECTION.
        01 G.
           05 V PIC $Z9.99 LOCALE IS US SIZE IS 8 VALUE 10.
-             88 V-TEN VALUE 10.
+             88 V-TEN VALUE "  $10.00".
           05 X REDEFINES V PIC X(8).
        01 W PIC S9(3)V99 VALUE 1.
        PROCEDURE DIVISION.

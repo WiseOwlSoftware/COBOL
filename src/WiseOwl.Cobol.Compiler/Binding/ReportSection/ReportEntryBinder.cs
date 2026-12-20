@@ -1090,7 +1090,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         if ((group.Kind is ReportGroupKindModel.PageHeading or ReportGroupKindModel.PageFooting || group.OrPage)
             && !model.Paged)
             Edition.Error(DiagnosticCatalog.ReportPageTypeRequiresPage, $"RD '{model.DisplayName}': "
-                + (group.OrPage ? "the OR PAGE phrase of TYPE CONTROL HEADING" : $"TYPE {group.Kind}")
+                + (group.OrPage ? "the OR PAGE phrase of TYPE CONTROL HEADING" : $"TYPE {ReportGroupRules.ReportGroupTypeWords(group.Kind)}")
                 + " requires a PAGE clause that defines the page limit (" + Edition.Edition.CiteRule(
                     group.OrPage
                         ? "§1985:XIII.3.20.3 SR3 asks a PAGE clause for a page heading or page footing, and COBOL-85 has no OR PAGE phrase"

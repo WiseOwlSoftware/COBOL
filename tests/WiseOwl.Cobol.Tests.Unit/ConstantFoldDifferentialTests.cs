@@ -164,7 +164,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20240229)")]
     [InlineData(2023, "FUNCTION NUMVAL(\"12.5\")")]
     [InlineData(2023, "FUNCTION CONCAT(\"ab\", \"cd\")")]
-    [InlineData(2023, "FUNCTION TRIM(\"  ab  \")")]
+    [InlineData(2023, "FUNCTION TRIM(FUNCTION LOWER-CASE(\"  ab  \"))")]
     [InlineData(2023, "FUNCTION SUBSTITUTE(\"abcabc\", \"b\", \"XX\")")]
     [InlineData(2023, "FUNCTION ORD(\"A\")")]
     [InlineData(2023, "FUNCTION DATE-TO-YYYYMMDD(240229, 50, 2024)")]
@@ -260,7 +260,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
                        IF FUNCTION SQRT(16) = 4 DISPLAY "C4 T" ELSE DISPLAY "C4 F" END-IF
                        IF FUNCTION INTEGER-OF-DATE(20240229) = 738945 DISPLAY "C5 T" ELSE DISPLAY "C5 F" END-IF
                        DISPLAY X2(FUNCTION MOD(7, 4):FUNCTION ABS(-2))
-                       DISPLAY FUNCTION LENGTH(FUNCTION TRIM("  ab  "))
+                       DISPLAY FUNCTION LENGTH(FUNCTION TRIM(FUNCTION LOWER-CASE("  ab  ")))
                        DISPLAY FUNCTION MEAN(1, 2, 4)
                        DISPLAY FUNCTION MAX(1.50, 22)
                        DISPLAY FUNCTION MEDIAN(1, 2, 3, 4)
