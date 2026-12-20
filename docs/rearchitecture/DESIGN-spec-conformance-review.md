@@ -1514,6 +1514,16 @@ each a DETECTION an adjudicator turns into a verdict, never a verdict itself:
 | `refute` | REMOVED adjudication, with every candidate the adjudicator saw | the strongest reading on which the requirement survives, first; then UPHELD, REFUTED or UNSURE |
 | `recheck` | KEPT or CHANGED adjudication, at the highest effort, with its whole 1985 clause and the 1985 rules most like it by wording, every rule of every kind of the 2023 clauses that hold its feature and of each clause a decided rule lies in, and the map's worded candidates beyond them | framed to DISPROVE the decision: (a) another 1985 rule bearing on the element, (b) every 2023 rule that states any part of the requirement, (c) a refusal made a run-time exception condition; then the change record the texts support, with `rules_1985` and `exception` |
 
+A tenth pass serves the CONFORMANCE SUITE (DESIGN-conformance-suite.md §8, the owner's order of work step 2: every placed
+test made correct before the compiler is fixed):
+
+| pass | one request per | answer |
+|---|---|---|
+| `review` | placed test of an older edition's row, from a JSON list the fleet prepares from the suite (`plan --review FILE`, `audit_batch.plan_review`): the row's rule, every rule of its clause (the cached group), the test's program and expected lines, the portability lint's findings and both compilers' runs, which the prompt calls evidence and never authority, and the edition's reserved words, intrinsic function names and Annex B.2 and B.3 lists | RIGHT; WRONG or WEAK with the test that replaces it; or IMPLEMENTOR (the words that leave what a program shows of the rule to the implementor, the Annex item, and the test that DISPLAYs only what does not depend on that choice); for a RIGHT test a compiler failed, what it did wrong and the rule it breaks |
+
+A review answer is a draft: the fleet reads every one before a replacement is placed (`place_witnesses.py`'s DRAFTED
+record), and a compiler fault it names becomes a kb/Work note only once the placed test is run again.
+
 A ninth pass serves the 1985 TRANSCRIPTION, not the change records:
 
 | pass | one request per | answer |

@@ -33,6 +33,8 @@ the rendered whole, and its findings are the sources' findings (section 9's, com
 | `9/` | the COBOL-85 conformance statement (§1985:I.1.5): the claim and its frame, then the computed module table and obsolete list | (prose, `generated: "conformance_1985"`) |
 | `9.1/` | the rules the COBOL-85 claim does not support, each with its ground, held to the 1985 rows both ways | row `<rule-id>`: `cells:` |
 | `9.2/`, `9.3/` | the COBOL-85 hardware components and character set | (prose only) |
+| `10/` | ISO/IEC 1989:2002 Annex B.1, the 2002 implementor-defined elements at `--std 2002` | row `2002-DOC-B.1-<item>`: `cells:` (the `Shares` cell names the §7 row a shared determination is) |
+| `11/` | ISO/IEC 1989:2002 Annex B.3, the 2002 processor-dependent elements at `--std 2002` | row `2002-DOC-B.3-<item>`: `cells:` (the `Shares` cell names the §2 row a shared disposition is) |
 
 A new determination is a new `3/D-<KEY>.md` (the key unique in the whole statement); a new register row is a new file
 in its section. Entries render in natural key order (`DOC-A.1-9` before `DOC-A.1-10`), section 4's blocks by `order:`.

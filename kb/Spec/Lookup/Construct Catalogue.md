@@ -1,5 +1,5 @@
 ---
-title: Lookup — Construct Catalogue (183 constructs × edition)
+title: Lookup — Construct Catalogue (182 constructs × edition)
 area: spec-lookup
 status: draft
 last_updated: 2026-07-23
@@ -13,7 +13,7 @@ tags:
   - lookup
 ---
 
-# Lookup — Construct Catalogue (183 constructs × edition)
+# Lookup — Construct Catalogue (182 constructs × edition)
 
 The complete per-construct edition inventory, distilled from the canonical `tests/version-matrix/constructs.json`
 (the SSOT that `VERSION_CHANGE_REFERENCE.md` and the in-code `ConstructRegistry` are renderings of). Each row: the
@@ -30,7 +30,6 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | arithmetic-standard-binary-2014 | ARITHMETIC IS STANDARD-BINARY (binary128; obsolete 2023) | §2023:11.9.5/§2023:8.8.1.4 | 2014 | | 0900 | pending |
 | options-default-rounded-2014 | OPTIONS DEFAULT ROUNDED clause | §2023:11.9.6 | 2014 | | 0900 | active |
 | options-intermediate-rounding-2014 | OPTIONS INTERMEDIATE ROUNDING clause | §2023:11.9.11 | 2014 | | 0900 | active |
-| options-entry-convention-2014 | OPTIONS ENTRY-CONVENTION IS COBOL (the COBOL alternative; the clause itself is 2002) | §2023:11.9.7.2, §2023:11.9.7.4 GR2 | 2014 | | 0900 | active |
 | options-float-binary-2014 | OPTIONS FLOAT-BINARY clause | §2023:11.9.8 | 2014 | | 0900 | active |
 | options-float-decimal-2014 | OPTIONS FLOAT-DECIMAL clause | §2023:11.9.9 | 2014 | | 0900 | active |
 | options-initialize-2023 | OPTIONS INITIALIZE clause | §2023:11.9.10 | 2023 | | 0900 | active |
@@ -259,7 +258,7 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | end-receive-as-user-word | END-RECEIVE (same interval as RECEIVE) | §2023:8.9 | 2002 | 2023 | 0901 | active |
 
 ## Counts
-**Total: 183 constructs · 167 active · 16 pending.**
+**Total: 182 constructs · 166 active · 16 pending.**
 
 | Category | Count | | Introduced in | Count |
 |---|---|---|---|---|

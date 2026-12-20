@@ -1,4 +1,5 @@
-"""docchecks/register.py — docs/CONFORMANCE.md's registers (§2 Annex A.3, §5 Annex A.4, §7 Annex A.1, §8 derivations),
+"""docchecks/register.py — docs/CONFORMANCE.md's registers (§2 Annex A.3, §5 Annex A.4, §7 Annex A.1, §8 derivations, §10
+and §11 the 2002 Annexes B.1 and B.3),
 the README that summarizes them, and the conformance suite's profile.
 
 Four Unit tests and one Conformance test read these registers as Markdown (AnnexA3RegisterDriftTests,
@@ -68,8 +69,8 @@ def claims_support(disposition: str) -> bool:
 # ── the extract the compiler tests read ───────────────────────────────────────────────────────────────────────────
 
 def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
-    """The register rows as data: §2, §5, §7 (the A.1 determinations), the keys of sections 3 and 3.1 (the
-    determinations) and §8 (the signed derivations), and the
+    """The register rows as data: §2, §5, §7 (the A.1 determinations), §10 and §11 (2002's B.1 and B.3), the keys of
+    sections 3 and 3.1 (the determinations) and §8 (the signed derivations), and the
     diagnostic codes §2 and §5 name. The rows stand in natural key order whatever order the document holds them in, so
     the extract is order-stable: the document's own order is `conformance_source.check`'s to hold."""
     return {
@@ -78,9 +79,15 @@ def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
                    f"carries each §7 row's key and the first {LEAD_LENGTH} characters of its determination, enough for "
                    "every schema determination-prefix; the prose behind it is not data and is not here. determinations "
                    "carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the "
-                   "unfalsifiable-under-determination arm names (kb/Work PB5831).",
+                   "unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an "
+                   "older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys "
+                   "it shares and its entry's lead.",
         "annexA1": [{"key": r.key, "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
                     for r in sorted(conformance.a1_rows(), key=lambda r: conformance_source.natural_key(r.key))],
+        "olderAnnexes": [{"key": r.key, "section": annex.section, "shares": r.shared_keys(),
+                          "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
+                         for annex in conformance_source.OLDER_ANNEXES
+                         for r in sorted(conformance.annex_rows(annex), key=lambda r: conformance_source.natural_key(r.key))],
         "determinations": sorted(conformance.determinations(), key=conformance_source.natural_key),
         "derivations": [{"key": r.key, "arm": r.arm, "names": r.names, "signature": r.signature, "refuter": r.refuter}
                         for r in sorted(conformance.derivation_rows(conformance_source.number_of(derivation_heading)),
@@ -132,6 +139,50 @@ def register_extract_fresh(root: Path) -> list[str]:
         return [f"{EXTRACT_PATH} is out of step with {conformance_source.PATH_REL}: regenerate it with "
                 "`python scripts/doc_audits.py --write-register` (the compiler tests read the extract, not the register)"]
     return []
+
+
+# ── the older editions' annex registers (§10 2002's B.1, §11 2002's B.3) ─────────────────────────────────────────────
+
+def older_annex_problems(conformance: Conformance, annex: conformance_source.OlderAnnex, catalog: list[dict]) -> list[str]:
+    """An older edition's annex register held to that edition's catalog and to the 2023 section it shares: each key is the
+    rule-id of an item of the annex (one row an item: the key is the anchor `kinds.DOC.anchor-template` computes for the
+    row, so a further row would anchor nothing), its Element cell cites `§<edition>:<annex> item <n>` and, where the
+    catalog gives the item a subject, opens with it in bold (2002's B.3 items print no header, and their catalog subject is
+    the extractor's `?`), its Shares cell is `—` or names rows the shared section carries, and it states an entry."""
+    prefix = f"{annex.edition}-DOC-{annex.annex}-"
+    items = {r["id"]: r for r in catalog if r.get("kind") == "DOC" and r.get("section") == annex.annex}
+    shared = {c[0] for c in conformance.rows(annex.shares)}
+    out: list[str] = []
+    seen: set[str] = set()
+    for row in conformance.annex_rows(annex):
+        where = f"{conformance_source.PATH_REL} §{annex.section} row {row.key}"
+        if row.key not in items:
+            out.append(f"{where}: the key is not the rule-id of an item of {annex.edition}'s Annex {annex.annex} "
+                       f"({prefix}<n>, {len(items)} items in the {annex.edition} catalog)")
+            continue
+        if row.key in seen:
+            out.append(f"{where}: a second row of the item (one row an item: the key is the row's anchor)")
+        seen.add(row.key)
+        subject = items[row.key].get("subject", "?")
+        if subject != "?" and not row.element.startswith(f"**{subject}**"):
+            out.append(f"{where}: the Element cell does not open with the item's subject **{subject}**")
+        cite = f"§{annex.edition}:{annex.annex} item {row.key[len(prefix):]}"
+        if cite not in row.element:
+            out.append(f"{where}: the Element cell does not cite {cite}")
+        if not row.shares.strip():
+            out.append(f"{where}: the Shares cell is empty (`—` when the row's entry is its own)")
+        for key in row.shared_keys():
+            if key not in shared:
+                out.append(f"{where}: shares '{key}', which is no row of §{annex.shares}")
+        if not row.determination.strip():
+            out.append(f"{where}: no entry")
+    return out
+
+
+def _older_annexes(root: Path) -> list[str]:
+    conformance = conformance_source.load(root)
+    return [f for annex in conformance_source.OLDER_ANNEXES
+            for f in older_annex_problems(conformance, annex, schema.edition(annex.edition).rules(schema.Tree(root)))]
 
 
 # ── §2 shape (AnnexA3RegisterDriftTests) ──────────────────────────────────────────────────────────────────────────
@@ -278,6 +329,8 @@ CHECKS = (
     Check("CONFORMANCE SOURCES (docs/conformance/ reads: every file one keyed entry named by its key, and the rendered whole "
           "regular; conformance_doc.py --check)", _shape),
     Check("ANNEX A.3 REGISTER (§2 covers every item, cites resolved clauses, names emitted codes)", _a3),
+    Check("OLDER ANNEX REGISTERS (§10 and §11 rows are 2002 B.1 and B.3 items, cite their item, share only §7 and §2 rows)",
+          _older_annexes),
     Check("README STATUS against §2/§5", _readme),
     Check("CONFORMANCE SUITE PROFILE against §2/§5", _profile),
     Check("CONFORMANCE REGISTER EXTRACT is fresh", register_extract_fresh),
@@ -292,6 +345,19 @@ def _fabricated_register() -> str:
     return (f"## 2. Annex A.3 x\n\n| A.3 # | Element | § | Disposition | Note |\n| --- | --- | --- | --- | --- |\n{a3}\n\n"
             "## 3. next\n\n## 5. Annex A.4 x\n\n| A.4 # | Module | Disposition | Note |\n| --- | --- | --- | --- |\n"
             "| A.4.1 | m | Not claimed | n |\n| A.4.2 | m | **Claimed** | n |\n")
+
+
+_B1, _B3 = conformance_source.OLDER_ANNEXES
+_B1_TEXT = ("## 2. Annex A.3\n| A.3 # | E | § | D | N |\n|---|---|---|---|---|\n| 28–30 | e | s | d | n |\n\n"
+            "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-1 | E | d | — |\n\n"
+            "## 10. Annex B.1 of 2002\n| B.1 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
+            "| 2002-DOC-B.1-1 | **One (a)**, §2002:B.1 item 1 (x) | `DOC-A.1-1` | **Shared with A.1 item 1** (§7). | — |\n"
+            "| 2002-DOC-B.1-2 | **Two (b)**, §2002:B.1 item 2 (x) | — | own | — |\n\n"
+            "## 11. Annex B.3 of 2002\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
+            "| 2002-DOC-B.3-12 | §2002:B.3 item 12: x | `28–30` | **Shared with A.3 items 28 to 30** (§2). | — |\n")
+_B1_CATALOG = [{"id": "2002-DOC-B.1-1", "kind": "DOC", "section": "B.1", "subject": "One (a)"},
+               {"id": "2002-DOC-B.1-2", "kind": "DOC", "section": "B.1", "subject": "Two (b)"},
+               {"id": "2002-DOC-B.3-12", "kind": "DOC", "section": "B.3", "subject": "?"}]
 
 
 def self_test() -> list[str]:
@@ -352,6 +418,26 @@ def self_test() -> list[str]:
              "## 3. Determinations\n\n## 3.1 More\n\n"
              "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-9 | E | **Not provided.** because | — |\n"), "## 8. Rules")["annexA1"],
          [{"key": "DOC-A.1-9", "lead": "Not provided.** because"}]),
+        ("a §10 row that shares an existing §7 row and cites its item is clean", older_annex_problems(conformance_source.parse(
+            _B1_TEXT), _B1, _B1_CATALOG), []),
+        ("a §10 row of no 2002 B.1 item, one sharing a missing §7 row, and one with the wrong subject are each a finding",
+         len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("2002-DOC-B.1-2 |", "2002-DOC-B.1-9 |")
+                                                       .replace("`DOC-A.1-1`", "`DOC-A.1-3`")
+                                                       .replace("**One (a)**", "**One**")), _B1, _B1_CATALOG)), 3),
+        ("a §10 row with an empty Shares cell is a finding",
+         len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("| — | own |", "|  | own |")), _B1, _B1_CATALOG)), 1),
+        ("a §11 row (an item with no catalog subject) that shares a §2 row by its key is clean",
+         older_annex_problems(conformance_source.parse(_B1_TEXT), _B3, _B1_CATALOG), []),
+        ("a §11 row sharing a key §2 lacks, or not citing its item, is a finding each",
+         len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("`28–30`", "`28`")
+                                                           .replace("§2002:B.3 item 12", "§2002:B.3 item 13")),
+                                  _B3, _B1_CATALOG)), 2),
+        ("the extract keeps each older annex row's key, section, shared keys and lead",
+         build_extract(conformance_source.parse("## 3. D\n\n## 3.1 M\n\n" + _B1_TEXT), "## 8. Rules")["olderAnnexes"],
+         [{"key": "2002-DOC-B.1-1", "section": "10", "shares": ["DOC-A.1-1"], "lead": "Shared with A.1 item 1** (§7)."},
+          {"key": "2002-DOC-B.1-2", "section": "10", "shares": [], "lead": "own"},
+          {"key": "2002-DOC-B.3-12", "section": "11", "shares": ["28–30"],
+           "lead": "Shared with A.3 items 28 to 30** (§2)."}]),
         ("the extract keeps the key of each section 3 and 3.1 determination, in natural key order (kb/Work PB5831)",
          build_extract(conformance_source.parse(
              "## 3. Determinations\n\n- **D-B10 — b**: text\n\n- **D-B2 — a**: text\n\n## 3.1 More\n\n- **D-A — c**: text\n\n"

@@ -253,8 +253,6 @@ internal readonly struct ConditionNodes(EmitBuilder b)
 
     private static readonly EmitType NullableDec = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolDec]);
 
-    /// <summary><c>CobolEdit.IsBlanked(image)</c>: the image is all spaces (§2023:13.18.8.4 GR3).</summary>
-    public EmitExpr IsBlanked(EmitExpr image) => b.Call(RuntimeRefs.CobolEdit.IsBlanked, null, image);
 
     /// <summary><c>VarGroupComparison.Compare</c>: two compatible groups, each its §2023:8.5.1.12 carrier in its own shape (§2023:8.8.4.2.17).</summary>
     public EmitExpr VarGroupCompare(EmitExpr left, EmitExpr leftShape, EmitExpr right, EmitExpr rightShape, EmitExpr? collation) =>

@@ -3,7 +3,7 @@
  "rule-digest": "cc90a5a90e8d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ScreenSourceIdentifier",
- "test-ref": "conformance:cases/13.18.53-SOURCE/pb1293-source-variable-length-group",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb1293-source-variable-length-group; conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-8",
  "editions": "2014,2023",
  "notes": "(kb/Work PB1293) identifier-1 referencing a variable-length group is refused COBOL2770 (it used to abort at GENERATE with NotImplementedCobolFeatureException); asked of every SOURCE identifier, printable or not.",
  "restricts": "yes",

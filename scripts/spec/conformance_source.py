@@ -53,6 +53,24 @@ FACILITIES_SECTION = "4"
 A4_SECTION = "5"
 A1_SECTION = "7"
 
+
+class OlderAnnex(NamedTuple):
+    """A register of an older edition's annex list: one row per item, keyed by the item's rule-id in that edition's catalog
+    (`2002-DOC-B.1-<n>`, the anchor `kinds.DOC.anchor-template` computes for the row), each either sharing the entry of the
+    2023 annex section that is the same element (its `Shares` cell names that section's row keys) or carrying its own. An
+    edition's annex numbers its own items, so it is its own section, checked against its own catalog
+    (`docchecks/register.py`): §7's rows, numbers and audit are 2023's Annex A.1 (`audit_annex_a1.py`), §2's 2023's A.3."""
+
+    section: str   #: its section of the statement
+    edition: int   #: the edition whose annex it is
+    annex: str     #: the list the edition's catalog files the items under (its rows' `section`)
+    shares: str    #: the section whose row keys a row's `Shares` cell may name
+
+
+#: The older editions' annex registers: 2002's Annex B.1 (implementor-defined, sharing §7's A.1 determinations) and Annex B.3
+#: (processor-dependent, sharing §2's A.3 dispositions).
+OLDER_ANNEXES = (OlderAnnex("10", 2002, "B.1", A1_SECTION), OlderAnnex("11", 2002, "B.3", A3_SECTION))
+
 #: A section heading: `## 7. Annex A.1 …` or `### 3.2 Nonstandard extensions …` — its level, its number, nothing after the
 #: number but the full stop the top-level headings carry.
 HEADING = re.compile(r"^(#{2,3}) ([0-9]+(?:\.[0-9]+)*)\.?(?=\s)", re.MULTILINE)
@@ -73,7 +91,8 @@ _FACILITY = re.compile(r"^[0-9]+\.\s+\*\*(.+?)\*\*", re.MULTILINE)
 PROSE = "prose"
 #: A section of determinations: top-level bullets, each opening `- **<D-KEY>` (sections 3 and 3.1).
 BULLETS = "bullets"
-#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 5, 7, 8 and 9.1).
+#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 5, 7, 8, 9.1, and the
+#: older editions' annexes, `OLDER_ANNEXES`).
 TABLE = "table"
 #: A section whose entries are `#### <key>` blocks in the order written (§4, the facilities and their determinations).
 BLOCKS = "blocks"
@@ -81,7 +100,7 @@ BLOCKS = "blocks"
 #: The kind of every section that has entries; every other numbered section is PROSE. A new section with entries is a row
 #: here, read by the shape check and the cut alike.
 KINDS = {"2": TABLE, "3": BULLETS, "3.1": BULLETS, "3.2": TABLE, "4": BLOCKS, "5": TABLE, "7": TABLE, "8": TABLE,
-         "9.1": TABLE}
+         "9.1": TABLE, **{a.section: TABLE for a in OLDER_ANNEXES}}
 
 
 def _conformance_1985(root: pathlib.Path) -> tuple[str, tuple[str, ...]]:
@@ -144,6 +163,20 @@ class Section7Row(NamedTuple):
     element: str        #: the A.1 element the row claims to be about
     determination: str  #: WHAT WE DO — the determination itself
     pinned: str         #: the spec-derived test-ref(s) that pin it, or '—'
+
+
+class AnnexRow(NamedTuple):
+    """One data row of an older edition's annex register (`OLDER_ANNEXES`), by cell."""
+
+    key: str            #: the inventory rule-id it discharges, `2002-DOC-B.1-<n>`
+    element: str        #: the element: the catalog's subject where the item has one, the item's citation and its words
+    shares: str         #: the 2023 section's row key(s) whose entry it shares (`DOC-A.1-<m>`, `28–30`; `; ` between), or '—'
+    determination: str  #: WHAT WE DO at the edition: the shared entry's scope there, or the row's own
+    pinned: str         #: the spec-derived test-ref(s) that pin an own determination, or '—'
+
+    def shared_keys(self) -> list[str]:
+        """The row keys the `Shares` cell names, in the order written; none for '—'."""
+        return [] if self.shares.strip() in ("", "—") else [k.strip().strip("`") for k in self.shares.split(";")]
 
 
 class Section(NamedTuple):
@@ -310,6 +343,10 @@ class Conformance:
             raise ValueError(f"{PATH_REL} §7 repeats the row key(s) {repeated}: a row key names ONE "
                              f"determination (file a further determination of an item under its id plus a letter)")
         return {r.key: r.determination for r in rows}
+
+    def annex_rows(self, annex: OlderAnnex) -> list[AnnexRow]:
+        """Every data row of an older edition's annex register, in document order."""
+        return [AnnexRow(c[0], c[1], _cell(c, 2), _cell(c, 3), _cell(c, 4)) for c in self.rows(annex.section)]
 
     def derivation_rows(self, number: str) -> list[DerivationRow]:
         """Every data row of the §8 derivation register (section `number`), in document order."""
