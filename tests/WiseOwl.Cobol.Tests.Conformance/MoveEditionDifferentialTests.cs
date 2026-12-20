@@ -14,13 +14,19 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// 2023 (the SR5 NOTE; Annex F.2 item 2 → COBOL0903); "in all other cases" the move of an alphanumeric
 /// figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal") to a numeric or numeric-edited item
 /// is prohibited — NEWLY removed by 2023 (Annex E.2 item 1 bullet 1: permitted through ISO 2014 → COBOL0902,
-/// error strict / warning permissive, silent below 2023) for every member of the list EXCEPT SPACE, which was
+/// error strict / warning permissive) for every member of the list EXCEPT SPACE, which was
 /// already prohibited (ISO/IEC 1989:2002 clause 14.8.24.2 SR5: "The figurative constant SPACE shall not be moved to a
 /// numeric or numeric-edited item"; VCR row 7.41) and is refused COBOL0819 at every edition. Value semantics: §2023:8.3.3.6.4 GR2 (character-by-character
 /// repetition to the associated size) + §2023:14.9.25.4 GR6d.3.b (a figurative sending operand takes the RECEIVER's
 /// digit count, fraction digits included). Pre-removal semantics of the prohibited shapes are a provisional
 /// adjudication (ratified owner decision 1): the fill characters become the receiver's character
 /// image, so IS NUMERIC is false and numeric reads decode deterministically (§2023:14.6.13.2).
+/// <para>Permitted is not unflagged: COBOL-2002 makes every such move archaic, "MOVE of alphanumeric figurative constants to
+/// numeric items is an archaic feature and its use should be avoided" (§2002:G.1 item 2, the 2002 MOVE rule's NOTE), and
+/// COBOL-2014 keeps it archaic except QUOTE, which it makes obsolete (§2014:F.1 item 2, §2014:F.2 item 3). An ALL literal is an
+/// alphanumeric figurative constant whatever the receiver (§2014:14.9.24.3 GR7, table 18), so the digit-only ALL to an integer is
+/// among them. Each draws the archaic-or-obsolete warning COBOL0903 at 2002 and 2014, and none at 85, whose obsolete list
+/// (§1985:p.XVII-81 to p.XVII-86) does not name it (kb/Work PB7315).</para>
 /// </summary>
 public sealed class MoveEditionDifferentialTests
 {
@@ -191,15 +197,17 @@ public sealed class MoveEditionDifferentialTests
     }
 
     [Theory]
-    [InlineData(85)]
-    [InlineData(2002)]
-    [InlineData(2014)]
-    // Below 2023 the move is simply valid (no ISO edition before 2023 flags it) — silent on both channels.
-    public void AllDigitToInteger_Silent_Pre2023(int edition)
+    [InlineData(85, false)]
+    [InlineData(2002, true)]
+    [InlineData(2014, true)]
+    // Below 2023 the move is valid: silent at 85, archaic at 2002 and 2014 (§2002:G.1 item 2; §2014:F.1 item 2), the
+    // warning COBOL0903; never the removal code.
+    public void AllDigitToInteger_ArchaicFrom2002_NeverRemovedPre2023(int edition, bool archaic)
     {
         var (ok, _, warnings) = EditionHarness.CompileFull(AllDigitIntegerSource, edition);
         Assert.True(ok);
-        EditionHarness.AssertNoDiagnostic(warnings, "COBOL0903");
+        if (archaic) EditionHarness.AssertHasDiagnostic(warnings, "COBOL0903");
+        else EditionHarness.AssertNoDiagnostic(warnings, "COBOL0903");
         EditionHarness.AssertNoDiagnostic(warnings, "COBOL0902");
     }
 
@@ -228,16 +236,18 @@ public sealed class MoveEditionDifferentialTests
     }
 
     [Theory]
-    [InlineData(85)]
-    [InlineData(2002)]
-    [InlineData(2014)]
-    // Permitted through 2014 (Annex E.2 item 1 bullet 1 — "not even flagged obsolete in 2014"): silent.
-    public void HighValueToNumeric_Silent_Pre2023(int edition)
+    [InlineData(85, false)]
+    [InlineData(2002, true)]
+    [InlineData(2014, true)]
+    // Permitted through 2014 (Annex E.2 item 1 bullet 1), and archaic at 2002 and 2014 (§2002:G.1 item 2; §2014:F.1 item 2):
+    // the warning COBOL0903 there, silent at 85, never the removal code.
+    public void HighValueToNumeric_ArchaicFrom2002_NeverRemovedPre2023(int edition, bool archaic)
     {
         var (ok, _, warnings) = EditionHarness.CompileFull(HighValueToNumericSource("MVEDD3"), edition);
         Assert.True(ok);
         EditionHarness.AssertNoDiagnostic(warnings, "COBOL0902");
-        EditionHarness.AssertNoDiagnostic(warnings, "COBOL0903");
+        if (archaic) EditionHarness.AssertHasDiagnostic(warnings, "COBOL0903");
+        else EditionHarness.AssertNoDiagnostic(warnings, "COBOL0903");
     }
 
     [Theory]
@@ -448,7 +458,7 @@ public sealed class MoveEditionDifferentialTests
     [InlineData(2014)]
     [InlineData(2023)]
     // Row "move-all-digit-integer-obsolete-2023": its source compiles strict at EVERY edition (0903 is a
-    // warning), with the 0903 present exactly at ≥2023.
+    // warning), with the 0903 present exactly at ≥2002 (archaic at 2002 and 2014, obsolete at 2023).
     public void MatrixRowSource_MoveAllDigit_CompilesEverywhere(int edition)
     {
         var source = "IDENTIFICATION DIVISION.\nPROGRAM-ID. MVALLD.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
@@ -456,7 +466,7 @@ public sealed class MoveEditionDifferentialTests
             + "    STOP RUN.\n";
         var (ok, _, warnings) = EditionHarness.CompileFull(source, edition);
         Assert.True(ok);
-        if (edition >= 2023) EditionHarness.AssertHasDiagnostic(warnings, "COBOL0903");
+        if (edition >= 2002) EditionHarness.AssertHasDiagnostic(warnings, "COBOL0903");
         else EditionHarness.AssertNoDiagnostic(warnings, "COBOL0903");
     }
 
@@ -465,14 +475,14 @@ public sealed class MoveEditionDifferentialTests
     private static readonly string QuoteToNumeric =
         Program("MVQTN2", "01 W-NUM PIC 9(3).", "    MOVE QUOTE TO W-NUM.");
 
-    /// <summary>QUOTE→numeric is the ONE figurative the change annex tracks separately: designated OBSOLETE
-    /// by ISO 2014 (Annex E.2 item 21), removed 2023 — row move-quote-numeric-obsolete-2014 warns 0903 at
-    /// 2014 and stays SILENT at 85/2002 (the review's correction to VCR row 1's blanket wording).</summary>
+    /// <summary>QUOTE→numeric is the ONE figurative the change annex tracks separately: archaic at 2002 with the other
+    /// alphanumeric figuratives (§2002:G.1 item 2 names QUOTE), designated OBSOLETE by ISO 2014 (§2014:F.2 item 3; Annex
+    /// E.2 item 21), removed 2023 — row move-quote-numeric-obsolete-2014 warns 0903 at 2002 and 2014 and stays SILENT at 85.</summary>
     [Theory]
     [InlineData(85, false)]
-    [InlineData(2002, false)]
+    [InlineData(2002, true)]
     [InlineData(2014, true)]
-    public void QuoteToNumeric_Obsolete0903_ExactlyFrom2014_E2Item21(int edition, bool expectFlag)
+    public void QuoteToNumeric_ArchaicAt2002_ObsoleteAt2014(int edition, bool expectFlag)
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(QuoteToNumeric, edition);
         Assert.True(ok, string.Join("\n", errors));

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2533",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "relation-index-pair",
+      "severity": "error",
+      "title": "A relation compares an index-name or an index data item with an operand ISO §2023:8.8.4.2.13 does not pair it with. \"Relation tests may be made only between 1) two index-names … 2) an index-name and a numeric data item or numeric literal … 3) an index data item and an index-name or another index data item.\" An index-name compared with an alphanumeric operand or an arithmetic expression, and an index data item compared with a numeric literal, a numeric data item or a figurative constant, are none of these. SET a numeric data item from the index first and compare that.",
+      "rule": "ISO §2023:8.8.4.2.13",
+      "rule1985": "§1985:VI.6.3.1.1.3"
+    }
+  ]
+}

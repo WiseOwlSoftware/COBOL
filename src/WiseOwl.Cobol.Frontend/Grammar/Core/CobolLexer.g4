@@ -978,7 +978,9 @@ DOT         : '.' ;
 FNARG_SEPARATOR : [,;] [ \n]+ { OnListSeparator(); } ;
 // A comma NOT followed by whitespace is preserved for DECIMAL-POINT IS COMMA, where it is a numeric literal's
 // decimal point; anywhere else it is no separator (§2023:8.3.5 SR2) and SeparatorRule reports it (COBOL2631).
-COMMA       : ',' ;
+// OnNonSeparatorComma sends one that cannot be a decimal point and stands outside a list region to the HIDDEN channel,
+// as SEMICOLON below, so the parser does not refuse it a second time (kb/Work PB7386).
+COMMA       : ',' { OnNonSeparatorComma(); } ;
 LPAREN      : '(' { OnDefaultLParen(); } ;
 RPAREN      : ')' { OnDefaultRParen(); } ;
 LT          : '<' ;

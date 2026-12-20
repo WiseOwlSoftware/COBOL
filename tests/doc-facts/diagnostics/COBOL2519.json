@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2519",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-group-indicate-placement",
+      "severity": "error",
+      "title": "A GROUP INDICATE clause is specified outside a detail report group description, or in an elementary entry without a COLUMN clause or without a SOURCE or VALUE clause. ISO §2023:13.18.28.3 SR1: \"The GROUP INDICATE clause may be specified only within a detail report group description, in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause.\"",
+      "rule": "ISO §2023:13.18.28.3 SR1",
+      "rule1985": "§1985:XIII.3.13.3 SR1 / §1985:III.2"
+    }
+  ]
+}

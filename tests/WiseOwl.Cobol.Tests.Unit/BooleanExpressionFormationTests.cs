@@ -25,7 +25,7 @@ public sealed class BooleanExpressionFormationTests
 
     private static (CtValue? Value, CollectingDiag Diag) EvalOperand(string text, Dictionary<string, CtValue>? names = null)
     {
-        var frag = DirectiveExpressionFragment.ParseOperand(text);
+        var frag = DirectiveExpressionFragment.ParseOperand(text, EditionInfo.Latest);
         Assert.NotNull(frag);
         var diag = new CollectingDiag();
         var eval = new CompileTimeExpressionEvaluator(
@@ -39,7 +39,7 @@ public sealed class BooleanExpressionFormationTests
 
     private static bool? EvalCce(string text)
     {
-        var frag = DirectiveExpressionFragment.ParseCce(text);
+        var frag = DirectiveExpressionFragment.ParseCce(text, EditionInfo.Latest);
         Assert.NotNull(frag);
         var diag = new CollectingDiag();
         var eval = new CompileTimeExpressionEvaluator(EditionInfo.Latest, _ => null, diag,
@@ -60,7 +60,7 @@ public sealed class BooleanExpressionFormationTests
     {
         // Table 4 permits ('(', literal) and (literal, ')'); rule 1 lets a boolean expression begin with '('. The
         // value of a parenthesized literal is the literal (rule 7a). It was COBOL1619 "malformed".
-        Assert.NotNull(DirectiveExpressionFragment.ParseOperand(src));
+        Assert.NotNull(DirectiveExpressionFragment.ParseOperand(src, EditionInfo.Latest));
         var (v, diag) = EvalOperand(src);
         Assert.Empty(diag.Reports);
         Assert.Equal(expected, Bits(v));

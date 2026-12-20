@@ -47,13 +47,19 @@ public static class ExceptionNameRule
         return false;
     }
 
-    /// <summary>The per-name edition window: the 2023-only families (VERSION_CHANGE_REFERENCE rows 40/61) are not
-    /// exception-names at <paramref name="dialectLevel"/> 2002/2014. Null when the name exists there, else
-    /// <see cref="DiagnosticCatalog.EcNameIntroducedLater"/> (COBOL0878).</summary>
+    /// <summary>The per-name edition window: a name a later edition's list introduced (the names §2014:14.6.12.1 adds to
+    /// §2002:14.5.12.1, and those §2023:14.6.13.1 adds to §2014's) is not an exception-name at <paramref name="dialectLevel"/>
+    /// 2002 or 2014. Null when the name exists there, else <see cref="DiagnosticCatalog.EcNameIntroducedLater"/> (COBOL0878).
+    /// <para>⛔ NOT ASKED BELOW THE EDITION THAT INTRODUCED EXCEPTION-NAMES (<see cref="ExceptionCatalog.ModelIntroducedIn"/>).
+    /// COBOL-85 has no exception-name at all, so a name it reads is written by a construct that edition does not have (USE
+    /// AFTER EXCEPTION CONDITION, RAISE, the RAISING phrase, the exception-checking PERFORM, >>TURN), and that construct's own
+    /// edition gate refuses it once. Asking the window there too reported every name of the construct a second time
+    /// (kb/Work PB7363).</para></summary>
     /// <remarks>The availability is the name's <see cref="EditionWindow"/>'s: the catalog carries an
     /// introduction edition only, so the one verdict it can give is not-yet-introduced, an error at every severity axis.</remarks>
     public static ExceptionNameViolation? Window(EcInfo info, int dialectLevel, string where) =>
-        new EditionWindow(info.IntroducedIn).StatusAt(dialectLevel) == ConstructAvailability.NotYetIntroduced
+        dialectLevel >= ExceptionCatalog.ModelIntroducedIn
+        && new EditionWindow(info.IntroducedIn).StatusAt(dialectLevel) == ConstructAvailability.NotYetIntroduced
             ? new ExceptionNameViolation(DiagnosticCatalog.EcNameIntroducedLater,
                 $"{where}: exception-name {info.Name} was introduced by ISO/IEC 1989:{info.IntroducedIn} — it "
                 + $"requires --std {info.IntroducedIn} or later (targeting COBOL-{dialectLevel})")

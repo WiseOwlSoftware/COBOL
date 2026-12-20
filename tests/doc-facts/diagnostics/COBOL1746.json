@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1746",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "level-number-out-of-range",
+      "severity": "error",
+      "title": "ISO §2023:13.18.33.1: \"Level numbers 1 through 49 indicate the position of a data item or screen item within the hierarchical structure described by a data description entry, a report group description entry, or a screen description entry. In addition, level numbers 66, 77, and 88 are used to identify special entries.\" §2023:13.18.33.3 then bounds the permitted set PER SECTION: SR2, entries subordinate to an FD or SD entry, \"66, 88, or 1 through 49\"; SR4, report group description entries subordinate to an RD entry, \"1 through 49\"; SR5, entries in the working-storage, local-storage and linkage sections, \"66, 77, 88, or 1 through 49\"; SR6, screen description entries, \"1 through 49\". SR3 (\"A level-number in the range of 1 through 9 may be specified as 01 through 09\") is a spelling permission and the only leading-zero form: §2023:8.3.2.2.13 expresses a level-number \"as a one-digit or two-digit number\", so the screen tests the VALUE and the SPELLING (`001` is not a level-number). §2023:4.2.2 is why this is a COMPILE-time diagnostic: an implementation \"shall provide a warning mechanism that optionally may be invoked by the user at compile time to indicate violations of the general formats and the explicit syntax rules\". The common cause is the MicroFocus/GnuCOBOL level-78 constant, which ISO does not define — the conforming spelling is the §2023:13.10 CONSTANT entry, `01 name CONSTANT AS literal.`",
+      "rule": "ISO §2023:13.18.33.3 / §2023:8.3.2.2.13",
+      "rule1985": "§1985:III.2 / §1985:VI.5.7.3 SR2 / §1985:VI.5.7.3 SR3 / §1985:XIII.3.14.3 SR2"
+    }
+  ]
+}

@@ -75,12 +75,11 @@ internal readonly record struct OpenTapePhraseRule(
         "REVERSED", f => f.Organization is FileOrganization.Sequential || f.LineSequentialByDelimiter, "record sequential",
         new EditionCite(
             "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
-            + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL); "
-            + "VERSION_CHANGE_REFERENCE row 7.12",
+            + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL)",
             Sequential1985: "§1985:VII.4.3.3 SR1", Iso2002: RemovedFrom2002),
         [BoundOpenMode.Input],
         new EditionCite(
-            "VERSION_CHANGE_REFERENCE row 7.12 — COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
+            "COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
             Sequential1985: "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only", Iso2002: RemovedFrom2002),
         DiagnosticCatalog.OpenReversedOrganization.Code, DiagnosticCatalog.OpenReversedOpenMode.Code);
 
@@ -1283,6 +1282,9 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckInspectTallyCounter(Place counter)
     {
         if (ItemCategory.IsElementaryNumericReference(counter)) return true;
+        // A counter whose description was refused at its entry has no category to ask SR5 of: that refusal is the one
+        // diagnostic, and the statement is not bound (kb/Work PB7383).
+        if (counter.DenotedItem?.Pic is { IsRecovery: true }) return false;
         string why = counter is RefModPlace
             ? ": a reference-modified item is class and category alphanumeric ("
               + data.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6") + ")"
@@ -2044,18 +2046,20 @@ internal sealed class StatementValidation(DataBinder data)
     /// WRITE and REWRITE such a file can bind.</para>
     /// <para>A hard error at every edition: the source states a READ the standard gives no meaning, so there is no
     /// lenient corpus to protect and nothing for <c>--permissive</c> to keep. Returns true when the statement
-    /// conforms; the caller still binds it, the compile having already failed.</para></summary>
+    /// conforms; the caller still binds it, the compile having already failed.</para>
+    /// <para>⛔ NOT ASKED OVER A REFUSED ENTRY. SR3 speaks of an entry it PERMITS to omit its record descriptions; where the
+    /// entry itself was refused for omitting them (COBOL1837 — every such entry at COBOL-85, an indexed one at every edition),
+    /// the READ is that error's consequence, and a second report under this rule would be a cascade (kb/Work PB7397). So the
+    /// rule is reached at COBOL-2002 and later only, and cites those editions.</para></summary>
     public bool CheckReadIntoOnRecordLessFile(FileModel file, bool intoWritten)
     {
-        if (intoWritten || !file.HasNoRecordDescriptionEntries) return true;
+        if (intoWritten || !file.HasNoRecordDescriptionEntries || file.RecordLessEntryRefused) return true;
         data.Edition.Error(DiagnosticCatalog.RecordLessFdReadWithoutInto, $"READ {file.DisplayName}: the file "
             + "description entry specifies no record description entries, so an INTO phrase shall be specified on "
             + "all READ statements associated with the file ("
-            + data.Edition.Edition.Cite("§1985:VII.3.1: \"Each file is defined by a file description entry and one or more record description entries\"",
-                "ISO §2023:13.4.5.3 SR3c", "ISO §2002:13.3.4.2 SR3c", "ISO §2014:13.4.4.2 SR3c")
+            + data.Edition.Edition.CiteRuleFrom2002("§2002:13.3.4.2 SR3c", "§2023:13.4.5.3 SR3c", "§2014:13.4.4.2 SR3c")
             + ") — its record area is the implied record of "
-            + data.Edition.Edition.Cite("a file without record description entries, which has no name", "§2023:14.9.30.4 GR6, which has no name",
-                "§2002:14.8.29.3 GR5, which has no name", "§2014:14.9.29.3 GR6, which has no name")
+            + data.Edition.Edition.CiteFrom2002("§2002:14.8.29.3 GR5", "§2023:14.9.30.4 GR6", "§2014:14.9.29.3 GR6") + ", which has no name"
             + ", and only READ … INTO can deliver the record. Write "
             + $"READ {file.DisplayName} INTO identifier, or describe the record under the FD.");
         return false;

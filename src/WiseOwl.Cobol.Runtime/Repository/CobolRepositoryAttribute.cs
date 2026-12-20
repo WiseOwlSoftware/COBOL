@@ -33,8 +33,10 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// type derives from (<see cref="CobolUnitAttribute.EmittedBase"/>); a version-3 module has neither, and no layer reads it. Version 5 carries
     /// definitions: a skeleton's source and compile state move to <see cref="CobolDefinitionAttribute"/>, which a published class that is not
     /// FINAL also carries under <c>--repository-definitions on</c>, and every such class is <see cref="CobolUnitAttribute.Carried"/>
-    /// (referenced through its class interfaces); no layer reads version 4.</summary>
-    public const int CurrentSchemaVersion = 5;
+    /// (referenced through its class interfaces); no layer reads version 4. Version 6 records USAGE COMPUTATIONAL as its own
+    /// <see cref="RepositoryUsage.Computational"/>, which version 5 recorded as <see cref="RepositoryUsage.Binary"/>; no layer
+    /// reads version 5.</summary>
+    public const int CurrentSchemaVersion = 6;
 
     /// <summary>The repository schema this record follows.</summary>
     public int SchemaVersion { get; } = schemaVersion;

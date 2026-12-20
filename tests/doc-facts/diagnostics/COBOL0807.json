@@ -1,0 +1,15 @@
+{
+  "code": "COBOL0807",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "arithmetic-standard-2002",
+      "severity": "error",
+      "title": "ARITHMETIC IS STANDARD",
+      "rule": "§2002:11.8.4.2 GR2; §2002:F.1 item 6; §2002:F.2 item 4; §2014:11.9.4.2 GR2; §2014:F.2 item 2; §2023:E.2 item 21; §2023:11.9.5; §2023:11.9.5.2 GR3",
+      "introducedIn": 2002,
+      "removedIn": 2023,
+      "obsoleteIn": 2014
+    }
+  ]
+}

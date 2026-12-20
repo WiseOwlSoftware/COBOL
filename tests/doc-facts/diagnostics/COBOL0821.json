@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0821",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "inherited-class-not-in-scope",
+      "severity": "error",
+      "title": "The INHERITS clause of a CLASS-ID paragraph names no class this definition may reference: object-class-name-2 shall be the name of a class specified in the REPOSITORY paragraph of this source element.",
+      "rule": "ISO §2023:11.3.3 SR2 / §2023:8.4.6.4",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

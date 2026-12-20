@@ -11,8 +11,15 @@ internal sealed class SyntaxErrorFlag : BaseErrorListener, IAntlrErrorListener<i
 {
     public bool HasError { get; private set; }
 
+    /// <summary>The offending tokens of the parser's errors, in report order.</summary>
+    public List<IToken> Offenders { get; } = [];
+
     public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol,
-        int line, int charPositionInLine, string msg, RecognitionException e) => HasError = true;
+        int line, int charPositionInLine, string msg, RecognitionException e)
+    {
+        HasError = true;
+        if (offendingSymbol is not null) Offenders.Add(offendingSymbol);
+    }
 
     public void SyntaxError(TextWriter output, IRecognizer recognizer, int offendingSymbol,
         int line, int charPositionInLine, string msg, RecognitionException e) => HasError = true;

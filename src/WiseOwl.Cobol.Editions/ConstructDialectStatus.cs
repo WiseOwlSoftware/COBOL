@@ -13,6 +13,9 @@ public enum ConstructAvailability
     Removed,
     /// <summary>Obsolete at the edition (ISO §2023:4.2.13 over Annex F.2; at 1985 §1985:C.1) — in force, and a warning always (0903).</summary>
     Obsolete,
+    /// <summary>Archaic at the edition (§2002:3.1.10 over Annex G.1; §2014:F.1; ISO §2023:4.2.12 over Annex F.1) — in force, kept
+    /// with no schedule for its removal, and a warning always (0903, worded "archaic"). COBOL-85 has no archaic category.</summary>
+    Archaic,
 }
 
 /// <summary>
@@ -25,12 +28,13 @@ public enum ConstructAvailability
 /// <param name="Display">Human name used in diagnostics.</param>
 /// <param name="IntroducedIn">First edition that HAS the construct (85/2002/2014/2023).</param>
 /// <param name="RemovedIn">First edition that REMOVED it (null = never).</param>
-/// <param name="ObsoleteIn">First edition marking it obsolete/archaic (null = never; drives 0903).</param>
+/// <param name="ObsoleteIn">First edition whose obsolete list names it (null = never; drives 0903). An element an edition lists
+/// as archaic is <see cref="ArchaicIn"/>'s, and one that moves from the archaic list to the obsolete one carries both.</param>
 /// <param name="DiagnosticCode">The code its gate emits (the TARGET code where surfacing is still a raw
 /// parse error today — the W1.5 upgrade wires it).</param>
-/// <param name="Citation">The ISO rule (and the VCR row that records the edition change) the row rests on, and nothing
-/// else: the text is copied into the user-visible edition-gate diagnostic, so it names no code member, grammar rule,
-/// wave or implementation status. <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
+/// <param name="Citation">The ISO rule the row rests on, said for the user, and nothing else: the text is copied into the
+/// user-visible edition-gate diagnostic, so it names no code member, grammar rule, wave, implementation status, diagnostic
+/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
 ///.</param>
 public sealed record ConstructDialectStatus(
     string Id, string Display, int IntroducedIn, int? RemovedIn, int? ObsoleteIn,
@@ -56,6 +60,12 @@ public sealed record ConstructDialectStatus(
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }
 
+    /// <summary>The first edition whose ARCHAIC list names the construct (§2002:G.1, §2014:F.1, §2023:F.1; null = never): from it the
+    /// gate flags each use COBOL0903 worded "archaic", until <see cref="ObsoleteIn"/> (the obsolete wording) or
+    /// <see cref="RemovedIn"/>. The two lists are kept apart because each edition's text keeps them apart (§2002:3.1.10 and
+    /// §2023:4.2.12 against §2023:4.2.13): an archaic element has no removal schedule, an obsolete one is to be removed.</summary>
+    public int? ArchaicIn { get; init; }
+
     /// <summary>
     /// The OPERAND syntax of the §2023:7.3 directive this row gates — the column beside <see cref="DirectiveWords"/>
     /// that says which words may FOLLOW the directive word, rendered from the row's
@@ -72,8 +82,8 @@ public sealed record ConstructDialectStatus(
     /// <c>&gt;&gt;POP</c> naming the directive inherits the rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2).</summary>
     public DirectivePlacement? Placement { get; init; }
 
-    /// <summary>The row's edition window (<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>, <see cref="ObsoleteIn"/>): its
+    /// <summary>The row's edition window (<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>, <see cref="ObsoleteIn"/>, <see cref="ArchaicIn"/>): its
     /// availability at an edition and the verdict its gate reports are the window's, the same for every catalog that carries
     /// one.</summary>
-    public EditionWindow Window => new(IntroducedIn, RemovedIn, ObsoleteIn);
+    public EditionWindow Window => new(IntroducedIn, RemovedIn, ObsoleteIn, ArchaicIn);
 }

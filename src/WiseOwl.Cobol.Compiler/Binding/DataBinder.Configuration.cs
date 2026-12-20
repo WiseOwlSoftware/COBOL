@@ -49,8 +49,8 @@ public sealed partial class DataBinder
             Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
         else
         {
-            Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
-            Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, name);   // reported by BindSpecifierExternalizedName
+            Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3, re);
+            Edition.NoteEntryRefusalReported(re);   // reported by BindSpecifierExternalizedName
         }
     }
 

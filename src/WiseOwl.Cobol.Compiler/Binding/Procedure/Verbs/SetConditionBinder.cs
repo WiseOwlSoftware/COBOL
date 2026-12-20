@@ -69,7 +69,7 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
                     // fails the compile, so the statement is bound as written (the screen of the ENTER statement). The gate
                     // is an error on both axes (strict and --permissive: NotYetIntroduced), so no COBOL-85 compile reaches the SR7 text below,
                     // which is asked for the editions that have the phrase.
-                    if (ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.SetConditionFalse2002) is null)
+                    if (!ctx.Edition.GateRefuses(Constructs.SetConditionFalse2002))
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetFalseWithoutFalsePhrase, $"SET '{cond.DisplayName}' TO FALSE: "
                             + $"the VALUE clause of condition-name '{cond.DisplayName}' writes no WHEN SET TO FALSE phrase, "
                             + "so there is no literal-4 to place in the conditional variable ("

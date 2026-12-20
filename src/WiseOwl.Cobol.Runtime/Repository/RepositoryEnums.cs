@@ -48,6 +48,30 @@ public enum RepositoryUnitKind
     ClrMethod = 10,
 }
 
+/// <summary>The words a message names a <see cref="RepositoryUnitKind"/> by: what the COBOL source element is (the paragraph
+/// that declares it, ISO §2023:10.6), never the enum member's C# name (kb/Work PB7470). One face for the compiler's and the
+/// run unit's messages alike.</summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class RepositoryUnitKindWords
+{
+    /// <summary>The kind in words: "program", "function prototype", "parameterized class" and so on.</summary>
+    public static string Words(this RepositoryUnitKind kind) => kind switch
+    {
+        RepositoryUnitKind.Program => "program",
+        RepositoryUnitKind.Function => "function",
+        RepositoryUnitKind.Class => "class",
+        RepositoryUnitKind.Interface => "interface",
+        RepositoryUnitKind.ProgramPrototype => "program prototype",
+        RepositoryUnitKind.FunctionPrototype => "function prototype",
+        RepositoryUnitKind.ParameterizedClass => "parameterized class",
+        RepositoryUnitKind.ParameterizedInterface => "parameterized interface",
+        RepositoryUnitKind.Expansion => "expansion of a parameterized class or interface",
+        RepositoryUnitKind.ClrType => "CLR type",
+        RepositoryUnitKind.ClrMethod => "CLR method",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a repository unit kind with no words"),
+    };
+}
+
 /// <summary>How a formal parameter receives its argument (ISO §2023:14.2.3 8) and 9): BY REFERENCE or BY VALUE).</summary>
 [GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -96,7 +120,7 @@ public enum RepositoryUsage
 {
     /// <summary>DISPLAY.</summary>
     Display = 0,
-    /// <summary>BINARY / COMP / COMP-4.</summary>
+    /// <summary>BINARY / COMP-4.</summary>
     Binary = 1,
     /// <summary>PACKED-DECIMAL / COMP-3.</summary>
     Packed = 2,
@@ -146,6 +170,8 @@ public enum RepositoryUsage
     BinaryLong = 24,
     /// <summary>BINARY-DOUBLE.</summary>
     BinaryDouble = 25,
+    /// <summary>COMPUTATIONAL / COMP (its own usage; represented as BINARY).</summary>
+    Computational = 26,
 }
 
 /// <summary>The GROUP-USAGE of a group item (ISO §2023:13.18.29), as persisted.</summary>

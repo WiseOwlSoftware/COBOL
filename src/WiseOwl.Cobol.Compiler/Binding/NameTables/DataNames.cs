@@ -81,10 +81,15 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
             + "declaration entered no entry (DESIGN-listing.md section 6.7.1, \"Step 6b, remainder slice 5\")");
 
-    /// <summary>Record the screen-names the refused SCREEN SECTION declared, as written in source order, and answer each distinct name
-    /// once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
-    internal List<string> DeclareScreenNames(IEnumerable<string> names)
+    /// <summary>The refused SCREEN SECTION that declares this element's screen-names (null when it has none): the entry a reference
+    /// to one of them answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(object)"/>).</summary>
+    internal object? DeclinedScreenSection { get; private set; }
+
+    /// <summary>Record the screen-names the refused SCREEN SECTION <paramref name="section"/> declared, as written in source order, and
+    /// answer each distinct name once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
+    internal List<string> DeclareScreenNames(object section, IEnumerable<string> names)
     {
+        DeclinedScreenSection = section;
         List<string> declared = [];
         foreach (var n in names)
             if (_screenNames.Add(NameKeys.Key(n))) declared.Add(n);

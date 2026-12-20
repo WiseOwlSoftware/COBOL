@@ -5,8 +5,8 @@
   and a COMMENT line otherwise. The clause is a SOURCE-COMPUTER clause, so it applies to the source unit that specifies
   it and to every source unit contained in it (§2023:12.3.5.4 GR1, `cite.py --check 12.3.5.4` → OK 1), and to nothing else: a
   separate program in the same source does not inherit it. **Edition windows (R61, GnuCOBOL's per-standard dialect
-  files, medium confidence on the 2002/2014 edge — derived before the ISO 2002 and 2014 texts were in the repository, not yet checked against them):** accepted at
-  85; OBSOLETE at 2002 (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
+  files, since checked against the edition texts, kb/Work PB7315):** accepted at
+  85, where debugging lines and their switch are the Nucleus's (§1985:VI.7.1 p1) and not obsolete; OBSOLETE at 2002 (§2002:G.2 item 2) (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
   under strict, a warning under `--permissive`, where the pre-removal behavior above is kept). **Mechanism (R56, the
   pre-parse token rewriter):** the §2023:6.5 logical conversion cannot decide, because the clause is further down the text
   than the line, so it writes the line as `TextCarrier.DebugLine.Text` plus its program text; COPY
@@ -65,11 +65,23 @@
   lexed and parsed again and put through the same token and operator screens source text gets, so an unterminated literal, a
   missing separator or an operator's spacing on a hidden debugging line is found too), and reported the same way, by one
   reporter for both directions. The rule reads "with or without" and refuses neither side's program, so each parse is asked, and
-  the 1985 text gives no reason to refuse one program form and accept the other). Both are 1985 rules and bind below COBOL-2002 only: the later editions carry the facility as
-  obsolete or removed (the edition windows above). Witnesses:
+  the 1985 text gives no reason to refuse one program form and accept the other. A reading that parses is bound as well,
+  check-only, so a syntax rule the binder enforces, a statement format the grammar leaves open such as `ADD 1` with no TO or
+  GIVING, is asked of it too: an error that reading draws and the program as written does not is COBOL7061 at the last
+  debugging line before it, naming that error, kb/Work PB7393). COBOL7061 is a 1985 rule and binds below
+  COBOL-2002 only. The placement rule is every edition's that has debugging lines, each naming its own paragraph
+  (`DebuggingLinePlacement`, kb/Work PB7450): COBOL 2002 permits a debugging line "anywhere in a compilation unit after the
+  SOURCE-COMPUTER paragraph" (§2002:6.2.7; free form §2002:6.3.4), so at `--std 2002` a line before the end of that paragraph,
+  or in a unit with none before its Data or Procedure Division, is COBOL9469, and a line between SOURCE-COMPUTER and
+  OBJECT-COMPUTER, which 85 refuses, is in its place. COBOL 2014 removed debugging lines (§2014:E.2 item 19), so from 2014 the
+  line itself is the removed construct (COBOL0902) and no placement is asked, under `--permissive` too. A debugging line holding
+  only spaces in the program-text area is a blank line at either edition and may stand anywhere. Witnesses:
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-before-object-computer`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-before-source-computer`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-between-source-and-object-computer` (accepted at 2002,
+  COBOL7060 at 85), `conformance:cases/6.3.4@2002-DEBUGGING-LINES/pb7450-floating-debugging-line-before-source-computer`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-syntax-both-ways`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-syntax-no-mode` (the converse; its control
   `pb5466-debugging-line-no-mode-parses-both-ways`).

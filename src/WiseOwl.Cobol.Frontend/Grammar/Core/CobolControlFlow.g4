@@ -47,7 +47,7 @@ performStatement
 // (§2023:14.9.28.2 Format 2, rendered from the printed page 683/PDF 713, not read off the OCR), and Format 3 prints
 // NO loop-control phrase at all. The head stays a LIST here on the project's standing superset posture, so the
 // BINDER still SEES a second phrase and can name the format it violates (COBOL2117 / COBOL2118 in
-// ControlFlowBinder.CheckInlineHeadCardinality) instead of the programmer getting a bare
+// PerformBinder.CheckInlineHeadCardinality) instead of the programmer getting a bare
 // `COBOL0001 no viable alternative`. It is spelled `performOptions performOptions*` — one required element plus
 // a superset tail — rather than `performOptions+`, so the cardinality the format prints is legible in the
 // grammar itself. kb/Work PB431: `BindPerformControl`'s `FirstOrDefault()` SILENTLY DELETED every phrase after
@@ -139,7 +139,7 @@ performUntil
 // (kb/Work PB434): the varying-phrase prints `UNTIL condition-1` and `UNTIL condition-2` only, and §2023:14.9.28.3 SR8
 // says "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with
 // the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase". Spelling EXIT here for all three UNTILs lets
-// the binder NAME that rule (COBOL2954, ControlFlowBinder.CheckUntilExitPlacement) where the grammar used to
+// the binder NAME that rule (COBOL2954, PerformBinder.CheckUntilExitPlacement) where the grammar used to
 // refuse `WITH TEST BEFORE UNTIL EXIT` and `VARYING … UNTIL EXIT` with a bare COBOL0001 naming nothing.
 performUntilTarget
     : EXIT
@@ -496,11 +496,14 @@ useStatement
     // CONDITION). Exception-names are cobolWords — an OPEN set (EC-USER-*, §2023:14.6.13.1.1 / §2023:7.3.25.3 SR2), so
     // name validation (and SR13/SR14) is the binder's, never a token enumeration. (§2023:7.3.25.3 is the TURN
     // compiler directive's syntax rules, which is where the EC-USER-* name shape is fixed.)
-    | USE AFTER? (EXCEPTION CONDITION | EC) nnExceptionSelectionOperand1=exceptionSelectionOperand+
+    // GLOBAL? is the superset: §2023:14.9.49.2 prints GLOBAL in Formats 1 and 2 only, and a GLOBAL written before the
+    // exception-name format is refused by the binder for what it is (UseStatementBinder.DeclBindUse, COBOL2269). Without it
+    // here, Format 1 took the statement and read CONDITION as a file-name (kb/Work PB7369).
+    | USE GLOBAL? AFTER? (EXCEPTION CONDITION | EC) nnExceptionSelectionOperand1=exceptionSelectionOperand+
     // Format 4 (ISO §2023:14.9.49.2 — USE [AFTER] {EXCEPTION OBJECT | EO} {class-name | interface-name}, ONE
     // operand; SR15: EO ≡ EXCEPTION OBJECT): the exception-OBJECT declarative selector (GR14 — class-or-
     // subclass / IMPLEMENTS match; GR3: F4 REPLACES the F1/F3 tiers for object raises). EC-OO wave.
-    | USE AFTER? (EXCEPTION OBJECT | EO) refCobolWord1=cobolWord
+    | USE GLOBAL? AFTER? (EXCEPTION OBJECT | EO) refCobolWord1=cobolWord   // GLOBAL?: the superset, as Format 3
     // Format 1: USE [GLOBAL] [AFTER] [STANDARD] {EXCEPTION | ERROR} [PROCEDURE] [ON] {file-name+ | INPUT | OUTPUT | I-O | EXTEND}
     | USE GLOBAL? AFTER? STANDARD? (EXCEPTION | ERROR) PROCEDURE? ON? refUseOnTarget1=useOnTarget
     // X3.23-1985 debug-module format (obsolete '85 element DELETED by ISO 2002 — the whole facility,

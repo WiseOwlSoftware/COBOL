@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1587",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "table-value-to-subscript-invalid",
+      "severity": "error",
+      "title": "A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurrences of its OCCURS clause, or names a table element before the one subscript-1 names. §2023:13.18.63.3 SR21: \"The specification of subscript-2 in one TO phrase shall be such that the table element associated with subscript-2 is the same occurrence or a successive occurrence of the table element associated with the corresponding subscript-1.\"",
+      "rule": "ISO §2023:13.18.63.3 SR21",
+      "no1985Rule": "The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it."
+    }
+  ]
+}

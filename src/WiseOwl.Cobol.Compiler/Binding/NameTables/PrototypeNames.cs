@@ -32,8 +32,9 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// division").</summary>
     private readonly Dictionary<CobolName, ProgramSpecifier> _programSpecifiers = [];
 
-    /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, and why.</summary>
-    private readonly Dictionary<CobolName, ProgramSpecifierRefusal> _refusedProgramSpecifiers = [];
+    /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, why, and the specifier's REPOSITORY
+    /// entry (the declaration a reference answers through on the refusal ledger).</summary>
+    private readonly Dictionary<CobolName, (ProgramSpecifierRefusal Why, ParserRuleContext Entry)> _refusedProgramSpecifiers = [];
 
     /// <summary>The program prototypes this element may name (§2023:8.4.6.8), made by <see cref="RepositoryPrototypeBinder.ResolvePrograms"/> once
     /// the group's REPOSITORY can be searched; empty before.</summary>
@@ -108,8 +109,10 @@ internal sealed class PrototypeNames(ElementEntries entries)
         _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
 
-    /// <summary>Record that the specifier of <paramref name="word"/> registers no prototype, and why; the first reason stays.</summary>
-    internal void RefuseProgramSpecifier(string word, ProgramSpecifierRefusal why) => _refusedProgramSpecifiers.TryAdd(NameKeys.Key(word), why);
+    /// <summary>Record that the specifier of <paramref name="word"/>, written at the REPOSITORY entry <paramref name="entry"/>,
+    /// registers no prototype, and why; the first reason stays.</summary>
+    internal void RefuseProgramSpecifier(string word, ProgramSpecifierRefusal why, ParserRuleContext entry) =>
+        _refusedProgramSpecifiers.TryAdd(NameKeys.Key(word), (why, entry));
 
     /// <summary>A contained unit's, or a class half's, inheritance of its container's program-specifiers (§2023:12.3.8.4 GR10;
     /// §2023:12.3.4 GR1), before its own bind; the container's order is kept.</summary>
@@ -243,18 +246,19 @@ internal sealed class PrototypeNames(ElementEntries entries)
         return false;
     }
 
-    /// <summary>Whether <paramref name="name"/> is declared by a PROGRAM specifier whose <c>AS literal-3</c> was refused
-    /// (§2023:12.3.8.3 SR2) and reported where it is written: a reference to it is that refusal's cascade, and its
-    /// binder, not the table, asks <see cref="EditionContext.NoteCauseReportedEarlier"/> to answer for the refusal it builds
-    /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.LiteralRefused"/>.</summary>
-    internal bool ProgramSpecifierLiteralRefused(string name) =>
-        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3;
+    /// <summary>The REPOSITORY entry of the PROGRAM specifier declaring <paramref name="name"/> whose <c>AS literal-3</c> was refused
+    /// (§2023:12.3.8.3 SR2), or null: a reference to the word is that refusal's cascade, and its binder, not the table, asks
+    /// <see cref="EditionContext.NoteCauseReportedAtEntry(object)"/> with this entry to answer for the refusal it builds
+    /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.Specifier"/>.</summary>
+    internal ParserRuleContext? LiteralRefusedProgramSpecifier(string name) =>
+        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why == ProgramSpecifierRefusal.Literal3
+            ? refusal.Entry : null;
 
     /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
     /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
-    /// (<see cref="ProgramSpecifierLiteralRefused"/>):
+    /// (<see cref="LiteralRefusedProgramSpecifier"/>):
     /// <list type="number">
     /// <item>no provider answers the specifier (§2023:12.3.8.3 SR14) and COBOL5962 is reported where it is written;</item>
     /// <item>the same, but the external repository holds an entry whose own finding refuses it, which suppresses REPO-1
@@ -267,7 +271,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         const string declared = "it is declared by a PROGRAM specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2), but ";
         var key = NameKeys.Key(name);
         if (_programSpecifiers.ContainsKey(key))
-            return _refusedProgramSpecifiers.TryGetValue(key, out var refusal) && refusal == ProgramSpecifierRefusal.RepositoryFinding
+            return _refusedProgramSpecifiers.TryGetValue(key, out var refusal) && refusal.Why == ProgramSpecifierRefusal.RepositoryFinding
                 ? declared + "the external repository's entry for it was refused by that repository's own finding, so it "
                   + "registers no program prototype"
                 : declared + "no program prototype and no program definition specified previously in this compilation group "
@@ -285,9 +289,9 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// specifier of a name replacing the container's in its place (§2023:12.3.8.3 SR15's shape for a contained element).</summary>
     private readonly Dictionary<CobolName, FunctionSpecifier> _functionSpecifiers = [];
 
-    /// <summary>The function-prototype-names whose <c>AS literal-5</c> was refused where it is written (§2023:12.3.8.3 SR2): declared
-    /// (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row.</summary>
-    private readonly HashSet<CobolName> _refusedFunctionSpecifiers = [];
+    /// <summary>The function-prototype-names whose <c>AS literal-5</c> was refused where it is written (§2023:12.3.8.3 SR2), each with
+    /// its specifier's REPOSITORY entry: declared (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row.</summary>
+    private readonly Dictionary<CobolName, ParserRuleContext> _refusedFunctionSpecifiers = [];
 
     /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
     /// <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> once the group's REPOSITORY can be searched; empty before.</summary>
@@ -295,10 +299,11 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     // ---- declaration -----------------------------------------------------------------------------------------------------
 
-    /// <summary>Declare a user-defined-function specifier's word (<c>DataBinder</c>'s REPOSITORY loop). <paramref name="specifier"/>
-    /// is the specifier, or null when its <c>AS literal-5</c> was refused (§2023:12.3.8.3 SR2): the word is still declared, but it
-    /// registers no specifier, so a reference resolves to no prototype and is that refusal's cascade.</summary>
-    internal void DeclareFunctionSpecifier(ParserRuleContext word, FunctionSpecifier? specifier)
+    /// <summary>Declare a user-defined-function specifier's word (<c>DataBinder</c>'s REPOSITORY loop), written at the REPOSITORY entry
+    /// <paramref name="entry"/>. <paramref name="specifier"/> is the specifier, or null when its <c>AS literal-5</c> was refused
+    /// (§2023:12.3.8.3 SR2): the word is still declared, but it registers no specifier, so a reference resolves to no prototype and
+    /// is that refusal's cascade, answered through <paramref name="entry"/> on the refusal ledger.</summary>
+    internal void DeclareFunctionSpecifier(ParserRuleContext word, ParserRuleContext entry, FunctionSpecifier? specifier)
     {
         var key = NameKeys.Key(word.GetText());
         // The specifier's word is the declaration, refused literal or not (its entry, at the word, is what each reference answers).
@@ -307,7 +312,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
             Frontend.Common.CobolWordRule.WrittenSpelling(word, spelled));
         _functionWords.TryAdd(key, id);
         if (specifier is not null) _functionSpecifiers[key] = specifier;
-        else _refusedFunctionSpecifiers.Add(key);
+        else _refusedFunctionSpecifiers.TryAdd(key, entry);
     }
 
     /// <summary>A contained unit's, or a class half's, inheritance of its container's function specifiers (§2023:12.3.4 GR1), before
@@ -316,7 +321,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         foreach (var (key, id) in container._functionWords) _functionWords.TryAdd(key, id);
         foreach (var (key, specifier) in container._functionSpecifiers) _functionSpecifiers.TryAdd(key, specifier);
-        _refusedFunctionSpecifiers.UnionWith(container._refusedFunctionSpecifiers);
+        foreach (var (key, entry) in container._refusedFunctionSpecifiers) _refusedFunctionSpecifiers.TryAdd(key, entry);
     }
 
     // ---- the prototypes ------------------------------------------------------------------------------------------------------
@@ -346,13 +351,18 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The function-prototype-name one word names here (<see cref="NameClass.FunctionPrototype"/>), or null: a word the
     /// REPOSITORY paragraph declares or the containing function definition's own name (§2023:8.4.6.6), with the function it
-    /// resolved to (none when no definition, prototype or repository entry answers it, or before the table is resolved) and whether
-    /// its specifier's <c>AS literal-5</c> was refused.</summary>
+    /// resolved to (none when no definition, prototype or repository entry answers it, or before the table is resolved) and its
+    /// specifier's REPOSITORY entry.</summary>
     internal (FunctionPrototypeReference? Symbol, SymbolId Id) FunctionPrototypeNamed(CobolName key) =>
         DeclaresFunction(key)
-            ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), _refusedFunctionSpecifiers.Contains(key)),
+            ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), SpecifierEntryOf(key)),
                 FunctionEntryOf(key))
             : default;
+
+    /// <summary>The REPOSITORY entry of the function-specifier in scope declaring <paramref name="key"/> (refused or not), or null when
+    /// none does: the declaration a reference answers through on the refusal ledger.</summary>
+    private ParserRuleContext? SpecifierEntryOf(CobolName key) =>
+        _functionSpecifiers.TryGetValue(key, out var specifier) ? specifier.At : _refusedFunctionSpecifiers.GetValueOrDefault(key);
 
     /// <summary>Whether <paramref name="key"/> is a function-prototype-name in this element's scope (§2023:8.4.6.6): declared by a
     /// REPOSITORY function-specifier, or the user-function-name of the containing function definition.</summary>
@@ -380,7 +390,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// answers whether or not the word is still declared here, as the activation always asked.</summary>
     internal FunctionPrototypeReference? FunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic?.RestrictedPrototypeName is { } name
-            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(NameKeys.Key(name)), _refusedFunctionSpecifiers.Contains(NameKeys.Key(name)))
+            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(NameKeys.Key(name)), SpecifierEntryOf(NameKeys.Key(name)))
             : null;
 
     /// <summary>The signature of the function-prototype a restricted function-pointer <paramref name="pointer"/> names in its USAGE TO

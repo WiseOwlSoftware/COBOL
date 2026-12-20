@@ -530,29 +530,37 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, cn.GetText(), UserWordKind.ObjectClassName));
                 string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText(), "literal-1");
                 bool classLiteralRefused = classExternalized is null;   // SR2 reported it; nothing remains to search for
+                if (classLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR6: without EXPANDS, "there shall be information in the external repository for the class" — REPO-1
                 // at the specifier when the group defines no such class and the repository publishes none.
                 if (!classLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
                     using (Edition.At(re))
+                    {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY CLASS {cn.GetText()}{(classExternalized is null ? "" : $" AS \"{classExternalized}\"")} names no class: no class "
                             + $"definition of this compilation group is externalized \"{classExternalized ?? cn.GetText()}\", and no information exists for it "
                             + $"in the external repository ({searched}) — ISO §2023:12.3.8.3 SR6");
+                        Edition.NoteEntryRefusalReported(re);
+                    }
             }
             else if (re.INTERFACE() is not null && re.interfaceName() is { } inm)
             {
                 specifierWords.Add((re, inm.GetText(), UserWordKind.InterfaceName));
                 string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText(), "literal-2");
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it
+                if (interfaceLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR9: the interface twin of SR6 — REPO-1 at the specifier when nothing answers.
                 if (!interfaceLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
                     using (Edition.At(re))
+                    {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
                             + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
                             + $"exists for it in the external repository ({searched}) — ISO §2023:12.3.8.3 SR9");
+                        Edition.NoteEntryRefusalReported(re);
+                    }
             }
             // §2023:12.3.8.2 user-defined-function-specifier `FUNCTION function-prototype-name-1 [AS literal-5]`.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is null && re.functionName() is [var fn])
@@ -561,11 +569,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
                 else
                 {
-                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, specifier: null);
-                    Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, specifier: null);
+                    Edition.NoteEntryRefusalReported(re);   // reported by BindSpecifierExternalizedName
                 }
             }
             // FUNCTION … INTRINSIC (§2023:12.3.8): `ALL` (GR14) or a LIST of intrinsic-function-names (§2023:12.3.8.2's
@@ -612,7 +620,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             List<string> screenNames = [];
             ScreenFacility.ReportSection(Edition, scr, screenNames);
             // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2).
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(scr, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
@@ -2091,7 +2099,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// of literal-3.</i>". LESS THAN, so an equal pair is refused as well as a reversed one, and
     /// every pair of a list is asked (<c>VALUE 1 THRU 3, 9 THRU 7</c>).
     /// <para>a) is §2023:14.7.8 GR1's algebraic order and always applies: a numeric conditional variable's pair, or
-    /// a pair of numeric literals on a numeric-edited one (their class is numeric whatever the subject's). b) is
+    /// a pair of numeric literals on a subject that is neither numeric nor numeric-edited (their class is numeric
+    /// whatever the subject's). A numeric-edited subject takes no numeric literal in format 3 (§2023:13.18.63.3 SR6;
+    /// refused by ValueLiteralScreen, kb/Work PB7278), so its pairs are character values and take b). b) is
     /// §2023:14.7.8 GR2's collating sequence — the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
     /// else the native order — read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
     /// "known" is the one determination both rules share (docs/CONFORMANCE.md §3, D-RANGE-KNOWN): every sequence
@@ -2109,7 +2119,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (hi is null) continue;
             int? order;
-            if (parent.OperandPic is { Category: PicCategory.Numeric } || (IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
+            // A numeric literal over a NUMERIC-EDITED conditional variable is refused (§2023:13.18.63.3 SR6 admits none in
+            // format 3; ValueLiteralScreen) and names no value here, so it takes b)'s reader, which weighs nothing.
+            if (parent.OperandPic is { Category: PicCategory.Numeric }
+                || (parent.OperandPic is not { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
                 order = NumericLiteralValue(lo) is { } a && NumericLiteralValue(hi) is { } b ? a.CompareTo(b) : null;   // a)
             else
             {
@@ -2167,9 +2180,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ THE SUB-RULES KEY ON LITERAL-2's VALUE, WHICH IS WHAT "the value of" MEANS ON THIS SUBJECT.
             // SR27 a) opens "when literal-2 is of a class other than alphanumeric or national" and b) "when
             // literal-2 is of class alphanumeric or national", per occurrence — so the arm is chosen from the
-            // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject the two arms
-            // COINCIDE, because SR6/SR7 give BOTH operands a character value (see ConditionValueOf), and that
-            // cross-class pair is the hole a subject-category screen would fall through.
+            // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject every legal operand
+            // is a character value (SR7's edited image, or a figurative constant's image; SR6 admits no numeric
+            // literal in format 3, so ConditionValueOf weighs none and the literal's own refusal is the one report).
             switch (CompareConditionValues(ord, v4, vlo))
             {
                 case 0: Report(lo, null); continue;                       // sentence 1
@@ -2200,22 +2213,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// neither when the operand names no value this compiler can weigh. §2023:13.18.63.3 SR27 is written in terms
     /// of it, and so is SR26's b) arm (<see cref="CheckRangesAscending"/>), which is why it is ONE
     /// reader and not a decoder per screen.
-    /// <para>⛔ ON A NUMERIC-EDITED SUBJECT BOTH SPELLINGS DENOTE THE SAME KIND OF VALUE, and missing that was a
-    /// measured WRONG ANSWER: <c>01 X PIC ZZ9.99. 88 X-TEN VALUE " 10.00" WHEN SET TO FALSE IS 10.</c> compiled
-    /// clean and <c>SET X-TEN TO FALSE</c> left the condition TRUE, because a screen that compared only same-kind
-    /// pairs could not see that the two literals name one value. SR6 converts a numeric literal "<i>to their
-    /// numeric-edited forms according to the rules for the MOVE statement</i>"; SR7 takes an alphanumeric or
-    /// national literal as the edited form the programmer wrote. §2023:8.8.4.2.1's NOTE states the consequence this
-    /// screen must predict — "<i>All comparisons involving numeric-edited data items are alphanumeric or
-    /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
-    /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
-    /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>).
-    /// A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
-    /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
+    /// <para>⛔ ON A NUMERIC-EDITED SUBJECT EVERY VALUE IS A CHARACTER VALUE. §2023:13.18.63.3 SR6 admits a numeric
+    /// literal only in formats 1, 2 and 4, so a format-3 numeric literal there is refused (ValueLiteralScreen, COBOL1657,
+    /// kb/Work PB7278) and names NO value here: weighing it would report the same mistake a second time. SR7 takes an
+    /// alphanumeric or national literal as the edited form the programmer wrote, and the figurative ZERO's value is
+    /// its edited image, composed by the ONE composer the VALUE initializer and the membership test share
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>); §2023:8.8.4.2.1's NOTE makes every comparison of a
+    /// numeric-edited item an alphanumeric or national one. A null from the composer — a PICTURE format-2 (LOCALE)
+    /// subject, whose image exists only at run time, or a figurative ZERO below 2023 — falls back to the literal's own
+    /// value rather than guessing.</para>
     /// </summary>
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
+        if (parent.OperandPic is { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(raw))
+            return (null, null);
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
             && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
@@ -2766,6 +2777,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // cannot state. Until this arm the clause was silently INERT everywhere but object/factory storage — the OO
         // pass never looked anywhere else. The clause stays recorded (the compile has failed), so the elementary
         // rule still names a group subject too.
+        // Below COBOL-2002 the PROPERTY clause is its gate's alone (kb/Work PB7430): no rule of it is asked, and no accessor is made.
+        if (property is not null && Edition.GateRefuses(Constructs.PropertyClause2002)) property = null;
         if (property is not null
             && !(Oo.IsClassUnit && Oo.BindingMethodScope is null && section is EntrySection.WorkingStorage))
             Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
@@ -2779,6 +2792,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
         // skeleton usages error, ISO §2023:13.18.60), and a re-parse would duplicate their diagnostics.
         Usage entryUsage = PictureAnalyzer.ParseUsage(usageText, Edition, entryWhere);
+        // A usage the edition in force lacks (a 2002 usage at COBOL-85, a 2014 one at 2002): its introduction gate is the
+        // entry's one report, so the rules written about the usage — §2023:13.16.3 SR8 and SR10, the TO phrases of
+        // §2023:13.18.60.2 — are not asked of it, and the entry binds as a refused description (kb/Work PB7430).
+        bool usageRefused = DataDescriptionGates.UsageRefused(entryUsage, Edition);
 
         // THE GLUED-MULTI-LITERAL REJECT (ISO §2023:13.18.63.2): a Format-1 (data-item) VALUE takes exactly one literal;
         // a list needs Format 2's FROM (subscript) phrase. The greedy operand loop silently glued a bare list into
@@ -2827,8 +2844,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // carried, and the message names the family the programmer actually wrote.
         if (pictureText is not null && UsageFamilies.IsPictureless(entryUsage))
         {
-            (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
-            Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
+            if (!usageRefused)
+            {
+                (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
+                Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
+            }
             pictureText = null;
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
@@ -2869,7 +2889,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.16.3 SR10 is a rule about the SUBJECT — "shall not be specified" — so it keys on the clause having been
         // WRITTEN, not on a value having been read: an operand the literal-position screen refused (`VALUE NULL`,
         // COBOL2576) leaves no value, and the subject's own violation is reported as well.
-        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten)
+        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten && !usageRefused)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
                 + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
@@ -2900,7 +2920,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             fpu?.cobolWord()?.GetText() ?? ppu?.cobolWord()?.GetText();
 
         // (1) FUNCTION-POINTER's TO phrase is REQUIRED — the general format prints it unbracketed.
-        if (isFunctionPointer && restrictedPrototypeName is null)
+        if (isFunctionPointer && restrictedPrototypeName is null && !usageRefused)
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE FUNCTION-POINTER "
                 + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
                 + "format (ISO §2023:13.18.60.2), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
@@ -3041,8 +3061,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // Digits check let slip past. DigitPositions == Digits for pure-numeric-without-P, so no regression. (CA33.)
         // §2023:13.18.40.3 SR14 reaches category numeric and FIXED-POINT numeric-edited items; the floating-point form's
         // capacity is SR15's 1..36 significand digits, checked by the analyzer (DigitPositions is 0 there).
-        if (pictureText is not null && pic is not null)
-            ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})");
+        // A refused count leaves the entry a recovery profile, so no later rule refuses the same mistake again (kb/Work PB7360).
+        if (pictureText is not null && pic is not null
+            && ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})"))
+            pic = PicInfo.Recovery(pic.Length);
+        // A picture-less usage the edition lacks binds as a refused description, as Analyze binds a PICTURE the edition lacks.
+        if (pic is not null)
+            pic = DataDescriptionGates.RefuseIfGated(pic, usageText is not null ? entryUsage : null, Edition);
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case is its numeric-edited arm.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
@@ -3223,6 +3248,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // under an already-failed compile (the IsBased discipline). The SR2/SR3/SR4 PLACEMENT rules (linkage-only,
         // elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
         // sweep: ProcedureHeaderBinder.SweepAnyLength, called by Linkage.CallBindLinkage (program/function/object paths) and Oo.BindMethodData (methods).
+        // Below COBOL-2002 the clause is no clause of the edition: its gate (ParseArm) is the one report, none of its rules
+        // is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).
+        if (isAnyLength && Edition.GateRefuses(Constructs.AnyLengthClause2002)) isAnyLength = false;
         if (isAnyLength)
         {
             // §2023:13.18.2.3 SR1: a PICTURE clause shall be specified, and its character-string shall be ONE
@@ -3269,6 +3297,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014). Violations clear the
         // flag so the item binds as ordinary storage under an already-failed compile (the ANY LENGTH / IsBased
         // discipline). The COBOL-2014 introduction gate is VersionConformancePass ParseArm.VisitDynamicLengthClause.
+        // Below COBOL-2014 the clause is its gate's alone, as ANY LENGTH's is above (kb/Work PB7430).
+        if (isDynamicLength && Edition.GateRefuses(Constructs.DynamicLengthItem2014)) isDynamicLength = false;
         if (isDynamicLength)
         {
             // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly ONE
@@ -3370,7 +3400,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// structure it will be enforced from.</para>
     /// <para>⚠ NO EDITION GATE HERE, AND NOW NONE IS OWED. MESSAGE-TAG is an Annex E.2 item-25 COBOL-2023
     /// addition, so below 2023 the entry also draws the COBOL0900 introduction gate (usage-message-tag-2023,
-    /// <c>VersionConformancePass.UsageConstructId</c>). This rule is a SYNTAX rule of the usage clause and, like FUNCTION-POINTER's COBOL1958, is
+    /// <c>DataDescriptionGates.Of</c>). This rule is a SYNTAX rule of the usage clause and, like FUNCTION-POINTER's COBOL1958, is
     /// reported beside the introduction gate rather than instead of it, so the clause list that breaks it is
     /// named at every edition; the negative golden sweeps all four.</para></summary>
     private void CheckMessageTagExclusivity(
@@ -3699,6 +3729,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (BareValueOperandWord(op) is { } dref && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord()?.GetText() is { } word)
         {
+            // A constant entry refused where it is written declares no constant: the operand is that refusal's cascade.
+            if (Symbols.Constants.IsRefusedConstantName(word) && Edition.NoteCauseReportedAtEntry(Symbols.Constants.DeclaredEntriesOf(word))) return;
             // A POSITIVE hint only: ByName carries the data items bound SO FAR, so its silence is not evidence
             // that the name is undeclared (a later sibling is not registered yet) — the verdict above never
             // depends on it (feedback_verdict_evidence_invariant).

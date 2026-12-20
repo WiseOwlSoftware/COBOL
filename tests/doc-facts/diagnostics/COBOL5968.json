@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5968",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-entry-without-signatures",
+      "severity": "error",
+      "title": "A REPOSITORY specifier resolves to an assembly compiled with --repository-update off, which carries the names of its units but not their signatures. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled\"; a compilation that did not update it left no information to bind against. Recompile that unit with --repository-update on (the default).",
+      "rule": "ISO §2023:8.13",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2297",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "pop-directive-unsuccessful",
+      "severity": "warning",
+      "title": "A POP directive names a directive whose state was not saved by a PUSH directive, or was already restored by an earlier POP; nothing is restored.",
+      "rule": "ISO §2023:7.3.20.4 GR2",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

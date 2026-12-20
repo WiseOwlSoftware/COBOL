@@ -37,12 +37,16 @@ public sealed class GeneralFormatDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The one citation, per edition: the 1985 subclauses at COBOL-85, joined where each I-O module prints its own,
-    /// and the 2023 subclause, designated, from COBOL-2002 on (and at COBOL-85 for a format COBOL-85 lacks).</summary>
+    /// and each later edition's own subclause, designated (the 2023 one at COBOL-85 for a format COBOL-85 lacks). The 2002 and
+    /// 2014 subclauses are those editions' "General format" headings (§2002:12.2.6.1, §2014:12.3.6.1; kb/Work PB7377).</summary>
     [Fact]
     public void TheCitation_IsTheEditionsOwnSubclause()
     {
         Assert.Equal("§1985:VI.4.5.2", GeneralFormat.SpecialNamesParagraph.CitationIn(EditionInfo.Of(85)));
-        Assert.Equal("ISO §2023:12.3.7.2", GeneralFormat.SpecialNamesParagraph.CitationIn(EditionInfo.Of(2002)));
+        Assert.Equal("ISO §2002:12.2.6.1", GeneralFormat.SpecialNamesParagraph.CitationIn(EditionInfo.Of(2002)));
+        Assert.Equal("ISO §2014:12.3.6.1", GeneralFormat.SpecialNamesParagraph.CitationIn(EditionInfo.Of(2014)));
+        Assert.Equal("ISO §2002:13.14.1", GeneralFormat.DataDescriptionEntry.CitationIn(EditionInfo.Of(2002)));
+        Assert.Equal("ISO §2014:12.3.1", GeneralFormat.ConfigurationSection.CitationIn(EditionInfo.Of(2014)));
         Assert.Equal("ISO §2023:12.3.7.2", GeneralFormat.SpecialNamesParagraph.CitationIn(EditionInfo.Of(2023)));
         Assert.Equal("§1985:VII.3.2.2, §1985:VIII.3.2.2 and §1985:IX.3.2.2",
             GeneralFormat.FileDescriptionEntry.CitationIn(EditionInfo.Of(85)));

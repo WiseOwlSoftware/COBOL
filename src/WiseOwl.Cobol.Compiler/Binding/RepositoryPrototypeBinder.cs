@@ -56,11 +56,11 @@ internal static class RepositoryPrototypeBinder
                 resolved.Add((word, new ProgramPrototype(spec.Name, spec.ExternalizedName, details), spec));
             else
             {
-                repository.ReportUnanswered(spec, function: false, spec.Name, spec.ExternalizedName, data.Edition);
+                repository.ReportUnanswered(spec.At, function: false, spec.Name, spec.ExternalizedName, data.Edition);
                 // The refusal's route, for the CALL / CANCEL sentence: the external repository's finding
                 // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
                 if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
-                    table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
+                    table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding, spec.At);
             }
         }
         // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored"). The prototype NAME
@@ -108,7 +108,7 @@ internal static class RepositoryPrototypeBinder
                 // None of SR10's three alternatives, nor §2023:8.4.6.7's word, holds: REPO-1 at the specifier
                 // (DESIGN-external-repository §8.3), and the name is no function of the element.
                 resolved.Add((name, null));
-                repository.ReportUnanswered(specifier, function: true, name, specifier.ExternalizedName, data.Edition);
+                repository.ReportUnanswered(specifier.At, function: true, name, specifier.ExternalizedName, data.Edition);
                 continue;
             }
             resolved.Add((name, found.Signature));
@@ -124,7 +124,7 @@ internal static class RepositoryPrototypeBinder
         {
             var signature = binders.SignatureOf(u);
             resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
-                DefinitionCompiledHere: true)));   // §2023:8.4.6.6: the element's own definition
+                DefinitionCompiledHere: true) { Definition = u }));   // §2023:8.4.6.6: the element's own definition
         }
         table.Prototypes.FunctionPrototypesResolved(groupFunctions, resolved);
     }

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1618",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "define-no-override-redefinition",
+      "severity": "error",
+      "title": "A >>DEFINE directive redefines a compilation variable to a different value without the OVERRIDE phrase (the previous definition was neither OFF nor the same value).",
+      "rule": "ISO §2023:7.3.11.3 SR2",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

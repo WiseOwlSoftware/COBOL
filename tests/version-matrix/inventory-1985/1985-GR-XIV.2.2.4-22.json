@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-XIV.2.2.4-22",
- "rule-digest": "65a982e320e2",
+ "rule-digest": "05e32f445f56",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetOutput; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Purge; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Send; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SendToDestinations; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetErrorKeys; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#SetErrorKey",
  "test-ref": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-22",
@@ -11,6 +11,7 @@
   "to": [],
   "bridge": true,
   "reason": "1985: \"the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and ... data-name-4 ... are updated\"; 2023: \"no communication description entry or MCS in the candidates; the Communication module is absent\". None of the candidates covers the CD entry, the MCS or SEND/PURGE/ENABLE/DISABLE error keys. The feature 2023 lacks is the Communication module, so the requirement is dropped.",
-  "source": "audit-1985/state-route"
+  "source": "audit-1985/state-route",
+  "digests": {}
  }
 }

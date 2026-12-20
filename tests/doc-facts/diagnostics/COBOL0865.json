@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0865",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "delete-record-on-sequential-file",
+      "severity": "error",
+      "title": "A DELETE statement names a file of sequential organization. §2023:14.9.10.3 SR1: \"The DELETE RECORD statement shall not be specified for a file with sequential organization.\"",
+      "rule": "ISO §2023:14.9.10.3 SR1",
+      "rule1985": "§1985:VII.1.2"
+    }
+  ]
+}

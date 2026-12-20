@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1532",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "strong-type-level-rule",
+      "severity": "error",
+      "title": "A strongly-typed item is specified at a level other than 1 outside a STRONG type declaration. §2023:13.18.57.3 SR6: \"If type-name-1 is described with the STRONG phrase, the subject of the entry shall be specified only with level number 1 or be subordinate to a type declaration that includes the STRONG phrase.\"",
+      "rule": "ISO §2023:13.18.57.3 SR6",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

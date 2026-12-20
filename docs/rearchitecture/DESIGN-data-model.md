@@ -757,9 +757,80 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   is not called), and the group-vs-elementary verdict is unknowable until the forest completes — the state is
   DataItem state encoded as Pic reference-identity. It is `DataItem.Pending : PicPending {None, NationalUsage,
   BitUsage}` (MakeItem writes; CloneItem carries; `ResolveIndexItems` adjudicates + clears), and `Recover` is the
-  `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's five inline recovery paths and the 0881
-  elementary arm. `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton` overload
-  deleted.)*
+  `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's inline recovery paths, the 0881
+  elementary arm, every refused USAGE × PICTURE pair (`ScreenUsageAgainstPicture` returns null and its callers, the
+  inherited-usage one included, bind the recovery profile) and a digit-position count SR14 refuses
+  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton`
+  overload deleted.)*
+  **A recovery profile is never read as a description** (kb/Work PB7360): its category is a storage placeholder, so the
+  §2023:8.5.2.1 category readers ask `PicInfo.AnalyzedCategory` (null for it), the VALUE screen
+  (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
+  Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
+  draws one diagnostic, at its own entry.
+  **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
+  nothing usable), and a group that contains one has no declared size either. `DataItem.HasRefusedDescription` is the one
+  walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
+  `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`IntrinsicBinder.KnownWidth`), a group VALUE's
+  size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
+  category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
+  the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
+  **A description its edition gate refuses is a refused description** (kb/Work PB7384, PB7430). Below the edition that
+  introduced a national or boolean PICTURE, the floating-point edited PICTURE or a 2002/2014 usage, the entry is no
+  description of the targeted edition, so its introduction gate (COBOL0900) is its one report.
+  `DataDescriptionGates` holds the one mapping from a description to its construct (read by
+  `VersionConformancePass.GateDataItem` to report the gate, and by the binder to stand down). `PictureAnalyzer.Analyze`
+  and the picture-less usage synthesis bind such a description as `PicInfo.RefusedByGate`: the analysed profile marked
+  `IsRecovery`, naming the gate (`RefusingGate`, which `PicInfo.ConstructId` answers), so every screen above treats it as
+  having no category and no size, while statements that dispatch on its kind (a pointer, an object reference) still bind
+  it. The rules written about the construct are not asked: the §2023:13.16.3 SR8/SR10 usage screens
+  (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
+  DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
+  `EditionContext.GateRefuses`.
+
+  **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
+  literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
+  (`LiteralScreen.GateFormat`, COBOL0900) is its one report. The mechanism is the description's, one level out.
+  - **Bound operands.** A bound literal built from a written one carries `IsRefused`
+    (`BoundStringLiteral.IsRefused`, `BoundAllLiteral.IsRefused`), set by its one constructor (`ConcatFolder.StringLiteral`,
+    `ConcatFolder.AllLiteral`) from `LiteralScreen.EditionHasClass`. The operand classifiers answer "not statically
+    decidable" for it, as they do for a recovery profile: `IntrinsicResultType.OperandCategory` null,
+    `IntrinsicArgumentRules.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
+    serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
+    INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
+    program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.
+  - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `CheckValueLiteralClassesPass`)
+    and the SPECIAL-NAMES operands (CLASS, ALPHABET, literal-9, CURRENCY) ask `LiteralScreen.EditionHasFormat`, which
+    looks through `ALL`, and stand down.
+- ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration (or a literal)
+  the binder refuses is reported once, where it is written, and nothing that depends on it reports again; a dependent that
+  goes quiet must still be answered for, so a refusal no rule reported fails the compile under the internal-error net
+  COBOL2362.
+  - *The description face* — what a rule reads off the refused thing itself, through every copy of it. The refused marker
+    rides the VALUE that describes it, because the description is copied (SAME AS, TYPE, an inherited usage, a re-worded
+    literal) and an identity record could not follow the copies: `PicInfo.IsRecovery` on a data item's profile
+    (`PicInfo.Recovery`, and `PicInfo.RefusedByGate`, the same profile naming the gate that refused it in `RefusingGate`),
+    and `IsRefused` on a bound literal (`BoundStringLiteral`, `BoundAllLiteral`). The rest are views of that one marker, not
+    records of their own: `DataItem.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
+    is either marker seen from Table 16, and the operand classifiers answer "not statically decidable" for either. A rule
+    that reads a refused description fails open; the net is the end of the group bind (`BinderDriver.Bind`): a group that
+    recorded no error and still holds a refused description draws COBOL2362.
+  - *The reference face* — what a reference to the declaration answers. ONE ledger on `EditionContext`, keyed by the
+    declaration's IDENTITY (reference equality): `NoteEntryRefusalReported(entry)` at the one site that reports the refusal,
+    and `NoteCauseReportedAtEntry(entries)` at a reference, which goes quiet (and counts as an error recorded for its
+    statement) only when the ledger holds one of the declarations the reference's name resolves to; `IsEntryRefusalReported`
+    asks without recording, for a probe. A name is never the key: the name table resolves the written word to its
+    declarations in the reference's scope (the data items a qualifier names, the constant entries of a constant-name, the
+    REPOSITORY entry of the class-, interface-, program- or function-specifier in force, the `BoundUnit` a function
+    signature is read from, the declined SCREEN SECTION), so a refused declaration in one source element never silences a
+    reference to another declaration of the same spelling. The entries: a `DataItem` (a REDEFINES or RENAMES entry, a leaf
+    whose entry was refused, a subject whose SAME AS or TYPE composition was refused), a `DeclaredConstant`, a REPOSITORY entry
+    (refused by its AS literal, §2023:12.3.8.3 SR2, or answered by no provider, REPO-1), a function `BoundUnit` without
+    RETURNING (§2023:14.2.2 SR3), the declined SCREEN SECTION and a refused property method.
+  - *Not part of the mechanism:* `EditionContext.GateRefuses(construct)` is a predicate on the edition and a construct —
+    whether the construct's edition gate is an error at this edition — read BEFORE a description or literal is bound, to
+    decide to bind it refused and to keep the construct's own rules from being asked. It records nothing about any
+    declaration and answers no reference; the gate pass (`VersionConformancePass`, `LiteralScreen.GateFormat`) is what
+    reports.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 

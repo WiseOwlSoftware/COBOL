@@ -253,9 +253,11 @@ internal static class ReplacingOperandReader
     /// to (not including) the separator period, each pair screened by <see cref="ScreenOperandPair"/>.
     /// <paramref name="nonPseudoText"/> is told of each operand that is not <c>==pseudo-text==</c> (COPY: the Annex
     /// E.2 removal gate; REPLACE: COBOL1641); <paramref name="nestedCopy"/> (COPY only) of each COPY word inside
-    /// pseudo-text (§2023:7.2.3.3 SR1).</summary>
+    /// pseudo-text (§2023:7.2.3.3 SR1); <paramref name="identifierOperand"/> (COPY only) of each operand that is an identifier
+    /// and not a single word — qualified, subscripted, reference-modified or a function-identifier, the 2002 text-1 / text-2
+    /// that §2002:7.1.2.2 SR9 calls archaic (a single word satisfies word-1's rule, §2002:7.1.2.2 SR10, and is never told).</summary>
     internal static void ParseReplacingOperands(StatementCursor c, List<Replacement> into, OperandScreen screen,
-        Action<int>? nonPseudoText, Action<int>? nestedCopy)
+        Action<int>? nonPseudoText, Action<int>? nestedCopy, Action<int>? identifierOperand = null)
     {
         bool any = false;
         while (c.TryPeek(out var w) && !w.IsSeparatorPeriod)
@@ -272,7 +274,7 @@ internal static class ReplacingOperandReader
                 c.Advance(w);
             }
 
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: false) is not { } from) return;
+            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, identifierOperand, placed: false) is not { } from) return;
             bool more = c.TryPeek(out var by);
             if (!more || !by.IsWord("BY"))
             {
@@ -282,7 +284,7 @@ internal static class ReplacingOperandReader
             c.Advance(by);
             // Only a whole replacement places its operand as text; partial-word-2 replaces characters INSIDE the matched
             // text-word (§2023:7.2.3.4 GR9f, §2023:7.2.4.4 GR8f), so the separators beside its delimiters are not its own.
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: kind == ReplaceKind.Whole) is not { } to) return;
+            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
                 kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,
@@ -350,7 +352,7 @@ internal static class ReplacingOperandReader
     /// function-identifier's FUNCTION function-name, and every balanced parenthesized group after it (subscripts,
     /// arguments, a reference modifier). Null (and a syntax error) when no operand is there.</summary>
     private static Operand? ReadOperand(StatementCursor c, OperandScreen screen, Action<int>? nonPseudoText,
-        Action<int>? nestedCopy, bool placed)
+        Action<int>? nestedCopy, Action<int>? identifierOperand, bool placed)
     {
         // An operand is read by its POSITION: the general format alternates operand, the keyword BY,
         // operand, so a word BY where an operand stands is that operand — §1985:XII.2.3 SR6: word-1 or word-2 "may be any
@@ -444,6 +446,7 @@ internal static class ReplacingOperandReader
             if (depth != 0) break;   // the text ended inside the group: the statement's own end reports it
         }
         screen.Identifier(words);
+        if (words.Count > 1) identifierOperand?.Invoke(start);
         return new Operand(c.Slice(start, c.Pos), words, start, IsPseudoText: false);
     }
 }

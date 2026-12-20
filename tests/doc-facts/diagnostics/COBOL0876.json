@@ -1,0 +1,29 @@
+{
+  "code": "COBOL0876",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "raise-statement-2002",
+      "severity": "error",
+      "title": "the RAISE statement",
+      "rule": "ISO §2023:14.9.29 (the exception-condition statement; the EC model is 2002+)",
+      "introducedIn": 2002
+    },
+    {
+      "source": "construct",
+      "id": "resume-statement-2002",
+      "severity": "error",
+      "title": "the RESUME statement",
+      "rule": "ISO §2023:14.9.33 (the exception-recovery statement; the EC model is 2002+)",
+      "introducedIn": 2002
+    },
+    {
+      "source": "construct",
+      "id": "use-after-exception-object-2002",
+      "severity": "error",
+      "title": "USE AFTER EXCEPTION OBJECT",
+      "rule": "ISO §2023:14.9.49.2 Format 4 (the exception-object declarative; EC-OO); §2023:14.9.49.4 GR15",
+      "introducedIn": 2002
+    }
+  ]
+}

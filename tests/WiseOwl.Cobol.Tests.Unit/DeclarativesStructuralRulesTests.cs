@@ -403,7 +403,7 @@ public sealed class DeclarativesStructuralRulesTests
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"(?:,|kind:)\s*ProcedureReferenceKind\.(Perform|Resume)\)"))
                 claims.Add($"{Path.GetFileName(file)}:{m.Groups[1].Value}");
-        Assert.Equal(new[] { "ControlFlowBinder.cs:Perform", "ControlFlowBinder.cs:Perform", "EcBinder.cs:Resume" },
+        Assert.Equal(new[] { "EcBinder.cs:Resume", "PerformBinder.cs:Perform", "PerformBinder.cs:Perform" },
             claims.Order().ToArray());
     }
 

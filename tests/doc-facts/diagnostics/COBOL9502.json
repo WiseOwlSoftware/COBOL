@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9502",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-control-operand-unresolved",
+      "severity": "error",
+      "title": "A CONTROL operand does not resolve to a data item.",
+      "rule": "ISO §2023:8.4.2.1",
+      "rule1985": "§1985:IV.4.3.8"
+    }
+  ]
+}

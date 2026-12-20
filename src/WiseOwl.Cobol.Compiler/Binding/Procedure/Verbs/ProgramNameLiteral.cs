@@ -21,6 +21,10 @@ internal enum ProgramNameFault
 
     /// <summary>The literal is zero-length.</summary>
     ZeroLength,
+
+    /// <summary>The literal is one its edition gate refuses (<see cref="BoundStringLiteral.IsRefused"/>): its gate is its one
+    /// report, and no program-name rule judges it (kb/Work PB7431).</summary>
+    RefusedLiteral,
 }
 
 /// <summary>A literal-1 that names a program, as written: the operand it binds to and its spelling for a diagnostic.
@@ -64,7 +68,8 @@ internal static class ProgramNameLiteral
     /// A literal of spaces only is NOT zero-length and stays legal: it forms the empty name, which the run-time
     /// locate reports as EC-PROGRAM-NOT-FOUND.</summary>
     public static (string? Name, ProgramNameFault Fault) Form(BoundOperand? operand, int editionYear) =>
-        operand is not BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } literal
+        operand is BoundStringLiteral { IsRefused: true } ? (null, ProgramNameFault.RefusedLiteral)
+        : operand is not BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } literal
             ? (null, ProgramNameFault.NotAlphanumericOrNational)
         : literal.Value.Length == 0 ? (null, ProgramNameFault.ZeroLength)
         : (ExternalizedNames.FormInEdition(literal.Value, editionYear), ProgramNameFault.None);

@@ -59,4 +59,23 @@ public sealed class EditionWindowDriftTests
             (verdict.Value.Availability, verdict.Value.Severity, verdict.Value.Code));
         Assert.Equal(new EditionFlag(EditionFlagKind.Obsolete, "x", "the x element", 85), verdict.Value.Flag);
     }
+
+    /// <summary>An element archaic in one edition and obsolete in a later one (the MOVE of QUOTE to a numeric item: archaic at
+    /// 2002, §2002:G.1 item 2; obsolete at 2014, §2014:F.2 item 3; removed at 2023) is in force throughout, and its flag names the
+    /// list of the edition in force: archaic at 2002, obsolete at 2014 (kb/Work PB7451).</summary>
+    [Fact]
+    public void AnArchaicElement_IsInForce_AndFlaggedArchaicUntilItsObsoleteEdition()
+    {
+        var window = new EditionWindow(85, RemovedIn: 2023, ObsoleteIn: 2014, ArchaicIn: 2002);
+        Assert.Null(window.VerdictAt(EditionInfo.Of(85), Codes, "x", "the x element"));
+        Assert.True(window.IsInForceAt(2002));
+        var at2002 = window.VerdictAt(EditionInfo.Of(2002), Codes, "x", "the x element");
+        Assert.NotNull(at2002);
+        Assert.Equal((ConstructAvailability.Archaic, DiagnosticSeverity.Warning, EditionCodes.ObsoleteFlag),
+            (at2002.Value.Availability, at2002.Value.Severity, at2002.Value.Code));
+        Assert.Equal(new EditionFlag(EditionFlagKind.Archaic, "x", "the x element", 2002), at2002.Value.Flag);
+        var at2014 = window.VerdictAt(EditionInfo.Of(2014), Codes, "x", "the x element");
+        Assert.Equal(new EditionFlag(EditionFlagKind.Obsolete, "x", "the x element", 2014), at2014!.Value.Flag);
+        Assert.False(window.IsInForceAt(2023));
+    }
 }

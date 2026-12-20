@@ -190,10 +190,11 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(expected, Codes(bag).Count(c => c == "COBOL0900"));
     }
 
-    [Theory] // kb/Work R61, row debugging-line-removed-2014: the D indicator is accepted at 85 and obsolete from 85 (§1985:p.XVII-86 (obsolete list item 18); the
-             // obsolete warning, COBOL0903), removed at 2014 (COBOL0902, an error strict, a warning permissive) —
-             // once per compilation; the NIST S / Y debugging letters are the CCVS dialect and never gated.
-    [InlineData(85, false, "D", false, "COBOL0903", false)]
+    [Theory] // kb/Work R61 and PB7315, row debugging-line-removed-2014: the D indicator is the Nucleus's debugging line at 85, not
+             // obsolete there (§1985:VI.7.1 p1; the obsolete list's item 18 names the Debug module alone), obsolete from 2002
+             // (§2002:G.2 item 2; the warning COBOL0903), removed at 2014 (§2014:E.2 item 19; COBOL0902, an error strict, a
+             // warning permissive) — once per compilation; the NIST S / Y debugging letters are the CCVS dialect and never gated.
+    [InlineData(85, false, "D", false, null, false)]
     [InlineData(2002, false, "D", false, "COBOL0903", false)]
     [InlineData(2014, false, "D", false, "COBOL0902", true)]
     [InlineData(2023, false, "D", false, "COBOL0902", true)]

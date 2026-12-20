@@ -245,7 +245,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // alone, so two contiguous ones leave a receiving area space-/zero-filled (GR8).
                 if (v is BoundAllLiteral allLit)
                 {
-                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category };
+                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused };
                     all |= allLit.BeginsWithAll;
                 }
                 delims.Add(new BoundUnstringDelimiter(v, all));
@@ -590,7 +590,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // category numeric, and its callers word it so. They fell to `_ => null` because this arm was written for
         // the IDENTIFIER positions of SR2 only, so `DELIMITED BY 5` split the sender on the digit.
         BoundNumericLiteral => "numeric",
-        BoundStringLiteral { Category: PicCategory.Boolean } or BoundAllLiteral { Category: PicCategory.Boolean } => "boolean",
+        // The literal's category is asked of the ONE operand classifier, which answers none for a literal its edition gate
+        // refuses (a B"…" below COBOL-2002 is its gate's alone; kb/Work PB7431).
+        BoundStringLiteral or BoundAllLiteral when IntrinsicResultType.OperandCategory(source) is PicCategory.Boolean => "boolean",
         // ⛔ THE FUNCTION ARM OF THE ALPHABETIC FOLD: FUNCTION CONCAT over arguments that are all PIC A
         // returns a value of category ALPHABETIC (§2023:15.18.4 RV3), which the model carries as `ResultCategory`
         // Alphanumeric plus the `ResultIsAlphabetic` rider — the alphabetic result is none of SR2's two categories.
@@ -664,9 +666,12 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// (§2023:14.9.43.3 SR7; UNSTRING identifier-7 against identifier-1, §2023:14.9.48.3 SR6; §1985:VI.6.25.3 SR5 and
     /// §1985:VI.6.27.3 SR5 say the same). True when the size of <paramref name="sized"/> is a COMPILE-TIME quantity and the
     /// pointer cannot hold 1 plus it; the size of an ANY LENGTH / DYNAMIC LENGTH item or of a run-time slice is a run-time
-    /// value, so the rule is not decidable here and nothing is refused.</summary>
+    /// value, so the rule is not decidable here and nothing is refused. Nor is it where either item's description was refused
+    /// (<see cref="DataItem.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
+    /// (kb/Work PB7383).</summary>
     private static bool PointerTooSmall(Place pointer, Place sized)
     {
+        if (DataItem.HasRefusedDescription(pointer.Item) || DataItem.HasRefusedDescription(sized.Item)) return false;
         int? size = sized is RefModPlace slice
             ? slice.StaticLength(slice.StaticInnerPositions)
             : sized.Item is { IsAnyLength: false, IsDynamicLength: false } fixedItem ? RefModPlace.PositionCount(fixedItem) : null;

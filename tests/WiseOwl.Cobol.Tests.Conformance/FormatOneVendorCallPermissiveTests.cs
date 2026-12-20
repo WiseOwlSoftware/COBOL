@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// The <c>--permissive</c> lane for the vendor spellings of a FORMAT-1 CALL. ISO §2023:14.9.4.2
 /// Format 1 (<c>cite.py --check 14.9.4.2 "Format 1 (Program)"</c> → OK) prints <c>[BY REFERENCE] {identifier-2}</c>
 /// and <c>BY CONTENT {identifier-2}</c> and nothing else: no BY VALUE, no literal, no expression. Those belong to
-/// Format 2, which the AS phrase selects. Strict keeps the ISO-correct narrowing (COBOL0899, an error);
+/// Format 2, which a CALL selects by writing NESTED or a program-prototype-name. Strict keeps the ISO-correct narrowing (COBOL9500, an error);
 /// <c>--permissive</c> reports the same code as a WARNING and binds the argument with the Format-2 semantics the
 /// spelling plainly intends — a literal or expression crosses as a detached BY CONTENT value, BY VALUE as the Value
 /// mode. GnuCOBOL accepts all of these on a CALL naming no prototype, and IBM / Micro Focus accept BY VALUE and a
@@ -75,7 +75,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program, 2023);
         Assert.False(ok, "ISO §2023:14.9.4.2 Format 1 admits identifier-2 only");
-        Assert.Equal(6, errors.Count(e => e.Contains("COBOL0899")));
+        Assert.Equal(6, errors.Count(e => e.Contains("COBOL9500")));
     }
 
     /// <summary><c>--permissive</c>: six warnings under the same code, and each argument binds as the Format-2
@@ -85,7 +85,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Program, 2023, permissive: true);
         Assert.True(ok, $"--permissive must accept the vendor spellings: {string.Join("\n", errors)}");
-        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL0899") && w.Contains("--permissive")));
+        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("--permissive")));
 
         var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(Program, 2023, permissive: true);
         Assert.True(ranOk, detail);
@@ -135,13 +135,13 @@ public sealed class FormatOneVendorCallPermissiveTests
        END PROGRAM PB4012S1.
        """;
 
-    /// <summary>Strict: both OMITTED spellings are the standard's COBOL0899.</summary>
+    /// <summary>Strict: both OMITTED spellings are the standard's COBOL9500.</summary>
     [Fact]
     public void OmittedByReference_IsRejectedUnderStrict()
     {
         var (ok, errors, _) = EditionHarness.CompileFull(OmittedProgram, 2023);
         Assert.False(ok, "ISO §2023:14.9.4.2 Format 1 prints OMITTED nowhere");
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL0899") && e.Contains("OMITTED")));
+        Assert.Equal(2, errors.Count(e => e.Contains("COBOL9500") && e.Contains("OMITTED")));
     }
 
     /// <summary><c>--permissive</c>: one vendor-extension warning per OMITTED, naming it, and each binds as the
@@ -151,7 +151,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(OmittedProgram, 2023, permissive: true);
         Assert.True(ok, $"--permissive must accept OMITTED passed BY REFERENCE: {string.Join("\n", errors)}");
-        Assert.Equal(2, warnings.Count(w => w.Contains("COBOL0899") && w.Contains("OMITTED") && w.Contains("--permissive")));
+        Assert.Equal(2, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("OMITTED") && w.Contains("--permissive")));
 
         var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(OmittedProgram, 2023, permissive: true);
         Assert.True(ranOk, detail);
@@ -176,7 +176,7 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023, permissive: true);
         Assert.False(ok, "an omitted argument is passed BY REFERENCE only");
-        Assert.Single(errors, e => e.Contains("COBOL0899") && e.Contains("OMITTED (after BY CONTENT)"));
+        Assert.Single(errors, e => e.Contains("COBOL9500") && e.Contains("OMITTED (after BY CONTENT)"));
     }
 
     // Permissive accepts it at 85 too. COBOL-85 has one CALL format and no
@@ -203,14 +203,14 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
 
     /// <summary>Strict at 85: each spelling is reported ONCE, as the 2002 introduction it is (COBOL0900), and never as
-    /// COBOL0899's advice to write the program-prototype CALL, which COBOL-85 does not have.</summary>
+    /// COBOL9500's advice to write the program-prototype CALL, which COBOL-85 does not have.</summary>
     [Fact]
     public void VendorSpellings_At85_AreEachReportedOnceAsA2002Introduction()
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program85, 85);
         Assert.False(ok, "COBOL-85's CALL has none of the six spellings");
         Assert.Equal(6, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0899"));
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL9500"));
         Assert.Equal(6, errors.Count);
     }
 
@@ -238,7 +238,7 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.False(ok);
         // one per spelling: BY VALUE, OMITTED, BY VALUE, then BY VALUE, OMITTED (BY VALUE carried: not a vendor spelling) and "LIT"
         Assert.Equal(5, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
-        Assert.Single(errors, e => e.Contains("COBOL0899") && e.Contains("OMITTED (after BY VALUE)"));
+        Assert.Single(errors, e => e.Contains("COBOL9500") && e.Contains("OMITTED (after BY VALUE)"));
         Assert.True(errors.Count(e => e.Contains("NOSUCH")) >= 3, string.Join("\n", errors));
     }
 
@@ -248,7 +248,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Program85, 85, permissive: true);
         Assert.True(ok, $"--permissive accepts the vendor spellings at 85: {string.Join("\n", errors)}");
-        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL0899") && w.Contains("COBOL-85") && w.Contains("--permissive")));
+        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("COBOL-85") && w.Contains("--permissive")));
         Assert.DoesNotContain(warnings, w => w.Contains("Format 2"));
     }
 
@@ -317,7 +317,7 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.False(ok);
         Assert.Equal(4, errors.Count(e => e.Contains("COBOL1639") && e.Contains("'NULL' is not defined")));
         Assert.Equal(4, errors.Count);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL0899"));
+        Assert.DoesNotContain(warnings, w => w.Contains("COBOL9500"));
     }
 
     /// <summary>A BY VALUE phrase is the 2002 introduction whatever its operand is, so it keeps its own refusal beside the

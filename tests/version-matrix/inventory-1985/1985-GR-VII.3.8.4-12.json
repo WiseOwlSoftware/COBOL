@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VII.3.8.4-12",
- "rule-digest": "1a3e95365ba9",
+ "rule-digest": "b75908320c56",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage; src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#CurrentRecord",
  "test-ref": "conformance:cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-12; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/pb5309-read-into-odo-first-record; conformance:cases/13.18.43-RECORD/pb5785_read_into_varying_depending_larger",

@@ -111,6 +111,13 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
         && names.Declared.TryGetValue(key, out var declared)
         && declared.TrueForAll(static d => d.State == ConstantBindState.Finished);
 
+    /// <summary>The constant entries of this element declared under <paramref name="name"/> (bound, still to bind or refused), in
+    /// declaration order; empty when there are none. The entries a reference to a refused constant-name answers through
+    /// (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
+    internal IReadOnlyList<DeclaredConstant> DeclaredEntriesOf(string name) =>
+        NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names && names.Declared.TryGetValue(key, out var declared)
+            ? declared : [];
+
     /// <summary>Does the word <paramref name="written"/> name a constant entry, here, that yielded no value? Its own entry was reported
     /// (a cycle, a bad operand), so a reader recovers without a second "not a constant-name" error. It binds the entry on demand, as
     /// a reference would, so it takes the written word like <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>

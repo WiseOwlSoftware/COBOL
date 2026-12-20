@@ -209,10 +209,13 @@ only by its generic factories: `Refused<T>` (the source is wrong; the site repor
 (the same failure moved to another value channel, or a deferred reference already on the unbuilt ledger). The ONE funnel every statement passes, `StatementBinder.BindStatement`, reads the ledger:
 a statement that bound a refusal and drew no error fails the compile with the internal COBOL2362 (a refused
 condition keeps COBOL2319), and a statement that drew no error announces its `BoundUnsupported` or its first
-unbuilt operand as the COBOL1756 warning. ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
+unbuilt operand as the COBOL1756 warning, and a statement whose operand is unbuilt then BECOMES the `BoundUnsupported`
+deferral of that operand, so no verb emitter meets an unbuilt operand's error node (kb/Work PB7370: a reached INSPECT
+over one crashed lowering). ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
 `ReferenceResolver.Resolve` / `ResolveForItem` (and `ExpressionBinder.ResolveSending`) return a `RefResolution` —
 exactly one of `Place`, `Reported` (the resolver reported the rule: an undefined name, a subscript screen, something in
-a subscript position that is not a subscript — COBOL2363, a reference to a refused declaration — COBOL2364) or
+a subscript position that is not a subscript — COBOL2363; a reference to a declaration refused at its entry reports
+nothing more and answers through the refusal ledger, `EditionContext.NoteCauseReportedAtEntry`, kb/Work PB7440) or
 `Deferred` (a legal shape not built, named by one `DeferredShape` census member). The resolver puts every deferral on
 the unbuilt ledger before any caller sees it, so a caller that drops the answer cannot make it silent, and a caller
 builds its node FROM the answer (`Refusal` / `OperandError` / `ExprError` / `BoolError`; `PlaceOrReported` where the
@@ -823,7 +826,7 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
   bytes (REDEFINES/file/ACCEPT) — then validate the char image (`CobolNum.IsNumericClass(image, profile)`).
 - ON SIZE ERROR is two-phase (ISO §2023:14.7.5 rule 4): (a) intermediate-evaluation error → no receiver changes; (b) per-
   receiver store error → only THAT receiver unchanged; the phrase fires if ANY failed (generated C# accumulates a
-  `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation: the outer `Try` opens at the first statement that is not a receiver's own guarded store, `Verbs/ArithmeticEmitter.SizeError.cs`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item.
+  `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation: the outer `Try` opens at the first statement that is not a receiver's own guarded store, `Verbs/SizeErrorScope.cs`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item.
 - P-scaling (leading adds to FractionScale; trailing rounds to the 10^P grid); divide-by-zero → SIZE ERROR (guard
   `b.Unscaled == 0`, never a .NET `DivideByZeroException`).
 

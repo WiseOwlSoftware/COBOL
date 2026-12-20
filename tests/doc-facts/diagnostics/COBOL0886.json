@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0886",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "program-initial-recursive-exclusive",
+      "severity": "error",
+      "title": "A PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE. The §2023:11.10.2 general format prints them as the alternatives of one brace.",
+      "rule": "ISO §2023:11.10.2",
+      "no1985Rule": "The RECURSIVE attribute of a program is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

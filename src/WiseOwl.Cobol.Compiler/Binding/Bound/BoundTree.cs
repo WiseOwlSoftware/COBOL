@@ -455,10 +455,11 @@ public sealed record BoundPositionRead(Position Value) : BoundExpr;
 public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccurs, int FixedWidth, int ElemWidth,
     int TrailingWidth, int PositionsPerCharacter = 1) : BoundExpr
 {
-    /// <summary>The BASED entry's data-address field (<c>__addr_X</c>) when the group is a BASED record:
-    /// §2023:15.50.4 RV4a / §2023:15.14.4 RV2a — "if argument-1 is a based entry not associated with actual data … the length
-    /// of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", i.e.
-    /// GR8b's MAXIMUM; only an ASSOCIATED entry reads data-name-1 (r4b). The renderer tests the pointer for null
+    /// <summary>The BASED entry's data-address field (<c>__addr_X</c>) when the group is a BASED record whose data-name-1 is
+    /// INSIDE it: §2023:15.50.4 RV4a / §2023:15.14.4 RV2a — "if argument-1 is a based entry not associated with actual data … the
+    /// length of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", which for
+    /// data-name-1 inside the group is §2023:13.18.38.4 GR8b's MAXIMUM; only an ASSOCIATED entry reads data-name-1 (r4b). A
+    /// data-name-1 outside the group reads its value either way (GR8a), so it carries none. The renderer tests the pointer for null
     /// BEFORE anything under the entry is dereferenced (a null data address traps in <c>CobolPtr.Deref</c>).</summary>
     public string? BasedAddress { get; init; }
 }
@@ -737,6 +738,12 @@ public sealed record BoundIntrinsicCall(
     /// (<c>Table16Operand</c>, whose IsAlphabetic axis already exists; RV-15.18.4-3). False for every other function.</summary>
     public bool ResultIsAlphabetic { get; init; }
 
+    /// <summary>BASECONVERT (§2023:15.12.3 AR1): argument-1 is "an unsigned integer data item or literal"
+    /// (<c>IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
+    /// argument-2 is less than 11. A literal base is screened at bind; under a data-item base the run time raises
+    /// EC-ARGUMENT-FUNCTION when this is false and the base's value is below 11. False for every other function.</summary>
+    public bool BaseConvertIntegerSource { get; init; }
+
     /// <summary>CONVERT (§2023:15.19.2) source-format: 0 = ANY, 1 = ANUM/ALPHANUMERIC, 2 = HEX, 3 = NAT/NATIONAL.
     /// Zero for every other function (== ANY, unused there).</summary>
     public int ConvertSource { get; init; }
@@ -780,6 +787,15 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
 {
     /// <summary>The literal's data category (default Alphanumeric — every pre-2002 site is untouched).</summary>
     public PicCategory Category { get; init; } = PicCategory.Alphanumeric;
+
+    /// <summary>⛔ A LITERAL ITS EDITION GATE REFUSES (kb/Work PB7431): a national or boolean literal below COBOL-2002 is no
+    /// literal of the edition, refused once by its format gate (<c>LiteralScreen.GateFormat</c>). It has no category a rule
+    /// may judge — the literal twin of a refused description (<c>PicInfo.IsRecovery</c>, <c>PicInfo.RefusedByGate</c>) — so
+    /// the operand classifiers (<c>IntrinsicResultType.OperandCategory</c>, <c>IntrinsicArgumentRules.CandidateClasses</c>,
+    /// <c>MoveTable16.SenderPosition</c>) answer "not statically decidable" for it, and every rule they serve fails open.
+    /// <see cref="Category"/> stays the written one for the storage a generated program would use. Set by
+    /// <c>ConcatFolder.StringLiteral</c>, the one constructor from a written literal.</summary>
+    public bool IsRefused { get; init; }
 }
 
 /// <summary>A numeric literal operand, kept as raw source text.</summary>
@@ -977,6 +993,10 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     /// <c>ALL B"…"</c> / <c>ALL BX"…"</c>. Set by <c>ConcatFolder.AllLiteral</c>, the ONE constructor from source text, in the binder
     /// that owns the literal's fold (the bound tree names no binding type).</summary>
     public PicCategory Category { get; init; } = PicCategory.Alphanumeric;
+
+    /// <summary>Literal-1 is one its edition gate refuses — <see cref="BoundStringLiteral.IsRefused"/>'s rule, set by
+    /// <c>ConcatFolder.AllLiteral</c> (kb/Work PB7431).</summary>
+    public bool IsRefused { get; init; }
 
     /// <summary>False for a BARE symbolic-character figurative (§2023:8.3.3.6.2 Format 7 without ALL):
     /// its VALUE semantics are the ALL-literal fill (§2023:8.3.3.6.4 GR2/GR10 — one node carries both), but the syntax
@@ -1747,7 +1767,7 @@ public sealed record Receiver(Place Place, CobolRounding Rounding, bool Rounded)
 public sealed record SizeErrorPhrase(IReadOnlyList<BoundStatement>? OnError, IReadOnlyList<BoundStatement>? NotOnError);
 
 /// <summary>An ARITHMETIC statement (ISO §2023:14.7.5's ADD / COMPUTE / DIVIDE / MULTIPLY / SUBTRACT, incl. CORRESPONDING)
-/// — the statements that OWN their size error condition: <c>ArithmeticEmitter.EmitArith</c> wraps their evaluation
+/// — the statements that OWN their size error condition: <c>SizeErrorScope.EmitArith</c> wraps their evaluation
 /// and stores in the §2023:14.7.5 shape (the SIZE ERROR phrase, the EC-SIZE handling, the fatal default), so the generic
 /// EC-SIZE statement guard skips them (otherwise a size error dispatched by the statement would be
 /// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it beside

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2784",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "address-of-object-data",
+      "severity": "error",
+      "title": "ISO §2023:8.4.3.11.3 syntax rule 1: \"Identifier-1 shall not be defined in the working-storage or file section of an object or a factory object.\" Object data is the state of an object and its address would let a caller keep a live pointer into it; a method's own working storage, local storage and linkage section are legal.",
+      "rule": "ISO §2023:8.4.3.11.3 SR1",
+      "no1985Rule": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

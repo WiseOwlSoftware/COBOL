@@ -379,7 +379,7 @@ public sealed class EditionCitationTests
         // §1985:VI.4.5.4 GR4: alphabet-name-1 referenced "in the COLLATING SEQUENCE phrase of a SORT or MERGE statement".
         { "sort-collating-not-alphabet", "COBOL5989", "§1985:VI.4.5.4 GR4", "§2023:" },
         // §1985:XIII.3.19.3 SR1 "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter."
-        { "sum-page-counter", "COBOL0899", "§1985:XIII.3.19.3 SR1", "§2023:" },
+        { "sum-page-counter", "COBOL9504", "§1985:XIII.3.19.3 SR1", "§2023:" },
         // §1985:X.4.6.3 SR1, the edition gate's relaxation row linkage-global-2002 (rule1985).
         { "linkage-global", "COBOL0900", "§1985:X.4.6.3 SR1", "§2023:" },
         // The areas rows (COBOL3734/3735) are asked of the registry itself, ConstructRegistryDriftTests

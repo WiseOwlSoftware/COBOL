@@ -4,7 +4,7 @@
  "description": "A program or function source unit WITHOUT the IDENTIFICATION DIVISION header — ISO §2023:11.2.1 prints `[ IDENTIFICATION DIVISION. ]` in brackets (rendered, PDF p293 / folio 263), so the unit may open directly on its PROGRAM-ID or FUNCTION-ID paragraph. X3.23-1985 required the header, so the header-less form is a 2002 relaxation. Parsed at every edition (superset-parse) so the below-2002 rejection is this named gate rather than `unexpected 'PROGRAM-ID'`. kb/Work PB829.",
  "display": "a source unit without the IDENTIFICATION DIVISION header",
  "diagnosticCode": "COBOL0900",
- "citation": "ISO §2023:11.2.1 (Identification division structure: `[ IDENTIFICATION DIVISION. ]`) — 2002 relaxation of the '85 required header",
+ "citation": "ISO §2023:11.2.1 (Identification division structure: `[ IDENTIFICATION DIVISION. ]`) — COBOL-2002 made the header optional",
  "rule1985": "§1985:VI.3.1 (the Identification Division is required)",
  "introducedIn": 2002,
  "removedIn": null,

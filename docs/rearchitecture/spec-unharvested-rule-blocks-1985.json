@@ -5168,32 +5168,6 @@
     }
    ]
   },
-  "§1985:VI.6.18.3": {
-   "title": "6.18.3 Syntax Rules",
-   "units": [
-    {
-     "unit": "p1",
-     "digest": "61f7ed6a5157",
-     "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-11-refute.jsonl"
-    }
-   ]
-  },
-  "§1985:VI.6.18.4": {
-   "title": "6.18.4 General Rules",
-   "units": [
-    {
-     "unit": "p1",
-     "digest": "61f7ed6a5157",
-     "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-11-refute.jsonl"
-    }
-   ]
-  },
   "§1985:VI.6.19.1": {
    "title": "6.19.1 Function",
    "units": [
@@ -5915,19 +5889,6 @@
       "1985-GR-VII.3.8.4-3",
       "1985-GR-VII.3.8.4-4"
      ],
-     "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-13-refute.jsonl"
-    }
-   ]
-  },
-  "§1985:VII.3.8.4": {
-   "title": "3.8.4 General Rules",
-   "units": [
-    {
-     "unit": "p1",
-     "digest": "61f7ed6a5157",
-     "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
      "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-13-refute.jsonl"
     }
    ]
@@ -9347,19 +9308,6 @@
     }
    ]
   },
-  "§1985:XIV.2.2.3": {
-   "title": "2.2.3 Syntax Rules**",
-   "units": [
-    {
-     "unit": "p1",
-     "digest": "61f7ed6a5157",
-     "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-21-refute.jsonl"
-    }
-   ]
-  },
   "§1985:XIV.2.2.5": {
    "title": "2.2.5 Communication Status Key Conditions",
    "units": [
@@ -9475,19 +9423,6 @@
       "1985-GR-XIV.3.6.4-6",
       "1985-GR-XIV.2.2.4-17"
      ],
-     "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-21-refute.jsonl"
-    }
-   ]
-  },
-  "§1985:XIV.3.6.4": {
-   "title": "3.6.4 General Rules",
-   "units": [
-    {
-     "unit": "p1",
-     "digest": "61f7ed6a5157",
-     "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
      "refuted": "docs/rearchitecture/spec-dispositions-1985/85u-21-refute.jsonl"
     }
    ]

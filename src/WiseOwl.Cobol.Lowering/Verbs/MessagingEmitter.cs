@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
 /// through <see cref="ReadEmitter.OutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group
-/// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="ArithmeticEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
+/// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="NumericStoreEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
 /// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
 /// (<see cref="EcEmitter.EmitSelection"/>, the shape of the GOBACK … RAISING pickup, whose name is also chosen at run time) unless the statement's ON EXCEPTION
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// </summary>
 internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec,
-    SequentialIoEmitter seqIo, ArithmeticEmitter arith, IStatementSink statements)
+    SequentialIoEmitter seqIo, NumericStoreEmitter numericStore, IStatementSink statements)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
@@ -113,7 +113,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         body.Add(b.If(b.IsNull(Image(), negated: true), b.Block(received.ToImmutable())));
         // GR3 - "the length ... of the message received", when the message carries one (a long? the outcome holds)
         var length = b.NewLocal($"{m.Name}len", Long);
-        var lengthStore = arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation);
+        var lengthStore = numericStore.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation);
         body.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
         // GR1 a) - the tag of the requestor whose message this is
         var tag = b.Commented(tree.Places.Write(n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "GR1 a) - the tag of the requestor whose message this is");

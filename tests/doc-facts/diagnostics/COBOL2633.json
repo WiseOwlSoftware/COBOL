@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2633",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "separator-literal-delimiter",
+      "severity": "error",
+      "title": "A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening pseudo-text delimiter, or its closing delimiter is not immediately followed by a space, comma, semicolon, period, right parenthesis or closing pseudo-text delimiter.",
+      "rule": "ISO §2023:8.3.5 5)",
+      "rule1985": "§1985:IV.4.2.1 SR5"
+    }
+  ]
+}

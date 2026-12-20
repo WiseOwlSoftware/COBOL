@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9469",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debugging-line-before-source-computer",
+      "severity": "error",
+      "title": "A debugging line stands before the end of the SOURCE-COMPUTER paragraph, or in a source unit that has none before its Data Division. ISO §2002:6.2.7: \"A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator.",
+      "rule": "§2002:6.2.7",
+      "no1985Rule": "COBOL-85's placement rule names a different paragraph, the OBJECT-COMPUTER paragraph (§1985:VI.7.3), and is COBOL7060; this diagnostic is reported only at --std 2002"
+    }
+  ]
+}

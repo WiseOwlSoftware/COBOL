@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5967",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-entry-version-skew",
+      "severity": "error",
+      "title": "A repository entry was written for another repository schema, compiled against another major version of the WiseOwl COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, ISO §2023:8.13 \"any other information that the implementor requires\").",
+      "rule": "ISO §2023:8.13; Annex A.1 item 67",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

@@ -65,6 +65,7 @@ public static class Constructs
     public const string ContinueAfter2023 = "continue-after-2023";
     public const string CopyLiteralName2002 = "copy-literal-name-2002";
     public const string CopyNestedLibraryText2002 = "copy-nested-library-text-2002";
+    public const string CopyReplacingIdentifierArchaic2002 = "copy-replacing-identifier-archaic-2002";
     public const string CopyReplacingNonPseudoTextRemoved2023 = "copy-replacing-non-pseudo-text-removed-2023";
     public const string CopySuppress2002 = "copy-suppress-2002";
     public const string CopyUnqualifiedTextName2002 = "copy-unqualified-text-name-2002";

@@ -243,8 +243,12 @@ word-character token screens) between them.
 **What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
 the tail's state and orders its gates after every other tail pass, so it cannot move into either fused walk without
 reordering the gate. `FlagConformancePass` follows it and is a no-op without a `>>FLAG` directive. `LiteralScreen` and
-`WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass` and
-`DirectivePlacementPass` read unit headers and directive sites and never walk the tree.
+`WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass`,
+`CommentLinePlacementPass` and `DirectivePlacementPass` read unit headers and directive sites and never walk the tree.
+`CommentLinePlacementPass` is COBOL-85's placement of comment lines (§1985:IV.7.2.4 p1): a comment line before a unit's
+IDENTIFICATION DIVISION header is the accepted nonstandard extension `comment-line-before-identification-header`, named under
+`--flag-extensions` from the logical conversion's record of each physical line (`FixedFormAreas.KindAt`), because a comment
+line is no token; the register row's `StandardFrom` (2002) makes it silent from COBOL-2002 on.
 
 **Two axes, one pass, two codes.** A level-number is constrained twice over and the constraints are independent:
 by the SECTION its entry lives in (§2023:13.18.33.3 — four *different* sets; 77 is legal in working-storage and illegal

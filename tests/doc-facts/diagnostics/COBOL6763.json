@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6763",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-sum-not-in-control-footing",
+      "severity": "error",
+      "title": "§1985:XIII.3.19.3 SR3: \"A SUM clause can appear only in the description of a control footing report group.\" The entry is in a report group of another TYPE. (COBOL-2002 and later admit a SUM entry in a detail, a report footing and a page footing, §2023:13.18.54.3 SR4 f).)",
+      "rule": "§1985:XIII.3.19.3 SR3"
+    }
+  ]
+}

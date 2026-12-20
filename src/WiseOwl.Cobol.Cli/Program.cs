@@ -119,6 +119,7 @@ internal static class Program
         [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
+        [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };
 
@@ -261,7 +262,7 @@ internal static class Program
         var flagExtensionsOption = new Option<bool>("--flag-extensions")
         {
             Description = "Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a "
-                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). The register is docs/CONFORMANCE.md 3.2.",
+                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). WiseOwl COBOL's conformance statement, section 3.2, lists them.",
         };
 
         // ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
@@ -270,7 +271,7 @@ internal static class Program
         var suppressOption = new Option<string[]>("--suppress")
         {
             Description = "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress "
-                + "key (recognized-not-implemented), as docs/DIAGNOSTICS.md lists them. An error is never suppressed.",
+                + "key (recognized-not-implemented), as the diagnostics reference lists them. An error is never suppressed.",
             Arity = ArgumentArity.OneOrMore,
             AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
             HelpName = "NAME",
@@ -425,9 +426,10 @@ internal static class Program
                 result.AddError($"--listing-page-width: {problem}.");
         });
 
-        // The batch check is a separate tree (Parse), so this description is where the compile's help names it.
+        // The batch check and --explain are separate trees (Parse), so this description is where the compile's help names them.
         var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
-            + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
+            + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`). "
+            + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page.")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
@@ -762,14 +764,14 @@ internal static class Program
         foreach (var transfer in result.CompileOutput)
             (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
                 .WriteLine(transfer.Text);
-        foreach (string w in result.Warnings)
+        foreach (string w in DiagnosticHelp.Annotate(result.Warnings, result.Diagnostics))
             error.WriteLine($"  {w}");
         if (result.Success) return 0;
         if (result.Status == CompilerDriver.Outcome.BackendError)
             error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
         else if (result.Status == CompilerDriver.Outcome.BackendRefused)
             error.WriteLine(BackendRefusalHeadline);
-        foreach (string e in result.Errors)
+        foreach (string e in DiagnosticHelp.Annotate(result.Errors, result.Diagnostics))
             error.WriteLine($"  {e}");
         return ExitCode(result.Status);
     }

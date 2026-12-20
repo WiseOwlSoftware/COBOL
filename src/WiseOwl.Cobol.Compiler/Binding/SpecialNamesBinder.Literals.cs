@@ -34,6 +34,16 @@ public sealed partial class SpecialNamesBinder
         text = "";
         if (written is Core.CobolWordContext word)
         {
+            // SR11's FIRST half: a symbolic-character name reaches here as a word, and it is THAT rule it breaks — not
+            // "names no constant entry" (kb/Work PB7392). The literal-phrase operands ask the same question
+            // (LiteralPhraseOperand), as does a figurative written ALL symbolic-character (SpecialNamesFigurative).
+            if (IsSymbolicCharacterName(word.GetText()))
+            {
+                ReportEmpty($"{what}: {operand} shall specify neither a symbolic-character figurative constant nor a "
+                    + $"zero-length literal ({EditionInfo.Designated(SymbolicBarRule())}); '{word.GetText()}' is a "
+                    + "symbolic-character");
+                return false;
+            }
             if (_host.SpecialNamesConstant(word, ReportClass, what, operand) is not { } constant) return false;
             if (constant.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
@@ -75,6 +85,9 @@ public sealed partial class SpecialNamesBinder
         // gives literal-4 as well). SR10: CobolLiteral.ClassOf answers from the PREFIX, so a plain literal admits both
         // quoting forms and both hexadecimal spellings (X"…" is one FORM of an alphanumeric literal, §2023:8.3.3.2) and
         // refuses a boolean one; a NUMERIC literal is not a quoted literal and lands here too.
+        // A literal whose format the edition lacks is refused once, by its format gate, and has no class SR10 may judge
+        // (kb/Work PB7431).
+        if (!LiteralScreen.EditionHasFormat(lit.GetText(), Edition.Edition)) return false;
         var literalClass = OperandLiteralClass(lit);
         if (literalClass is not (LiteralClass.Alphanumeric or LiteralClass.National))
         {
@@ -220,6 +233,9 @@ public sealed partial class SpecialNamesBinder
                     return Ordinal(digits, signed, text);
                 if (OperandLiteralClass(lit) == r.LiteralClass)
                     return Of(LiteralCharsOf(lit, sr11: true));
+                // A literal whose format the edition lacks is refused once, by its format gate, and has no class the rule
+                // may judge (kb/Work PB7431): its characters, unreported.
+                if (!LiteralScreen.EditionHasFormat(text, Edition.Edition)) return Of(CobolLiteral.Decode(text));
                 // The class rule. A noninteger literal of the wrong class: name the rule, then RECOVER with the
                 // literal's characters when it is a string at all, so one bad operand does not cascade.
                 ClassRule(text);
@@ -529,7 +545,7 @@ public sealed partial class SpecialNamesBinder
                           + $"(ISO §2023:12.3.7.4 {(r.RuleNumber == "SR17" ? "GR12" : "GR7 k5")}"
                         : "the native character set whose characters an ALSO phrase gives one shared ordinal position "
                           + "(ISO §2023:12.3.7.4 GR7 k6")
-                    + "; the native set is the 65,536 UTF-16 code units — docs/CONFORMANCE.md DOC-A.1-188)");
+                    + "; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)");
                 ok = false;
                 continue;
             }

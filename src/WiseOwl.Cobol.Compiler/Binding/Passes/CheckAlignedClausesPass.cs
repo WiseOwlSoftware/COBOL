@@ -73,6 +73,8 @@ internal sealed class CheckAlignedClausesPass : IBindPass
         {
             if (!item.IsAligned) continue;
             if (BitLayout.IsBitItem(item)) continue;
+            // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
+            if (binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002)) { item.IsAligned = false; continue; }
 
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,

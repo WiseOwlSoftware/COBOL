@@ -426,8 +426,10 @@ public sealed record ListingDiagnostic(int Id, string Code, ListingSeverity Seve
 /// <summary>What an edition flag says of the construct it names (DESIGN-listing.md section 6.11).</summary>
 public enum ListingFlagKind
 {
-    /// <summary>The construct is obsolete or archaic in the edition compiled to: still conforming, flagged by a warning
-    /// (COBOL0903).</summary>
+    /// <summary>The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no
+    /// schedule for its removal.</summary>
+    Archaic,
+    /// <summary>The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903).</summary>
     Obsolete,
     /// <summary>The edition compiled to removed the construct: an error, or under <c>--permissive</c> a warning that keeps the
     /// meaning the construct had before (COBOL0902, or the code its construct pins).</summary>
@@ -439,7 +441,7 @@ public enum ListingFlagKind
 
 /// <summary>An edition flag: what a diagnostic says of the construct it names, as the compiler raised it (DESIGN-listing.md
 /// section 6.11).</summary>
-/// <param name="Kind">Obsolete, removed or extension.</param>
+/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
 /// <param name="Construct">The identifier of the construct in the compiler's register of constructs or of nonstandard
 /// extensions (<c>exit-program-archaic-2023</c>, <c>usage-comp-3</c>).</param>
 /// <param name="Description">The construct as a user would name it.</param>
@@ -450,7 +452,7 @@ public sealed record ListingFlag(ListingFlagKind Kind, string Construct, string 
 /// <summary>One row of the table of flagged constructs by edition (DESIGN-listing.md section 6.11): a construct, the edition and
 /// kind of its flag, and every diagnostic that flags it.</summary>
 /// <param name="Edition">The edition of the flag (<see cref="ListingFlag.Edition"/>).</param>
-/// <param name="Kind">Obsolete, removed or extension.</param>
+/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
 /// <param name="Construct">The construct's identifier (<see cref="ListingFlag.Construct"/>).</param>
 /// <param name="Description">The construct as a user would name it.</param>
 /// <param name="Diagnostics">The <see cref="ListingDiagnostic.Id"/> of each diagnostic that flags the construct, in listing order;

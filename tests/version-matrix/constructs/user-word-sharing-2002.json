@@ -3,7 +3,7 @@
  "description": "The word SHARING as a user-defined word - 8.9 interval encoding: user-definable at 85 (the clause did not exist), reserved since 2002 (ReservedWords.Table covers SHARING/RETRY/UNLOCK). cobolWord admits the token; the funnel rejects 0901 at >=2002.",
  "display": "the word SHARING as a user-defined word",
  "diagnosticCode": "COBOL0901",
- "citation": "§2023:8.9 interval encoding: user-definable at 85, reserved since 2002",
+ "citation": "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0901",

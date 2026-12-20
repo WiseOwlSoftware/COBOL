@@ -60,12 +60,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// for SR14 to speak of) is out of the domain by construction. The screen is not gated on
     /// <c>DigitPositions &gt; 0</c>, which would let the very count SR14's lower bound forbids skip the
     /// check.</para></summary>
-    internal void ScreenPictureDigitCapacity(PicInfo pic, string what)
-    {
-        if (pic is { IsFloat: false, IsFloatEdited: false }
-            && pic.AnalyzedCategory is PicCategory.Numeric or PicCategory.NumericEdited)
-            Edition.CheckDigitCapacity(pic.DigitPositions, what);
-    }
+    /// <returns><see langword="true"/> when SR14 refused the count: the entry has no description a later rule may read
+    /// (the composite-of-operands and VALUE range rules would each refuse the same mistake again), so the caller binds it
+    /// as <see cref="PicInfo.Recovery"/> (kb/Work PB7360).</returns>
+    internal bool ScreenPictureDigitCapacity(PicInfo pic, string what) =>
+        pic is { IsFloat: false, IsFloatEdited: false }
+            && pic.AnalyzedCategory is PicCategory.Numeric or PicCategory.NumericEdited
+            && Edition.CheckDigitCapacity(pic.DigitPositions, what);
 
     /// <summary>⛔ THE ONE VALUE-CLAUSE LITERAL SCREEN — every literal of every VALUE format passes through here,
     /// and the raw text it returns is what gets STORED (unchanged, or the --permissive rewrite of a class-mismatched
@@ -89,9 +90,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// condition-name its conditional variable's characteristics). The funnel's one SIZE rule below stays dark
     /// for it, because <see cref="ValueSubject.ForConditionName"/> carries no size. The report
     /// section's format 4 printable-item literals were the fourth arm, reached by NO part of this funnel but SR6's
-    /// edition gate: `03 COLUMN 1 PIC 9(2) VALUE 12345.` printed `45`. They take it too (ReportSectionBinder).</para></summary>
+    /// edition gate: `03 COLUMN 1 PIC 9(2) VALUE 12345.` printed `45`. They take it too (ReportSectionBinder).</para>
+    /// <para>⛔ <b>A subject whose description was already refused is not screened</b> (<see cref="PicInfo.IsRecovery"/>,
+    /// asked in <see cref="ValidateValueCategory"/>, the step every format takes). Every sentence of §2023:13.18.63.3 SR2-SR16
+    /// is worded by the subject's category, size or usage, and a recovery profile has none the program declared: its
+    /// alphanumeric category is a storage placeholder. Asking SR2's class rule of it turned the one refused
+    /// <c>PIC 9V(1)99 VALUE 1.5</c> at COBOL-85 into COBOL7078 and then COBOL1657 "the item is alphanumeric"
+    /// (kb/Work PB7360). The literal's own rules (its form and digit count, §2023:8.3.3) are the literal screen's and still
+    /// apply.</para></summary>
     internal string ScreenValueLiteral(PicInfo pic, string raw, string where, ValueSubject subject)
     {
+        if (pic.IsRecovery) return raw;
         // VALUE-clause literal/category conformance for the string-stored 2002 categories (ISO §2023:13.18.63
         // SR5 national / SR10 boolean — the 0898 band, both directions) and SR2's CLASS half.
         // ONE FAULT, ONE VERDICT: a fixed-point literal written in more digits than this compiler allows at the
@@ -110,13 +119,14 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // unsigned-magnitude, so absent this bind-time gate an out-of-range / wrong-sign VALUE silently seeds an
         // out-of-range native field (COBOL1625). A NUMERIC-EDITED subject's numeric literal rides the same check
         // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required").
-        if (!overCapacity && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
+        if (!overCapacity && !IsConditionNameNumericOverNumericEdited(pic, raw, subject)
+            && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
             ValidateNumericValue(pic, raw, where);
-        // (⛔ ALL of §2023:13.18.63.3 SR6 — the literal-FORM rule AND the edition on which a numeric literal became
-        // writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached from
-        // ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
-        // (formats 1 and 2), the level-88 set (format 3) and the group-level VALUE. One funnel, not a split —
-        // see that method's remarks; D21.)
+        // (⛔ ALL of §2023:13.18.63.3 SR6 — the formats that admit a numeric literal, the literal-FORM rule AND the edition
+        // on which a numeric literal became writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached
+        // from ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
+        // (formats 1 and 2), the level-88 set (formats 3 and 5, which SR6 does not admit) and the group-level VALUE. One
+        // funnel, not a split — see that method's remarks; D21.)
         // (⛔ The SIZE sentences of §2023:13.18.63.3 SR4 are ValidateValueCategory's, for EVERY category they reach:
         // the alphanumeric item AND the numeric-edited item, at every edition. The numeric-edited arm does not
         // sit here behind a hard-coded `DialectLevel >= 2023`, which would be a second copy of the rule with an edition axis
@@ -124,8 +134,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         return raw;
     }
 
-    /// <summary>⛔ THE ONE §2023:13.18.63.3 SR6 EDITION SCREEN — from which edition a NUMERIC literal may seed a
-    /// NUMERIC-EDITED subject, asked once for EVERY general format of the VALUE clause that can carry one.
+    /// <summary>⛔ THE ONE §2023:13.18.63.3 SR6 SCREEN — in which formats and from which edition a NUMERIC literal may seed a
+    /// NUMERIC-EDITED subject, asked once for EVERY general format of the VALUE clause.
     ///
     /// <para><b>The rule.</b> §2023:13.18.63.3 SR6 — "If the item is of category numeric-edited, then, subject to
     /// Syntax rules 2 and 3, literals in formats 1, 2, and 4 of the VALUE clause may be numeric when they shall
@@ -145,35 +155,55 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// level-88 set and the group-level VALUE all funnel through; its EDITION half sat inline in
     /// <see cref="ScreenValueLiteral"/>, which only the item VALUE reaches. ONE rule, two places, and the two
     /// places covered different formats — the [[two_arm_dispatch]] shape, measured: `01 X PIC ZZ9.99 VALUE 10.`
-    /// (format 1) was refused at --std 85 while `01 X PIC ZZ9.99. 88 X-TEN VALUE 10.` (format 3) was ACCEPTED
-    /// there and stored the 2023 edited image ` 10.00`, and a report-section printable item
+    /// (format 1) was refused at --std 85 while `01 X PIC ZZ9.99. 88 X-TEN VALUE 10.` (format 3, which no edition admits) was
+    /// ACCEPTED there and stored the 2023 edited image ` 10.00`, and a report-section printable item
     /// `10 COLUMN 1 PIC ZZ9.99 VALUE 10.` (format 4 — a format SR6 NAMES) was accepted there too and printed it.
     /// Asking the question in one place, from the funnel every format's literal already passes through, is what
     /// makes the next format automatic.</para>
     ///
-    /// <para><b>DETERMINATION — format 3 (condition-name) rides the same gate.</b> SR6's own text enumerates
-    /// "formats 1, 2, and 4", and format 3 is not in the list; read strictly that would forbid a numeric literal
-    /// on a condition-name over a numeric-edited conditional variable at EVERY edition. The standard does not
-    /// sustain that reading on its own terms: §2023:13.18.63.4 GR19 gives a condition-name "the characteristics of ...
-    /// its conditional variable", §2023:14.9.39.4 GR6 places the literal "according to the rules for the VALUE clause"
-    /// — i.e. SR6's conversion — and §2023:13.18.63.3 SR36 carries SR11, the numeric-edited EDITING rule, into format 5,
-    /// whose subject is a level-88 condition-name exactly as format 3's is. So the enumeration is read as naming
-    /// the DATA-ITEM formats rather than as excluding the condition-name one, and the edition axis is applied to
-    /// format 3 as well. That choice is edition-neutral below 2023 — both readings reject there, which is the
-    /// half this fix closes — and at 2023 it takes the reading that does not reject source. Recorded as a
-    /// determination so it can be revisited with an owner decision rather than rediscovered.</para></summary>
+    /// <para><b>Formats 3 and 5 are not in SR6's list, so they take no numeric literal at any edition.</b> SR6 admits a
+    /// numeric literal in "formats 1, 2, and 4" only; a condition-name's literal over a numeric-edited conditional variable
+    /// (format 3, and format 5's content-validation entry) is the edited image SR7 describes, of class alphanumeric or
+    /// national. §2023:13.18.63.4 GR19 (a condition-name takes its conditional variable's characteristics) and
+    /// §2023:14.9.39.4 GR6 (SET TO TRUE places the literal "according to the rules for the VALUE clause") say how a legal
+    /// literal is treated; neither adds a format to a syntax rule that names its formats. Every earlier edition says the
+    /// same without SR6's exception: §2014:13.18.63.2 SR4 and §2002:13.16.61.2 SR4 give a class-alphanumeric item (a
+    /// numeric-edited item of usage display) alphanumeric literals, SR5 a class-national one national literals, and
+    /// §1985:VI.5.15.4 GR1b gives a numeric edited item nonnumeric literals. So the literal is refused with the class rule's
+    /// own diagnostic (COBOL1657) and no edition gate, and the screen returns true so no other rule is asked of it (one
+    /// mistake, one diagnostic).</para></summary>
     /// <param name="pic">The SUBJECT's picture — the screen asks the category itself rather than trusting a
     /// caller to have asked, because "is this subject numeric-edited" is half the rule.</param>
     /// <param name="raw">The folded literal text, as the one literal-position reader returned it. A literal that
     /// is not numeric at all — an alphanumeric or national edited image, or a figurative — answers no here, so a
     /// caller never has to pre-classify it.</param>
     /// <param name="where">The diagnostic subject phrase (an item, a condition-name, or a report entry).</param>
-    private void ScreenNumericEditedNumericLiteral(PicInfo pic, string raw, string where)
+    /// <param name="subject">Which subject the VALUE clause has: a condition-name's is format 3 or 5.</param>
+    /// <returns><see langword="true"/> when the literal is a condition-name's, which no edition admits (refused here).</returns>
+    private bool ScreenNumericEditedNumericLiteral(PicInfo pic, string raw, string where, ValueSubject subject)
     {
-        if (pic.Category is PicCategory.NumericEdited && MagnitudeOfNumericLiteral(raw) is not NumericLiteralMagnitude.NotNumeric)
-            ConstructRegistry.Check(Edition.Edition, Edition.Sink,
-                Constructs.ValueNumericLiteralNumericEdited2023, where);
+        if (pic.Category is not PicCategory.NumericEdited || MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NotNumeric)
+            return false;
+        if (subject.Kind is ValueSubjectKind.ConditionName)
+        {
+            bool national = pic.Usage is Usage.National;
+            Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is numeric, but the conditional "
+                + $"variable is numeric-edited — a condition-name's literal is the item's edited image, {(national ? "a national" : "an alphanumeric")} "
+                + "literal; a numeric literal is admitted only in the data item, table and report formats of the VALUE clause ("
+                + Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
+                    national ? "§2002:13.16.61.2 SR5" : "§2002:13.16.61.2 SR4", national ? "§2014:13.18.63.2 SR5" : "§2014:13.18.63.2 SR4")
+                + ")");
+            return true;
+        }
+        ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ValueNumericLiteralNumericEdited2023, where);
+        return false;
     }
+
+    /// <summary>A condition-name's numeric literal over a numeric-edited conditional variable, which
+    /// <see cref="ScreenNumericEditedNumericLiteral"/> refuses at every edition: no range (SR2 through SR6) is asked of it.</summary>
+    private static bool IsConditionNameNumericOverNumericEdited(PicInfo pic, string raw, ValueSubject subject) =>
+        subject.Kind is ValueSubjectKind.ConditionName && pic.Category is PicCategory.NumericEdited
+        && MagnitudeOfNumericLiteral(raw) is not NumericLiteralMagnitude.NotNumeric;
 
     /// <summary>⛔ THE §2023:13.18.63.3 VALUE-OPERAND SCREEN — the ONE place that decides whether a VALUE clause's
     /// literal may seed its subject, for EVERY subject the rules name: an elementary item, a condition-name's
@@ -214,6 +244,12 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <see cref="ValueSubject.ForConditionName"/>, each of which states its size rule with its citation.</param>
     internal string ValidateValueCategory(PicInfo pic, string raw, string where, ValueSubject subject)
     {
+        // A subject whose description was already refused has no category, size or usage to measure the literal against
+        // (see ScreenValueLiteral; kb/Work PB7360): one mistake, one diagnostic.
+        if (pic.IsRecovery) return raw;
+        // A literal whose format the edition lacks (a national, boolean or hexadecimal literal below COBOL-2002) is refused
+        // once, by its format gate, and has no class to measure against the subject (kb/Work PB7431).
+        if (!LiteralScreen.EditionHasFormat(raw, Edition.Edition)) return raw;
         // ⛔ THE LITERAL'S CLASS COMES FROM THE ONE CLASSIFIER (CobolLiteral.ClassOf): raw-text
         // tests (`raw[1] is '"'`) would refuse the Format-2 hexadecimal spellings NX"…" / BX"…" (§2023:8.3.3.5.2 /
         // §2023:8.3.3.4.2 — the SAME class as N"…" / B"…") and every `ALL literal` figurative, whose class is
@@ -238,10 +274,11 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // (it is not written out a second time here).
         bool isZeroWord = figOp.Kind is 'Z';
         bool isNationalFigurative = figOp.Kind is not null;
-        // ⛔ SR6's EDITION half, asked HERE rather than at one caller, so it reaches every VALUE format this
-        // funnel serves — the item VALUE (formats 1 and 2), the level-88 set (format 3) and the group-level
-        // VALUE. See ScreenNumericEditedNumericLiteral for the rule and the determination.
-        ScreenNumericEditedNumericLiteral(pic, raw, where);
+        // ⛔ SR6's FORMAT and EDITION halves, asked HERE rather than at one caller, so they reach every VALUE format this
+        // funnel serves — the item VALUE (formats 1 and 2), the level-88 set (formats 3 and 5) and the group-level
+        // VALUE. See ScreenNumericEditedNumericLiteral for the rule. A condition-name's numeric literal it refused is
+        // asked nothing more.
+        if (ScreenNumericEditedNumericLiteral(pic, raw, where, subject)) return raw;
         // §2023:8.3.3.6.3 SR1a's ALL half: a numeric subject restricts its VALUE literals to numeric
         // ones (§2023:13.18.63.3 SR2), so ZERO is admitted only WITHOUT the ALL phrase. Classify carries the written
         // ALL (so ALL ZEROS is not read as ZERO here). The edition edge is the gate's (VCR 7.28).
@@ -278,12 +315,16 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    shall be specified as floating-point, though the figurative constant ZERO or ZEROES and the integer
             //    and decimal forms of the literal zero may also be specified for either format" (D21). The rule
             //    reaches formats 1, 2 and 4 of the VALUE clause — this funnel serves the item VALUE and the level-88 set.
-            case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited:
+            //    Below COBOL-2023 a numeric literal in a numeric-edited item's VALUE is its gate's alone
+            //    (value-numeric-literal-numeric-edited-2023, ScreenNumericEditedNumericLiteral), so SR6 is not asked (kb/Work PB7430).
+            case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited
+                && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
                     + "numeric literal but the item is a fixed-point numeric-edited item — literals for fixed-point formats "
                     + "shall be specified as fixed-point (ISO §2023:13.18.63.3 SR6)");
                 return NumericLiteral.TryExpandFloatingPoint(raw, out string editedExpansion) ? editedExpansion : raw;
-            case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero:
+            case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero
+                && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a fixed-point "
                     + "numeric literal but the item is a floating-point numeric-edited item — its VALUE shall be a "
                     + "floating-point literal, ZERO, or the literal zero (ISO §2023:13.18.63.3 SR6)");
@@ -331,8 +372,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    category from the cross-category arm below is what keeps a CONFORMING `PIC ZZ9 USAGE NATIONAL
             //    VALUE N"  1"` from being refused here as "a national literal may seed only its own category".
             case not (PicCategory.National or PicCategory.Boolean)
-                    when (isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited)
-                         && LiteralScreen.EditionHasFormat(raw, Edition.Edition):   // else the literal's gate is the one report
+                    when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
                 Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
                     + "literal may seed only a data item of its own category (ISO §2023:13.18.63.3 SR5/SR10)");

@@ -201,7 +201,7 @@ public sealed class Ansi85AcceptanceTests
         Assert.True(ok, string.Join("\n", errors));
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0899");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0901");
-        EditionHarness.AssertNoDiagnostic(errors, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(errors, "COBOL2362");
     }
 
     /// <summary>The '85 operand forms in one declarative: ALL REFERENCES OF identifier (OF-qualified),
@@ -308,7 +308,7 @@ public sealed class Ansi85AcceptanceTests
         Assert.True(ok, string.Join("\n", diagnostics));
         EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0899");
         EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0901");
-        EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL2362");
     }
 
     // ── §2023:8.9 user-word continuity: each word frees exactly at its ReservedWords.Table edition ──

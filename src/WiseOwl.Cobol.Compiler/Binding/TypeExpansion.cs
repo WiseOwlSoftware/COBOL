@@ -70,10 +70,13 @@ internal sealed class TypeExpansion(DataBinder data)
 
     /// <summary>The composed subject a failed TYPE / SAME AS expansion leaves behind binds as a recovery item
     /// under the already-failed compile, so the §2023:13.16.3 SR8 PICTURE-required guard does not report the
-    /// already-reported entry a second time as a picture-less leaf.</summary>
-    private static void AbandonComposition(DataItem subject)
+    /// already-reported entry a second time as a picture-less leaf. The subject goes on the refusal ledger
+    /// (<see cref="EditionContext.NoteEntryRefusalReported"/>): it declares none of the subordinates the clause would have copied, so
+    /// a reference that qualifies one of them by its name is the refusal's cascade. Called only after the refusal is reported.</summary>
+    private void AbandonComposition(DataItem subject)
     {
         if (subject.Children.Count == 0) subject.Pic ??= PicInfo.Recovery();
+        data.Edition.NoteEntryRefusalReported(subject);
     }
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an
@@ -190,7 +193,10 @@ internal sealed class TypeExpansion(DataBinder data)
         // N, compiled clean and stored a truncated value. A COPIED value (ValueCopiedFrom) is the template's, which
         // its own entry already answered for; a GROUP subject's own VALUE is the group-value screen's
         // (CheckGroupValueDeclarations), which reads the composed forest already.
-        if (item.ValueCopiedFrom is null && item.Pic is { } composedPic && !composedPic.IsRecovery)
+        // Below COBOL-2002 the TYPE clause is its gate's alone (kb/Work PB7430), so GR3 does not compose the subject's literal
+        // with a description the edition cannot give it.
+        if (item.ValueCopiedFrom is null && item.Pic is { } composedPic && !composedPic.IsRecovery
+            && !data.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.TypeClause2002))
         {
             string valueWhere = $"data item '{subject}'";
             if (item.RawValue is { } ownValue)
@@ -477,7 +483,8 @@ internal sealed class TypeExpansion(DataBinder data)
         expanding.Add(item);
         try
         {
-            if (!ExpandSameAsEntry(item, expanding)) AbandonComposition(item);
+            int errorsBefore = data.Edition.ErrorsRecorded;
+            if (!ExpandSameAsEntry(item, expanding) && data.Edition.ErrorsRecorded > errorsBefore) AbandonComposition(item);
         }
         finally
         {

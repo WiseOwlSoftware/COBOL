@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2143",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-sum-rounded-without-column",
+      "severity": "error",
+      "title": "§2023:13.18.54.3 SR3: \"The ROUNDED phrase may be specified in the SUM clause only if the COLUMN clause is specified for the subject of the entry.\" The phrase governs §2023:13.18.54.4 GR4's delivery of the sum counter to the printable item, and an entry with no COLUMN clause defines no printable item (§2023:13.18.14), so the phrase would have nothing to round.",
+      "rule": "ISO §2023:13.18.54.3 / §2023:13.18.54.4",
+      "no1985Rule": "The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

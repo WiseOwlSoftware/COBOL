@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5788",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "program-text-past-margin-r",
+      "severity": "warning",
+      "title": "The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was cut: ISO §2023:6.3.1 makes margin R the implementor's position (position 72 here, Annex A.1 item 158) and what lies past it is not program text, so it is ignored. If that text was meant to be part of the statement, continue it on the next line with a continuation indicator, or shorten the line to end at position 72.",
+      "rule": "ISO §2023:6.3.1 / Annex A.1 item 158",
+      "rule1985": "§1985:IV.7.2"
+    }
+  ]
+}

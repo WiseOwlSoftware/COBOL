@@ -1,0 +1,13 @@
+{
+  "code": "COBOL4268",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "invoke-by-value-literal-not-numeric",
+      "severity": "error",
+      "title": "ISO §2023:14.9.23.3 syntax rule 16: \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal.\" A constant-name or symbolic-character that stands for a nonnumeric literal is that literal (§2023:13.10.3 SR2). The predicate is the one the CALL statement's §2023:14.9.4.3 SR23 asks.",
+      "rule": "ISO §2023:14.9.23.3 SR16",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

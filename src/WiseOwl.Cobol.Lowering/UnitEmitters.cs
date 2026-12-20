@@ -32,7 +32,13 @@ internal sealed class UnitEmitters
     /// <summary>The §2023:14.2.3 GR9 record a MOVE fills at the activation boundary.</summary>
     public MovedRecordBuilder Records { get; }
     public EcEmitter Ec { get; }
+    /// <summary>The one store of an arithmetic value into a receiver, which the arithmetic statements and every verb that stores a count or a length call.</summary>
+    public NumericStoreEmitter NumericStore { get; }
+    /// <summary>The size-error scope of a statement that takes size error conditions: the arithmetic statements and ADD and SUBTRACT CORRESPONDING.</summary>
+    public SizeErrorScope SizeErrorScope { get; }
     public ArithmeticEmitter Arith { get; }
+    /// <summary>DIVIDE ... REMAINDER and its subsidiary quotient.</summary>
+    public DivideRemainderEmitter DivideRemainder { get; }
     public AlterSwitchEmitter AlterSwitch { get; }
     public SetSwitchesEmitter SetSwitches { get; }
     public ExceptionPerformEmitter ExceptionPerform { get; }
@@ -59,6 +65,10 @@ internal sealed class UnitEmitters
     public ControlFlowEmitter ControlFlow { get; }
     public CallEmitter Call { get; }
     public StatementEmitter Statements { get; }
+    /// <summary>The references into the program class that every emitter calling the dispatcher builds nodes with (the <c>__Dispatch</c> signature, its bounded call).</summary>
+    public ProgramClassRefs ClassRefs { get; }
+    /// <summary>The debugging members of a debug-active program class (the DEBUG-ITEM fields and the debug runners).</summary>
+    public DebugRunnerEmitter DebugRunner { get; }
     public DispatchEmitter Dispatch { get; }
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
@@ -84,32 +94,37 @@ internal sealed class UnitEmitters
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);
-        Arith = new ArithmeticEmitter(Ctx, Num, Ec, Brackets, Debug, Statements);
+        NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
+        SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
+        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope);
+        DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
-        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
+        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, Ec, Statements);
         Characters = new OperandCharacters(Num);
-        Inspect = new InspectEmitter(Ctx, Num, Arith, Characters);
-        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements, Characters);
-        Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);
-        TableHold = new TableHoldEmitter(Ctx, Arith, Statements);   // the held form of a table(ALL) function argument
-        SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, Arith, Ec, Move, Statements, Debug, Cond);
+        Inspect = new InspectEmitter(Ctx, Num, NumericStore, Characters);
+        Strings = new StringEmitter(Ctx, Num, NumericStore, Ec, Move, Brackets, Statements, Characters);
+        Set = new SetEmitter(Ctx, Num, NumericStore, Ptr, Move, Brackets, Debug);
+        TableHold = new TableHoldEmitter(Ctx, NumericStore, Statements);   // the held form of a table(ALL) function argument
+        SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, NumericStore, Ec, Move, Statements, Debug, Cond);
         Validate = new ValidateEmitter(Ctx, Cond, Num, Ec, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
         KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo);   // APPLY COMMIT, COMMIT, ROLLBACK
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
-        Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility
-        Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
+        Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
+        Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, NumericStore, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
         ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, Ec);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        ClassRefs = new ProgramClassRefs(dispatchState);
+        DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a

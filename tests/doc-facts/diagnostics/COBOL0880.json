@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0880",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "goback-bare-2002",
+      "severity": "error",
+      "title": "the GOBACK statement",
+      "rule": "§2002:14.8.17; §2002:F.1 item 6; §2002:F.2 item 62; §2014:14.9.17; §2023:14.9.18.1",
+      "introducedIn": 2002
+    }
+  ]
+}

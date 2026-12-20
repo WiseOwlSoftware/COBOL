@@ -1,6 +1,6 @@
 # DESIGN — User documentation, publication and distribution
 
-> **Status:** design, owner decisions recorded in `kb/Work/R50.md`. The work that implements this doc
+> **Status:** design, owner decisions recorded in `kb/Work/R50.md` and `kb/Work/R70.md`. The work that implements this doc
 > is tracked ONLY in `kb/Work/` — this doc never carries a worklist.
 
 ## §1 The obligation
@@ -21,7 +21,7 @@ met by reference to other documents.
 
 The facts exist; what is missing is a USER-facing presentation, versioned with the compiler.
 
-## §2 Decisions (R50)
+## §2 Decisions (R50, R70)
 
 1. **Docs-as-code, not a wiki.** The §2023:4.2.16 documentation describes ONE compiler version, so it is versioned,
    reviewed and built with the code (the rustc book / Reference, CPython `Doc/`, GnuCOBOL's Texinfo manual,
@@ -29,37 +29,144 @@ The facts exist; what is missing is a USER-facing presentation, versioned with t
 2. **Astro Starlight**, hosted on **wiseowlsoftware.com** (the existing Astro site, which carries Demeanor's docs).
 3. **The home page bifurcates** into two products; **Demeanor remains primary**.
 4. **NuGet distribution under the `WiseOwl.` prefix**, as Demeanor ships (`WiseOwl.Demeanor`, `WiseOwl.Demeanor.MSBuild`).
+5. **Seven parts, the language reference first** (R70): getting started and a tutorial, the programming guide, the
+   language reference, the diagnostics reference, the runtime reference, conformance and editions, migrating (§4.1).
+   The language reference is built first, 1985 first; the later editions annotate the same entries, so there is one
+   book and never one per edition.
+6. **The four spec transcriptions are published** as appendices, each with its acknowledgment paragraphs in full and
+   first (R70; §4.3).
+7. **Public now, as a preview** at `/cobol/docs/next/` (R70; §3).
+8. **`cobol --explain <code>`** prints a diagnostic's page, and every diagnostic line carries its page's address (R70;
+   §4.5).
 
 ## §3 Source layout and publication
 
 **What a reader sees:** ordinary web pages at `https://wiseowlsoftware.com/cobol/docs/` — browse, search and link
-like any documentation site, nothing to download or install. A version picker switches between releases;
-`/cobol/docs/latest/` is the default. Everything below is BUILD plumbing that readers never see.
+like any documentation site, nothing to download or install. The preview of `main` is public at
+`/cobol/docs/next/`, and every diagnostic links its page there. Once releases exist a version picker switches between
+them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbing that readers never see.
 
-- **Source:** `docs/manual/` in THIS repo, Starlight-compatible Markdown/MDX (frontmatter `title`, `description`,
-  `sidebar`). Hand-written chapters live there; GENERATED chapters are written by generators into
-  `docs/manual/reference/` at build time and are never hand-edited (a header comment says so).
-- **Bundle (a build input, never a user download):** the release pipeline produces `docs-bundle-<version>.zip` (hand-written + generated pages, plus an
-  `index.json` with version and commit) as a release artifact. `main` publishes a rolling `next` bundle.
+- **Source:** `docs/manual/` in THIS repo, Starlight-compatible Markdown (frontmatter `title`, `description`,
+  `sidebar.order`). Hand-written pages live there. The language and diagnostics references (`docs/manual/reference/`)
+  are committed pages that a generator writes and writers fill: the generator owns the regions fenced
+  `<!-- generated:NAME -->` and rewrites them on every run, and the writer owns the regions fenced `<!-- hand:NAME -->`,
+  which a generator seeds once and never touches again (`scripts/docs/ref_pages.py`, §4.2).
+- **The standard appendices** (`docs/manual/standard/<edition>/`) are rendered from `specs/` by
+  `scripts/docs/ref_standard.py --write` when the bundle is built, and are not committed (`.gitignore`): they are the
+  transcriptions themselves, and a second committed copy of them would only drift.
+- **Bundle (a build input, never a user download):** the release pipeline produces `docs-bundle-<version>.zip` (the
+  pages, the rendered appendices and an `index.json` with version and commit) as a release artifact. `main` publishes
+  a rolling `next` bundle.
 - **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/` and its BUILD (CI, at deploy time) fetches the bundles into
   `src/content/docs/cobol/<version>/`; `/cobol/docs/latest/` aliases the newest release. The site repo owns theme,
   navigation and the bifurcated home page; this repo owns the content. Neither copies the other's files by hand.
 - **Why a bundle, not a submodule or a copy:** the site builds any number of versions without checking out old
   compiler trees, and the conformance statement a user reads is byte-for-byte the one that shipped with their version.
 
+Every link between pages is relative and ends in a slash (`../editions/`), so a bundle mounted at any version prefix
+keeps its links; no page links a file outside `docs/manual/`.
+
 ## §4 Content map
 
-**Hand-written** (`docs/manual/`):
+### §4.1 The seven parts
+
+| Part | Where | State |
+|---|---|---|
+| 1. Getting started and a tutorial | `install.md`, `getting-started.md` | hand-written; the tutorial is to come |
+| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md` | hand-written (§4.6) |
+| 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
+| 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
+| 5. Runtime reference | file status, exception conditions, run-time errors, the `WISEOWL_COBOL_*` variables | to come (§4.4) |
+| 6. Conformance and editions | the conformance statement, the edition matrix, `user-guide/editions.md` | §4.4 |
+| 7. Migrating | `migrating.md` | hand-written (§4.6) |
+
+The appendices of §4.3 are the standard's own text, which every part links.
+
+### §4.2 The language reference
+
+`scripts/docs/ref_language_85.py` writes one page per language element of ANSI X3.23-1985 and its Intrinsic Function
+amendment, under `reference/1985/<group>/<element>/`: the groups are the language concepts, program structure, the four
+divisions, the compiler-directing statements, COBOL words, the special registers and the intrinsic functions, and
+within a group the pages are in alphabetical order. The elements come from the 1985 rule catalog
+(`docs/rearchitecture/spec-rule-catalog-1985.json`) read against the transcription's clause structure: a clause whose
+heading names a statement, clause, paragraph, entry, function or header is an element; the same element described by
+several modules (OPEN in the Sequential, Relative, Indexed and Report Writer modules) is one page; and the concepts with
+no general format of their own (conditional expressions, the glossary, the reference format) are topics the generator's
+`TOPICS` table names. Every catalog rule is on exactly one page, and a rule that falls on none fails the generator.
+
+A page has eight sections:
+
+| Section | Owner | Content |
+|---|---|---|
+| Purpose | writer | what the element is for (seeded with a TODO) |
+| Syntax | writer | seeded with the transcription's general format, marked as not yet checked against the printed page |
+| Rules | writer | seeded with every catalog rule of the page (its id, its linked citation and its text); the writer rewrites them as prose and keeps every rule's id or citation |
+| WiseOwl COBOL specifics | generated, then writer | the conformance statement's entries that cite the page's rules (and, separately, those that decide a point of the 2023 rules they became), and the rules documented as not supported |
+| Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
+| Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text` block of what it displays |
+| Diagnostics | generated | the codes whose descriptors cite a rule of the page |
+| Proven by | generated | the conformance-suite tests whose header names a rule of the page |
+
+The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
+catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
+
+### §4.3 The standard appendices and their anchors
+
+`scripts/docs/ref_standard.py` renders each transcription to `standard/<edition>/`. The index page opens with the
+transcription's Preface, verbatim, which carries the acknowledgment paragraphs the edition prints (the 2002 standard
+prints none, and its Preface says so); then the contents. The 1985 text is split by section (`section-vi`) and, where a
+section is large, by chapter (`section-vi-6`), its appendices and amendments on pages of their own (`appendix-a`,
+`amendment-1`); an ISO edition is split by clause (`clause-14-9`) and annex. A page over 256 KB is split by its
+subclauses.
+
+**The anchor scheme.** Every clause and every rule the citation grammar (`scripts/spec/citation.py`) can name has a
+stable anchor, derived from its locator and designator: the text lowercased, each run of other characters one hyphen.
+`§1985:VI.6.19` is `standard/1985/section-vi-6/#vi-6-19`; `§1985:VI.6.19.4 GR3` is `#vi-6-19-4-gr3`; a sub-item
+anchors at its rule (`GR6d.2` at `#…-gr6`); a unit of unnumbered text keeps its unit (`p2`); a Format, Table or list
+item anchors at its clause; Amendment 1's `§1989:A.2.5` is `standard/1985/amendment-1/#a-2-5`. `ref_standard.url`
+is the one function that maps a citation to its address, and every generated link goes through it.
+
+### §4.4 Conformance, editions and the runtime reference
+
+Generated, each by one generator from the source it names:
+- *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) — from `docs/CONFORMANCE.md` §2–§5, §7 and the
+  traceability inventory: the implementor-defined register, processor-dependent dispositions, optional-module (A.4)
+  claims, documented non-support with its warning codes, and the limits.
+- *Edition matrix* (§2023:4.2.12, §2023:4.2.13) — from `constructs/` + `VERSION_CHANGE_REFERENCE.md`: per construct, the
+  introducing edition, archaic/obsolete status, and what `--std` does with it.
+- *Command-line reference* — from `CliOptions` (one source for `--help` and the page).
+- *Runtime reference* — the file status values, the exception conditions, the run-time errors and the
+  `WISEOWL_COBOL_*` variables, from the runtime's own tables; and the runtime API from its XML documentation comments.
+
+### §4.5 The diagnostics reference and `cobol --explain`
+
+`scripts/docs/ref_diagnostics.py` writes one page per diagnostic code, `reference/diagnostics/<code>/`, from
+`tests/doc-facts/diagnostics/<CODE>.json`, which the Unit test `DiagnosticReferenceFactsTests` writes from the
+compiler's descriptors (the diagnostic catalog, the parser's descriptors and the construct registry) and holds equal
+to them. A page gives each descriptor of the code its severity, its warning suppression key, the rule it enforces
+linked into the appendix, its 1985 rule and its message, then the writer's *Cause and fix* and *Example*. The
+descriptor's maintainer prose (a sentence that names a register note or a compiler type) is left off the page.
+
+`cobol --explain <code>` prints the page (`src/WiseOwl.Cobol.Cli/DiagnosticHelp.cs`). The pages are resources of the
+CLI assembly, embedded from `docs/manual/reference/diagnostics/` at build time, so the command prints the page of the
+build that reported the code, with no install path to probe and no network; a code with no page is a usage error,
+exit status 64. Every diagnostic line the command prints ends with its page's address,
+`https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/<code>/` (`DiagnosticHelp.BaseUrl`, the one base).
+The address is presentation: the CLI appends it to a line that is a diagnostic record's rendering, and the `Diagnostic`
+record, the listing and every other reader of a diagnostic see the code and message alone.
+
+### §4.6 Hand-written pages
+
 - *Install* (`install.md`) — prerequisites (.NET 11 runtime) and verifying the install. It builds the compiler from source;
   once the packages of §6 are published, it gives `dotnet tool install -g WiseOwl.COBOL` in place of the build steps
   and doubles as the package README.
 - *Getting started* (`getting-started.md`) — hello world; compile, run, the produced assembly, reading a diagnostic.
-- *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, output files, exit
-  statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings, `--flag-extensions`;
-  `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search; `run-units.md`: run
-  units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`; `files.md`: the basics
-  of file handling (the *File types* chapter below is the full account). `command-line.md`'s option table is
-  superseded by the generated command-line reference when that lands; the page then keeps the
+- *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, `--explain`, output
+  files, exit statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings,
+  `--flag-extensions`; `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search;
+  `run-units.md`: run units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`;
+  `files.md`: the basics of file handling (the *File types* chapter below is the full account). `command-line.md`'s
+  option table is superseded by the generated command-line reference when that lands; the page then keeps the
   concepts and links the reference.
 - *File types* (owner decision) — the implementation and support of each file kind, per
   organization: sequential, line sequential, relative, indexed, sort-merge and report files. For each it gives the
@@ -77,27 +184,37 @@ like any documentation site, nothing to download or install. A version picker sw
   dumped); the page states the convention until a release exists.
 
 Every behavioral statement on a hand-written page was run on the compiler it describes and cites its clause
-(`cite.py --check`) or its CONFORMANCE.md determination. A page links its siblings with relative URLs that end in a slash
-(`../editions/`), so a bundle mounted at any version prefix keeps its links; it never links a file outside `docs/manual/`.
-
-**Generated** (`docs/manual/reference/`), each by one generator:
-- *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) — from `docs/CONFORMANCE.md` §2–§5, §7 and the traceability
-  inventory: the implementor-defined register, processor-dependent dispositions, optional-module (A.4) claims,
-  documented non-support with its warning codes, and the limits.
-- *Edition matrix* (§2023:4.2.12, §2023:4.2.13) — from `constructs/` + `VERSION_CHANGE_REFERENCE.md`: per construct, the
-  introducing edition, archaic/obsolete status, and what `--std` does with it.
-- *Command-line reference* — from `CliOptions` (one source for `--help` and the page).
-- *Diagnostics reference* — from the diagnostic catalog: one entry per `COBOL####` code with severity, the rule it
-  enforces (§ citation) and a minimal example.
-- *Runtime API reference* — from the runtime assembly's XML documentation comments.
+(`cite.py --check`) or its CONFORMANCE.md determination.
 
 ## §5 Keeping the pages true
 
-Each generator writes its chapter from the source it names, so a generated page states what the product states, and every
-citation a generated page prints passes `cite.py --check` (the generator runs it). Where a hand-written page states
-behavior only a run can show, the run is a conformance test that also reads the page: the exit status examples of
-`run-units.md` are `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`. A page that moves a
-fact under a generated chapter leaves it to that chapter's generator.
+Each generator writes its chapter from the source it names, so a generated region states what the product states.
+`python scripts/doc_audits.py --check` holds the rest (`scripts/docchecks/manual.py` for the hand-written pages,
+`scripts/docchecks/reference.py` for the references), and each check fails loudly:
+
+- the generated regions of every reference page are what their generator writes now, and every 1985 catalog rule is on
+  exactly one page and mentioned, by id or citation, in that page's Rules section and in no other page's;
+- every link of a reference page reaches a page and an anchor, an appendix anchor as `ref_standard` derives it;
+- every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
+- every example a reference page prints is in `tests/doc-facts/reference-examples.json`
+  (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in
+  the reference format its info string states, runs it, and requires the page's `text` block exactly. The writer
+  derives that output from the standard, never from the compiler alone;
+- an example whose info string adds `expect=CODE[,CODE...]` is a program that draws diagnostics: it is extracted to the
+  same file (`diagnostic_examples`, each code with the severity of its `tests/doc-facts/diagnostics/<CODE>.json`), and
+  `ReferenceExamplesTests` requires its compilation to report exactly those codes at those severities, failing when one
+  is an error and succeeding when all are warnings. On a diagnostics page every `expect=` names the page's own code,
+  the example that runs is the corrected form and must compile with no diagnostic, and a written Example region prints
+  both, or carries `<!-- example: none: reason -->` for a code no single source file can draw (CONTRIBUTING.md,
+  "Diagnostics pages").
+
+`python scripts/doc_audits.py --reference-coverage` counts the TODO markers each reference page still carries: a report,
+and a failure only with `--strict`, which the documentation's first release turns on.
+
+Where a hand-written page states behavior only a run can show, the run is a conformance test that also reads the page's
+data: the exit status examples of `run-units.md` are
+`StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`. A page that moves a fact under a
+generated chapter leaves it to that chapter's generator.
 
 ## §6 Distribution (proposal)
 

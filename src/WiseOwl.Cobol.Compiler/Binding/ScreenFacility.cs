@@ -102,6 +102,8 @@ internal static class ScreenFacility
     /// description entry (§2023:13.17) that names a screen-name (the entry-name clause format 2, §2023:13.18.20), and each
     /// clause written inside one. One diagnostic per DISTINCT clause kind, not per occurrence — a fifty-item
     /// screen record should not print fifty copies of the same refusal, and the witness only needs the kind.
+    /// <para>The section goes on the refusal ledger (<see cref="EditionContext.NoteEntryRefusalReported"/>) keyed by
+    /// <paramref name="scr"/>, the key <see cref="DataNames.DeclinedScreenSection"/> names to a reference.</para>
     /// <para>Appends each screen-name an entry writes to <paramref name="screenNames"/>, in source order (the symbol table
     /// declares them, <see cref="DataNames.DeclareScreenNames"/>), so the reference sites can suppress the §2023:8.4.2.1 UNDEFINED report:
     /// "declared in a refused section" and "not defined at all" are different verdicts, and only the first is
@@ -112,6 +114,9 @@ internal static class ScreenFacility
         using (edition.At(scr))
             edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
                 "the SCREEN SECTION (ISO §2023:13.9; Annex A.4.2 items 8 and 22)");
+        // Every entry of the section is refused with it: on the refusal ledger, so a reference to a screen-name is this one
+        // report's consequence (NameResolution; kb/Work PB7440).
+        if (edition.Refuses(DiagnosticCatalog.ScreenFacilityUnsupported)) edition.NoteEntryRefusalReported(scr);
 
         var seen = new HashSet<int>();
         foreach (var entry in scr.screenDescriptionEntry())

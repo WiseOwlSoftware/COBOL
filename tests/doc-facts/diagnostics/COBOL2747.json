@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2747",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "function-formal-receiving",
+      "severity": "error",
+      "title": "A formal parameter of a FUNCTION is written where the statement MODIFIES the operand. ISO §2023:13.7.3 SR5: \"A formal parameter of a function shall not be used as a receiving operand.\" The prohibition covers the parameter in any reference form (whole, or a reference-modified part) and every statement's receiving position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …). Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.",
+      "rule": "ISO §2023:13.7.3 SR5",
+      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    }
+  ]
+}

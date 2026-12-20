@@ -776,7 +776,7 @@ public sealed class CobolWordsDirectiveTests
             + "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY JS.\n           STOP RUN.\n");
         Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));   // the directive holds (SR3: JSON is reserved; SR4: JS is no word)
         var refusal = errors.First(e => e.Contains("COBOL0313") && e.Contains("unexpected 'JS'"));
-        Assert.Contains("JSON is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10; docs/CONFORMANCE.md D-RW1)", refusal);
+        Assert.Contains("JSON is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10; WiseOwl COBOL's conformance statement, D-RW1)", refusal);
         Assert.Contains("'JS' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word", refusal);
         Assert.DoesNotContain("unexpected 'JSON'", string.Concat(errors));   // never the original, which the source did not write
     }

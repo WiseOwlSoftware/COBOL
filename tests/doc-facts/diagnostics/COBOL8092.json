@@ -1,0 +1,13 @@
+{
+  "code": "COBOL8092",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-on-debugging-line",
+      "severity": "error",
+      "title": "A compiler directive is written on a debugging line (indicator D, or the floating indicator >>D). ISO/IEC 1989:2002 clause 7.2.2 SR8: \"A compiler directive may be specified anywhere in a compilation group, in source text or in library text, except ... d) on a debugging line.\" Write the directive on a line of its own.",
+      "rule": "ISO/IEC 1989:2002 clause 7.2.2 SR8 d)",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}
