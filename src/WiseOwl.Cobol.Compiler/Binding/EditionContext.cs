@@ -315,7 +315,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // funnel every statement passes — reads the ledger: a refusal with no error during the statement fails the
     // compile (COBOL2362), an unbuilt operand in a statement that drew no error is announced (COBOL1756).
 
-    /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedEarlier"/> answer that found
+    /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
     /// its report in the ledger, a de-duplicated repeat INCLUDED — so a
     /// parameterized expansion that re-binds a line and re-finds its error (where the text is
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
@@ -338,34 +338,20 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return any;
     }
 
-    /// <summary>The declarations of names whose refusal was reported where they are written, by kind and folded word
-    /// (<see cref="RefusedDeclarationKind"/>): the ledger <see cref="NoteCauseReportedEarlier"/> checks before it answers for a reference.</summary>
-    private readonly HashSet<(RefusedDeclarationKind Kind, string Word)> _refusedDeclarationsReported = [];
-
-    /// <summary>Record that the declaration of <paramref name="kind"/> naming <paramref name="word"/> was refused and the refusal
-    /// REPORTED (by the <see cref="Error(string, string)"/> call the caller just made, at the declaration). Called once at the site
-    /// that writes the declaration's refusal, never by a reference.</summary>
-    internal void NoteDeclarationRefusalReported(RefusedDeclarationKind kind, string word) =>
-        _refusedDeclarationsReported.Add((kind, CobolNames.Fold(word)));
-
-    /// <summary>Answer for a refusal whose ONLY cause was reported EARLIER, where the construct it depends on was written (a
-    /// reference to a word whose declaration was refused, <see cref="RefusedDeclarationKind"/>): a second report here would be a
-    /// cascade of the first, but the statement funnel still wants "this statement drew an error" before it accepts a refusal
-    /// node. Returns whether the ledger (<see cref="NoteDeclarationRefusalReported"/>) holds a reported refusal for
-    /// <paramref name="kind"/> <paramref name="word"/>; only then does it count as an error recorded, so a caller that
-    /// wrongly claims "reported earlier" gets <c>false</c> and reports the refusal itself, and the backstop of
-    /// <see cref="NoteRefusal"/> keeps its meaning: <see cref="ErrorsRecorded"/> is never raised without a report behind it.</summary>
-    internal bool NoteCauseReportedEarlier(RefusedDeclarationKind kind, string word)
-    {
-        if (!_refusedDeclarationsReported.Contains((kind, CobolNames.Fold(word)))) return false;
-        ErrorsRecorded++;
-        return true;
-    }
-
-    /// <summary>The ENTRIES (by identity) whose refusal was reported where they are written: the ledger
-    /// <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> checks before it answers for a reference. An entry is the object
-    /// that stands for one declaration: a <see cref="Model.DataItem"/> (a REDEFINES or RENAMES entry, a leaf whose own entry
-    /// was refused), a <see cref="DeclaredConstant"/>, a declined SCREEN SECTION, a property method symbol.</summary>
+    /// <summary>⛔ THE REFUSAL LEDGER — the declarations (by identity) whose refusal was REPORTED where they are written, the one
+    /// record a reference to a refused declaration answers through (<see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/>;
+    /// docs/rearchitecture/DESIGN-data-model.md §2.7). A reference resolves its NAME to the declaration(s) the name table holds for
+    /// it, then asks the ledger: a name is never the key, so a refused declaration in one source element never silences a reference
+    /// to a different declaration of the same spelling. An entry is the object that stands for one declaration:
+    /// <list type="bullet">
+    /// <item>a <see cref="Model.DataItem"/> — a REDEFINES or RENAMES entry, a leaf whose own entry was refused, a subject whose SAME AS
+    /// or TYPE composition was refused (it declares none of the subordinates the clause would have copied);</item>
+    /// <item>a <see cref="DeclaredConstant"/> whose entry yielded no value;</item>
+    /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
+    /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
+    /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
+    /// <item>a declined SCREEN SECTION; a property method symbol.</item>
+    /// </list></summary>
     private readonly HashSet<object> _entryRefusalsReported = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(string, string)"/>
@@ -373,11 +359,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// reference.</summary>
     internal void NoteEntryRefusalReported(object entry) => _entryRefusalsReported.Add(entry);
 
-    /// <summary>The <see cref="NoteCauseReportedEarlier(RefusedSpecifierKind, string)"/> answer for a reference to a refused
-    /// declaration known by identity: true, and counted as an error recorded, only when the ledger
-    /// (<see cref="NoteEntryRefusalReported"/>) holds one of <paramref name="entries"/> (the declaration and the entries its
-    /// refusal can come from), so the reference is a silent consequence of the one report. False when none is on the ledger:
-    /// the caller then reports nothing, and the statement funnel's COBOL2362 net names the refusal no rule reported.</summary>
+    /// <summary>Answer for a reference to a refused declaration whose ONLY cause was reported EARLIER, where the declaration is
+    /// written: a second report here would be a cascade of the first, but the statement funnel still wants "this statement drew an
+    /// error" before it accepts a refusal node. True, and counted as an error recorded, only when the ledger
+    /// (<see cref="NoteEntryRefusalReported"/>) holds one of <paramref name="entries"/> (the declarations the reference's name
+    /// resolves to, and the entries their refusal can come from), so the reference is a silent consequence of the one report. False
+    /// when none is on the ledger: the caller then reports the refusal itself, or reports nothing and the statement funnel's
+    /// COBOL2362 net names the refusal no rule reported. <see cref="ErrorsRecorded"/> is never raised without a report behind
+    /// it.</summary>
     internal bool NoteCauseReportedAtEntry(IEnumerable<object> entries)
     {
         if (!entries.Any(IsEntryRefusalReported)) return false;
@@ -385,8 +374,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return true;
     }
 
-    /// <summary><see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> for one entry.</summary>
-    internal bool NoteCauseReportedAtEntry(object entry) => NoteCauseReportedAtEntry([entry]);
+    /// <summary><see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> for one entry; false for none.</summary>
+    internal bool NoteCauseReportedAtEntry(object? entry) => entry is not null && NoteCauseReportedAtEntry([entry]);
 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported (<see cref="NoteEntryRefusalReported"/>), asked WITHOUT
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>

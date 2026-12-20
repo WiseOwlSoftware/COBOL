@@ -49,6 +49,11 @@ internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclarati
 /// </summary>
 internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 {
+    /// <summary>The data items a written qualifier names in the active scope: the declarations a reference qualified by it answers
+    /// through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
+    private IEnumerable<object> QualifierItems(string qualifier) =>
+        data.Symbols.DataNames.TryResolve(NameKeys.Key(qualifier), data.ActiveScope, out var items) ? items : [];
+
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the
@@ -161,8 +166,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         {
             int matches = counts.Reached + reportEntries;
             // A qualifier whose SAME AS or TYPE clause was refused copied no subordinate for the reference to find: the reference
-            // is the refusal's cascade (RefusedDeclarationKind.DataComposition, kb/Work PB7362).
-            if (matches <= 1 && spelledQualifiers.Any(q => data.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.DataComposition, q)))
+            // is the refusal's cascade, answered through the ledger by the items the qualifier names.
+            if (matches <= 1 && data.Edition.NoteCauseReportedAtEntry(spelledQualifiers.SelectMany(QualifierItems)))
                 return;
             msg = matches > 1
                 ? $"'{text}' does not uniquely identify a data item — {matches} declarations of '{spelled}'"

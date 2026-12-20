@@ -1126,7 +1126,7 @@ internal sealed class BinderDriver
                     $"FUNCTION-ID '{u.WrittenName}': the RETURNING phrase shall be specified in a function {(u.IsPrototype ? "prototype" : "definition")} "
                     + "(" + edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ") — the function cannot deliver a result without it");
                 // Every activation of the function is this refusal's cascade (UdfBinder.UdfActivate).
-                edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.FunctionDefinition, u.ExternalizedName);
+                edition.NoteEntryRefusalReported(u);
             }
             // No duplicate report keys on the WORD or cites §2023:8.4.6.6,
             // which is the scope of function-prototype-NAMES and says nothing about uniqueness — a real

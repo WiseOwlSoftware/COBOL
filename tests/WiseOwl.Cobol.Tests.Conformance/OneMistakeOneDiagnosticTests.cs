@@ -102,6 +102,45 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, 2023, "COBOL5962");
     }
 
+    /// <summary>The cascade belongs to the refused DECLARATION, not to its spelling: a second program of the group that names the same
+    /// word with no REPOSITORY entry of its own resolves it in its own scope (§2023:8.4.6.4), where nothing declares it, so its
+    /// reference is a mistake of its own and is reported — one diagnostic for each of the two mistakes.</summary>
+    [Fact]
+    public void RefusedRepositoryClass_DoesNotSilenceTheSameWordInAnotherProgram()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. FIRSTPROG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS ORDER-ERROR.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       STOP RUN.
+                   END PROGRAM FIRSTPROG.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SECONDPROG.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   ERR-SECTION SECTION.
+                       USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+                   ERR-PARAGRAPH.
+                       DISPLAY "ERROR".
+                   END DECLARATIVES.
+                   MAIN-SECTION SECTION.
+                   MAIN-PARAGRAPH.
+                       STOP RUN.
+                   END PROGRAM SECONDPROG.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
+        Assert.False(ok);
+        Assert.Equal(2, errors.Count);
+        Assert.Single(errors, e => e.Contains("COBOL5962", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Contains("ORDER-ERROR", StringComparison.Ordinal) && !e.Contains("COBOL5962", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL2362", StringComparison.Ordinal));
+    }
+
     /// <summary>§2023:13.10.3 SR3 refuses a figurative constant other than ZERO as literal-1 of a constant entry (COBOL1547); the
     /// VALUE clause naming the constant is its cascade.</summary>
     [Fact]
@@ -485,13 +524,15 @@ public sealed class OneMistakeOneDiagnosticTests
 
     // ── kb/Work PB7464: an edition-gate message cites the rule, not the register's notes ───────────────────────────
 
-    /// <summary>WITH DEBUGGING MODE and USE FOR DEBUGGING are obsolete elements of COBOL-85 (§1985:p.XVII-86, obsolete list
-    /// item 18), so each draws the obsolete-element warning COBOL0903 (§1985:I.1.5.2.3), whose text cites the rule. The register's
-    /// notes on the construct — its version-change-reference row, how WiseOwl models it, the rows it accompanies — are not in it.</summary>
+    /// <summary>USE FOR DEBUGGING is an obsolete element of COBOL-85 (the Debug module, §1985:p.XVII-86 obsolete list item 18), so it
+    /// draws the obsolete-element warning COBOL0903 (§1985:I.1.5.2.3); WITH DEBUGGING MODE, the Nucleus module's switch for
+    /// debugging lines at 85 (§1985:VI.7.1 p1), is not obsolete until COBOL-2002 (§2002:G.2 item 2), where it draws COBOL0903 in
+    /// turn. Each warning's text cites the rule; the register's notes on the construct — its version-change-reference row, how
+    /// WiseOwl models it, the rows it accompanies — are not in it.</summary>
     [Fact]
     public void ObsoleteElementWarning_CitesTheRuleWithoutRegisterNotes()
     {
-        const string source = """
+        const string source85 = """
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. DBG.
                    ENVIRONMENT DIVISION.
@@ -506,11 +547,23 @@ public sealed class OneMistakeOneDiagnosticTests
                    P.
                        STOP RUN.
             """;
-        var (_, _, warnings) = EditionHarness.CompileFull(source, 85);
-        var obsolete = warnings.Where(w => w.Contains("COBOL0903", StringComparison.Ordinal)).ToList();
-        Assert.Equal(2, obsolete.Count);
-        Assert.Contains(obsolete, w => w.Contains("§1985:XV.2.1.2", StringComparison.Ordinal));
+        const string source2002 = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. DBG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        string at85 = Assert.Single(ObsoleteWarnings(source85, 85));
+        Assert.Contains("§1985:XV.2.1.2", at85, StringComparison.Ordinal);
+        string at2002 = Assert.Single(ObsoleteWarnings(source2002, 2002));
+        Assert.Contains("§2002:G.2 item 2", at2002, StringComparison.Ordinal);
         foreach (string tag in new[] { "VCR", "modeled at", "companion of", "REMOVED", "row 7." })
-            Assert.DoesNotContain(obsolete, w => w.Contains(tag, StringComparison.Ordinal));
+            Assert.DoesNotContain(tag, at85 + at2002, StringComparison.Ordinal);
+
+        static List<string> ObsoleteWarnings(string source, int edition) =>
+            [.. EditionHarness.CompileFull(source, edition).Warnings.Where(w => w.Contains("COBOL0903", StringComparison.Ordinal))];
     }
 }

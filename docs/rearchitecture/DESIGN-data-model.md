@@ -767,6 +767,24 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
+- ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration the binder
+  refuses is reported once, where it is written, and nothing that depends on it reports again; a dependent that goes quiet
+  must still be answered for, so the statement funnel's internal-error net (COBOL2362) fires on any refusal no rule reported.
+  - *The description face* — what later rules read off the declaration itself. A refused data description binds the
+    recovery profile (`PicInfo.IsRecovery`), which no rule reads as a description (above); `Table16Operand.IsRefused` is that
+    flag seen from Table 16, not a second record.
+  - *The reference face* — what a reference to the declaration answers. ONE ledger on `EditionContext`, keyed by the
+    declaration's IDENTITY (reference equality): `NoteEntryRefusalReported(entry)` at the one site that reports the refusal,
+    and `NoteCauseReportedAtEntry(entries)` at a reference, which goes quiet (and counts as an error recorded for its
+    statement) only when the ledger holds one of the declarations the reference's name resolves to; `IsEntryRefusalReported`
+    asks without recording, for a probe. A name is never the key: the name table resolves the written word to its
+    declarations in the reference's scope (the data items a qualifier names, the constant entries of a constant-name, the
+    REPOSITORY entry of the class-, interface-, program- or function-specifier in force, the `BoundUnit` a function
+    signature is read from, the declined SCREEN SECTION), so a refused declaration in one source element never silences a
+    reference to another declaration of the same spelling. The entries: a `DataItem` (a REDEFINES or RENAMES entry, a leaf
+    whose entry was refused, a subject whose SAME AS or TYPE composition was refused), a `DeclaredConstant`, a REPOSITORY entry
+    (refused by its AS literal, §2023:12.3.8.3 SR2, or answered by no provider, REPO-1), a function `BoundUnit` without
+    RETURNING (§2023:14.2.2 SR3), the declined SCREEN SECTION and a refused property method.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 

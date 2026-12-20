@@ -115,20 +115,25 @@ public sealed class EditionContextTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>a cascade answers "reported earlier" only for a refusal the ledger holds, by kind and word, so a
-    /// caller that wrongly claims it leaves <see cref="EditionContext.ErrorsRecorded"/> at zero and the backstop of
-    /// <see cref="EditionContext.NoteRefusal"/> still fires.</summary>
+    /// <summary>A reference answers "reported earlier" only for a declaration the refusal ledger holds, by identity: a caller that
+    /// wrongly claims it leaves <see cref="EditionContext.ErrorsRecorded"/> at zero and the backstop of
+    /// <see cref="EditionContext.NoteRefusal"/> still fires; an equal-looking but distinct declaration is not on the ledger.</summary>
     [Fact]
-    public void NoteCauseReportedEarlier_AnswersOnlyForARefusalTheLedgerHolds()
+    public void NoteCauseReportedAtEntry_AnswersOnlyForADeclarationTheLedgerHolds()
     {
         var ed = new EditionContext(2023);
-        Assert.False(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Program, "P"));
+        var refused = new object();
+        Assert.False(ed.NoteCauseReportedAtEntry(refused));
+        Assert.False(ed.NoteCauseReportedAtEntry((object?)null));
         Assert.Equal(0, ed.ErrorsRecorded);
 
-        ed.NoteDeclarationRefusalReported(RefusedDeclarationKind.Program, "p");
-        Assert.True(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Program, "P"));   // a user-defined word folds case
+        ed.NoteEntryRefusalReported(refused);
+        Assert.True(ed.IsEntryRefusalReported(refused));
+        Assert.Equal(0, ed.ErrorsRecorded);   // a probe's question records nothing
+        Assert.True(ed.NoteCauseReportedAtEntry(refused));
         Assert.Equal(1, ed.ErrorsRecorded);
-        Assert.False(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, "P"));   // the kind is part of the key
-        Assert.Equal(1, ed.ErrorsRecorded);
+        Assert.False(ed.NoteCauseReportedAtEntry(new object()));   // another declaration of the same shape
+        Assert.True(ed.NoteCauseReportedAtEntry([new object(), refused]));   // any of the declarations a name resolves to
+        Assert.Equal(2, ed.ErrorsRecorded);
     }
 }
