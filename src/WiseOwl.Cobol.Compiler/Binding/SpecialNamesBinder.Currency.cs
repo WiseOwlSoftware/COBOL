@@ -86,6 +86,9 @@ public sealed partial class SpecialNamesBinder
             // `int.TryParse || decimal.TryParse` answered "not numeric" for a 30- or 31-digit numeric literal (beyond
             // decimal's range), which then fell into the alphanumeric path and was refused under the wrong rule. A
             // §2023:8.8.3 concatenation expression is "equivalent to a literal" (§2023:8.8.3.3 GR3), never one in hexadecimal format.
+            // A literal whose format the edition lacks is refused once, by its format gate, and has no class a rule of the
+            // clause may judge (kb/Work PB7431): the clause names no currency string.
+            if (!LiteralScreen.EditionHasFormat(lit.GetText(), Edition.Edition)) return null;
             bool hex = nn?.concatenationExpression() is null && CobolLiteral.IsHexadecimalFormat(lit.GetText());
             var cls = OperandLiteralClass(lit);
             what = nn?.figurativeConstant() is not null ? "a figurative constant"

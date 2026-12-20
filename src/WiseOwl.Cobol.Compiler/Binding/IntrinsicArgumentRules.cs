@@ -532,6 +532,8 @@ internal static partial class IntrinsicArgumentRules
         // class-closed slot of an SR1 context (an INITIALIZE MOVE-form category, a non-slot formal) rejects it.
         BoundPredefinedNull => [CobolClass.Pointer],
         BoundFigurative => [],                                   // an unmodelled kind screens as before: fail open
+        // A literal its edition gate refuses has no class a rule may judge (kb/Work PB7431): the empty set, which fails open.
+        BoundStringLiteral { IsRefused: true } or BoundAllLiteral { IsRefused: true } => [],
         BoundAllLiteral all => ClassOfCategory(all.Category) is { } ac ? [ac] : [],
         _ => ClassOf1(op) is { } c ? [c] : [],
     };
@@ -546,6 +548,7 @@ internal static partial class IntrinsicArgumentRules
         // boolean screen REJECT `FUNCTION INTEGER-OF-BOOLEAN(B"00000101")` — legal source, written in
         // `2002/intrinsics_boolean_conv` and in a spec-derived unit test. A screen is only as good as its
         // classifier, and a classifier that flattens a category is how a correct rule rejects a correct program.
+        BoundStringLiteral { IsRefused: true } => null,   // a literal its edition gate refuses (kb/Work PB7431)
         BoundStringLiteral sl => ClassOfCategory(sl.Category) ?? CobolClass.Alphanumeric,
         BoundNumericLiteral => CobolClass.Numeric,
         BoundFieldOperand f => ClassOfPlace(f.Place),

@@ -879,7 +879,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool formatFn = sig.Name is "FORMATTED-CURRENT-DATE" or "FORMATTED-DATE" or "FORMATTED-DATETIME" or "FORMATTED-TIME"
                 or "INTEGER-OF-FORMATTED-DATE" or "SECONDS-FROM-FORMATTED-TIME" or "TEST-FORMATTED-DATETIME";
         if (formatFn && args.Count > 0 && args[0] is BoundAllLiteral allFmt)
-            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = OperandCategory(allFmt) ?? PicCategory.Alphanumeric };
+            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused };
         if (args.Count > 0 && args[0] is not BoundStringLiteral && formatFn)
             ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a literal date/time format "
                 + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"

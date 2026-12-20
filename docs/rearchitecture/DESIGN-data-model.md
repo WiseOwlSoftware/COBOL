@@ -786,6 +786,21 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
   DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
   `EditionContext.GateRefuses`.
+
+  **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
+  literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
+  (`LiteralScreen.GateFormat`, COBOL0900) is its one report. The mechanism is the description's, one level out.
+  - **Bound operands.** A bound literal built from a written one carries `IsRefused`
+    (`BoundStringLiteral.IsRefused`, `BoundAllLiteral.IsRefused`), set by its one constructor (`ConcatFolder.StringLiteral`,
+    `ConcatFolder.AllLiteral`) from `LiteralScreen.EditionHasClass`. The operand classifiers answer "not statically
+    decidable" for it, as they do for a recovery profile: `IntrinsicResultType.OperandCategory` null,
+    `IntrinsicArgumentRules.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
+    serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
+    INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
+    program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.
+  - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `CheckValueLiteralClassesPass`)
+    and the SPECIAL-NAMES operands (CLASS, ALPHABET, literal-9, CURRENCY) ask `LiteralScreen.EditionHasFormat`, which
+    looks through `ALL`, and stand down.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 
