@@ -333,6 +333,14 @@ internal sealed class BinderDriver
             // a METHOD's own declaratives emit the same __IoCheck
             || classes.Any(c => (c.Bound.Methods ?? []).Concat(c.FactoryBound.Methods ?? []).Any(m => m.Declaratives.Count > 0));
 
+        // ⛔ THE DESCRIPTION FACE'S NET (DESIGN-data-model.md §2.7): a refused description (PicInfo.IsRecovery) makes every rule that
+        // would judge it stand down, which is sound only because its refusal was REPORTED where it is written. A group that recorded
+        // no error and still holds one would compile a placeholder as if the program had declared it, so the compile fails under the
+        // internal-error net COBOL2362 instead, as a refusal node bound with no report does (EditionContext.NoteRefusal).
+        if (!edition.HasErrors
+            && ctx.AllBinders().SelectMany(static d => d.ClauseResolutionForest()).FirstOrDefault(static i => i.Pic is { IsRecovery: true }) is { } unreported)
+            edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage($"the data description of '{unreported.DisplayName}'"));
+
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, elements, sources, groupClasses, session.Binders, external, edition, compileInputs, publishAs);
         // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1): the entry units always, and
