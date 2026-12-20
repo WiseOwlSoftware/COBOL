@@ -661,8 +661,12 @@ class _Tree:
         self.sign_position: list[str | None] = [None] * n
         self.is_global = [False] * n
         self.synchronized = [False] * n
+        self.typed_group = [False] * n
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
+            # A bit or national group, or a group within one (§2002:13.14.3 GR1, GR2 imply the GROUP-USAGE of its
+            # container), "is treated as though it were an elementary data item" (§2002:13.16.27.3 GR1b, GR2b).
+            self.typed_group[i] = bool(self.kids[i]) and (e.group_usage is not None or (p is not None and self.typed_group[p]))
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
             self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
@@ -1175,8 +1179,10 @@ class _StorageFlow:
         return out
 
     def is_group(self, op: _Operand) -> bool:
-        """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)?"""
-        return any(self.tree.is_group(i) or (self.tree.entries[i].level == 66 and len(self.tree.renamed_span(i) or []) > 1)
+        """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)? A bit
+        or national group is not one here: a statement treats it as an elementary item of its class (§2002:13.16.27.3
+        GR1b, GR2b), so a MOVE to or from it converts, and its items sit where the standard places them."""
+        return any((self.tree.is_group(i) and not self.tree.typed_group[i]) or (self.tree.entries[i].level == 66 and len(self.tree.renamed_span(i) or []) > 1)
                    for i in self._named(op))
 
     def value_read(self, op: _Operand) -> tuple[int, str] | None:

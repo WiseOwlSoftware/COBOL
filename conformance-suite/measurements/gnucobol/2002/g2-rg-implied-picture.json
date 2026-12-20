@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: handling of national literal is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: handling of national literal is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:8.3.1.2.4.1"}

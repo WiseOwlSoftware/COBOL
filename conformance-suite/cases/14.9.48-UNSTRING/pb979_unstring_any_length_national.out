@@ -1,4 +1,4 @@
-NAT  [AB ] 012 000 [XYZ ] [ ]
+NAT  TEXT OK 012 000
 DLM  [PQ  ] [,     ] 02
 SIZE [PQ,R] [STUVW ]
 ARGS [STUVW ] [PQ,R]

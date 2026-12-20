@@ -899,6 +899,20 @@ def case_storage_a_computational_item_written_only_by_its_own_description(expect
                  ["B", "BR", "P"])
 
 
+def case_storage_a_bit_group_is_an_elementary_item(expect):
+    # §2002:13.16.27.3 GR1b: a bit group "is treated as though it were an elementary data item of usage bit"; its
+    # items sit at the bit positions §2002:8.5.1.5.3 gives, and a group within it is a bit group too (§2002:13.14.3
+    # GR1). A MOVE to or from it is a boolean move, not one of characters. An alphanumeric group of bit items is not.
+    data = ["       01 WG GROUP-USAGE BIT.", "          05 WA PIC 1(3).", "          05 WS.",
+            "             10 WC PIC 1(5).", "       01 T8 PIC 1(8) USAGE BIT.", "       01 AG.",
+            "          05 AA PIC 1(3) USAGE BIT.", "          05 AB PIC 1(5) USAGE BIT."]
+    expect.equal("a literal moved to the bit group, its items and the group read",
+                 _storage(data, 'MOVE B"101" TO WG', 'IF WA = B"101" AND WC = B"00000" DISPLAY "OK".',
+                          "MOVE WG TO T8", 'MOVE T8 TO WS', 'IF T8 = WG DISPLAY "OK".'), [])
+    expect.equal("an alphanumeric group of bit items written as characters",
+                 _storage(data, 'MOVE "AB" TO AG', 'IF AA = B"101" DISPLAY "OK".'), [("AA", READ)])
+
+
 def case_storage_bytes_flow_out_of_a_representation(expect):
     # R2-1: §1985:VI.6.19.4 GR5 moves a group's bytes with no conversion, so the receiver holds the implementor's
     # representation of the items the sender holds, whatever its own description.

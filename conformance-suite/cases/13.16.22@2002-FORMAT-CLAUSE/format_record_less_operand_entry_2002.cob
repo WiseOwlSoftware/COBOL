@@ -13,7 +13,8 @@
 *> phrase, an implicit data description entry that describes the literal". GR3 then formats the elementary data description entries of the selected entry and GR11
 *> restores them "when read with the same FORMAT clause". F has no record description entry, so each statement's operand is the entry: a subordinate group of a
 *> record (O-GRP, whose first two bytes lie outside it), an elementary binary item, an alphanumeric literal (PIC X(7)) and a national literal (PIC N(3)) are written
-*> and read back through four different entries of one file. Why it can fail: the file refused as having nothing to format, one entry used for every statement, an
+*> and read back through four different entries of one file. FORMAT BIT DATA: no item is of usage bit, so GR7 transfers each as it is
+*> and every comparison is exact (the CHARACTER NUMERIC form's bytes are the implementor's). Why it can fail: the file refused as having nothing to format, one entry used for every statement, an
 *> entry laid out from its record's first byte and not its own, or a literal's implicit entry not described.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMTRL02.
@@ -24,7 +25,7 @@ FILE-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 FD F RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
-    FORMAT CHARACTER NUMERIC DATA.
+    FORMAT BIT DATA.
 WORKING-STORAGE SECTION.
 01 WS-OUT.
     05 FILLER   PIC X(2) VALUE "ZZ".
