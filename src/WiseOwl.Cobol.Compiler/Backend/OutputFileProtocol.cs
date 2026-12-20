@@ -53,8 +53,9 @@ internal static class OutputFileProtocol
             {
                 if (attempt == Attempts)
                     throw new IOException(
-                        $"cannot replace '{target}': it stayed in use by another process through {Attempts} attempts "
-                        + $"{RetryDelay.TotalMilliseconds} ms apart ({e.Message}); the new build is not written", e);
+                        $"cannot replace '{target}': the host refused it through {Attempts} attempts "
+                        + $"{RetryDelay.TotalMilliseconds} ms apart ({e.Message}; another process holds it open, or it is "
+                        + "read-only); the new build is not written", e);
                 Thread.Sleep(RetryDelay);
             }
         }
