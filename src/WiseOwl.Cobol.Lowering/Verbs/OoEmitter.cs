@@ -442,6 +442,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var instSelf = new ModuleType(cls.Symbol.ClrName);
         var instExtras = new List<EmitMember>(Adapters(members, cls.Symbol, instSelf, cls.Symbol));
         foreach (var c in implementedHere) instExtras.AddRange(Adapters(members, cls.Symbol, instSelf, c));
+        instExtras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, instSelf, factory: false));   // §2002:11.2.2 SR7: one name, two inherited prototypes
         // §2023:16.2.2.2 GR1 — FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
         // BASE's object interface has one (§2023:16.1: "This use is not required").
@@ -488,6 +489,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
         };
+        extras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, new ModuleType(cls.Symbol.FactoryClrName), factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
         // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory —
         // or through SELF in an inherited factory method — creates the RUNTIME factory's class. The generated
@@ -619,7 +621,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Distinct().ToList();
             var members = new EmitBuilder();
             using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
-            List<EmitMember> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(c => Adapters(members, cls, new ModuleType(type), c))];
+            var self = new ModuleType(factory ? NamingConvention.FactoryClassName(type) : type);
+            List<EmitMember> adapterExtras = [.. factory ? [] : implementedHere.SelectMany(c => Adapters(members, cls, self, c)),
+                .. ClassInterfaceAdapters(members, cls, k + 1, self, factory)];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
             // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
             StaticConstructorDecl? typeInitializer = factory && copied.CopyOf is { } imported ? CopiedDefinitionCheck(members, imported) : null;

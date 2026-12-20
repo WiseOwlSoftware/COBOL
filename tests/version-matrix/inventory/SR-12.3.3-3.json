@@ -3,7 +3,7 @@
  "rule-digest": "70150cfa6e5a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs",
- "test-ref": "conformance-test:OoEnvironmentPlacementTests.EnvironmentPlacement_FollowsTheOneTable",
+ "test-ref": "conformance-test:OoEnvironmentPlacementTests.EnvironmentPlacement_FollowsTheOneTable; conformance:cases/12.3-Configuration-section/SR-12_3_3-3",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB813: SOURCE-COMPUTER / OBJECT-COMPUTER / REPOSITORY in a factory or instance definition is COBOL2644 (both arms).",
  "restricts": "yes",

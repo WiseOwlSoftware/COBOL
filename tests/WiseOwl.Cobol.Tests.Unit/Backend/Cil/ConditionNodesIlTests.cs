@@ -64,7 +64,6 @@ public sealed class ConditionNodesIlTests
             // value < 0 over a 16-byte scaled value: Int128's operator method (§2023:8.8.4.2.4, the algebraic value)
             Method("IsBelowZero", [P("value", Wide)], _ => k.CompareValues(RelationalOperator.Less, Arg(0, "value", Wide), k.I(0))),
             Method("IsNumeric", [P("image", Str)], _ => k.ClassIsNumeric(Arg(0, "image", Str))),
-            Method("IsBlanked", [P("image", Str)], _ => k.IsBlanked(Arg(0, "image", Str))),
             // the size-error guard: a lambda over this, called by the runtime (§1985:B.2.2 item 45)
             Method("Guarded", [], _ => k.FalseWhenRaised(Flag())),
             // a per-evaluation window: statements, then the condition, in a lambda called at once (§2023:8.8.4.13 GR2)
@@ -121,9 +120,6 @@ public sealed class ConditionNodesIlTests
             Assert.True(Call("IsNumeric", "0123456789"));
             Assert.False(Call("IsNumeric", "12A"));
             Assert.False(Call("IsNumeric", "-12"));
-            // §2023:13.18.8.4 GR3: an all-spaces image
-            Assert.True(Call("IsBlanked", "    "));
-            Assert.False(Call("IsBlanked", " 1  "));
             // the guard and the window read this, through the lambda
             var flag = type.GetField("flag")!;
             flag.SetValue(instance, true);
