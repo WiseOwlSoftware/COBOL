@@ -259,6 +259,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     private string? ProgramAddressLiteral(ProgramNameOperand literal1, string site)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
+        if (fault == ProgramNameFault.RefusedLiteral) return null;   // the literal's gate reported it (kb/Work PB7431)
         if (fault != ProgramNameFault.None)
         {
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -57,6 +58,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         ValueSubject subject)
     {
         if (pic.Category is not PicCategory.NumericEdited) return;
+        // A literal whose format the edition lacks has no class to conform (kb/Work PB7431).
+        if (!LiteralScreen.EditionHasFormat(raw, binder.Edition.Edition)) return;
         LiteralClass? lit = CobolLiteral.ClassOf(raw);
         LiteralClass? allLit = CobolLiteral.AllLiteralRaw(raw) is { } allRaw ? CobolLiteral.ClassOf(allRaw) : null;
         bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;

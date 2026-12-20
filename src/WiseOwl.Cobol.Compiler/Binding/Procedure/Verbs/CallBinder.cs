@@ -152,6 +152,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // The AS NESTED callee's bound formals (§2023:14.9.4.3 SR15 sentence 2 enforced here:
         // the name shall be a directly-contained or visible-COMMON program; the flag is bound and kept, so
         // ProgramTable never resolves ANY outermost program at run time).
+        // A program-name literal its edition gate refuses (a national or boolean literal below COBOL-2002) is the statement's
+        // one report: the CALL binds quietly, as a statement its own gate refuses does (kb/Work PB7431).
+        if (literal1 is { Operand: BoundStringLiteral { IsRefused: true } }) return new BoundNop();
         if (asNested && literal1 is { } asLit)
         {
             // The name is read and FORMED by the ONE program-name-literal reader, exactly as the target below is,

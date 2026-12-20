@@ -896,7 +896,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// own: a facility statement below its introduction (<see cref="BindIntroducedAt"/>; a not-yet-introduced construct is an error on both axes),
     /// ENTER from its removal (<see cref="BindEnter"/>; a removed construct only warns under <c>--permissive</c>, where the binder still refuses it)
     /// and the message-tag operand screen (<see cref="NamesGatedMessageTag(Core.StatementContext)"/>).</summary>
-    private bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Ctx.Edition.Edition, construct) is not null;
+    private bool GateRefuses(string construct) => Ctx.Edition.GateRefuses(construct);
 
     /// <summary>COMMIT / ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36): §2023:14.9.7.3/§2023:14.9.36.3 SR1 rejects the
     /// statement in a RECURSIVE source element at bind (a function and a method are ALWAYS recursive, §2023:8.6.6), and the

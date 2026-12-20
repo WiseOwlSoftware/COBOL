@@ -138,7 +138,7 @@ public enum Usage
     ProgramPointer,
     /// <summary>USAGE FUNCTION-POINTER (ISO §2023:13.18.60) — recognized, STAGED LOUD (P10 Step 7): function
     /// prototypes are the P13 repository work; ParseUsage rejects with the named 0899-band descriptor and the
-    /// member exists so the 2014 introduction gate (UsageConstructId) still fires below 2014.</summary>
+    /// member exists so the 2014 introduction gate (DataDescriptionGates.Of) still fires below 2014.</summary>
     FunctionPointer,
     /// <summary>USAGE MESSAGE-TAG (ISO §2023:13.18.60.4 GR9; COBOL-2023, Annex E.2 item 25) — LIVE: the
     /// message-tag carrier (<see cref="PicCategory.MessageTag"/>), the data-item half of the asynchronous messaging
@@ -406,8 +406,16 @@ public sealed record PicInfo(
     /// analysis of anything, so a LATER screen must not read it as one: the §2023:13.18.60.4 GR1 inheritance pass
     /// skips its usage × picture screen on a recovery profile, because the written-clause path never reached
     /// that screen either (<c>PictureAnalyzer.Analyze</c> returns Recovery before it) and the two arms of one
-    /// rule must agree.</summary>
+    /// rule must agree. A description is refused by a syntax rule or by its edition gate
+    /// (<see cref="RefusingGate"/>); both bind this one profile.</summary>
     public bool IsRecovery { get; init; }
+
+    /// <summary>The construct whose edition gate refused this description (<see cref="RefusedByGate(PicInfo, string)"/>), or
+    /// null. Below the edition that introduced a data construct — a national or boolean PICTURE, the floating-point edited
+    /// PICTURE, a 2002 usage — the construct is no description of the targeted edition, so the description binds as a
+    /// refused one (kb/Work PB7430), and <see cref="ConstructId"/> answers this name so the introduction gate still reports
+    /// it. Neither compared nor keyed: no program that compiles holds one.</summary>
+    public string? RefusingGate { get; init; }
 
     /// <summary>⛔ THE 'S' A COBOL-85 BLANK WHEN ZERO PROMOTION TAKES OUT OF THE PROFILE. At --std 85 a
     /// signed numeric PICTURE written with BLANK WHEN ZERO is "considered to be numeric edited" (§1985:VI.5.4.4 GR2), so
@@ -542,7 +550,8 @@ public sealed record PicInfo(
     /// key compiled into the program renders) or <c>StrongTypeModel.NotEssentialProfileMembers</c>, and
     /// this derived fact is neither compared nor keyed.</summary>
     public string? ConstructId() =>
-        IsFloatEdited ? Constructs.PicExternalFloat2002
+        RefusingGate is { } gate ? gate
+        : IsFloatEdited ? Constructs.PicExternalFloat2002
         : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
         : null;
 
@@ -1285,6 +1294,18 @@ public sealed record PicInfo(
     public static PicInfo Recovery(int length = 1) =>
         new(PicCategory.Alphanumeric, Usage.Display, Length: Math.Max(1, length), Digits: 0, Scale: 0, Signed: false)
         { IsRecovery = true };
+
+    /// <summary>The profile of a description its edition gate refuses (<see cref="RefusingGate"/>; kb/Work PB7430): the
+    /// analysed profile <paramref name="analysed"/>, marked refused, so every later screen reads it as no category and no
+    /// size (<see cref="IsRecovery"/>, <see cref="AnalyzedCategory"/>) while the statements that dispatch on its kind — a
+    /// pointer, an object reference — still bind it as one. It names the construct <paramref name="construct"/> whose
+    /// introduction gate (COBOL0900, <c>VersionConformancePass.GateDataItem</c>) is the description's one report.</summary>
+    public static PicInfo RefusedByGate(PicInfo analysed, string construct) =>
+        analysed with { IsRecovery = true, RefusingGate = construct };
+
+    /// <summary>The <see cref="Recovery"/> shape for a description its edition gate refuses before any profile could be
+    /// analysed (a floating-point edited PICTURE below COBOL-2002, whose shape is not checked).</summary>
+    public static PicInfo RefusedByGate(int length, string construct) => Recovery(length) with { RefusingGate = construct };
 
     /// <summary>A USAGE MESSAGE-TAG item's representation (ISO §2023:13.18.60.4 GR9; PICTURE-less per §2023:13.16.3 SR8 — the
     /// <see cref="FunctionPointerItem"/> synthesis pattern). Occupies NO character positions of its own: the item is the

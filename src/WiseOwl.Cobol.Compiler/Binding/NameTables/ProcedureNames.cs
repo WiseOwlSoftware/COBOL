@@ -83,7 +83,9 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// paragraph of the CONTAINING section (§2023:8.4.2.2.1 SR6, valid while that section declares it once: §2023:8.4.2.2.3 SR7,
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
-    /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section".</summary>
+    /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section" — save that a
+    /// nonunique name whose every candidate is a paragraph of ONE section is SR7's duplicate wherever the reference stands
+    /// (<see cref="SoleSectionDeclaring"/>).</summary>
     internal ProcedureIdentification? ProcedureNamed(ParserRuleContext written, ProcedureSite site)
     {
         if (ProcedureWords(written) is not var (head, qualifier)) return null;
@@ -104,10 +106,29 @@ internal sealed class ProcedureNames(ElementEntries entries)
         int candidates = scope.Paragraphs.CountOf(name) + scope.Sections.CountOf(name);
         if (candidates == 0) return null;
         if (candidates > 1)
-            return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, head,
-                scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
+            return SoleSectionDeclaring(scope, name) is { } only
+                ? new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, scope.Paragraphs.Definitions(name), [], only))
+                : new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, head,
+                    scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
         if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
         return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, entries.EntryOf(named)) : null;
+    }
+
+    /// <summary>The one section that declares EVERY candidate of an unqualified, nonunique <paramref name="name"/>, or null. When
+    /// no section-name carries the spelling and all its paragraphs lie in one section, the reference — from wherever it is
+    /// written — breaks §2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6), "If explicitly referenced, a paragraph-name shall not be
+    /// duplicated within a section": the rule is conditioned on the reference, not on where it stands, and no qualifier
+    /// repairs it, since the only one a paragraph-name takes is the section-name every candidate shares (kb/Work PB7372).
+    /// Paragraphs spread over several sections, or a section of the same name, are the rule-1 case a qualifier can resolve.</summary>
+    private SectionInfo? SoleSectionDeclaring(ProcedureScope scope, CobolName name)
+    {
+        if (scope.Sections.CountOf(name) != 0) return null;
+        var paragraphs = scope.Paragraphs.Definitions(name);
+        foreach (var (section, inSection) in _sectionParagraphs)
+            if (inSection.CountOf(name) == paragraphs.Count
+                && paragraphs.All(p => inSection.Definitions(name).Contains(p)))
+                return section;
+        return null;
     }
 
     /// <summary>The paragraph <c>name IN q</c> denotes (§2023:8.4.2.2.2 format 4): the paragraphs named <paramref name="name"/> in every

@@ -252,7 +252,9 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
             : t.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
             : t.dataReference() is { } d ? host.Expr.FieldOperand(d)
             : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");
-        if (op is not BoundOperandError && !IntrinsicResultType.IsIntegerOperand(op))
+        // A count whose description was refused at its entry has no category to ask SR2 of (kb/Work PB7383).
+        if (op is not BoundOperandError and not BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true }
+            && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "
                 + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — an integer data item, an integer literal, or an "

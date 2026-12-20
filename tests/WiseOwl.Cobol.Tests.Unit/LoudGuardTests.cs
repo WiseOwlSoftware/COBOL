@@ -92,17 +92,24 @@ public sealed class LoudGuardTests
 
     /// <summary>The floating-point numeric-edited PICTURE symbol E (ISO §2023:13.18.40.4 GR13b) — LIVE since data-model
     /// design D21. Its introduction gate (COBOL0900 below 2002) is the post-bind
-    /// <c>VersionConformancePass</c> GateData enumerator's (<c>PicInfo.ConstructId</c> keys on <c>IsFloatEdited</c>),
-    /// so <c>Analyze</c> at 85 emits NO picture-layer diagnostic — it classifies the form; the 0900 firing is verified
-    /// in <c>RepositoryPrototypeEditionTests</c> + the version matrix.</summary>
+    /// <c>VersionConformancePass</c> GateData enumerator's, so <c>Analyze</c> at 85 emits NO picture-layer diagnostic. Below
+    /// 2002 the form is no PICTURE of the edition, so none of its shape rules is asked (a malformed exponent is silent too)
+    /// and the description binds as a refused one naming its gate, which <c>PicInfo.ConstructId</c> answers (kb/Work PB7430);
+    /// from 2002 the form is classified. The 0900 firing is verified in <c>EditionGateAloneTests</c> + the version matrix.</summary>
     [Fact]
-    public void Analyze_FloatEdited_At85_ClassifiesSilently()
+    public void Analyze_FloatEdited_At85_IsRefusedByItsGateSilently()
     {
-        var ed = Ed(85);
-        var pic = PictureAnalyzer.Analyze("+9.99E+99", Usage.Display, ed, "data item 'T'");
-        Assert.False(ed.HasErrors, "the 0900 is GateData's (14g.5) — Analyze is silent at the picture layer below 2002");
-        Assert.True(pic.IsFloatEdited);
-        Assert.Equal(PicCategory.NumericEdited, pic.Category);
+        foreach (string picture in (string[])["+9.99E+99", "+9.99E99"])
+        {
+            var ed = Ed(85);
+            var pic = PictureAnalyzer.Analyze(picture, Usage.Display, ed, "data item 'T'");
+            Assert.False(ed.HasErrors, "the 0900 is GateData's (14g.5) — Analyze is silent at the picture layer below 2002");
+            Assert.True(pic.IsRecovery);
+            Assert.Equal(WiseOwl.Cobol.Editions.Constructs.PicExternalFloat2002, pic.ConstructId());
+        }
+        var at2002 = PictureAnalyzer.Analyze("+9.99E+99", Usage.Display, Ed(2002), "data item 'T'");
+        Assert.True(at2002.IsFloatEdited);
+        Assert.Equal(PicCategory.NumericEdited, at2002.Category);
     }
 
     /// <summary>NATIONAL-EDITED (ISO §2023:13.18.40.4 GR10 / §2023:8.5.2.11) — LIVE. Like the
