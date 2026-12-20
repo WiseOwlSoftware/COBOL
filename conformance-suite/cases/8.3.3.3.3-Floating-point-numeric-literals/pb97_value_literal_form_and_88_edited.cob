@@ -4,6 +4,7 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15]
 *> source-format: free
+*> portable: unverified
 *>---
       *> PB97 - the numeric VALUE literal's FORM and the numeric-edited condition-name. (1) A floating-point
       *> literal is a numeric literal (8.3.3.3.3) whose value is significand x 10^exponent (GR5): on a
