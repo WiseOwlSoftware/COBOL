@@ -198,7 +198,9 @@ internal static class OperandClassScreen
         };
     }
 
-    /// <summary>Every member: the answer for an operand whose class is not statically decidable, which every row admits.</summary>
+    /// <summary>Every member: the answer for an operand whose class is not statically decidable, which every row admits.
+    /// A rule that pairs the operand's class with something else (SET's §2023:14.9.39.3 SR3 and SR4) asks
+    /// <see cref="IsDecidable"/> first, since "every class" would otherwise read as "class index".</summary>
     private const OperandClasses Undecidable = OperandClasses.IntegerItem | OperandClasses.IndexDataItem
         | OperandClasses.NumericElementaryItem | OperandClasses.UnscaledIntegerItem | OperandClasses.MessageTagItem
         | OperandClasses.ObjectItem | OperandClasses.PointerItem | OperandClasses.OtherClassItem;
@@ -207,6 +209,10 @@ internal static class OperandClassScreen
     /// asks of the same classifier (the elements of a VALIDATE operand, §2023:14.9.50.4 GR2; a SEND operand that is "an
     /// integer data item").</summary>
     public static bool IsIn(Place p, OperandClasses classes) => (ClassesOf(p) & classes) != 0;
+
+    /// <summary>False when the class of <paramref name="p"/> is not statically decidable (a recovery profile, whose
+    /// description was refused at its entry): no rule about its class is asked of it.</summary>
+    public static bool IsDecidable(Place p) => ClassesOf(p) != Undecidable;
 
     /// <summary>True when <paramref name="p"/> is in a class <paramref name="pos"/> admits.</summary>
     public static bool Admits(OperandPosition pos, Place p) => IsIn(p, pos.Admits);

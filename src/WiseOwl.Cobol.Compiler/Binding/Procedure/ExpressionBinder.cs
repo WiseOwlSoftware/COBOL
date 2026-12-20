@@ -272,7 +272,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // National N"…" (§2023:8.3.3.5) / boolean B"…" (§2023:8.3.3.4) literals — LIVE (Phase 4a): the introduction
         // gate rides every occurrence (0900 below 2002); the length rule (COBOL0814) is LiteralScreen's, for
         // every class and position. The lexer already restricts a BOOLLIT's content to [01]+ (CobolLexer.g4).
-        if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal);
+        if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal, ctx.Edition);
         if (nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
         return null;
     }
@@ -287,10 +287,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (nn is null) return null;
         if (nn.concatenationExpression() is { } ce)
         {
-            var folded = ConcatFolder.Peek(ce, ctx.Data.LiteralEnv);
-            return new BoundStringLiteral(folded.Value) { Category = folded.Category };
+            return ConcatFolder.StringLiteral(ConcatFolder.Peek(ce, ctx.Data.LiteralEnv), ctx.Edition);
         }
-        return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal) : null;
+        return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal, ctx.Edition) : null;
     }
 
     /// <summary>A <c>literal</c> node as an operand: the non-numeric forms through the ONE
@@ -359,13 +358,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// VersionConformancePass parse arm on recognition, not this bind path.</summary>
     public BoundStringLiteral ConcatOperand(Core.ConcatenationExpressionContext ce)
     {
-        var folded = ConcatFolder.Fold(ce, ctx.Edition, ctx.Data.LiteralEnv);
-        return folded.Category switch
-        {
-            PicCategory.National => new BoundStringLiteral(folded.Value) { Category = PicCategory.National },
-            PicCategory.Boolean => new BoundStringLiteral(folded.Value) { Category = PicCategory.Boolean },
-            _ => new BoundStringLiteral(folded.Value),
-        };
+        return ConcatFolder.StringLiteral(ConcatFolder.Fold(ce, ctx.Edition, ctx.Data.LiteralEnv), ctx.Edition);
     }
 
     /// <summary>Bind a quoted literal (<see cref="QuotedLiteral"/>): its decoded value in its class's category
@@ -377,10 +370,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// own and LiteralScreen asks them of every literal token — never a binder funnel. A <c>B"…"</c> boolean
     /// literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the §2023:8.3.3.4.3 SR1 length rule is
     /// LiteralScreen's.</summary>
-    public static BoundStringLiteral QuotedLiteralOperand(QuotedLiteral literal) =>
+    public static BoundStringLiteral QuotedLiteralOperand(QuotedLiteral literal, EditionContext edition) =>
         // NationalLiteral2002 / BooleanLiteral2002 (the N"…" / B"…" literal introductions) are the literal token's format
         // gate, position-blind (LiteralScreen.GateFormat).
-        new(literal.Value) { Category = ConcatFolder.CategoryOf(literal.Class) };
+        ConcatFolder.StringLiteral(ConcatFolder.Folded.Of(literal), edition);
 
     /// <summary>Bind a figurative constant to a bound operand. <c>ALL "literal"</c> / <c>ALL X"…"</c> (a
     /// multi-character figurative, ISO §2023:8.3.3.6 Format 6) → <see cref="BoundAllLiteral"/>; <c>ALL ZEROS</c> etc.
@@ -402,7 +395,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // a §2023:8.8.3 concatenation expression, a constant-name — folds through the ONE reader, which
         // reports §2023:8.3.3.6.3 SR2 and the concatenation's §2023:8.8.3.2 rules.
         if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, ctx.Edition) is { } literal1)
-            return ConcatFolder.AllLiteral(literal1);
+            return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         // Format 7 — ALL symbolic-character-1 (§2023:8.3.3.6.2; §2023:12.3.7.4 GR11): the one-character
         // figurative the SYMBOLIC CHARACTERS clause defined, as the ALL literal of that character (§2023:8.3.3.6.4
         // GR10's "one or more of the character" IS the fill semantics BoundAllLiteral carries in every context).
@@ -602,8 +595,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             ? k.Category switch
             {
                 PicCategory.Numeric => NumericLiteralOperand(k.Text),
-                PicCategory.National => new BoundStringLiteral(k.Text) { Category = PicCategory.National },
-                PicCategory.Boolean => new BoundStringLiteral(k.Text) { Category = PicCategory.Boolean },
+                PicCategory.National or PicCategory.Boolean => ConcatFolder.StringLiteral(new(k.Category, k.Text), ctx.Edition),
                 _ => new BoundStringLiteral(k.Text),
             }
             : SymbolicOperand(alias.Symbolic!.Value);
@@ -1114,14 +1106,23 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
         // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character would).
+        // A constant-name whose entry yielded no value (reported at the entry) is a constant-name all the same, so the receiving
+        // position is a second mistake of its own, reported here rather than lost in the refused declaration's quiet
+        // reference (NameResolution; kb/Work PB7440).
+        if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord()?.GetText() is { } refusedWord
+            && ctx.Data.Symbols.Constants.IsRefusedConstantName(refusedWord))
+            return new(DiagnosticCatalog.ConstantAsReceiver.Code, ConstantReceiverMessage(WrittenSource.Of(dref)));
         if (LiteralAliasOf(dref) is { } alias)
             return new(DiagnosticCatalog.ConstantAsReceiver.Code, alias.Constant is not null
-                ? $"constant-name '{alias.Word}' shall not be specified as a receiving operand — it substitutes a literal "
-                    + "(ISO §2023:13.10.4 GR1)"
+                ? ConstantReceiverMessage(alias.Word)
                 : $"symbolic-character '{alias.Word}' shall not be specified as a receiving operand — it is a figurative "
                     + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}), and a literal is never a receiving operand");
         return null;
     }
+
+    /// <summary>The COBOL1548 wording for constant-name <paramref name="word"/> written as a receiving operand.</summary>
+    private static string ConstantReceiverMessage(string word) =>
+        $"constant-name '{word}' shall not be specified as a receiving operand — it substitutes a literal (ISO §2023:13.10.4 GR1)";
 
     /// <summary>The prohibitions decided by the RESOLVED place — the OCCURS DYNAMIC CAPACITY register and a
     /// CONSTANT RECORD's content.</summary>
@@ -1455,6 +1456,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         var quoted = QuotedLiteral.In(nn);
         if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)
         {
+            // Below COBOL-2002 the literal is no literal of the edition: its format gate (LiteralScreen.GateFormat) is its one
+            // report, and that refusal is carried into this value channel without a rule of its own; no rule about the
+            // operand it would be is asked (a refused literal, kb/Work PB7430, PB7431).
+            if (!LiteralScreen.EditionHasClass(other.Class, ctx.Edition.Edition))
+                return BoundFailure.Carry<BoundExprError>($"literal '{text}' in a numeric context", unbuilt: false);
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
                 + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");

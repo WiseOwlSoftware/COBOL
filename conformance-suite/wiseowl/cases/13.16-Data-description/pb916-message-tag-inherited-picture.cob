@@ -15,6 +15,8 @@
       *> fall-through arm was the float family for every picture-less usage without a verdict of its own.
       *> The refusal now names USAGE MESSAGE-TAG, at every edition (the SR8 screen is not edition-keyed; below 2023
       *> the entry also draws COBOL0900, pb916-message-tag-introduction).
+      *> Below COBOL-2023 USAGE MESSAGE-TAG is refused by its gate
+      *> (COBOL0900), alone (kb/Work PB7430).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB916MTP.
        DATA DIVISION.

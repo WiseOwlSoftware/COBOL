@@ -123,6 +123,10 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     {
         if (host.Expr.ResolveReceiving(dref) is not { } p)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+        // Below COBOL-2023 Format 16 is no statement of the edition: its gate, on the node, is its one report, and none of
+        // Format 16's own rules (SR33, SR34) is asked (the gate first and alone; kb/Work PB7430).
+        if (ctx.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.SetDynLengthSize2023))
+            return new BoundSetSize(p, host.Expr.BindIndexWindowExpr(amount), p.Item.DynMaxSize);
         if (!p.Item.IsDynamicLength)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,

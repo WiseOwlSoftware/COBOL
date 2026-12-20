@@ -315,6 +315,9 @@ internal static class IntrinsicResultType
     /// </summary>
     public static PicCategory? OperandCategory(BoundOperand op) => op switch
     {
+        // A literal its edition gate refuses has no category a rule may judge (kb/Work PB7431): "not statically decidable",
+        // as a recovery profile is.
+        BoundStringLiteral { IsRefused: true } or BoundAllLiteral { IsRefused: true } => null,
         BoundStringLiteral sl => sl.Category,
         BoundNumericLiteral => PicCategory.Numeric,
         BoundFieldOperand { Place: RefModPlace rmp } => rmp.Category,

@@ -213,7 +213,7 @@ internal static class ExpansionPlacementPass
             {
                 case ExpansionFileInspector.TargetFile.Skewed:
                     edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,
-                        $"the expansion assembly '{path}' for \"{externalized}\" is replaced: {why} (ISO §2023:8.13; DESIGN-external-repository §10.5)");
+                        $"the expansion assembly '{path}' for \"{externalized}\" is replaced: {why} (ISO §2023:8.13)");
                     break;
                 case ExpansionFileInspector.TargetFile.Foreign:
                     using (edition.At(origin.Entry))
@@ -239,7 +239,7 @@ internal static class ExpansionPlacementPass
                 + $"its {changed} changed since it was made, so it is not imported and this compilation makes the expansion. "
                 + (referencers.Count == 0 ? "No assembly of the search space references it."
                     : $"These were compiled against the earlier class and are its stale callers, to be recompiled: {string.Join(", ", referencers.Select(r => $"'{r}'"))}.")
-                + " (ISO §2023:9.3.12, §2023:8.13; DESIGN-external-repository §10.5)");
+                + " (ISO §2023:9.3.12, §2023:8.13)");
         }
 
         // REPO-2 (a warning) for a same-name, different-triple expansion that is merely elsewhere in the search space; COBOL2240 where it
@@ -251,7 +251,7 @@ internal static class ExpansionPlacementPass
             string what = $"the expansion \"{externalized}\" in '{other.From.AssemblyFile}' expands {other.Identity.DefinitionIdentity} USING "
                 + $"{string.Join(" ", other.Identity.ActualIdentities)}, which is not what this compilation's expansion of that name is: two classes "
                 + "with different actual parameters are not the same class instance and shall not have the same externalized object-class-name "
-                + "within a run unit (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §10.5)";
+                + "within a run unit (ISO §2023:9.3.12, §2023:9.3.13)";
             if (!shallNot) edition.Warning(DiagnosticCatalog.RepositoryEntryShadowedDiffers, what);
             else
                 edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
@@ -265,7 +265,7 @@ internal static class ExpansionPlacementPass
             edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
                 $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: the skeleton was compiled under another compile state than this "
                 + $"compilation's, so its expansion must be compiled apart under that state, in an assembly of its own; but {whyNotApart} "
-                + "(ISO §2023:9.3.12, §2023:12.3.8.4 GR5; DESIGN-external-repository §10.5)");
+                + "(ISO §2023:9.3.12, §2023:12.3.8.4 GR5)");
         }
 
         // The simple name of the assembly the class or interface a specifier names lives in, or null for a class the standard supplies: the

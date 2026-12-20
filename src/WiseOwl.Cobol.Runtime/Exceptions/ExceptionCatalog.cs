@@ -50,6 +50,10 @@ public static class ExceptionCatalog
     /// <summary>The level-1 name (§2023:14.6.13.1.1).</summary>
     public const string EcAll = "EC-ALL";
 
+    /// <summary>The edition that introduced exception-names (§2002:14.5.12.1): ANSI X3.23-1985 has none, so every name of the
+    /// catalog is introduced in this edition or a later one.</summary>
+    public const int ModelIntroducedIn = 2002;
+
     /// <summary>ISO §2023:13.18.34.4 GR6b 2's exception-name — <i>"the EC-I-O-LINAGE exception condition is set to
     /// exist"</i> (Table 13: Fatal). ⛔ It is the ONE EC-I-O level-3 name a rule NAMES OUTRIGHT rather than
     /// leaving to §2023:9.1.13.1's status→EC correspondence, which has no entry for it, so the connector that detects
@@ -120,9 +124,9 @@ public static class ExceptionCatalog
     private static Dictionary<string, EcInfo> Build()
     {
         var t = new Dictionary<string, EcInfo>(CobolNames.Comparer);
-        t[EcAll] = new EcInfo(EcAll, 1, null, EcFatality.Hierarchy, 2002);
+        t[EcAll] = new EcInfo(EcAll, 1, null, EcFatality.Hierarchy, ModelIntroducedIn);
         foreach (string l2 in Level2Names)
-            t[l2] = new EcInfo(l2, 2, null, EcFatality.Hierarchy, l2 is "EC-CONTINUE" or "EC-MCS" or "EC-EXTERNAL" ? 2023 : l2 is "EC-FUNCTION" ? 2014 : 2002);
+            t[l2] = new EcInfo(l2, 2, null, EcFatality.Hierarchy, l2 is "EC-CONTINUE" or "EC-MCS" or "EC-EXTERNAL" ? 2023 : l2 is "EC-FUNCTION" ? 2014 : ModelIntroducedIn);
 
         // Level-3 rows — ISO §2023:14.6.13.1.6 Table 13 in table order. IntroducedIn is the first edition whose own exception-name
         // list carries the name (§2002:14.5.12.1, §2014:14.6.12.1, §2023:14.6.13.1): 2002 = the EC model's
@@ -132,7 +136,7 @@ public static class ExceptionCatalog
         // EC-FLOW-APPLY-COMMIT/-COMMIT/-ROLLBACK, EC-CONTINUE-*, EC-EXTERNAL-*, EC-I-O-WARNING, EC-I-O-RECORD-CONTENT). The
         // IntroducedIn is observably inert where the enabling construct is itself edition-gated (a dynamic-capacity table
         // cannot exist below 2014 to overflow), but a written name is gated by it (ExceptionNameRule.Window).
-        void L3(string name, EcFatality f, int introduced = 2002) =>
+        void L3(string name, EcFatality f, int introduced = ModelIntroducedIn) =>
             t[name] = new EcInfo(name, 3, Level2OfName(name), f, introduced);
 
         L3("EC-ARGUMENT-FUNCTION", EcFatality.Fatal);

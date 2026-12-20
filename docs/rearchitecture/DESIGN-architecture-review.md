@@ -1432,8 +1432,9 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    hands to the one §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous`. `SymbolTable.ReenteredConstant` answers the re-entered
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found while building it: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
-   `EditionContext.NoteCauseReportedEarlier` (which counts an error recorded); the table now answers the fact
-   (`ProgramSpecifierLiteralRefused`, and `FunctionPrototypeReference.LiteralRefused` as before) and the four call sites in
+   the sink's refusal-ledger answer (which counts an error recorded); the table now answers the fact
+   (`LiteralRefusedProgramSpecifier`, and `FunctionPrototypeReference.Specifier`, the declarations a reference answers through on
+   the refusal ledger, DESIGN-data-model.md §2.7) and the four call sites in
    `CallBinder`, `SetAddressBinder` and `UdfBinder` ask the sink. And `PreBindConstants` folded a concatenation into an
    `EditionContext` of its own; `ConcatFolder.FoldOrNull` now makes that sink, outside the namespace. The rule is wider than
    the design's three members: no METHOD of `EditionContext` or `DiagnosticBag` is invoked (a property read is a fact), no sink is

@@ -351,16 +351,35 @@ public static class LiteralScreen
     /// alphanumeric), else null.</summary>
     private static string? FormatConstructOf(string raw) => CobolLiteral.ClassOf(raw) switch
     {
+        LiteralClass.Alphanumeric when CobolLiteral.IsHexadecimalFormat(raw) => Constructs.HexAlphanumericLiteral2002,
+        { } cls => FormatConstructOf(cls),
+        null => null,
+    };
+
+    /// <summary>The construct of every literal of class <paramref name="cls"/> when an edition may lack the class (national
+    /// and boolean literals, in either format), else null.</summary>
+    private static string? FormatConstructOf(LiteralClass cls) => cls switch
+    {
         LiteralClass.National => Constructs.NationalLiteral2002,
         LiteralClass.Boolean => Constructs.BooleanLiteral2002,
-        LiteralClass.Alphanumeric when CobolLiteral.IsHexadecimalFormat(raw) => Constructs.HexAlphanumericLiteral2002,
         _ => null,
     };
 
-    /// <summary>⛔ Does <paramref name="edition"/> have the FORMAT of the literal <paramref name="raw"/>? A literal
-    /// whose format it lacks is refused once, by <see cref="GateFormat"/>, and a rule written about literals of that format (a
-    /// VALUE clause's "a national literal may seed only ...") is a later edition's rule there, which a consumer does not ask.</summary>
+    /// <summary>⛔ Does <paramref name="edition"/> have the FORMAT of the literal <paramref name="raw"/> (or of literal-1 of the
+    /// figurative <c>ALL literal</c> a VALUE operand text may be)? A literal whose format it lacks is refused once, by
+    /// <see cref="GateFormat"/>, and has no class a rule may judge: a rule written about literals of that format (a VALUE
+    /// clause's "a national literal may seed only ...") is a later edition's rule there, which a consumer does not ask
+    /// (kb/Work PB7431).</summary>
     public static bool EditionHasFormat(string raw, EditionInfo edition) =>
-        FormatConstructOf(raw) is not { } format
+        EditionHas(FormatConstructOf(CobolLiteral.AllLiteralRaw(raw) ?? raw), edition);
+
+    /// <summary>⛔ Does <paramref name="edition"/> have literals of class <paramref name="cls"/> at all? The class twin of
+    /// <see cref="EditionHasFormat"/>, for a reader that holds a literal's class and not its text (a bound literal operand):
+    /// below COBOL-2002 a national or boolean literal is refused once, by <see cref="GateFormat"/>, and has no class a rule
+    /// may judge (kb/Work PB7431).</summary>
+    public static bool EditionHasClass(LiteralClass cls, EditionInfo edition) => EditionHas(FormatConstructOf(cls), edition);
+
+    private static bool EditionHas(string? format, EditionInfo edition) =>
+        format is null
         || ConstructRegistry.VerdictAt(edition, format) is not { Availability: ConstructAvailability.NotYetIntroduced };
 }
