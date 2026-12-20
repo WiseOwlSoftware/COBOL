@@ -1121,9 +1121,13 @@ internal sealed class BinderDriver
             if (!u.IsFunction) continue;
             using var functionAt = edition.At(sources.NameOf(u));   // the FUNCTION-ID word: a group-level pass has no walker cursor
             if (binders.Of(u).Data.Linkage.Returning is null)
+            {
                 edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
                     $"FUNCTION-ID '{u.WrittenName}': the RETURNING phrase shall be specified in a function {(u.IsPrototype ? "prototype" : "definition")} "
-                    + "(ISO §2023:14.2, procedure division header) — the function cannot deliver a result without it");
+                    + "(" + edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ") — the function cannot deliver a result without it");
+                // Every activation of the function is this refusal's cascade (UdfBinder.UdfActivate).
+                edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.FunctionDefinition, u.ExternalizedName);
+            }
             // No duplicate report keys on the WORD or cites §2023:8.4.6.6,
             // which is the scope of function-prototype-NAMES and says nothing about uniqueness — a real
             // clause answering a different question. Two function DEFINITIONS collide because they

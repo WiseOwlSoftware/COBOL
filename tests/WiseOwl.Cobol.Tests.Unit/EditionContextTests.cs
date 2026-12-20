@@ -122,13 +122,13 @@ public sealed class EditionContextTests
     public void NoteCauseReportedEarlier_AnswersOnlyForARefusalTheLedgerHolds()
     {
         var ed = new EditionContext(2023);
-        Assert.False(ed.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, "P"));
+        Assert.False(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Program, "P"));
         Assert.Equal(0, ed.ErrorsRecorded);
 
-        ed.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, "p");
-        Assert.True(ed.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, "P"));   // a user-defined word folds case
+        ed.NoteDeclarationRefusalReported(RefusedDeclarationKind.Program, "p");
+        Assert.True(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Program, "P"));   // a user-defined word folds case
         Assert.Equal(1, ed.ErrorsRecorded);
-        Assert.False(ed.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, "P"));   // the kind is part of the key
+        Assert.False(ed.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, "P"));   // the kind is part of the key
         Assert.Equal(1, ed.ErrorsRecorded);
     }
 }

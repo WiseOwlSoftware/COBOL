@@ -39,8 +39,8 @@ using Core = CobolParserCore;
 /// Rules enforced here, one diagnostic code per rule (DiagnosticCatalog):
 /// <list type="bullet">
 /// <item>§2023:8.8.3.2 SR1 first sentence — both operands of each pair the same class → <c>COBOL1540</c> (a numeric
-/// constant-name is of none of the three classes SR1 admits, and a figurative with no character value in the
-/// pair's class fails the same rule).</item>
+/// literal or a numeric constant-name is of none of the three classes SR1 admits, and a figurative with no character
+/// value in the pair's class fails the same rule).</item>
 /// <item>§2023:8.8.3.2 SR1 second sentence — neither operand a figurative constant beginning with ALL →
 /// <c>COBOL1541</c>.</item>
 /// <item>§2023:8.8.3.2 SR2–SR4 — the resulting value at most 8,191 character positions (per class; 160 below COBOL-2014) →
@@ -318,9 +318,16 @@ internal static class ConcatFolder
     }
 
     /// <summary>Classify one operand, reporting the rules that belong to the operand ALONE (an ALL figurative, a word
-    /// that is no literal, a numeric constant-name, a symbolic-character SR11 forbids here).</summary>
+    /// that is no literal, a numeric literal or constant-name, a symbolic-character SR11 forbids here).</summary>
     private static Term Classify(Core.ConcatOperandContext op, LiteralEnvironment env, EditionContext? report)
     {
+        // A numeric literal is a literal of class numeric (§2023:8.3.3.3), and SR1 admits alphanumeric, boolean and national.
+        if (op.numericLiteral() is { } number)
+        {
+            report?.Error(DiagnosticCatalog.ConcatClassMismatch, $"numeric literal {number.GetText()} — a concatenation-expression "
+                + "operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
+            return Term.Refusal(number.GetText());
+        }
         if (op.quotedLiteral() is { } q)
         {
             // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2.1) — class alphanumeric; the message

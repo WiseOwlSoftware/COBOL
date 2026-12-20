@@ -1803,7 +1803,7 @@ public sealed class DataItem
             {
                 // One width authority: PicInfo.StorageWidth carries every pinned representation's width —
                 // radix-2/BCD (V59) and the IEEE interchange forms alike.
-                Usage.Binary or Usage.Comp5 or Usage.Packed or Usage.BinaryChar or Usage.BinaryShort
+                Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed or Usage.BinaryChar or Usage.BinaryShort
                     or Usage.BinaryLong or Usage.BinaryDouble
                     or Usage.Float or Usage.FloatShort or Usage.FloatBinary32
                     or Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64

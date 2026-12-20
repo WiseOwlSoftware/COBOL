@@ -59,7 +59,7 @@ public static partial class CobolEdit
     /// specified, character-1 are used as the simple insertion editing symbols"; the FOR form is FIXED insertion
     /// — rule 5 — "When character-1 is used, and is not a simple insertion character, it represents literal-2, or
     /// literal-3 as the insertion characters". ⛔ It is NOT derivable from <c>Neg == Pos</c>: a FOR phrase may
-    /// name the same literal on both sides (<c>PIC ZT9 EDITING "T" FOR NEGATIVE IS ":" POSITIVE IS ":"</c>),
+    /// name the same literal on both sides (<c>PIC ZT9 EDITING T FOR NEGATIVE IS ":" POSITIVE IS ":"</c>),
     /// which is fixed insertion and must survive the suppression walk that eats an IS-form ':' beside it.</para>
     /// <para><paramref name="Floating"/> is rule 6's own test applied to THIS character-1 — "Floating insertion
     /// editing is indicated by specifying a string of at least two identical floating insertion editing symbols",
@@ -873,7 +873,7 @@ public static partial class CobolEdit
     /// 'N' in a second arm — the shape that left <c>PIC NNBNN</c> with no renderer at all.</para>
     /// <para>⛔ <paramref name="edits"/> is the same <c>EditRule[]</c> channel the numeric-edited path takes, and
     /// it is not optional in practice: GR7 and GR10 both name character-1 as a constituent, so
-    /// <c>PIC XXTXX EDITING "T" IS ":"</c> renders <c>AB:CD</c> and <c>PIC NNTNN EDITING "T" IS N":"</c> renders
+    /// <c>PIC XXTXX EDITING T IS ":"</c> renders <c>AB:CD</c> and <c>PIC NNTNN EDITING T IS N":"</c> renders
     /// <c>AB:CD</c> in national characters, never the mask LETTER (this arm of the dispatch had no
     /// rules parameter at all and every emit site dropped <c>PicInfo.EditingRules</c>; the compiler reaches this
     /// method with the value and the picture, and renders the mask and the
@@ -899,7 +899,7 @@ public static partial class CobolEdit
         }
         // A multi-character literal-1: §2023:13.18.40.4 GR14 'es' — "If character-1 is a simple insertion symbol …
         // the size of literal-1 is counted in the size of the item" — so the position is literal-1 wide, at
-        // EVERY occurrence, and `PIC XXTXX EDITING "T" IS "::"` is a SIX-character item rendering `AB::CD`
+        // EVERY occurrence, and `PIC XXTXX EDITING T IS "::"` is a SIX-character item rendering `AB::CD`
         // so the size of the item counts literal-1's full width.
         var sb = new System.Text.StringBuilder(picture.Length + 16);
         int si = 0;

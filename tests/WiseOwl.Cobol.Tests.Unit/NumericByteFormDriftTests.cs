@@ -34,6 +34,8 @@ public sealed class NumericByteFormDriftTests
             // ── The profile-carrying fixed-point usages: these reach a byte boundary ──
             [Usage.Display] = (NumericByteForm.Zoned, NumericTruncation.DigitCount),
             [Usage.Binary] = (NumericByteForm.Binary, NumericTruncation.DigitCount),
+            // COMPUTATIONAL's form is the implementor's (§2023:13.18.60.4 GR6): WiseOwl COBOL's is BINARY's.
+            [Usage.Computational] = (NumericByteForm.Binary, NumericTruncation.DigitCount),
             [Usage.Packed] = (NumericByteForm.Packed, NumericTruncation.PackedDecimal),
             [Usage.Comp5] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),
             [Usage.BinaryChar] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),

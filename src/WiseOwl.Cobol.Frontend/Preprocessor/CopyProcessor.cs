@@ -344,6 +344,10 @@ public sealed class CopyProcessor(
         {
             c.Advance(w);
             libraryName = ReadCopyName(mapped, c, "library-name-1 or literal-2", out libraryNameIsWord);
+            // A library operand that names no library (refused above, its diagnostic given) leaves the statement no library
+            // text to search: the library text is the one library-name-1 provides (§2023:7.2.3.4 GR2), and the default library is
+            // used only "When neither library-name-1 nor literal-2 is specified" (GR3), so it is not looked up anywhere else.
+            if (libraryName is null) textName = null;
         }
         bool suppress = false;
         if (c.TryPeek(out w) && w.IsWord("SUPPRESS"))
@@ -423,6 +427,27 @@ public sealed class CopyProcessor(
         "QUOTE", "QUOTES", "ALL",
     };
 
+    /// <summary>The 2002-and-later reason a numeric literal is no COPY operand: a character-string of digits is a numeric literal
+    /// (<paramref name="literalDefinition"/>), and the COPY statement's SR5 (<paramref name="literalRule"/>) requires an alphanumeric one.</summary>
+    private static string NumericLiteralOperand(string literalDefinition, string literalRule)
+        => $"\"A fixed-point numeric literal is a character-string whose characters are selected from the digits\" ({literalDefinition}), "
+           + $"and \"Literal-1 and literal-2 shall be alphanumeric literals\" ({literalRule})";
+
+    /// <summary>Is <paramref name="word"/> spelled as a numeric literal: digits, with at most one decimal point (a period or a comma) and
+    /// an optional leading sign (§2023:8.3.3.3.2)?</summary>
+    private static bool IsNumericLiteralSpelling(string word)
+    {
+        var body = word.AsSpan(word is ['+' or '-', ..] ? 1 : 0);
+        int points = 0, digits = 0;
+        foreach (char ch in body)
+        {
+            if (char.IsAsciiDigit(ch)) digits++;
+            else if (ch is '.' or ',') points++;
+            else return false;
+        }
+        return digits > 0 && points <= 1;
+    }
+
     /// <summary>Read text-name-1 / literal-1 (or library-name-1 / literal-2) and return the name it gives — a word as
     /// written, or the VALUE of an alphanumeric literal (a doubled quotation symbol collapsed; a hexadecimal literal
     /// decoded). §2023:7.2.3.3 SR4 (no concatenation expression, no figurative constant) and SR5 ("Literal-1 and
@@ -480,6 +505,31 @@ public sealed class CopyProcessor(
                     + "literal-1, or literal-2\""));
             if (w.IsWord("ALL") && c.TryPeek(out var allLiteral) && allLiteral.Kind == TextWordKind.Literal)
                 c.Advance(allLiteral);
+            name = null;
+        }
+        else if (IsNumericLiteralSpelling(w.Value))
+        {
+            // ⛔ A NUMERIC LITERAL NAMES NO LIBRARY TEXT, so nothing is searched for (kb/Work PB7385: `COPY 123` was searched
+            // for as the text 123). From COBOL-2002 the format admits literal-1 beside text-name-1, so a character-string of
+            // digits is that literal (§2023:8.3.3.3.2), which SR5 requires to be alphanumeric; at COBOL-85 text-name-1 and
+            // library-name-1 are user-defined words, which hold at least one alphabetic character.
+            var edition = EditionInfo.Of(dialectLevel, permissive);
+            LiteralForm(w.Start, $"{w.Value} is a numeric literal, which names no library text — " + edition.Cite(
+                "text-name-1 and library-name-1 are user-defined words, and \"all user-defined words must contain at least one "
+                + "alphabetic character\" (§1985:IV.4.2.2.1.1)",
+                NumericLiteralOperand("§2023:8.3.3.3.2", "§2023:7.2.3.3 SR5"),
+                y2002: NumericLiteralOperand("§2002:8.3.1.2.2.1", "§2002:7.1.2.2 SR5"),
+                y2014: NumericLiteralOperand("§2014:8.3.1.2.2.1", "§2014:7.2.2.2 SR5")));
+            name = null;
+        }
+        else if (dialectLevel < 2002 && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
+        {
+            // At COBOL-85 text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1 lists both), so one with no
+            // letter is none. From COBOL-2002 both are system-names, COBOL words with no letter rule (§2023:8.3.2.3.1).
+            _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.UserWordWithoutLetter.Code,
+                $"COPY {operand}: '{w.Value}' contains no letter, so it is no text-name or library-name — \"all user-defined words "
+                + "must contain at least one alphabetic character\" (§1985:IV.4.2.2.1.1)",
+                mapped.LocateAt(w.Start), default);
             name = null;
         }
         else

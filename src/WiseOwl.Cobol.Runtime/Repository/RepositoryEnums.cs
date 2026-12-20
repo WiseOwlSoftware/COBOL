@@ -96,7 +96,7 @@ public enum RepositoryUsage
 {
     /// <summary>DISPLAY.</summary>
     Display = 0,
-    /// <summary>BINARY / COMP / COMP-4.</summary>
+    /// <summary>BINARY / COMP-4.</summary>
     Binary = 1,
     /// <summary>PACKED-DECIMAL / COMP-3.</summary>
     Packed = 2,
@@ -146,6 +146,8 @@ public enum RepositoryUsage
     BinaryLong = 24,
     /// <summary>BINARY-DOUBLE.</summary>
     BinaryDouble = 25,
+    /// <summary>COMPUTATIONAL / COMP (its own usage; represented as BINARY).</summary>
+    Computational = 26,
 }
 
 /// <summary>The GROUP-USAGE of a group item (ISO §2023:13.18.29), as persisted.</summary>

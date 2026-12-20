@@ -529,7 +529,7 @@ public sealed partial class SpecialNamesBinder
                           + $"(ISO §2023:12.3.7.4 {(r.RuleNumber == "SR17" ? "GR12" : "GR7 k5")}"
                         : "the native character set whose characters an ALSO phrase gives one shared ordinal position "
                           + "(ISO §2023:12.3.7.4 GR7 k6")
-                    + "; the native set is the 65,536 UTF-16 code units — docs/CONFORMANCE.md DOC-A.1-188)");
+                    + "; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)");
                 ok = false;
                 continue;
             }

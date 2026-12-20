@@ -148,6 +148,25 @@ internal sealed class OffendingPosition
         }
     }
 
+    /// <summary>⛔ THE FOREIGN PARAGRAPH HEADER THE TOKEN IS AN ENTRY OF: the error production's run (<c>SPECIAL-NAME</c>) of a
+    /// paragraph-list format (<see cref="ClosedFormats.IsParagraphList"/>: the configuration section, the identification
+    /// division) whose period is the token just before this one, or null. A paragraph list is closed (§2023:12.3.2,
+    /// §1985:VI.4.2), so what follows a header the list does not print is that paragraph's own entries
+    /// (<c>SPECIAL-NAME.</c> then <c>DECIMAL-POINT IS COMMA.</c>): the fault is the header, not its first entry's word.</summary>
+    public ParserRuleContext? ForeignParagraphRun
+    {
+        get
+        {
+            if (!ParserIsThere || PredictionFailedAt || Token.Type == TokenConstants.EOF) return null;
+            if (TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is not { } previous) return null;
+            for (var c = LastClosedConstruct(_recognizer.Context as ParserRuleContext, previous.TokenIndex); c is not null;
+                 c = ParseTreeTail.LastRuleChild(c))
+                if (ClosedFormats.ForeignParagraphHeader(c) is { } run)
+                    return c.Stop?.TokenIndex == previous.TokenIndex ? run : null;
+            return null;
+        }
+    }
+
     /// <summary>Does the token end a foreign word run that a period would let the next sentence follow
     /// (<see cref="ResidueRun"/>, <see cref="APeriodLetsTheSentenceFollow"/>): the run's period is forgotten and the token
     /// is the next entry's?</summary>

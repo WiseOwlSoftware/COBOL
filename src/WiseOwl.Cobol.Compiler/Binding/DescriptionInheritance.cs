@@ -70,12 +70,13 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // in the data description entry for any subordinate elementary item or group item, but the same usage
         // shall be specified in both entries." Compared against the NEAREST enclosing entry that wrote one, so a
         // chain G→H→A reports each adjacent contradiction once, at the entry whose clause has to change.
-        // ⛔ "The same USAGE" is compared as the RESOLVED Usage member, not as the written word: ParseUsage has
-        // already folded every spelling of one representation onto one member, which is exactly what SR6 asks
-        // for ("COMP is an abbreviation for COMPUTATIONAL") and what this implementation's BINARY ≡ COMPUTATIONAL
-        // identification (§2023:13.18.60.4 GR4/GR6, both implementor-defined) means. `USAGE COMP` inside a
-        // `USAGE BINARY` group is therefore the same usage in both entries and conforms.
-        if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup && ownWritten != fromGroup)
+        // ⛔ "The same USAGE" is compared as one REPRESENTATION, not as the written word: ParseUsage folds COMP onto
+        // COMPUTATIONAL (SR6, "COMP is an abbreviation for COMPUTATIONAL"), and this implementation represents
+        // COMPUTATIONAL as BINARY (§2023:13.18.60.4 GR6 leaves its radix and format to the implementor;
+        // UsageFamilies.Representation). `USAGE COMP` inside a `USAGE BINARY` group is therefore the same usage in both
+        // entries and conforms; the message, where the usages differ, names each as declared.
+        if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup
+            && !UsageFamilies.SameRepresentation(ownWritten, fromGroup))
         {
             using var sr2 = data.Edition.Muted(answered);
             data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "

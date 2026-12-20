@@ -50,7 +50,7 @@ public sealed partial class DataBinder
         else
         {
             Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
-            Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, name);   // reported by BindSpecifierExternalizedName
+            Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Program, name);   // reported by BindSpecifierExternalizedName
         }
     }
 

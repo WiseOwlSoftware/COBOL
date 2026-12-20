@@ -195,7 +195,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     using var __u = binder.Edition.At(ren);
                     binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
                         $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
-                        + "not tile the alias's storage window (kb/Work PB96)");
+                        + "not tile the alias's storage window");
                     info.Span.Clear();
                     continue;
                 }

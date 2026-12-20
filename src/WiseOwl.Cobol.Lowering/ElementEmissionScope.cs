@@ -144,7 +144,9 @@ internal sealed record ElementEmissionScope(
             // §2023:14.9.18.4 GR6: the GLOBAL declaratives' __useActive slots, so a GOBACK can ask at run time
             // whether it is executing within one's RANGE.
             GlobalDeclIds = bound.Declaratives is { } gds ? [.. Enumerable.Range(0, gds.Count).Where(i => gds[i].Global)] : [],
-            DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 },
+            // A debugging section compiled under WITH DEBUGGING MODE activates the DEBUG-ITEM registers (DebugSubRegisters) even
+            // when none of its operands is a trigger (USE FOR DEBUGGING ON DEBUG-ITEM, kb/Work PB7367), and its body reads them.
+            DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 } || bound.DebugSubRegisters is { Count: > 0 },
             DebugByPc = (bound.DebugSubjects ?? []).ToLookup(s => s.SubjectPc),
             DebugUseProcedure = (bound.DebugSubjects ?? []).Any(s => s.SubjectPc < bound.EntryPc),
             DebugSectionRanges =
