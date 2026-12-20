@@ -3,7 +3,6 @@
 *> rules: [RV-15.27.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.27.3 RV1 — FUNCTION E under NATIVE arithmetic: the returned value is an
       *> implementor-defined approximation of (2 + 0.71828182845904523536028747135 26).

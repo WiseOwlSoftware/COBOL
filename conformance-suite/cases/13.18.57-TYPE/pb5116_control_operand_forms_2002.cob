@@ -2,6 +2,7 @@
       *> id: pb5116_control_operand_forms_2002
       *> rules: [SR-13.18.57.3-11]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5116 - the 2002 forms of the TYPE clause's control operand: omitted (§2023:13.18.57.3 SR11,

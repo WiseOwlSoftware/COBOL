@@ -2,8 +2,8 @@
 *> id: pb326_ec_flow_report
 *> rules: [GR-14.9.49.4-10]
 *> accept: {from: 2023}
+*> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.4 GR10: "If a GENERATE, INITIATE, or TERMINATE statement is executed within the range of
       *> a declarative procedure whose USE statement contains the BEFORE REPORTING phrase, the EC-FLOW-REPORT
@@ -42,6 +42,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
        01 WS-EOF PIC 9 VALUE 0.
+01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-FLOW PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -72,7 +73,8 @@
            GENERATE DET-1.
            TERMINATE R-FLOW.
            CLOSE RPT.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
       *> The report content, blank lines skipped — the vertical placement of a report group is a separate
       *> question (kb/Work PB484) and this program deliberately does not depend on it.
        READ-BACK.

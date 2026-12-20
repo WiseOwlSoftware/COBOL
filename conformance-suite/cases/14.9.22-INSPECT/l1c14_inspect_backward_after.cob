@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.22.4 GR9c.1. — INSPECT BACKWARD with AFTER; GR8 back
       *> GR9c1 "from the character position immediately to the left of
@@ -52,22 +51,27 @@
        01 W6 PIC X(6).
        01 W8 PIC X(8).
        01 N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT BACKWARD T TALLYING N
                FOR CHARACTERS AFTER INITIAL "12".
-           DISPLAY "K1=" N.
+           MOVE N TO N-E
+           DISPLAY "K1=" N-E.
            MOVE 0 TO N.
            INSPECT BACKWARD T TALLYING N
                FOR CHARACTERS AFTER INITIAL "C".
-           DISPLAY "K2=" N.
+           MOVE N TO N-E
+           DISPLAY "K2=" N-E.
            MOVE 0 TO N.
            INSPECT BACKWARD T TALLYING N
                FOR CHARACTERS AFTER INITIAL "Z".
-           DISPLAY "K3=" N.
+           MOVE N TO N-E
+           DISPLAY "K3=" N-E.
            MOVE 0 TO N.
            INSPECT BACKWARD T TALLYING N FOR ALL "12".
-           DISPLAY "K4=" N.
+           MOVE N TO N-E
+           DISPLAY "K4=" N-E.
            MOVE "ABABABXY" TO W8.
            INSPECT BACKWARD W8 REPLACING FIRST "AB" BY "**".
            DISPLAY "K5=" W8.

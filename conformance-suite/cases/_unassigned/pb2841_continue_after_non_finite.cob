@@ -2,6 +2,7 @@
 *> id: pb2841_continue_after_non_finite
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-17, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

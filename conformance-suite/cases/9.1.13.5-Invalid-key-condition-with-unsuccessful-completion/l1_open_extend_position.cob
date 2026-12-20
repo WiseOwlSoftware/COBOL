@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.13.5-1, GR-14.9.27.4-15, GR-14.9.51.4-17,
       *>    GR-14.9.51.4-18, GR-14.9.51.4-30, GR-14.9.51.4-38]
       *> accept: [2002, 2023]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.27.4 GR15 — "When the EXTEND phrase is specified,

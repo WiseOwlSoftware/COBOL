@@ -2,6 +2,7 @@
 *> id: pb4795-abs-of-sum-non-integral
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

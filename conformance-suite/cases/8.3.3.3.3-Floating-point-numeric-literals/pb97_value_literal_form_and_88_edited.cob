@@ -2,6 +2,7 @@
 *> id: pb97_value_literal_form_and_88_edited
 *> rules: [GR-8.3.3.3.3-5, SR-13.18.63.3-3, SR-13.18.63.3-6]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -24,7 +25,7 @@
        01 NU3 PIC 9(5)V99 VALUE 0.0E+0.
        01 NU4 PIC 9V9(8) VALUE 1.234E-5.
        01 NU5 PIC 9(3) VALUE 12.5E+1.
-       01 NU6 COMP-5 PIC S9(4) VALUE 1.5E+3.
+       01 NU6 BINARY PIC S9(4) VALUE 1.5E+3.
        01 NE PIC ZZ9.99.
           88 NE-IS-TEN VALUE " 10.00".
           88 NE-IS-ZERO VALUE ZERO.
@@ -41,8 +42,20 @@
        01 F7 PIC -9.9(3)E+99 VALUE 0.
        01 F8 PIC -9.9(3)E+99 VALUE 0.00.
        01 F9 PIC 9.9(3)E+99 BLANK WHEN ZERO VALUE ZERO.
+01  NU1-E PIC ZZZZ9.99.
+01  NU2-E PIC +99999.99.
+01  NU3-E PIC ZZZZ9.99.
+01  NU4-E PIC 9.99999999.
+01  NU5-E PIC ZZ9.
+01  NU6-E PIC +9999.
        PROCEDURE DIVISION.
-           DISPLAY "NU1=" NU1 " NU2=" NU2 " NU3=" NU3 " NU4=" NU4 " NU5=" NU5 " NU6=" NU6.
+           MOVE NU1 TO NU1-E
+           MOVE NU2 TO NU2-E
+           MOVE NU3 TO NU3-E
+           MOVE NU4 TO NU4-E
+           MOVE NU5 TO NU5-E
+           MOVE NU6 TO NU6-E
+           DISPLAY "NU1=" NU1-E " NU2=" NU2-E " NU3=" NU3-E " NU4=" NU4-E " NU5=" NU5-E " NU6=" NU6-E.
            MOVE 10 TO NE
            IF NE-IS-TEN DISPLAY "NE-IS-TEN true [" NE "]" END-IF
            IF NE-LITERAL DISPLAY "NE-LITERAL true" END-IF

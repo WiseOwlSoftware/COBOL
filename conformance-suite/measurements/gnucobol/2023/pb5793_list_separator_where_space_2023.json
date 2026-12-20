@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected comma delimiter", "cause": "gnucobol-nonconformance", "citation": "§2023:8.3.5 SR2"}

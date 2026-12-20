@@ -4,6 +4,9 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2023: the qualifiers of items included in a
+      *> RENAMES THROUGH alias, used to match CORRESPONDING pairs, are
+      *> not defined by the standard (§2023:14.7.6 GR1).
       *> kb/Work PB966 - MOVE CORRESPONDING THROUGH A LEVEL-66 ALIAS.
       *>
       *> 14.9.25.3 SR12: "Identifier-3 and identifier-4 shall specify group data items and shall not be

@@ -49,6 +49,8 @@
        01 VL PIC 99.
        01 RL PIC 99.
        01 RL2 PIC 99.
+01  RL-E PIC Z9.
+01  RL2-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT AW
            MOVE "AB" TO AWR
@@ -57,7 +59,8 @@
            CLOSE AW
            OPEN INPUT AR
            READ AR
-           DISPLAY "A LEN=" RL
+           MOVE RL TO RL-E
+           DISPLAY "A LEN=" RL-E
            CLOSE AR
            OPEN OUTPUT BW
            MOVE "AB" TO BWR
@@ -66,6 +69,7 @@
            CLOSE BW
            OPEN INPUT BR
            READ BR
-           DISPLAY "B LEN=" RL2
+           MOVE RL2 TO RL2-E
+           DISPLAY "B LEN=" RL2-E
            CLOSE BR
            STOP RUN.

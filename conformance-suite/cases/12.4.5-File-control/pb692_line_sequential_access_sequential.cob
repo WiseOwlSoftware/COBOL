@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.5.2-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 12.4.5.5.2 SR2 bans DYNAMIC and RANDOM for a sequential
       *> file -- and NOTHING ELSE. This is the COMPLEMENT of that

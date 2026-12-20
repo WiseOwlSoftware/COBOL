@@ -2,6 +2,7 @@
       *> id: pb5577-validate-odo-count-held
       *> rules: [GR-14.9.50.4-7]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.50.4 GR7c: the DEPENDING item "is evaluated as

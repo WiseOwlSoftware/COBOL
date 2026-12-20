@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.34.4-2, GR-13.18.34.4-3, GR-14.9.51.4-26,
       *>    GR-14.9.51.4-28]
       *> accept: [2002, 2023]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.4 GR26 a)/b) AT THE BOUNDARY — a WRITE that lands

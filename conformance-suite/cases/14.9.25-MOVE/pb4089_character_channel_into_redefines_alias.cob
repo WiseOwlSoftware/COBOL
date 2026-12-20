@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.25.4-4, GR-14.9.22.4-7]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4089 review round 1 (R1-1) - a CHARACTER CHANNEL into the REDEFINING item of a pair of numeric items
       *>   reaches the storage both items name. The redefining item owns no storage of its own.

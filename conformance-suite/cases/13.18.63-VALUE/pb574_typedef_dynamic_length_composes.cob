@@ -2,8 +2,8 @@
 *> id: pb574_typedef_dynamic_length_composes
 *> rules: [SR-13.18.63.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB574 - a TYPE clause composes a DYNAMIC LENGTH subordinate.
       *> ISO 13.18.57.4 GR2 a): the subject of a TYPE entry "is a group whose
@@ -25,10 +25,14 @@
        01 R TYPE T.
        01 Q.
           05 D PIC X DYNAMIC LENGTH.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE "ABCDE" TO D IN R.
            MOVE "ABCDE" TO D IN Q.
-           DISPLAY "TYPE=" FUNCTION LENGTH(D IN R)
-                   " INLINE=" FUNCTION LENGTH(D IN Q).
+           MOVE FUNCTION LENGTH (D IN R) TO FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (D IN Q) TO FN-LENGTH-E2
+           DISPLAY "TYPE=" FN-LENGTH-E1
+                   " INLINE=" FN-LENGTH-E2.
            DISPLAY "R=[" D IN R "]".
            STOP RUN.

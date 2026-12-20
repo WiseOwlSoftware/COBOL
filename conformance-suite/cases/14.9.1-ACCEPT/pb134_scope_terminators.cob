@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.1.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB134 - END-ACCEPT (ISO 14.9.1.2, 2002+): the terminator token existed in the lexer and
       *> NO parser rule - `ACCEPT X END-ACCEPT` was a syntax error at every edition while its edition gate

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.15.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.15.3 SR1 — CONSTANT RECORD admitted in BOTH
       *>   local-storage and working-storage.

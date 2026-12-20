@@ -5,9 +5,13 @@
       *>    GR-14.9.35.4-3, GR-14.9.41.4-1]
       *> accept: [2002, 2023]
       *> constructs: [start-first-last-2002]
+      *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: walks Table 20 blank cells: continuing after
+      *> unhandled fatal 47/48/49 statuses is implementor-determined
+      *> (§2023:14.6.13.1.3 GR8).
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
       *> by access mode and open mode, 'X' at an intersection indicates
       *> that the specified statement, used in the access mode given

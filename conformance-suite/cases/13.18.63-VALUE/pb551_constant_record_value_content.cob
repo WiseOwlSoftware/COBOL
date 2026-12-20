@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-25]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 13.18.63.3 SR25 (kb/Work PB551) forbids a format 3, 4 or 5 VALUE clause in or under a
       *> CONSTANT RECORD entry - and ONLY those formats. The FORMAT-1 VALUEs of the record's own entries are its
@@ -20,8 +19,10 @@
            05 Y PIC X(2) VALUE "AB".
        01 W PIC 9 VALUE 7.
            88 W-SEVEN VALUE 7.
+01  X-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "CR=[" X Y "]"
+           MOVE X TO X-E
+           DISPLAY "CR=[" X-E Y "]"
            IF W-SEVEN DISPLAY "FLAG=Y" ELSE DISPLAY "FLAG=N" END-IF
            STOP RUN.

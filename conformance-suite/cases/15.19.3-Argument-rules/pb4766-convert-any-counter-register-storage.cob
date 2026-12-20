@@ -2,9 +2,11 @@
 *> id: pb4766-convert-any-counter-register-storage
 *> rules: [AR-15.19.3-7]
 *> accept: {from: 2023}
+*> requires: [A.3-16, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: storage images of BINARY-LONG and the PAGE-/LINAGE-COUNTER registers rest on implementor-defined representations and lengths (§2023:13.18.60.4 GR21).
       *> PB4766 review R1-2 - ISO §2023:15.19.3 AR7: "When the source-format is ANY, argument-1 shall be of any usage, except index,
       *> message-tag, object reference, pointer, function-pointer or program-pointer." (cite.py --check OK): CONVERT reads the
       *> argument's STORAGE. PAGE-COUNTER and LINAGE-COUNTER reference "temporary unsigned integer data items" (§2023:8.4.3.15.4 GR1,

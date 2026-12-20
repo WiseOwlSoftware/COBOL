@@ -3,7 +3,6 @@
 *> rules: [AR-15.37.3-3, RV-15.37.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4507 - ISO §2023:15.37.3 AR3: "argument-3 shall be an integer data item or integer literal." (cite.py --check
       *> 15.37.3 OK). §2023:8.4.3.2.4 GR1: "A function-identifier references a temporary data item whose value is determined
@@ -28,15 +27,20 @@
        01 VG.
           05 VE PIC X OCCURS 1 TO 9 DEPENDING ON NV.
        01 T    PIC 9(4).
+01  T-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" FUNCTION INTEGER(1))
-           DISPLAY "INTEGER1=" T
+           MOVE T TO T-E
+           DISPLAY "INTEGER1=" T-E
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" FUNCTION ABS(I2))
-           DISPLAY "ABSITEM=" T
+           MOVE T TO T-E
+           DISPLAY "ABSITEM=" T-E
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" FUNCTION INTEGER(3))
-           DISPLAY "NOMATCH=" T
+           MOVE T TO T-E
+           DISPLAY "NOMATCH=" T-E
            COMPUTE T = FUNCTION FIND-STRING(X9 "ABC" FUNCTION LENGTH(VG))
-           DISPLAY "LENGTHVG=" T
+           MOVE T TO T-E
+           DISPLAY "LENGTHVG=" T-E
            STOP RUN.
        END PROGRAM PB4507FINDSTR.

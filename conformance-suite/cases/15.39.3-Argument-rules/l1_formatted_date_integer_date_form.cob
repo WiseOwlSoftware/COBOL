@@ -2,8 +2,8 @@
 *> id: l1_formatted_date_integer_date_form
 *> rules: [AR-15.39.3-3]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.39.3 AR3 — "Argument-2 shall be a value in integer date form": the FULL interval, both ends and
       *> both directions of the violation, for FORMATTED-DATE.

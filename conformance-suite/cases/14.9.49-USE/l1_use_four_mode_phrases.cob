@@ -2,6 +2,7 @@
 *> id: l1_use_four_mode_phrases
 *> rules: [SR-14.9.49.3-7]
 *> accept: [2002, 2023]
+*> requires: [A.3-32, A.3-34, A.3-36, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.49.3 SR7 — "The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified

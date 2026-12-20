@@ -2,6 +2,7 @@
 *> id: l1_external_fd_agreement
 *> rules: [GR-13.4.5.4-2]
 *> accept: [2002, 2023]
+*> requires: [A.3-27, A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:13.4.5.4 GR2 a)-d) — two programs' agreeing EXTERNAL FDs (BLOCK, CODE-SET, LINAGE, record size) share one connector

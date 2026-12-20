@@ -2,6 +2,7 @@
       *> id: g2mrgs6-merge-sequence-closes-2023
       *> rules: [GR-14.9.24.4-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

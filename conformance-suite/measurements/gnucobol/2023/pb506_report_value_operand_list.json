@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: numeric literal in VALUE clause of numeric-edited item used", "cause": "non-portable-test"}

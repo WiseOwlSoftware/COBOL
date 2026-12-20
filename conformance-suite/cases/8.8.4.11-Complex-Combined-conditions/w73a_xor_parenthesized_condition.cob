@@ -3,7 +3,6 @@
       *> rules: [FMT-8.8.4.11.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1162 - ISO 8.8.4.11.2 admits condition-2 after XOR /
       *>  EXCLUSIVE-OR, and 8.8.4.11.3 Table 5 lets '(' immediately

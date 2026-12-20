@@ -2,8 +2,8 @@
 *> id: l1_fatal_ec_runtime_detection
 *> rules: [DOC-A.1-69]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.6.13.1.3 GR8 / A.1 item 69 — fatal ECs detected at run time, code always produced
       *> RULE (§2023:14.6.13.1.3 GR8, last paragraph; cite.py OK): "If checking
@@ -87,6 +87,7 @@
        01 R PIC X(2) VALUE "??".
        01 N PIC 9(3) VALUE 7.
        01 V PIC 9(3)V9(4) VALUE 0.
+01  V-E PIC ZZ9.9999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -110,6 +111,7 @@
            MOVE E (6) TO R.
            MOVE 5 TO V.
            COMPUTE V = FUNCTION SQRT (-1).
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            DISPLAY "UNCHECKED-DONE".
            STOP RUN.

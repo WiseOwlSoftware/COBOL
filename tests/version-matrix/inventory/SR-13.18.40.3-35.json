@@ -3,7 +3,7 @@
  "rule-digest": "8b554c31c9a4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-35",
  "editions": "2002,2014,2023",
  "restricts": "yes",
  "restricts-by": "shall",

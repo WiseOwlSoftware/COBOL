@@ -4,7 +4,6 @@
 *>    RV-15.87.4-5, FMT-15.87.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.87 SUBSTITUTE — argument-1 with each occurrence of argument-2 replaced by argument-3. Default is
       *> ALL occurrences; FIRST (rule 3.a) / LAST (rule 3.b) restrict to one; ANYCASE (rule 5) folds case; multiple

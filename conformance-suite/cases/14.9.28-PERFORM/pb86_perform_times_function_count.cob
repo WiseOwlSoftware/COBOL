@@ -2,8 +2,8 @@
 *> id: pb86_perform_times_function_count
 *> rules: [SR-14.9.28.3-2, GR-14.9.28.4-7, GR-15.2-5]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB86. §2023:14.9.28.2 Format 2: `PERFORM proc {identifier-1 |
       *> integer-1} TIMES`; §2023:8.4.3.2.4 GR1 makes a function-identifier an
@@ -31,37 +31,47 @@
        01 CNT     PIC 99 VALUE 0.
        01 N3      PIC 9 VALUE 3.
        01 NP      PIC 9P VALUE 20.
-       01 NB      PIC 9(4) COMP-5 VALUE 4.
+       01 NB      PIC 9(4) BINARY VALUE 4.
        01 SEL     PIC 9P VALUE 10.
+01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            PERFORM COUNT-IT INTEGER(3.7) TIMES.
-           DISPLAY "T1 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T1 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT FUNCTION INTEGER-PART(2.9) TIMES.
-           DISPLAY "T2 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T2 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT LENGTH("ABCD") TIMES.
-           DISPLAY "T3 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T3 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT THRU COUNT-IT-X FUNCTION MOD(7, 3) TIMES.
-           DISPLAY "T4 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T4 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM INTEGER(2.5) TIMES
               ADD 1 TO CNT
            END-PERFORM.
-           DISPLAY "T5 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T5 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT N3 TIMES.
-           DISPLAY "T6 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T6 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT NP TIMES.
-           DISPLAY "T7 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T7 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT NB TIMES.
-           DISPLAY "T8 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T8 CNT=" CNT-E.
            MOVE 0 TO CNT.
            PERFORM COUNT-IT 2 TIMES.
-           DISPLAY "T9 CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "T9 CNT=" CNT-E.
            GO TO L1 L2 DEPENDING ON SEL.
            DISPLAY "T10 FELL THROUGH".
            STOP RUN.

@@ -2,9 +2,11 @@
 *> id: pb4709_integer_row_scale_zero
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MOVE of a native integer function result to PIC X(3) shows its digit count, which the implementor defines (§2023:15.4.1).
       *> PB4709 review round 1 - ISO §2023:15.2 GR5 (cite.py --check 15.2 OK): "An integer function has an operational sign and no digits
       *> to the right of the decimal point." §2023:15.3 AR6 (cite.py --check 15.3 OK) makes "an arithmetic expression that will always
       *> result in an integer value" an Integer argument, and the §2023:15.7.1 result table (cite.py --check 15.7.1 OK) gives ABS of an

@@ -2,6 +2,7 @@
       *> id: pb5577-validate-condition-reads-other-occurrence
       *> rules: [GR-13.18.17.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.17.4 GR1: once a default value is established

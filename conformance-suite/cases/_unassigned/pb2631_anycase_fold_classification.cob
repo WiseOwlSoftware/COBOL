@@ -2,6 +2,7 @@
 *> id: pb2631_anycase_fold_classification
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

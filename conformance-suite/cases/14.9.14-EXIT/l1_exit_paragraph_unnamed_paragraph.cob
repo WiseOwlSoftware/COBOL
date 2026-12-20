@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.14.3-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.14.3 SR10 — "The EXIT statement with the PARAGRAPH
       *> phrase may be specified only in a paragraph."

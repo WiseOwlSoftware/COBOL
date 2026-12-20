@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.8.4.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - a compilation-variable-name shall not be a
       *> compiler-directive word of the edition. §2002:8.12 and §2014:8.12

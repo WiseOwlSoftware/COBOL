@@ -4,6 +4,7 @@
       *>    GR-14.9.30.4-15, GR-14.9.30.4-21, GR-14.9.51.4-21,
       *>    GR-14.9.51.4-23, GR-14.9.51.4-3, GR-14.9.35.4-17]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

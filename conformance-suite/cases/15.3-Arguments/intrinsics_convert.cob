@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: CONVERT ... HEX results are the hex of storage: UTF-16 national, Latin-1 alphanumeric codes and big-endian COMP are the implementor's (§2023:13.18.60.4 GR8).
       *> ISO §2023:15.19 CONVERT (2023). ANUM<->HEX (NOTE 3 a/b), HEX->BYTE (r5), NAT->ANUM HEX (r2 over UTF-16BE),
       *> and the ANUM->NAT->ANUM repertoire round-trip (r1/r3). The alphanumeric coded set is 8-bit Latin-1
       *> (code point == byte); national is UTF-16, one char/position (D-N1). See §2023:15.19.4.

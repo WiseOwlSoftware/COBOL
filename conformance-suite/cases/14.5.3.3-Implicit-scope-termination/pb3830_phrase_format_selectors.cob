@@ -2,6 +2,7 @@
       *> id: pb3830_phrase_format_selectors
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 85}
+      *> requires: [A.3-32, A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB3830, branch review R1-1. ISO 14.5.3.3: "Any phrase

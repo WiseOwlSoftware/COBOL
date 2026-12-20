@@ -2,6 +2,7 @@
       *> id: pb5577-destination-contained-program
       *> rules: [GR-13.18.18.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> A contained program may validate its container's GLOBAL record

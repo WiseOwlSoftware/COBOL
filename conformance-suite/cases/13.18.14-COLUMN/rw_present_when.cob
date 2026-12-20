@@ -3,8 +3,8 @@
 *> rules: [GR-13.18.14.4-12, GR-13.18.41.1-1, GR-13.18.41.4-1,
 *>    GR-13.18.41.4-2, FMT-13.18.41.2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.41 Format 1 (report-group PRESENT WHEN, 2002) +
       *> §2023:13.18.64 (report-group VARYING, 2002) + the §2023:13.18.14 multiple

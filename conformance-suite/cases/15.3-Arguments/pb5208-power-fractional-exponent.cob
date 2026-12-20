@@ -2,8 +2,8 @@
       *> id: pb5208-power-fractional-exponent
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5208 refused N ** 0.5.
       *>

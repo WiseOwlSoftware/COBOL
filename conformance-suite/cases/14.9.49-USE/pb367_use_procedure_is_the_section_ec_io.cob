@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.49.4-3, GR-14.9.49.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB367 - the EC-I-O arm. USE format 3 whose exception-name BEGINS WITH EC-I-O is selected
       *> and returned through a DIFFERENT generated selector than the format-1 file/mode one and than the

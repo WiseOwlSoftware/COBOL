@@ -2,8 +2,8 @@
       *> id: pb4031_report_source_prohibited_checked
       *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, GR-7.3.25.4-6, DOC-A.1-70]
       *> accept: {from: 2014}
+      *> requires: [A.3-14, A.4.11, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB4031 - ROUNDED MODE IS PROHIBITED in a report SOURCE clause
       *> under the EC-SIZE-TRUNCATION checking of the statement that
@@ -59,6 +59,7 @@
        01  WS-STEP   PIC 9     VALUE 0.
        01  WS-I      PIC 99    VALUE 0.
        01  WS-LINE   PIC X(40) VALUE SPACES.
+       01  WS-STEP-E PIC X.
        REPORT SECTION.
        RD  R-PC PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -75,8 +76,9 @@
        SZ SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE-TRUNCATION.
        SZ-1.
+           MOVE WS-STEP TO WS-STEP-E
            DISPLAY "RAISED " FUNCTION EXCEPTION-STATUS
-               " AT STEP " WS-STEP.
+               " AT STEP " WS-STEP-E.
            RESUME NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.

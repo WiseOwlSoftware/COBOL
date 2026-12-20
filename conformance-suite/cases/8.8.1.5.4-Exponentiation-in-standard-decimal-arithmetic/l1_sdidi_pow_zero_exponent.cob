@@ -2,8 +2,8 @@
 *> id: l1_sdidi_pow_zero_exponent
 *> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-4, GR-14.7.5-1, GR-14.7.5-L3.1]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.1.5.4 1 and §2023:8.8.1.5.4 4 — exponentiation at a ZERO exponent under STANDARD-DECIMAL.
       *> ⚠ CLAUSE IDENTITY: §2023:8.8.1.4.4 (standard-BINARY exponentiation) carries rules 1 and 4 in VERBATIM the
@@ -59,20 +59,28 @@
        01 L1P-POS PIC S9(4)V9(4) VALUE 7.5.
        01 L1P-NEG PIC S9(4)V9(4) VALUE -3.25.
        01 L1P-ZE  PIC S9(4)V9(4) VALUE 0.
+01  L1P-R-E PIC Z9.9999.
+01  L1P-K-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE L1P-R = L1P-POS ** 0.
-           DISPLAY "POSBASE=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "POSBASE=" L1P-R-E.
            COMPUTE L1P-R = L1P-NEG ** 0.
-           DISPLAY "NEGBASE=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "NEGBASE=" L1P-R-E.
            COMPUTE L1P-R = 0.125 ** 0.
-           DISPLAY "FRACBAS=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "FRACBAS=" L1P-R-E.
            COMPUTE L1P-R = L1P-POS ** L1P-ZE.
-           DISPLAY "ZEROITM=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "ZEROITM=" L1P-R-E.
            COMPUTE L1P-R = L1P-POS ** 0.000.
-           DISPLAY "ZSCALED=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "ZSCALED=" L1P-R-E.
            COMPUTE L1P-R = L1P-POS ** 0.0E+0 END-COMPUTE.
-           DISPLAY "ZFLOATE=" L1P-R.
+           MOVE L1P-R TO L1P-R-E
+           DISPLAY "ZFLOATE=" L1P-R-E.
            IF L1P-POS ** 0 = 1
                DISPLAY "EXACT1 =EQ"
            ELSE
@@ -83,7 +91,8 @@
                ON SIZE ERROR DISPLAY "R4PHRSE=[" FUNCTION EXCEPTION-STATUS "]"
                NOT ON SIZE ERROR DISPLAY "R4PHRSE=NO-SIZE-ERROR"
            END-COMPUTE.
-           DISPLAY "R4RECVR=" L1P-K.
+           MOVE L1P-K TO L1P-K-E
+           DISPLAY "R4RECVR=" L1P-K-E.
            SET LAST EXCEPTION TO OFF.
            PERFORM
                COMPUTE L1P-K = L1P-ZE ** L1P-ZE
@@ -96,5 +105,6 @@
                ON SIZE ERROR DISPLAY "COMPLMT=SIZE-ERROR"
                NOT ON SIZE ERROR DISPLAY "COMPLMT=NO-SIZE-ERROR"
            END-COMPUTE.
-           DISPLAY "COMRECV=" L1P-K.
+           MOVE L1P-K TO L1P-K-E
+           DISPLAY "COMRECV=" L1P-K-E.
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.7.3-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1091 - the legal neighbours of pb1091-class-supplementary-through (the negative).
       *> ISO 12.3.7.4 GR12 a): "When the literal is numeric, the ordinal number of a character within the relevant

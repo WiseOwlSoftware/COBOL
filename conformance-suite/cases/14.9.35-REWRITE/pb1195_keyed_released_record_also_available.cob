@@ -2,8 +2,8 @@
 *> id: pb1195_keyed_released_record_also_available
 *> rules: [GR-14.9.35.4-6, GR-14.9.51.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.51.4 GR4 (WRITE) and §2023:14.9.35.4 GR6 (REWRITE) on the KEYED organizations - the twin of
       *> pb1195_released_record_also_available_out_of_line, which pins the sequential and sort arms.
@@ -40,6 +40,7 @@
        01  RK1 PIC 9.
        01  RK2 PIC 9.
        01  WS-LEN PIC 9.
+01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT K1.
@@ -53,7 +54,8 @@
            MOVE "WORLD123" TO K2-REC.
            WRITE K2-REC.
            MOVE FUNCTION LENGTH(K1-DYN) TO WS-LEN.
-           DISPLAY "KW2 [" K1-DYN "] " WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "KW2 [" K1-DYN "] " WS-LEN-E.
            CLOSE K2.
            OPEN I-O K1.
            MOVE 1 TO RK1.

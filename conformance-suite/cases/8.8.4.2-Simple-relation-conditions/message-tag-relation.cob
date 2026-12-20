@@ -2,8 +2,8 @@
 *> id: message-tag-relation
 *> rules: [GR-8.8.4.2.1-9, GR-8.4.3.10.4-4, FMT-8.8.4.2.2]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - the message-tag relation condition (ISO 8.8.4.2.2 Format 3 over operands of class
       *> message-tag). 8.8.4.2.1 item 9 lists the comparison "Two operands of class message-tag" (cite.py --check

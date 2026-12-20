@@ -2,6 +2,7 @@
       *> id: pb1966_supplementary_letters_margin_r
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: equivalence of non-COBOL currency symbols (é/É,
+      *> Ω/ω, ｅ/Ｅ) and further prohibited symbols are implementor-
+      *> defined (A.1 items 43, 44) (§2023:12.3.7.3 SR20).
       *> Accepted at 2014 and 2023, the editions whose text leaves the
       *> equivalence to the implementor (2014 12.3.6.2 SR20; kb/Work
       *> PB6130). Its 2002 twin, l1c06_currency_non_cobol_symbols_2002,

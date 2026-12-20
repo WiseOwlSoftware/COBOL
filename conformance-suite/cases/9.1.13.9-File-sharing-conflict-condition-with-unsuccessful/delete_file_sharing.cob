@@ -2,6 +2,7 @@
 *> id: delete_file_sharing
 *> rules: [GR-9.1.13.9-2, GR-14.9.10.4-15, DOC-A.1-51, DOC-A.1-166, GR-14.9.10.4-14]
 *> accept: {from: 2023}
+*> requires: [A.3-31, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

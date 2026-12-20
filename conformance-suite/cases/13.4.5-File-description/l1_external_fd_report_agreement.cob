@@ -2,6 +2,7 @@
 *> id: l1_external_fd_report_agreement
 *> rules: [GR-13.4.5.4-2]
 *> accept: [2002, 2023]
+*> requires: [A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:13.4.5.4 GR2e — two programs' EXTERNAL report FDs, both with a REPORT clause, share one connector

@@ -2,6 +2,7 @@
 *> id: pb2840_literal_names_two_words_at_2023
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.6]
 *> source-format: free
 *> portable: unverified
 *>---

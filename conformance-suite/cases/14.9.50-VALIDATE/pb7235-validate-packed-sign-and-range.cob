@@ -2,6 +2,7 @@
       *> id: pb7235-validate-packed-sign-and-range
       *> rules: [DOC-A.1-86, GR-13.18.60.4-3, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.3-23, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.60.4 GR3: the rules for checking content against

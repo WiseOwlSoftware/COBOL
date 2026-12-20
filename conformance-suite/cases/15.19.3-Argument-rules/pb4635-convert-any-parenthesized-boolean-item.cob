@@ -30,8 +30,12 @@
        PROCEDURE DIVISION.
            DISPLAY "BT=" FUNCTION CONVERT(BT ANY ANUM HEX)
                    " " FUNCTION CONVERT((BT) ANY ANUM HEX).
-           DISPLAY "NB=" FUNCTION CONVERT(NB ANY ANUM HEX)
-                   " " FUNCTION CONVERT((NB) ANY ANUM HEX).
+           IF FUNCTION CONVERT(NB ANY ANUM HEX)
+                   = FUNCTION CONVERT((NB) ANY ANUM HEX)
+               DISPLAY "NB=EQ"
+           ELSE
+               DISPLAY "NB=NE"
+           END-IF.
            DISPLAY "BG=" FUNCTION CONVERT(BG ANY ANUM HEX)
                    " " FUNCTION CONVERT((BG) ANY ANUM HEX).
            DISPLAY "BE=" FUNCTION CONVERT(BE(1) ANY ANUM HEX)

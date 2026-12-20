@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-25, GR-14.9.4.4-3, GR-14.9.4.4-6]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB165 - ISO 14.8.2.3.3, ELEMENTARY ITEMS PASSED BY CONTENT OR BY VALUE, reached from a
       *> Format-2 CALL through 14.9.4.3 SR25 ("the rules for conformance specified in 14.8.2, Parameters and
@@ -80,11 +79,14 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB165AY.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        LINKAGE SECTION.
        01 LY PIC X ANY LENGTH.
        PROCEDURE DIVISION USING LY.
        M4.
-           DISPLAY "Y1=[" LY "] LEN=" FUNCTION LENGTH(LY)
+           MOVE FUNCTION LENGTH (LY) TO FN-LENGTH-E1
+           DISPLAY "Y1=[" LY "] LEN=" FN-LENGTH-E1
            GOBACK.
        END PROGRAM PB165AY.
        END PROGRAM PB165A.

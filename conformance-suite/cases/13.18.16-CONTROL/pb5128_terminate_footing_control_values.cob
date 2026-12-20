@@ -2,6 +2,7 @@
       *> id: pb5128_terminate_footing_control_values
       *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5128, PB5424 - the control footing and report footing half of

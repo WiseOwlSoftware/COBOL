@@ -62,12 +62,16 @@ class StatusError(Exception):
 
 
 def module_term(module: str, edition: str, root: Path, function: str = "unmet") -> int | str:
-    """A term another tool owns: UNMEASURED while `<root>/harness/<module>.py` does not exist, else its `<function>(edition)`."""
+    """A term another tool owns: UNMEASURED while `<root>/harness/<module>.py` does not exist or its `measures(edition)` says
+    it cannot yet measure the edition, NOT_APPLICABLE when its `applies(edition)` says the term is none of the edition's, else
+    its `<function>(edition)`."""
     if not (root / "harness" / f"{module}.py").is_file():
         return UNMEASURED
     mod = importlib.import_module(module)
     if (applies := getattr(mod, "applies", None)) is not None and not applies(edition):
         return NOT_APPLICABLE
+    if (measures := getattr(mod, "measures", None)) is not None and not measures(edition):
+        return UNMEASURED
     count = getattr(mod, function, None)
     if not callable(count):
         raise StatusError(f"harness/{module}.py exists but defines no {function}(edition): the status line cannot read its term")
@@ -144,7 +148,9 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
     detail[FAILURES] = (f"{own['failures']} tests have a {OWN_COMPILER} failure record, {own['unclassified']} of them "
                         f"unclassified ({len(own['unparsed'])} fail in translation and credit no points)")
     terms["transcription"] = transcription_term(transcription)
-    why = {"points": "coverage.py (PB6050) does not exist yet", "NIST": "crosswalk.py (PB6049) does not exist yet",
+    why = {"points": ("coverage.py (PB6050) does not exist yet" if not (root / "harness" / "coverage.py").is_file() else
+                      f"the general-format catalog (points.py) does not read the {edition} text yet"),
+           "NIST": "crosswalk.py (PB6049) does not exist yet",
            "awaiting": "crosswalk.py (PB6049) does not exist yet",
            "transcription": "the text-layer diff does not measure this edition (PB6135)"}
     for name in why:
@@ -163,7 +169,7 @@ def measure(edition: str) -> tuple[dict[str, int | str], dict[str, str]]:
     facts, cases, inputs = obligations.facts_of_repository(edition)
     held = measurements.populations(cases, inputs.schema)
     if edition not in held:
-        raise StatusError(f"{edition} is no held edition older than the newest ({', '.join(held)})")
+        raise StatusError(f"{edition} is no held edition ({', '.join(held)})")
     return status(edition, rows=lambda: obligations.counts(facts), population=lambda: held[edition],
                   transcription=transcription_run(edition))
 

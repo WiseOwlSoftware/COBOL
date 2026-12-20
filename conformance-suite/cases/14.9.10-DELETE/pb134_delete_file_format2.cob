@@ -2,8 +2,8 @@
 *> id: pb134_delete_file_format2
 *> rules: [GR-14.9.10.4-12, GR-14.9.10.4-18, FMT-14.9.10.2]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB134 - ISO 14.9.10.2 Format 2 whole: [OVERRIDE] {file-name-1}... with the OPTIONAL word
       *> ON absent from the exception phrase (5.2.3). GR12: two names execute as if one statement per name,

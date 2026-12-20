@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: AR-15_86_3-1
+      *> rules: [AR-15.86.3-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *>---
+      *> §2023:15.86.3 AR1 (STANDARD-DEVIATION function). An output
+      *> test: the program must translate and run at 2023 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A    PIC 9 VALUE 2.
+       01 WS-B    PIC 9 VALUE 4.
+       01 WS-SD   PIC 9.99.
+       01 WS-SD1  PIC 9.99.
+       PROCEDURE DIVISION.
+           COMPUTE WS-SD ROUNDED =
+               FUNCTION STANDARD-DEVIATION(WS-A WS-B 4 4 5 5 7 9)
+           DISPLAY WS-SD
+           COMPUTE WS-SD1 ROUNDED =
+               FUNCTION STANDARD-DEVIATION(7)
+           DISPLAY WS-SD1
+           STOP RUN.

@@ -21,20 +21,22 @@ shows itself: an unsigned integer (zero suppression; a single position cannot be
 item goes through a one-character alphanumeric item, the move of an integer item to an alphanumeric one being legal,
 §1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
 clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c); the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
-special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
-program. Each PROGRAM-ID, FUNCTION-ID or METHOD-ID paragraph to the next unit paragraph is a unit with its own edited
-items; a method sees the numeric items of the factory or object that holds it, and its edited items go into its own data
-division. An operand may be qualified
+special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); GLOBAL items in a contained
+program; and the result of a function whose returned value is a nonnegative integer (`UNSIGNED_INTEGER_FUNCTIONS`: a
+length, an ordinal position, a date or day integer, a TEST- function's position), through a nine-position zero-suppression
+item, its arguments kept as written. Each PROGRAM-ID, FUNCTION-ID or METHOD-ID paragraph to the next unit paragraph is a
+unit with its own edited items; a method sees the numeric items of the factory or object that holds it, and its edited
+items go into its own data division. An operand may be qualified
 (`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
 on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
 rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one. An item
 with a BLANK WHEN ZERO clause is numeric edited already (§1985:VI.5.4.4 GR2) and is DISPLAYed as written; moving it to
 another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISPLAY the rewrite changes is moved to a line
 of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
-A free-form test (its `source-format: free`) is read and written in its own form (`Form`): its program text is the whole
-line up to a floating comment, it has no sequence, indicator or area A, a line ends at the free form's margin, and the
-rewritten program is run with `--source-format free`.
-It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
+A test is read and written in the reference format its header names (`Form`): fixed form in columns 8 to 72; free form
+(`source-format: free`) the whole line up to a floating comment, with no sequence, indicator or area A, a line ending at
+the free form's margin. The rewritten program is run in that format (`--source-format free`).
+It NEVER GUESSES: a SOURCE FORMAT directive that changes the format, a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
 lines, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
 UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
@@ -63,14 +65,29 @@ import cobol_text  # noqa: E402  (this directory's: the reference format, tokens
 sys.path.append(str(REPO / "scripts" / "orchestrator"))
 import run_probe  # noqa: E402  (the one way a probe runs, and where a checkout's compiler is)
 NAME = r"[A-Z0-9][A-Z0-9-]*"
-ITEM = re.compile(
-    r"^(.{6} +)(\d\d)(\s+)(" + NAME + r")\s+PIC(?:TURE)?\s+(?:IS\s+)?(9+|9\(\d+\))\s*(?:USAGE\s+(?:IS\s+)?DISPLAY\s*)?"
-    r"(?:OCCURS\s+\d+(?:\s+TIMES)?\s*)?(?:VALUE\s+(?:IS\s+)?(?:ZEROS?|ZEROES|\d+|\"[^\"]*\"))?\s*\.\s*$", re.I)
-VERBS = frozenset("""MOVE DISPLAY ADD SUBTRACT MULTIPLY DIVIDE COMPUTE IF ELSE END-IF PERFORM END-PERFORM INSPECT STOP GO EXIT CALL
-OPEN CLOSE READ WRITE REWRITE STRING UNSTRING SET EVALUATE WHEN END-EVALUATE INITIALIZE ACCEPT CONTINUE NEXT SEARCH END-SEARCH
-NOT AT ON INVALID END-READ END-WRITE END-CALL END-ADD END-STRING END-UNSTRING SORT RELEASE RETURN DELETE START MERGE ALTER
-CANCEL GOBACK END-COMPUTE END-MULTIPLY END-DIVIDE END-SUBTRACT INVOKE RAISE RESUME FREE ALLOCATE VALIDATE GENERATE INITIATE
-TERMINATE SUPPRESS USE ENTER SEND RECEIVE PURGE ENABLE DISABLE UNLOCK COMMIT ROLLBACK""".split())
+#: The words that begin a statement or a phrase of one, so a DISPLAY that runs over lines ends where one begins: every
+#: statement of §2023:14.9 (Table 12, Procedural statements, ACCEPT to WRITE), the 1985 communication statements, the
+#: conditional phrases and the explicit scope terminators.
+VERBS = frozenset("""ACCEPT ADD ALLOCATE ALTER CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE
+ENTER EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE
+READ RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE
+UNLOCK UNSTRING USE VALIDATE WRITE
+ELSE WHEN NEXT NOT AT ON INVALID
+END-ACCEPT END-ADD END-CALL END-COMPUTE END-DELETE END-DISPLAY END-DIVIDE END-EVALUATE END-IF END-INVOKE END-MULTIPLY
+END-PERFORM END-READ END-RECEIVE END-RETURN END-REWRITE END-SEARCH END-SEND END-START END-STRING END-SUBTRACT END-UNSTRING
+END-WRITE""".split())
+#: The functions whose returned value is a nonnegative integer at every argument the standard admits, so a zero-suppression
+#: picture shows it as its digits: the lengths (§2023:15.50.4 RV3, §2023:15.14.4 RV1: a number of character positions or
+#: bytes), the ordinal positions (§2023:15.70.4 RV1, §2023:15.71.4, §2023:15.72.4), the date and day integers and forms
+#: (§2023:15.23, §2023:15.24, §2023:15.26, §2023:15.27, §2023:15.46, §2023:15.47, §2023:15.101) and the TEST- functions,
+#: whose value is 0 or a character position (§2023:15.90, §2023:15.91, §2023:15.92, §2023:15.93, §2023:15.94, §2023:15.95).
+#: Each such DISPLAY operand goes through a `ZZZZZZZZ9` item; a value wider than nine digits changes the output, and the
+#: run then proves nothing and the test is left alone (DIFF).
+UNSIGNED_INTEGER_FUNCTIONS = frozenset({
+    "LENGTH", "BYTE-LENGTH", "ORD", "ORD-MAX", "ORD-MIN", "DATE-OF-INTEGER", "DAY-OF-INTEGER", "DATE-TO-YYYYMMDD",
+    "DAY-TO-YYYYDDD", "INTEGER-OF-DATE", "INTEGER-OF-DAY", "YEAR-TO-YYYY", "TEST-DATE-YYYYMMDD", "TEST-DAY-YYYYDDD",
+    "TEST-FORMATTED-DATETIME", "TEST-NUMVAL", "TEST-NUMVAL-C", "TEST-NUMVAL-F"})
+FUNCTION_RESULT = cobol.EditableItem("ZZZZZZZZ9", False)
 LITERAL = re.compile(r"(\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*')")
 WORD = re.compile(r"[A-Z][A-Z0-9-]*", re.I)
 FREE_HEADER = re.compile(r"^(?:      )?\*> source-format: free\b", re.M)
@@ -90,7 +107,8 @@ class Form:
     area is columns 1 to 6, the indicator area column 7, the program text columns 8 to 72 (area A 8 to 11), and a `*` or
     `/` in the indicator makes a comment line (§2002:6.4.1). Free form (§2002:6.4.2): no sequence, indicator or area A;
     a line's program text is all of it up to a floating comment indicator `*>` outside a literal, a line holding only
-    such a comment or a compiler directive (`>>`) is no program text, and a line holds at most 255 character positions."""
+    such a comment or a compiler directive (`>>`) is no program text, a line that begins with the floating debugging
+    indicator `>>D` and a space is a debugging line (§2002:6.1.2), and a line holds at most 255 character positions."""
 
     def __init__(self, name: str) -> None:
         self.name = name
@@ -107,17 +125,25 @@ class Form:
         if self.fixed:
             return len(line) > 7 and line[6] not in "*/"
         text = line.strip()
-        return bool(text) and not text.startswith("*>") and not text.startswith(">>")
+        return bool(text) and not text.startswith("*>") and (not text.startswith(">>") or DEBUG_LINE.match(line) is not None)
 
     def indicator(self, line: str) -> str:
-        """The indicator area's character (`-` continuation, `D` debugging); free form has none."""
-        return (line[6] if len(line) > 6 else " ") if self.fixed else " "
+        """The indicator area's character (`-` continuation, `D` debugging); in free form `D` for a line the floating
+        debugging indicator begins, else blank."""
+        if self.fixed:
+            return line[6] if len(line) > 6 else " "
+        return "D" if DEBUG_LINE.match(line) else " "
 
-    def area_a(self, line: str) -> bool:
-        """Whether the program text begins in area A (a header). Free form has no area A, and needs none here: a
-        DISPLAY that does not end its sentence is followed by a statement word, since a separator period ends the
-        sentence before any header."""
-        return self.fixed and len(line) > 7 and line[7] != " "
+    def begins_header(self, line: str) -> bool:
+        """Whether the program text begins a paragraph, section or division or ends a source unit: in fixed form, text
+        in area A; free form has no area A, so a line that begins a section or a division or is an end marker
+        (`FREE_HEADER_TEXT`). It is asked only after a line that ends with no period, where a paragraph header cannot
+        stand (a paragraph begins a new sentence), so a name and a period on a line of their own are an operand."""
+        if self.indicator(line) != " ":
+            return False
+        if self.fixed:
+            return len(line) > 7 and line[7] != " "
+        return FREE_HEADER_TEXT.match(self.body(line)) is not None
 
     def rebuild(self, line: str, body: str) -> str:
         """`line` with its program text replaced by `body`: the sequence and indicator areas kept (fixed form), or the
@@ -139,8 +165,9 @@ class Form:
         return line[len(line[:at].rstrip()):] if at < len(line) else ""
 
     def header(self, line: str, pattern: str) -> bool:
-        """Whether `line` is program text that begins with `pattern` (a division, section or paragraph header)."""
-        return self.code(line) and re.match(r"\s*(?:" + pattern + ")", self.body(line), re.I) is not None
+        """Whether `line` is program text, on no continuation or debugging line, that begins with `pattern` (a division,
+        section or paragraph header)."""
+        return self.code(line) and self.indicator(line) == " " and re.match(r"\s*(?:" + pattern + ")", self.body(line), re.I) is not None
 
     def fit(self, line: str) -> list[str]:
         if self.fixed:
@@ -166,6 +193,14 @@ class Form:
 
 FIXED = Form("fixed")
 FREE = Form("free")
+#: A free-form debugging line: the floating debugging indicator followed by a space (§2002:6.1.2).
+DEBUG_LINE = re.compile(r"\s*>>D(?:\s|$)", re.I)
+#: A free-form line that begins a section or a division or ends a source unit (`END PROGRAM`, `END FUNCTION`, ...): what
+#: area A holds in fixed form (`Form.begins_header`).
+FREE_HEADER_TEXT = re.compile(r"\s*(?:" + NAME + r"\s+(?:SECTION|DIVISION)\b|END\s+(?:PROGRAM|FUNCTION|METHOD|CLASS|FACTORY|"
+                              r"OBJECT|INTERFACE)\b)", re.I)
+#: A SOURCE FORMAT directive (§2002:7.2.18): the text after it is in the form it names, which one form cannot follow.
+FORMAT_DIRECTIVE = re.compile(r"\s*>>\s*SOURCE\b", re.I)
 
 
 def form_of(text: str) -> Form:
@@ -295,8 +330,8 @@ def _statement_end(lines: list[str], i: int, form: Form = FIXED) -> int:
             raise Skip(f"continuation or debugging line {nxt + 1} inside the DISPLAY at {i + 1}")
         if not form.fixed and re.match(r"\s*-", form.body(lines[nxt])):
             raise Skip(f"a continued literal at line {nxt + 1} inside the DISPLAY at {i + 1}")
-        if form.area_a(lines[nxt]) or (first and (first.group(1).upper() in VERBS or first.group(1).upper().startswith("END-"))):
-            break   # a paragraph or section header (area A), a statement or a scope terminator begins
+        if form.begins_header(lines[nxt]) or (first and first.group(1).upper() in VERBS):
+            break   # a header (area A, or a free-form section, division or end marker), a statement or a phrase begins
         j = nxt
     return j
 
@@ -307,8 +342,8 @@ QUALIFIERS = re.compile(r"(?:\s+(?:OF|IN)\s+" + NAME + r")+", re.I)
 def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tuple[str, str]]]:
     """`text` (one line of a DISPLAY, past its verb) with each numeric operand replaced by its edited item, and the
     moves (source reference, edited item) that needs. A qualified name keeps its qualifiers in the move."""
+    text, moves = _function_operands(text, edited)
     parts = LITERAL.split(text)
-    moves: list[tuple[str, str]] = []
     depth = 0   # parentheses open before the word: a subscript or reference modification stays as written
     for k in range(0, len(parts), 2):
         s, out, pos, left = parts[k], [], 0, 0   # `left`: where the operands left as written end
@@ -334,14 +369,14 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
                 raise Skip(f"qualification of {nm} with a separator or across lines at line {at}")
             sub = re.match(r"\s*\(", after)
             if sub:
-                close = after.find(")")
+                close = _closing(after, sub.end() - 1)   # a subscript may hold parentheses of its own: A (B (I + 1))
                 if close < 0:
                     raise Skip(f"subscript of {nm} spans lines at line {at}")
                 inner = after[sub.end():close]
                 if ":" in inner:
                     left = end + close + 1   # a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2)
                     continue
-                ref += " (" + " ".join(inner.split()) + ")"
+                ref += " (" + _spaced(inner) + ")"
                 end += close + 1
             item = nums.item(nm, qualifiers, at)
             if item is None:
@@ -354,6 +389,53 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
         parts[k] = "".join(out) + s[pos:]
         depth += s.count("(") - s.count(")")
     return "".join(parts), moves
+
+
+def _spaced(inner: str) -> str:
+    """The text inside a pair of parentheses with each run of spaces outside its literals made one space, and the spaces
+    at its ends dropped, except one after a comma or semicolon that ends it: that space makes the comma a separator
+    (§2023:8.3.5 SR2), which `(J, 1; )` may witness."""
+    pieces = LITERAL.split(inner)
+    x = "".join(p if n % 2 else re.sub(r"\s+", " ", p) for n, p in enumerate(pieces)).lstrip()
+    return x if x.endswith((", ", "; ")) else x.rstrip()
+
+
+def _closing(s: str, at: int) -> int:
+    """The index of the parenthesis that closes the one at `at` in `s`, the parentheses between them balanced; -1 when it
+    does not close in `s`."""
+    level = 0
+    for k in range(at, len(s)):
+        level += {"(": 1, ")": -1}.get(s[k], 0)
+        if level == 0:
+            return k
+    return -1
+
+
+def _function_operands(text: str, edited) -> tuple[str, list[tuple[str, str]]]:
+    """`text` with each function-identifier of UNSIGNED_INTEGER_FUNCTIONS outside parentheses replaced by its edited item,
+    and the moves (the function-identifier, its edited item) that needs. Its arguments are kept as written, literals
+    included; one whose argument list does not close on this line is left as written, and so is every other function."""
+    masked = LITERAL.sub(lambda m: "x" * len(m.group(0)), text)
+    out, pos, moves = [], 0, []
+    for m in re.finditer(r"(?<![A-Z0-9-])FUNCTION\s+(" + NAME + r")", masked, re.I):
+        if m.start() < pos or masked[:m.start()].count("(") != masked[:m.start()].count(")"):
+            continue
+        fname, end = m.group(1).upper(), m.end()
+        if fname not in UNSIGNED_INTEGER_FUNCTIONS:
+            continue
+        ref = "FUNCTION " + fname
+        paren = re.match(r"\s*\(", masked[end:])
+        if paren:
+            k = _closing(masked, end + paren.end() - 1)
+            if k < 0:
+                continue
+            ref += " (" + _spaced(text[end + paren.end():k]) + ")"
+            end = k + 1
+        name = edited("FN-" + fname, ref, FUNCTION_RESULT)
+        moves.append((ref, name))
+        out.append(text[pos:m.start()] + name)
+        pos = end
+    return "".join(out) + text[pos:], moves
 
 
 def fit(line: str) -> list[str]:
@@ -525,10 +607,12 @@ def rewrite(text: str, suppress: str = "Z") -> str:
     suppress with: `Z`, or `*` for the second run that proves each field (`field_suppressed`)."""
     nl = "\r\n" if "\r\n" in text else "\n"
     form = form_of(text)
+    if any(FORMAT_DIRECTIVE.match(x[7:72] if form.fixed else x) for x in text.split(nl)):
+        raise Skip("a SOURCE FORMAT directive changes the reference format, which one form cannot follow")
     lines, reached = suite_computer(text.split(nl), form)
     starts = [k for k, x in enumerate(lines) if form.header(x, UNIT)]
     if not starts:
-        raise Skip("no PROGRAM-ID paragraph")
+        raise Skip("no PROGRAM-ID, FUNCTION-ID, METHOD-ID or CLASS-ID paragraph")
     out = lines[:starts[0]]
     spans = list(zip(starts, starts[1:] + [len(lines)]))
     kinds = [UNIT_KIND.match(form.body(lines[a])).group(1).upper() for a in starts]

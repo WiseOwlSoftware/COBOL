@@ -2,8 +2,8 @@
 *> id: pb3340_sequential_file_under_apply_commit
 *> rules: [GR-9.1.18.2-p1, GR-9.1.18.3-p1, GR-9.1.18.4-p1, GR-14.9.7.4-3, GR-14.9.36.4-3, GR-12.4.6.3.4-1, GR-14.6.11-1, GR-14.9.7.4-4, GR-9.1.16-p7, GR-9.1.16-p8, GR-9.1.17-p1, GR-9.1.18.1-p1, GR-9.1.18.5-p1]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.3-35, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3340 - a SEQUENTIAL file (record sequential, and line sequential) under an APPLY COMMIT clause.
 *> ISO 9.1.18.2: "Apart from sort-merge files and report writer files, any type of file on a mass storage device may be
@@ -48,6 +48,7 @@
        01 GS PIC XX.
        01 LS PIC XX.
        01 N PIC 9.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            WRITE FREC FROM "C1"
@@ -113,7 +114,8 @@
                END-READ
            END-PERFORM
            CLOSE L
-           DISPLAY "L RECORDS " N
+           MOVE N TO N-E
+           DISPLAY "L RECORDS " N-E
            STOP RUN.
        SHOW-F.
            OPEN INPUT F

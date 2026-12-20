@@ -2,6 +2,7 @@
       *> id: l1_open_position_input_io
       *> rules: [GR-14.9.27.4-14]
       *> accept: [2002, 2023]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.27.4 GR14 — "When the organization of the file

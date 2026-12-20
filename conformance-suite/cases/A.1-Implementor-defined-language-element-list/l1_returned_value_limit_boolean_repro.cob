@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the returned-value length limit and the result of
+      *> an invalid function reference with checking off are
+      *> implementor-defined (§2023:15.3) (§2023:15.4).
       *> ISO 15.4 Returned values, at BOOLEAN-OF-INTEGER - the one
       *> function whose returned length a program names directly
       *> (15.13.4 r1: a boolean item of argument-2 positions), so the

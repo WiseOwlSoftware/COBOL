@@ -2,8 +2,8 @@
       *> id: pb5891_argument_float_receiver
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-22]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R3-1 - a function's argument is
       *> evaluated as an expression of its own, never on the binary64
@@ -25,15 +25,19 @@
        01  X  PIC 9(31) VALUE 9999999999999999999999999999999.
        01  Y  PIC 9(31) VALUE 2050000000000000000000000000000.
        01  R  PIC 9(4).
-       01  F  COMP-2.
+       01  F  FLOAT-LONG.
        01  E  PIC 9(4).
+       01  R-E PIC ZZZ9.
+       01  E-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
-           DISPLAY "R " R.
+           MOVE R TO R-E
+           DISPLAY "R " R-E.
            COMPUTE F = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
            MOVE F TO E.
-           DISPLAY "F " E.
+           MOVE E TO E-E
+           DISPLAY "F " E-E.
            STOP RUN.

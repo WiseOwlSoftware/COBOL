@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5,
+      *> nonstandard extensions outside the 2023 USAGE clause
+      *> (§2023:4.2.10).
       *> kb/Work PB5893 - a function argument's evaluation technique
       *> is decided by the argument, never by the statement's
       *> receiver: an all-fixed-point argument at ANY position

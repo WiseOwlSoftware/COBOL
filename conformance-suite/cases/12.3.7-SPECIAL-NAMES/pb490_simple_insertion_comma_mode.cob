@@ -4,7 +4,6 @@
 *>    GR-13.18.40.5-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB490 - the simple insertion SET is asked which character plays the GROUPING
       *> separator's part, never told. 13.18.40.2 SR13: "When the DECIMAL-POINT IS COMMA clause is

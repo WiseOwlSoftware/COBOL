@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.24.4-5, GR-13.18.24.4-7, DOC-A.1-85, FMT-13.18.24.2, GR-13.18.24.4-11]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
+*> requires: [A.4.8]
 *> source-format: free
 *>---
 *> ISO/IEC 1989:2023 13.18.24.4 GR5 (ISO/IEC 1989:2002 13.16.22.3 GR5): "If BIT is specified, data items described with class boolean and usage bit

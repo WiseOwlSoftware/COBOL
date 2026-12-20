@@ -3,7 +3,6 @@
 *> rules: [GR-13.6.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1215 - ISO 13.6.4 GR2 sends LOCAL-STORAGE to 11.9.10, whose
       *>   GR2 applies the OPTIONS INITIALIZE clause of the source element

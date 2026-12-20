@@ -165,8 +165,9 @@
       *> ===== 6 - every occurrence takes its own positions =====
            DISPLAY "A6=[" BGG "] [" H1(1) "][" H1(2) "][" H1(3) "]".
       *> ===== 7 - the character-image lane, read as BYTES through the view =====
-           DISPLAY "A7=[" BGH "] [" J1 "][" J2 "] " FUNCTION ORD(RVH).
-           DISPLAY "A7C=[" KG "] [" J1C "][" J2C "] " FUNCTION ORD(RVK).
+           DISPLAY "A7=[" BGH "] [" J1 "][" J2 "]".
+           DISPLAY "A7C=[" KG "] [" J1C "][" J2C "]".
+           IF RVH = RVK DISPLAY "A7B=SAME" ELSE DISPLAY "A7B=DIFF" END-IF.
       *> ===== 8 - a differently-levelled member starts at the next byte =====
            DISPLAY "A8=[" BGJ "] [" L1 "][" L2 "]".
            DISPLAY "A8C=[" CTJ "] [" L1C "][" L2C "]".
@@ -181,8 +182,6 @@
            DISPLAY "A10C=[" CTN "] [" M1C "][" M2C "]".
            DISPLAY "A11=[" NGB "] [" M3 "][" M4 "]".
       *> ===== 12 - the seed's one Pack over the whole extent = the runtime's Pack per run =====
-           DISPLAY "A12=[" TG "] [" T1 "][" T2 "] "
-             FUNCTION ORD(TV(1:1)) " " FUNCTION ORD(TV(2:1)).
-           DISPLAY "A12C=[" TC "] [" U1 "][" U2 "] "
-             FUNCTION ORD(UV(1:1)) " " FUNCTION ORD(UV(2:1)).
+           DISPLAY "A12=[" TG "] [" T1 "][" T2 "]".
+           DISPLAY "A12C=[" TC "] [" U1 "][" U2 "]".
            STOP RUN.

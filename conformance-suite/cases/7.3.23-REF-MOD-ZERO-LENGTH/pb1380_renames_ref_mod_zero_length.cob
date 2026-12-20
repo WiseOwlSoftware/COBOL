@@ -2,8 +2,8 @@
 *> id: pb1380_renames_ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1380 - the REF-MOD-ZERO-LENGTH directive (ISO 7.3.23)
       *> over a reference-modified level-66 RENAMES entry, in all three

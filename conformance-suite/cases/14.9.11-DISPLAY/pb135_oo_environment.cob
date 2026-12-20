@@ -2,6 +2,7 @@
 *> id: pb135_oo_environment
 *> rules: [SR-14.9.11.3-2]
 *> accept: {from: 2023}
+*> requires: [A.3-9]
 *> source-format: free
 *> portable: unverified
 *>---

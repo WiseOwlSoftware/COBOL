@@ -49,11 +49,16 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE SRC TO GM.
-           DISPLAY "MOV N=" MN " A=" MA.
+           DISPLAY "MOV A=" MA.
            STRING SRC DELIMITED BY SIZE INTO GS.
-           DISPLAY "STR N=" SN " A=" SA.
+           DISPLAY "STR A=" SA.
            UNSTRING SRC INTO GU.
-           DISPLAY "UNS N=" UN " A=" UA.
+           DISPLAY "UNS A=" UA.
+           IF GS = GM AND GU = GM
+              DISPLAY "GRP SAME"
+           ELSE
+              DISPLAY "GRP DIFF"
+           END-IF.
       *> 00 00 20 20 20 -> REPLACE THE SPACES ONLY.
            INSPECT GI REPLACING ALL " " BY "x".
            DISPLAY "INS N=" IN2 " A=" IA.

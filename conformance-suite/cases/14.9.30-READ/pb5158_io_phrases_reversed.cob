@@ -3,6 +3,7 @@
       *> rules: [FMT-14.9.30.2, FMT-14.9.51.2, FMT-14.9.35.2,
       *>    FMT-14.9.41.2, FMT-14.9.10.2, SR-14.9.34.3-4]
       *> accept: {from: 2002}
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

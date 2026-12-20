@@ -2,6 +2,7 @@
 *> id: pb1606_fixed_sender_float_edited_formal
 *> rules: [GR-14.2.3-9, GR-14.6.8.4-1, GR-14.9.25.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

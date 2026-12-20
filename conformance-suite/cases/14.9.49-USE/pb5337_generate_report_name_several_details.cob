@@ -2,8 +2,13 @@
       *> id: pb5337_generate_report_name_several_details
       *> rules: [GR-14.9.16.4-2, GR-14.9.49.4-9]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: GENERATE report-name with several details: which
+      *> detail (if any) is processed, and so whose USE runs, is
+      *> unstated (§2023:14.9.16.4 GR2).
       *> kb/Work PB5337 - GENERATE report-name of a report with SEVERAL details runs no detail's USE BEFORE REPORTING procedure.
       *> §2023:14.9.16.4 GR2 (cite.py: OK) gives the statement "the same processing as for a GENERATE data-name statement for the
       *> same report, except that no detail is printed" and names no detail when the report has several; the pinned choice of

@@ -2,6 +2,7 @@
 *> id: pb3120_universal_type_subject_key
 *> rules: []
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

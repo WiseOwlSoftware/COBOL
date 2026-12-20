@@ -31,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01 ST-B PIC XX.
        01 ST-X PIC XX.
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT FL.
            MOVE B"01000010" TO LR.
@@ -39,7 +40,8 @@
            DISPLAY "LS-W=" ST-B.
            OPEN INPUT FLX.
            READ FLX.
-           DISPLAY "LS-X1=" FUNCTION ORD(LXR).
+           MOVE FUNCTION ORD (LXR) TO FN-ORD-E1
+           DISPLAY "LS-X1=" FN-ORD-E1.
            READ FLX AT END DISPLAY "LS-X2=" ST-X.
            CLOSE FLX.
            OPEN INPUT FL.

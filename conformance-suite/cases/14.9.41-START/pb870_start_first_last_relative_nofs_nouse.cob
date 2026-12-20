@@ -7,6 +7,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: its last leg expects the run unit to end at an
+      *> unseen fatal 47; continuing or ending is the implementor's
+      *> (§2023:14.6.13.1.3 GR8).
       *> kb/Work PB870 - START FIRST and START LAST on a RELATIVE file
       *> that has NO FILE STATUS clause and NO USE procedure, EC-I-O
       *> checking off (the default). The sibling

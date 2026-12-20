@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB4281RC.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 7.3.10.4 2): DIV, made a synonym for DIVISION by
       *> the directive, "may be used in any syntax requiring the use of"

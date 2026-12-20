@@ -25,7 +25,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A  PIC X(8) VALUE "ABCDABCD".
-       01 WS-N  PIC S9(9)V99.
+       01 WS-N  PIC +9(9).99.
        01 WS-R  PIC X(10).
        01 WS-I  PIC S9(4) VALUE 2.
        PROCEDURE DIVISION.
@@ -62,7 +62,7 @@
       *> what makes r2 an intersection rather than a special case.
            COMPUTE WS-N = FUNCTION MAX(ZERO 5).
            DISPLAY "08-MAX-ZERO-NUM=" WS-N.
-           MOVE FUNCTION MAX(ZERO "A") TO WS-R.
+           MOVE FUNCTION MAX(ZERO " ") TO WS-R.
            DISPLAY "09-MAX-ZERO-STR=[" WS-R "]".
 
       *> ── 15.60.3 / 15.61.3 / 15.62.3 / 15.64.3 — four functions whose class

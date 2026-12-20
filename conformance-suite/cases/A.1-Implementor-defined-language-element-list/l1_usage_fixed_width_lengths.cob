@@ -2,9 +2,11 @@
 *> id: l1_usage_fixed_width_lengths
 *> rules: [DOC-A.1-207]
 *> accept: {from: 2023}
+*> requires: [A.3-16, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: pins FLOAT-EXTENDED as 8 bytes and big-endian float storage; both are implementor-defined (§2023:13.18.60.4 GR21).
       *> ISO §2023:13.18.60.4 GR13 + GR21 — USAGE BINARY-SHORT / BINARY-LONG / BINARY-DOUBLE and
       *> FLOAT-SHORT / FLOAT-LONG / FLOAT-EXTENDED: representation and length of the data item
       *> (Annex A.1 item 207; docs/CONFORMANCE.md DOC-A.1-207).

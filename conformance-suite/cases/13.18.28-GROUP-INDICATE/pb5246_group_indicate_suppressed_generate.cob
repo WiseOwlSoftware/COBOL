@@ -2,6 +2,7 @@
       *> id: pb5246_group_indicate_suppressed_generate
       *> rules: [GR-13.18.28.4-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

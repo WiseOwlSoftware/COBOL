@@ -2,6 +2,7 @@
       *> id: pb5159_rewrite_record_word_2002
       *> rules: [FMT-14.9.35.2]
       *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB5159 - the optional word RECORD after REWRITE's record-name. §2023:14.9.35.2 prints

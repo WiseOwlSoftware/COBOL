@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: returned values of 8192 and 10000 positions
+      *> assume the implementor's maximum returned-value length
+      *> (§2023:15.4 p1).
       *> ISO 15.4 Returned values - the implementor's maximum length for
       *> a returned value (Annex A.1 item 93; docs/CONFORMANCE.md row
       *> DOC-A.1-93). 15.4: "The evaluation of a function produces a

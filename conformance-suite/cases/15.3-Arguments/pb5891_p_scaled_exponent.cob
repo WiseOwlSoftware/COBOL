@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R2-2 (a wrong answer on main before
       *> it) - a power whose exponent is an integer BY VALUE is the
@@ -28,14 +27,20 @@
        01  V  PIC 999 VALUE 40.
        01  W  PIC 9(20).
        01  R  PIC 9(4).
+       01  W-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W = 3 ** U.
-           DISPLAY "W1 " W.
+           MOVE W TO W-E
+           DISPLAY "W1 " W-E.
            COMPUTE W = 3 ** V.
-           DISPLAY "W2 " W.
+           MOVE W TO W-E
+           DISPLAY "W2 " W-E.
            COMPUTE R = FUNCTION MOD (3 ** U, 1000).
-           DISPLAY "A " R.
+           MOVE R TO R-E
+           DISPLAY "A " R-E.
            COMPUTE R = FUNCTION MOD (3 ** V, 1000).
-           DISPLAY "B " R.
+           MOVE R TO R-E
+           DISPLAY "B " R-E.
            STOP RUN.

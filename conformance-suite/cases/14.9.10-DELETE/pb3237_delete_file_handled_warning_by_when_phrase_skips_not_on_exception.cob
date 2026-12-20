@@ -2,8 +2,8 @@
 *> id: pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception
 *> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3237 - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL and sets '05'
       *>   (EC-I-O-WARNING, 9.1.13.1). The exception-checking PERFORM's WHEN EC-I-O-WARNING handles

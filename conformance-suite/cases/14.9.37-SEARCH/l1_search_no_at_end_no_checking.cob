@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR1b 3 — "If the AT END phrase is not
       *> specified and neither exception condition was raised because

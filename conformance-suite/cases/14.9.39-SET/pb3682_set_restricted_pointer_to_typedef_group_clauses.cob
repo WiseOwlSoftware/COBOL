@@ -2,6 +2,7 @@
 *> id: pb3682_set_restricted_pointer_to_typedef_group_clauses
 *> rules: [SR-14.9.39.3-19, GR-13.18.52.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-15, A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - A RESTRICTED DATA-POINTER'S TYPE IS ONE DESCRIPTION, WHICHEVER FORM THE COMPILER HOLDS.

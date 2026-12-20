@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: native ** range and the displayed form of a float-valued function are implementor-defined (§2023:8.8.1.3).
       *> PB13 (siblings) - the float->fixed quantizer's three OTHER faces. The headroom golden
       *> pb13_float_quantize_headroom pins the two cases the fix-queue entry carried; this one pins the cases the
       *> SWEEP for that entry's siblings found (CLAUDE.md rule 4 - every bug is a pattern), each of which was

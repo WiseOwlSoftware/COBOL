@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.3.3.3.3-Floating-point-numeric-literals", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.2.4 GR4"}

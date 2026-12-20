@@ -2,6 +2,7 @@
 *> id: pb2463_universal_returning_set_match
 *> rules: []
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,6 +4,9 @@
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2023: reads a 19-byte record written by another
+      *> FD through a 12-byte FD; OPEN's attribute check and the record
+      *> split are implementor's (§2023:14.9.27.4 GR10).
       *> READ ... INTO of a SHORT FINAL record where the RECORD clause (12) sizes the record above the only
       *> record description (5): the abnormal (status 04) path of the PB5785 connector-image arm.
       *> §1985:VII.3.8.4 GR3 / §2023:13.18.43.4 GR6: each record is 12 positions, so the 19-byte file holds one

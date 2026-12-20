@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work R13 - OWNER DECISION 2026-08-08: follow GnuCOBOL on DISPLAY of a BinaryCapacity item
       *> holding a beyond-PICTURE value (the vendors are split; 14.9.11.4 GR1 makes the conversion
       *> implementor-defined - CONFORMANCE.md section 7 item 56). R13 took GnuCOBOL's rendering to be

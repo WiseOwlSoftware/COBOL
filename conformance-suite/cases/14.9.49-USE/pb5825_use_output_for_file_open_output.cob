@@ -2,6 +2,7 @@
       *> id: pb5825_use_output_for_file_open_output
       *> rules: [GR-14.9.49.4-6]
       *> accept: {from: 85}
+      *> requires: [A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

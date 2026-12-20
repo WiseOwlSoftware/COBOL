@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: the size of an index data item is implementor-defined (§2023:13.18.60.4 GR10).
       *> kb/Work PB1398 - the INDEX leg of the function-result LENGTH
       *> golden (2002/pb1398_length_of_function_result carries the
       *> others). ISO 15.2 item 6: an index function has class and

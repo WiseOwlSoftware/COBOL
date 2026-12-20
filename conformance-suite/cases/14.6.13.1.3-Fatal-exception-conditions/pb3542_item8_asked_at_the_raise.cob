@@ -2,6 +2,7 @@
 *> id: pb3542_item8_asked_at_the_raise
 *> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

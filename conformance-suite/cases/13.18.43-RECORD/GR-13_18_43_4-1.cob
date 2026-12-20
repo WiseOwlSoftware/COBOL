@@ -1,0 +1,49 @@
+      *>--- conformance-case
+      *> id: GR-13_18_43_4-1
+      *> rules: [GR-13.18.43.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.43.4 GR1 (RECORD clause). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the WEAK drafts
+      *> (checked against the 2023 text, §2023:13.18.43.4 GR15) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. RECBYTE.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT F1 ASSIGN TO "RECBYTE.DAT"
+000700         ORGANIZATION IS SEQUENTIAL
+000800         ACCESS MODE IS SEQUENTIAL.
+000900 DATA DIVISION.
+001000 FILE SECTION.
+001100 FD  F1
+001200     RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS
+001300         DEPENDING ON WS-LEN.
+001400 01  R1 PIC N(4).
+001500 WORKING-STORAGE SECTION.
+001600 01  WS-LEN PIC 99.
+001700 01  WS-BL  PIC 99.
+001800 PROCEDURE DIVISION.
+001900 MAIN-PARA.
+002000     OPEN OUTPUT F1
+002100     MOVE "ABCD" TO R1
+002200     COMPUTE WS-BL = FUNCTION BYTE-LENGTH(R1)
+002300     MOVE WS-BL TO WS-LEN
+002400     WRITE R1
+002500     CLOSE F1
+002600     OPEN INPUT F1
+002700     MOVE 0 TO WS-LEN
+002800     READ F1
+002900         AT END DISPLAY "EOF"
+003000     END-READ
+003100     IF WS-LEN = WS-BL
+003200         DISPLAY "BYTES"
+003300     ELSE
+003400         DISPLAY "OTHER"
+003500     END-IF
+003600     CLOSE F1
+003700     STOP RUN.

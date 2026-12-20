@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5,
+      *> nonstandard extensions outside the 2023 USAGE clause
+      *> (§2023:4.2.10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. V59BYTEIMAGE.
       *> V59 - ONE BYTE REPRESENTATION AT EVERY BYTE BOUNDARY.

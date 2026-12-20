@@ -2,8 +2,8 @@
       *> id: pb5891_standard_decimal_identity
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 - under ARITHMETIC IS STANDARD-DECIMAL the
       *> same pure term cancels exactly, so an argument that is an
@@ -27,13 +27,17 @@
        WORKING-STORAGE SECTION.
        01  N   PIC 99 VALUE 7.
        01  R   PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD
                (FUNCTION SQRT (N) - FUNCTION SQRT (N) + 5, 7).
-           DISPLAY "SQID " R.
+           MOVE R TO R-E
+           DISPLAY "SQID " R-E.
            COMPUTE R = FUNCTION MOD (0 * FUNCTION SQRT (N) + 5, 7).
-           DISPLAY "SQZR " R.
+           MOVE R TO R-E
+           DISPLAY "SQZR " R-E.
            COMPUTE R = FUNCTION MOD (N * (N + 1) / 2, 10).
-           DISPLAY "TRI " R.
+           MOVE R TO R-E
+           DISPLAY "TRI " R-E.
            STOP RUN.

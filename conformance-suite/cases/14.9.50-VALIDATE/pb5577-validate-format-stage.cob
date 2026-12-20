@@ -2,6 +2,7 @@
       *> id: pb5577-validate-format-stage
       *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-3, GR-14.9.50.4-5, GR-14.9.50.4-6, GR-14.9.50.4-7, DOC-A.1-86, FMT-14.9.50.2, GR-13.18.40.4-15, GR-13.18.40.4-19, GR-13.18.60.4-3, GR-14.9.50.4-1, GR-14.9.50.4-10, GR-14.9.50.4-4, GR-14.9.50.4-8, GR-14.9.50.4-9, SR-14.9.50.3-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.50 VALIDATE (ISO/IEC 1989:2002 §14.8.46, where the facility is a required element), the FORMAT

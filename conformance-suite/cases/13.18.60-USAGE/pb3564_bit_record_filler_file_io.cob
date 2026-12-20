@@ -2,6 +2,7 @@
 *> id: pb3564_bit_record_filler_file_io
 *> rules: [GR-13.18.60.4-5, GR-9.1.13.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

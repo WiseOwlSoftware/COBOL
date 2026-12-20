@@ -46,7 +46,7 @@
        01 G2.
           05 NA PIC N(3) VALUE N"QQQ".
           05 BO PIC 1(4) USAGE BIT.
-          05 NB PIC 1(4) USAGE BIT.
+          05 NB PIC 1(4) USAGE BIT VALUE B"0000".
           05 NV PIC N(3) VALUE N"QQQ".
           05 MM PIC X(3) VALUE "BBB".
        01 P1 TYPE PTRREC.

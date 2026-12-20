@@ -3,7 +3,7 @@
  "rule-digest": "3a16d5318450",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare",
- "test-ref": "unit:CobolLocaleTests.Compare_IsTheLocaleBasedRelation_WithTheSignMap",
+ "test-ref": "unit:CobolLocaleTests.Compare_IsTheLocaleBasedRelation_WithTheSignMap; conformance:cases/15.51-LOCALE-COMPARE-function/RV-15_51_4-6",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: a one-character string; the catalog row's type is alphanumeric (§15.51.1).",
  "facility": "function:LOCALE-COMPARE"

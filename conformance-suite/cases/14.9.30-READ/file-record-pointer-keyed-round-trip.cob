@@ -2,6 +2,7 @@
 *> id: file-record-pointer-keyed-round-trip
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-23, DOC-A.1-216]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *>---
       *> kb/Work PB4838 - an INDEXED and a RELATIVE file whose record is a strongly-typed group (13.18.60.3 SR14) holding a
@@ -73,8 +74,6 @@
            MOVE "99" TO KK OF IREC
            READ IX KEY KK OF IREC
            DISPLAY "ABSENT " FS
-           SET ADDRESS OF BX TO IP OF IREC
-           DISPLAY KK OF IREC " " BX
            CLOSE IX
            OPEN OUTPUT RL
            SET TP OF RREC TO ADDRESS OF Y

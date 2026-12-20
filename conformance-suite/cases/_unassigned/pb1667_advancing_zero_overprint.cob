@@ -2,9 +2,13 @@
       *> id: pb1667_advancing_zero_overprint
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: pins the bytes WRITE ADVANCING 0 puts on the
+      *> medium (bare CR, none at line start); the device representation
+      *> is the implementor's (§2023:13.18.43.4 GR2).
       *> kb/Work PB1667 arm 1 + decision R54 -- WRITE ... ADVANCING 0 is
       *> an OVERPRINT, written as a bare carriage return.
       *>   python scripts/spec/cite.py --check 14.9.51.4 "If integer-1

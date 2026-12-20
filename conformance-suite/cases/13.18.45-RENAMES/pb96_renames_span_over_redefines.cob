@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.45.3-11, GR-13.18.45.4-1, GR-13.18.45.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB96 - a level-66 RENAMES THRU alias is the record's STORAGE WINDOW from data-name-2's first character to
       *> data-name-3's last (13.18.45.4 GR1/GR2): a REDEFINES view inside the range adds no characters (13.18.44 -
@@ -34,12 +33,22 @@
        66 CG RENAMES C THRU G1.
        66 BG RENAMES B THRU G.
        66 CX RENAMES C THRU H.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "AC=[" AC "] " FUNCTION LENGTH(AC).
-           DISPLAY "BC=[" BC "] " FUNCTION LENGTH(BC).
-           DISPLAY "CG=[" CG "] " FUNCTION LENGTH(CG).
-           DISPLAY "BG=[" BG "] " FUNCTION LENGTH(BG).
-           DISPLAY "CX=[" CX "] " FUNCTION LENGTH(CX).
+           MOVE FUNCTION LENGTH (AC) TO FN-LENGTH-E1
+           DISPLAY "AC=[" AC "] " FN-LENGTH-E1.
+           MOVE FUNCTION LENGTH (BC) TO FN-LENGTH-E2
+           DISPLAY "BC=[" BC "] " FN-LENGTH-E2.
+           MOVE FUNCTION LENGTH (CG) TO FN-LENGTH-E3
+           DISPLAY "CG=[" CG "] " FN-LENGTH-E3.
+           MOVE FUNCTION LENGTH (BG) TO FN-LENGTH-E4
+           DISPLAY "BG=[" BG "] " FN-LENGTH-E4.
+           MOVE FUNCTION LENGTH (CX) TO FN-LENGTH-E5
+           DISPLAY "CX=[" CX "] " FN-LENGTH-E5.
            MOVE "12345678" TO BG.
            DISPLAY "A=[" A "] C=[" C "] G1=[" G1 "] G2=[" G2 "]".
            MOVE "XYZ" TO CX.

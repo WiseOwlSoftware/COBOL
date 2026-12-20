@@ -2,8 +2,8 @@
       *> id: pb4599_final_transfer_quotient_prohibited
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4599 (docs/CONFORMANCE.md DOC-A.1-123): the
       *> final-transfer quotient of exact operands is the exact

@@ -2,6 +2,7 @@
       *> id: pb4569_standard_decimal_power_is_34_digits
       *> rules: [GR-8.8.1.5.4-2]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3511 - the implicit GOBACK past the last paragraph of a program that
       *>   also holds an exception-checking PERFORM (format 3, COBOL 2023): the

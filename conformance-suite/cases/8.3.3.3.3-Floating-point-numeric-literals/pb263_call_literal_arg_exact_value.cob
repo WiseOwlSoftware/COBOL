@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.3.3-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB263 + PB264 — A NUMERIC LITERAL ARGUMENT CROSSES A CALL WITH ITS EXACT VALUE, in either
       *> notation and in either value-passing mode.
@@ -54,22 +53,28 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB263CX.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LC-E PIC +99999.99999999999999999999.
        LINKAGE SECTION.
        01 LC PIC S9(5)V9(20).
        PROCEDURE DIVISION USING LC.
        C1.
-           DISPLAY "C=" LC
+           MOVE LC TO LC-E
+           DISPLAY "C=" LC-E
            GOBACK.
        END PROGRAM PB263CX.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB263VX.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LV-E PIC +99999.99999999999999999999.
        LINKAGE SECTION.
        01 LV PIC S9(5)V9(20).
        PROCEDURE DIVISION USING BY VALUE LV.
        V1.
-           DISPLAY "V=" LV
+           MOVE LV TO LV-E
+           DISPLAY "V=" LV-E
            GOBACK.
        END PROGRAM PB263VX.
        END PROGRAM PB263LX.

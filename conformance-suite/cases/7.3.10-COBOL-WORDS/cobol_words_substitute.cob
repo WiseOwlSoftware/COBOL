@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.10.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>COBOL-WORDS SUBSTITUTE "DISPLAY" BY "SHOW"
        IDENTIFICATION DIVISION.

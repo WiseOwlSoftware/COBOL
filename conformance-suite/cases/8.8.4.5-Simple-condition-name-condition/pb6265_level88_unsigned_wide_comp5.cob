@@ -2,6 +2,7 @@
       *> id: pb6265_level88_unsigned_wide_comp5
       *> rules: [GR-8.8.4.5.3-1, GR-8.8.4.5.3-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> A condition-name test over an unsigned wide USAGE BINARY

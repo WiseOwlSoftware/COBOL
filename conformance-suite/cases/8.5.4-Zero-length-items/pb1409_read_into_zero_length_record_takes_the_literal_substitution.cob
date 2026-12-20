@@ -2,8 +2,8 @@
 *> id: pb1409_read_into_zero_length_record_takes_the_literal_substitution
 *> rules: [GR-8.5.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-43]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1409 - ISO 14.9.25.4 GR1 + 8.5.4 item 5: a logical record of a variable-length file
       *>   (RECORD CONTAINS 0 TO 10) whose current length is zero IS a zero-length item, so

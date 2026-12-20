@@ -2,8 +2,8 @@
       *> id: l1_log_domain_ec
       *> rules: [AR-15.55.3-2]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.55.3 AR2 — LOG's argument-VALUE rule, both branches
       *> "The value of argument-1 shall be greater than zero."

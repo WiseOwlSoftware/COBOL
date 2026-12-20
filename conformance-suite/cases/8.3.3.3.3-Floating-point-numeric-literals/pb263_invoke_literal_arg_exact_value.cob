@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.3.3-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB263 — THE THIRD ARM of the same literal-rendering dispatch: INVOKE's numeric-literal
       *> argument path (OoEmitter), which renders through the same EmitText.UnscaledLit helper the two CALL
@@ -47,11 +46,14 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKE.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  LK-E PIC +99999.99999999999999999999.
        LINKAGE SECTION.
        01 LK PIC S9(5)V9(20).
        PROCEDURE DIVISION USING LK.
        T1.
-           DISPLAY "I=" LK.
+           MOVE LK TO LK-E
+           DISPLAY "I=" LK-E.
        END METHOD TAKE.
        END OBJECT.
        END CLASS PB263CL.

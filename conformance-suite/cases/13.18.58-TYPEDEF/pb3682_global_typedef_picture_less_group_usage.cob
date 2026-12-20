@@ -2,6 +2,7 @@
 *> id: pb3682_global_typedef_picture_less_group_usage
 *> rules: [GR-13.18.58.4-3, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - 13.18.58.4 GR3: "The GLOBAL clause applies to the scope of the type-name" - a contained program copies the

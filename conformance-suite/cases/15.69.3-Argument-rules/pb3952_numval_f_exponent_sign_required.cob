@@ -3,7 +3,6 @@
 *> rules: [AR-15.69.3-1, RV-15.95.4-1, DOC-A.1-90]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3952 - ISO 15.69.3 rule 1: the exponent of a NUMVAL-F argument is `E [space-string] {+|-}
       *> [space-string] n`, the sign in BRACES (a required choice, verified on printed page 898), unlike the
@@ -28,27 +27,30 @@
        01 A5 PIC X(8) VALUE "1.5e-2".
        01 R  PIC S9(5)V9(3) SIGN LEADING SEPARATE.
        01 T  PIC 9(3).
+01  T-E PIC ZZ9.
+01  R-E PIC +99999.999.
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE R = FUNCTION NUMVAL-F(A1)
-           DISPLAY "R1=" R
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A1)
-           DISPLAY "T1=" T
-           COMPUTE R = FUNCTION NUMVAL-F(A2)
-           DISPLAY "R2=" R
+           MOVE T TO T-E
+           DISPLAY "T1=" T-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A2)
-           DISPLAY "T2=" T
-           COMPUTE R = FUNCTION NUMVAL-F(A3)
-           DISPLAY "R3=" R
+           MOVE T TO T-E
+           DISPLAY "T2=" T-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A3)
-           DISPLAY "T3=" T
+           MOVE T TO T-E
+           DISPLAY "T3=" T-E
            COMPUTE R = FUNCTION NUMVAL-F(A4)
-           DISPLAY "C1=" R
+           MOVE R TO R-E
+           DISPLAY "C1=" R-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A4)
-           DISPLAY "U1=" T
+           MOVE T TO T-E
+           DISPLAY "U1=" T-E
            COMPUTE R = FUNCTION NUMVAL-F(A5)
-           DISPLAY "C2=" R
+           MOVE R TO R-E
+           DISPLAY "C2=" R-E
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A5)
-           DISPLAY "U2=" T
+           MOVE T TO T-E
+           DISPLAY "U2=" T-E
            STOP RUN.
        END PROGRAM PB3952NVFEXP.

@@ -2,6 +2,7 @@
 *> id: pb5579_write_file_same_record_area
 *> rules: [GR-14.9.51.4-8]
 *> accept: {from: 2002}
+*> requires: [A.4.13]
 *> source-format: free
 *>---
 *> kb/Work PB5579 - WRITE FILE ... FROM on a file in a SAME RECORD AREA clause. §2002:14.8.47.3 GR5 makes the statement

@@ -2,8 +2,8 @@
 *> id: pb1365_turn_checking_location_optional_with
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 7.3.25.2 general format, printed diagram (PDF page 115, rendered): CHECKING { ON [ WITH LOCATION ] | OFF } with
       *> ONLY OFF and LOCATION underlined - ON and WITH are optional words (5.2.3), so the ON alternative may be omitted; 7.3.25.4 GR6:

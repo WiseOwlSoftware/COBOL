@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: pins which embedded overpunch characters are valid signs (IBM {A-I}J-R table); valid signs are implementor-defined (§2023:13.18.52.4 GR5b).
       *> ISO §2023:13.18.52.4 GR5 — a signed numeric item whose SIGN clause omits SEPARATE CHARACTER
       *> (Annex A.1 item 178; kb/Work PB803, owner decision 2026-09-09).
       *>

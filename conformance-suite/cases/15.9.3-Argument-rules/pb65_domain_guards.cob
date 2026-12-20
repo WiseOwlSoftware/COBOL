@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: results of invalid ANNUITY/PRESENT-VALUE/RANDOM arguments with checking off are the implementor's (§2023:15.3 AR14).
       *> ISO §2023:15.9.3 AR2/r3, §2023:15.74.3 AR2, §2023:15.75.3 AR2 — the financial/random argument-domain guards
       *> (fix-queue PB65). A negative ANNUITY rate, a PRESENT-VALUE rate ≤ −1, and a negative RANDOM
       *> seed are incorrect argument VALUES: §2023:15.3 sets EC-ARGUMENT-FUNCTION and the documented

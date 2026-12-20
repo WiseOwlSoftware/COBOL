@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.13.1.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1120 - ISO 14.6.13.1.4 2): an exception-checking PERFORM whose WHEN EC-I-O-WARNING
       *>   handles the 02 raised by the second WRITE: the WHEN runs and the NOT INVALID KEY phrase

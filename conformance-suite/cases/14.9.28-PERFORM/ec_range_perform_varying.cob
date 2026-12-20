@@ -2,6 +2,7 @@
 *> id: ec_range_perform_varying
 *> rules: [GR-14.9.28.4-3]
 *> accept: [2002, 2023]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> EC-RANGE-PERFORM-VARYING (ISO §2023:14.9.28.4 GR3, spec :29222; Table 13 Fatal): when a PERFORM VARYING/AFTER

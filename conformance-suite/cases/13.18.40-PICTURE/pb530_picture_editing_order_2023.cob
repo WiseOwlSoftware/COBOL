@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.40.3-25, SR-13.18.40.3-26]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB530 / PB855 - the COBOL-2023 leg: ISO 1989:2023 13.18.40.3 SR25's second sentence is a
       *> PLACEMENT rule, and these are the spellings that obey it. "When extended editing sign control symbols

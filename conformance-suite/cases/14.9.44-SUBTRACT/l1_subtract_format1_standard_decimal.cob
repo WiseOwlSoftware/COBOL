@@ -2,8 +2,8 @@
       *> id: l1_subtract_format1_standard_decimal
       *> rules: [GR-14.9.44.4-1]
       *> accept: {from: 2023}
+      *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.44.4 GR1, SECOND PARAGRAPH — the half of the format
       *> 1 rule that only exists under standard arithmetic: "When
@@ -65,6 +65,10 @@
        01 E  PIC 9(3) VALUE 5.
        01 F  PIC 9(3) VALUE 10.
        01 H  PIC S9(3) SIGN IS LEADING SEPARATE VALUE 4.
+       01  C-E PIC ZZ9.
+       01  E-E PIC ZZ9.
+       01  F-E PIC ZZ9.
+       01  H-E PIC +999.
        PROCEDURE DIVISION.
        MAIN.
            SUBTRACT 1 2.5 FROM A B
@@ -72,9 +76,13 @@
            MOVE B TO EB
            DISPLAY "SUM A=" EA " B=" EB
            SUBTRACT 0.4 0.4 FROM C
-           DISPLAY "ONCE C=" C
+           MOVE C TO C-E
+           DISPLAY "ONCE C=" C-E
            SUBTRACT E FROM E F
-           DISPLAY "OVR E=" E " F=" F
+           MOVE E TO E-E
+           MOVE F TO F-E
+           DISPLAY "OVR E=" E-E " F=" F-E
            SUBTRACT 10 FROM H
-           DISPLAY "MIN H=" H
+           MOVE H TO H-E
+           DISPLAY "MIN H=" H-E
            STOP RUN.

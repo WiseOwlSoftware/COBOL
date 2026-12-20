@@ -14,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC S9(3) VALUE -123.
+       01 AX REDEFINES A PIC X(3).
        01 G.
           05 B PIC X(3).
        PROCEDURE DIVISION.
            MOVE A TO G.
-           DISPLAY B.
+           IF B = AX DISPLAY "SAME BYTES"
+               ELSE DISPLAY "CONVERTED" END-IF.
            STOP RUN.

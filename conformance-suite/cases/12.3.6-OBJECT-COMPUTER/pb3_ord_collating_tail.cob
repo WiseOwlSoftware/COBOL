@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: ordinals past A/B depend on the native character set's size and order (65,536 characters) (§2023:12.3.7.4 GR6).
       *> PB3 - ORD under a custom PROGRAM COLLATING SEQUENCE, including a character PAST the 256-entry
       *> alphanumeric weights table. ISO 12.3.7.4 GR7 1.3: "Any characters of the native collating sequence
       *> that are not specified in the literal phrase shall assume a position in the collating sequence that

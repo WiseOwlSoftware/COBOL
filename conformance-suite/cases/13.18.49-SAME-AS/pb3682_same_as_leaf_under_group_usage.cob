@@ -2,6 +2,7 @@
 *> id: pb3682_same_as_leaf_under_group_usage
 *> rules: [SR-13.18.49.3-7, GR-13.18.49.4-3, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - 13.18.49.3 SR7 (cite.py: OK  13.18.49.3 7)): data-name-1 "shall reference an elementary item or a level 1

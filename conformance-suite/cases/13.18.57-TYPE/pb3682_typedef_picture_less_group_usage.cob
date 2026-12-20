@@ -2,6 +2,7 @@
 *> id: pb3682_typedef_picture_less_group_usage
 *> rules: [GR-13.18.57.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - 13.18.60.4 GR1: "If the USAGE clause is specified or implied at a group level, it applies only to each elementary

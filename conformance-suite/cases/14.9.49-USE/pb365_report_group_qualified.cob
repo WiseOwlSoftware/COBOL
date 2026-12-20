@@ -2,8 +2,8 @@
 *> id: pb365_report_group_qualified
 *> rules: [SR-14.9.49.3-9, GR-14.9.49.4-1, FMT-14.9.49.2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.16.3 SR1: "Data-name-1 shall name a detail report group. It may be qualified by a
       *> report-name."  ISO §2023:14.9.49.3 SR9: "Identifier-1 shall reference a report group."  Identifier-1 and
@@ -40,6 +40,7 @@
        FD RB REPORT IS R-B.
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
+01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-A PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -73,5 +74,6 @@
            TERMINATE R-B.
            CLOSE RA.
            CLOSE RB.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

@@ -4,8 +4,8 @@
 *>    GR-13.18.16.4-1, GR-13.18.16.4-3, GR-13.18.16.4-5,
 *>    SR-13.18.54.3-8, SR-13.18.57.3-10]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.16.3 SR4: "Data-name-1 may be reference-modified. If it is,
       *> leftmost-position and length shall be integer literals." 13.18.16.4 GR3

@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: SR-14_9_25_3-7
+      *> rules: [SR-14.9.25.3-7]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.25.3 SR7 (MOVE statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLZERO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  B-ITEM PIC 1(4) USAGE DISPLAY.
+       PROCEDURE DIVISION.
+           MOVE B"1010" TO B-ITEM
+           DISPLAY B-ITEM
+           MOVE ZERO TO B-ITEM
+           DISPLAY B-ITEM
+           MOVE B"0110" TO B-ITEM
+           DISPLAY B-ITEM
+           MOVE ZEROS TO B-ITEM
+           DISPLAY B-ITEM
+           STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.38.4 GR5: "Message-server-name-1 or literal-1 identify a message server run unit. If such a run
       *> unit is not identified, the EC-MCS-NO-SERVER exception condition is set to exist, and the execution of the

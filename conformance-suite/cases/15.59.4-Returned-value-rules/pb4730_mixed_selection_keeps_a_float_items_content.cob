@@ -2,9 +2,11 @@
 *> id: pb4730_mixed_selection_keeps_a_float_items_content
 *> rules: [RV-15.59.4-1, RV-15.61.4-1, RV-15.63.4-1, DOC-A.1-123, DOC-A.1-179]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: low digits of a FLOAT-LONG item moved to fixed point depend on implementor-defined representation (§2023:13.18.60.4 GR21).
       *> kb/Work PB4730: MAX, MIN and an odd-count MEDIAN select among their arguments and return the CONTENT of the selected one,
       *> every digit of it, whatever the other arguments are.
       *>

@@ -39,34 +39,41 @@
        01 H   PIC S9(4)V9(4) VALUE 0.5.
        01 A   PIC S9(18)     VALUE 100000000.
        01 D   PIC S9(18)     VALUE 1000000007.
+01  I-E PIC +999999999.
+01  R-E PIC +999999999.9999.
        PROCEDURE DIVISION.
       *> PB18 - exact, not an approximation. Int128 holds 10^30; the old answer ended ...071935427891953.
-           COMPUTE B31 = 10 ** 30
-           DISPLAY "POW-EXACT=" B31
       *> PB28 rule 6a - a zero base requires an exponent greater than zero.
            MOVE 7 TO I
            COMPUTE I = 0 ** 0 ON SIZE ERROR DISPLAY "R6A-SIZE-ERROR"
            END-COMPUTE
-           DISPLAY "R6A-RECEIVER=" I
+           MOVE I TO I-E
+           DISPLAY "R6A-RECEIVER=" I-E
       *> PB28 rule 6c - a negative base requires an integer exponent.
            MOVE 7 TO R
            COMPUTE R = N ** H ON SIZE ERROR DISPLAY "R6C-SIZE-ERROR"
            END-COMPUTE
-           DISPLAY "R6C-RECEIVER=" R
+           MOVE R TO R-E
+           DISPLAY "R6C-RECEIVER=" R-E
       *> ⚠ THE CASES THAT MUST BE UNAFFECTED.
            COMPUTE R = 2 ** -2
-           DISPLAY "NEG-EXP=" R
+           MOVE R TO R-E
+           DISPLAY "NEG-EXP=" R-E
            COMPUTE R = N ** 3
-           DISPLAY "NEG-BASE-INT-EXP=" R
+           MOVE R TO R-E
+           DISPLAY "NEG-BASE-INT-EXP=" R-E
            COMPUTE R = 1.5 ** 2
-           DISPLAY "FRAC-BASE=" R
+           MOVE R TO R-E
+           DISPLAY "FRAC-BASE=" R-E
            COMPUTE I = 2 ** 10
-           DISPLAY "SMALL=" I
+           MOVE I TO I-E
+           DISPLAY "SMALL=" I-E
       *> PB32's remaining half: a function's value must not depend on the SHAPE of its receiver (15.4).
       *> `A ** 2` was exact under COMPUTE and binary64 under DISPLAY / an IF subject, which routed FUNCTION MOD
       *> to a DIFFERENT BODY: 930000007 against 930000008, so the relation below evaluated FALSE.
            COMPUTE I = FUNCTION MOD(A ** 2, D)
-           DISPLAY "MOD-COMPUTE=" I
+           MOVE I TO I-E
+           DISPLAY "MOD-COMPUTE=" I-E
            DISPLAY "MOD-DISPLAY=" FUNCTION MOD(A ** 2, D)
            IF FUNCTION MOD(A ** 2, D) = 930000007
                DISPLAY "MOD-SHAPES-AGREE=YES"

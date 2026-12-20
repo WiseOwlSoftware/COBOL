@@ -2,6 +2,7 @@
       *> id: pb5570_external_advancing_in_class_object
       *> rules: [GR-14.9.51.4-25]
       *> accept: {from: 2002}
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB5570 -- §1985:VII.4.7.4 GR16: a WRITE without the

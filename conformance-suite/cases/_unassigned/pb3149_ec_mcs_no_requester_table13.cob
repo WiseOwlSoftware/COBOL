@@ -2,6 +2,7 @@
       *> id: pb3149_ec_mcs_no_requester_table13
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

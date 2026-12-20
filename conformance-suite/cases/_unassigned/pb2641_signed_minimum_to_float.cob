@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB2641 - 14.6.8.3 GR2: the algebraic value of a numeric operand is converted to a floating-point
       *> receiving item "in a manner consistent with the specifications of ISO/IEC 60559".  The lowest algebraic
       *> value of a signed 16-byte COMP-5 item is -2**127 (CONFORMANCE.md DOC-A.1-208, the container range; 15.43.4 gives

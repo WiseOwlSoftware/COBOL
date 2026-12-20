@@ -2,8 +2,8 @@
       *> id: pb5890_corresponding_initialize_keep_control
       *> rules: [SR-14.9.49.3-11]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.3 SR11: "A USE BEFORE REPORTING procedure
       *> shall not alter the value of any control data item." CTL, the
@@ -42,6 +42,8 @@
            05  OTH   PIC 9(4) VALUE 5.
            05  OTA   PIC X(3) VALUE "QQQ".
        01  CNT   PIC 9 VALUE 0.
+       01  OTH-E1 PIC ZZZ9.
+       01  CNT-E PIC X.
        REPORT SECTION.
        RD  R1 CONTROL IS CTL PAGE LIMIT 20.
        01  DE1 TYPE DE LINE PLUS 1.
@@ -58,7 +60,8 @@
            SUBTRACT CORRESPONDING SRC FROM GRP.
            INITIALIZE GRP REPLACING NUMERIC DATA BY 7.
            INITIALIZE GRP REPLACING NUMERIC DATA BY 0.
-           DISPLAY "USE " CTL " " OTH OF GRP " " OTA OF GRP.
+           MOVE OTH OF GRP TO OTH-E1
+           DISPLAY "USE " CTL " " OTH-E1 " " OTA OF GRP.
        END DECLARATIVES.
        MAIN SECTION.
        M-1.
@@ -69,5 +72,6 @@
            GENERATE DE1.
            TERMINATE R1.
            CLOSE RPT.
-           DISPLAY "END " CNT " " CTL.
+           MOVE CNT TO CNT-E
+           DISPLAY "END " CNT-E " " CTL.
            STOP RUN.

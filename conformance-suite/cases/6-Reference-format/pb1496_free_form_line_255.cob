@@ -3,7 +3,6 @@
 *> rules: [SR-6.1-3, DOC-A.1-157]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 6.1 3) a): "The number of character positions on a line may vary from
 *> line to line, ranging from a minimum of 0 to a maximum of 255." The DISPLAY line below has

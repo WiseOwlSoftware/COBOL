@@ -2,8 +2,8 @@
 *> id: pb3954_exact_quotient_places
 *> rules: [RV-15.60.4-1, RV-15.84.4-2]
 *> accept: {from: 2014}
+*> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3954 - AN EXACT QUOTIENT OR ROOT IS HELD AT THE PLACES THE VALUE HAS, NOT PADDED TO 34 DIGITS.
       *> 8.8.1.5.3: "Addition, subtraction, multiplication and division are performed as specified in ISO/IEC 60559:2020,
@@ -34,6 +34,8 @@
        01 FNV   PIC S9(3)V9(8) SIGN LEADING SEPARATE.
        01 LITV   PIC S9(3)V9(8) SIGN LEADING SEPARATE.
        01 K    PIC 9 VALUE 7.
+01  FNV-E PIC +999.99999999.
+01  LITV-E PIC +999.99999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE FNV = FUNCTION MEAN(1 2 3) / 3 * 3.
@@ -53,17 +55,27 @@
            PERFORM SHOW-E.
            STOP RUN.
        SHOW-A.
-           DISPLAY "A F=" FNV " L=" LITV WITH NO ADVANCING.
+           MOVE FNV TO FNV-E
+           MOVE LITV TO LITV-E
+           DISPLAY "A F=" FNV-E " L=" LITV-E WITH NO ADVANCING.
            IF FNV = LITV DISPLAY " SAME" ELSE DISPLAY " DIFFER" END-IF.
        SHOW-B.
-           DISPLAY "B F=" FNV " L=" LITV WITH NO ADVANCING.
+           MOVE FNV TO FNV-E
+           MOVE LITV TO LITV-E
+           DISPLAY "B F=" FNV-E " L=" LITV-E WITH NO ADVANCING.
            IF FNV = LITV DISPLAY " SAME" ELSE DISPLAY " DIFFER" END-IF.
        SHOW-C.
-           DISPLAY "C F=" FNV " L=" LITV WITH NO ADVANCING.
+           MOVE FNV TO FNV-E
+           MOVE LITV TO LITV-E
+           DISPLAY "C F=" FNV-E " L=" LITV-E WITH NO ADVANCING.
            IF FNV = LITV DISPLAY " SAME" ELSE DISPLAY " DIFFER" END-IF.
        SHOW-D.
-           DISPLAY "D F=" FNV " L=" LITV WITH NO ADVANCING.
+           MOVE FNV TO FNV-E
+           MOVE LITV TO LITV-E
+           DISPLAY "D F=" FNV-E " L=" LITV-E WITH NO ADVANCING.
            IF FNV = LITV DISPLAY " SAME" ELSE DISPLAY " DIFFER" END-IF.
        SHOW-E.
-           DISPLAY "E F=" FNV " L=" LITV WITH NO ADVANCING.
+           MOVE FNV TO FNV-E
+           MOVE LITV TO LITV-E
+           DISPLAY "E F=" FNV-E " L=" LITV-E WITH NO ADVANCING.
            IF FNV = LITV DISPLAY " SAME" ELSE DISPLAY " DIFFER" END-IF.

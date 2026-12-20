@@ -1,0 +1,47 @@
+      *>--- conformance-case
+      *> id: SR-8_4_3_14_3-3
+      *> rules: [SR-8.4.3.14.3-3]
+      *> accept: {from: 2023}
+      *> requires: [A.3-37, A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:8.4.3.14.3 SR3 (LINAGE-COUNTER). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCQUAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-A ASSIGN TO "LCQA.TXT"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT RPT-B ASSIGN TO "LCQB.TXT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-A
+           LINAGE IS 10 LINES.
+       01  REC-A PIC X(10).
+       FD  RPT-B
+           LINAGE IS 20 LINES.
+       01  REC-B PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  WS-A PIC 99.
+       01  WS-B PIC 99.
+       01  WS-A-E PIC Z9.
+       01  WS-B-E PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT RPT-A RPT-B.
+           MOVE "LINE ONE" TO REC-A.
+           WRITE REC-A BEFORE ADVANCING 2 LINES.
+           MOVE LINAGE-COUNTER OF RPT-A TO WS-A.
+           MOVE LINAGE-COUNTER IN RPT-B TO WS-B.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "B=" WS-B-E.
+           CLOSE RPT-A RPT-B.
+           STOP RUN.

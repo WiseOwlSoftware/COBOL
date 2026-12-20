@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.52.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.52.4 GR3 — the SIGN clause of an ELEMENTARY numeric item
       *> subordinate to a group that carries its own SIGN clause takes
@@ -76,13 +75,19 @@
           05 GP-B PIC S9(3) VALUE +12.
        01 XN PIC X(8).
        01 XP PIC X(8).
+01  FN-BYTE-LENGTH-E1 PIC ZZZZZZZZ9.
+01  FN-BYTE-LENGTH-E2 PIC ZZZZZZZZ9.
+01  FN-BYTE-LENGTH-E3 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE GNEG TO XN
            MOVE GPOS TO XP
-           DISPLAY "LEN=" FUNCTION BYTE-LENGTH(GNEG)
-               " " FUNCTION BYTE-LENGTH(GN-A)
-               " " FUNCTION BYTE-LENGTH(GN-B)
+           MOVE FUNCTION BYTE-LENGTH (GNEG) TO FN-BYTE-LENGTH-E1
+           MOVE FUNCTION BYTE-LENGTH (GN-A) TO FN-BYTE-LENGTH-E2
+           MOVE FUNCTION BYTE-LENGTH (GN-B) TO FN-BYTE-LENGTH-E3
+           DISPLAY "LEN=" FN-BYTE-LENGTH-E1
+               " " FN-BYTE-LENGTH-E2
+               " " FN-BYTE-LENGTH-E3
            DISPLAY "NEG=[" XN "]"
            DISPLAY "POS=[" XP "]"
            STOP RUN.

@@ -128,8 +128,11 @@ CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<
 LIBRARY_NAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,28}[A-Za-z0-9])?$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 #: A recorded withdrawal from the portable suites (§3.1): a comment line `*> NOT PORTABLE: <reason>`, or `*> kb/Work PB<n>:
-#: NOT PORTABLE.` when a decision note names it.
-WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*(?:kb/Work (PB[0-9]+): )?NOT PORTABLE[.:]", re.M)
+#: NOT PORTABLE.` when a decision note names it. `NOT PORTABLE AT <edition>[, <edition>]...:` withdraws a cleared test from
+#: those editions' suites alone (`Case.withdrawn_at`), where the text of an edition leaves to the implementor what the
+#: test's expectation rests on and the other editions' suites keep it.
+WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*(?:kb/Work (PB[0-9]+): )?NOT PORTABLE(?: AT (?P<at>[0-9]{2,4}(?:, [0-9]{2,4})*))?[.:]",
+                       re.M)
 OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 #: A metadata line whose text after `*>` opens with this many spaces continues the field before it (§3).
 CONTINUATION = "    "
@@ -235,8 +238,10 @@ class Case:
     #: in memory is checked exactly as one read from disk).
     observes_at: tuple[Path | str, int] | None = None
     format_line: int = 1
-    #: The editions at which WiseOwl has a failure record for the test (`measurements/wiseowl/<edition>/<id>.json`, set once the
-    #: records are read): a test is cleared at an edition when the portability lint passes it and WiseOwl passes it there.
+    #: The editions whose suites a cleared test is withdrawn from: those its `NOT PORTABLE AT` line names (`WITHDRAWN`), and
+    #: those at which WiseOwl has a failure record for it (`measurements/wiseowl/<edition>/<id>.json`, added once the records
+    #: are read). A test is cleared at an edition when the portability lint passes it, its text does not withdraw it there,
+    #: and WiseOwl passes it there.
     withdrawn_at: frozenset[str] = frozenset()
     #: The file beside the test that is its standard input (§3.1 `stdin`), None for a test whose input is closed.
     stdin: str | None = None
@@ -601,7 +606,15 @@ class Reader:
         if portable_value is not None and portable_value != "unverified":
             self.refuse(rel, h.lines["portable"], f"portable is `unverified` or absent, not {portable_value!r} (§3.1)")
         withdrawn = WITHDRAWN.search(text)
-        if withdrawn and portable_value is None:
+        withdrawn_at = tuple(withdrawn["at"].split(", ")) if withdrawn and withdrawn["at"] else ()
+        if withdrawn_at:
+            line = text.count("\n", 0, withdrawn.start()) + 1
+            if portable_value is not None:
+                self.refuse(rel, line, "a NOT PORTABLE AT line withdraws a cleared test from some editions' suites; an "
+                                       "unverified test is in no suite: write `NOT PORTABLE:` (§3.1)")
+            if stray := [e for e in withdrawn_at if e not in accept]:
+                self.refuse(rel, line, f"NOT PORTABLE AT names {', '.join(stray)}, which the test is not accepted at (§3.1)")
+        elif withdrawn and portable_value is None:
             self.refuse(rel, text.count("\n", 0, withdrawn.start()) + 1,
                         f"{f'kb/Work {withdrawn.group(1)}' if withdrawn.group(1) else 'a NOT PORTABLE line'} withdrew this "
                         f"test from the portable suites (NOT PORTABLE), so it "
@@ -623,7 +636,7 @@ class Reader:
             requires=tuple(self._shaped(rel, h, "requires", "list") or ()), implementor_defined=tuple(items),
             files=files, libraries=libraries,
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
-            portable=portable_value is None, marked_line=None,
+            portable=portable_value is None, marked_line=None, withdrawn_at=frozenset(withdrawn_at),
             build=build, stdin=stdin, output_file=output_file,
             servers=self._servers(rel, h, tree, test_id, files, build),
             environment=self._environment(rel, h, tree, accept))
@@ -1829,7 +1842,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
-    for rel, message in measurements.check_tree(measured, held_populations):
+    for rel, message in measurements.check_tree(measured, held_populations, measurements.failure_editions(inputs.schema)):
         reader.refuse(rel, 1, message)
     for rel, message in measurements.cleared_non_portable(measured, reader.cases):
         reader.refuse(rel, 1, message)
@@ -2408,6 +2421,16 @@ def self_test() -> int:
                       _fixed(["id: withdrawn", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                              ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."] + _PROGRAM),
                       "kb/Work PB1 withdrew this test from the portable suites"),
+        "withdrawn at, unverified": ("cases/1.1.1-Rule/withdrawn-at.cob",
+                                     _fixed(["id: withdrawn-at", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                             "portable: unverified", "source-format: fixed"],
+                                            ["      *> NOT PORTABLE AT 85: the medium decides the order."] + _PROGRAM),
+                                     "an unverified test is in no suite"),
+        "withdrawn at an edition not accepted": ("cases/1.1.1-Rule/withdrawn-stray.cob",
+                                                 _fixed(["id: withdrawn-stray", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                         "source-format: fixed"],
+                                                        ["      *> NOT PORTABLE AT 2023: the medium decides."] + _PROGRAM),
+                                                 "NOT PORTABLE AT names 2023, which the test is not accepted at"),
         "no output": ("cases/1.1.1-Rule/no-output.cob",
                       _fixed(["id: no-output", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                              _PROGRAM), "accepted at 85 with no expected output"),

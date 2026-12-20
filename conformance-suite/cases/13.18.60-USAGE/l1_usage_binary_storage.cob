@@ -2,9 +2,11 @@
 *> id: l1_usage_binary_storage
 *> rules: [GR-13.18.60.4-4, DOC-A.1-205]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: USAGE BINARY width, alignment, byte order and sign representation are implementor-defined (A.1 item 205) (§2023:13.18.60.4 GR4).
       *> ISO §2023:13.18.60.4 GR4 — USAGE BINARY: computer storage allocation, alignment and
       *> representation of data (Annex A.1 item 205; docs/CONFORMANCE.md DOC-A.1-205).
       *>

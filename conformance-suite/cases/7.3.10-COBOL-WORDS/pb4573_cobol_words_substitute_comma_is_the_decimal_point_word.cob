@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.10.4-4, GR-12.3.7.4-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 7.3.10.4 GR4 (kb/Work PB4573): "When the SUBSTITUTE option is specified, the COBOL word that is the
 *> content of literal-5 shall be used in any syntax where the COBOL word that is the content of literal-4 is

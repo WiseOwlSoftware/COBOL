@@ -2,8 +2,8 @@
 *> id: pb459_set_index_amount_ec
 *> rules: [GR-14.9.39.4-2, GR-14.9.39.4-3, GR-14.9.39.4-4, DOC-A.1-128]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB459 - the CHECKING-ON twin of pb459_set_index_amount_guards: the two conditions the SET
       *> amount rules name are now RAISED and reach a USE AFTER EXCEPTION CONDITION declarative.
@@ -48,6 +48,7 @@
           05 E PIC 9(2) OCCURS 5 TIMES INDEXED BY IX.
        01 FRAC PIC 9V9 VALUE 1.5.
        01 N PIC S9(19) SIGN IS LEADING SEPARATE.
+01  N-E PIC +9999999999999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HSUB SECTION.
@@ -66,10 +67,12 @@
            SET IX TO 2.
            SET IX UP BY FRAC.
            SET N TO IX.
-           DISPLAY "AFTER-SUB=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-SUB=" N-E.
            SET IX TO 1.
            SET IX UP BY 9223372036854775800.
            SET IX UP BY 100.
            SET N TO IX.
-           DISPLAY "AFTER-RANGE=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-RANGE=" N-E.
            STOP RUN.

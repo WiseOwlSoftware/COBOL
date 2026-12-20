@@ -2,8 +2,8 @@
       *> id: l1c16_report_lines_synonym
       *> rules: [SR-13.18.35.3-2]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.35.3 SR2 — LINES is a synonym of LINE in the
       *>   report-writer
@@ -64,6 +64,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 12 LINES HEADING 1 FIRST DETAIL 3
               LAST DETAIL 10.
@@ -118,6 +119,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:2) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:2) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

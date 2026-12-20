@@ -3,7 +3,6 @@
 *> rules: [RV-15.40.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.4 RV1 - "The returned value is a representation of the
       *> date contained in argument-2 combined with the time contained in

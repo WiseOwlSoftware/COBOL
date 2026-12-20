@@ -2,8 +2,8 @@
       *> id: l1_formatted_time_seconds_range_ec
       *> rules: [AR-15.41.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.41.3 AR3 — argument-2 outside standard numeric time form
       *> RAISES EC-ARGUMENT-FUNCTION, at BOTH ends of the interval.

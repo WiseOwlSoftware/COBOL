@@ -2,8 +2,8 @@
 *> id: message-tag-call-returning
 *> rules: [GR-14.8.3.3-1]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-1 - a program whose RETURNING item is a message tag (14.2.2 admits a linkage item
       *> as the returning item; the delivery is a SET of the activated returning item into the activating one,

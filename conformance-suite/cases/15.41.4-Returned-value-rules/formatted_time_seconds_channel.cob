@@ -2,8 +2,8 @@
 *> id: formatted_time_seconds_channel
 *> rules: [RV-15.41.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R24 (ledger F44/F46/F57) - the FORMATTED-* seconds argument carries its VALUE across
       *> all four carriers (fixed / wide / float / SDIDI). Derived from ISO/IEC 1989:2023:

@@ -2,6 +2,7 @@
       *> id: pb5577-validate-usage-format
       *> rules: [GR-14.9.50.4-6, DOC-A.1-86, GR-13.18.60.4-3, GR-13.18.40.4-15]
       *> accept: {from: 2002}
+      *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.60.4 GR3: "Rules for compatibility are

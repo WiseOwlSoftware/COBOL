@@ -2,8 +2,8 @@
 *> id: set-message-tag
 *> rules: [SR-14.9.39.3-35, GR-14.9.39.4-40, GR-14.9.39.4-41, SR-8.4.3.1.3-9]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - SET Format 17 (message-tag), ISO 14.9.39.2: SET data-name-4 TO { data-name-5 | NULL }.
       *> SR35: "Data-name-4 and data-name-5 shall be message-tag data items." (cite.py --check 14.9.39.3 OK, 35.)

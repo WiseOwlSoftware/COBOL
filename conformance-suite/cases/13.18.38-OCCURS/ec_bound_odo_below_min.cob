@@ -2,8 +2,8 @@
 *> id: ec_bound_odo_below_min
 *> rules: [GR-13.18.38.4-7]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.38.4 GR7: "At the time the subject of entry is referenced … the value of the data item
       *> referenced by data-name-1 shall fall within the bounds from integer-1 through integer-2. If the value

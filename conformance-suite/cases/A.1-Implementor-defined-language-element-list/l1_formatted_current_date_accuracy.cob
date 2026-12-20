@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: fraction digits beyond 9 and the clock accuracy
+      *> of FORMATTED-CURRENT-DATE are implementor-defined
+      *> (§2023:15.38.4 RV2).
       *> ISO 15.38.4 r2 FORMATTED-CURRENT-DATE - the ACCURACY of the
       *> time portion of the returned value (Annex A.1 item 87, which
       *> cites "Returned value rule 1"; the obligation's text is r2, and

@@ -6,6 +6,7 @@
 *> portable: unverified
 *> stdin: pb5856-accept-binary-packed-window.in
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> §2023:14.9.1.4 GR4b: when the device transfers more than the receiving item holds, "only the leftmost
       *> characters of the transferred data are stored"; the rest are ignored. The size compared is the item's size
       *> (PIC 9(4) is four characters as DISPLAY, COMP or COMP-3); the conversion of the stored characters

@@ -2,6 +2,7 @@
       *> id: pb168_recursive_report_engine
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

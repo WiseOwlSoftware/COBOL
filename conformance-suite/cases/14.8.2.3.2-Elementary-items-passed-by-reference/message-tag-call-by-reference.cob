@@ -2,8 +2,8 @@
 *> id: message-tag-call-by-reference
 *> rules: [GR-14.8.2.3.2-4, SR-14.2.2-2]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag as an argument (ISO 14.8.2.3.2, D-MCS-ARG in docs/CONFORMANCE.md).
       *> 14.8.2.3.2 rule 4: "If neither the formal parameter nor the argument is of class message-tag, object, or
@@ -34,13 +34,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MSGTAGSUB.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  L-N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-T USAGE MESSAGE-TAG.
        01 L-N PIC 9(4).
        PROCEDURE DIVISION USING L-T L-N.
        MAIN.
            IF L-T = NULL
-              DISPLAY "CALLEE SEES NULL " L-N
+              MOVE L-N TO L-N-E
+              DISPLAY "CALLEE SEES NULL " L-N-E
            END-IF
            SET L-T TO NULL
            GOBACK.

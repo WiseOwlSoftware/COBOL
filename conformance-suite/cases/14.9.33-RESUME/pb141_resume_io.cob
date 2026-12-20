@@ -2,8 +2,8 @@
 *> id: pb141_resume_io
 *> rules: [GR-14.9.33.4-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB141RS.

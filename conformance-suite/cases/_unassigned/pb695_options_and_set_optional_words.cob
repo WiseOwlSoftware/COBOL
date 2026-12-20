@@ -2,6 +2,7 @@
 *> id: pb695_options_and_set_optional_words
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

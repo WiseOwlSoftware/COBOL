@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: C32/MM are invalid NUMVAL arguments with checking off (§2023:15.3 AR14); native temporaries' form is implementor's (§2023:15.4.1) (§2023:15.3 AR14).
       *> PB251 - NUMVAL and NUMVAL-C return the value their DEFINITION fixes, in EVERY arithmetic mode, so the
       *> NATIVE answers on this page are the SAME answers pb60_numval_standard_decimal prints for the same
       *> references. 15.4.1 grants an implementor-defined returned value only "unless otherwise specified in the

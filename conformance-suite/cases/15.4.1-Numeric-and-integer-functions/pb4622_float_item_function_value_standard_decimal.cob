@@ -2,8 +2,8 @@
 *> id: pb4622_float_item_function_value_standard_decimal
 *> rules: [RV-15.4.1-1, RV-15.7.4-1, RV-15.42.4-1, RV-15.59.4-1, RV-15.88.4-1, RV-15.60.4-1]
 *> accept: {from: 2014}
+*> requires: [A.3-3, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4622 - the STANDARD-DECIMAL twin of pb4622_float_item_function_value_exact: under ARITHMETIC IS STANDARD-DECIMAL
       *> every function equals its equivalent arithmetic expression (15.4.1 r1: "the returned value shall equal the value of the
@@ -37,9 +37,11 @@ WORKING-STORAGE SECTION.
 01 C1   USAGE FLOAT-SHORT VALUE 0.1.
 01 A1   USAGE FLOAT-LONG VALUE 0.1.
 01 A2   USAGE FLOAT-LONG VALUE 0.2.
+01  X5-E PIC ZZZZ9.
 PROCEDURE DIVISION.
     MOVE FUNCTION ABS (DN) TO X5
-    DISPLAY "A1 " X5
+    MOVE X5 TO X5-E
+    DISPLAY "A1 " X5-E
     COMPUTE R26 = FUNCTION ABS (E25)
     MOVE R26 TO E26
     DISPLAY "B1 " E26

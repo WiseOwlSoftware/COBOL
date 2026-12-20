@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: national legs read group bytes as UTF-16BE
+      *> characters; the size and representation of a national character
+      *> are the implementor's (§2023:13.18.60.4 GR8).
       *> kb/Work PB3512 (branch review R1-1, R1-2). A GROUP sender into a
       *> national or bit receiver is ISO §2023:14.9.25.4 GR4's group move:
       *>   cite.py --check 14.9.25.4 "there is no conversion of data

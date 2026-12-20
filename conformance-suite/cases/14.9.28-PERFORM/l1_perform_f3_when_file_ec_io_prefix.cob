@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR16 — "If file-name-2 is specified,
       *> exception-name-2 shall begin with the COBOL characters

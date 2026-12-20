@@ -2,6 +2,7 @@
       *> id: pb5801_linage_level66
       *> rules: [SR-13.18.34.3-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5801. §2023:13.18.34.3 SR2: each data-name shall

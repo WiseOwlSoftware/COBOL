@@ -2,6 +2,7 @@
 *> id: pb1513_odo_read_unsuccessful_keeps_record_locks
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

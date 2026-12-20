@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB2698 - the unary exact functions ABS, SIGN, INTEGER,
       *>   INTEGER-PART and FRACTION-PART over the two 16-byte binary
       *>   values the Int128 intermediate cannot hold: -2**127 (a signed

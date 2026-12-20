@@ -2,6 +2,7 @@
 *> id: pb4162_table_all_dynamic_capacity_held_for_order
 *> rules: [GR-8.4.3.2.4-2, AR-15.3-14]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -56,23 +57,36 @@
        01 WS-LO PIC 9(8) VALUE 0.
        01 WS-R  PIC S9(5).
        01 WS-C  PIC 9(4).
+01  WS-R-E PIC +99999.
+01  WS-C-E PIC ZZZ9.
+01  D-E1 PIC ZZ9.
+01  ND-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (D (ALL), FUNCTION PB4162D (WS-LO))
            MOVE CAP TO WS-C
-           DISPLAY "DYN-SUM=" WS-R " CAP=" WS-C " D1=" D (1)
+           MOVE WS-R TO WS-R-E
+           MOVE WS-C TO WS-C-E
+           MOVE D (1) TO D-E1
+           DISPLAY "DYN-SUM=" WS-R-E " CAP=" WS-C-E " D1=" D-E1
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION ORD-MAX (D (ALL), FUNCTION PB4162D (WS-LO))
            MOVE CAP TO WS-C
-           DISPLAY "DYN-OMAX=" WS-R " CAP=" WS-C
+           MOVE WS-R TO WS-R-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY "DYN-OMAX=" WS-R-E " CAP=" WS-C-E
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION MAX (FUNCTION MAX (D (ALL), 1), FUNCTION PB4162D (WS-LO))
            MOVE CAP TO WS-C
-           DISPLAY "DYN-NEST=" WS-R " CAP=" WS-C
+           MOVE WS-R TO WS-R-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY "DYN-NEST=" WS-R-E " CAP=" WS-C-E
            PERFORM LOAD-DATA
            COMPUTE WS-R = FUNCTION SUM (ND (ALL, ALL), FUNCTION PB4162D (WS-LO))
-           DISPLAY "NEST=" WS-R " ND11=" ND (1, 1)
+           MOVE WS-R TO WS-R-E
+           MOVE ND (1, 1) TO ND-E1
+           DISPLAY "NEST=" WS-R-E " ND11=" ND-E1
            STOP RUN.
        LOAD-DATA.
            SET CAP TO 3

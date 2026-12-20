@@ -2,6 +2,7 @@
 *> id: pb647_float_landing_mode_2023
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-9, A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

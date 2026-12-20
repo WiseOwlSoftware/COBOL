@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.43.3 SR9 — a DELIMITED phrase omitted immediately
       *> preceding INTO implies DELIMITED BY SIZE for that final group.
@@ -25,34 +24,40 @@
        01 S3 PIC X(3) VALUE "H I".
        01 R  PIC X(20).
        01 P  PIC 99.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> T1: S1 by SPACE -> "AB"; S3 implied SIZE -> "H I". P = 1+5.
            MOVE ALL "." TO R
            MOVE 1 TO P
            STRING S1 DELIMITED BY SPACE S3 INTO R WITH POINTER P
-           DISPLAY "T1 [" R "] " P
+           MOVE P TO P-E
+           DISPLAY "T1 [" R "] " P-E
       *> T2: two senders in the final phraseless group, both SIZE:
       *> "AB" + "EF G" + "H I". P = 1+9.
            MOVE ALL "." TO R
            MOVE 1 TO P
            STRING S1 DELIMITED BY SPACE S2 S3 INTO R WITH POINTER P
-           DISPLAY "T2 [" R "] " P
+           MOVE P TO P-E
+           DISPLAY "T2 [" R "] " P-E
       *> T3: no DELIMITED phrase anywhere — the only group immediately
       *> precedes INTO: "EF G" + "H I". P = 1+7.
            MOVE ALL "." TO R
            MOVE 1 TO P
            STRING S2 S3 INTO R WITH POINTER P
-           DISPLAY "T3 [" R "] " P
+           MOVE P TO P-E
+           DISPLAY "T3 [" R "] " P-E
       *> T4: S1 S2 form ONE group delimited by SPACE ("AB" + "EF"); S3
       *> alone is the final phraseless group, SIZE: "H I". P = 1+7.
            MOVE ALL "." TO R
            MOVE 1 TO P
            STRING S1 S2 DELIMITED BY SPACE S3 INTO R WITH POINTER P
-           DISPLAY "T4 [" R "] " P
+           MOVE P TO P-E
+           DISPLAY "T4 [" R "] " P-E
       *> T5: literal senders: "X Y" by " " -> "X"; "Z Z" SIZE. P = 1+4.
            MOVE ALL "." TO R
            MOVE 1 TO P
            STRING "X Y" DELIMITED BY " " "Z Z" INTO R WITH POINTER P
-           DISPLAY "T5 [" R "] " P
+           MOVE P TO P-E
+           DISPLAY "T5 [" R "] " P-E
            STOP RUN.

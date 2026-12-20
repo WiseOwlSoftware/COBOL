@@ -47,15 +47,11 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1.5e2", 5)]    // the same with a lowercase e
     [InlineData("0 1E+2", 3)]   // r1b.1 — the spec's own embedded-space example
     [InlineData("1 2E+3", 3)]   // the same, one position along
-    // ⛔ THE EXPONENT-SPACE DETERMINATION (docs/CONFORMANCE.md §3). §2023:15.69.3 AR1's figure draws n
-    // as ONE contiguous 1..4-digit run with [space-string] only before and after it, and §2023:15.95.4 RV1b 1 is
-    // unqualified as to WHICH digit run ("a string of numeric characters") where sub-notes 2/3/4 all say "of
-    // the significand" — so an interior space ends n and the next non-space is the first character in error.
-    // Under the rejected reading (§2023:15.69.3 AR5's "ignored" as ELIDE-AND-JOIN) the first case would be 0 and the
-    // second 9, so these two are the discriminating pair. conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces is the
-    // end-to-end witness.
-    [InlineData("1E+1 234", 6)]
-    [InlineData("1E+1 2345", 6)]
+    // §2023:15.69.3 AR5: "Embedded spaces in argument-1 are ignored except between the first numeric digit and the last
+    // digit that precedes a letter 'E'" — a space inside the exponent's n is ignored, so the digits around it are one n.
+    [InlineData("1E+1 234", 0)]
+    [InlineData("1E+1 2345", 9)]  // a five-digit n: its fifth digit is the character in error
+    [InlineData("1E + 1 2", 0)]
     [InlineData("1E+12345", 8)]  // a CONTIGUOUS fifth exponent digit IS r1 b) 5's shape — its own position
     // Conforming.
     [InlineData("1.5E+3", 0)]
@@ -99,7 +95,17 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E-0002", 7)]
     [InlineData(" 2E + 1000 ", 10)]
     public void ThreeExponentDigits_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3));
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, exponentSpacesIgnored: false));
+
+    [Theory]
+    // 2002 has no AR5: §2002:15.56.2 AR1's figure admits spaces around n and not inside it, so a space ends n and the
+    // next non-space character is the first character in error (§2002:15.77.3 RV1b).
+    [InlineData("1E+1 234", 6)]
+    [InlineData("1E + 1 2", 8)]
+    [InlineData("1E+12 ", 0)]
+    [InlineData("1E+ 12", 0)]
+    public void ExponentSpace_2002(string text, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, exponentSpacesIgnored: false));
 
     [Fact]
     public void Native_HasNoCapacityLeg() =>

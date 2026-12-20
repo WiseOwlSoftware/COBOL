@@ -2,6 +2,7 @@
       *> id: pb5886-integer-function-quotient
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

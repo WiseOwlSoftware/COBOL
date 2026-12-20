@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5867 - §2023:8.3.5 SR2: "The COBOL characters comma
       *> and semicolon, immediately followed by a space, are separators
@@ -33,9 +32,11 @@
        01  G PIC 9,999; VALUE 1234.
        01  J PIC
                ; 9(2) VALUE 66.
+       01  J-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 12.5 TO M.
            DISPLAY "H=" H " M=" M.
-           DISPLAY "E=" E " G=" G " J=" J.
+           MOVE J TO J-E
+           DISPLAY "E=" E " G=" G " J=" J-E.
            STOP RUN.

@@ -2,8 +2,8 @@
 *> id: pb3839_max_min_round_once
 *> rules: [RV-15.59.4-1, RV-15.63.4-1, GR-14.7.4.3-3, GR-14.7.4.3-5, GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.7.4.3-10]
 *> accept: {from: 2014}
+*> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3839 (sibling sweep) - MAX AND MIN RETURN THE CONTENT OF AN ARGUMENT, SO THEIR VALUE DOES NOT DEPEND ON THE
       *> RECEIVER EITHER. 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value";
@@ -44,48 +44,76 @@
        01 W24    PIC 9(24)V9.
        01 W30    PIC 9(30)V9.
        01 WS24   PIC S9(24)V9  SIGN LEADING SEPARATE.
+01  R2-E PIC +9.99.
+01  R0-E PIC +999.
+01  R9-E PIC +9.999999999.
+01  RB-E PIC ZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  W24-E PIC ZZZZZZZZZZZZZZZZZZZZZZZ9.9.
+01  W30-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.9.
+01  WS24-E PIC +999999999999999999999999.9.
        PROCEDURE DIVISION.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MAX(A B).
-           DISPLAY "A1=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A1=" R2-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MAX(C B).
-           DISPLAY "A2=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A2=" R2-E.
            COMPUTE R2 ROUNDED MODE TOWARD-GREATER = FUNCTION MAX(C B).
-           DISPLAY "A3=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A3=" R2-E.
            COMPUTE R2 ROUNDED MODE TOWARD-LESSER = FUNCTION MIN(NA B).
-           DISPLAY "A4=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A4=" R2-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MIN(NA B).
-           DISPLAY "A5=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A5=" R2-E.
            COMPUTE R2 ROUNDED MODE NEAREST-EVEN = FUNCTION MAX(A B).
-           DISPLAY "A6=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A6=" R2-E.
            COMPUTE R2 ROUNDED MODE TRUNCATION = FUNCTION MAX(A B).
-           DISPLAY "A7=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A7=" R2-E.
            COMPUTE R2 = FUNCTION MAX(A B).
-           DISPLAY "A8=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A8=" R2-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MAX(A B) + 0.
-           DISPLAY "A9=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A9=" R2-E.
            COMPUTE R0 ROUNDED = FUNCTION MAX(12.5 B).
-           DISPLAY "B1=" R0.
+           MOVE R0 TO R0-E
+           DISPLAY "B1=" R0-E.
            COMPUTE R9 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MIN(C 0.12345678901).
-           DISPLAY "B2=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "B2=" R9-E.
            COMPUTE RB = FUNCTION MAX(BIG SM).
-           DISPLAY "C1=" RB.
+           MOVE RB TO RB-E
+           DISPLAY "C1=" RB-E.
            COMPUTE RB ROUNDED = FUNCTION MIN(BIG SM).
-           DISPLAY "C2=" RB.
+           MOVE RB TO RB-E
+           DISPLAY "C2=" RB-E.
            MOVE FUNCTION MAX(A B) TO R2.
-           DISPLAY "C3=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "C3=" R2-E.
            COMPUTE W24 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MAX(TINY15 ZERO0).
-           DISPLAY "D1=" W24.
+           MOVE W24 TO W24-E
+           DISPLAY "D1=" W24-E.
            COMPUTE W24 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MIN(TINY15 ONE).
-           DISPLAY "D2=" W24.
+           MOVE W24 TO W24-E
+           DISPLAY "D2=" W24-E.
            COMPUTE W30 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MAX(TINY9 ZERO0).
-           DISPLAY "D3=" W30.
+           MOVE W30 TO W30-E
+           DISPLAY "D3=" W30-E.
            COMPUTE W30 ROUNDED MODE TOWARD-GREATER = FUNCTION MIN(TINY9 ONE).
-           DISPLAY "D4=" W30.
+           MOVE W30 TO W30-E
+           DISPLAY "D4=" W30-E.
            COMPUTE W24 = FUNCTION MAX(TINY15 ZERO0).
-           DISPLAY "D5=" W24.
+           MOVE W24 TO W24-E
+           DISPLAY "D5=" W24-E.
            COMPUTE WS24 ROUNDED MODE TOWARD-LESSER = FUNCTION MIN(NTINY ZERO0).
-           DISPLAY "D6=" WS24.
+           MOVE WS24 TO WS24-E
+           DISPLAY "D6=" WS24-E.
            COMPUTE WS24 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MIN(NTINY ZERO0) * 1.
-           DISPLAY "D7=" WS24.
+           MOVE WS24 TO WS24-E
+           DISPLAY "D7=" WS24-E.
            STOP RUN.
        END PROGRAM PB3839MAXMIN.

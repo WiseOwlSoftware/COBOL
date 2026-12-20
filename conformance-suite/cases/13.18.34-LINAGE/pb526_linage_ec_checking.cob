@@ -2,8 +2,8 @@
 *> id: pb526_linage_ec_checking
 *> rules: [GR-13.18.34.4-6]
 *> accept: {from: 2023}
+*> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.34.4 GR6b 2 with CHECKING FOR EC-I-O-LINAGE ENABLED
       *> — the half of kb/Work PB526 that the format-1 twin
@@ -85,13 +85,15 @@
        01 WS-SZ PIC 9(3) VALUE 0.
        01 FS-C  PIC XX  VALUE "??".
        01 LC-C  PIC 9(3).
+01  LC-C-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        EC-SECT SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-LINAGE FILE LPC.
        EC-PARA.
            MOVE LINAGE-COUNTER OF LPC TO LC-C.
-           DISPLAY "EC-USE FS=" FS-C " LC=" LC-C
+           MOVE LC-C TO LC-C-E
+           DISPLAY "EC-USE FS=" FS-C " LC=" LC-C-E
                " ST=" FUNCTION EXCEPTION-STATUS.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.

@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: LENGTH/BYTE-LENGTH of native-arithmetic function temporaries and national copies are the implementor's (A.1 item 92) (§2023:15.4.1).
       *> kb/Work PB3951 (DOC-A.1-92): where the size LENGTH and BYTE-LENGTH report for a numeric function's returned value DIFFERS from
       *> GnuCOBOL 3.2.0's, on purpose. ISO leaves the temporary's representation to the implementor (§2023:15.4.1), so CLAUDE.md rule 1's
       *> precedence follows GnuCOBOL only where its answer is a DESCRIPTION; each row here is a figure its temporary has that the value

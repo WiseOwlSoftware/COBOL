@@ -2,6 +2,7 @@
 *> id: pb680_bit_record_area_file_io
 *> rules: [GR-13.18.60.4-5, GR-9.1.13.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -148,6 +149,19 @@
           05 WSK PIC X.
           05 WSB PIC 1(8) USAGE BIT.
        01 EOF-SW PIC X VALUE "N".
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
+01  FN-ORD-E3 PIC ZZZZZZZZ9.
+01  FN-ORD-E4 PIC ZZZZZZZZ9.
+01  FN-ORD-E5 PIC ZZZZZZZZ9.
+01  FN-ORD-E6 PIC ZZZZZZZZ9.
+01  FN-ORD-E7 PIC ZZZZZZZZ9.
+01  FN-ORD-E8 PIC ZZZZZZZZ9.
+01  FN-ORD-E9 PIC ZZZZZZZZ9.
+01  FN-ORD-E10 PIC ZZZZZZZZ9.
+01  FN-ORD-E11 PIC ZZZZZZZZ9.
+01  FN-ORD-E12 PIC ZZZZZZZZ9.
+01  RK-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
       *> ===== S1 - an elementary 8-bit record =====
@@ -160,9 +174,11 @@
            DISPLAY "S1-W=" ST-B.
            OPEN INPUT FBX.
            READ FBX.
-           DISPLAY "S1-X1=" FUNCTION ORD(BXR).
+           MOVE FUNCTION ORD (BXR) TO FN-ORD-E1
+           DISPLAY "S1-X1=" FN-ORD-E1.
            READ FBX.
-           DISPLAY "S1-X2=" FUNCTION ORD(BXR).
+           MOVE FUNCTION ORD (BXR) TO FN-ORD-E1
+           DISPLAY "S1-X2=" FN-ORD-E1.
            READ FBX AT END DISPLAY "S1-X3=" ST-X.
            CLOSE FBX.
            OPEN INPUT FB.
@@ -180,9 +196,13 @@
            CLOSE F12.
            OPEN INPUT F12X.
            READ F12X.
-           DISPLAY "S2-X1=" FUNCTION ORD(B12X(1:1)) "," FUNCTION ORD(B12X(2:1)).
+           MOVE FUNCTION ORD (B12X(1:1)) TO FN-ORD-E2
+           MOVE FUNCTION ORD (B12X(2:1)) TO FN-ORD-E3
+           DISPLAY "S2-X1=" FN-ORD-E2 "," FN-ORD-E3.
            READ F12X.
-           DISPLAY "S2-X2=" FUNCTION ORD(B12X(1:1)) "," FUNCTION ORD(B12X(2:1)).
+           MOVE FUNCTION ORD (B12X(1:1)) TO FN-ORD-E2
+           MOVE FUNCTION ORD (B12X(2:1)) TO FN-ORD-E3
+           DISPLAY "S2-X2=" FN-ORD-E2 "," FN-ORD-E3.
            READ F12X AT END DISPLAY "S2-X3=" ST-X.
            CLOSE F12X.
            OPEN INPUT F12.
@@ -200,9 +220,11 @@
            CLOSE F5.
            OPEN INPUT F5X.
            READ F5X.
-           DISPLAY "S3-X1=" FUNCTION ORD(B5X).
+           MOVE FUNCTION ORD (B5X) TO FN-ORD-E4
+           DISPLAY "S3-X1=" FN-ORD-E4.
            READ F5X.
-           DISPLAY "S3-X2=" FUNCTION ORD(B5X).
+           MOVE FUNCTION ORD (B5X) TO FN-ORD-E4
+           DISPLAY "S3-X2=" FN-ORD-E4.
            READ F5X AT END DISPLAY "S3-X3=" ST-X.
            CLOSE F5X.
            OPEN INPUT F5.
@@ -223,9 +245,13 @@
            CLOSE FG.
            OPEN INPUT FGX.
            READ FGX.
-           DISPLAY "S4-X1=" FUNCTION ORD(GXR(1:1)) "," FUNCTION ORD(GXR(2:1)).
+           MOVE FUNCTION ORD (GXR(1:1)) TO FN-ORD-E5
+           MOVE FUNCTION ORD (GXR(2:1)) TO FN-ORD-E6
+           DISPLAY "S4-X1=" FN-ORD-E5 "," FN-ORD-E6.
            READ FGX.
-           DISPLAY "S4-X2=" FUNCTION ORD(GXR(1:1)) "," FUNCTION ORD(GXR(2:1)).
+           MOVE FUNCTION ORD (GXR(1:1)) TO FN-ORD-E5
+           MOVE FUNCTION ORD (GXR(2:1)) TO FN-ORD-E6
+           DISPLAY "S4-X2=" FN-ORD-E5 "," FN-ORD-E6.
            READ FGX AT END DISPLAY "S4-X3=" ST-X.
            CLOSE FGX.
            OPEN INPUT FG.
@@ -242,7 +268,9 @@
            CLOSE FG3.
            OPEN INPUT FG3X.
            READ FG3X.
-           DISPLAY "S5-X1=" FUNCTION ORD(G3XR(1:1)) "," FUNCTION ORD(G3XR(2:1)).
+           MOVE FUNCTION ORD (G3XR(1:1)) TO FN-ORD-E7
+           MOVE FUNCTION ORD (G3XR(2:1)) TO FN-ORD-E8
+           DISPLAY "S5-X1=" FN-ORD-E7 "," FN-ORD-E8.
            READ FG3X AT END DISPLAY "S5-X2=" ST-X.
            CLOSE FG3X.
            OPEN INPUT FG3.
@@ -265,8 +293,10 @@
            OPEN INPUT SOX.
            PERFORM 3 TIMES
                READ SOX
-               DISPLAY "S7-X=" FUNCTION ORD(SOXR(1:1)) ","
-                   FUNCTION ORD(SOXR(2:1))
+               MOVE FUNCTION ORD (SOXR(1:1)) TO FN-ORD-E9
+               MOVE FUNCTION ORD (SOXR(2:1)) TO FN-ORD-E10
+               DISPLAY "S7-X=" FN-ORD-E9 ","
+                   FN-ORD-E10
            END-PERFORM.
            READ SOX AT END DISPLAY "S7-X4=" ST-X.
            CLOSE SOX.
@@ -293,8 +323,10 @@
            OPEN INPUT MOX.
            PERFORM 4 TIMES
                READ MOX
-               DISPLAY "S7-M=" FUNCTION ORD(MOXR(1:1)) ","
-                   FUNCTION ORD(MOXR(2:1))
+               MOVE FUNCTION ORD (MOXR(1:1)) TO FN-ORD-E11
+               MOVE FUNCTION ORD (MOXR(2:1)) TO FN-ORD-E12
+               DISPLAY "S7-M=" FN-ORD-E11 ","
+                   FN-ORD-E12
            END-PERFORM.
            READ MOX AT END DISPLAY "S7-M5=" ST-X.
            CLOSE MOX.
@@ -342,7 +374,9 @@
            START FR KEY IS EQUAL TO RK.
            PERFORM UNTIL EOF-SW = "Y"
                READ FR NEXT AT END MOVE "Y" TO EOF-SW
-                   NOT AT END DISPLAY "S8-N" RK "=[" RR "]"
+                   NOT AT END
+                   MOVE RK TO RK-E
+                   DISPLAY "S8-N" RK-E "=[" RR "]"
                END-READ
            END-PERFORM.
            CLOSE FR.

@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6771. §2023:14.8.4.2 (the relative key items "shall refer to the same corresponding storage") with §2023:13.18.22.4 GR1: RRN is the item at positions 1-4 of EXT-K that REL-KEY is in PB6771N3A, under another name, so
       *> the two keys are one external data item (the same record, the same characters) whatever each program calls it, and the

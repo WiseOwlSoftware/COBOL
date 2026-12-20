@@ -2,6 +2,7 @@
 *> id: pb1685_numeric_edited_sum_keeps_fraction_scale
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

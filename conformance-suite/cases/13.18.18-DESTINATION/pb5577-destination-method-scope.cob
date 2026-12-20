@@ -2,6 +2,7 @@
       *> id: pb5577-destination-method-scope
       *> rules: [SR-13.18.18.3-1, GR-13.18.18.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> A DESTINATION clause's identifier-1 is a reference its entry's

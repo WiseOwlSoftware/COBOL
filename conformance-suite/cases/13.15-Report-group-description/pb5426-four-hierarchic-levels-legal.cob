@@ -2,6 +2,7 @@
       *> id: pb5426-four-hierarchic-levels-legal
       *> rules: [SR-13.15.3-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5426 - 1985:XIII.3.9.3 SR4 limits a report group to "one, two, or three hierarchic levels" (cite.py: OK).

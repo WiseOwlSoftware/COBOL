@@ -2,6 +2,7 @@
 *> id: pb3682_same_as_picture_less_group_usage
 *> rules: [GR-13.18.49.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - 13.18.49.4 GR1: the SAME AS clause describes the subject as though the description of data-name-1 "had been coded

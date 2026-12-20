@@ -2,6 +2,7 @@
       *> id: pb154_cancel_active
       *> rules: [GR-14.9.5.4-5, DOC-A.1-18]
       *> accept: [2002, 2023]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON

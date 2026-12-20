@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.10.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.10.4 GR1 — COBOL-WORDS literals, and the equated and
       *> substituted words, are case-insensitive

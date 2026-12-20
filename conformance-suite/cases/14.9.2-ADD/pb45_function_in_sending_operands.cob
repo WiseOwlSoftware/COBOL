@@ -23,7 +23,8 @@
       *> FOUR instead of TWO. It compiled and printed a plausible number. Only
       *> comparing against the spec-derived answer caught it.
       *>
-      *> FUNCTION SQRT(4) = 2 throughout.
+      *> FUNCTION LENGTH(W-P) = 2 throughout: an integer function, where SQRT(4)
+      *> under native arithmetic is an approximation (§2023:15.84.4 RV4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB45SENDOPS.
        DATA DIVISION.
@@ -41,30 +42,30 @@
        MAIN.
       *> ADD - both formats (14.9.2.2 Format 1 and 2).
            MOVE 1 TO W-R.
-           ADD FUNCTION SQRT(W-Z) TO W-R.
+           ADD FUNCTION LENGTH(W-P) TO W-R.
            MOVE W-R TO W-R-E
            DISPLAY "ADD-TO=" W-R-E.
-           ADD FUNCTION SQRT(W-Z) TO W-Q GIVING W-R.
+           ADD FUNCTION LENGTH(W-P) TO W-Q GIVING W-R.
            MOVE W-R TO W-R-E
            DISPLAY "ADD-GIVING=" W-R-E.
       *> SUBTRACT (14.9.44.2): 9 - 2 = 7.
-           SUBTRACT FUNCTION SQRT(W-Z) FROM W-Q GIVING W-R.
+           SUBTRACT FUNCTION LENGTH(W-P) FROM W-Q GIVING W-R.
            MOVE W-R TO W-R-E
            DISPLAY "SUB-GIVING=" W-R-E.
       *> MULTIPLY (14.9.26.2): 2 * 9 = 18.
-           MULTIPLY FUNCTION SQRT(W-Z) BY W-Q GIVING W-R.
+           MULTIPLY FUNCTION LENGTH(W-P) BY W-Q GIVING W-R.
            MOVE W-R TO W-R-E
            DISPLAY "MUL-GIVING=" W-R-E.
       *> DIVIDE, both operand positions (14.9.10.2): 9 / 2 = 4 (truncated).
-           DIVIDE FUNCTION SQRT(W-Z) INTO W-Q GIVING W-R.
+           DIVIDE FUNCTION LENGTH(W-P) INTO W-Q GIVING W-R.
            MOVE W-R TO W-R-E
            DISPLAY "DIV-INTO=" W-R-E.
-           DIVIDE W-Q BY FUNCTION SQRT(W-Z) GIVING W-R.
+           DIVIDE W-Q BY FUNCTION LENGTH(W-P) GIVING W-R.
            MOVE W-R TO W-R-E
            DISPLAY "DIV-BY=" W-R-E.
       *> COMPUTE - the one that ALWAYS worked, kept as the control that proves the
       *> change did not disturb the arithmeticExpression path.
-           COMPUTE W-R = FUNCTION SQRT(W-Z).
+           COMPUTE W-R = FUNCTION LENGTH(W-P).
            MOVE W-R TO W-R-E
            DISPLAY "COMPUTE=" W-R-E.
       *> INSPECT TALLYING (14.9.22.2): UPPER-CASE("ab") = "AB", 3 occurrences.

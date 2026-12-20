@@ -2,6 +2,7 @@
       *> id: pb5079-usage-on-unprinted-format-3-legal
       *> rules: [SR-13.15.3-11]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.9.3 SR8 a: "If the USAGE clause appears in a format 3 entry, that entry must define a printable

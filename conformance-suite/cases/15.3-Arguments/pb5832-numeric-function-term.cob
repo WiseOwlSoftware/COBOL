@@ -2,6 +2,7 @@
       *> id: pb5832-numeric-function-term
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

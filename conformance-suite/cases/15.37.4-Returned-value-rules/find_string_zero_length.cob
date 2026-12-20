@@ -3,7 +3,6 @@
 *> rules: [RV-15.37.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.4 RV5 — "If argument-1 or argument-2 is of zero length, the function shall
       *> return zero." — plus the degenerate reach of rule 3 ("If no match is found, the function
@@ -54,34 +53,43 @@
        01 ZG.
           05 ZT OCCURS 0 TO 3 TIMES DEPENDING ON ZN PIC X.
        01 P  PIC 9(4).
+01  P-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> The population guard — these are NOT zero-length, so §2023:15.37.4 RV1 applies: "BC" first at 2,
       *> and the national "ABC" first at 1.
            MOVE FUNCTION FIND-STRING(H "BC") TO P.
-           DISPLAY "CTRL=" P.
+           MOVE P TO P-E
+           DISPLAY "CTRL=" P-E.
            MOVE FUNCTION FIND-STRING(NH NN) TO P.
-           DISPLAY "NCTRL=" P.
+           MOVE P TO P-E
+           DISPLAY "NCTRL=" P-E.
       *> r5, argument-1 of zero length.
            MOVE FUNCTION FIND-STRING("" "A") TO P.
-           DISPLAY "Z1=" P.
+           MOVE P TO P-E
+           DISPLAY "Z1=" P-E.
       *> r5, argument-2 of zero length.
            MOVE FUNCTION FIND-STRING(H "") TO P.
-           DISPLAY "Z2=" P.
+           MOVE P TO P-E
+           DISPLAY "Z2=" P-E.
       *> r5, BOTH of zero length — the rule's "or" is satisfied twice over.
            MOVE FUNCTION FIND-STRING("" "") TO P.
-           DISPLAY "Z3=" P.
+           MOVE P TO P-E
+           DISPLAY "Z3=" P-E.
       *> r5 with every optional element of §2023:15.37.2 written: the rule states no exception for LAST,
       *> argument-3 or ANYCASE, so the result is still zero.
            MOVE FUNCTION FIND-STRING(H "" LAST START AFTER 1 ANYCASE)
                TO P.
-           DISPLAY "Z4=" P.
+           MOVE P TO P-E
+           DISPLAY "Z4=" P-E.
       *> r5 in the NATIONAL class: a zero-length national literal (§2023:8.3.3.1 covers national literals
       *> in the same sentence) on each side in turn.
            MOVE FUNCTION FIND-STRING(NH N"") TO P.
-           DISPLAY "Z5=" P.
+           MOVE P TO P-E
+           DISPLAY "Z5=" P-E.
            MOVE FUNCTION FIND-STRING(N"" NN) TO P.
-           DISPLAY "Z6=" P.
+           MOVE P TO P-E
+           DISPLAY "Z6=" P-E.
       *> r5 over a zero-length DATA ITEM (§2023:8.5.4 GR1: a group containing only an occurs-depending
       *> table with zero occurrences). ZGCTRL first reads the SAME group at its full extent — the
       *> three characters "ABC", in which "BC" starts at 2 — so the two zero answers below are known
@@ -91,22 +99,28 @@
            MOVE "B" TO ZT(2).
            MOVE "C" TO ZT(3).
            MOVE FUNCTION FIND-STRING(ZG "BC") TO P.
-           DISPLAY "ZGCTRL=" P.
+           MOVE P TO P-E
+           DISPLAY "ZGCTRL=" P-E.
            MOVE 0 TO ZN.
            MOVE FUNCTION FIND-STRING(ZG "BC") TO P.
-           DISPLAY "ZG1=" P.
+           MOVE P TO P-E
+           DISPLAY "ZG1=" P-E.
            MOVE FUNCTION FIND-STRING(H ZG) TO P.
-           DISPLAY "ZG2=" P.
+           MOVE P TO P-E
+           DISPLAY "ZG2=" P-E.
       *> r5 over the other zero-length DATA ITEM shape (§2023:8.5.4 GR9: a reference-modified item
       *> resolved to length zero, permitted by the >>REF-MOD-ZERO-LENGTH directive above). If the
       *> slice were read as the whole item these would answer 1, so both discriminate.
            MOVE FUNCTION FIND-STRING(H(1:0) "A") TO P.
-           DISPLAY "ZR1=" P.
+           MOVE P TO P-E
+           DISPLAY "ZR1=" P-E.
            MOVE FUNCTION FIND-STRING(H H(1:0)) TO P.
-           DISPLAY "ZR2=" P.
+           MOVE P TO P-E
+           DISPLAY "ZR2=" P-E.
       *> r3, the degenerate no-match: argument-2 is 9 characters, argument-1 is 3, so no substring of
       *> argument-1 can equal argument-2 and no match is found.
            MOVE FUNCTION FIND-STRING(ND H) TO P.
-           DISPLAY "NDLONG=" P.
+           MOVE P TO P-E
+           DISPLAY "NDLONG=" P-E.
            STOP RUN.
        END PROGRAM L1FSZERO.

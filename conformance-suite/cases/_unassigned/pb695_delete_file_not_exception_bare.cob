@@ -2,6 +2,7 @@
 *> id: pb695_delete_file_not_exception_bare
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-31]
 *> source-format: free
 *> portable: unverified
 *>---

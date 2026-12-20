@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.11.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - FLAG-85 is a compiler-directive word of
       *> §2002:8.12 and §2014:8.12 and of no later list: §2023:8.12 drops

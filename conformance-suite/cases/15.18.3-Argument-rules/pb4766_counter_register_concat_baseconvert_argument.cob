@@ -2,8 +2,8 @@
 *> id: pb4766_counter_register_concat_baseconvert_argument
 *> rules: [AR-15.18.3-1, AR-15.12.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4766 - ISO §2023:15.18.3 AR1: "Argument-1 and argument-2 shall be data items or literals of class alphabetic, alphanumeric,
       *> boolean, numeric or national." and §2023:15.12.3 AR1: argument-1 "shall be a usage display or national data item or literal, and,
@@ -25,12 +25,12 @@
        FD F LINAGE IS 20 LINES.
        01 FR    PIC X(10).
        WORKING-STORAGE SECTION.
-       01 R1    PIC X(10).
+       01 R1    PIC X(40).
        01 R2    PIC X(10).
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            MOVE FUNCTION CONCAT(LINAGE-COUNTER "A") TO R1
-           DISPLAY "CONCAT [" R1 "]"
+           DISPLAY "CONCAT [" FUNCTION TRIM(R1 " " "0") "]"
            MOVE FUNCTION BASECONVERT(LINAGE-COUNTER 10 2) TO R2
            DISPLAY "BASECONV [" R2 "]"
            CLOSE F

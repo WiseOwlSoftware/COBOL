@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.40.3-8]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB533 - SR8's basic letters, the POSITIVE control for the extended-letter negative. ISO
       *> 1989:2023 13.18.40.3 SR8: "Character-1 shall be any basic letter in the COBOL character set except

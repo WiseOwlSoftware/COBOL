@@ -4,7 +4,6 @@
 *>    RV-15.72.4-2, RV-15.72.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.4.2.4 / §2023:15.59 / §2023:15.63 / §2023:15.71 / §2023:15.72 — comparison and selection at 39 ALIGNED
       *> digits (fix-queue PB65). BIGV (PIC 9(24)) and SMLV (PIC 9V9(15)) align to 24+15 = 39 digits,
@@ -25,6 +24,9 @@
        01 RM   PIC 9V9(15).
        01 RB   PIC 9(24).
        01 O1   PIC 9.
+01  RB-E PIC ZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  RM-E PIC Z9.999999999999999.
+01  O1-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            IF BIGV > SMLV DISPLAY "GT=OK" ELSE DISPLAY "GT=BAD" END-IF
@@ -32,11 +34,15 @@
            IF FUNCTION MIN(BIGV SMLV) = SMLV
                DISPLAY "MN=OK" ELSE DISPLAY "MN=BAD" END-IF
            COMPUTE RB = FUNCTION MAX(BIGV SMLV)
-           DISPLAY "CB=" RB
+           MOVE RB TO RB-E
+           DISPLAY "CB=" RB-E
            COMPUTE RM = FUNCTION MIN(BIGV SMLV)
-           DISPLAY "CM=" RM
+           MOVE RM TO RM-E
+           DISPLAY "CM=" RM-E
            COMPUTE O1 = FUNCTION ORD-MIN(BIGV SMLV)
-           DISPLAY "OM=" O1
+           MOVE O1 TO O1-E
+           DISPLAY "OM=" O1-E
            COMPUTE O1 = FUNCTION ORD-MAX(BIGV SMLV)
-           DISPLAY "OX=" O1
+           MOVE O1 TO O1-E
+           DISPLAY "OX=" O1-E
            STOP RUN.

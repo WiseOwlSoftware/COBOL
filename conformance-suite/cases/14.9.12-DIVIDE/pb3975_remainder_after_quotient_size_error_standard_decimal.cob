@@ -2,8 +2,8 @@
       *> id: pb3975_remainder_after_quotient_size_error_standard_decimal
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-70]
       *> accept: {from: 2014}
+      *> requires: [A.3-3, A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3975 - the standard-decimal twin of
       *> pb3975_remainder_after_quotient_size_error: DIVIDE ... GIVING
@@ -60,9 +60,21 @@
        01 RB    PIC 999 VALUE 777.
        01 QBD   PIC 999.
        01 F     PIC X VALUE "-".
+       01  B-E PIC Z9.
+       01  R3-E PIC ZZ9.
+       01  Q6-E PIC X.
+       01  R6-E PIC Z9.
+       01  C-E PIC Z9.
+       01  RC-E PIC ZZ9.
+       01  D-E PIC Z9.
+       01  RX-E PIC ZZ9.
+       01  QBD-E PIC ZZ9.
+       01  RB-E PIC ZZ9.
        PROCEDURE DIVISION.
            DIVIDE 1003 BY 4 GIVING B REMAINDER R3.
-           DISPLAY "P2 B=" B " R=" R3.
+           MOVE B TO B-E
+           MOVE R3 TO R3-E
+           DISPLAY "P2 B=" B-E " R=" R3-E.
            DIVIDE -1003 BY 4 GIVING SB REMAINDER SR.
            MOVE SB TO SBE.
            MOVE SR TO SRE.
@@ -72,19 +84,27 @@
            MOVE R1 TO R1E.
            DISPLAY "P4 Q1=" Q1E " R1=" R1E.
            DIVIDE 333 BY 1 GIVING Q6 REMAINDER R6.
-           DISPLAY "P6 Q6=" Q6 " R6=" R6.
+           MOVE Q6 TO Q6-E
+           MOVE R6 TO R6-E
+           DISPLAY "P6 Q6=" Q6-E " R6=" R6-E.
            MOVE "-" TO F.
            DIVIDE 1003 BY 4 GIVING C REMAINDER RC
                NOT ON SIZE ERROR MOVE "N" TO F
            END-DIVIDE.
-           DISPLAY "N1 C=" C " R=" RC " F=" F.
+           MOVE C TO C-E
+           MOVE RC TO RC-E
+           DISPLAY "N1 C=" C-E " R=" RC-E " F=" F.
            MOVE "-" TO F.
            DIVIDE 1003 BY 4 GIVING D REMAINDER RX
                ON SIZE ERROR MOVE "S" TO F
            END-DIVIDE.
-           DISPLAY "S1 D=" D " R=" RX " F=" F.
+           MOVE D TO D-E
+           MOVE RX TO RX-E
+           DISPLAY "S1 D=" D-E " R=" RX-E " F=" F.
            DIVIDE 1003 BY 3 GIVING QB REMAINDER RB.
            MOVE QB TO QBD.
-           DISPLAY "B1 Q=" QBD " R=" RB.
+           MOVE QBD TO QBD-E
+           MOVE RB TO RB-E
+           DISPLAY "B1 Q=" QBD-E " R=" RB-E.
            STOP RUN.
        END PROGRAM PB3975SDIDI.

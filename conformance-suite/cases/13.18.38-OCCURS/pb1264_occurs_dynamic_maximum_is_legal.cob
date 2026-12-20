@@ -2,6 +2,7 @@
 *> id: pb1264_occurs_dynamic_maximum_is_legal
 *> rules: [SR-13.18.38.3-29]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

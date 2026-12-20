@@ -5,6 +5,7 @@
       *>    GR-13.18.62.4-5, GR-13.18.62.4-6, GR-13.18.62.4-7,
       *>    GR-13.18.62.4-8, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.62 VALIDATE-STATUS clause, applied at stage five

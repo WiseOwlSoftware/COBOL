@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB2639 - the absolute value of the LARGEST-MAGNITUDE
       *>   signed 16-byte binary value, -2**127, is representable: an
       *>   unsigned 16-byte COMP-5 receiver holds 2**127 (its container

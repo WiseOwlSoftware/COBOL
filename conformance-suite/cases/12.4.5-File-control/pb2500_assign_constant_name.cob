@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: ASSIGN TO device-name/literal meaning, and a word
+      *> that is both constant-name and device-name, are implementor-
+      *> defined (§2023:12.4.5.2 SR5).
       *> kb/Work PB2500 - a word that is BOTH a declared constant-name and
       *> an implementor system-name, written where the ASSIGN clause admits
       *> either ({device-name-1 | literal-1}), names the CONSTANT'S file.

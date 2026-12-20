@@ -2,6 +2,7 @@
 *> id: pb3268_function_value_lane_matrix
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-15, A.3-22, A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -30,13 +31,13 @@
        WORKING-STORAGE SECTION.
        01 CASES PIC 9(4) VALUE 0.
        01 BAD PIC 9(4) VALUE 0.
-       01 F1 COMP-2 VALUE 1.5E0.
-       01 F2 COMP-2 VALUE 1.0E-20.
-       01 F9 COMP-2 VALUE 1.0E30.
-       01 G1 COMP-1 VALUE 2.25E0.
+       01 F1 FLOAT-LONG VALUE 1.5E0.
+       01 F2 FLOAT-LONG VALUE 1.0E-20.
+       01 F9 FLOAT-LONG VALUE 1.0E30.
+       01 G1 FLOAT-SHORT VALUE 2.25E0.
        01 N PIC S9(5)V9(4) VALUE 12.3456.
-       01 FA COMP-2.
-       01 FB COMP-2.
+       01 FA FLOAT-LONG.
+       01 FB FLOAT-LONG.
        01 N1 PIC 9V99.
        01 VQ1 PIC 9V9(25).
        01 VQ2 PIC 9V9(25).
@@ -48,26 +49,26 @@
        01 SB0 PIC S9(5)V99.
        01 MB1 PIC S9(18)V9(12).
        01 SB1 PIC S9(18)V9(12).
-       01 MC0 COMP-2.
-       01 SC0 COMP-2.
+       01 MC0 FLOAT-LONG.
+       01 SC0 FLOAT-LONG.
        01 MC1 PIC S9V99.
        01 SC1 PIC S9V99.
-       01 MD0 COMP-2.
-       01 SD0 COMP-2.
-       01 MD1 COMP-2.
-       01 SD1 COMP-2.
-       01 ME0 COMP-1.
-       01 SE0 COMP-1.
+       01 MD0 FLOAT-LONG.
+       01 SD0 FLOAT-LONG.
+       01 MD1 FLOAT-LONG.
+       01 SD1 FLOAT-LONG.
+       01 ME0 FLOAT-SHORT.
+       01 SE0 FLOAT-SHORT.
        01 ME1 PIC 9V9(15).
        01 SE1 PIC 9V9(15).
        01 MF0 PIC 9V9(20).
        01 SF0 PIC 9V9(20).
-       01 MF1 COMP-2.
-       01 SF1 COMP-2.
-       01 MG0 PIC S9(7)V9(6) COMP-3.
-       01 SG0 PIC S9(7)V9(6) COMP-3.
-       01 MG1 PIC S9(9)V9(4) COMP-5.
-       01 SG1 PIC S9(9)V9(4) COMP-5.
+       01 MF1 FLOAT-LONG.
+       01 SF1 FLOAT-LONG.
+       01 MG0 PIC S9(7)V9(6) PACKED-DECIMAL.
+       01 SG0 PIC S9(7)V9(6) PACKED-DECIMAL.
+       01 MG1 PIC S9(9)V9(4) BINARY.
+       01 SG1 PIC S9(9)V9(4) BINARY.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO CASES

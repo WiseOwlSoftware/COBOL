@@ -21,9 +21,9 @@
            FUNCTION ALL INTRINSIC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R USAGE COMP-2.
-       01 S USAGE COMP-2.
-       01 M USAGE COMP-2.
+       01 R PIC 9.9(12).
+       01 S PIC 9(7).9(4).
+       01 M PIC 9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION EXP(-1.5E1).
            DISPLAY "NEG=" R.

@@ -2,6 +2,7 @@
 *> id: pb3682_same_as_after_length_constant
 *> rules: [GR-13.18.49.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB3682 - A COPY OF A GROUP THE COMPILER MEASURED FIRST IS THE GROUP AS WRITTEN.

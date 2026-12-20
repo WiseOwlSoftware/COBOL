@@ -3,7 +3,6 @@
 *> rules: [AR-15.12.3-1, RV-15.12.4-1, RV-15.18.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB59 / RV-15.12.4-1, RV-15.18.4-1 — a numeric literal is a LEGAL string-channel argument for
       *> exactly the functions whose §15.x.3 rules admit one, and it renders as its own characters.

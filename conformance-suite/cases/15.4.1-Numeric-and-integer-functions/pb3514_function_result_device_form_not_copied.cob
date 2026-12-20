@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB3514 (DOC-A.1-92): where WiseOwl COBOL's device form of a function's returned value DIFFERS from GnuCOBOL
       *> 3.2.0's, on purpose, and why. ISO leaves the description of the returned-value item to the implementor (§2023:15.4.1), so
       *> the precedence of CLAUDE.md rule 1 follows GnuCOBOL only where GnuCOBOL's form is a DESCRIPTION. Each row here is a

@@ -2,6 +2,7 @@
       *> id: pb5078-code-identifier-legal
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5078 - 1985:XIII.3.6.2 prints the CODE clause as `CODE literal-1` (cite.py: OK): an identifier is not a form of the

@@ -1,0 +1,2 @@
+       01  XX-NAME PIC X(5) VALUE "HELLO".
+       01  XX-NUM  PIC 9(2) VALUE 42.

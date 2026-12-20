@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-18, GR-14.9.28.4-19, GR-14.9.28.4-20]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB438 - where control goes after WHEN OTHER's imperative-statement-3 (docs/CONFORMANCE.md §3,
       *> "where control goes after WHEN OTHER's imperative-statement-3").

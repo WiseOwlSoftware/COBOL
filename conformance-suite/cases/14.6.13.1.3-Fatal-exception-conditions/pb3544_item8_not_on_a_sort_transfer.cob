@@ -2,6 +2,7 @@
 *> id: pb3544_item8_not_on_a_sort_transfer
 *> rules: [GR-14.6.13.1.3-2, GR-14.6.13.1.3-8, GR-14.9.40.4-12]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

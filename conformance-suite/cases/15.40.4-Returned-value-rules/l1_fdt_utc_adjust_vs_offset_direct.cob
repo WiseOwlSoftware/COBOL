@@ -3,7 +3,6 @@
 *> rules: [RV-15.40.4-2, RV-15.40.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.4 RV2 and r3 - the two ZONE rules, run over the SAME
       *> three argument values so that the only variable is the format.

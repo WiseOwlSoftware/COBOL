@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.12-1, GR-14.9.28.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB442 - an I-O statement in a paragraph PERFORMed from an exception-checking PERFORM's
       *> imperative-statement-1: the WHEN phrase selects its condition exactly when the condition is

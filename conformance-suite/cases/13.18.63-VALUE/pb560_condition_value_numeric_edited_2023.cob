@@ -2,8 +2,8 @@
 *> id: pb560_condition_value_numeric_edited_2023
 *> rules: [SR-13.18.63.3-6, SR-13.18.63.3-7, GR-13.18.63.4-19, GR-14.9.39.4-7]
 *> accept: {from: 2023}
+*> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB560 - the NUMERIC-EDITED legs of the ONE level-88 VALUE recipe. A condition-name over a
       *> numeric-edited conditional variable writes the item's EDITED IMAGE as an alphanumeric literal (13.18.63.3

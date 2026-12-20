@@ -2,8 +2,8 @@
       *> id: l1_delete_fpi_unaffected
       *> rules: [GR-14.9.10.4-9]
       *> accept: {from: 2023}
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.10.4 GR9 - "The file position indicator is not
       *> affected by the execution of a DELETE RECORD statement."

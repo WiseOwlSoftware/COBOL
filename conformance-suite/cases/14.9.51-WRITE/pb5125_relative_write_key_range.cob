@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5125_relative_write_key_range
-      *> rules: [GR-14.9.51.4-29, DOC-A.1-107]
+      *> rules: [GR-14.9.51.4-29]
       *> accept: {from: 2014}
+      *> requires: [A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -14,8 +15,9 @@
       *> sentence (§2014:14.9.47.3 GR26b. The earlier editions answer 24
       *> and the invalid key condition for the same attempt: see pb5125_relative_write_key_range_pre2014.
       *>
-      *> The highest permitted number is WiseOwl's 2 147 483 647 (docs/CONFORMANCE.md DOC-A.1-107).  K3 is inside the range:
-      *> 00, NOT INVALID KEY.  ABOVE (2 147 483 648) and ZERO are outside: 34, and BR stays NONE.  The record area is
+      *> K3 is inside the range: 00, NOT INVALID KEY.  ZERO is below 1
+      *> (the highest number is implementor-defined, A.1, so no key
+      *> above it is tried): 34, and BR stays NONE.  The record area is
       *> unaffected (GR15).  The permanent error stays in effect until the CLOSE (§2023:9.1.13.1), which completes normally
       *> and ends it.  Neither key is released: the READ walk finds record 3 and then the at-end 10.
        IDENTIFICATION DIVISION.
@@ -44,13 +46,6 @@
                NOT INVALID KEY MOVE "VALID" TO BR
            END-WRITE.
            DISPLAY "K3=" FS " " BR.
-           MOVE 2147483648 TO RK.
-           MOVE "HIGH" TO RVR.
-           MOVE "NONE" TO BR.
-           WRITE RVR INVALID KEY MOVE "INVALID" TO BR
-               NOT INVALID KEY MOVE "VALID" TO BR
-           END-WRITE.
-           DISPLAY "ABOVE=" FS " " BR " " RVR.
            CLOSE RV.
            DISPLAY "CLOSE1=" FS.
            OPEN I-O RV.

@@ -2,6 +2,7 @@
 *> id: l1_mod_rem_zero_divisor
 *> rules: [AR-15.64.3-2, AR-15.77.3-2]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

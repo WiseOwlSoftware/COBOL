@@ -966,7 +966,9 @@ def edited_picture(picture: str, sign: str | None, position: str | None, operati
         return decimal
     if integer == 1 and not fraction:
         return "X"
-    return "Z" * (integer - 1 if integer > 1 else 1) + "9" + decimal
+    # as many digit positions as the item has: one more would pass the 31 a numeric-edited item may hold (§2023:13.18.40.3
+    # SR14) for a 9V9(30) item, and shows the same digits
+    return "Z" * (integer - 1) + "9" + decimal
 
 
 @dataclass(frozen=True)
@@ -3410,7 +3412,11 @@ INTRINSIC_FUNCTIONS: dict[str, IntrinsicFunction] = {
     "EXCEPTION-FILE-N": IntrinsicFunction("Nat", "2002"),
     "EXCEPTION-LOCATION": IntrinsicFunction("Anum", "2002", content=_EXCEPTION_LOCATION.format("15.25.2")),
     "EXCEPTION-LOCATION-N": IntrinsicFunction("Nat", "2002", content=_EXCEPTION_LOCATION.format("15.26.2")),
-    "EXCEPTION-STATEMENT": IntrinsicFunction("Anum", "2002"),
+    "EXCEPTION-STATEMENT": IntrinsicFunction("Anum", "2002", content=(
+        "without the LOCATION option it returns spaces only when \"the implementor does not save the location "
+        "information\" (§2002:15.27.2 RV1), and whether it is saved is the implementor's: \"If the LOCATION phrase is "
+        "not specified, the implementor shall specify whether this information is made available or not\" "
+        "(§2002:7.2.19.3 GR5)")),
     "EXCEPTION-STATUS": IntrinsicFunction("Anum", "2002"),
     "EXP": IntrinsicFunction("Num", "2002"),
     "EXP10": IntrinsicFunction("Num", "2002"),

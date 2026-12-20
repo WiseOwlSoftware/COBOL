@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the space/blank location results hold only if
+      *> location info is not saved without LOCATION (A.1 items 204,
+      *> 139: implementor choice) (§2023:7.3.25.4 GR7).
       *> ISO §2023:15.30.3 RV1 / §2023:15.31.3 RV1 / §2023:15.32.3 RV1 - the NO-LOCATION
       *> arm, on BOTH of the enabling mechanisms the antecedent names:
       *> "the LOCATION option of the TURN directive or PERFORM statement

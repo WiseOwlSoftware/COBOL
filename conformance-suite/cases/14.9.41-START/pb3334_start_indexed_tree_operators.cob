@@ -4,6 +4,7 @@
       *>    GR-14.9.30.4-26, GR-14.9.30.4-27, GR-9.1.14-2, GR-9.1.14-3,
       *>    GR-9.1.14-4, GR-14.9.49.4-6, GR-9.1.13.7-6]
       *> accept: [2002, 2023]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *> portable: unverified
       *>---

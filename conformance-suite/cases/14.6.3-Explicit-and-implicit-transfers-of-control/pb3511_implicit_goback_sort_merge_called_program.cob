@@ -8,6 +8,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: runs off the program's end inside an active MERGE
+      *> output procedure; 14.6.3 does not decide that case (WiseOwl
+      *> determination D-PTHRU) (§2023:14.6.3).
       *> PB3511 - in a CALLED program, a SORT or MERGE input or output
       *>   procedure whose GO TO leaves its procedure-name range for the
       *>   LAST paragraph runs off the source element: the return

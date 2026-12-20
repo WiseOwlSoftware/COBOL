@@ -359,16 +359,20 @@ def case_function_results_are_judged_by_their_standard_type(expect):
             "       01 E PIC ZZ9."]
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
              "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
-             "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
-    expect.equal("an alphanumeric result passes (§2023:15.97.1), CHAR's and MAX's of alphanumeric arguments with it "
-                 "(which character they choose is collating_issues'); a numeric result and a mixed argument list are "
-                 "refused", _issues(data, *shown),
-                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
+             "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)",
+             "FUNCTION EXCEPTION-STATUS", "FUNCTION TRIM (W)", "FUNCTION TRIM (W LEADING)", "FUNCTION TRIM (N)",
+             "FUNCTION EXCEPTION-LOCATION"]
+    expect.equal("an alphanumeric result passes (§2023:15.97.1, EXCEPTION-STATUS §2023:15.33.3, TRIM of an alphanumeric "
+                 "argument §2023:15.96), CHAR's and MAX's of alphanumeric arguments with it (which character they choose "
+                 "is collating_issues'); a numeric result, a mixed argument list and a function whose value is the "
+                 "implementor's (EXCEPTION-LOCATION) are refused", _issues(data, *shown),
+                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN", "FUNCTION TRIM",
+                  "FUNCTION EXCEPTION-LOCATION"])
     # PB7273: the type column of the table of functions (§2002:15.5 Table 22) types every function, not only the few the
     # lint once listed.
-    expect.equal("an alphanumeric function of no arguments passes: EXCEPTION-STATUS, EXCEPTION-STATEMENT, EXCEPTION-FILE,"
-                 " CURRENT-DATE, WHEN-COMPILED, STANDARD-COMPARE", _issues(
-                     data, "FUNCTION EXCEPTION-STATUS", "FUNCTION EXCEPTION-STATEMENT", "FUNCTION EXCEPTION-FILE",
+    expect.equal("an alphanumeric function of no arguments passes: EXCEPTION-STATUS, EXCEPTION-FILE, CURRENT-DATE,"
+                 " WHEN-COMPILED, STANDARD-COMPARE", _issues(
+                     data, "FUNCTION EXCEPTION-STATUS", "FUNCTION EXCEPTION-FILE",
                      "FUNCTION CURRENT-DATE (1:8)", "FUNCTION WHEN-COMPILED", "FUNCTION STANDARD-COMPARE (W W)"), [])
     expect.equal("a national function is refused: EXCEPTION-FILE-N, CHAR-NATIONAL, NATIONAL-OF, and an argument-typed "
                  "one of a national argument-1", _issues(
@@ -396,13 +400,14 @@ def case_function_results_are_judged_by_their_standard_type(expect):
         "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", *data,
         "       PROCEDURE DIVISION.", "           DISPLAY FUNCTION EXCEPTION-LOCATION FUNCTION DISPLAY-OF (NN)",
         "               FUNCTION LOCALE-DATE ('20240101') FUNCTION MYFN (W)",
+        "               FUNCTION EXCEPTION-STATEMENT",
         "               FUNCTION MAX (W NN) FUNCTION LENGTH (W).",
         "           STOP RUN."))}
     expect("an alphanumeric function whose characters the standard leaves to the implementor is refused, with the rule: "
-           "EXCEPTION-LOCATION, DISPLAY-OF, LOCALE-DATE",
+           "EXCEPTION-LOCATION, DISPLAY-OF, LOCALE-DATE, EXCEPTION-STATEMENT",
            "§2002:15.25.2 RV2b.3" in why.get("FUNCTION EXCEPTION-LOCATION", "")
            and "§2002:15.21.3 RV1" in why.get("FUNCTION DISPLAY-OF", "") and "§2002:8.2 p5" in why.get(
-               "FUNCTION LOCALE-DATE", ""))
+               "FUNCTION LOCALE-DATE", "") and "§2002:7.2.19.3 GR5" in why.get("FUNCTION EXCEPTION-STATEMENT", ""))
     expect.equal("a user-defined function, an argument list that settles no type and a numeric result each say why", (
         why.get("FUNCTION MYFN"), why.get("FUNCTION MAX"), why.get("FUNCTION LENGTH")), (
         "the result of a user-defined function, whose type is its RETURNING item's",

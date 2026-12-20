@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.10.4-2, GR-7.3.10.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1372 - ISO 1989:2023 7.3.10.4 GR4 with 8.4.3.2.3 SR2: a SUBSTITUTE literal-5 for an intrinsic function whose name
       *> is a reserved word names that function in the REPOSITORY paragraph and, with FUNCTION omitted, in a reference.
@@ -21,10 +20,14 @@
        01 T PIC 99 VALUE 0.
        01 N PIC 99 VALUE 0.
        01 W PIC X(7) VALUE "abcdefg".
+01  T-E PIC Z9.
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE TOTAL(1 2 3) TO T.
-           DISPLAY T.
+           MOVE T TO T-E
+           DISPLAY T-E.
            MOVE LEN(W) TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

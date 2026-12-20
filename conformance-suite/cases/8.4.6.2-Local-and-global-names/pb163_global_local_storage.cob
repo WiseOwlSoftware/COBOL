@@ -4,7 +4,6 @@
 *>    FMT-13.18.27.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB163 - ISO 13.18.27.3 SR1b: GLOBAL may be specified on a level-1 entry in the file,
       *> working-storage, LOCAL-STORAGE, or linkage section. The registration pass scanned WS only, so a
@@ -22,9 +21,13 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GLSC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LS-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P.
-           DISPLAY "SEES=" LS-X
+           MOVE LS-X TO LS-X-E
+           DISPLAY "SEES=" LS-X-E
            GOBACK.
        END PROGRAM GLSC.
        END PROGRAM GLSP.

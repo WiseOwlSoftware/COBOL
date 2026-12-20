@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: DISPLAY of numeric function results: the
+      *> temporary's form and its display conversion are implementor-
+      *> defined (§2023:14.9.11.4 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DA2FUNTEXT.
       *> DA2 - A NUMERIC INTRINSIC FUNCTION IS LEGAL WHEREVER THE

@@ -26,5 +26,9 @@
        MAIN.
            DISPLAY "DISPLAY=" WS-DISPLAY
            DISPLAY "INT=" WS-INT
-           DISPLAY "NAT=" WS-NAT
+           IF WS-NAT = N"012"
+               DISPLAY "NAT=012"
+           ELSE
+               DISPLAY "NAT=NOT-012"
+           END-IF
            STOP RUN WITH ERROR STATUS "ABEND".

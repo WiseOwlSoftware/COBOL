@@ -2,6 +2,7 @@
       *> id: pb6070_rewrite_line_sequential_past_description
       *> rules: [GR-13.18.43.4-2, GR-14.9.33.4-2, GR-14.9.35.4-17]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35, A.4.12]
       *> source-format: fixed
       *>---
       *> REWRITE of a LINE SEQUENTIAL record that the READ delivered whole past its

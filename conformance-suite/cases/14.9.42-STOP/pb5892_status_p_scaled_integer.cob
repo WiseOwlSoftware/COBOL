@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.42.3-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5892's sibling - the STOP status operand is an
       *> integer data item by its VALUE, not by the spelling of its

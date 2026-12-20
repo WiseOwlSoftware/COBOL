@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.11.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>REF-MOD-ZERO-LENGTH ON
        IDENTIFICATION DIVISION.

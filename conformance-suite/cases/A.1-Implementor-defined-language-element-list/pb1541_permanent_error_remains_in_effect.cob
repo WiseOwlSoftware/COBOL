@@ -2,6 +2,7 @@
 *> id: pb1541_permanent_error_remains_in_effect
 *> rules: [DOC-A.1-105]
 *> accept: {from: 2023}
+*> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

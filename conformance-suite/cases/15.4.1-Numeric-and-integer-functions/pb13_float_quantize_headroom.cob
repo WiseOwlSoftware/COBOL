@@ -3,7 +3,6 @@
 *> rules: [RV-15.4.1-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB13 - the float->fixed quantizer's saturation is REACHABLE and SILENT (FIXED; enabled). This pins the
       *> CORRECT behaviour; it was drafted before the fix so the repro was executable and
