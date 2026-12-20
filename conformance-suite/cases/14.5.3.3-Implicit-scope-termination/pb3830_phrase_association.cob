@@ -2,6 +2,7 @@
       *> id: pb3830_phrase_association
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB3830. ISO 14.5.3.3 (its closing paragraph, after list item 4):

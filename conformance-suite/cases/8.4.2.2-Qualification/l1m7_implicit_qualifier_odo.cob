@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.1-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.2.2.1 SR5 — implicit qualifiers for a data-name
       *> referenced in a data description entry clause (OCCURS

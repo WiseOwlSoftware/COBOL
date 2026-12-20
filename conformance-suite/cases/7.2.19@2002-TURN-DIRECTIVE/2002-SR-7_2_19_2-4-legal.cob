@@ -1,0 +1,47 @@
+      *>--- conformance-case
+      *> id: 2002-SR-7_2_19_2-4-legal
+      *> rules: [2002-SR-7.2.19.2-4]
+      *> accept: [2002]
+      *> source-format: fixed
+      *>---
+      *> §2002:7.2.19.2 SR4 (TURN directive). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. TURNF.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT F1 ASSIGN TO "TURNF1"
+000700         ORGANIZATION IS SEQUENTIAL
+000800         FILE STATUS IS FS1.
+000900     SELECT F2 ASSIGN TO "TURNF2"
+001000         ORGANIZATION IS SEQUENTIAL
+001100         FILE STATUS IS FS2.
+001200 DATA DIVISION.
+001300 FILE SECTION.
+001400 FD  F1.
+001500 01  R1 PIC X(5).
+001600 FD  F2.
+001700 01  R2 PIC X(5).
+001800 WORKING-STORAGE SECTION.
+001900 01  FS1 PIC XX.
+002000 01  FS2 PIC XX.
+002100 PROCEDURE DIVISION.
+002200 >>TURN EC-I-O F1 F2 CHECKING ON
+002300 MAIN-PARA.
+002400     OPEN OUTPUT F1 F2
+002500     MOVE "ALPHA" TO R1
+002600     WRITE R1
+002700     MOVE "BRAVO" TO R2
+002800     WRITE R2
+002900     CLOSE F1 F2
+003000     OPEN INPUT F1 F2
+003100     READ F1
+003200     READ F2
+003300     DISPLAY R1 " " FS1
+003400     DISPLAY R2 " " FS2
+003500     CLOSE F1 F2
+003600     STOP RUN.

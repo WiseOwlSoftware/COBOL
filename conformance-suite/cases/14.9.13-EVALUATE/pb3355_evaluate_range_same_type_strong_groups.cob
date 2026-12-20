@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.13.3-4]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3355 - ISO 14.9.13.3 SR4's LEGAL side for strongly-typed groups. The rule: "The two operands in a
       *> range-expression shall be of the same class and shall not be of class boolean, message-tag, object, or

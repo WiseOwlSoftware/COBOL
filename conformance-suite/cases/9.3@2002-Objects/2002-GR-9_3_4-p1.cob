@@ -45,8 +45,10 @@
        WORKING-STORAGE SECTION.
        01 W-N PIC 9(4) VALUE 5.
        01 W-R PIC 9(4).
+       01  W-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE RECCLS "FACT" USING W-N RETURNING W-R
-           DISPLAY W-R
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E
            STOP RUN.
        END PROGRAM MAINP.

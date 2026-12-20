@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5186. ISO 2023 8.8.1.2 GR6c (the 2002 text, 8.8.1.1,
       *> the same): "If the value of an expression to be raised to a

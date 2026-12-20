@@ -4,7 +4,6 @@
       *>    FMT-14.9.2.2, FMT-14.9.8.2, FMT-14.9.12.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 5.2.3 — an uppercase word printed WITHOUT an underline is an OPTIONAL WORD: it may be written or
       *> omitted, and omitting it does not change the meaning. In every arithmetic statement's printed general

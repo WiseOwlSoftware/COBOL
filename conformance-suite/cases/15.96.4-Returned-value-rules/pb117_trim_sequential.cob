@@ -3,7 +3,6 @@
 *> rules: [RV-15.96.4-1, RV-15.96.4-2, RV-15.96.4-3, RV-15.96.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB117 — IN THE 2023 CORPUS: TRIM is 2014 and its argument-2 form 2023 (E.3.3 item 31).
       *> FUNCTION TRIM with several argument-2 characters folds SEQUENTIALLY (ISO 15.96.4 r5:

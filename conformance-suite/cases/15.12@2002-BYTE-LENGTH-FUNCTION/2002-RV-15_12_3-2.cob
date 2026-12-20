@@ -18,10 +18,13 @@
        01 GRP.
           05 ITEM PIC X(4) OCCURS 1 TO 10 TIMES DEPENDING ON WS-N.
        01 LEN PIC 9(4).
+       01  LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE LEN = FUNCTION BYTE-LENGTH(GRP)
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            MOVE 5 TO WS-N
            COMPUTE LEN = FUNCTION BYTE-LENGTH(GRP)
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            STOP RUN.

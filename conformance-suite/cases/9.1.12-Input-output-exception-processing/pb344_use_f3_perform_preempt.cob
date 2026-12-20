@@ -2,8 +2,8 @@
 *> id: pb344_use_f3_perform_preempt
 *> rules: [GR-9.1.12-1, GR-9.1.12-2, GR-14.9.49.4-6]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules

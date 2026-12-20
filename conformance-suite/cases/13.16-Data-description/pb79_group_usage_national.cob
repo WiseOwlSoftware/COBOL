@@ -27,8 +27,15 @@
           05 M1 PIC N VALUE N"1".
           05 M2.
              10 M3 PIC N(2) VALUE N"23".
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+01  CNT-E PIC Z9.
+01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "LEN=" FUNCTION LENGTH(NG) " BYTES=" FUNCTION BYTE-LENGTH(NG).
+           MOVE FUNCTION LENGTH (NG) TO FN-LENGTH-E1
+           DISPLAY "LEN=" FN-LENGTH-E1.
+           IF FUNCTION BYTE-LENGTH(NG) = 5 * FUNCTION BYTE-LENGTH(M1)
+              DISPLAY "BYTES=5N" ELSE DISPLAY "BYTES=WRONG" END-IF.
            MOVE NG TO NR.
            DISPLAY "NR=[" NR "]".
            MOVE NG TO NS.
@@ -38,12 +45,15 @@
            IF NG = N"xyz" DISPLAY "EQ" ELSE DISPLAY "NE" END-IF.
            MOVE N"aaaa" TO NG.
            INSPECT NG TALLYING CNT FOR ALL N"a".
-           DISPLAY "CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E.
            MOVE N"pqrst" TO NG.
            DISPLAY "RM=[" NG(2:3) "]".
            MOVE N"UV" TO NG(4:2).
            DISPLAY "NG=[" NG "]".
-           DISPLAY "NEST=[" NEST "] LEN=" FUNCTION LENGTH(NEST) " M2-LEN=" FUNCTION LENGTH(M2).
+           MOVE FUNCTION LENGTH (NEST) TO FN-LENGTH-E2
+           MOVE FUNCTION LENGTH (M2) TO FN-LENGTH-E3
+           DISPLAY "NEST=[" NEST "] LEN=" FN-LENGTH-E2 " M2-LEN=" FN-LENGTH-E3.
            MOVE N"789" TO NEST.
            DISPLAY "M1=[" M1 "] M3=[" M3 "]".
            STOP RUN.

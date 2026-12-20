@@ -2,8 +2,8 @@
 *> id: pb1_intrinsic_formats
 *> rules: [AR-15.75.3-5, FMT-15.71.2, FMT-15.72.2, FMT-15.74.2]
 *> accept: [2002, 2023]
+*> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> The general formats of ORD-MAX, ORD-MIN and PRESENT-VALUE, plus RANDOM's sequence rules. Every
       *> value below is derived from the spec (2002 numbering; the 2023 rows are in the rules list):
@@ -28,13 +28,17 @@
        01 A    USAGE FLOAT-LONG.
        01 B    USAGE FLOAT-LONG.
        01 C    USAGE FLOAT-LONG.
+01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION ORD-MAX(3 9 1)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION ORD-MIN(3 9 1)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION ORD-MAX(7 7 2)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE R = FUNCTION PRESENT-VALUE(1.0 100)
            MOVE R TO RE
            DISPLAY RE

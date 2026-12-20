@@ -156,8 +156,12 @@
       *> USAGE and SIGN clauses included.
            DISPLAY "GSE=[" GSE "]"
            DISPLAY "SAMES=[" SAMES "]"
-           DISPLAY "SLEN=" FUNCTION LENGTH(SAMES) " "
-               FUNCTION BYTE-LENGTH(SAMES)
+           DISPLAY "SLEN=" FUNCTION LENGTH(SAMES)
+           IF FUNCTION BYTE-LENGTH(SAMES) = 2 * FUNCTION BYTE-LENGTH(NW)
+               DISPLAY "SBYTES=4 POSITIONS"
+           ELSE
+               DISPLAY "SBYTES=BAD"
+           END-IF
       *> 13.18.63.4 GR5 over a national group - the positional deposit, against its alphanumeric twin.
            DISPLAY "NG=[" NGA "][" NGB "]"
            DISPLAY "AG=[" AGA "][" AGB "]"
@@ -175,8 +179,13 @@
       *> 15.50.4 r1 / r2 and 13.18.60.4 GR8.
            DISPLAY "LEN=" FUNCTION LENGTH(NNUM) " " FUNCTION LENGTH(NSGN)
                " " FUNCTION LENGTH(NBOOL)
-           DISPLAY "BYTES=" FUNCTION BYTE-LENGTH(NNUM) " "
-               FUNCTION BYTE-LENGTH(NSGN) " " FUNCTION BYTE-LENGTH(NBOOL)
+           IF FUNCTION BYTE-LENGTH(NNUM) = 3 * FUNCTION BYTE-LENGTH(NW) / 2
+              AND FUNCTION BYTE-LENGTH(NSGN) = 2 * FUNCTION BYTE-LENGTH(NW)
+              AND FUNCTION BYTE-LENGTH(NBOOL) = 2 * FUNCTION BYTE-LENGTH(NW)
+               DISPLAY "BYTES=3 4 4 POSITIONS"
+           ELSE
+               DISPLAY "BYTES=BAD"
+           END-IF
       *> 8.8.4.4.4 - the NUMERIC class condition over a usage-national numeric item.
            IF NNUM IS NUMERIC THEN DISPLAY "NUM1=YES" ELSE DISPLAY "NUM1=NO"
            END-IF

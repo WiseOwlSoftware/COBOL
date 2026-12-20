@@ -2,8 +2,8 @@
 *> id: pb24_length_physical_keyword
 *> rules: [RV-15.50.4-8, FMT-15.50.2]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PHYSICAL IS A KEYWORD OF FUNCTION LENGTH, NOT A SECOND ARGUMENT.
       *> 15.50.2's general format is  FUNCTION LENGTH ( argument-1 [ PHYSICAL ] ).
@@ -35,18 +35,24 @@
           05 VD PIC X DYNAMIC LENGTH.
        01 WS-NAME PIC X(20).
        01 R PIC 9(4).
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION LENGTH(WS-FIX PHYSICAL)
-           DISPLAY "FIXPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "FIXPHYS=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-FIX)
-           DISPLAY "FIXPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "FIXPLAIN=" R-E
            MOVE "XYZ" TO VD
            COMPUTE R = FUNCTION LENGTH(WS-VAR PHYSICAL)
-           DISPLAY "VARPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "VARPHYS=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-VAR)
-           DISPLAY "VARPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "VARPLAIN=" R-E
       *> A reference-modified argument also takes the keyword (15.50.3 r1 admits the item; the keyword is
       *> orthogonal to which item argument-1 is).
            COMPUTE R = FUNCTION LENGTH(WS-NAME(1:5) PHYSICAL)
-           DISPLAY "RMPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "RMPHYS=" R-E
            STOP RUN.

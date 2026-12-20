@@ -3,7 +3,17 @@
       *> rules: [1985-GR-XIII.3.20.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: The R P.. L.. half of the expected output reads
+      *> the report file back as 1-byte records and finds line and page
+      *> breaks through SYMBOLIC CHARACTERS SYM-LF SYM-CR SYM-FF ARE 11
+      *> 14 13. Both the ordinals and the report file's physical
+      *> line/page representation belong to the implementor. GnuCOBOL
+      *> separately breaks 13.16.55.3 GR6c1: it prints CH2 before CH1
+      *> and loops at the first GENERATE until the output limit. A
+      *> DISPLAY-only split of the declarative lines (G1..RF C+5) would
+      *> be a portable test that GnuCOBOL fails.
       *> §1985:XIII.3.20.4 GR13 - prior values: a) a control footing's
       *> USE procedure and SOURCE clauses see the values that detected
       *> the break; b) at TERMINATE the control footings and the report

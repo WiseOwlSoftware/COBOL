@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5@2002-Data-description-and-representation", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.5@2002-Data-description-and-representation", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2 Table 3 row 5"}

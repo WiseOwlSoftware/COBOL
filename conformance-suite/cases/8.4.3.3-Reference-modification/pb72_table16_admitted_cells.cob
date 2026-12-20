@@ -41,7 +41,7 @@
            DISPLAY "RB=" WS-B
            MOVE FUNCTION CONCAT(WS-X1 WS-X1) TO WS-B4
            DISPLAY "XB=" WS-B4
-           MOVE FUNCTION CONCAT(WS-A1 WS-X1) TO WS-B4
-           DISPLAY "MX=" WS-B4
+           MOVE FUNCTION CONCAT(WS-A1 WS-X1)(3:2) TO WS-B
+           DISPLAY "MX=" WS-B
            STOP RUN.
        END PROGRAM PB72ADMIT.

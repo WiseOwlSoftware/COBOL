@@ -51,14 +51,19 @@
           05 B1 PIC 1(3) USAGE BIT.
           05 B2 PIC X.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION BYTE-LENGTH(SG) TO N
-           DISPLAY "SG=" N
+           MOVE N TO N-E
+           DISPLAY "SG=" N-E
            MOVE FUNCTION BYTE-LENGTH(K) TO N
-           DISPLAY "K=" N
+           MOVE N TO N-E
+           DISPLAY "K=" N-E
            MOVE FUNCTION BYTE-LENGTH(BG) TO N
-           DISPLAY "BG=" N
+           MOVE N TO N-E
+           DISPLAY "BG=" N-E
            MOVE FUNCTION BYTE-LENGTH(DG) TO N
-           DISPLAY "DG=" N
+           MOVE N TO N-E
+           DISPLAY "DG=" N-E
            STOP RUN.

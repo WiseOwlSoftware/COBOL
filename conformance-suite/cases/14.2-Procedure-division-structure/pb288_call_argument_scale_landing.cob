@@ -2,9 +2,11 @@
 *> id: pb288_call_argument_scale_landing
 *> rules: [GR-14.2.3-9, GR-14.2.3-10, GR-14.2.3-11]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: CALL argument overflowing the numeric formal: fatal EC-SIZE unchecked, so the landed value is implementor-defined (§2023:14.6.13.1.3 GR8).
       *> kb/Work PB288 - ISO 14.2.3 GR9/GR10: a CALL argument crossing to a NUMERIC formal
       *> parameter IS "a COMPUTE statement without the ROUNDED phrase" whose receiving operand is
       *> a data item of the FORMAL's own description (GR9's NESTED/prototyped branch allocates

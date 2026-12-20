@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.8.3-Concatenation-expressions", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.3.4 GR1"}

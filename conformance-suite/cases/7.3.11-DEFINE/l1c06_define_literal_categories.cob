@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1c06_define_literal_categories
-      *> rules: [GR-7.3.11.4-8]
+      *> rules: [GR-7.3.11.4-8, 2002-GR-7.2.9.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.11.4 GR8 DEFINE directive — literal-1 of every
       *>   category is what the name references

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: 'N' is not a field", "cause": "gnucobol-nonconformance", "citation": "§2023:15.28.4 RV2"}

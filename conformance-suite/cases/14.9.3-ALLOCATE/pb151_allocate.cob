@@ -2,8 +2,8 @@
 *> id: pb151_allocate
 *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-2, GR-14.9.3.4-4, GR-14.9.3.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
        >>TURN EC-STORAGE-NOT-AVAIL CHECKING ON
        IDENTIFICATION DIVISION.
@@ -19,8 +19,8 @@
       *> old truncation displaced by 1).
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 F USAGE COMP-2 VALUE 2.5.
-       01 FH USAGE COMP-2 VALUE 1.5.
+       01 F USAGE FLOAT-LONG VALUE 2.5.
+       01 FH USAGE FLOAT-LONG VALUE 1.5.
        01 P USAGE POINTER.
        01 B3 PIC X(3) BASED.
        01 N20 PIC 9(21) VALUE 100000000000000000000.

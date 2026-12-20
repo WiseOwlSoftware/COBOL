@@ -114,19 +114,29 @@
        01  WR PIC 9(4).
        01  WS PIC X(4).
        01  WT PIC 1(4).
+       01  WR-E PIC ZZZ9.
+       01  WX-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 41 TO WX.
            COMPUTE WR = FUNCTION G2FNR(WX).
-           DISPLAY "R=" WR " X=" WX.
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "R=" WR-E " X=" WX-E.
            COMPUTE WR = FUNCTION G2FNV(WX).
-           DISPLAY "V=" WR " X=" WX.
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "V=" WR-E " X=" WX-E.
            COMPUTE WR = FUNCTION G2FNF(WX + 1).
-           DISPLAY "E=" WR " X=" WX.
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "E=" WR-E " X=" WX-E.
            COMPUTE WR = FUNCTION G2FNF(2.7 + 1).
-           DISPLAY "T=" WR.
+           MOVE WR TO WR-E
+           DISPLAY "T=" WR-E.
            COMPUTE WR = FUNCTION G2FNF(7).
-           DISPLAY "N=" WR.
+           MOVE WR TO WR-E
+           DISPLAY "N=" WR-E.
            MOVE FUNCTION G2FNB(WB B-AND B"1010") TO WT.
            DISPLAY "B=" WT.
            MOVE FUNCTION G2FNA("wxyz") TO WS.

@@ -16,6 +16,8 @@
        WORKING-STORAGE SECTION.
        01 X PIC 99 VALUE 12.
        01 Y PIC 999 VALUE 0.
+       01  X-E PIC Z9.
+       01  Y-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 3 TO X.
            COMPUTE Y = X * 10 + 7.
@@ -24,6 +26,8 @@
            ELSE
                DISPLAY "NOT NUMERIC"
            END-IF.
-           DISPLAY X.
-           DISPLAY Y.
+           MOVE X TO X-E
+           DISPLAY X-E.
+           MOVE Y TO Y-E
+           DISPLAY Y-E.
            STOP RUN.

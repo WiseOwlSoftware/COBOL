@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1c10_file_control_no_entries
-      *> rules: [FMT-12.4.4.2]
+      *> rules: [FMT-12.4.4.2, 2002-FMT-12.3.3.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.4.2 format — FILE-CONTROL paragraph with zero entries
       *>

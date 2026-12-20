@@ -2,8 +2,8 @@
 *> id: pb2076_universal_returning_move_match
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10]
 *> accept: {from: 2014}
+*> requires: [A.3-16, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2076 - 9.3.6 match rules 6 and 7 for the RETURNING
       *> item of an INVOKE through a UNIVERSAL object reference. Rule 7
@@ -71,6 +71,7 @@
        01 DPR TYPE TPR.
        01 DPU USAGE POINTER.
        01 IX USAGE INDEX.
+01  RN-E PIC Z9.99.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -83,7 +84,8 @@
        MAIN-P.
            INVOKE C2076M "NEW" RETURNING U
            INVOKE U "RN" RETURNING RN
-           DISPLAY "rn=" RN
+           MOVE RN TO RN-E
+           DISPLAY "rn=" RN-E
            INVOKE U "RN" RETURNING RX
            INVOKE U "RN" RETURNING RB
            INVOKE U "RL" RETURNING RX
@@ -91,7 +93,8 @@
            IF BL = 42 DISPLAY "bl=42" ELSE DISPLAY "bl=WRONG" END-IF
            INVOKE U "RL" RETURNING N8
            INVOKE U "RX" RETURNING RN
-           DISPLAY "rn=" RN
+           MOVE RN TO RN-E
+           DISPLAY "rn=" RN-E
            INVOKE U "RX" RETURNING SG
            INVOKE U "RX" RETURNING RX
            DISPLAY "rx=" RX

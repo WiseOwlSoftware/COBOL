@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB133 - the registry's instance slot must be RESTORED when a nested activation ends:
       *> contained programs reach their container's frame through it, so after IR(d2) returns, a containee
@@ -41,9 +40,13 @@
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB133IC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LS-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        Q.
-           DISPLAY "C-SEES=" LS-X
+           MOVE LS-X TO LS-X-E
+           DISPLAY "C-SEES=" LS-X-E
            GOBACK.
        END PROGRAM PB133IC.
        END PROGRAM PB133IR.

@@ -3,8 +3,8 @@
 *> rules: [GR-12.3.6.4-4, GR-14.6.8.2-1, GR-14.6.8.2-2, GR-14.6.8.2-4,
 *>    GR-14.6.13.1.3-8, DOC-A.1-70]
 *> accept: [2002, 2023]
+*> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB77 - a value wider than the receiver lands its LOW-ORDER digits in a MOVE, and a checked store leaves
       *> the receiver alone. §2002:14.5.8 GR1a: the data "is moved to the receiving digit positions with zero fill or
@@ -25,22 +25,36 @@
        01 X5   PIC 9(5).
        01 D40  USAGE FLOAT-LONG VALUE 1.0E+40.
        01 DN   USAGE FLOAT-LONG VALUE -2.5E+40.
+01  X5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
       *> NUMVAL's 31-digit value moved to PIC 9(5): the low five digits are 78901
            MOVE FUNCTION NUMVAL("1234567890123456789012345678901") TO X5
-           DISPLAY "NV-X5=" X5
+           MOVE X5 TO X5-E
+           DISPLAY "NV-X5=" X5-E
       *> --- the CHECKED landing: the size error fires and the receiver is left alone ---
            MOVE 1 TO X5
            COMPUTE X5 = FUNCTION NUMVAL-F("5E+30")
-               ON SIZE ERROR DISPLAY "SIZE-NVF=YES X5=" X5
-               NOT ON SIZE ERROR DISPLAY "SIZE-NVF=NO X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-NVF=YES X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-NVF=NO X5=" X5-E
            END-COMPUTE
            COMPUTE X5 = D40
-               ON SIZE ERROR DISPLAY "SIZE-D40=YES X5=" X5
-               NOT ON SIZE ERROR DISPLAY "SIZE-D40=NO X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-D40=YES X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-D40=NO X5=" X5-E
            END-COMPUTE
            COMPUTE X5 = FUNCTION ABS(DN)
-               ON SIZE ERROR DISPLAY "SIZE-ABS=YES X5=" X5
-               NOT ON SIZE ERROR DISPLAY "SIZE-ABS=NO X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-ABS=YES X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "SIZE-ABS=NO X5=" X5-E
            END-COMPUTE
            STOP RUN.

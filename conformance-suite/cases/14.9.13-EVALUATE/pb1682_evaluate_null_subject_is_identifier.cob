@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.13.3-10, SR-8.4.3.10.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1682 - the predefined NULL is an IDENTIFIER (ISO 1989:2023 8.4.3.1.2 identifier Format 8,
       *> predefined-address), so Table 15 of 14.9.13.3 SR10 ("The permissible combinations of selection subject

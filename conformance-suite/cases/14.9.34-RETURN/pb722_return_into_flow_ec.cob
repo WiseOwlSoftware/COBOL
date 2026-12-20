@@ -2,8 +2,8 @@
       *> id: pb722_return_into_flow_ec
       *> rules: [GR-14.9.34.4-1, GR-14.9.34.4-3, GR-14.9.34.4-5]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB722 (campaign PB3353): RETURN ... INTO's OWN exception
       *> conditions, with a USE declarative.  ISO §2023:14.9.34.4 GR1: "A

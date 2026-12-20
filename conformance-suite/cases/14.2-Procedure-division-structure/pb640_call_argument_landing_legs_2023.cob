@@ -2,8 +2,8 @@
 *> id: pb640_call_argument_landing_legs_2023
 *> rules: [GR-14.2.3-9]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB640 - the SCOPE of the activating-side landing: ISO 14.2.3 GR9 splits the
       *> argument crossing three ways, and only ONE of them is the COMPUTE the landing performs.
@@ -86,22 +86,28 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640LN23.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        LINKAGE SECTION.
        01 LN PIC X ANY LENGTH.
        PROCEDURE DIVISION USING LN.
        M2.
-           DISPLAY "ANYLEN=" FUNCTION LENGTH(LN) " V=" LN
+           MOVE FUNCTION LENGTH (LN) TO FN-LENGTH-E1
+           DISPLAY "ANYLEN=" FN-LENGTH-E1 " V=" LN
            GOBACK.
        END PROGRAM PB640LN23.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640LD23.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        LINKAGE SECTION.
        01 LD PIC X DYNAMIC LENGTH.
        PROCEDURE DIVISION USING LD.
        M3.
-           DISPLAY "DYNLEN=" FUNCTION LENGTH(LD) " V=" LD
+           MOVE FUNCTION LENGTH (LD) TO FN-LENGTH-E1
+           DISPLAY "DYNLEN=" FN-LENGTH-E1 " V=" LD
            GOBACK.
        END PROGRAM PB640LD23.
 
@@ -120,10 +126,13 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640LF23.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LF-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LF PIC 9(4).
        PROCEDURE DIVISION USING LF.
        M5.
-           DISPLAY "NOCONV=" LF
+           MOVE LF TO LF-E
+           DISPLAY "NOCONV=" LF-E
            GOBACK.
        END PROGRAM PB640LF23.

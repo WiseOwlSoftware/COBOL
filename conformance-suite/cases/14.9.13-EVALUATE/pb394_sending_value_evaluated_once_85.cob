@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The first differing line, GR1-OVER-R, comes from
+      *> MOVE W-G TO G2, W-R1, where receiver G2 is subordinate to
+      *> sender W-G: the operands overlap and are different entries, so
+      *> the result is undefined (and W-G is not subscripted, so
+      *> 14.8.24.3 GR1's 'temp' equivalence does not apply). The
+      *> GR1-OVER-G/-R lines must not be pinned; the rest of the test is
+      *> unaffected.
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
       *>

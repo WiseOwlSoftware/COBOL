@@ -3,7 +3,6 @@
 *> rules: [SR-8.3.3.3.3-1, GR-8.3.3.3.3-5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB674 - the FLOATING-POINT NUMERIC LITERAL, 8.3.3.3.3 1): "A floating-point numeric literal is formed
       *> from two fixed-point numeric literals separated by the letter 'E' without intervening spaces", and 5): its
@@ -30,6 +29,7 @@
        01 B PIC 9(5)V99.
        01 C PIC 9(3).
        01 ED PIC ZZZZ9.99.
+01  C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE A TO ED
@@ -49,5 +49,6 @@
                DISPLAY "RELATION FALSE"
            END-IF
            COMPUTE C = FUNCTION INTEGER (1.25E2)
-           DISPLAY "FUNCTION " C
+           MOVE C TO C-E
+           DISPLAY "FUNCTION " C-E
            STOP RUN.

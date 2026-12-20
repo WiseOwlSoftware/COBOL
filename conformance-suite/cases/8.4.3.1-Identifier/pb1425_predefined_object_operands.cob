@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: pb1425_predefined_object_operands
-*> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-7, SR-8.4.3.8.3-7, AR-15.3-11,
-*>    FMT-8.4.3.1.2, FMT-8.4.3.8.2]
+*> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-7, SR-8.4.3.8.3-7, AR-15.3-11, FMT-8.4.3.1.2, FMT-8.4.3.8.2,
+*>    2002-SR-8.4.2.1.2-7, 2002-FMT-8.4.2.8.1, 2002-SR-8.4.2.8.2-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 - SELF and the object-view as identifiers in every SENDING position, not only as an INVOKE
       *> receiver, a SET Format-5 sender or a RAISE operand.

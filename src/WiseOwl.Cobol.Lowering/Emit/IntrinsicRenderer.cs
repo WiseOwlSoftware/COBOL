@@ -502,7 +502,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // arm routes it to the SDIDI projection before the mode dispatch, exactly as NUMVAL and NUMVAL-C.)
             case "TEST-NUMVAL-F":                                               // §2023:15.95 — 0 / first-error position / LENGTH+1;
                 return new NumX(BodyN(IntrinsicBody.TestNumvalF, [Str(ic.Args[0])],    //   the r1b digit-cap sub-note is MODE-dependent,
-                    CommaFlag, DigitCapFlag, ExponentDigitsFlag, CapacityExponentFlag), 0);       //   exactly as its two TEST- siblings
+                    CommaFlag, DigitCapFlag, ExponentRulesFlags, CapacityExponentFlag), 0);       //   exactly as its two TEST- siblings
 
             case "INTEGER-OF-BOOLEAN":                                          // §2023:15.45.4 RV1 — the unsigned MSB-first value of the bit configuration
                 return new NumX(Body(IntrinsicBody.IntegerOfBoolean, Str(ic.Args[0])), 0);
@@ -1502,7 +1502,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             IntrinsicCarrierBodies.SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!, [Str(ic.Args[0]), LocaleTagArg(ic)], AnycaseFlag(ic), DigitCapFlag),
             IntrinsicCarrierBodies.SdidiIntake.NumvalC => BodyN(body.Body, [Str(ic.Args[0]), Str(ic.Args[1])], CommaFlag, AnycaseFlag(ic), DigitCapFlag, AnycaseClassification(ic),
                 Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)),
-            IntrinsicCarrierBodies.SdidiIntake.NumvalF => BodyN(body.Body, [mode, Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentDigitsFlag),
+            IntrinsicCarrierBodies.SdidiIntake.NumvalF => BodyN(body.Body, [mode, Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentRulesFlags),
             IntrinsicCarrierBodies.SdidiIntake.CombinedDatetime => DateN(body.Body, [mode, IntArg(ic, 0), DecArg(ic, 1)], LeapSecondFlag),
             IntrinsicCarrierBodies.SdidiIntake.Dec => Body(body.Body, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDec => Body(body.Body, arithmetic, DecArg(ic, 0)),
@@ -1821,9 +1821,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// a question it was never asked is the half of a double defence that rots first.</para></summary>
     
 
-    /// <summary>The NUMVAL-F exponent width named argument: "n is one, two, or three digits representing the exponent" at 2002
-    /// (§2002:15.56.2 AR1), four from 2014 (§2014:15.64.2 AR1; <see cref="DialectBehavior.NumvalFExponentRules"/>).
-    /// Omitted at the runtime's own default (4), so every later edition's call stays byte-stable.</summary>
+    /// <summary>The NUMVAL-F exponent rules' named arguments (<see cref="DialectBehavior.NumvalFExponentRules"/>): the width, "n is
+    /// one, two, or three digits representing the exponent" at 2002 (§2002:15.56.2 AR1), four from 2014 (§2014:15.64.2 AR1); and
+    /// a space inside `n`, ignored from 2014 (§2014:15.64.2 AR5) and ending `n` at 2002, whose figure alone admits spaces.
+    /// Omitted at the runtime's own defaults (the 2014 rules), so every later edition's call stays byte-stable.</summary>
     
 
     /// <summary>TEST-NUMVAL-F's magnitude leg named argument (§2014:15.88.3 RV1 NOTE 6), from the one table

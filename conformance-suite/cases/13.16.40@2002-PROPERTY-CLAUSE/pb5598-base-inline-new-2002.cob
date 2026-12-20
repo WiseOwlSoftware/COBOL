@@ -3,7 +3,6 @@
 *> rules: [2002-SR-8.4.2.9.2-5, 2002-GR-13.16.40.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5598 - the inline invocation of BASE's New. The
 *> ACTIVE-CLASS ban on an inline invocation's returning item

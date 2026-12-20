@@ -2,8 +2,8 @@
 *> id: pb1907_past_record_whole_record
 *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1907 - the cases where record-name-1 is the WHOLE record,
       *> so 14.9.51.4 GR13 / 14.9.35.4 GR15 (Annex A.2 items 64 and 49) have

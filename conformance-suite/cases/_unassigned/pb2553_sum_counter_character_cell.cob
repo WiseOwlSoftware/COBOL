@@ -3,7 +3,15 @@
       *> rules: []
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: 2002 gives the sum counter no usage or sign
+      *> representation. Reference-modifying it (allowed only for usage
+      *> display or national numeric, 8.4.2.3.2 SR1) and the byte images
+      *> A=[1X3D] and V=[005F] rest on WiseOwl's choice of signed
+      *> DISPLAY with a trailing overpunch (its CONFORMANCE.md A.4.11;
+      *> 13.16.50.3 GR4 leaves the sign representation to the
+      *> implementor). The test cites no rule (rules: []).
       *> kb/Work PB2553 - A SUM COUNTER KEEPS THE CHARACTERS STORED IN IT.
       *>
       *> 13.18.54.4 GR1 makes a sum counter a numeric data item, and this

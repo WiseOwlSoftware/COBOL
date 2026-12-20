@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: EXCEPTION-LOCATION's source-line part is
+      *> implementor-defined (§2023:15.30.3 RV2b3).
       * PB82 - FUNCTION EXCEPTION-LOCATION's third part (15.30.3 r2b3,
       * "an implementor-defined identifier of the source line that
       * contains the beginning of the statement") is the line of the

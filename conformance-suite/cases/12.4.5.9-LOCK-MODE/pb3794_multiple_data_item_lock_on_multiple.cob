@@ -2,8 +2,8 @@
 *> id: pb3794_multiple_data_item_lock_on_multiple
 *> rules: [FMT-12.4.5.9.2, SR-8.3.2.1-3]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3794 - a data item named MULTIPLE in a program whose LOCK MODE clause writes the MULTIPLE
       *> phrase. ISO 12.4.5.9.2 prints LOCK MODE IS { MANUAL | AUTOMATIC } [ [WITH] LOCK ON [MULTIPLE]
@@ -40,6 +40,7 @@
        WORKING-STORAGE SECTION.
        01 WS-FS PIC X(2).
        01 MULTIPLE PIC 9 VALUE 4.
+01  MULTIPLE-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F.
@@ -57,5 +58,6 @@
            DISPLAY "RFS=" WS-FS.
            CLOSE F.
            ADD 1 TO MULTIPLE.
-           DISPLAY "MULTIPLE=" MULTIPLE.
+           MOVE MULTIPLE TO MULTIPLE-E
+           DISPLAY "MULTIPLE=" MULTIPLE-E.
            STOP RUN.

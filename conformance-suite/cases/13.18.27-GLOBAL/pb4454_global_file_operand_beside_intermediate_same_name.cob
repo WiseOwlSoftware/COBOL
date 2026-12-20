@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-2, GR-12.4.5.13.4-2, GR-14.9.51.4-29]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4454, the file operand two programs out and a name
       *> in between. The RECURSIVE container OUTERDEEP describes the
@@ -53,11 +52,13 @@
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4) VALUE 0.
        01 FS PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT RFL
            CALL "MIDDLE"
            CLOSE RFL
-           DISPLAY "RK=" RK " FS=" FS
+           MOVE RK TO RK-E
+           DISPLAY "RK=" RK-E " FS=" FS
            STOP RUN.
 
        IDENTIFICATION DIVISION.
@@ -65,9 +66,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4) VALUE 77.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "INNERMOST"
-           DISPLAY "MIDDLE RK=" RK
+           MOVE RK TO RK-E
+           DISPLAY "MIDDLE RK=" RK-E
            EXIT PROGRAM.
 
        IDENTIFICATION DIVISION.

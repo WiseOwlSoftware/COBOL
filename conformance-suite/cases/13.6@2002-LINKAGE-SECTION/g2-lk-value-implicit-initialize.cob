@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.6.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.6.3 GR5 - "A data-item format or table format VALUE
       *> clause specified in the linkage section is ignored except in

@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.14-L2.2, GR-14.6.13.1.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1120 control - with EC-I-O-WARNING on but NO handler (no declarative, no WHEN) the 02
       *>   is only recorded (EXCEPTION-STATUS) and the NOT INVALID KEY phrase runs as usual: the gate

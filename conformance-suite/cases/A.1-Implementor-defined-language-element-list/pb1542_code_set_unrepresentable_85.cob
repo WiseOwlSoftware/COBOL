@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: ALPHABET EB IS EBCDIC uses an implementor code-
+      *> name, not a 2002 word (GnuCOBOL's syntax error at line 51 is
+      *> that line). The expected output also pins implementor-defined
+      *> status 91 (9.1.12.9: 'The value of x is defined by the
+      *> implementor') and native ordinals 234 and 8365 for e-acute and
+      *> the euro sign.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1542CS.
       *> ISO/IEC 1989:2023 §2023:13.18.13.4 GR6b — "On output, each

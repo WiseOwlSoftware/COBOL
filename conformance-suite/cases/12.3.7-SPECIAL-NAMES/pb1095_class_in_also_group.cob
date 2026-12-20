@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.7.4-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1095 - ISO 12.3.7.4 GR7 k6 + GR12 a: a CLASS clause's numeric literal under IN names EVERY character
       *> at that ordinal of the coded character set, not only literal-1 of an ALSO group.

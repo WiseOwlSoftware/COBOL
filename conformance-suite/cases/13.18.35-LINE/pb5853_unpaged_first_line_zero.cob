@@ -2,8 +2,8 @@
       *> id: pb5853_unpaged_first_line_zero
       *> rules: [GR-13.18.35.4-5, GR-13.18.35.4-6, GR-13.18.35.4-8]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5853c.txt,
       *>    expected: pb5853_unpaged_first_line_zero.exp}
       *>---
@@ -36,6 +36,7 @@
        FD  PRTF REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W-LC PIC 9(3).
+       01  W-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1.
        01  RH1 TYPE REPORT HEADING.
@@ -55,10 +56,12 @@
            INITIATE R1.
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC1 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC1 " W-LC-E.
            GENERATE D2.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC2 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC2 " W-LC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

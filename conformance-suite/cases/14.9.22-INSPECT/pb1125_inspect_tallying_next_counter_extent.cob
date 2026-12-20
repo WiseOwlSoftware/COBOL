@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.22.4-10, FMT-14.9.22.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1125 - ISO 14.9.22.2 writes the tallying phrase as
       *>   `identifier-2 FOR ...` repeated, and 14.9.22.4 GR10 makes ALL
@@ -38,17 +37,25 @@
        01 J PIC 9 VALUE 1.
        01 T.
           05 CNT PIC 9 OCCURS 5 VALUE 0.
+01  N-E PIC X.
+01  M-E PIC X.
+01  I-E PIC X.
        PROCEDURE DIVISION.
            MOVE "AAB" TO S1
            INSPECT S1 TALLYING N FOR ALL "A" C(1) FOR ALL "B"
-           DISPLAY "T1 " N " " CT
+           MOVE N TO N-E
+           DISPLAY "T1 " N-E " " CT
            MOVE 0 TO N
            INSPECT S1 TALLYING N FOR ALL "A" M OF G FOR ALL "B"
-           DISPLAY "T2 " N " " M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "T2 " N-E " " M-E
            INSPECT X TALLYING I FOR ALL "A" CNT(J) FOR ALL "B"
-           DISPLAY "T3 " I " " T
+           MOVE I TO I-E
+           DISPLAY "T3 " I-E " " T
            MOVE 0 TO N
            MOVE "SSTAA" TO S1
            INSPECT S1 TALLYING N FOR LEADING "S" "S" "T"
-           DISPLAY "T4 " N
+           MOVE N TO N-E
+           DISPLAY "T4 " N-E
            STOP RUN.

@@ -2,6 +2,7 @@
 *> id: ec_data_not_finite
 *> rules: [GR-14.6.13.1.3-5]
 *> accept: {from: 2023}
+*> requires: [A.3-17, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

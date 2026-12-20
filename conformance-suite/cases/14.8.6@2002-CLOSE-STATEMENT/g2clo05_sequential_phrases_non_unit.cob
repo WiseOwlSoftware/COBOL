@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.6.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.6.2 SR1 - "The NO REWIND, REEL, and UNIT phrases
       *> may be used only with files that are of sequential

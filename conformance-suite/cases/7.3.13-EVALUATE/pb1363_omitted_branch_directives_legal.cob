@@ -3,7 +3,6 @@
 *> rules: [FMT-7.3.13.2, FMT-7.3.16.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 7.2.1 (kb/Work PB1363): compiler directives shall be syntactically correct in the initial source
       *> text, including the false path of an IF directive; a LEGAL directive there is accepted and has no effect. With

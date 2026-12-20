@@ -2,6 +2,7 @@
       *> id: pb6778_report_footing_next_page_empty_page
       *> rules: [GR-13.18.35.4-5]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6778 - a report footing whose first LINE clause has

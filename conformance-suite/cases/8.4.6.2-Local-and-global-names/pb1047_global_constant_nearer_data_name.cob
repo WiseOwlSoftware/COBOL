@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.6.2.1 GR3b.1 across name classes - a containing
       *> program's GLOBAL data-name hides a FARTHER container's GLOBAL

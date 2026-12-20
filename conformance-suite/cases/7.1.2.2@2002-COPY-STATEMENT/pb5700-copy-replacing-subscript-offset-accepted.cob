@@ -4,7 +4,6 @@
       *> files: [PB5700S.cpy]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR9 - "If subscripting is specified, it shall not
       *> include any arithmetic expressions as subscripts with the

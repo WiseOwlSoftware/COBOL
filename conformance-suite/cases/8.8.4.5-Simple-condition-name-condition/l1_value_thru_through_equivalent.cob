@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.5.3-1, SR-13.18.63.3-28]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.63.3 SR28 — "The words THROUGH and THRU are
       *> equivalent." — printed in the FORMAT 3 (condition-name) block;

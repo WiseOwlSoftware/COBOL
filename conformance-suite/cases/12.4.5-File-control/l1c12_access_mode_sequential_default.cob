@@ -125,6 +125,7 @@
        01  RKW         PIC 99.
        01  RK          PIC 99.
        01  WS-EOF      PIC X.
+       01  RK-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> GR2 a) — sequential file, created then extended
@@ -157,7 +158,9 @@
                READ RL
                    AT END MOVE "Y" TO WS-EOF
                           DISPLAY "RL:END"
-                   NOT AT END DISPLAY "RL:" RL-REC " " RK
+                   NOT AT END
+                   MOVE RK TO RK-E
+                   DISPLAY "RL:" RL-REC " " RK-E
                END-READ
            END-PERFORM.
            CLOSE RL.

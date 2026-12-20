@@ -2,6 +2,7 @@
 *> id: pb177_method_group_boundary
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-23, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

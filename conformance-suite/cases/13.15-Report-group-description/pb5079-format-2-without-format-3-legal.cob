@@ -2,8 +2,8 @@
       *> id: pb5079-format-2-without-format-3-legal
       *> rules: [SR-13.15.3-11]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.9.3 SR4 c: "At least one format 3 entry must be immediately subordinate to a format 2 entry."
       *> (cite.py: OK). `02  LINE PLUS 1` has a level-number and a LINE NUMBER clause and no PICTURE clause, so it is a format 2 entry

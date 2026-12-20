@@ -4,7 +4,6 @@
 *>    GR-14.9.4.4-8, FMT-14.9.4.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.4.2 Format 2 (program-prototype CALL):
       *>   CALL { identifier-1 | literal-1 } AS { NESTED | program-prototype-name-1 }
@@ -54,10 +53,13 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB46IN.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  P-E PIC +9999.
        LINKAGE SECTION.
        01 P PIC S9(4).
        PROCEDURE DIVISION USING P.
        M.
-           DISPLAY "GOT " P.
+           MOVE P TO P-E
+           DISPLAY "GOT " P-E.
        END PROGRAM PB46IN.
        END PROGRAM PB46CALLF2.

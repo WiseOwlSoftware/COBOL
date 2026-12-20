@@ -66,15 +66,20 @@
        01 O USAGE OBJECT REFERENCE G2LK01C.
        01 X PIC 99 VALUE 20.
        01 Y PIC 99.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            CALL G2LK01S USING X.
-           DISPLAY "P=" X.
+           MOVE X TO X-E
+           DISPLAY "P=" X-E.
            COMPUTE Y = FUNCTION G2LK01F(X).
-           DISPLAY "F=" Y.
+           MOVE Y TO Y-E
+           DISPLAY "F=" Y-E.
            INVOKE G2LK01C "NEW" RETURNING O.
            INVOKE O "TRIPLE" USING X RETURNING Y.
-           DISPLAY "M=" Y.
+           MOVE Y TO Y-E
+           DISPLAY "M=" Y-E.
            STOP RUN.
        END PROGRAM G2LK01.
 

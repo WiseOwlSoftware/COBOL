@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.17.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.17.3 GR5 - "If a GOBACK statement is executed within
       *>   the range of a declarative procedure whose USE statement

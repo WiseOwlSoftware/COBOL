@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR7 — strongly-typed formal and returning
       *>   items of the SAME type

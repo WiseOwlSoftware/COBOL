@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.8.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:12.4.5.8.3 SR2: "Data-name-1 shall
       *>   reference a two-character data item of the category

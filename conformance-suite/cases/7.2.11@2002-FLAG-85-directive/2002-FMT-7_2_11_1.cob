@@ -17,7 +17,9 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9(2) VALUE 12.
        01 WS-B PIC 9(2).
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE WS-A TO WS-B
-           DISPLAY "FLAG OK " WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY "FLAG OK " WS-B-E
            STOP RUN.

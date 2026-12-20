@@ -2,8 +2,8 @@
 *> id: pb640_invoke_argument_landing_checked_2023
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB640 - the INVOKE lane of the SAME rule. ISO 14.2.3 GR9's second branch names
       *> "a method" alongside the prototyped/NESTED program, so a BY CONTENT / BY VALUE argument

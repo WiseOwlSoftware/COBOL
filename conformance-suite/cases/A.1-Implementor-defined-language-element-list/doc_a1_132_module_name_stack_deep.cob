@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the MODULE-NAME returned-item type and size (A.1
+      *> item 132) and 2200-deep recursion are implementor- and
+      *> resource-dependent (§2023:15.65.4 RV1).
       *> docs/CONFORMANCE.md DOC-A.1-132 - ISO 15.65.4 1): MODULE-NAME
       *> returns a dynamic-length elementary item, and the
       *> determination names its type: ALPHANUMERIC with the

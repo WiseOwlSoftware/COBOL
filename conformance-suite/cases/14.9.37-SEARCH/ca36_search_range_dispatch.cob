@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.37.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       >>TURN EC-RANGE CHECKING ON
       *> CA36 (CONFORMANCE-FIX-QUEUE): with EC-RANGE checking ON, a SEARCH that ends unsuccessfully and has NO AT END

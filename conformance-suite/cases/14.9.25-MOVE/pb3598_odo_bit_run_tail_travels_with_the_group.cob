@@ -45,21 +45,33 @@
        01 G2.
           05 B2 PIC 1(2) USAGE BIT.
           05 T2 PIC 1(3) USAGE BIT OCCURS 1 TO 4 DEPENDING ON NN.
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
+01  FN-ORD-E3 PIC ZZZZZZZZ9.
+01  FN-ORD-E4 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO NN
            MOVE "~" TO G1
            MOVE "z" TO G2
            MOVE G1 TO G2
-           DISPLAY "C1 " FUNCTION ORD(G1(1:1)) "," FUNCTION ORD(G2(1:1))
+           MOVE FUNCTION ORD (G1(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G2(1:1)) TO FN-ORD-E2
+           DISPLAY "C1 " FN-ORD-E1 "," FN-ORD-E2
            MOVE 2 TO NN
            MOVE "~" TO G1
            MOVE "z" TO G2
            MOVE G1 TO G2
-           DISPLAY "C2 " FUNCTION ORD(G1(1:1)) "," FUNCTION ORD(G2(1:1))
+           MOVE FUNCTION ORD (G1(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G2(1:1)) TO FN-ORD-E2
+           DISPLAY "C2 " FN-ORD-E1 "," FN-ORD-E2
            MOVE 3 TO NN
            MOVE "~~" TO G1
            MOVE "zz" TO G2
            MOVE G1 TO G2
-           DISPLAY "C3 " FUNCTION ORD(G1(1:1)) "," FUNCTION ORD(G1(2:1)) "," FUNCTION ORD(G2(1:1)) "," FUNCTION ORD(G2(2:1))
+           MOVE FUNCTION ORD (G1(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G1(2:1)) TO FN-ORD-E3
+           MOVE FUNCTION ORD (G2(1:1)) TO FN-ORD-E2
+           MOVE FUNCTION ORD (G2(2:1)) TO FN-ORD-E4
+           DISPLAY "C3 " FN-ORD-E1 "," FN-ORD-E3 "," FN-ORD-E2 "," FN-ORD-E4
            STOP RUN.

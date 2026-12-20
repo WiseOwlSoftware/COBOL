@@ -2,6 +2,7 @@
 *> id: pb7240_length_national_items
 *> rules: [RV-15.50.4-2, RV-15.50.4-6, RV-15.14.4-1, RV-15.14.4-5]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -27,24 +28,53 @@
           05 GA PIC N(2).
           05 GB PIC N(3).
        01 R  PIC 9(3).
+01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE N"abc" TO D
            MOVE N"abc" TO F
-           MOVE FUNCTION LENGTH(F) TO R           DISPLAY "LEN F      " R
-           MOVE FUNCTION BYTE-LENGTH(F) TO R      DISPLAY "BYT F      " R
-           MOVE FUNCTION LENGTH(N"abc") TO R      DISPLAY "LEN N-LIT  " R
-           MOVE FUNCTION BYTE-LENGTH(N"abc") TO R DISPLAY "BYT N-LIT  " R
-           MOVE FUNCTION LENGTH(D) TO R           DISPLAY "LEN D      " R
-           MOVE FUNCTION BYTE-LENGTH(D) TO R      DISPLAY "BYT D      " R
-           MOVE FUNCTION LENGTH(G) TO R           DISPLAY "LEN G      " R
-           MOVE FUNCTION BYTE-LENGTH(G) TO R      DISPLAY "BYT G      " R
-           MOVE FUNCTION LENGTH(F(2:2)) TO R      DISPLAY "LEN F(2:2) " R
-           MOVE FUNCTION BYTE-LENGTH(F(2:2)) TO R DISPLAY "BYT F(2:2) " R
-           MOVE FUNCTION LENGTH(D(2:2)) TO R      DISPLAY "LEN D(2:2) " R
-           MOVE FUNCTION BYTE-LENGTH(D(2:2)) TO R DISPLAY "BYT D(2:2) " R
-           MOVE FUNCTION LENGTH(G(2:3)) TO R      DISPLAY "LEN G(2:3) " R
-           MOVE FUNCTION BYTE-LENGTH(G(2:3)) TO R DISPLAY "BYT G(2:3) " R
+           MOVE FUNCTION LENGTH(F) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN F      " R-E
+           MOVE FUNCTION BYTE-LENGTH(F) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT F      " R-E
+           MOVE FUNCTION LENGTH(N"abc") TO R
+           MOVE R TO R-E
+           DISPLAY "LEN N-LIT  " R-E
+           MOVE FUNCTION BYTE-LENGTH(N"abc") TO R
+           MOVE R TO R-E
+           DISPLAY "BYT N-LIT  " R-E
+           MOVE FUNCTION LENGTH(D) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN D      " R-E
+           MOVE FUNCTION BYTE-LENGTH(D) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT D      " R-E
+           MOVE FUNCTION LENGTH(G) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN G      " R-E
+           MOVE FUNCTION BYTE-LENGTH(G) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT G      " R-E
+           MOVE FUNCTION LENGTH(F(2:2)) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN F(2:2) " R-E
+           MOVE FUNCTION BYTE-LENGTH(F(2:2)) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT F(2:2) " R-E
+           MOVE FUNCTION LENGTH(D(2:2)) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN D(2:2) " R-E
+           MOVE FUNCTION BYTE-LENGTH(D(2:2)) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT D(2:2) " R-E
+           MOVE FUNCTION LENGTH(G(2:3)) TO R
+           MOVE R TO R-E
+           DISPLAY "LEN G(2:3) " R-E
+           MOVE FUNCTION BYTE-LENGTH(G(2:3)) TO R
+           MOVE R TO R-E
+           DISPLAY "BYT G(2:3) " R-E
            CALL "PB7240A" USING F D
            STOP RUN.
 
@@ -53,15 +83,26 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 S  PIC 9(3).
+01  S-E PIC ZZ9.
        LINKAGE SECTION.
        01 A  PIC N ANY LENGTH.
        01 B  PIC N ANY LENGTH.
        PROCEDURE DIVISION USING A B.
-           MOVE FUNCTION LENGTH(A) TO S           DISPLAY "LEN A      " S
-           MOVE FUNCTION BYTE-LENGTH(A) TO S      DISPLAY "BYT A      " S
-           MOVE FUNCTION LENGTH(A(2:2)) TO S      DISPLAY "LEN A(2:2) " S
-           MOVE FUNCTION LENGTH(B) TO S           DISPLAY "LEN B      " S
-           MOVE FUNCTION BYTE-LENGTH(B) TO S      DISPLAY "BYT B      " S
+           MOVE FUNCTION LENGTH(A) TO S
+           MOVE S TO S-E
+           DISPLAY "LEN A      " S-E
+           MOVE FUNCTION BYTE-LENGTH(A) TO S
+           MOVE S TO S-E
+           DISPLAY "BYT A      " S-E
+           MOVE FUNCTION LENGTH(A(2:2)) TO S
+           MOVE S TO S-E
+           DISPLAY "LEN A(2:2) " S-E
+           MOVE FUNCTION LENGTH(B) TO S
+           MOVE S TO S-E
+           DISPLAY "LEN B      " S-E
+           MOVE FUNCTION BYTE-LENGTH(B) TO S
+           MOVE S TO S-E
+           DISPLAY "BYT B      " S-E
            GOBACK.
        END PROGRAM PB7240A.
        END PROGRAM PB7240.

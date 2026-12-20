@@ -12,8 +12,8 @@
       *> is the BYTE, and a record whose last item ends inside a byte still occupies that whole byte (§2023:13.18.43.4 GR4:
       *> "If the last data item in the logical record does not end at a byte boundary, the record size includes the
       *> entire byte in which that data item ends"). The record below is the two-byte count N plus a table of 1 TO 20
-      *> bits, so its size at a count N is 2 + ceil(N / 8) bytes and the file description IMPLIES the largest
-      *> description, 2 + ceil(20 / 8) = 5 bytes (§2023:13.18.43.4 GR5a). The record is unsuccessful exactly when
+      *> bits, so its size at a count N is 2 + ceil(N / 8) bytes and the file description (and the writer's)
+      *> says VARYING FROM 3 TO 5, the largest description, 2 + ceil(20 / 8) = 5 bytes (§2023:13.18.43.4 GR7). The record is unsuccessful exactly when
       *> 2 + ceil(N / 8) exceeds 5, i.e. when N exceeds 24:
       *>   N = 20  - 5 bytes                 -> '00'
       *>   N = 24  - 5 bytes (3 whole bytes of bits; more than the table's 20, still no more than 5 BYTES) -> '00'
@@ -35,11 +35,11 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  BT.
+       FD  BT RECORD IS VARYING IN SIZE FROM 3 TO 5 CHARACTERS.
        01  BT-R.
            05 BT-N PIC 99.
            05 BT-T PIC 1 USAGE BIT OCCURS 1 TO 20 TIMES DEPENDING ON BT-N.
-       FD  BTW.
+       FD  BTW RECORD IS VARYING IN SIZE FROM 3 TO 5 CHARACTERS.
        01  BTW-R PIC X(5).
        WORKING-STORAGE SECTION.
        01  FS PIC XX.

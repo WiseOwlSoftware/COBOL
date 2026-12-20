@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.40.3 SR5 PICTURE clause — "PIC is an abbreviation
       *> for PICTURE."
@@ -47,6 +46,7 @@
        01 WS-C PIC IS ZZ9.99.
        01 WS-D PICTURE IS ZZ9.99.
        01 WS-L PIC 9.
+       01  WS-L-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "AB" TO WS-A.
@@ -58,7 +58,9 @@
            DISPLAY "C=[" WS-C "]".
            DISPLAY "D=[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-A) TO WS-L.
-           DISPLAY "LA=" WS-L.
+           MOVE WS-L TO WS-L-E
+           DISPLAY "LA=" WS-L-E.
            MOVE FUNCTION LENGTH(WS-B) TO WS-L.
-           DISPLAY "LB=" WS-L.
+           MOVE WS-L TO WS-L-E
+           DISPLAY "LB=" WS-L-E.
            STOP RUN.

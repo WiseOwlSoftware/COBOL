@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-4, GR-14.9.8.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.8.1.1: "An arithmetic expression may be an identifier referencing
       *> a numeric data item, a numeric literal, THE FIGURATIVE CONSTANT ZERO
@@ -36,35 +35,47 @@
        WORKING-STORAGE SECTION.
        01 N PIC S9(4)V99 VALUE 7.
        01 I PIC S9(4) VALUE 3.
+       01  N-E PIC +9999.99.
+       01  I-E PIC +9999.
        PROCEDURE DIVISION.
        MAIN.
       *> 1-3 — all three spellings of the Format-1 figurative (8.3.3.6.2).
            COMPUTE N = ZERO.
-           DISPLAY "01-ZERO=" N.
+           MOVE N TO N-E
+           DISPLAY "01-ZERO=" N-E.
            MOVE 7 TO N.
            COMPUTE N = ZEROS.
-           DISPLAY "02-ZEROS=" N.
+           MOVE N TO N-E
+           DISPLAY "02-ZEROS=" N-E.
            MOVE 7 TO N.
            COMPUTE N = ZEROES.
-           DISPLAY "03-ZEROES=" N.
+           MOVE N TO N-E
+           DISPLAY "03-ZEROES=" N-E.
       *> 4-5 — the re-route preserves the statement's other phrases.
            MOVE 7 TO N.
            COMPUTE N ROUNDED = ZERO.
-           DISPLAY "04-ROUNDED=" N.
+           MOVE N TO N-E
+           DISPLAY "04-ROUNDED=" N-E.
            MOVE 7 TO N.
            COMPUTE N = ZERO ON SIZE ERROR DISPLAY "SIZE" END-COMPUTE.
-           DISPLAY "05-SIZEERR=" N.
+           MOVE N TO N-E
+           DISPLAY "05-SIZEERR=" N-E.
       *> 6 — multiple receivers still take the value.
            MOVE 7 TO N.
            COMPUTE N I = ZERO.
-           DISPLAY "06-MULTI=" N " " I.
+           MOVE N TO N-E
+           MOVE I TO I-E
+           DISPLAY "06-MULTI=" N-E " " I-E.
       *> 7-9 — the CONTROLS. A bare ZERO already worked in every other
       *> arithmetic position, and must keep working.
            COMPUTE N = ZERO + 3.
-           DISPLAY "07-ZERO-PLUS=" N.
+           MOVE N TO N-E
+           DISPLAY "07-ZERO-PLUS=" N-E.
            MOVE 7 TO N.
            ADD ZERO TO N.
-           DISPLAY "08-ADD-ZERO=" N.
+           MOVE N TO N-E
+           DISPLAY "08-ADD-ZERO=" N-E.
            MOVE ZERO TO N.
-           DISPLAY "09-MOVE-ZERO=" N.
+           MOVE N TO N-E
+           DISPLAY "09-MOVE-ZERO=" N-E.
            STOP RUN.

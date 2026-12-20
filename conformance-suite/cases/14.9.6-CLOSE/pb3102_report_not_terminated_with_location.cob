@@ -2,6 +2,7 @@
 *> id: pb3102_report_not_terminated_with_location
 *> rules: [GR-14.9.6.4-5]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -30,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01 WS-ST PIC XX.
        01 WS-SRC PIC 99 VALUE 7.
+       01 WS-LOC PIC X(16).
        REPORT SECTION.
        RD R-1
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
@@ -43,5 +45,6 @@
            DISPLAY "CLOSE=" WS-ST
            DISPLAY "ES=[" FUNCTION EXCEPTION-STATUS "]"
            DISPLAY "STMT=[" FUNCTION EXCEPTION-STATEMENT "]"
-           DISPLAY "LOC=[" FUNCTION EXCEPTION-LOCATION "]"
+           MOVE FUNCTION EXCEPTION-LOCATION TO WS-LOC
+           DISPLAY "LOC=[" WS-LOC "]"
            STOP RUN.

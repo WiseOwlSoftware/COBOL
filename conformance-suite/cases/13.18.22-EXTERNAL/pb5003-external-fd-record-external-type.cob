@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.22.3-5, GR-13.18.22.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5003 - ISO 13.18.22.4 GR4 b): the record of an EXTERNAL file is external data, one area per run unit keyed by the FILE's
       *> externalized name; 13.18.22.3 SR5 requires a strongly typed record's type declaration to be external too, so R is external twice
@@ -26,6 +25,8 @@
           05 RX PIC X(4).
           05 RY PIC 9(2).
        01 W TYPE TG.
+01  RY-E1 PIC Z9.
+01  RY-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCD" TO RX OF W
@@ -38,5 +39,7 @@
            OPEN INPUT F
            READ F
            CLOSE F
-           DISPLAY RX OF R RY OF R " " RX OF W RY OF W
+           MOVE RY OF R TO RY-E1
+           MOVE RY OF W TO RY-E2
+           DISPLAY RX OF R RY-E1 " " RX OF W RY-E2
            STOP RUN.

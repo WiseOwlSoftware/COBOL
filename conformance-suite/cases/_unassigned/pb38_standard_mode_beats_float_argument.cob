@@ -2,6 +2,7 @@
 *> id: pb38_standard_mode_beats_float_argument
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

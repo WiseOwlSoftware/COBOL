@@ -2,6 +2,7 @@
       *> id: l1_float_binary_default_endianness
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> files: [PB5608U.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.2.5 GR3 (cite.py --check: OK; §2014:7.2.1.4 3) alike):
       *> a text-word is "any other character or sequence of contiguous

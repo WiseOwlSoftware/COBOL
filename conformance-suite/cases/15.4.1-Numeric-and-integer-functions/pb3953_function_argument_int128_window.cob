@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: DISPLAY of a native function temporary shows its implementor-defined description (§2023:15.4.1).
       *> kb/Work PB3953 (docs/CONFORMANCE.md DOC-A.1-123) - an arithmetic expression used as a FUNCTION ARGUMENT is exact
       *> inside the 38-digit Int128 window and PAST it, up to the 77 digits of the exact wide intermediate a nested product
       *> keeps in a COMPUTE: the exact intrinsic family evaluates such an argument on that wide form.

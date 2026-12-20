@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.2.13-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4765 control: 8.8.4.2.13 2) admits "an index-name and a numeric data item or numeric literal", and a
       *> function-identifier "references the unique data item that results from the evaluation of a function" (8.4.3.2.1)

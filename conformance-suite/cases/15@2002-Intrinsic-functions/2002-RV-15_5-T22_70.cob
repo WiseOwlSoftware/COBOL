@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION TEST-NUMVAL(" 123")
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("1X3")
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

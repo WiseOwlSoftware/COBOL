@@ -4,7 +4,6 @@
 *>    SR-13.18.44.3-3, SR-13.18.44.3-8, SR-13.18.44.3-15]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1280 - THE LEGAL SPELLINGS NEXT TO THE REDEFINES ENTRY RULES (negatives pb1280-redefines-*).
       *>   13.18.44.3 SR7 + NOTE 1: `05 N / 05 N REDEFINES N / 05 M REDEFINES N` - M names the entry that ORIGINALLY defined

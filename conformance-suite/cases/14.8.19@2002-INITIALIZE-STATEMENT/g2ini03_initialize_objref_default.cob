@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.19.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.19.3 GR6c, the Object-reference row of the table:
       *> "Object-reference | Predefined object reference NULL". A bare

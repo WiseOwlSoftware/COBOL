@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb1908_string_function_order
-      *> rules: [GR-14.9.49.4-11, GR-14.9.43.4-10]
+      *> rules: [GR-14.9.49.4-11, GR-14.9.43.4-10, 2002-GR-14.8.39.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1908 review R1-1/R1-2 -- a STRING's FUNCTION operand is
       *> identified in statement order whether or not its argument

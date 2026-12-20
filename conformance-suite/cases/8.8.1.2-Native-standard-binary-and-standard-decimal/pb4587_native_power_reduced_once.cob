@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4587 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE
       *> arithmetic a power past the 77-digit wide form is the EXACT
@@ -55,23 +54,35 @@
        01 R6    PIC 9V9(6).
        01 R26   PIC 9(5)V9(26).
        01 R21   PIC 9(10)V9(21).
+       01  R30-E PIC 9.999999999999999999999999999999.
+       01  R6-E PIC 9.999999.
+       01  R26-E PIC ZZZZ9.99999999999999999999999999.
+       01  R21-E PIC ZZZZZZZZZ9.999999999999999999999.
        PROCEDURE DIVISION.
            COMPUTE R30 = 1.01 ** 119
-           DISPLAY "L5  " R30
+           MOVE R30 TO R30-E
+           DISPLAY "L5  " R30-E
            COMPUTE R30 = X101 ** N119
-           DISPLAY "L5B " R30
+           MOVE R30 TO R30-E
+           DISPLAY "L5B " R30-E
            COMPUTE R30 ROUNDED = 1.01 ** 181
-           DISPLAY "L6  " R30
+           MOVE R30 TO R30-E
+           DISPLAY "L6  " R30-E
            COMPUTE R6 = 2.5 ** 100 / 2.5 ** 98
-           DISPLAY "L12 " R6
+           MOVE R6 TO R6-E
+           DISPLAY "L12 " R6-E
            COMPUTE R6 = X25 ** N100 / X25 ** N98
-           DISPLAY "L12B " R6
+           MOVE R6 TO R6-E
+           DISPLAY "L12B " R6-E
            COMPUTE R6 = X3 ** N200 / X3 ** N199
-           DISPLAY "L7  " R6
+           MOVE R6 TO R6-E
+           DISPLAY "L7  " R6-E
            COMPUTE R26 = X109 ** N115
-           DISPLAY "G14 " R26
+           MOVE R26 TO R26-E
+           DISPLAY "G14 " R26-E
            COMPUTE R21 ROUNDED = X108 ** N297
-           DISPLAY "G15 " R21
+           MOVE R21 TO R21-E
+           DISPLAY "G15 " R21-E
            IF (A * B) ** 2 = (A * B) * (A * B)
                DISPLAY "Q9  EQ"
            ELSE

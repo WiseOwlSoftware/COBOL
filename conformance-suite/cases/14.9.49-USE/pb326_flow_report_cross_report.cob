@@ -2,8 +2,8 @@
 *> id: pb326_flow_report_cross_report
 *> rules: [GR-14.9.49.4-1, GR-14.9.49.4-10]
 *> accept: {from: 2023}
+*> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.4 GR10 — THE SCOPE OF "the range of a declarative procedure".  GR10 attaches no element
       *> qualifier to the range, where its nearest neighbour §2023:14.9.18.4 GR6 attaches one explicitly for
@@ -40,6 +40,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
        01 WS-EOF PIC 9 VALUE 0.
+01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-A PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -75,7 +76,8 @@
            GENERATE DET-A.
            TERMINATE R-A.
            TERMINATE R-B.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            MOVE 7 TO WS-N.
            INITIATE R-B.
            GENERATE DET-B.

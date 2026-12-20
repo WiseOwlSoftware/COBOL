@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: fatal I-O status 35 legs: continuing (leg 2) or terminating (leg 4) after a fatal I-O status is implementor-determined (§2023:14.6.13.1.3 GR8).
       *> kb/Work PB6260 (review R1-1) - the sibling arms of pb6260_f3_when_other_skips_unenabled_io: an
       *> INVALID KEY status (23) and a permanent-error status (35) whose checking is NOT enabled are never offered
       *> to the WHEN phrases of an exception-checking PERFORM, WHEN OTHER included, here with NO USE declarative.

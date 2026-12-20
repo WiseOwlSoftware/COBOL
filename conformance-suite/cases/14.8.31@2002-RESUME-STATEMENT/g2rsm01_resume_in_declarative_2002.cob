@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.31.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.31.2 SR1 - "The RESUME statement may be specified
       *>   only in a declarative." The ACCEPTED leg: RESUME written in

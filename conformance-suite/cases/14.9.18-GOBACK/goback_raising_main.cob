@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2023:14.9.18.4 GR3 (P13 review C3 fix): a GOBACK executed in a program NOT under
       *> the control of a calling runtime element operates as STOP — "A RAISING phrase,

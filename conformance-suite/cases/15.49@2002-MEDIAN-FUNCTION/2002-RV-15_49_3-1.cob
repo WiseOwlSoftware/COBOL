@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(3).
        01 WS-S PIC 9(3).
+       01  WS-R-E PIC ZZ9.
+       01  WS-S-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION MEDIAN(30 1 2)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-S = FUNCTION MEDIAN(9 1 8 2 7)
-           DISPLAY WS-S
+           MOVE WS-S TO WS-S-E
+           DISPLAY WS-S-E
            STOP RUN.

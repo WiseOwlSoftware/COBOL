@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.3.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5529. 8.3.3.3.2: "The implementor shall allow for
       *> fixed-point numeric literals of 1 through 31 digits in length"
@@ -22,7 +21,11 @@
        WORKING-STORAGE SECTION.
        01  A PIC 9(19) VALUE 1234567890123456789.
        01  B PIC 9(31) VALUE 1234567890123456789012345678901.
+       01  A-E PIC ZZZZZZZZZZZZZZZZZZ9.
+       01  B-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

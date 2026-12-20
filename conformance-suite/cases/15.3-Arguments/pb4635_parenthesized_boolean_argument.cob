@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-3, AR-15.45.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4635 review R2-1. ISO §2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a boolean expression, or an
       *> arithmetic expression" (cite.py --check OK), and §2023:8.8.2 lists "a boolean expression enclosed in parentheses" among the
@@ -26,24 +25,33 @@
        01 BTAB.
           05 BE PIC 1(4) OCCURS 2 VALUE B"0011".
        01 R PIC 9(6).
+01  R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(BB)
-           DISPLAY "BARE=" R
+           MOVE R TO R-E
+           DISPLAY "BARE=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BB))
-           DISPLAY "ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "ITEM=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(((BB)))
-           DISPLAY "NESTED=" R
+           MOVE R TO R-E
+           DISPLAY "NESTED=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BT))
-           DISPLAY "BIT=" R
+           MOVE R TO R-E
+           DISPLAY "BIT=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BE(1)))
-           DISPLAY "SUBSCRIPTED=" R
+           MOVE R TO R-E
+           DISPLAY "SUBSCRIPTED=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN
                ((FUNCTION BOOLEAN-OF-INTEGER(2 4)))
-           DISPLAY "FUNCTION=" R
+           MOVE R TO R-E
+           DISPLAY "FUNCTION=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((B"1001"))
-           DISPLAY "LITERAL=" R
+           MOVE R TO R-E
+           DISPLAY "LITERAL=" R-E
            COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN((BB) B-AND BB)
-           DISPLAY "AND=" R
+           MOVE R TO R-E
+           DISPLAY "AND=" R-E
            STOP RUN.
        END PROGRAM PB4635PARENBOOL.

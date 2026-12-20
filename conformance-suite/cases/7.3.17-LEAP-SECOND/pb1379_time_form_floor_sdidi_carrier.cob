@@ -2,8 +2,8 @@
 *> id: pb1379_time_form_floor_sdidi_carrier
 *> rules: [GR-7.3.17.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1379 - the SDIDI carrier of the floor.  Under ARITHMETIC IS STANDARD-DECIMAL a seconds
       *>   argument written as an arithmetic expression is an SDIDI intermediate, landed at 18 fraction

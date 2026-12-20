@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.2.4-2, SR-14.9.22.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1663 - ISO 14.9.22.3 SR3: "Each literal shall be an
       *>   alphanumeric, boolean, or national literal." The hexadecimal-
@@ -21,9 +20,11 @@
        WORKING-STORAGE SECTION.
        01 W PIC X(4) VALUE "ABAB".
        01 N PIC 9 VALUE 0.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            INSPECT W TALLYING N FOR ALL X"42"
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            INSPECT W REPLACING ALL X"41" BY "<"
            DISPLAY "W=" W
            STOP RUN.

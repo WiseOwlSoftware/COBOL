@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.39.2, GR-14.9.39.4-2, GR-14.9.39.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5074 - 14.9.39.2 prints arithmetic-expression-1 as
       *>   the Format 1 sender and arithmetic-expression-2 as the Format

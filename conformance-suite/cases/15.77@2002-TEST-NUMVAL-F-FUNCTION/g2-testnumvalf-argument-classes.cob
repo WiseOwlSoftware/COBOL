@@ -30,19 +30,26 @@
        01  W-N   PIC N(8) VALUE N"1.5E+3".
        01  W-B   PIC X(4) VALUE "1.5X".
        01  R     PIC 9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE 12.34 TO W-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1.5E+3")
-           DISPLAY "LIT=" R
+           MOVE R TO R-E
+           DISPLAY "LIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(N"-2.5E-1")
-           DISPLAY "NATLIT=" R
+           MOVE R TO R-E
+           DISPLAY "NATLIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(W-X)
-           DISPLAY "ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "ITEM=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(W-E)
-           DISPLAY "EDIT=" R
+           MOVE R TO R-E
+           DISPLAY "EDIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(W-N)
-           DISPLAY "NAT=" R
+           MOVE R TO R-E
+           DISPLAY "NAT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(W-B)
-           DISPLAY "BAD=" R
+           MOVE R TO R-E
+           DISPLAY "BAD=" R-E
            STOP RUN.

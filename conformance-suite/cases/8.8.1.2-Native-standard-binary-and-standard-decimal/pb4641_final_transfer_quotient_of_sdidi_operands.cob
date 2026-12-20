@@ -2,6 +2,7 @@
       *> id: pb4641_final_transfer_quotient_of_sdidi_operands
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -42,11 +43,13 @@
        01 RE   PIC V9.
        01 ET   PIC .9(30).
        01 EN   PIC -.9(30).
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R ROUNDED
                = 9.999999999999999999999999999999999E-1 / 2.0E0
-           DISPLAY "ROUND  " R
+           MOVE R TO R-E
+           DISPLAY "ROUND  " R-E
            COMPUTE RT
                = 9.999999999999999999999999999999999E-1 / 2.0E0
            MOVE RT TO ET

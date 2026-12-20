@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-123, DOC-A.1-179]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4702 (docs/CONFORMANCE.md DOC-A.1-123, DOC-A.1-70):
       *> the remainder of a DIVIDE ... GIVING ... REMAINDER is formed
@@ -33,11 +32,15 @@
        01 K    PIC 999 VALUE 999.
        01 Q    PIC 9(3)V9(28).
        01 R2   PIC 9(3)V9(28).
+       01  Q-E PIC ZZ9.9999999999999999999999999999.
+       01  R2-E PIC ZZ9.9999999999999999999999999999.
        PROCEDURE DIVISION.
            DIVIDE FUNCTION ABS (A * A * A * K + 7)
                BY FUNCTION ABS (A * A * A)
                GIVING Q REMAINDER R2
-           DISPLAY "Q  " Q
-           DISPLAY "R2 " R2
+           MOVE Q TO Q-E
+           DISPLAY "Q  " Q-E
+           MOVE R2 TO R2-E
+           DISPLAY "R2 " R2-E
            STOP RUN.
        END PROGRAM PB4702REMWIDE.

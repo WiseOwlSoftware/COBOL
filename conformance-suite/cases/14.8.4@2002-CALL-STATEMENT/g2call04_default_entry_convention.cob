@@ -45,16 +45,22 @@
        WORKING-STORAGE SECTION.
        01 WN PIC 9(4) VALUE 5.
        01 WR PIC 9(4) VALUE 0.
+       01  WN-E PIC ZZZ9.
+       01  WR-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL G2C4S USING WN RETURNING WR
                ON EXCEPTION DISPLAY "NF"
            END-CALL
-           DISPLAY "P1 WN=" WN " WR=" WR
+           MOVE WN TO WN-E
+           MOVE WR TO WR-E
+           DISPLAY "P1 WN=" WN-E " WR=" WR-E
            CALL "g2c4s" AS G2C4S USING WN RETURNING WR
                ON EXCEPTION DISPLAY "NF"
            END-CALL
-           DISPLAY "P2 WN=" WN " WR=" WR
+           MOVE WN TO WN-E
+           MOVE WR TO WR-E
+           DISPLAY "P2 WN=" WN-E " WR=" WR-E
            STOP RUN.
        END PROGRAM G2C4M.
        IDENTIFICATION DIVISION.

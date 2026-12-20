@@ -23,8 +23,10 @@
        WORKING-STORAGE SECTION.
        01  TV  PIC A(3) VALUE "ABC".
        01  N   PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION TEST-NUMVAL-F (TV) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

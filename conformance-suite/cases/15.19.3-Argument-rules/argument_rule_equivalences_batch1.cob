@@ -3,7 +3,6 @@
 *> rules: [AR-15.19.3-2, AR-15.19.3-6, AR-15.25.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> Two ARGUMENT RULES adjudicated CONFORMS with no spec-derived test, so each stayed a GAP:
       *> AR-15.19.3-2 (CONVERT) and AR-15.25.3-3 (DAY-TO-YYYYDDD). Both rules state an EQUIVALENCE, which is
@@ -33,6 +32,7 @@
        01 D-OMIT PIC 9(7).
        01 D-50   PIC 9(7).
        01 BAD    PIC 9 VALUE 0.
+01  D-50-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
       *> AR-15.19.3-2, SOURCE position: ALPHANUMERIC = ANUM.
            MOVE FUNCTION CONVERT (SRC ALPHANUMERIC ANUM HEX) TO L1
@@ -49,11 +49,11 @@
       *> AR-15.19.3-2, the NATIONAL/NAT half of the same rule, in the SOURCE position. The source item is
       *> NATIONAL: 15.19.3 r6 reads a NAT-source argument-1 as a string of national characters, so a PIC X
       *> item there is non-conforming (the PB59 family-5a screen rejects it) - the original PIC X SRC was a
-      *> transcription-era card error of this golden, corrected 2026-08-09; the printed value is unchanged
-      *> because UTF-16BE "AB" hexes to 00410042 from either declaration.
+      *> transcription-era card error of this golden, corrected 2026-08-09. The hex of a national value is the
+      *> implementor's representation (13.18.60.4 GR8), so this line prints OK on a non-blank equal pair only.
            MOVE FUNCTION CONVERT (NSRC NATIONAL ANUM HEX) TO L1
            MOVE FUNCTION CONVERT (NSRC NAT      ANUM HEX) TO L2
-           IF L1 = L2 DISPLAY "SRC-NAT-EQV=OK " L1
+           IF L1 = L2 AND L1 NOT = SPACES DISPLAY "SRC-NAT-EQV=OK"
               ELSE DISPLAY "SRC-NAT-EQV=BAD " L1 " " L2 END-IF
 
       *> AR-15.25.3-3 - the omitted argument-2 must behave EXACTLY as an explicit 50. 15.25.3 r1 bounds
@@ -65,7 +65,9 @@
       *> the same clock in the same run), and the DDD half is exactly what was supplied, so the day component is
       *> printed as the non-vacuity witness - the PB7 convention for a value that is not reproducible.
            COMPUTE D-50 = FUNCTION MOD (D-OMIT, 1000)
-           IF BAD = 0 DISPLAY "DAY50-EQV=OK DDD=" D-50
+           IF BAD = 0
+           MOVE D-50 TO D-50-E
+           DISPLAY "DAY50-EQV=OK DDD=" D-50-E
               ELSE DISPLAY "DAY50-EQV=BAD" END-IF
            STOP RUN.
 

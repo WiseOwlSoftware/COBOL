@@ -22,13 +22,16 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N PIC 99.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT PRT-FILE
            MOVE LINAGE-COUNTER OF PRT-FILE TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE "LINE" TO PRT-REC
            WRITE PRT-REC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER IN PRT-FILE TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            CLOSE PRT-FILE
            STOP RUN.

@@ -2,8 +2,8 @@
       *> id: pb5079-format-2-no-optional-clause-legal
       *> rules: [SR-13.15.3-11]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.9.3 SR6: "A format 2 entry must contain at least one optional clause." (cite.py: OK). The
       *> entry `05.` is a bare level-number, which format 2 (1985:XIII.3.9.2) prints with every other part optional.

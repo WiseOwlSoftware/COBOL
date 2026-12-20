@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: ORD of national characters reads the implementor's native national order and UTF-32 correspondence (§2023:12.3.7.4 GR6).
       *> ISO §2023:12.3.7.4 GR7 f/g/h — SPECIAL-NAMES ALPHABET clause, UCS-4 / UTF-8 / UTF-16
       *> phrases: the correspondence with the native character set (Annex A.1 item 188;
       *> docs/CONFORMANCE.md DOC-A.1-188).

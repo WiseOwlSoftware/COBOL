@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.25.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB423. ISO 1989:2023 14.9.25.3 SR1 - "The class of identifier-1 or identifier-2 shall not be
       *> index, message-tag, object, or pointer" - is a prohibition, so its POSITIVE witness is that the screen

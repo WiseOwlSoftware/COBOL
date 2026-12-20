@@ -1,0 +1,57 @@
+      *>--- conformance-case
+      *> id: SR-12_4_5_7_3-3
+      *> rules: [SR-12.4.5.7.3-3]
+      *> accept: {from: 2023}
+      *> requires: [A.3-41]
+      *> source-format: fixed
+      *>---
+      *> §2023:12.4.5.7.3 SR3 (COLLATING SEQUENCE clause). An output
+      *> test: the program must translate and run at 2023 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLSEQ1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET REV-ALPHA IS "C" "B" "A".
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IDX-FILE ASSIGN TO "IDXCOLSQ"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IDX-KEY
+               COLLATING SEQUENCE IS REV-ALPHA
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IDX-FILE.
+       01  IDX-REC.
+           05 IDX-KEY  PIC X.
+           05 IDX-DATA PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX.
+       01  WS-EOF  PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IDX-FILE
+           MOVE "A" TO IDX-KEY
+           MOVE "RECA" TO IDX-DATA
+           WRITE IDX-REC
+           MOVE "B" TO IDX-KEY
+           MOVE "RECB" TO IDX-DATA
+           WRITE IDX-REC
+           MOVE "C" TO IDX-KEY
+           MOVE "RECC" TO IDX-DATA
+           WRITE IDX-REC
+           CLOSE IDX-FILE
+           OPEN INPUT IDX-FILE
+           PERFORM UNTIL WS-EOF = "Y"
+               READ IDX-FILE NEXT RECORD
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END DISPLAY IDX-DATA
+               END-READ
+           END-PERFORM
+           CLOSE IDX-FILE
+           STOP RUN.

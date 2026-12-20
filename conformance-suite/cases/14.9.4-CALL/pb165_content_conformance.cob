@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-25, GR-14.9.4.4-3, GR-14.9.4.4-6]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB165 - ISO 14.8.2.3.3, ELEMENTARY ITEMS PASSED BY CONTENT OR BY VALUE, reached from a
       *> Format-2 CALL through 14.9.4.3 SR25 ("the rules for conformance specified in 14.8.2, Parameters and
@@ -44,11 +43,14 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB165AN.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LN-E PIC ZZZZZ9.
        LINKAGE SECTION.
        01 LN PIC 9(6).
        PROCEDURE DIVISION USING LN.
        M1.
-           DISPLAY "N1=" LN
+           MOVE LN TO LN-E
+           DISPLAY "N1=" LN-E
            GOBACK.
        END PROGRAM PB165AN.
        IDENTIFICATION DIVISION.
@@ -64,21 +66,27 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB165AV.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LV-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LV PIC 9(4).
        PROCEDURE DIVISION USING BY VALUE LV.
        M3.
-           DISPLAY "V1=" LV
+           MOVE LV TO LV-E
+           DISPLAY "V1=" LV-E
            GOBACK.
        END PROGRAM PB165AV.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB165AY.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        LINKAGE SECTION.
        01 LY PIC X ANY LENGTH.
        PROCEDURE DIVISION USING LY.
        M4.
-           DISPLAY "Y1=[" LY "] LEN=" FUNCTION LENGTH(LY)
+           MOVE FUNCTION LENGTH (LY) TO FN-LENGTH-E1
+           DISPLAY "Y1=[" LY "] LEN=" FN-LENGTH-E1
            GOBACK.
        END PROGRAM PB165AY.
        END PROGRAM PB165A.

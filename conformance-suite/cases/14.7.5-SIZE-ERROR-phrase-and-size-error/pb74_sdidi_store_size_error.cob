@@ -2,8 +2,8 @@
 *> id: pb74_sdidi_store_size_error
 *> rules: [GR-14.7.5-3, GR-14.7.5-7]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB74 - the SDIDI final transfer under ON SIZE ERROR / EC-SIZE checking (ISO 14.7.5). Case 3: "if,
       *> after radix point alignment and any applicable rounding specifications, the result of an arithmetic
@@ -29,34 +29,60 @@
        01 X5   PIC 9(5) VALUE 12345.
        01 Y5   PIC 9(5)V99 VALUE 12345.67.
        01 ED   PIC ZZZZ9.99 VALUE 4.5.
+01  X5-E PIC ZZZZ9.
+01  Y5-E PIC ZZZZ9.99.
        PROCEDURE DIVISION.
            COMPUTE X5 = 10 ** 100
-               ON SIZE ERROR DISPLAY "P100=SE X5=" X5
-               NOT ON SIZE ERROR DISPLAY "P100=NOSE X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P100=SE X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P100=NOSE X5=" X5-E
            END-COMPUTE.
            COMPUTE X5 = 10 ** 40
-               ON SIZE ERROR DISPLAY "P40=SE X5=" X5
-               NOT ON SIZE ERROR DISPLAY "P40=NOSE X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P40=SE X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P40=NOSE X5=" X5-E
            END-COMPUTE.
            COMPUTE X5 = 10 ** 30
-               ON SIZE ERROR DISPLAY "P30=SE X5=" X5
-               NOT ON SIZE ERROR DISPLAY "P30=NOSE X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P30=SE X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P30=NOSE X5=" X5-E
            END-COMPUTE.
            COMPUTE Y5 = 10 ** 37
-               ON SIZE ERROR DISPLAY "P37=SE Y5=" Y5
-               NOT ON SIZE ERROR DISPLAY "P37=NOSE Y5=" Y5
+               ON SIZE ERROR
+               MOVE Y5 TO Y5-E
+               DISPLAY "P37=SE Y5=" Y5-E
+               NOT ON SIZE ERROR
+               MOVE Y5 TO Y5-E
+               DISPLAY "P37=NOSE Y5=" Y5-E
            END-COMPUTE.
            COMPUTE ED = 10 ** 100
                ON SIZE ERROR DISPLAY "PE100=SE ED=" ED
                NOT ON SIZE ERROR DISPLAY "PE100=NOSE ED=" ED
            END-COMPUTE.
            COMPUTE X5 = FUNCTION NUMVAL-F("1E+40")
-               ON SIZE ERROR DISPLAY "PF40=SE X5=" X5
-               NOT ON SIZE ERROR DISPLAY "PF40=NOSE X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "PF40=SE X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "PF40=NOSE X5=" X5-E
            END-COMPUTE.
            COMPUTE X5 = 10 ** 4
-               ON SIZE ERROR DISPLAY "P4=SE X5=" X5
-               NOT ON SIZE ERROR DISPLAY "P4=NOSE X5=" X5
+               ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P4=SE X5=" X5-E
+               NOT ON SIZE ERROR
+               MOVE X5 TO X5-E
+               DISPLAY "P4=NOSE X5=" X5-E
            END-COMPUTE.
            COMPUTE ED ROUNDED MODE IS PROHIBITED = 0.355
                ON SIZE ERROR DISPLAY "PROH=" FUNCTION EXCEPTION-STATUS

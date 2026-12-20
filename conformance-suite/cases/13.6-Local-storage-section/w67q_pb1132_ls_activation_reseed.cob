@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: w67q_pb1132_ls_activation_reseed
-*> rules: [GR-13.6.4-1, GR-13.6.4-2, GR-13.18.5.4-2, GR-14.6.2.3.2-L2.5]
+*> rules: [GR-13.6.4-1, GR-13.6.4-2, GR-13.18.5.4-2, GR-14.6.2.3.2-L2.5, 2002-GR-13.5.3-1,
+*>    2002-GR-13.16.5.3-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

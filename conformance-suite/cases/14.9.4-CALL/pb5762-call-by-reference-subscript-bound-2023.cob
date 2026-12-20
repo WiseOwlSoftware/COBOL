@@ -2,8 +2,8 @@
 *> id: pb5762-call-by-reference-subscript-bound-2023
 *> rules: [GR-14.9.4.4-3]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5762 - EC-BOUND-SUBSCRIPT AT A TABLE ELEMENT PASSED BY REFERENCE.
       *> §2023:14.9.4.4 GR3: "If an exception condition exists, no program is called and execution proceeds as specified in

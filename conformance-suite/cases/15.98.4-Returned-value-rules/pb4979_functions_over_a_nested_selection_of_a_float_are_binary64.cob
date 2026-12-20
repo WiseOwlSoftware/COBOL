@@ -2,9 +2,12 @@
       *> id: pb4979_functions_over_a_nested_selection_of_a_float_are_binary64
       *> rules: [RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, RV-15.9.4-1, GR-14.9.12.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: native VARIANCE etc. over float items are
+      *> implementor-defined approximations (§2023:15.4.1).
       *> kb/Work PB4979: MAX and MIN return "the content of the argument" they select (ISO 15.59.4 1)), so a nested
       *> selection that selected a float item returns that binary64, and a function of it whose value is
       *> "an implementor-defined approximation of the value of that expression" (15.4.1; docs/CONFORMANCE.md

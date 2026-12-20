@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.13-1, GR-14.9.33.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1432 - a step that evaluates an OPERAND (a function activation, or the
       *> temporary a function-bearing subscript is stored in) belongs to the statement it was

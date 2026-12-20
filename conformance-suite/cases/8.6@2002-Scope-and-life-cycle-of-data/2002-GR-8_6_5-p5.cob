@@ -41,8 +41,10 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 5.
        01 Y PIC 9(8).
+       01  Y-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION FACT(X) TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MAINP.

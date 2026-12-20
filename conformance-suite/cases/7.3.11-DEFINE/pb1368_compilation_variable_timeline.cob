@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.11.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1368 - the compilation-variable table read OUTSIDE conditional compilation (ISO 7.3.11.4 GR1,
       *> 2023): "compilation-variable-name-1 may be used in the compilation group in any compiler directive where a

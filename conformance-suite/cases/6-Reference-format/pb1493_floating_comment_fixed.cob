@@ -4,7 +4,6 @@
       *>    SR-8.3.2.4.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1493 (+ PB1491 rule 3) - the floating comment
       *>   indicator is recognized in ONE place, the §2023:6.5 logical

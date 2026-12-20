@@ -47,12 +47,14 @@
           05 T2 PIC X OCCURS 1 TO 4 DEPENDING ON C (2).
        01 W PIC X(6).
        01 LEN PIC 9.
+       01  LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE 5 TO CNT (1) MOVE 3 TO CNT (2)
            MOVE "ABCDE" TO TBL
            MOVE TBL TO W
            MOVE FUNCTION LENGTH (TBL) TO LEN
-           DISPLAY "[" W "] " LEN
+           MOVE LEN TO LEN-E
+           DISPLAY "[" W "] " LEN-E
            MOVE 1 TO CNT (2)
            MOVE TBL TO W
            DISPLAY "[" W "]"
@@ -60,5 +62,6 @@
            MOVE "W" TO T2 (1) MOVE "X" TO T2 (2)
            MOVE R2 TO W
            MOVE FUNCTION LENGTH (R2) TO LEN
-           DISPLAY "[" W "] " LEN
+           MOVE LEN TO LEN-E
+           DISPLAY "[" W "] " LEN-E
            STOP RUN.

@@ -3,8 +3,8 @@
       *> rules: [GR-14.9.50.4-4, GR-14.9.50.4-5, GR-13.18.31.4-2,
       *>    GR-8.4.3.2.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46): an element with a
       *> content check whose WHEN phrase activates a function and an

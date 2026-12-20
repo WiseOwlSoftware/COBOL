@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_use_sr14_bare_name_repeated
-*> rules: [SR-14.9.49.3-14]
+*> rules: [SR-14.9.49.3-14, 2002-SR-14.8.45.2-14]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

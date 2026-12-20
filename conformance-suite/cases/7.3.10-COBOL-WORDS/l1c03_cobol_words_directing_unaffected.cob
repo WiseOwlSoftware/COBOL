@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [l1c03_cwbook.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.10.4 GR6 — COBOL-WORDS does not reach the compiler
       *> directing statements (COPY, REPLACE) or compiler directives

@@ -4,8 +4,8 @@
       *>    GR-13.18.41.4-4, GR-13.18.41.4-5, GR-13.18.41.4-6,
       *>    GR-14.9.50.4-4, GR-14.9.50.4-7, GR-13.18.17.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.41 PRESENT WHEN, format 2 (§2002:13.16.39),
       *> in a VALIDATE statement (§2023:14.9.50). TRACE7 displays

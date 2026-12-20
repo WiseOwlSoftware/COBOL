@@ -3,7 +3,6 @@
 *> rules: [SR-13.16.3-1, SR-13.16.3-2, GR-13.18.33.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.16.2 formats 1-3 and 13.18.33.4 GR2 -- the OVER-REJECTION
       *> GUARD for the COBOL1747 format screen: every legal shape of
@@ -36,10 +35,12 @@
        88  N-IS-THREE VALUE 3.
        88  N-IN-RANGE VALUES ARE 1 THRU 5.
        88  N-TOGGLE VALUE 3 WHEN SET TO FALSE 0.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY R
            IF N-IS-THREE DISPLAY "THREE" END-IF
            IF N-IN-RANGE DISPLAY "RANGE" END-IF
            IF N-TOGGLE DISPLAY "TOGGLE" END-IF
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

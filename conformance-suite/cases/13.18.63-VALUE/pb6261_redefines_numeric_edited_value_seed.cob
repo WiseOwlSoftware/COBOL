@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6261 - a numeric-edited item's VALUE is the same edited image whether or not an alias (a REDEFINES) exists.
 *> ISO 1989:2023 13.18.63.3 SR6 (cite.py OK) - "If the item is of category numeric-edited, then, subject to Syntax rules 2

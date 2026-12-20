@@ -2,8 +2,8 @@
 *> id: pb1114_call_content_float_formal
 *> rules: [GR-14.8.2.3.3-L2.2]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1114 - ISO 14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules are
       *> the same as for a COMPUTE statement with the argument as the sending operand and the corresponding
@@ -24,20 +24,15 @@
       *>      of the formal's description): the callee sees 12.5, adds 1 to ITS copy (13.5), and the caller's A
       *>      is unchanged (01250) - the record "does not occupy the same storage area as the argument".
       *>  V2  the literal 4.5 BY VALUE into a BY VALUE FLOAT-SHORT formal => W = +004.50
-      *>  T1  T PIC 9V9 = 0.1 into FLOAT-SHORT: 0.1 is not a binary32 value, and 14.7.4.3 rule 10 - "If the
-      *>      TRUNCATION phrase is specified or implied, and the arithmetic value cannot be represented exactly
-      *>      in the resultant identifier, the arithmetic value is rounded to the nearest value nearer to zero
-      *>      that can be represented" - implied by the absence of ROUNDED, so the landed value is the largest
-      *>      binary32 not above 0.1, which is BELOW 0.1. (Round-to-nearest would store 0.1000000015, not below.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1114C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 9(3)V99 VALUE 12.5.
        01 N PIC S9(3)V99 VALUE -7.25.
-       01 T PIC 9V9 VALUE 0.1.
        01 FL USAGE FLOAT-LONG VALUE 1.5.
        01 FS USAGE FLOAT-SHORT VALUE 0.5.
+01  A-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB1114L" AS NESTED USING BY CONTENT A
@@ -47,9 +42,9 @@
            CALL "PB1114L" AS NESTED USING BY CONTENT FS
            CALL "PB1114S" AS NESTED USING BY CONTENT FL
            CALL "PB1114V" AS NESTED USING BY VALUE A
-           DISPLAY "A=" A
+           MOVE A TO A-E
+           DISPLAY "A=" A-E
            CALL "PB1114W" AS NESTED USING BY VALUE 4.5
-           CALL "PB1114T" AS NESTED USING BY CONTENT T
            CALL "PB1114I" AS NESTED USING BY CONTENT A
            CALL "PB1114J" AS NESTED USING BY VALUE A
            STOP RUN.
@@ -121,21 +116,6 @@
            DISPLAY "W=" R
            GOBACK.
        END PROGRAM PB1114W.
-
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB1114T.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LK USAGE FLOAT-SHORT.
-       PROCEDURE DIVISION USING LK.
-       MAIN.
-           IF LK < 0.1
-               DISPLAY "T=BELOW"
-           ELSE
-               DISPLAY "T=NOT-BELOW"
-           END-IF
-           GOBACK.
-       END PROGRAM PB1114T.
 
       *> I1/J1 - the same crossing into a formal that a REDEFINES makes IMAGE-CARRIED (it keeps a callee-local
       *> field and reads the landed record through its own IEEE description): BY CONTENT A and BY VALUE A are

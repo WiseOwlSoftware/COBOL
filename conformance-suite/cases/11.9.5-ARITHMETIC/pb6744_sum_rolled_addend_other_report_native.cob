@@ -42,6 +42,9 @@
            05  FLT USAGE FLOAT-LONG VALUE 0.1 OCCURS 3 TIMES.
        01  ACC  PIC 9V9(17) VALUE 0.
        01  I    PIC 9.
+       01  SA-E PIC +9.99999999999999999.
+       01  SB-E PIC +9.99999999999999999.
+       01  ACC-E PIC Z9.99999999999999999.
        REPORT SECTION.
        RD  RA CONTROLS ARE FINAL.
        01  DETA TYPE DETAIL LINE PLUS 1.
@@ -63,9 +66,12 @@
                  ADD FLT(I) TO ACC
               END-PERFORM
            END-PERFORM
-           DISPLAY "SA=" SA
-           DISPLAY "SB=" SB
-           DISPLAY "ACC=" ACC
+           MOVE SA TO SA-E
+           DISPLAY "SA=" SA-E
+           MOVE SB TO SB-E
+           DISPLAY "SB=" SB-E
+           MOVE ACC TO ACC-E
+           DISPLAY "ACC=" ACC-E
            IF SB = ACC
               DISPLAY "SB EQUALS ACC"
            ELSE

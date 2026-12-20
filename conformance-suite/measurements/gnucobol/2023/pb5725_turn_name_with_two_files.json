@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: file 'N' does not exist", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.25.3 SR1"}

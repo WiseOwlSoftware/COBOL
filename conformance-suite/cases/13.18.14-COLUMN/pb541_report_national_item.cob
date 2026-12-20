@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb541_report_national_item
-*> rules: [GR-13.18.14.4-2, SR-13.18.60.3-7, DOC-A.1-160]
+*> rules: [GR-13.18.14.4-2, SR-13.18.60.3-7, DOC-A.1-160, 2002-GR-13.16.14.3-2,
+*>    2002-SR-13.16.58.2-6]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

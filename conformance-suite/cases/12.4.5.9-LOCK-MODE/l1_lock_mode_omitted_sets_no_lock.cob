@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_lock_mode_omitted_sets_no_lock
-      *> rules: [GR-12.4.5.9.4-1]
+      *> rules: [GR-12.4.5.9.4-1, 2002-GR-12.3.4.8.3-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

@@ -2,8 +2,8 @@
 *> id: pb3338_commit_rollback_under_recursive_element
 *> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3338 - the recursion arm of ISO 14.9.7.4 GR2: "If this statement is attempted to be executed under the
 *> control of a recursive runtime element or a file SORT or MERGE statement, then the exception condition

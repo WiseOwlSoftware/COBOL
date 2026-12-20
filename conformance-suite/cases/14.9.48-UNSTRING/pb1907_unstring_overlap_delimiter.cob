@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-18]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap: identifier-2 (DELIMITED BY) shares
       *> storage with identifier-4 (INTO).
@@ -84,6 +83,12 @@
        01 WS-B6  PIC X(6) VALUE "zzzzzz".
        01 WS-C6  PIC X(6) VALUE "zzzzzz".
        01 WS-T6  PIC 99   VALUE 0.
+       01  WS-T-E PIC Z9.
+       01  WS-T3-E PIC Z9.
+       01  WS-T4-E PIC Z9.
+       01  WS-P4-E PIC Z9.
+       01  WS-T5-E PIC Z9.
+       01  WS-T6-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING WS-S DELIMITED BY WS-DLM
                INTO WS-DLM DELIMITER IN WS-D1
@@ -91,28 +96,34 @@
                     WS-P3
                TALLYING IN WS-T
            END-UNSTRING
+           MOVE WS-T TO WS-T-E
            DISPLAY "B1 DLM=[" WS-DLM "] D1=[" WS-D1 "] P2=[" WS-P2
-               "] D2=[" WS-D2 "] P3=[" WS-P3 "] T=" WS-T
+               "] D2=[" WS-D2 "] P3=[" WS-P3 "] T=" WS-T-E
            UNSTRING WS-S3 DELIMITED BY ALL WS-D3
                INTO WS-D3 WS-Y2 WS-Y3 TALLYING IN WS-T3
            END-UNSTRING
+           MOVE WS-T3 TO WS-T3-E
            DISPLAY "B2 D3=[" WS-D3 "] Y2=[" WS-Y2 "] Y3=[" WS-Y3
-               "] T=" WS-T3
+               "] T=" WS-T3-E
            UNSTRING WS-S4 DELIMITED BY ALL WS-D4
                INTO WS-D4 WS-Z2 WS-Z3
                WITH POINTER WS-P4 TALLYING IN WS-T4
            END-UNSTRING
+           MOVE WS-T4 TO WS-T4-E
+           MOVE WS-P4 TO WS-P4-E
            DISPLAY "B3 D4=[" WS-D4 "] Z2=[" WS-Z2 "] Z3=[" WS-Z3
-               "] T=" WS-T4 " P=" WS-P4
+               "] T=" WS-T4-E " P=" WS-P4-E
            MOVE "a;;;b;;c;;xx" TO WS-REC
            UNSTRING WS-REC DELIMITED BY ALL WS-D5
                INTO WS-Q2 WS-Y5 WS-Y6 TALLYING IN WS-T5
            END-UNSTRING
+           MOVE WS-T5 TO WS-T5-E
            DISPLAY "B4 REC=[" WS-REC "] Y5=[" WS-Y5 "] Y6=[" WS-Y6
-               "] T=" WS-T5
+               "] T=" WS-T5-E
            UNSTRING WS-S6 DELIMITED BY ALL WS-D6
                INTO WS-A6 WS-D6 WS-B6 WS-C6 TALLYING IN WS-T6
            END-UNSTRING
+           MOVE WS-T6 TO WS-T6-E
            DISPLAY "B5 D6=[" WS-D6 "] A6=[" WS-A6 "] B6=[" WS-B6
-               "] C6=[" WS-C6 "] T=" WS-T6
+               "] C6=[" WS-C6 "] T=" WS-T6-E
            STOP RUN.

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: value size exceeds data size [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.4.4 GR3a"}

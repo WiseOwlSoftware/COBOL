@@ -4,7 +4,6 @@
 *>    DOC-A.1-112]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>LEAP-SECOND ON
       *> kb/Work PB65 (AR-15.79.3-4). ISO §2023:7.3.17.4 GR4: with LEAP-SECOND ON
@@ -27,21 +26,29 @@
        01 T  PIC 99.
        01 S  PIC X(15).
        01 C  PIC 9(7)V9(5).
+01  R-E PIC ZZZZZ9.99.
+01  T-E PIC Z9.
+01  C-E PIC ZZZZZZ9.99999.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960").
-           DISPLAY "T1 SFFT(235960)=" R.
+           MOVE R TO R-E
+           DISPLAY "T1 SFFT(235960)=" R-E.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss", "235959").
-           DISPLAY "T2 SFFT(235959)=" R.
+           MOVE R TO R-E
+           DISPLAY "T2 SFFT(235959)=" R-E.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME("hhmmss", "235960").
-           DISPLAY "T3 TFD(235960)=" T.
+           MOVE T TO T-E
+           DISPLAY "T3 TFD(235960)=" T-E.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME("hhmmss", "235961").
-           DISPLAY "T4 TFD(235961)=" T.
+           MOVE T TO T-E
+           DISPLAY "T4 TFD(235961)=" T-E.
            MOVE FUNCTION FORMATTED-TIME("hhmmss", 86400) TO S.
            DISPLAY "T5 FT(86400)=" S.
            MOVE FUNCTION FORMATTED-TIME("hhmmss.ss", 86400.5) TO S.
            DISPLAY "T6 FT(86400.5)=" S.
            COMPUTE C = FUNCTION COMBINED-DATETIME(1, 86400).
-           DISPLAY "T7 CD(1 86400)=" C.
+           MOVE C TO C-E
+           DISPLAY "T7 CD(1 86400)=" C-E.
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss", 1, 86400) TO S.
            DISPLAY "T8 FDT(1 86400)=" S.
            STOP RUN.

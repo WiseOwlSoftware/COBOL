@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR2 (ALL FORMATS) - "Literal-1 shall be an
       *> alphanumeric or national literal." Both categories are written

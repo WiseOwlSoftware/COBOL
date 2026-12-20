@@ -2,6 +2,7 @@
       *> id: pb164_float_sort_key
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -27,7 +28,7 @@
        FILE SECTION.
        SD SWK.
        01 SW-REC.
-          05 SW-KEY USAGE COMP-2.
+          05 SW-KEY USAGE FLOAT-LONG.
           05 SW-TAG PIC X(3).
        WORKING-STORAGE SECTION.
        01 DONE-FLAG PIC X VALUE "N".

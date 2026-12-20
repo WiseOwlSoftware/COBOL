@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.8.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.8.2 SR2 — an arithmetic expression in a >>IF cce is a
       *>   §2023:7.3.6 expression

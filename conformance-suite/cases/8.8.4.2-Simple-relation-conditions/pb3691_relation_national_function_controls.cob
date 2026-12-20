@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.2.1-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3691 - THE NATIONAL-FORM CONTROL for pb3691-relation-integer-function-national.
       *> ISO 8.8.4.2.5: "The numeric integer operand shall be an integer literal or an integer numeric data item of

@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1148 - ISO 14.6.3 rule 1 / 14.9.28.4 GR5: the PERFORM's return
       *>   mechanism sits AFTER the last statement of the exit paragraph, so

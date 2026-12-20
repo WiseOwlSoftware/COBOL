@@ -19,9 +19,9 @@
       *>  LIT->L, S3->L: -100 into S99 SIGN LEADING SEPARATE keeps the
       *>   digits 00 and, at 85, the sender's minus: -00 (2023: +00).
       *>  S3->T: the trailing separate sign: 00- (2023: 00+).
-      *>  S3->P: a plain S99 over-punches its last digit (the default
-      *>   IBM convention, DOC-A.1-177): negative zero is 0} (2023: 0{),
-      *>   shown through the REDEFINES X as characters.
+      *>  S3->P: a plain S99's sign representation is the implementor's
+      *>   (13.18.52.4 GR4), so X is compared with XZ, the bytes of a
+      *>   positive zero: [-0] at 85 (2023: [+0]).
       *>  S1->L: -1 is not truncated: -01 at both editions.
       *>  L->L4: L holds -00; moved on, the SENDING OPERAND is negative,
       *>   so L4 is -00 at 85 (the value is zero: +00 at 2023).
@@ -62,6 +62,8 @@
        01  T           PIC S99 SIGN TRAILING SEPARATE.
        01  P           PIC S99.
        01  X REDEFINES P PIC XX.
+       01  PZ          PIC S99 VALUE ZERO.
+       01  XZ REDEFINES PZ PIC XX.
        01  S3          PIC S999 VALUE -100.
        01  S1          PIC S99 VALUE -1.
        01  L3          PIC S99 SIGN LEADING SEPARATE.
@@ -77,31 +79,50 @@
        01  INI.
            05  INI-L   PIC S99 SIGN LEADING SEPARATE.
        01  C           PIC S99 SIGN LEADING SEPARATE.
+       01  L-E PIC +99.
+       01  T-E PIC 99+.
+       01  L4-E PIC +99.
+       01  L3-E PIC +99.
+       01  U-E PIC Z9.
+       01  L5-E PIC +99.
+       01  INI-L-E PIC +99.
+       01  C-E PIC +99.
        PROCEDURE DIVISION.
        P0.
            MOVE -100 TO L.
-           DISPLAY "LIT->L  [" L "]".
+           MOVE L TO L-E
+           DISPLAY "LIT->L  [" L-E "]".
            MOVE S3 TO L.
-           DISPLAY "S3->L   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "S3->L   [" L-E "]".
            MOVE S3 TO T.
-           DISPLAY "S3->T   [" T "]".
+           MOVE T TO T-E
+           DISPLAY "S3->T   [" T-E "]".
            MOVE S3 TO P.
-           DISPLAY "S3->P   [" X "]".
+           IF X = XZ DISPLAY "S3->P   [+0]"
+               ELSE DISPLAY "S3->P   [-0]".
            MOVE S1 TO L.
-           DISPLAY "S1->L   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "S1->L   [" L-E "]".
            MOVE S3 TO L.
            MOVE L TO L4.
-           DISPLAY "L->L4   [" L4 "]".
+           MOVE L4 TO L4-E
+           DISPLAY "L->L4   [" L4-E "]".
            MOVE -0.4 TO L3.
-           DISPLAY "LOW->L3 [" L3 "]".
+           MOVE L3 TO L3-E
+           DISPLAY "LOW->L3 [" L3-E "]".
            MOVE S3 TO U.
-           DISPLAY "S3->U   [" U "]".
+           MOVE U TO U-E
+           DISPLAY "S3->U   [" U-E "]".
            MOVE 100 TO L5.
-           DISPLAY "POS->L5 [" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "POS->L5 [" L5-E "]".
            MOVE -0 TO L5.
-           DISPLAY "LIT-0   [" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "LIT-0   [" L5-E "]".
            INITIALIZE INI REPLACING NUMERIC DATA BY -100.
-           DISPLAY "INIT    [" INI-L "]".
+           MOVE INI-L TO INI-L-E
+           DISPLAY "INIT    [" INI-L-E "]".
            MOVE S3 TO G-L G-T.
            OPEN OUTPUT SFILE.
            WRITE SREC FROM G.
@@ -111,7 +132,8 @@
            CLOSE SFILE.
            DISPLAY "FILE    [" G2 "]".
            MOVE G2-L TO L5.
-           DISPLAY "FILE->L5[" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "FILE->L5[" L5-E "]".
            IF L = 0 DISPLAY "L = 0" ELSE DISPLAY "L NOT = 0".
            IF L IS ZERO DISPLAY "L ZERO" ELSE DISPLAY "L NOT ZERO".
            IF L IS NEGATIVE DISPLAY "L NEGATIVE"
@@ -119,7 +141,9 @@
            IF L IS POSITIVE DISPLAY "L POSITIVE"
                ELSE DISPLAY "L NOT POSITIVE".
            COMPUTE C = L.
-           DISPLAY "COMPUTE [" C "]".
+           MOVE C TO C-E
+           DISPLAY "COMPUTE [" C-E "]".
            ADD 1 TO L.
-           DISPLAY "ADD 1   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "ADD 1   [" L-E "]".
            STOP RUN.

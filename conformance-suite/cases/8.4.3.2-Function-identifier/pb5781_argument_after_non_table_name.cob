@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-5, SR-8.4.2.3.3-2, SR-8.4.3.2.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5781 - a '(' after a name that cannot be
       *> subscripted begins the NEXT item of the list it stands in,
@@ -38,6 +37,7 @@
        01 DD.
           05 D1 OCCURS 3 TIMES.
              10 D2 PIC 99 OCCURS 3 TIMES.
+       01  D2-E1 PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 10 TO T (1)
@@ -56,5 +56,6 @@
            DISPLAY "L5=" RE
            COMPUTE RE = MIN (A (- B))
            DISPLAY "L6=" RE
-           DISPLAY "L7=" D2 (X / 1 (B - 1))
+           MOVE D2 (X / 1 (B - 1)) TO D2-E1
+           DISPLAY "L7=" D2-E1
            STOP RUN.

@@ -54,6 +54,8 @@
        01  CTL     PIC X     VALUE "A".
        01  WS-PC   PIC 9.
        01  WS-LC   PIC 9.
+       01  WS-PC-E PIC X.
+       01  WS-LC-E PIC X.
        REPORT SECTION.
        RD  R CONTROL IS CTL
            PAGE LIMIT IS 6 LINES HEADING 1 FIRST DETAIL 2
@@ -72,22 +74,26 @@
            USE BEFORE REPORTING PH-G.
        U-PH-1.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PH " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PH " WS-PC-E.
        U-CH SECTION.
            USE BEFORE REPORTING CH-G.
        U-CH-1.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "CH " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "CH " WS-PC-E.
        U-DE SECTION.
            USE BEFORE REPORTING DE-G.
        U-DE-1.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "DE " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "DE " WS-PC-E.
        U-PF SECTION.
            USE BEFORE REPORTING PF-G.
        U-PF-1.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PF " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PF " WS-PC-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-1.
@@ -95,10 +101,12 @@
            INITIATE R.
            GENERATE DE-G.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DE-G.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            TERMINATE R.
            CLOSE PRT.
            STOP RUN.

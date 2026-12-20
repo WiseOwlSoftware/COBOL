@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: any_length_contained
-*> rules: [SR-13.18.2.3-3, GR-13.18.2.4-1, FMT-13.18.2.2]
+*> rules: [SR-13.18.2.3-3, GR-13.18.2.4-1, FMT-13.18.2.2, 2002-FMT-13.16.2.1, 2002-SR-13.16.2.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

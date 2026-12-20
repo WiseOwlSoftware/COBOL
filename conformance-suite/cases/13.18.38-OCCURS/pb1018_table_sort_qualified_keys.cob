@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-3, SR-14.9.40.3-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
       *> kb/Work PB1018 - the Format-2 table SORT (ISO 14.9.40, COBOL

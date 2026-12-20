@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [LIB1.cpy, LIB2.cpy, LIB3.cpy, LIB4.cpy, LIB5.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR14 (COPY statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

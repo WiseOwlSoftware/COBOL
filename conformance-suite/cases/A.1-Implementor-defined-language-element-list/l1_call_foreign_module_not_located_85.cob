@@ -3,7 +3,14 @@
       *> rules: [DOC-A.1-16]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: LIT-NOT-FOUND and ID-NOT-FOUND assume that no
+      *> callable program named 'WiseOwl.Cobol.Runtime' can be located,
+      *> a WiseOwl-specific determination (DOC-A.1-16). GnuCOBOL's miss
+      *> at line 2 (no SUB-CALLED after a successful call of the
+      *> contained program) is the GR3h defect that 2002-GR-14_8_4_3-3
+      *> already covers.
       *> ISO §2023:14.9.4.4 GR3 b)/h) (Annex A.1 item 16) — CALL of a
       *> non-COBOL program at COBOL-85: not located, ON EXCEPTION runs.
       *>   cite.py --check 14.9.4.4 "If the program being called is not a

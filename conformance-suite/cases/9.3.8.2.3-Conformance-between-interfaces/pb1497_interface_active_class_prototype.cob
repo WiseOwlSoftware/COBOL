@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-2, GR-9.3.8.2.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1497 -- an ACTIVE-CLASS formal and an ACTIVE-CLASS
       *> returning item in an INTERFACE method prototype's LINKAGE SECTION.

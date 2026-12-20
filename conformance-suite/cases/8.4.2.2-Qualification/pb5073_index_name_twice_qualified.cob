@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5073 - the LEGAL side at COBOL-2002 and later of 1985:VI.5.8.3 SR14 ("Index-name-1 must be a unique word within the
       *> program."): 2023:8.4.2.2.3 SR6 qualifies an index-name by its table, so two tables may each declare IX.

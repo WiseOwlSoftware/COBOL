@@ -3,7 +3,6 @@
 *> rules: [SR-10.6.2-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5706. A program prototype's SPECIAL-NAMES paragraph may
       *> hold "only" the clauses §2002:10.5.2 SR5c and §2014:10.6.2 SR4c

@@ -3,7 +3,6 @@
 *> rules: [FMT-8.8.4.4.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 8.8.4.4.2 offers seven numeric-content class alternatives from COBOL-2014 (kb/Work PB225);
       *> 8.9 reserves their words only from 2014 (Annex E, the 2014-to-2023 change list, names none of them, and

@@ -19,7 +19,9 @@
        01  OP1     PIC S9(3) VALUE 5.
        01  OP2     PIC S9(3) VALUE 0.
        01  RES     PIC 9(3)  VALUE 0.
+       01  RES-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE RES = OP1 ** OP2
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.

@@ -2,9 +2,11 @@
 *> id: pb1191_line_sequential_record_category
 *> rules: [GR-14.9.51.4-21]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: national records written to a line sequential file, read back as bytes; its character set is implementor-defined (§2023:12.4.5.10.3 GR2).
       *> kb/Work PB1191 - ISO 14.9.51.4 GR21 / GR22 and 14.9.35.4 GR17
       *>   are keyed on RECORD-NAME-1's category, not on the file.
       *>   python scripts/spec/cite.py --check 14.9.51.4 "If record-name-1

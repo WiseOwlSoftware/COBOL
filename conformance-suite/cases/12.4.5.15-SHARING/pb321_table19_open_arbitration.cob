@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb321_table19_open_arbitration
-*> rules: [GR-12.4.5.15.3-1, GR-14.9.27.4-4, GR-14.9.27.4-22,
-*>    GR-14.9.27.4-25, FMT-12.4.5.15.2]
+*> rules: [GR-12.4.5.15.3-1, GR-14.9.27.4-4, GR-14.9.27.4-22, GR-14.9.27.4-25, FMT-12.4.5.15.2,
+*>    2002-FMT-12.3.4.15.1, 2002-GR-12.3.4.15.2-1, 2002-GR-14.8.26.3-21]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

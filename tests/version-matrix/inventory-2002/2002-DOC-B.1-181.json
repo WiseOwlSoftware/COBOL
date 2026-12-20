@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-181",
+ "rule-digest": "902f3de90248",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-181; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#RaisedByTheStatement",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-181; conformance:wiseowl/cases/B@2002-Rules/wo2002-use-fatal-io-terminates-open; conformance:wiseowl/cases/B@2002-Rules/wo2002-use-fatal-io-terminates-sort; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2002",
+ "notes": "kb/Work PB5727. The lineage read (u-37) found the row DIFFERENT from DOC-A.1-218: 2002 has no SORT/MERGE carve-out (2023's §14.6.13.1.3 GR2). WiseOwl's 2002 determination (docs/CONFORMANCE.md 2002-DOC-B.1-181): checking off, the run continues after a format 1 USE that completes normally (pb344 at 2002; §2002:9.1.12 \"The implementor may either continue or terminate the execution of the run unit\"); checking on, the run unit is terminated abnormally after a USE procedure for a fatal I-O status completes normally, for an explicit statement and for SORT USING alike (goldens wo2002-use-fatal-io-terminates-open/-sort print BEFORE, IN USE FS=35 and end rc 1). §2002:14.8.45.3 GR12 and §2002:9.1.12 make the action the implementor's and §2002:14.5.12.1.2 GR2 requires termination; the text conflicts (a refuter showed GR12 is live under either reading, via a fatal 9x status whose EC-I-O-IMP is non-fatal), and terminating conforms under both. The portable suite test 2002-DOC-B_1-181 ends the run in the declarative with STOP RUN (§2002:14.5.12.1.1 GR1), so no implementor choice reaches its output."
+}

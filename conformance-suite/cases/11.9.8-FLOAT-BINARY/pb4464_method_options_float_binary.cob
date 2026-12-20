@@ -2,6 +2,7 @@
 *> id: pb4464_method_options_float_binary
 *> rules: [SR-11.9.8.3-2, SR-11.9.8.3-3, GR-11.9.4-1]
 *> accept: {from: 2014}
+*> requires: [A.3-9, A.3-12, A.3-17, A.3-18]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -51,9 +52,13 @@
        01 GH.
           05 B32 USAGE FLOAT-BINARY-32 VALUE 1.5.
        01 XH PIC X(4).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE GH TO XH
-           DISPLAY "R1=[" FUNCTION ORD(XH(1:1)) " " FUNCTION ORD(XH(4:1)) "]".
+           MOVE FUNCTION ORD (XH(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (XH(4:1)) TO FN-ORD-E2
+           DISPLAY "R1=[" FN-ORD-E1 " " FN-ORD-E2 "]".
        END METHOD R1.
        METHOD-ID. R2.
        OPTIONS.
@@ -65,12 +70,24 @@
           05 B32R USAGE FLOAT-BINARY-32 HIGH-ORDER-RIGHT VALUE 1.5.
        01 XH PIC X(8).
        01 XO PIC X(4).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
+01  FN-ORD-E3 PIC ZZZZZZZZ9.
+01  FN-ORD-E4 PIC ZZZZZZZZ9.
+01  FN-ORD-E5 PIC ZZZZZZZZ9.
+01  FN-ORD-E6 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE GH TO XH
-           DISPLAY "R2=[" FUNCTION ORD(XH(1:1)) " " FUNCTION ORD(XH(4:1)) "]".
-           DISPLAY "R2R=[" FUNCTION ORD(XH(5:1)) " " FUNCTION ORD(XH(8:1)) "]".
+           MOVE FUNCTION ORD (XH(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (XH(4:1)) TO FN-ORD-E2
+           DISPLAY "R2=[" FN-ORD-E1 " " FN-ORD-E2 "]".
+           MOVE FUNCTION ORD (XH(5:1)) TO FN-ORD-E3
+           MOVE FUNCTION ORD (XH(8:1)) TO FN-ORD-E4
+           DISPLAY "R2R=[" FN-ORD-E3 " " FN-ORD-E4 "]".
            MOVE OG TO XO
-           DISPLAY "R2O=[" FUNCTION ORD(XO(1:1)) " " FUNCTION ORD(XO(4:1)) "]".
+           MOVE FUNCTION ORD (XO(1:1)) TO FN-ORD-E5
+           MOVE FUNCTION ORD (XO(4:1)) TO FN-ORD-E6
+           DISPLAY "R2O=[" FN-ORD-E5 " " FN-ORD-E6 "]".
        END METHOD R2.
        METHOD-ID. R3.
        OPTIONS.
@@ -80,9 +97,13 @@
        01 GH.
           05 B32 USAGE FLOAT-BINARY-32 VALUE 1.5.
        01 XH PIC X(4).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE GH TO XH
-           DISPLAY "R3=[" FUNCTION ORD(XH(1:1)) " " FUNCTION ORD(XH(4:1)) "]".
+           MOVE FUNCTION ORD (XH(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (XH(4:1)) TO FN-ORD-E2
+           DISPLAY "R3=[" FN-ORD-E1 " " FN-ORD-E2 "]".
        END METHOD R3.
        END OBJECT.
        END CLASS RCLS.
@@ -103,9 +124,13 @@
        01 GH.
           05 B32 USAGE FLOAT-BINARY-32 VALUE 1.5.
        01 XH PIC X(4).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE GH TO XH
-           DISPLAY "L1=[" FUNCTION ORD(XH(1:1)) " " FUNCTION ORD(XH(4:1)) "]".
+           MOVE FUNCTION ORD (XH(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (XH(4:1)) TO FN-ORD-E2
+           DISPLAY "L1=[" FN-ORD-E1 " " FN-ORD-E2 "]".
        END METHOD L1.
        END OBJECT.
        END CLASS LCLS.

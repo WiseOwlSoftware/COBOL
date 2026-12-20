@@ -2,6 +2,7 @@
 *> id: pb6662_binary_capacity_subscript_past_long
 *> rules: [GR-8.4.2.3.4-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

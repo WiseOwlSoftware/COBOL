@@ -2,8 +2,8 @@
 *> id: pb1195_released_record_also_available_out_of_line
 *> rules: [GR-14.9.32.4-3, GR-14.9.35.4-6, GR-14.9.51.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-35, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.51.4 GR4 (WRITE), §2023:14.9.35.4 GR6 (REWRITE), §2023:14.9.32.4 GR3 (RELEASE) - SAME RECORD AREA.
       *> The three statements say nearly the same thing: the logical record released "is no longer available in the record area unless"
@@ -50,6 +50,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 9.
        01  WS-EOF PIC X VALUE "N".
+01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M-1.
@@ -66,7 +67,8 @@
            MOVE "WORLD123" TO F2-REC.
            WRITE F2-REC.
            MOVE FUNCTION LENGTH(F1-DYN) TO WS-LEN.
-           DISPLAY "W2 [" F1-DYN "] " WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "W2 [" F1-DYN "] " WS-LEN-E.
            CLOSE F2.
       *> R and RW - F1 open I-O: READ, then REWRITE the second record.
            OPEN I-O F1.

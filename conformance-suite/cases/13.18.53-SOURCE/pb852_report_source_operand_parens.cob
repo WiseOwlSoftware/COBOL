@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb852_report_source_operand_parens
-*> rules: [SR-13.18.53.3-7, GR-13.18.53.4-2]
+*> rules: [SR-13.18.53.3-7, GR-13.18.53.4-2, 2002-SR-13.16.51.2-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ⛔ ISO 13.18.53.3 SR7 — THE PARENTHESIZED OPERAND LIST (kb/Work PB852).  "If the SOURCE clause has more
       *> than one operand of which at least one is an arithmetic-expression, each operand shall be enclosed in

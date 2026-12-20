@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.41 START FIRST/LAST on the LINE SEQUENTIAL
       *> type of the sequential organization — the half of

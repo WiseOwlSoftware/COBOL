@@ -3,6 +3,6 @@
  "rule-digest": "3bf38bc7ff33",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindEntry",
- "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-cd-pointer-to-type-no-typedef; conformance:cases/13.16.58@2002-USAGE-clause/2002-SR-13_16_58_2-17",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-cd-pointer-to-type-no-typedef; conformance:cases/13.16.58@2002-USAGE-clause/2002-SR-13_16_58_2-17; conformance:cases/13.16.58@2002-USAGE-clause/2002-SR-13_16_58_2-17-legal",
  "notes": "§2002:13.16.58.2 SR17 requires the TYPEDEF clause on an entry naming type-name-1; a level-1 output-CD record USAGE POINTER TO T (no TYPEDEF) is refused by the pinned compiler at --std 2002 with COBOL0881 at that record alone."
 }

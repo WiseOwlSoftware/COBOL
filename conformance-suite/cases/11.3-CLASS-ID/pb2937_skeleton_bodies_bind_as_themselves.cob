@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2937_skeleton_bodies_bind_as_themselves
-*> rules: [GR-11.3.4-6]
+*> rules: [GR-11.3.4-6, 2002-GR-11.2.3-6]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

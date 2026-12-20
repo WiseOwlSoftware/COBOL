@@ -2,8 +2,8 @@
       *> id: pb5577-destination-contained-hidden
       *> rules: [GR-13.18.18.4-6, GR-13.18.27.4-2, GR-8.4.6.2.1-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's A names its own GLOBAL B in its DESTINATION
       *> clause; the contained program validates R and declares a B of
@@ -21,19 +21,23 @@
        01 R GLOBAL.
           05 A PIC 9 DESTINATION B.
        01 B PIC 9 VALUE 0 GLOBAL.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
            CALL "PB5577HI"
-           DISPLAY "OUTER B=" B
+           MOVE B TO B-E
+           DISPLAY "OUTER B=" B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577HI.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 B PIC 9 VALUE 5.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
            MOVE 7 TO A
            VALIDATE R
-           DISPLAY "INNER B=" B
+           MOVE B TO B-E
+           DISPLAY "INNER B=" B-E
            GOBACK.
        END PROGRAM PB5577HI.
        END PROGRAM PB5577HO.

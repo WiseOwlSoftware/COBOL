@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1430_operator_separator_spaces
-*> rules: [FMT-8.4.3.4.2]
+*> rules: [FMT-8.4.3.4.2, 2002-FMT-8.4.2.4.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

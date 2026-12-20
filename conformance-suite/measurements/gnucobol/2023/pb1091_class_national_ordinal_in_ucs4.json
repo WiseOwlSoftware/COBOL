@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: ALPHABET UCS-# is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.4 GR12a"}

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.37.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.2 SR4 (START statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

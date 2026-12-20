@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 9.1.13.7-Logic-error-condition-with-unsuccessful-completion", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.13.7 GR3"}

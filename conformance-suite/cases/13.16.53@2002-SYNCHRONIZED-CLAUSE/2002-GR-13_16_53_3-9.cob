@@ -19,8 +19,10 @@
           05 B PIC 9(4) VALUE 1234.
           05 C PIC X(3) VALUE "XYZ".
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(REC) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY REC
            STOP RUN.

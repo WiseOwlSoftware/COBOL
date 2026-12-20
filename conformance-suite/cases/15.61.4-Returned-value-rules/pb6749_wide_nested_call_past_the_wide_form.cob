@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: leg 5 pins WiseOwl's 34-digit native precision for MEAN; native evaluation is implementor-defined (§2023:8.8.1.3).
       *> kb/Work PB6749 review R1-1 - a wide-row function whose work passes the 77 digits of the exact wide intermediate, over an
       *> argument that is a NESTED wide call (or an expression containing one), whose digit bound only the code generator knows.
       *> It aborted with an internal compiler error (the bind-time prediction could not see the nested call's bound); on main it

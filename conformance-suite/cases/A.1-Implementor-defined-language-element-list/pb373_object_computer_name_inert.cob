@@ -2,6 +2,7 @@
       *> id: pb373_object_computer_name_inert
       *> rules: [DOC-A.1-126, DOC-A.1-127]
       *> accept: {from: 2023}
+      *> requires: [A.3-16, A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

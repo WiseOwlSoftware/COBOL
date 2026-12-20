@@ -3,6 +3,7 @@
 *> rules: [FMT-11.2.1, FMT-12.3.2, FMT-12.3.7.2, FMT-12.4.5.1,
 *>    FMT-12.4.6.2, FMT-13.4.5.2, FMT-13.4.6.2]
 *> accept: {from: 2023}
+*> requires: [A.3-27]
 *> source-format: free
 *> portable: unverified
 *>---

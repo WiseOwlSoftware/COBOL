@@ -3,7 +3,6 @@
 *> rules: [SR-13.7.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> The control of pb5876-linkage-odo-object-table-sort: L-2, the record of L-E's OCCURS DEPENDING ON object
       *> L-N, is an operand of the USING phrase, so ISO §2023:13.7.3 SR4 admits L-N and the SORT reads it. The SORT

@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1_set_sr12a2_class_conformance
-      *> rules: [SR-14.9.39.3-12]
+      *> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.3 SR12a.2. — SET format 5 (object-reference
       *> assignment) where identifier-3 is described with an

@@ -2,8 +2,8 @@
 *> id: pb1004_gr14_implicit_push_pop_all
 *> rules: [GR-7.3.23.3-1, GR-14.9.28.4-14]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1004 - the implicit PUSH ALL / POP ALL that 14.9.28.4 GR14
       *> places around an exception-checking PERFORM's handlers saves and
@@ -49,6 +49,7 @@
        01 N PIC 9 VALUE 0.
        01 R PIC X(6).
        01 OVF PIC 9 VALUE 0.
+01  OVF-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-OVF SECTION.
@@ -97,5 +98,6 @@
            END-PERFORM
            MOVE 0 TO OVF
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
-           DISPLAY "L3 OVF=" OVF
+           MOVE OVF TO OVF-E
+           DISPLAY "L3 OVF=" OVF-E
            STOP RUN.

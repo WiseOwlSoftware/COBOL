@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c30_alphabet_named_locale_format_order
-      *> rules: [SR-12.3.7.3-24, GR-12.3.7.4-7]
+      *> rules: [SR-12.3.7.3-24, GR-12.3.7.4-7, 2002-SR-12.2.6.2-21]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

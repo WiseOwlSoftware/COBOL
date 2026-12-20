@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1528. ISO 14.5.3.3 (its closing paragraph, after list item 4):
       *> "Any phrase encountered is the next phrase of the most-recently

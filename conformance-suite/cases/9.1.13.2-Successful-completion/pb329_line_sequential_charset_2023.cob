@@ -4,9 +4,13 @@
       *>    GR-14.9.30.4-1, GR-14.9.30.4-16, GR-14.9.51.4-23,
       *>    FMT-12.4.5.10.2, DOC-A.1-115]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35, A.3-37]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: pins WiseOwl's line sequential character set
+      *> (U+0020 up) and how the literal ÿ maps to one alphanumeric
+      *> character (§2023:9.1.13.2 GR7).
       *> kb/Work PB329 - THE IMPLEMENTOR-DEFINED LINE SEQUENTIAL
       *> CHARACTER SET (Annex A.1 item 115, required + documented;
       *> the determination is docs/CONFORMANCE.md DOC-A.1-115: the

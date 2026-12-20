@@ -16,16 +16,19 @@
        WORKING-STORAGE SECTION.
        01 N PIC S9(4) VALUE 3.
        01 C PIC 9(4) VALUE 0.
+       01  C-E PIC ZZZ9.
        PROCEDURE DIVISION.
            PERFORM N TIMES
                ADD 1 TO C
                ADD 5 TO N
            END-PERFORM
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            MOVE -2 TO N
            MOVE 0 TO C
            PERFORM N TIMES
                ADD 1 TO C
            END-PERFORM
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

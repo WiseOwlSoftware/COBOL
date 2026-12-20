@@ -2,8 +2,8 @@
       *> id: pb5128_footing_page_groups_control_values
       *> rules: [GR-13.18.16.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> COBOL-85 is not an edition of this program: its page heading and page footing USE procedure references the control data-name
       *> WS-KEY, and "In page heading and page footing report groups, SOURCE clauses and USE statements must not
@@ -38,6 +38,7 @@
        01  WS-MAJ    PIC X VALUE SPACE.
        01  WS-MIN    PIC 9 VALUE 0.
        01  WS-QUIET  PIC X VALUE "N".
+       01  WS-MIN-E PIC X.
        REPORT SECTION.
        RD  BRK-RPT CONTROLS ARE WS-MAJ WS-MIN
            PAGE LIMIT IS 12 LINES HEADING 1 FIRST DETAIL 2
@@ -62,37 +63,44 @@
            USE BEFORE REPORTING PH-GRP.
        U-PH-1.
            IF WS-QUIET = "N"
-               DISPLAY "PH " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "PH " WS-MAJ " " WS-MIN-E.
        U-CH-MAJ SECTION.
            USE BEFORE REPORTING CH-MAJ.
        U-CH-MAJ-1.
            IF WS-QUIET = "N"
-               DISPLAY "CH-MAJ " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "CH-MAJ " WS-MAJ " " WS-MIN-E.
        U-CH-MIN SECTION.
            USE BEFORE REPORTING CH-MIN.
        U-CH-MIN-1.
            IF WS-QUIET = "N"
-               DISPLAY "CH-MIN " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "CH-MIN " WS-MAJ " " WS-MIN-E.
        U-DE SECTION.
            USE BEFORE REPORTING DE-GRP.
        U-DE-1.
            IF WS-QUIET = "N"
-               DISPLAY "DE " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "DE " WS-MAJ " " WS-MIN-E.
        U-CF-MIN SECTION.
            USE BEFORE REPORTING CF-MIN.
        U-CF-MIN-1.
            IF WS-QUIET = "N"
-               DISPLAY "CF-MIN " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "CF-MIN " WS-MAJ " " WS-MIN-E.
        U-CF-MAJ SECTION.
            USE BEFORE REPORTING CF-MAJ.
        U-CF-MAJ-1.
            IF WS-QUIET = "N"
-               DISPLAY "CF-MAJ " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "CF-MAJ " WS-MAJ " " WS-MIN-E.
        U-PF SECTION.
            USE BEFORE REPORTING PF-GRP.
        U-PF-1.
            IF WS-QUIET = "N"
-               DISPLAY "PF " WS-MAJ " " WS-MIN.
+               MOVE WS-MIN TO WS-MIN-E
+               DISPLAY "PF " WS-MAJ " " WS-MIN-E.
        END DECLARATIVES.
        MAIN-PROC SECTION.
        MAIN-1.

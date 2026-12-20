@@ -2,6 +2,7 @@
 *> id: pb64t6_locale_value_88
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,7 +4,6 @@
 *>    FMT-8.8.4.3.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1412. ISO 1989:2023 8.8.2: a boolean expression is also "a boolean expression and an integer
       *> operand separated by a boolean shift operator" (rule 8, COBOL-2023), so a SHIFT-ONLY expression - no

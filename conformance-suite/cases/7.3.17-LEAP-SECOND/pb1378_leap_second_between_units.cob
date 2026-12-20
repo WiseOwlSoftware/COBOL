@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.17.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 7.3.17.3 SR1 (cite.py --check 7.3.17.3 "The LEAP-SECOND directive shall not be specified within a compilation
       *> unit." -> OK 1)): the directive below is written BETWEEN two sibling compilation units - after END PROGRAM PB1378A and before
@@ -17,10 +16,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R  PIC 9(6)V99.
+01  R-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME
                ("hhmmss", "235960").
-           DISPLAY "A SFFT(235960)=" R.
+           MOVE R TO R-E
+           DISPLAY "A SFFT(235960)=" R-E.
            CALL "PB1378B".
            STOP RUN.
        END PROGRAM PB1378A.
@@ -30,9 +31,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R  PIC 9(6)V99.
+01  R-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME
                ("hhmmss", "235960").
-           DISPLAY "B SFFT(235960)=" R.
+           MOVE R TO R-E
+           DISPLAY "B SFFT(235960)=" R-E.
            GOBACK.
        END PROGRAM PB1378B.

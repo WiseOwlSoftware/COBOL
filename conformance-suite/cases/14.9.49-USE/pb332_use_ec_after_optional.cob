@@ -2,8 +2,8 @@
 *> id: pb332_use_ec_after_optional
 *> rules: [FMT-14.9.49.2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! AFTER IS AN OPTIONAL WORD OF USE FORMAT 3 TOO (kb/Work PB332).
       *> ISO 14.9.49.2 Format 3 prints `USE AFTER { EXCEPTION CONDITION | EC } ...` with USE,
@@ -38,6 +38,7 @@
           05 T PIC 9(2) OCCURS 3 TIMES.
        01 IDX PIC 9(2) VALUE 5.
        01 R  PIC 9(2) VALUE 0.
+01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H1 SECTION.
@@ -56,5 +57,6 @@
            MOVE WS-X (7:2) TO WS-Y.
            DISPLAY "AFTER-1=[" WS-Y "]".
            MOVE T (IDX) TO R.
-           DISPLAY "AFTER-2=[" R "]".
+           MOVE R TO R-E
+           DISPLAY "AFTER-2=[" R-E "]".
            STOP RUN.

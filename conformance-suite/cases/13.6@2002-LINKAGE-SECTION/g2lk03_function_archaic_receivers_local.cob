@@ -55,9 +55,13 @@
        WORKING-STORAGE SECTION.
        01  N       PIC 9(4) VALUE 41.
        01  R       PIC 9(5).
+       01  R-E PIC ZZZZ9.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE R = FUNCTION G2LK03F (N).
-           DISPLAY "R=" R " N=" N.
+           MOVE R TO R-E
+           MOVE N TO N-E
+           DISPLAY "R=" R-E " N=" N-E.
            STOP RUN.
        END PROGRAM G2LK03.

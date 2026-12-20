@@ -3,7 +3,6 @@
 *> rules: [GR-11.9.10.4-2, GR-13.6.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6336 - a method LOCAL-STORAGE record whose ADDRESS OF is taken lives in a per-activation cell, and
       *>   that cell starts from the SAME initial state as every other local-storage item of the activation.

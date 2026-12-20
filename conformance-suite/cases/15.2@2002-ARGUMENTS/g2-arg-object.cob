@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.2 AR10 - "An object reference shall be specified; the
       *> predefined object reference SUPER shall not be specified":

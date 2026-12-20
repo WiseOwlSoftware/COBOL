@@ -17,8 +17,10 @@
        01 A PICTURE IS 9(3) VALUE 42.
        01 B PIC X(5) VALUE "HELLO".
        01 C PIC IS XX VALUE "OK".
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY A.
+           MOVE A TO A-E
+           DISPLAY A-E.
            DISPLAY B.
            DISPLAY C.
            STOP RUN.

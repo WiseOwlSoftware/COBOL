@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb5703_define_name_2014_exception_name
-      *> rules: [SR-7.3.11.3-1]
+      *> rules: [SR-7.3.11.3-1, 2002-SR-7.2.2-6, 2002-SR-7.2.9.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5703 - §2002:8.12 reserves in compiler directives the
       *> exception-names of §2002:14.5.12.1 only. EC-FLOW-SEARCH is on

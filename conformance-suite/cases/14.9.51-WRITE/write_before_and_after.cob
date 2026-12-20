@@ -2,8 +2,8 @@
 *> id: write_before_and_after
 *> rules: [SR-14.9.51.3-17]
 *> accept: {from: 2023}
+*> requires: [A.3-37, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.51.2 Format 1 — WRITE … BEFORE AFTER ADVANCING … (COBOL-2023, Annex §2023:E.3.3 item 2).
       *> ⛔ THE PRINTED FORMAT WAS MEASURED OFF THE PDF (page 815, printed folio 785): the choice indicators
@@ -24,7 +24,7 @@
       *>    f) second sentence — "If the AFTER phrase is used and the BEFORE phrase is also used, the printed
       *>    page is advanced … after the line was presented as specified in General rule 25e" — puts the PAIR
       *>    on e)'s side. So the pair presents FIRST, exactly as a lone BEFORE does, and a lone AFTER does not.
-      *>    Read back off the medium: the record is on line 001 for the pair, on line 003 for AFTER ADVANCING 2.
+      *>    The medium's line layout is the implementor's, so it is not read back.
       *>  • §2023:14.9.51.4 GR26a + §2023:13.18.34.4 GR7c 4: on a 4-line body from counter 1, the pair's advance of 4
       *>    leaves the counter past the page body, so the end-of-page condition occurs (GR27 b) transfers to
       *>    the AT END-OF-PAGE imperative) and the device is repositioned — EOP, then LINAGE-COUNTER 001.
@@ -34,92 +34,39 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRTF ASSIGN TO "wba-conf.prt".
-           SELECT PAIRF ASSIGN TO "wba-pair.prt".
-           SELECT AFTF ASSIGN TO "wba-aft.prt".
-           SELECT BACKF ASSIGN TO "wba-pair.prt"
-               ORGANIZATION IS LINE SEQUENTIAL.
-           SELECT BACK2F ASSIGN TO "wba-aft.prt"
-               ORGANIZATION IS LINE SEQUENTIAL.
            SELECT EOPF ASSIGN TO "wba-eop.prt".
        DATA DIVISION.
        FILE SECTION.
        FD PRTF LINAGE IS 20 LINES.
        01 P-REC PIC X(6).
-       FD PAIRF.
-       01 Q-REC PIC X(6).
-       FD AFTF.
-       01 A-REC PIC X(6).
-       FD BACKF.
-       01 R-REC PIC X(6).
-       FD BACK2F.
-       01 S-REC PIC X(6).
        FD EOPF LINAGE IS 4 LINES.
        01 E-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01 LC PIC 9(3).
-       01 ORD PIC 9(3).
-       01 HIT PIC 9(3).
-       01 EOF-FLAG PIC X VALUE "N".
+01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *>   ── ONE advance for the pair, and the two word orders (§2023:5.2.6.4 "in any order") ──
            OPEN OUTPUT PRTF.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "OPEN LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "OPEN LC=" LC-E.
            MOVE "AAA" TO P-REC.
            WRITE P-REC BEFORE AFTER ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "PAIR LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "PAIR LC=" LC-E.
            MOVE "BBB" TO P-REC.
            WRITE P-REC AFTER BEFORE ADVANCING 2 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "REVERSED LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "REVERSED LC=" LC-E.
            MOVE "CCC" TO P-REC.
            WRITE P-REC BEFORE ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "BEFORE-ONLY LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "BEFORE-ONLY LC=" LC-E.
            CLOSE PRTF.
-      *>   ── GR25 e)/f): the PAIR presents first, a lone AFTER does not ──
-           OPEN OUTPUT PAIRF.
-           MOVE "DDD" TO Q-REC.
-           WRITE Q-REC BEFORE AFTER ADVANCING 2 LINES.
-           CLOSE PAIRF.
-           OPEN OUTPUT AFTF.
-           MOVE "DDD" TO A-REC.
-           WRITE A-REC AFTER ADVANCING 2 LINES.
-           CLOSE AFTF.
-           MOVE 0 TO ORD.
-           MOVE 0 TO HIT.
-           MOVE "N" TO EOF-FLAG.
-           OPEN INPUT BACKF.
-           PERFORM UNTIL HIT > 0 OR EOF-FLAG = "Y"
-               READ BACKF
-                   AT END MOVE "Y" TO EOF-FLAG
-                   NOT AT END
-                       ADD 1 TO ORD
-                       IF R-REC NOT = SPACES
-                           MOVE ORD TO HIT
-                       END-IF
-               END-READ
-           END-PERFORM.
-           CLOSE BACKF.
-           DISPLAY "PAIR ON LINE=" HIT.
-           MOVE 0 TO ORD.
-           MOVE 0 TO HIT.
-           MOVE "N" TO EOF-FLAG.
-           OPEN INPUT BACK2F.
-           PERFORM UNTIL HIT > 0 OR EOF-FLAG = "Y"
-               READ BACK2F
-                   AT END MOVE "Y" TO EOF-FLAG
-                   NOT AT END
-                       ADD 1 TO ORD
-                       IF S-REC NOT = SPACES
-                           MOVE ORD TO HIT
-                       END-IF
-               END-READ
-           END-PERFORM.
-           CLOSE BACK2F.
-           DISPLAY "AFTER ON LINE=" HIT.
       *>   ── GR26 a) / GR27 b): the pair's one advance can raise end-of-page ──
            OPEN OUTPUT EOPF.
            MOVE "EEE" TO E-REC.
@@ -128,6 +75,7 @@
                NOT AT END-OF-PAGE DISPLAY "NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF EOPF TO LC.
-           DISPLAY "EOP LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "EOP LC=" LC-E.
            CLOSE EOPF.
            STOP RUN.

@@ -2,8 +2,8 @@
 *> id: pb167_sdidi_exponentiation
 *> rules: [GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, RV-15.4.1-3]
 *> accept: {from: 2023}
+*> requires: [A.3-1, A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB167 - owner decision D-C (2026-08-30): FUND the SDIDI exponentiation development.
       *> 8.8.1.5.4 r2e leaves the equivalent arithmetic expression for a non-integer exponent to the
@@ -50,6 +50,16 @@
        01 N2  PIC S9V9(15).
        01 DLT PIC 9V9(4).
        01 U1  PIC 9V9(13).
+01  R10-E PIC Z9.9999999999999999999999999.
+01  R2-E PIC Z9.9999999999999999999999999.
+01  Q1-E PIC Z9.99999999999999999999.
+01  Q2-E PIC Z9.99999999999999999999.
+01  Q3-E PIC Z9.99999999999999999999.
+01  Q4-E PIC Z9.99999999999999999999.
+01  N1-E PIC +9.999999999999999.
+01  N2-E PIC +9.999999999999999.
+01  DLT-E PIC Z9.9999.
+01  U1-E PIC Z9.9999999999999.
        PROCEDURE DIVISION.
       *> r2e at 1/2 IS FUNCTION SQRT - the identity, in both directions, and against EXP10 (15.35.4 r1:
       *> EXP10's equivalent arithmetic expression is (10 ** argument-1)).
@@ -69,25 +79,33 @@
            IF 2 ** -0.5 = 1 / FUNCTION SQRT(2)
              DISPLAY "RECIP =EQ" ELSE DISPLAY "RECIP =NE" END-IF.
            COMPUTE R10 = 10 ** 0.5.
-           DISPLAY "R10   =" R10.
+           MOVE R10 TO R10-E
+           DISPLAY "R10   =" R10-E.
            COMPUTE R2 = 2 ** 0.5.
-           DISPLAY "R2    =" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "R2    =" R2-E.
       *> The general r2e development.
            COMPUTE Q1 = 2 ** 0.25.
-           DISPLAY "Q1    =" Q1.
+           MOVE Q1 TO Q1-E
+           DISPLAY "Q1    =" Q1-E.
            COMPUTE Q2 = 7 ** 0.125.
-           DISPLAY "Q2    =" Q2.
+           MOVE Q2 TO Q2-E
+           DISPLAY "Q2    =" Q2-E.
            COMPUTE Q3 = 0.5 ** 0.75.
-           DISPLAY "Q3    =" Q3.
+           MOVE Q3 TO Q3-E
+           DISPLAY "Q3    =" Q3-E.
            COMPUTE Q4 = 2 ** -0.5.
-           DISPLAY "Q4    =" Q4.
+           MOVE Q4 TO Q4-E
+           DISPLAY "Q4    =" Q4-E.
       *> The past-loop-bound INTEGER escape is the SAME r2e development (it used to be a second, different
       *> binary64 one).  A negative base keeps the sign its exponent's exact PARITY gives it - the old log
       *> decomposition took log10|b| and never restored it, so the odd case answered POSITIVE.
            COMPUTE N1 = (-1.0000001) ** 600001.
-           DISPLAY "ODD   =" N1.
+           MOVE N1 TO N1-E
+           DISPLAY "ODD   =" N1-E.
            COMPUTE N2 = (-1.0000001) ** 600002.
-           DISPLAY "EVEN  =" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "EVEN  =" N2-E.
       *> 8.8.1.5.4 r3 IS THE SAME CONSTRUCTION FOR EVERY NEGATIVE EXPONENT, not only -1/2 (kb/Work
       *> PB266).  r3's reciprocal used to be spelled in two of the four arms, so the general non-integer
       *> arm and the past-loop-bound integer escape carried the SIGN INSIDE the exp argument and answered
@@ -107,12 +125,14 @@
       *> values is EXACT, so an ordinary cancellation lifted the 34th digit into a DISPLAY.  This line
       *> printed 05000 before the fix (a gap of 5E-34) and prints 00000 after it.
            COMPUTE DLT = (2 ** -0.25 - 1 / (2 ** 0.25)) * 10 ** 33.
-           DISPLAY "R3DLT =" DLT.
+           MOVE DLT TO DLT-E
+           DISPLAY "R3DLT =" DLT-E.
       *> The NEAR-UNIT logarithm band (kb/Work PB269) and the escape's exponent (kb/Work PB267), in one
       *> line.  1 + 10**-33 is the closest SDIDI value to one; the ln reduction's three square roots used
       *> to cancel the whole of b-1 into their own rounding and return ln b = 0, and the escape used to
       *> replace an exponent past the long range with 9223372036854775807 - so this answered a flat
       *> 1.0000000000000.  The value is exp(10**20 x ln(1 + 10**-33)) = 1.0000000000001000000000000005.
            COMPUTE U1 = 1.000000000000000000000000000000001E+0 ** 1.0E+20.
-           DISPLAY "NEARU =" U1.
+           MOVE U1 TO U1-E
+           DISPLAY "NEARU =" U1-E.
            STOP RUN.

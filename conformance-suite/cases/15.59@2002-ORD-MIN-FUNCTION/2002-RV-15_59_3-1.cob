@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ORD-MIN(5 9 1 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION ORD-MIN(8 6 9).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

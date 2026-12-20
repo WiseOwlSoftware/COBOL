@@ -3,8 +3,8 @@
 *> rules: [GR-8.8.1.5.4-2, RV-15.4.1-3, RV-15.4.1-L2.1, RV-15.4.1-L2.2,
 *>    FMT-15.27.2, FMT-15.35.2]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R18 (ledger F15/F19) - EXP / EXP10 / E / PI under ARITHMETIC IS STANDARD-DECIMAL.
       *> Derived from ISO/IEC 1989:2023:
@@ -38,6 +38,11 @@
        01 R25  PIC 9(25).
        01 P09  PIC 9V9(9).
        01 P17  PIC 9V9(17).
+01  R25-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  E30-E PIC 9.999999999999999999999999999999.
+01  PI30-E PIC 9.999999999999999999999999999999.
+01  P09-E PIC 9.999999999.
+01  P17-E PIC 9.99999999999999999.
        PROCEDURE DIVISION.
            IF FUNCTION EXP(2) = FUNCTION E ** 2
              DISPLAY "EXP-EAE=EQ"
@@ -45,13 +50,18 @@
              DISPLAY "EXP-EAE=NE"
            END-IF.
            COMPUTE R25 = FUNCTION EXP10(23).
-           DISPLAY "E23=" R25.
+           MOVE R25 TO R25-E
+           DISPLAY "E23=" R25-E.
            COMPUTE E30 = FUNCTION E.
-           DISPLAY "E=" E30.
+           MOVE E30 TO E30-E
+           DISPLAY "E=" E30-E.
            COMPUTE PI30 = FUNCTION PI.
-           DISPLAY "PI=" PI30.
+           MOVE PI30 TO PI30-E
+           DISPLAY "PI=" PI30-E.
            COMPUTE P09 = FUNCTION EXP10(0.5).
            COMPUTE P17 = FUNCTION EXP10(0.5).
-           DISPLAY "P09=" P09.
-           DISPLAY "P17=" P17.
+           MOVE P09 TO P09-E
+           DISPLAY "P09=" P09-E.
+           MOVE P17 TO P17-E
+           DISPLAY "P17=" P17-E.
            STOP RUN.

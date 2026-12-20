@@ -2,6 +2,7 @@
 *> id: pb60_numval_standard_decimal
 *> rules: [RV-15.4.1-L2.2, AR-15.67.3-4, RV-15.67.4-1, RV-15.69.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

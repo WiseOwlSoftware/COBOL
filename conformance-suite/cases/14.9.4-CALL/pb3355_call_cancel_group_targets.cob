@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-1, SR-14.9.5.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3355 - the LEGAL side of ISO 14.9.4.3 SR1 and 14.9.5.3 SR1 ("Identifier-1 shall be defined as an
       *> alphanumeric ... data item", cite.py --check 14.9.5.3 "Identifier-1 shall be defined as an alphanumeric or
@@ -35,10 +34,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ACTIVATIONS PIC 9 VALUE 0.
+01  ACTIVATIONS-E PIC X.
        PROCEDURE DIVISION.
        P.
            ADD 1 TO ACTIVATIONS
-           DISPLAY "COUNT=" ACTIVATIONS
+           MOVE ACTIVATIONS TO ACTIVATIONS-E
+           DISPLAY "COUNT=" ACTIVATIONS-E
            GOBACK.
        END PROGRAM PB3355CT.
        END PROGRAM PB3355GRP.

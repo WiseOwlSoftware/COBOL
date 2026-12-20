@@ -2,6 +2,7 @@
 *> id: pb3544_item8_rollback_under_recursive_element_unchecked
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-8, GR-12.4.6.3.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

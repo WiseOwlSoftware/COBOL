@@ -2,9 +2,11 @@
 *> id: l1_usage_packed_decimal_storage
 *> rules: [DOC-A.1-215]
 *> accept: {from: 2023}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: PACKED-DECIMAL byte layout, sign nibbles and alignment are implementor-specified (§2023:13.18.60.4 GR11).
       *> ISO §2023:13.18.60.4 GR11 — USAGE PACKED-DECIMAL: computer storage allocation, alignment
       *> and representation of data (Annex A.1 item 215; docs/CONFORMANCE.md DOC-A.1-215).
       *>

@@ -2,8 +2,8 @@
 *> id: pb145_round_prohib
 *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-2]
 *> accept: {from: 2023}
+*> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free
-*> portable: unverified
 *>---
       >>TURN EC-SIZE-TRUNCATION EC-SIZE-UNDERFLOW CHECKING ON
        IDENTIFICATION DIVISION.

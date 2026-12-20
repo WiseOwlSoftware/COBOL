@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: the source breaks the syntax rule, so compiling and running it is the implementor's choice (§2023:7.3.25.3 SR5).
       *> ISO §2023:7.3.25.3 SR5, whole: "A TURN directive shall not be specified within an exception processing
       *> PERFORM statement." Owner decision D20 (2026-07-19) settles the treatment: a FLAT ban — the whole
       *> statement, imperative-statement-1 included — reported as a SUPPRESSIBLE conformance warning

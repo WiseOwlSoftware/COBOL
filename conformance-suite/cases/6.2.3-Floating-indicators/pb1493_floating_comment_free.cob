@@ -3,7 +3,6 @@
 *> rules: [SR-6.2.3.2-1, GR-6.5-2, GR-6.5-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 >>SOURCE FORMAT FREE
 *> kb/Work PB1493 - free form: a comment line between PIC and its

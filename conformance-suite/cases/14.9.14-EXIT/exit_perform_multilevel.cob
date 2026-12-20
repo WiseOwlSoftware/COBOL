@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-5]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA31 (CONFORMANCE-FIX-QUEUE): EXIT PERFORM (no CYCLE) inside a multi-level inline PERFORM VARYING
       *> leaves the WHOLE PERFORM (every AFTER level), ISO 14.9.14.4 GR5a. A multi-level VARYING lowers to
@@ -15,6 +14,8 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9.
        01 B PIC 9.
+01  A-E PIC X.
+01  B-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
@@ -22,7 +23,9 @@
                IF A = 2 AND B = 2
                    EXIT PERFORM
                END-IF
-               DISPLAY A B
+               MOVE A TO A-E
+               MOVE B TO B-E
+               DISPLAY A-E B-E
            END-PERFORM
            DISPLAY "DONE"
            STOP RUN.

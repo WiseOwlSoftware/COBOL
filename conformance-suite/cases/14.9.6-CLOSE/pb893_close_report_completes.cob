@@ -39,6 +39,7 @@
        01 WS-OS PIC XX.
        01 WS-SRC PIC 99 VALUE 7.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        REPORT SECTION.
        RD R-1
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
@@ -50,7 +51,8 @@
            USE AFTER EXCEPTION CONDITION EC-REPORT-NOT-TERMINATED.
        D-P.
            ADD 1 TO N
-           DISPLAY "DECL " N " ST=" WS-ST " OS=" WS-OS
+           MOVE N TO N-E
+           DISPLAY "DECL " N-E " ST=" WS-ST " OS=" WS-OS
            IF N = 1
               RESUME AT P2
            END-IF

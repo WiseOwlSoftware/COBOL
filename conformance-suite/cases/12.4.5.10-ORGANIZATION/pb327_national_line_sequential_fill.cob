@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: national bytes in a line sequential file and
+      *> their byte image are implementor-defined (§2023:12.4.5.10.3
+      *> GR2).
       *> kb/Work PB327 - 14.9.30.4 GR15's NATIONAL SPACE FILL. "For a
       *> line sequential file, if the number of bytes in the record
       *> that is read is less than the minimum size specified by the

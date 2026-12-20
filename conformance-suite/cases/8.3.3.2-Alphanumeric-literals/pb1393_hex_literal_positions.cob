@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1393_hex_literal_positions
-      *> rules: [SR-8.3.3.2.3-6, SR-8.3.3.5.3-5, DOC-A.1-9]
+      *> rules: [SR-8.3.3.2.3-6, SR-8.3.3.5.3-5, DOC-A.1-9,
+      *>    2002-SR-8.3.1.2.1.2-6]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -31,12 +32,15 @@
        01 L PIC 9(4).
        01 W PIC X(4).
        01 V PIC X(4) VALUE ALL "A" & X"42".
+       01  L-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE LENGTH(X"4142") TO L.
-           DISPLAY "X=" L.
+           MOVE L TO L-E
+           DISPLAY "X=" L-E.
            MOVE LENGTH(NX"00410042") TO L.
-           DISPLAY "NX=" L.
+           MOVE L TO L-E
+           DISPLAY "NX=" L-E.
            MOVE "Z" & X"41" TO W.
            DISPLAY "C=[" W "]".
            DISPLAY "V=[" V "]".

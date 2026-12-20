@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB8 - REFERENCE-MODIFYING A FUNCTION RESULT (ISO 8.4.3.3.3 SR2).
       *> 8.4.3.1.2 Format 3 composes an identifier from `identifier-1 reference-modifier-1`, and SR2 admits a
@@ -35,6 +34,7 @@
        01 W   PIC X(8).
        01 L   PIC 9(3).
        01 IX  PIC 9(2) VALUE 2.
+01  L-E PIC ZZ9.
        PROCEDURE DIVISION.
       *> 1 - FUNCTION keyword, argument list, then a ref-mod. 15.97.3 r1: UPPER-CASE("abcdefgh") is
       *> "ABCDEFGH"; 8.4.3.3.4 item 5b/5c: (2:3) is the 3 positions from position 2 = "BCD".
@@ -50,15 +50,18 @@
       *> when the function's definition PERMITS arguments; CURRENT-DATE (15.21.2) permits none, so this '('
       *> is the reference modifier. Length is structural: 15.21.3 = 21 positions, so (1:8) is 8.
            COMPUTE L = FUNCTION LENGTH(FUNCTION CURRENT-DATE (1:8))
-           DISPLAY "3=" L
+           MOVE L TO L-E
+           DISPLAY "3=" L-E
 
       *> 4 - the D.14.3.6 shape: the same zero-argument ref-mod with FUNCTION omitted, nested as an argument.
            COMPUTE L = FUNCTION LENGTH(CURRENT-DATE (1:8))
-           DISPLAY "4=" L
+           MOVE L TO L-E
+           DISPLAY "4=" L-E
 
       *> 5 - the OMITTED length, "to the end" (8.4.3.3.4 item 5c): 21 - 5 + 1 = 17.
            COMPUTE L = FUNCTION LENGTH(FUNCTION CURRENT-DATE (5:))
-           DISPLAY "5=" L
+           MOVE L TO L-E
+           DISPLAY "5=" L-E
 
       *> 6 - a ref-modified result used as an ARGUMENT to another function (8.4.3.2.3 SR8 admits an
       *> identifier, and Format 3 makes a ref-modified function-identifier one).

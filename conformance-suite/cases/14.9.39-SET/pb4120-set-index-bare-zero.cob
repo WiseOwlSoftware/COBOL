@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.39.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4120 (and PB4172) - ISO 14.9.39.2 Format 1 sets an
       *> index-name TO arithmetic-expression-1 and Format 2 UP BY or

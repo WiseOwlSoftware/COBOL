@@ -3,7 +3,6 @@
 *> rules: [RV-15.84.4-4, FMT-15.84.2, AR-15.84.3-1]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> Fix-queue PB52: illegal intrinsic arguments that were decidable at BIND
       *> and reported at RUN TIME instead - the wrong-STAGE family, never a wrong
@@ -28,39 +27,52 @@
        01 N  PIC 9(6)V99.
        01 NI PIC 9(4)V99 VALUE 4.
        01 A  PIC X(5) VALUE "ABCDE".
+01  N-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
        MAIN.
       *> 1-2 - the numeric family, whose class rule is now screened at bind.
       *> A conforming argument is untouched: SQRT(4) = 2, SIGN(-3) = -1.
            COMPUTE N = FUNCTION SQRT(NI).
-           DISPLAY "1=" N.
+           MOVE N TO N-E
+           DISPLAY "1=" N-E.
            COMPUTE N = FUNCTION SQRT(4).
-           DISPLAY "2=" N.
+           MOVE N TO N-E
+           DISPLAY "2=" N-E.
       *> 3-4 - a LITERAL argument of an admitted class.
            COMPUTE N = FUNCTION LENGTH("ABC").
-           DISPLAY "3=" N.
+           MOVE N TO N-E
+           DISPLAY "3=" N-E.
            COMPUTE N = FUNCTION BYTE-LENGTH("ABC").
-           DISPLAY "4=" N.
+           MOVE N TO N-E
+           DISPLAY "4=" N-E.
       *> 5-6 - a DATA ITEM of any class, INCLUDING numeric: r1 admits it in as
       *> many words, and this is what a class screen would have broken.
            COMPUTE N = FUNCTION LENGTH(NI).
-           DISPLAY "5=" N.
+           MOVE N TO N-E
+           DISPLAY "5=" N-E.
            COMPUTE N = FUNCTION BYTE-LENGTH(A).
-           DISPLAY "6=" N.
+           MOVE N TO N-E
+           DISPLAY "6=" N-E.
       *> 7-8 - a FIGURATIVE constant, legal in both (8.3.3.6.4 GR1 makes it an
       *> alphanumeric character value; GR3b gives it length one). This is PB25's
       *> and PB48's result and must not regress.
            COMPUTE N = FUNCTION LENGTH(SPACE).
-           DISPLAY "7=" N.
+           MOVE N TO N-E
+           DISPLAY "7=" N-E.
            COMPUTE N = FUNCTION BYTE-LENGTH(SPACE).
-           DISPLAY "8=" N.
+           MOVE N TO N-E
+           DISPLAY "8=" N-E.
       *> 9-11 - THE ASYMMETRY. A boolean literal is admitted by 15.50.3 r1 and
       *> not by 15.14.3 r1; the national pair shows the byte-vs-character axis
-      *> (D-N1: two bytes per national position).
+      *> (13.18.60.4 GR8: national characters are of a uniform size whose byte count is the implementor's,
+      *> so leg 11 reads the byte length of N"AB" in units of the byte length of N"A").
            COMPUTE N = FUNCTION LENGTH(B"101").
-           DISPLAY "9=" N.
+           MOVE N TO N-E
+           DISPLAY "9=" N-E.
            COMPUTE N = FUNCTION LENGTH(N"AB").
-           DISPLAY "10=" N.
-           COMPUTE N = FUNCTION BYTE-LENGTH(N"AB").
-           DISPLAY "11=" N.
+           MOVE N TO N-E
+           DISPLAY "10=" N-E.
+           COMPUTE N = FUNCTION BYTE-LENGTH(N"AB") / FUNCTION BYTE-LENGTH(N"A").
+           MOVE N TO N-E
+           DISPLAY "11=" N-E.
            STOP RUN.

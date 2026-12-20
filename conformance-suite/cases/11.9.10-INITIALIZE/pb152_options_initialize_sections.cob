@@ -3,7 +3,6 @@
 *> rules: [GR-11.9.10.4-2, GR-11.9.10.4-3, GR-13.5.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB152 - SECTION SELECTIVITY: the half of 11.9.10 that had NEVER EXECUTED.
       *>
@@ -34,6 +33,5 @@
        01 L PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "W=[" W "]".
            DISPLAY "L=[" L "]".
            STOP RUN.

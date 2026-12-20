@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: l1c16_io_section_paragraphs
-      *> rules: [FMT-12.4.2]
+      *> rules: [FMT-12.4.2, 2002-FMT-12.3.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.2 General format — both paragraphs of the
       *>   input-output section are optional

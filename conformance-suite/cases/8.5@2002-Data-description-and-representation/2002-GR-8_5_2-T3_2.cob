@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.2-T3.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.2 Table 3 row 2 (Data description and
       *> representation). An output test: the program must translate and

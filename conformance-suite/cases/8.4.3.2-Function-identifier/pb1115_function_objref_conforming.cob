@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.2.3-13, GR-14.8.2.3.2-1, GR-14.8.2.3.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1115 - a user-defined function's object-reference
       *> arguments meet ISO 14.8.2.3.2 (8.4.3.2.3 SR13 imports it), and a

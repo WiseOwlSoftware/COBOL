@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: invalid PICTURE character 'N'", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.3 SR12"}

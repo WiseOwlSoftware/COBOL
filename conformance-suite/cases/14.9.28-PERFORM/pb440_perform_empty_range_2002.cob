@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb440_perform_empty_range_2002
-*> rules: [GR-14.9.28.4-4, GR-14.9.28.4-8, GR-14.9.28.4-9,
-*>    GR-14.9.28.4-13]
+*> rules: [GR-14.9.28.4-4, GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13, 2002-GR-14.8.27.3-6]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

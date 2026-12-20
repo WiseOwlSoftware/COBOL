@@ -2,6 +2,7 @@
       *> id: pb4196-contained-data-item-nearer-than-global-report-entry
       *> rules: [GR-8.4.6.2.1-3, SR-13.8.6.2.3-1]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB4196, the counterpart of pb4196-contained-reference-nearer-report-entry-hides-global-data-item. OUTERP

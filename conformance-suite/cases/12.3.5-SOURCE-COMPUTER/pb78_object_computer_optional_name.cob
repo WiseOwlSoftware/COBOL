@@ -5,7 +5,6 @@
 *>    FMT-12.3.6.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB78 - ISO 12.3.6.2: OBJECT-COMPUTER. [computer-name-1] [ | CHARACTER CLASSIFICATION ... | PROGRAM COLLATING
       *> SEQUENCE ... | ] . - computer-name-1 is OPTIONAL and the clauses may follow the paragraph's period directly

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.49.4-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB366A.

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB133 wave C2b - ISO 14.8.2.1 via 14.9.4.4 GR3d: a dynamic Format-1 CALL supplying one
       *> argument against two REQUIRED formals raises EC-PROGRAM-ARG-MISMATCH at activation - but ONLY

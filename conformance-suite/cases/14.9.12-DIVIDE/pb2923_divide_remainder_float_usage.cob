@@ -2,9 +2,11 @@
 *> id: pb2923_divide_remainder_float_usage
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: DIVIDE REMAINDER into FLOAT-LONG/FLOAT-SHORT: their digits, decimal point and binary format are implementor-defined (§2023:13.18.60.4 GR21).
       *> PB2923 - DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 WHEN IDENTIFIER-3 IS A BINARY
       *> FLOATING-POINT ITEM (FLOAT-LONG, FLOAT-SHORT). Native arithmetic.
       *>

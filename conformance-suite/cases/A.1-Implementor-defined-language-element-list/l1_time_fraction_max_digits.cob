@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: an 18-digit seconds fraction exceeds the guaranteed nine; the maximum is the implementor's (§2023:15.3.3.2 p3).
       *> ISO §2023:15.3.3.2 — common time formats with fractional seconds: the implementor-defined
       *> MAXIMUM number of digit positions in the decimal fraction of the seconds subfield, and
       *> the standard's floor on it (Annex A.1 item 202; docs/CONFORMANCE.md DOC-A.1-202).

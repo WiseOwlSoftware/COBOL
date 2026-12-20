@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> constructs: [format-clause-2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 13.18.24.4 GR5 (ISO/IEC 1989:2002 13.16.22.3 GR5): "If BIT is specified, data items described with class boolean and usage bit
 *> are selected for formatting." Two usage bit items share a byte (8.5.1.6.3); both come back with their bits, and the data item of another class

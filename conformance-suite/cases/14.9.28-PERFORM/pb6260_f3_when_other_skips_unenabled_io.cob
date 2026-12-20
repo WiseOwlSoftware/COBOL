@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6260 - an input-output condition whose checking is NOT enabled is never offered to the WHEN
       *> phrases of an exception-checking PERFORM, WHEN OTHER included; it reaches only the USE declaratives.

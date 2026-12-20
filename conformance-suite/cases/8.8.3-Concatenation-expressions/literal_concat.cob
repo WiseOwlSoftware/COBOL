@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: literal_concat
-      *> rules: [GR-8.8.3.3-2, FMT-8.8.3.1]
+      *> rules: [GR-8.8.3.3-2, FMT-8.8.3.1, 2002-GR-8.8.3.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

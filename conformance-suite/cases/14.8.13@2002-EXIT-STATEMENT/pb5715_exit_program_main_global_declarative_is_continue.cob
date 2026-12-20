@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR5 - in a program not under the control of a
       *>   calling runtime element EXIT PROGRAM is treated as CONTINUE and

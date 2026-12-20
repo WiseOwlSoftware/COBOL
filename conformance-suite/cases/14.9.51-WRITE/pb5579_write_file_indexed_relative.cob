@@ -2,8 +2,8 @@
 *> id: pb5579_write_file_indexed_relative
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, GR-14.9.51.4-8]
 *> accept: {from: 2002}
+*> requires: [A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - WRITE FILE file-name-1 FROM ... on an INDEXED and a RELATIVE file, the printed Format 2
 *> (random) of §2002:14.8.47.1 and §2023:14.9.51.2, which carries the same `{ record-name-1 | FILE file-name-1 }`

@@ -2,8 +2,8 @@
       *> id: pb326_flow_report_unconditional
       *> rules: [GR-14.9.49.4-10]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.4 GR10: "If a GENERATE, INITIATE, or TERMINATE statement is executed within the range of
       *> a declarative procedure whose USE statement contains the BEFORE REPORTING phrase, the EC-FLOW-REPORT
@@ -51,6 +51,7 @@
        FD RPT REPORT IS R-F85.
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-F85 PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -78,5 +79,6 @@
            GENERATE DET-1.
            TERMINATE R-F85.
            CLOSE RPT.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

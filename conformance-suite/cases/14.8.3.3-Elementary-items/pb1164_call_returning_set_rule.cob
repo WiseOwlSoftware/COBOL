@@ -3,7 +3,6 @@
 *> rules: [GR-14.8.3.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.8.3.3 rule 1: "If the returning item in the activated element is not described with an
       *> ACTIVE-CLASS phrase, the conformance rules are the same as if a SET statement were performed in the

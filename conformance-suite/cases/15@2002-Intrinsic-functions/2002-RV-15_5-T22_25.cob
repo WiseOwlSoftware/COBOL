@@ -16,10 +16,14 @@
        WORKING-STORAGE SECTION.
        01  W-RES  PIC 9(3).
        01  W-ONE  PIC 9.
+       01  W-RES-E PIC ZZ9.
+       01  W-ONE-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-RES ROUNDED = FUNCTION EXP10(2)
-           DISPLAY W-RES
+           MOVE W-RES TO W-RES-E
+           DISPLAY W-RES-E
            COMPUTE W-ONE ROUNDED = FUNCTION EXP10(0)
-           DISPLAY W-ONE
+           MOVE W-ONE TO W-ONE-E
+           DISPLAY W-ONE-E
            STOP RUN.

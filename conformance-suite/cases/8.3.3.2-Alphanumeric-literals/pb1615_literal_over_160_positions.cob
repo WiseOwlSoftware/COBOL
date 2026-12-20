@@ -4,7 +4,6 @@
       *> constructs: [literal-length-8191-2014]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1615 - 8.3.3.2.3 1): "The length of an alphanumeric
       *> literal, excluding the separators that delimit the literal,

@@ -3,7 +3,6 @@
 *> rules: [RV-15.76.4-1, RV-15.88.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB252 — the exact Int128 carrier must never WRAP. §2023:14.7.5 rule 5 makes an arithmetic
       *> operation that takes the intermediate outside the implementor's checked range the SIZE ERROR

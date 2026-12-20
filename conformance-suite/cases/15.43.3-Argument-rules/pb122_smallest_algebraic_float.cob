@@ -3,6 +3,7 @@
 *> rules: [AR-15.43.3-2, AR-15.83.3-4, RV-15.83.4-1, RV-15.83.4-2,
 *>    DOC-A.1-180]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

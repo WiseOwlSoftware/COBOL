@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.61.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.3 GR3 - "In the linkage section, VALUE clauses
       *> take effect only

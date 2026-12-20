@@ -2,8 +2,8 @@
       *> id: pb5079-page-footing-relative-first-line-legal
       *> rules: [SR-13.18.35.3-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.15.3 SR9: "The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an
       *> absolute LINE NUMBER clause." (cite.py: OK). FOOT is a page footing whose only LINE clause is LINE NUMBER IS PLUS 1. COBOL-2002

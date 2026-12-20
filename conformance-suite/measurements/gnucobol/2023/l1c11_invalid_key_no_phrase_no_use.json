@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 9.1.14-Invalid-key-condition", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.35.4 GR23"}

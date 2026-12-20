@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-5, GR-14.9.20.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> INITIALIZE of a program-pointer item executes an implicit SET ... TO the predefined address NULL,
       *> not a MOVE (§2002:14.8.19.3 GR4 and GR6). The item first receives the address of INITSUB through

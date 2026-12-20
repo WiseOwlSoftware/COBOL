@@ -4,7 +4,6 @@
       *> files: [PB5848TX.cpy]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of the refusals of PB5848: PB5848TX is no reserved
       *> word, so COPY PB5848TX is legal and TXT, described by the

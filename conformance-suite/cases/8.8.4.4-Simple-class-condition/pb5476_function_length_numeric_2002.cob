@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.4.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5476 - the positive half of pb5476-function-length-numeric-at-85.
       *> §2023:8.8.4.4.3 SR8: "If the NUMERIC phrase is specified, identifier-1 shall reference

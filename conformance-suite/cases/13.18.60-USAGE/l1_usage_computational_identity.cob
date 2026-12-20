@@ -2,6 +2,7 @@
 *> id: l1_usage_computational_identity
 *> rules: [GR-13.18.60.4-6]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---

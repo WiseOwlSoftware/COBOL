@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.5.13.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 12.4.5.13.2 prints the RELATIVE KEY clause as
       *>   a clause of its own, and no rule ties it to the ACCESS MODE

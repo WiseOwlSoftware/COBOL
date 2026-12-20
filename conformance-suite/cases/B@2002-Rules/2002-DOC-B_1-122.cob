@@ -3,7 +3,6 @@
       *> rules: [2002-DOC-B.1-122]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:B.1 (Record locks (maximum number allowed for a file
       *> connector or run unit)). An output test: the program must

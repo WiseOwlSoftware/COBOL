@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4729 (review round 1, R1-7): a native sum or difference of operands whose PICTURE digit bounds are known, and whose
       *> alignment to the common scale needs more than 38 digits, is exact.
@@ -31,13 +30,19 @@
        01 R2 PIC 9(9).
        01 R3 PIC 9(9)V99.
        01 R1 PIC S9(15)V9(10).
+       01  R2-E PIC ZZZZZZZZ9.
+       01  R3-E PIC ZZZZZZZZ9.99.
+       01  R1-E PIC +999999999999999.9999999999.
        PROCEDURE DIVISION.
            COMPUTE R2 = D + F
-           DISPLAY "S1 " R2
+           MOVE R2 TO R2-E
+           DISPLAY "S1 " R2-E
            COMPUTE R3 = D - F
-           DISPLAY "S2 " R3
+           MOVE R3 TO R3-E
+           DISPLAY "S2 " R3-E
            COMPUTE R1 = (D * E) + (E / H)
-           DISPLAY "S3 " R1
+           MOVE R1 TO R1-E
+           DISPLAY "S3 " R1-E
            IF D + F > D DISPLAY "S4 TRUE" ELSE DISPLAY "S4 FALSE" END-IF
            STOP RUN.
        END PROGRAM PB4729ADD.

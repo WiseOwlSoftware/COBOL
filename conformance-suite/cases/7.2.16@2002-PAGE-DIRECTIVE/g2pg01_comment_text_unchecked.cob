@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.16.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.16.2 SR2 - "Comment-text-1 is not checked
       *>   syntactically." Each >>PAGE below carries comment-text-1

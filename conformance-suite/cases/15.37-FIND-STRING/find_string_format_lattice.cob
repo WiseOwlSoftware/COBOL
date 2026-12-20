@@ -3,7 +3,6 @@
 *> rules: [FMT-15.37.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.2 general format — the COMPLETE lattice of the format's three optional elements.
       *> The format is: FUNCTION FIND-STRING argument-1 argument-2 [LAST] [[START AFTER] argument-3]
@@ -36,39 +35,52 @@
        01 H PIC X(12) VALUE "XYxyXYxyXYxy".
        01 N PIC X(2)  VALUE "xy".
        01 P PIC 9(4).
+01  P-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ── no LAST, no argument-3 ──────────────────────────────────────────────────────────────────
            MOVE FUNCTION FIND-STRING(H N) TO P.
-           DISPLAY "S01=" P.
+           MOVE P TO P-E
+           DISPLAY "S01=" P-E.
            MOVE FUNCTION FIND-STRING(H N ANYCASE) TO P.
-           DISPLAY "S02=" P.
+           MOVE P TO P-E
+           DISPLAY "S02=" P-E.
       *> ── no LAST, argument-3 written BARE ────────────────────────────────────────────────────────
            MOVE FUNCTION FIND-STRING(H N 1) TO P.
-           DISPLAY "S03=" P.
+           MOVE P TO P-E
+           DISPLAY "S03=" P-E.
            MOVE FUNCTION FIND-STRING(H N 1 ANYCASE) TO P.
-           DISPLAY "S04=" P.
+           MOVE P TO P-E
+           DISPLAY "S04=" P-E.
       *> ── no LAST, argument-3 introduced by START AFTER ───────────────────────────────────────────
            MOVE FUNCTION FIND-STRING(H N START AFTER 1) TO P.
-           DISPLAY "S05=" P.
+           MOVE P TO P-E
+           DISPLAY "S05=" P-E.
            MOVE FUNCTION FIND-STRING(H N START AFTER 1 ANYCASE) TO P.
-           DISPLAY "S06=" P.
+           MOVE P TO P-E
+           DISPLAY "S06=" P-E.
       *> ── LAST, no argument-3 ─────────────────────────────────────────────────────────────────────
            MOVE FUNCTION FIND-STRING(H N LAST) TO P.
-           DISPLAY "S07=" P.
+           MOVE P TO P-E
+           DISPLAY "S07=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST ANYCASE) TO P.
-           DISPLAY "S08=" P.
+           MOVE P TO P-E
+           DISPLAY "S08=" P-E.
       *> ── LAST, argument-3 written BARE ───────────────────────────────────────────────────────────
            MOVE FUNCTION FIND-STRING(H N LAST 1) TO P.
-           DISPLAY "S09=" P.
+           MOVE P TO P-E
+           DISPLAY "S09=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST 1 ANYCASE) TO P.
-           DISPLAY "S10=" P.
+           MOVE P TO P-E
+           DISPLAY "S10=" P-E.
       *> ── LAST, argument-3 introduced by START AFTER — S12 is the MAXIMAL shape, every optional
       *> ── element of §2023:15.37.2 written at once, which no case exercised before.
            MOVE FUNCTION FIND-STRING(H N LAST START AFTER 1) TO P.
-           DISPLAY "S11=" P.
+           MOVE P TO P-E
+           DISPLAY "S11=" P-E.
            MOVE FUNCTION FIND-STRING(H N LAST START AFTER 1 ANYCASE)
                TO P.
-           DISPLAY "S12=" P.
+           MOVE P TO P-E
+           DISPLAY "S12=" P-E.
            STOP RUN.
        END PROGRAM L1FSFMT.

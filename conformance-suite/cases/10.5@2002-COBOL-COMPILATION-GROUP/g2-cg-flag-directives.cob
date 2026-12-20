@@ -35,10 +35,14 @@
        01 Y PIC 9
        >>FLAG-NATIVE-ARITHMETIC ON
            VALUE 2.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "X=" X
+           MOVE X TO X-E
+           DISPLAY "X=" X-E
        >>FLAG-85 ALL OFF
-           DISPLAY "Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "Y=" Y-E
        >>FLAG-NATIVE-ARITHMETIC OFF
            DISPLAY "OK"
            STOP RUN.

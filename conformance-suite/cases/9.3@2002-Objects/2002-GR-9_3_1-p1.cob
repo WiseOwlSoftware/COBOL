@@ -51,6 +51,7 @@
        01 A USAGE OBJECT REFERENCE CTR.
        01 B USAGE OBJECT REFERENCE CTR.
        01 X PIC 9.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            INVOKE CTR "NEW" RETURNING A.
            INVOKE CTR "NEW" RETURNING B.
@@ -59,8 +60,10 @@
            MOVE 2 TO X.
            INVOKE B "SETV" USING X.
            INVOKE A "GETV" RETURNING X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            INVOKE B "GETV" RETURNING X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            GOBACK.
        END PROGRAM MAIN.

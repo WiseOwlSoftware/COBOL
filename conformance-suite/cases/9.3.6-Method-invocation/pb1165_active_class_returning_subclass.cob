@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.6-L3.6, GR-14.8.3.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1165 -- an ACTIVE-CLASS returning item of an INHERITED
       *> method, invoked through the SUBCLASS, delivers into a receiver

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB490 - the SIMPLE INSERTION editing symbols are a SET, and every consumer of that
       *> set reads ONE definition. 13.18.40.5 rule 3: "the symbols 'B', '0', '/', ',' and, if literal=1

@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: an integer function moved to PIC X shows the
+      *> implementor's size for the returned value's temporary
+      *> (§2023:15.4.1).
       *> kb/Work PB5108: accepted from 2002 only. Its statements put a numeric or integer function where an identifier stands
       *> (a MOVE sender, a DISPLAY operand), which X3.23-1985 Amendment 1 admits only inside an arithmetic expression
       *> (IV 4.3.8.3.3 SR4); 2002 Annex F.2 item 60 removed that restriction.

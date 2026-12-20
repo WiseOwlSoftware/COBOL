@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 W PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER (N) TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINP.

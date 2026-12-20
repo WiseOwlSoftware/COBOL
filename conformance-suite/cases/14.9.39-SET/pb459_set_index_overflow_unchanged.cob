@@ -3,7 +3,14 @@
       *> rules: [GR-14.9.39.4-4, DOC-A.1-128]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: The expected 'BACK-TO=   1' assumes a signed
+      *> 64-bit index range, which is the implementor's choice. It also
+      *> assumes an out-of-range SET leaves the index unchanged, but at
+      *> 2002 the index value after such a SET is undefined. GnuCOBOL
+      *> refuses the 18-digit increment as exceeding its own limit of
+      *> 2147483647.
       *> kb/Work PB459 - the COBOL-85 leg of the index range rule, where there IS no exception-condition
       *> mechanism: no >>TURN directive, no EC-RANGE-INDEX, no declarative to reach. What remains is the OTHER
       *> half of ISO 13.18.38.4 GR2 / 14.9.39.4 GR4 a), which is not conditional on checking at all - "the

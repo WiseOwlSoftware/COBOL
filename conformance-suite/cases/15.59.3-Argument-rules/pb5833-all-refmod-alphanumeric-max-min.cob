@@ -3,7 +3,6 @@
       *> rules: [AR-15.59.3-2, AR-15.63.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5833. A reference-modified element under an ALL subscript is
       *> class and category alphanumeric: the reference-modifier "is applied to
@@ -21,6 +20,12 @@
       *> is then numeric against an alphanumeric literal (COBOL1627).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5833MAXMIN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ASC.
+       SPECIAL-NAMES.
+           ALPHABET ASC IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TV.

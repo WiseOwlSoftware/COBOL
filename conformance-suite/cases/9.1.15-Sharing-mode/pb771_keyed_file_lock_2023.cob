@@ -2,8 +2,8 @@
 *> id: pb771_keyed_file_lock_2023
 *> rules: [GR-9.1.15-1, GR-9.1.15-2, GR-9.1.15-3]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB771KEY.
@@ -169,6 +169,9 @@
        01 RX-KEY PIC 9(3) VALUE 0.
        01 NREL   PIC 9 VALUE 0.
        01 NIXD   PIC 9 VALUE 0.
+01  RB-KEY-E PIC ZZ9.
+01  NREL-E PIC X.
+01  NIXD-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT F-RS
            MOVE "AAAA" TO RS-REC
@@ -186,7 +189,8 @@
            DISPLAY "L1-B=" RB-ST
            MOVE "CCCC" TO RB-REC
            WRITE RB-REC
-           DISPLAY "L1-W=" RB-ST " L1-K=" RB-KEY
+           MOVE RB-KEY TO RB-KEY-E
+           DISPLAY "L1-W=" RB-ST " L1-K=" RB-KEY-E
            READ F-RA
            DISPLAY "L1-R2=" RA-REC " " RA-ST
            CLOSE F-RB
@@ -240,5 +244,7 @@
                ADD 1 TO NIXD
            END-PERFORM
            CLOSE F-IS
-           DISPLAY "NREL=" NREL " NIXD=" NIXD
+           MOVE NREL TO NREL-E
+           MOVE NIXD TO NIXD-E
+           DISPLAY "NREL=" NREL-E " NIXD=" NIXD-E
            STOP RUN.

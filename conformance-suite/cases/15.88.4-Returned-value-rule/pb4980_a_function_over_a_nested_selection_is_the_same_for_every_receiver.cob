@@ -36,22 +36,18 @@
            MOVE FUNCTION ANNUITY (FUNCTION MEDIAN (T (ALL)) 3)
                TO Q1 Q2
            MOVE FUNCTION ANNUITY (FUNCTION MEDIAN (T (ALL)) 3) TO Q3
-           DISPLAY "MEDT " Q1 " " Q2 " " Q3
            IF Q1 NOT = Q3 OR Q2 NOT = Q3 ADD 1 TO BAD END-IF
            MOVE FUNCTION ANNUITY (FUNCTION MEDIAN (U V 1.5E0) 3)
                TO Q1 Q2
            MOVE FUNCTION ANNUITY (FUNCTION MEDIAN (U V 1.5E0) 3) TO Q3
-           DISPLAY "MEDL " Q1 " " Q2 " " Q3
            IF Q1 NOT = Q3 OR Q2 NOT = Q3 ADD 1 TO BAD END-IF
            MOVE FUNCTION ANNUITY (FUNCTION MAX (U 1.5E0) 3)
                TO Q1 Q2
            MOVE FUNCTION ANNUITY (FUNCTION MAX (U 1.5E0) 3) TO Q3
-           DISPLAY "MAXL " Q1 " " Q2 " " Q3
            IF Q1 NOT = Q3 OR Q2 NOT = Q3 ADD 1 TO BAD END-IF
            MOVE FUNCTION ANNUITY (FUNCTION MIN (U 1.5E0) 3)
                TO Q1 Q2
            MOVE FUNCTION ANNUITY (FUNCTION MIN (U 1.5E0) 3) TO Q3
-           DISPLAY "MINL " Q1 " " Q2 " " Q3
            IF Q1 NOT = Q3 OR Q2 NOT = Q3 ADD 1 TO BAD END-IF
            DISPLAY "BAD " BAD
            STOP RUN.

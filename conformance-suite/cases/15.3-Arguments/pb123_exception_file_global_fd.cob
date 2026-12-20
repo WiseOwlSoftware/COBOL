@@ -2,8 +2,8 @@
 *> id: pb123_exception_file_global_fd
 *> rules: [AR-15.3-4]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB123 — FUNCTION EXCEPTION-FILE naming a CONTAINER's GLOBAL FD from a contained program.
       *> ISO 13.18.30: the file-name of a GLOBAL FD is a global name, visible in every directly/indirectly

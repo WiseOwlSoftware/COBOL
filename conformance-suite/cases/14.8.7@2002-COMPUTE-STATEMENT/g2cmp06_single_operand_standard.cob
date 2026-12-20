@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.7.3-1, 2002-GR-14.8.7.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The arithmetic legs of g2cmp05 under ARITHMETIC IS STANDARD
       *> (§2002:11.8.4.2 GR2). §2002:14.8.7.3 GR1 -- "An arithmetic

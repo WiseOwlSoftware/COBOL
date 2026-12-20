@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.13.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:12.4.5.13.3 SR2: "Data-name-1 shall
       *>   reference an unsigned integer data item whose description does
@@ -35,6 +34,8 @@
        01  G1.
            02  G-K PIC 9(3).
        66  K66 RENAMES G-K.
+       01  G-K-E PIC ZZ9.
+       01  K66-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
@@ -53,8 +54,10 @@
            OPEN INPUT F1.
            MOVE 0 TO G-K.
            READ F1 NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "NEXT " G-K " " R1.
+           MOVE G-K TO G-K-E
+           DISPLAY "NEXT " G-K-E " " R1.
            READ F1 NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "NEXT " K66 " " R1.
+           MOVE K66 TO K66-E
+           DISPLAY "NEXT " K66-E " " R1.
            CLOSE F1.
            STOP RUN.

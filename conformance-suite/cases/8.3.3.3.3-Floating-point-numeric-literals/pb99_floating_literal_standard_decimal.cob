@@ -2,6 +2,7 @@
 *> id: pb99_floating_literal_standard_decimal
 *> rules: [SR-8.3.3.3.3-3, GR-8.3.3.3.3-5, GR-8.8.1.5.2-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -19,14 +20,21 @@
        01 N1 PIC 9(5)V9(20).
        01 N2 PIC 9(3).
        01 X PIC 9(4).
+01  N1-E PIC ZZZZ9.99999999999999999999.
+01  N2-E PIC ZZ9.
+01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE N1 = 1.2345678901234567890123E+3
-           DISPLAY "N1=" N1.
+           MOVE N1 TO N1-E
+           DISPLAY "N1=" N1-E.
            COMPUTE N2 = 1.0E+400 / 1.0E+398
-           DISPLAY "N2=" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "N2=" N2-E.
            COMPUTE N1 = 1.5E+3 * 2
-           DISPLAY "N1=" N1.
+           MOVE N1 TO N1-E
+           DISPLAY "N1=" N1-E.
            MOVE 2.5E+3 TO X
-           DISPLAY "X=" X.
+           MOVE X TO X-E
+           DISPLAY "X=" X-E.
            IF 1.5E+3 > 1499.9 DISPLAY "relation" END-IF
            STOP RUN.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1226_report_section_constant
-*> rules: [FMT-13.2.1, FMT-13.8.2, FMT-13.10.2]
+*> rules: [FMT-13.2.1, FMT-13.8.2, FMT-13.10.2, 2002-FMT-13.7.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

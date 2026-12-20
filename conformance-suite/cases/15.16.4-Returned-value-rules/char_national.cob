@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: char_national
-*> rules: [RV-15.16.4-1, RV-15.70.4-2, FMT-15.16.2]
+*> rules: [RV-15.16.4-1, RV-15.70.4-2, FMT-15.16.2, 2002-FMT-15.14.1, 2002-RV-15.14.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

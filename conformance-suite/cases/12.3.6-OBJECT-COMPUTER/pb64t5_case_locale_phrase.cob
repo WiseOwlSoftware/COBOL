@@ -5,6 +5,7 @@
 *>    AR-15.97.3-1, RV-15.97.4-1, RV-15.97.4-2, RV-15.97.4-3,
 *>    RV-15.97.4-4, FMT-12.3.6.2, FMT-15.57.2, FMT-15.97.2, DOC-A.1-35]
 *> accept: {from: 2014}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

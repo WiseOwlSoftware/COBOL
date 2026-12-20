@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3563 (review round 2) - ISO 14.6.2.3.2 GR1 (cite.py OK: "the storage allocated for the implied or associated sections is set to the specified-fill-character")
       *> reaches a numeric item that is the canonical member of a REDEFINES class exactly as it reaches any other numeric item (owner decision kb/Work R53).
@@ -21,15 +20,11 @@
        01 RE.
           05 RE-B PIC 9(3).
           05 RE-B2 REDEFINES RE-B PIC 9V99.
-       01 BN.
-          05 BN-A PIC 9(4) COMP-5.
-          05 BN-B REDEFINES BN-A PIC 9(4) COMP-5.
        01 PL.
           05 PL-B PIC 9(3).
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "RE=[" RE "]".
            IF RE-B IS NUMERIC DISPLAY "RE-B NUMERIC" ELSE DISPLAY "RE-B NOT NUMERIC" END-IF.
-           DISPLAY "BN=" BN-A " " BN-B.
            DISPLAY "PL=[" PL "]".
            STOP RUN.

@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MODULE-NAME returns an implementor-defined form of the name (program-id, AS name or the environment's) (§2023:15.65.4 RV4).
       *> ISO §2023:15.65 FUNCTION MODULE-NAME — the running COBOL hierarchy. CURRENT (r7) = the outermost program of
       *> the running compilation unit; ACTIVATING (r5) = the activator, a single space in the main program;
       *> TOP-LEVEL (r10) = the run-unit main; NESTED (r8) = the most-recently-nested running program;

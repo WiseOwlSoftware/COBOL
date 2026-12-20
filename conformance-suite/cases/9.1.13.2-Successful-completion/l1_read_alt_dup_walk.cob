@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.13.2-2, GR-9.1.13.4-1, GR-14.9.30.4-21,
       *>    GR-14.9.30.4-26, GR-14.9.30.4-27]
       *> accept: [2002, 2023]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *> portable: unverified
       *>---

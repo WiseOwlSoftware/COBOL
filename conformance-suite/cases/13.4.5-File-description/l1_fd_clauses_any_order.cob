@@ -2,8 +2,8 @@
 *> id: l1_fd_clauses_any_order
 *> rules: [SR-13.4.5.3-2]
 *> accept: [2002, 2023]
+*> requires: [A.3-27, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.4.5.3 SR2 — the clauses that follow file-name-1 may appear in any order (reverse of the printed order)
       *> RULE (§2023:13.4.5.3 SR2, cite.py OK): "The clauses that follow
@@ -74,6 +74,7 @@
            IS GLOBAL.
        WORKING-STORAGE SECTION.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        REPORT SECTION.
        RD L1FDO-RPT.
        01 L1FDO-D TYPE DETAIL.
@@ -84,7 +85,8 @@
            WRITE PF-REC FROM "LINE-1".
            CALL "L1FDORN".
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.
            CLOSE L1FDO-P.
            OPEN OUTPUT SF.
            WRITE SF-REC FROM "ABCD".

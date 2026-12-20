@@ -65,6 +65,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 1.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "A"
@@ -98,5 +99,6 @@
            DISPLAY "EV2-OTHER"
            >> END-EVALUATE
            >>LISTING OFF
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.3-p7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.3 p7 (Data description and representation). An output
       *> test: the program must translate and run at 2002 and DISPLAY

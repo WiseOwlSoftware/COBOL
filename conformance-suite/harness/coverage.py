@@ -923,6 +923,12 @@ def reading_of(cat: "Catalog") -> list:
     return [cat.frames, sorted(measure_sources().items())]
 
 
+def measures(edition: str) -> bool:
+    """Can the points term of `edition` be counted? Only for an edition whose general formats `points.py` reads into a catalog;
+    the status line of any other prints the term UNMEASURED, never 0."""
+    return str(edition) in points.EDITIONS
+
+
 def unmet(edition: str) -> int:
     """The points no recorded test credits and no upheld refuter ruling excludes: the `points` term of `suite_status.py`. Raises when a record is not a measure of
     its test, the catalog and the reading as they stand (`inputs_of`): a test accepted at `edition` with no record, a record

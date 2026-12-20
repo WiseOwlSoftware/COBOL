@@ -4,7 +4,6 @@
 *>    RV-15.96.4-3, FMT-15.96.2, AR-15.96.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.96 TRIM — delete LEADING (rule 1) / TRAILING (rule 2) / both (rule 3) characters matching the
       *> delete set. With no argument-2 the set is a space (rule 3.a, the 2014 form); an explicit single-character

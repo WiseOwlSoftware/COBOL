@@ -2,8 +2,8 @@
       *> id: pb7235-default-held-per-occurrence
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3, GR-13.18.64.4-4, GR-14.9.50.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: when stage one finds an item invalid
       *> on format, "any subsequent reference to that data item during
@@ -70,20 +70,28 @@
                10  E4 PIC 9 DEFAULT K4.
                10  E9 PIC 9 DEFAULT E4(K4) DESTINATION OUT-T(K4).
                10  F9 PIC X INVALID WHEN E4(K4)(1:1) = "3".
+       01  ST-G-E PIC X.
+       01  ST-D-E PIC X.
+       01  ST-H-E PIC X.
+       01  ST-HX-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "dxaxbxcg" TO REC
            MOVE 0 TO ST-D ST-G
            MOVE "000" TO ST-FG
            VALIDATE REC
-           DISPLAY "1 ST-F=[" ST-FG "] ST-G=" ST-G " ST-D=" ST-D
+           MOVE ST-G TO ST-G-E
+           MOVE ST-D TO ST-D-E
+           DISPLAY "1 ST-F=[" ST-FG "] ST-G=" ST-G-E " ST-D=" ST-D-E
            MOVE "000" TO ST-FG
            VALIDATE T(2)
            DISPLAY "2 ST-F=[" ST-FG "]"
            MOVE "xxxxhh" TO REC2
            MOVE 0 TO ST-H ST-HX
            VALIDATE REC2
-           DISPLAY "3 ST-H=" ST-H " ST-HX=" ST-HX
+           MOVE ST-H TO ST-H-E
+           MOVE ST-HX TO ST-HX-E
+           DISPLAY "3 ST-H=" ST-H-E " ST-HX=" ST-HX-E
            MOVE "5x2x" TO REC3
            MOVE "000" TO OUT-G
            VALIDATE REC3

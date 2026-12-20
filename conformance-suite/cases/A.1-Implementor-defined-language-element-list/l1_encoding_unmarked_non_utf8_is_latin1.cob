@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: how a non-UTF-8 byte in source text decodes, and how it is displayed, is the implementor's encoding (DOC-A.1-25) (§2023:8.1.3.2 GR1).
       *> ISO §2023:8.1.3.2 GR1 (Annex A.1 item 25) - the encoding of the COBOL
       *> character repertoire is the implementor's to define and document.
       *>   cite.py --check 8.1.3.2 "The implementor shall define a

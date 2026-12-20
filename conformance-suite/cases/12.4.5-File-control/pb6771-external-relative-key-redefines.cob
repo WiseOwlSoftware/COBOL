@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6771. §2023:14.8.4.2 (the relative key items "shall refer to the same corresponding storage") with §2023:13.18.22.4 GR1: RRN is positions 1-4 of RD-K, the complete external record EXT-K described again by a REDEFINES, so
       *> the two keys are one external data item (the same record, the same characters) whatever each program calls it, and the

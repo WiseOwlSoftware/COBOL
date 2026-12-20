@@ -61,9 +61,11 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 N2 PIC 9 VALUE 9.
+01  N2-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "SHOW N=" N " N2=" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "SHOW N=" N " N2=" N2-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB1273PC.

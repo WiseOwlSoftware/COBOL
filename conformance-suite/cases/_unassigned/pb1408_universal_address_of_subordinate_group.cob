@@ -2,6 +2,7 @@
 *> id: pb1408_universal_address_of_subordinate_group
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -50,15 +50,19 @@
            01 H2 PIC X(2) VALUE X'6162'.
            01 N2 PIC 99.
            01 N3 PIC 999.
+       01  N2-E PIC Z9.
+       01  N3-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY "1[" A1 "]"
            DISPLAY "2[" A2 "]"
            DISPLAY "3[" A3 "][" 'x' "]"
            MOVE FUNCTION LENGTH("AB""C") TO N2
-           DISPLAY "4[" N2 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "4[" N2-E "]"
            DISPLAY "5[" H1 "][" H2 "][" X"7A" X'30' "]"
            MOVE FUNCTION LENGTH(X"414243") TO N2
-           DISPLAY "6[" N2 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "6[" N2-E "]"
            IF A3 = X"51" AND H2 = "ab"
                DISPLAY "7[HEX-EQ]"
            ELSE
@@ -70,5 +74,6 @@
                TO W160
            DISPLAY "8[" W160(80:2) "][" W160(160:1) "]"
            MOVE FUNCTION LENGTH(W160) TO N3
-           DISPLAY "9[" N3 "]"
+           MOVE N3 TO N3-E
+           DISPLAY "9[" N3-E "]"
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1365 - ISO 7.3.3 SR3: a directive may be followed by an optional
       *>   inline comment; only OTHER words after CHECKING ON|OFF [WITH

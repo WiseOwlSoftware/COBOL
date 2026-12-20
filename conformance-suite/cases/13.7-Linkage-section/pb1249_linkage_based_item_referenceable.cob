@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb1249_linkage_based_item_referenceable
-*> rules: [SR-13.7.3-4]
+*> rules: [SR-13.7.3-4, 2002-SR-13.6.2-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.7.3 SR4, lead-in: "A based data item may be referenced as described in
       *>   13.18.5, BASED clause; otherwise, a data item defined in the linkage section ...

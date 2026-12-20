@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MOVE of a native integer function result to PIC X(3) shows its digit count, which the implementor defines (§2023:15.4.1).
       *> PB4758 - ISO §2023:15.7.4 RV1a (cite.py --check 15.7.4 OK): FUNCTION ABS of a zero or positive argument is "(argument-1)", the
       *> equivalent arithmetic expression, so FUNCTION ABS (1 / 3 * 3) is the value the arithmetic expression 1 / 3 * 3 has, whatever
       *> number of digits the arithmetic keeps for the quotient: the two receivers (one picture) must agree. §2023:15.3 AR6 (cite.py

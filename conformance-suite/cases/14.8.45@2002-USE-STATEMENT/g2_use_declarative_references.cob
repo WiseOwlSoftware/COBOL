@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.45.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.45.2 SR3 - "Within a declarative procedure, there
       *>   shall be no reference to any nondeclarative procedures except

@@ -2,8 +2,8 @@
 *> id: pb4622_float_item_function_value_prohibited
 *> rules: [RV-15.4.1-1, RV-15.7.4-1, GR-14.7.4.3-7]
 *> accept: {from: 2014}
+*> requires: [A.3-14, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4622 - ROUNDED MODE IS PROHIBITED asks whether the RETURNED VALUE is representable in the receiver, and the value
       *> ABS returns for a float item is the item's binary64, exactly.

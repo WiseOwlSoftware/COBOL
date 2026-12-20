@@ -1,0 +1,35 @@
+      *>--- conformance-case
+      *> id: 2002-GR-8_8_1_3-p1
+      *> rules: [2002-GR-8.8.1.3-p1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *>---
+      *> §2002:8.8.1.3 p1 (Arithmetic expressions). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> 8.8.1.3.1.3: a standard intermediate item 'shall be rounded to
+      *> 31 digits' when moved without ROUNDED; 1/3*3 = .99..9 (32
+      *> digits) rounds to 1, so W gets 1.00, not 0.99; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDAR.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC 9V99.
+       01 R PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           COMPUTE W = 1 / 3
+           MOVE W TO R
+           DISPLAY R
+           COMPUTE W = 1 / 3 + 1 / 3
+           MOVE W TO R
+           DISPLAY R
+           COMPUTE W = 10 / 4
+           MOVE W TO R
+           DISPLAY R
+           STOP RUN.

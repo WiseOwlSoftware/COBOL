@@ -3,7 +3,6 @@
 *> rules: [2002-SR-12.3.4.13.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6860. §2002:5.1.3 reads the RELATIVE KEY data-name-n as "User-defined word, including qualification and
       *> subscription if needed" (§2002:12.3.4.13.2 SR1 adds only that it may be qualified), so EXT-T(2) is the table element at

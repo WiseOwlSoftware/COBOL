@@ -2,8 +2,8 @@
       *> id: l1_read_indexed_seq_walk
       *> rules: [GR-14.9.30.4-21]
       *> accept: {from: 2023}
+      *> requires: [A.3-39]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR21 indexed rule e — the sequential walk when
       *> the previous operation was a successful READ and the key of

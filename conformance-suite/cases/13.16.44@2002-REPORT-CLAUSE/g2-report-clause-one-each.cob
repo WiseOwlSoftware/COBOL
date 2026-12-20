@@ -55,6 +55,9 @@
        01  N1 PIC 9.
        01  N2 PIC 9.
        01  N3 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
+       01  N3-E PIC X.
        REPORT SECTION.
        RD  R-A.
        01  DET-A TYPE DE LINE PLUS 1.
@@ -73,7 +76,10 @@
            MOVE LINE-COUNTER OF R-A TO N1
            MOVE LINE-COUNTER OF R-B TO N2
            MOVE LINE-COUNTER OF R-C TO N3
-           DISPLAY "LC=" N1 N2 N3
+           MOVE N1 TO N1-E
+           MOVE N2 TO N2-E
+           MOVE N3 TO N3-E
+           DISPLAY "LC=" N1-E N2-E N3-E
            GENERATE DET-A
            GENERATE DET-C
            TERMINATE R-C

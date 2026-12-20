@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.3-3, GR-11.10.4-4, GR-14.9.4.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB133 - ISO 11.10.4 GR4: "The RECURSIVE clause specifies that the program AND ANY
       *> PROGRAMS CONTAINED WITHIN IT are recursive." The R->C->R->C cycle re-enters C while C is active,
@@ -26,10 +25,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 DEPTH PIC 9 VALUE 0.
+01  DEPTH-E PIC X.
        PROCEDURE DIVISION.
        P.
            ADD 1 TO DEPTH
-           DISPLAY "C" DEPTH
+           MOVE DEPTH TO DEPTH-E
+           DISPLAY "C" DEPTH-E
            IF DEPTH < 2
                CALL "PB133R"
            END-IF

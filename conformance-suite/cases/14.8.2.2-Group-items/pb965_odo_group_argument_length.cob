@@ -3,7 +3,6 @@
 *> rules: [SR-14.8.2.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB965 (finisher) - AN OCCURS DEPENDING GROUP ARGUMENT: MAXIMUM LENGTH BY REFERENCE, CURRENT
       *> LENGTH BY CONTENT, at the CALL and at the INVOKE.

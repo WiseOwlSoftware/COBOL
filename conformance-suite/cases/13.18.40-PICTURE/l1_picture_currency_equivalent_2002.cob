@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-28]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.40.3 SR28 PICTURE clause — "For floating insertion,
       *> when the currency symbol is used as the floating insertion

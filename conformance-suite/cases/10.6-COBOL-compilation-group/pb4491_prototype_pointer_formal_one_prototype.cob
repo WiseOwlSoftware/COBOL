@@ -3,7 +3,6 @@
       *> rules: [SR-10.6.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4491 - a prototype and its definition whose pointer
       *> formals name ONE prototype have the same signature, however

@@ -3,9 +3,11 @@
 *> rules: [GR-13.18.34.4-1, GR-13.18.34.4-4, GR-13.18.34.4-5,
 *>    GR-13.18.34.4-8, GR-14.9.27.4-18, GR-14.9.51.4-26, DOC-A.1-130]
 *> accept: {from: 2023}
+*> requires: [A.3-37, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads print files back as line sequential; margins on the medium and line delimiters are implementor-defined (§2023:12.4.5.10.3 GR2).
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL
       *> PAGE, ON THE MEDIUM — the byte-asserting fixture kb/Work PB523
       *> owes. Every other LINAGE fixture in this corpus observes only

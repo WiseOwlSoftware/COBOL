@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb1427_null_operand_model
       *> rules: [SR-8.4.3.1.3-9, SR-8.4.3.10.3-1, GR-8.4.3.10.4-1,
-      *>    GR-8.4.3.10.4-3, FMT-8.4.3.10.2]
+      *>    GR-8.4.3.10.4-3, FMT-8.4.3.10.2, 2002-SR-8.4.2.1.2-9,
+      *>    2002-FMT-8.4.2.10.1, 2002-GR-8.4.2.10.3-1,
+      *>    2002-GR-8.4.2.10.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

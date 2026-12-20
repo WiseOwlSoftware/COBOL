@@ -2,9 +2,12 @@
       *> id: pb4859_even_median_beside_a_binary64_argument_is_the_binary64_mean
       *> rules: [RV-15.61.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: even MEDIAN of float items: native mean and its
+      *> displayed form are implementor-defined (§2023:15.4.1).
       *> kb/Work PB4859 (the DISPLAY and fixed-point-neighbour arms of PB4753 and PB4827): an even-count MEDIAN returns "the arithmetic
       *> mean of the two middle values" (ISO 15.61.4 2), a NEW value, which 15.4.1 leaves under native arithmetic to the implementor as
       *> "an implementor-defined approximation of the value of that expression"; the determination (docs/CONFORMANCE.md DOC-A.1-92b)

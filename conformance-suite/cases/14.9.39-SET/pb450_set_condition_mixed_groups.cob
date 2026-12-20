@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.39.4-8, FMT-14.9.39.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! THE GROUPS OF ONE FORMAT-4 STATEMENT NEED NOT AGREE. kb/Work PB450.
       *>

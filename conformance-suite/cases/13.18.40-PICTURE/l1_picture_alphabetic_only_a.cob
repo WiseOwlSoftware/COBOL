@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.40.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.40.4 GR5 PICTURE clause — "To define an item as
       *> alphabetic, character-string-1 shall contain only one or more

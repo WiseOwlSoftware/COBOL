@@ -2,6 +2,7 @@
 *> id: pb3514_function_result_device_form
 *> rules: [GR-14.9.11.4-1, RV-15.4.1-L2.2, DOC-A.1-92, DOC-A.1-56]
 *> accept: [2002, 2023]
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,9 +2,11 @@
 *> id: pb924_sum_function_arms_beside_report
 *> rules: [GR-12.3.8.4-13, SR-13.18.54.3-9]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back byte by byte, and that file's report writer logical record structure is the implementor's (§2023:13.4.5.4 GR4).
       *> THE OTHER ARM OF ISO 13.18.54.3 SR9 (kb/Work PB924): "Within a
       *> report description entry, if the keyword SUM is preceded by the
       *> keyword FUNCTION, SUM is a reference to the SUM intrinsic

@@ -17,15 +17,22 @@
        01 I   PIC 99 VALUE 0.
        01 J   PIC 99 VALUE 0.
        01 CNT PIC 99 VALUE 0.
+       01  I-E PIC Z9.
+       01  CNT-E PIC Z9.
+       01  J-E PIC Z9.
        PROCEDURE DIVISION.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I = 3
                ADD 1 TO CNT
            END-PERFORM
-           DISPLAY "I=" I " CNT=" CNT
+           MOVE I TO I-E
+           MOVE CNT TO CNT-E
+           DISPLAY "I=" I-E " CNT=" CNT-E
            MOVE 0 TO CNT
            PERFORM WITH TEST AFTER
                    VARYING J FROM 1 BY 1 UNTIL J = 3
                ADD 1 TO CNT
            END-PERFORM
-           DISPLAY "J=" J " CNT=" CNT
+           MOVE J TO J-E
+           MOVE CNT TO CNT-E
+           DISPLAY "J=" J-E " CNT=" CNT-E
            STOP RUN.

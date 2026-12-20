@@ -4,7 +4,6 @@
       *> files: [PB5700A.cpy]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR11 - "The length of a text-word within
       *> pseudo-text and within library text shall be from 1 through 322

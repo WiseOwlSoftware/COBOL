@@ -16,8 +16,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ALPHA PIC 9 VALUE 3.
+       01  ALPHA-E PIC X.
        PROCEDURE DIVISION.
        >>IF ALPHA = 5
-           DISPLAY ALPHA
+           MOVE ALPHA TO ALPHA-E
+           DISPLAY ALPHA-E
        >>END-IF
            STOP RUN.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1914_debugging_line_between_literal_parts
       *> rules: []
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB1914 - a debugging line written between the parts of a continued literal.
@@ -10,6 +10,9 @@
       *> containing the parts of a literal' (ISO/IEC 1989:2023 6.3.5 2)): the continuation line after the
       *> first debugging line continues the MOVE's literal, giving A...ATAIL. The second debugging line is
       *> itself continued, and the whole of it is the comment.
+      *> Not at 2002: there a debugging line has the characteristics of a comment line only "After all
+      *> COPY and REPLACE statements have been processed" (§2002:6.2.7 p3), after continuation is resolved,
+      *> so the D line would be the continuation line and must begin with a quotation symbol (§2002:6.2.4 p5).
 000010 IDENTIFICATION DIVISION.
 000020 PROGRAM-ID. PB1914A.
 000030 DATA DIVISION.

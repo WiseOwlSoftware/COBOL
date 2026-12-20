@@ -2,8 +2,8 @@
 *> id: pb62_standard_decimal_summing_family
 *> rules: [RV-15.4.1-L2.1, RV-15.60.4-1, RV-15.88.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB62 (RV-15.60.4-1) - the SUMMING statistical family under ARITHMETIC IS STANDARD-DECIMAL evaluates
       *> its equivalent arithmetic expression on the SDIDI carrier, each argument converted INDIVIDUALLY. 15.4.1:
@@ -31,21 +31,31 @@
        01 R3 PIC 9(31) VALUE 7.
        01 R4 PIC 9(31) VALUE 7.
        01 R5 PIC 9(30)V9 VALUE 7.
+01  R1-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  R2-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  R3-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  R4-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+01  R5-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.9.
        PROCEDURE DIVISION.
            COMPUTE R1 = FUNCTION MEAN(WS-A WS-B)
              ON SIZE ERROR DISPLAY "MEAN-SIZEERR" END-COMPUTE
-           DISPLAY "MEAN=" R1
+           MOVE R1 TO R1-E
+           DISPLAY "MEAN=" R1-E
            COMPUTE R2 = FUNCTION SUM(WS-A WS-B)
              ON SIZE ERROR DISPLAY "SUM-SIZEERR" END-COMPUTE
-           DISPLAY "SUM=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "SUM=" R2-E
            COMPUTE R3 = FUNCTION MIDRANGE(WS-A WS-B)
              ON SIZE ERROR DISPLAY "MIDR-SIZEERR" END-COMPUTE
-           DISPLAY "MIDR=" R3
+           MOVE R3 TO R3-E
+           DISPLAY "MIDR=" R3-E
            COMPUTE R4 = FUNCTION RANGE(WS-A WS-B)
              ON SIZE ERROR DISPLAY "RANGE-SIZEERR" END-COMPUTE
-           DISPLAY "RANGE=" R4
+           MOVE R4 TO R4-E
+           DISPLAY "RANGE=" R4-E
            COMPUTE R5 = FUNCTION MEDIAN(WS-A WS-B WS-B)
              ON SIZE ERROR DISPLAY "MEDIAN-SIZEERR" END-COMPUTE
-           DISPLAY "MEDIAN=" R5
+           MOVE R5 TO R5-E
+           DISPLAY "MEDIAN=" R5-E
            STOP RUN.
        END PROGRAM PB62SDSUMMING.

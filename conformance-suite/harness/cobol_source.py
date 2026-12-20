@@ -967,7 +967,9 @@ def edited_picture(picture: str, sign: str | None, position: str | None, operati
         return decimal
     if integer == 1 and not fraction:
         return "X"
-    return "Z" * (integer - 1 if integer > 1 else 1) + "9" + decimal
+    # as many digit positions as the item has: one more would pass the 31 a numeric-edited item may hold (§2023:13.18.40.3
+    # SR14) for a 9V9(30) item, and shows the same digits
+    return "Z" * (integer - 1) + "9" + decimal
 
 
 @dataclass(frozen=True)
@@ -3301,13 +3303,17 @@ def symbolic_characters(environment: list[Token]) -> set[str]:
 _SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-POINT", "SYMBOLIC", "ON", "OFF"})
 
 
-#: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.21 CURRENT-DATE function,
-#: 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
-_ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED"})
+#: The functions whose returned value is alphanumeric whatever their arguments, and whose value the standard fixes
+#: (§2023:15.21 CURRENT-DATE function, 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric";
+#: §2023:15.33 EXCEPTION-STATUS function, "The type of the function is alphanumeric", its value "A 31-character,
+#: left-justified, alphanumeric character string that is the exception-name ... If the last exception status indicates no
+#: exception, alphanumeric spaces are returned", 15.33.3 RV1). EXCEPTION-FILE, -LOCATION and -STATEMENT are alphanumeric
+#: too, but what they return without the LOCATION option is the implementor's (15.30.3, 15.32.3 RV1), so they stay refused.
+_ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED", "EXCEPTION-STATUS"})
 #: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
-#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function: "The type of this function depends on
-#: the type of argument-1"; LOWER-CASE as they are).
-_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
+#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function, 15.96 TRIM function: "The type of this
+#: function depends on the type of argument-1"; LOWER-CASE as they are).
+_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE", "TRIM"})
 #: The functions that choose one argument by comparing them: alphanumeric for alphanumeric arguments, numeric for
 #: numeric ones; which one they choose is `collating_issues`' to judge.
 _COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
@@ -3603,6 +3609,8 @@ def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str]
     if name == "CHAR" or name in _ALPHANUMERIC_FUNCTIONS:
         result = ALPHANUMERIC_CLASS
     elif name in _ARGUMENT_TYPED_FUNCTIONS or name in _COMPARING_FUNCTIONS:
+        if name == "TRIM" and args and args[-1].kind == WORD and args[-1].upper in ("LEADING", "TRAILING"):
+            args = args[:-1]   # TRIM's keyword argument-2 (§2023:15.96.2) is no operand: argument-1 types the result
         classes = _argument_classes(args, lookup)
         result = ALPHANUMERIC_CLASS if classes and classes <= {ALPHANUMERIC_CLASS} else UNKNOWN_CLASS
     else:

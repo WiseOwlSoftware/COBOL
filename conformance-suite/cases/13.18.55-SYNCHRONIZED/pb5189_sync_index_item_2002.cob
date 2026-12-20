@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.55.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5189 - from COBOL-2002 SYNCHRONIZED may be written on a usage
       *> INDEX item: §2002:13.16.53.2 SR1 admits the clause for "an elementary

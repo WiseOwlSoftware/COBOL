@@ -3,7 +3,6 @@
       *> rules: [GR-11.3.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1086. ISO 1989:2023 11.3.4 general rule 2: "The
       *> INHERITS clause specifies the names of classes that are
@@ -52,6 +51,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9(3) VALUE 100.
+       01  CNT-E PIC ZZ9.
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
        PROCEDURE DIVISION.
@@ -59,7 +59,8 @@
        END METHOD BUMP.
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.
-           DISPLAY "CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E.
        END METHOD SHOW.
        END FACTORY.
        END CLASS PB1086FB.

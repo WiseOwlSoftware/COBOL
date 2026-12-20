@@ -3,7 +3,6 @@
 *> rules: [RV-15.43.4-2, RV-15.58.4-2, FMT-15.43.2, FMT-15.58.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.43 HIGHEST-ALGEBRAIC / §2023:15.58 LOWEST-ALGEBRAIC — the greatest / lowest algebraic value the
       *> argument's PICTURE can represent, a compile-time fold. S99→+99/-99; S9(4)→+9999; 99V9(3)→+99.999/0

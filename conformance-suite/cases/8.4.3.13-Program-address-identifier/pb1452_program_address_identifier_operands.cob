@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.13.3-1, FMT-8.4.3.13.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1452 — ISO/IEC 1989:2023 §2023:8.4.3.13.2's program-address-identifier,
       *>     ADDRESS OF PROGRAM { identifier-1 | literal-1 | program-prototype-name-1 },

@@ -2,6 +2,7 @@
       *> id: pb2694_multi_receiver_root_quotient
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-14]
       *> source-format: fixed
       *> portable: unverified
       *>---

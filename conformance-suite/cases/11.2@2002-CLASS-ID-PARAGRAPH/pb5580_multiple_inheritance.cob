@@ -63,6 +63,7 @@
        01 S  USAGE OBJECT REFERENCE P58I.
        01 X  PIC X(4).
        01 N  PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE P58D "NEW" RETURNING D.
@@ -90,14 +91,18 @@
            INVOKE D2 "GETC" RETURNING X.
            DISPLAY "D2 GETC " X.
            INVOKE P58D "BUMP" RETURNING N.
-           DISPLAY "P58D BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58D BUMP " N-E.
            INVOKE P58D "BUMP" RETURNING N.
-           DISPLAY "P58D BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58D BUMP " N-E.
            INVOKE P58C "BUMP" RETURNING N.
-           DISPLAY "P58C BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58C BUMP " N-E.
            SET S TO P58D.
            INVOKE S "BUMP" RETURNING N.
-           DISPLAY "S BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "S BUMP " N-E.
            INVOKE D "TAG".
            STOP RUN.
        END PROGRAM PB5580M.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: intrinsics_byte_length
-*> rules: [RV-15.50.4-2]
+*> rules: [RV-15.50.4-2, 2002-RV-15.39.3-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

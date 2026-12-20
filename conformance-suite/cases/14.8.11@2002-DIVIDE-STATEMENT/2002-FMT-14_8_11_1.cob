@@ -17,19 +17,27 @@
        01 A PIC 9(3) VALUE 100.
        01 Q PIC 9(3) VALUE 0.
        01 R PIC 9(3) VALUE 0.
+       01  A-E PIC ZZ9.
+       01  Q-E PIC ZZ9.
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            DIVIDE 4 INTO A
            END-DIVIDE
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            DIVIDE 7 INTO 100 GIVING Q REMAINDER R
            END-DIVIDE
-           DISPLAY Q " " R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY Q-E " " R-E
            DIVIDE 100 BY 8 GIVING Q ROUNDED
            END-DIVIDE
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 0 INTO A
                ON SIZE ERROR DISPLAY "SIZE"
                NOT ON SIZE ERROR DISPLAY "OK"
            END-DIVIDE
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            STOP RUN.

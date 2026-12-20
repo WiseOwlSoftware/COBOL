@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-7]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6356. SET condition-name TO FALSE is a COBOL-2002 construct. §2002:14.8.35.2 SR7: "If the FALSE phrase is
 *> specified, the FALSE phrase shall be specified in the VALUE clause of the data description entry for condition-name-1."
@@ -20,10 +19,13 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 W PIC 9 VALUE 5.
    88 W-ON VALUE 1 WHEN SET TO FALSE 0.
+01  W-E PIC X.
 PROCEDURE DIVISION.
 MAIN-PARA.
     SET W-ON TO TRUE.
-    DISPLAY "TRUE=" W.
+    MOVE W TO W-E
+    DISPLAY "TRUE=" W-E.
     SET W-ON TO FALSE.
-    DISPLAY "FALSE=" W.
+    MOVE W TO W-E
+    DISPLAY "FALSE=" W-E.
     STOP RUN.

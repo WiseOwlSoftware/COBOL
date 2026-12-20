@@ -49,6 +49,8 @@
        01 O USAGE OBJECT REFERENCE G2LS01C.
        01 W1 PIC 9.
        01 W2 PIC 9.
+       01  W1-E PIC X.
+       01  W2-E PIC X.
        LOCAL-STORAGE SECTION.
        01 L0 PIC X(4) VALUE "PROG".
        PROCEDURE DIVISION.
@@ -56,11 +58,15 @@
            DISPLAY "P=[" L0 "]".
            MOVE FUNCTION G2LS01F TO W1.
            MOVE FUNCTION G2LS01F TO W2.
-           DISPLAY "F1=" W1 " F2=" W2.
+           MOVE W1 TO W1-E
+           MOVE W2 TO W2-E
+           DISPLAY "F1=" W1-E " F2=" W2-E.
            INVOKE G2LS01C "NEW" RETURNING O.
            INVOKE O "BUMP" RETURNING W1.
            INVOKE O "BUMP" RETURNING W2.
-           DISPLAY "M1=" W1 " M2=" W2.
+           MOVE W1 TO W1-E
+           MOVE W2 TO W2-E
+           DISPLAY "M1=" W1-E " M2=" W2-E.
            STOP RUN.
        END PROGRAM G2LS01.
 

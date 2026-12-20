@@ -28,8 +28,9 @@ This script does the placement from the records, never by hand:
 
 Each witness is first judged again on THIS build through the harness (`run_drafts.harness_run`, `run_drafts.judge`: the
 one judge of a draft); one that does not match is not placed. A placed witness is ONE test of the rule, in the folder
-of the rule's own clause of its own edition (`cases/<clause>@<year>-<Name>/`, the generator's CLAUSE_FOLDER), its id the
-rule id (`.` spelled `_`), `portable: unverified` until a clause pass clears its portability (design §6: a draft is a
+of the rule's own clause of its own edition (`cases/<clause>@<year>-<Name>/`, the newest edition's rule unqualified
+`cases/<clause>-<Name>/`; the folder the suite already holds for that clause and year when it holds one: the generator's
+CLAUSE_FOLDER), its id the rule id (`.` spelled `_`), `portable: unverified` until a clause pass clears its portability (design §6: a draft is a
 model's, checked against its rule, never yet against the portability lint or the profiles' `requires`):
 - an OUTPUT draft is a test accepted at the edition, its `.out` the draft's DISPLAYed lines;
 - a REFUSED draft is a test WiseOwl must refuse, `wiseowl/diagnostics/<id>.json` naming the edition and the code the
@@ -91,10 +92,12 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 SUITE = REPO / "conformance-suite"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(SUITE / "harness"))
+import citation  # noqa: E402  (the one citation writer)
 import generate  # noqa: E402  (the suite's ONE reader of a test's header: the files a placed test declares)
 import inventory_schema  # noqa: E402
 import inventory_view  # noqa: E402  (THE view of an edition's rules)
 import run as harness  # noqa: E402
+import rule_chains  # noqa: E402  (THE citation of a catalog rule by its numbered designator)
 import run_drafts  # noqa: E402  (THE judge of a draft: its tests, its harness run, its verdict)
 from audit_batch import answers_by_id  # noqa: E402
 from message_batches import write_atomic  # noqa: E402
@@ -193,6 +196,34 @@ def clause_of(section: str) -> str:
     return ".".join(parts[:-1]) if len(parts) > 1 else section
 
 
+def row_citation(row: dict[str, Any], year: int) -> str:
+    """The citation a placed test's comment gives its rule: the catalog's own where its rows carry one (an older
+    edition's), else the rule's numbered designator (`rule_chains.cited`: the newest edition's rows carry none), else its
+    clause alone (a general format, an unnumbered paragraph)."""
+    return (row.get("citation") or rule_chains.cited(row, year)
+            or citation.render(citation.Citation(year, row["section"], None)))
+
+
+def clause_folders(suite: pathlib.Path) -> dict[tuple[str, int | None], str]:
+    """The clause folder `cases/` already holds for each clause and folder year (generate.py `CLAUSE_FOLDER`): a rule is
+    placed in it, never in a second folder of the same clause under another name."""
+    held: dict[tuple[str, int | None], str] = {}
+    for folder in sorted(p for p in (suite / CASE_ROOTS[0]).glob("*") if p.is_dir()):
+        if m := generate.CLAUSE_FOLDER.match(folder.name):
+            held.setdefault((m.group("clause"), int(m.group("year")) if m.group("year") else None), folder.name)
+    return held
+
+
+def folder_year(rule_id: str, ed: inventory_schema.Edition, schema: inventory_schema.Schema) -> int | None:
+    """The year a rule's clause folder is qualified with (DESIGN-conformance-suite.md section 3.5, generate.py
+    `folder_year`): an older held edition's year, the edition a qualified id names (`GR-A.2.5.3-4@2002`), or None for
+    a rule of the newest edition, whose folder is unqualified."""
+    if not ed.newest:
+        return ed.year
+    qualifier = schema.qualifier_of(rule_id)
+    return int(qualifier) if qualifier is not None else None
+
+
 def clause_names(rows: list[dict[str, Any]]) -> dict[str, str]:
     """Each clause's folder name: the subject most of its rules carry (the first in the catalog's order on a tie), in
     the folder's letters (`THE INSPECT STATEMENT` -> `INSPECT-STATEMENT`)."""
@@ -234,10 +265,13 @@ def draft_key(draft: dict[str, Any]) -> str:
     return json.dumps(draft, sort_keys=True, ensure_ascii=False)
 
 
-def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, also: list[dict[str, Any]] = (),
-           tid: str | None = None) -> str:
+def render(w: Witness, row: dict[str, Any], ed: inventory_schema.Edition, code: str | None,
+           also: list[dict[str, Any]] = (), tid: str | None = None, editions: list[str] | None = None) -> str:
     """The test's text: its metadata block (README, "A test"), the comment naming the rule (and each further rule `also`
-    the same draft witnesses) and why each leg can fail, then the draft's program."""
+    the same draft witnesses) and why each leg can fail, then the draft's program. Its `accept` is spelled by the schema's
+    one writer (`spell_placement` over the schema's `editions`: `{from: 2023}` at the newest edition)."""
+    spelling = ed.spelling
+    editions = editions if editions is not None else inventory_schema.load_schema().editions
     accepted = w.draft["expected"]["outcome"] == "output"
     files = sorted(n for n in w.draft.get("files", {}) if "/" not in n)
     libraries: dict[str, list[str]] = {}
@@ -246,7 +280,7 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
         libraries.setdefault(library, []).append(text)
     named = ", ".join(f"{lib}: [{', '.join(texts)}]" for lib, texts in libraries.items())
     rules = ", ".join([w.rule_id, *(r["rule-id"] for r in also)])
-    header = [f"id: {tid or test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
+    header = [f"id: {tid or test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: {inventory_schema.spell_placement([spelling], editions)}"] if accepted else []),
               *([f"files: [{', '.join(files)}]"] if files else []), *([f"libraries: {{{named}}}"] if named else []),
               "source-format: fixed", "portable: unverified"]
     if accepted:
@@ -264,7 +298,7 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
         why += f" Its expected outcome rests on the implementor's determination {w.draft[DETERMINATION]}, not on the rule alone."
     if w.question:
         why += f" UNDECIDED: the confirmation pass asked whether the text decides the outcome: {w.question}"
-    cited = "; ".join(dict.fromkeys([row["citation"], *(r["citation"] for r in also)]))
+    cited = "; ".join(dict.fromkeys([row_citation(row, ed.year), *(row_citation(r, ed.year) for r in also)]))
     comment = wrapped(f"{cited} ({row.get('subject') or row['section']}). {why} Placed from {w.source} by "
                       f"scripts/spec/place_witnesses.py (kb/Work PB4995).")
     lines = ["      *>--- conformance-case", *(COMMENT + h for h in header), "      *>---", *comment]
@@ -373,10 +407,12 @@ def _judge_unique(witnesses: list[Witness], adapter: pathlib.Path, variables: di
 
 def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict[str, str], ed: inventory_schema.Edition,
           judged: dict[str, tuple[str, str | None]], suite: pathlib.Path, replace: bool = False,
-          land_failing: bool = False) -> Placement:
+          land_failing: bool = False, schema: inventory_schema.Schema | None = None) -> Placement:
     """Write each witness that holds on this build into `suite`; the rest are skipped with their reason. A rule whose
     test the suite already holds is left alone when its case is the one this would write, byte for byte; otherwise the
     whole run is refused before anything is written, unless `replace`, when the old case's files are removed first."""
+    schema = schema or inventory_schema.load_schema()
+    folders = clause_folders(suite)
     out = Placement({}, {}, [])
     #: rule id -> the files of its case (path -> text)
     cases: dict[str, dict[pathlib.Path, str]] = {}
@@ -413,15 +449,16 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
         if why is not None:
             out.skipped.update(dict.fromkeys(members, why))
         else:
-            clause = clause_of(row["section"])
-            root = CASE_ROOTS[0]
-            folder, tid = f"{root}/{clause}@{ed.year}-{names[clause]}", test_id(w.rule_id)
+            clause, year = clause_of(row["section"]), folder_year(w.rule_id, ed, schema)
+            name = folders.get((clause, year)) or (f"{clause}@{year}" if year else clause) + f"-{names[clause]}"
+            folder, tid = f"{CASE_ROOTS[0]}/{name}", test_id(w.rule_id)
             if not refused and (suite / "wiseowl" / "diagnostics" / f"{tid}.json").is_file():
                 tid += LEGAL   # the rule's violation is placed under its id: this is its legal form, beside it
             if verdict != run_drafts.MATCH:
                 out.failing.update(dict.fromkeys(members, verdict))
             where = suite / folder
-            case = {where / f"{tid}.cob": render(w, row, ed.spelling, code, [rows[x.rule_id] for x in also], tid)}
+            case = {where / f"{tid}.cob": render(w, row, ed, code, [rows[x.rule_id] for x in also], tid,
+                                                 schema.editions)}
             if refused:
                 case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
                     {"refuse-at": [ed.spelling], "expect": code}) + "\n"
@@ -543,7 +580,7 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
         raise SystemExit(f"{TOOL}: {len(bad)} record(s) adjudicate what cannot be recorded (nothing was written):\n  "
                          + "\n  ".join(bad))
     judged = judge_all(s.witnesses, adapter, variables, ed.spelling, jobs)
-    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace, land_failing)
+    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace, land_failing, schema)
     batch, chained, unclassified = batch_of(placement, by_id, schema.next, f"place-witnesses-{year}", s.witnesses)
     return batch, summary_of(s, placement, chained, unclassified)
 
@@ -862,6 +899,23 @@ def self_test() -> int:
             ok("more than once" in str(e), "a rule decided twice is refused")
     ok(clause_of("VI.6.18.4") == "VI.6.18" and clause_names([{"section": "II.4.2", "subject": "TABLE HANDLING"}])
        == {"II.4": "TABLE-HANDLING"}, "a rule's clause is its block's parent; its name the subject's words")
+    newest = schema.newest
+    older = next(e for e in schema.all_editions if e.held and not e.newest)
+    ok(row_citation({"rule-id": "SR-14.9.1.2-1", "section": "14.9.1.2", "kind": "SR", "ordinal": 1}, newest.year)
+       == f"§{newest.year}:14.9.1.2 SR1"
+       and row_citation({"rule-id": "FMT-14.9.1", "section": "14.9.1", "kind": "FMT"}, newest.year)
+       == f"§{newest.year}:14.9.1"
+       and row_citation({"citation": "§1985:VI.6.18.4 SR2", "section": "VI.6.18.4"}, 1985) == "§1985:VI.6.18.4 SR2",
+       "a row with no catalog citation (the newest edition's) is cited by its designator, a format by its clause")
+    ok(folder_year("SR-14.9.1.2-1", newest, schema) is None and folder_year("x", older, schema) == older.year
+       and folder_year(f"GR-A.2.5.3-4{schema.qualifier_sep}{older.year}", newest, schema) == older.year,
+       "the newest edition's rule is placed in an unqualified clause folder, an older or qualified one's under its year")
+    with tempfile.TemporaryDirectory() as tmp:
+        held = pathlib.Path(tmp)
+        for name in ("14.9.1-ACCEPT", "14.9.1@2002-ACCEPT-STATEMENT", "not a clause"):
+            (held / CASE_ROOTS[0] / name).mkdir(parents=True)
+        ok(clause_folders(held) == {("14.9.1", None): "14.9.1-ACCEPT", ("14.9.1", 2002): "14.9.1@2002-ACCEPT-STATEMENT"},
+           "a clause folder the suite holds is reused for its clause and year, whatever its name")
     print(f"=== PLACE_WITNESSES SELF-TEST: {'PASS' if not fails else 'FAIL - ' + str(len(fails))} ===")
     return 1 if fails else 0
 
@@ -888,6 +942,9 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--confirm, --state and --batch are required")
     if not a.cobol.is_file():
         raise SystemExit(f"{TOOL}: no compiler at {a.cobol} (dotnet build WiseOwl.Cobol.sln)")
+    for out in (a.batch, a.summary):   # before the run: a placement is never written without its batch
+        if out is not None:
+            out.parent.mkdir(parents=True, exist_ok=True)
     batch, summary = run_placement(a.confirm, a.state, a.edition, run_drafts.ADAPTER, {"cobol": str(a.cobol)}, a.jobs,
                                    SUITE, replace=a.replace, land_failing=a.land_failing)
     write_atomic(a.batch, json.dumps(batch, indent=1, ensure_ascii=False))

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.3.4-8, GR-14.9.3.4-9]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB151OF.

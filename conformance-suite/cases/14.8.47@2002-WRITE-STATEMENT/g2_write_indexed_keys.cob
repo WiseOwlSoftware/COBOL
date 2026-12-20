@@ -39,6 +39,7 @@
        01 FS PIC XX.
        01 N  PIC 9 VALUE 0.
        01 EOF-SW PIC X VALUE "N".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT XF
@@ -68,19 +69,25 @@
            PERFORM UNTIL EOF-SW = "Y"
                READ XF NEXT RECORD
                    AT END MOVE "Y" TO EOF-SW
-                   NOT AT END ADD 1 TO N DISPLAY "PRI-" N "=" XR
+                   NOT AT END ADD 1 TO N
+                   MOVE N TO N-E
+                   DISPLAY "PRI-" N-E "=" XR
                END-READ
            END-PERFORM
-           DISPLAY "PRI-COUNT=" N
+           MOVE N TO N-E
+           DISPLAY "PRI-COUNT=" N-E
            MOVE LOW-VALUES TO XA
            START XF KEY IS NOT LESS THAN XA
            MOVE "N" TO EOF-SW MOVE 0 TO N
            PERFORM UNTIL EOF-SW = "Y"
                READ XF NEXT RECORD
                    AT END MOVE "Y" TO EOF-SW
-                   NOT AT END ADD 1 TO N DISPLAY "ALT-" N "=" XR
+                   NOT AT END ADD 1 TO N
+                   MOVE N TO N-E
+                   DISPLAY "ALT-" N-E "=" XR
                END-READ
            END-PERFORM
-           DISPLAY "ALT-COUNT=" N
+           MOVE N TO N-E
+           DISPLAY "ALT-COUNT=" N-E
            CLOSE XF
            STOP RUN.

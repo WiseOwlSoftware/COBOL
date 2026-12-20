@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-2, GR-14.9.4.4-9, GR-14.9.23.4-6, FMT-14.9.4.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB130 / PB1135 — CALL Format 2's keyword-less and BY-less argument forms, pinned from the legal
       *> side. ISO 14.9.4.2 prints BY un-underlined before VALUE (5.2.3: optional word) — `USING VALUE N`
@@ -29,6 +28,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 7.
+01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "SUB1" AS NESTED USING VALUE N
@@ -42,37 +42,49 @@
            CALL "SUB3" AS NESTED USING N N + 1
            CALL "SUB3" AS NESTED USING N + 1 N
            CALL "SUB4" AS NESTED USING N
-           DISPLAY "N " N
+           MOVE N TO N-E
+           DISPLAY "N " N-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB1.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LA-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LA PIC 9(4).
        PROCEDURE DIVISION USING VALUE LA.
        M1.
-           DISPLAY "S1 " LA
+           MOVE LA TO LA-E
+           DISPLAY "S1 " LA-E
            GOBACK.
        END PROGRAM SUB1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB2.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LB-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LB PIC 9(4).
        PROCEDURE DIVISION USING LB.
        M2.
-           DISPLAY "S2 " LB
+           MOVE LB TO LB-E
+           DISPLAY "S2 " LB-E
            GOBACK.
        END PROGRAM SUB2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB3.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LC-E PIC ZZZ9.
+01  LD-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LC PIC 9(4).
        01 LD PIC 9(4).
        PROCEDURE DIVISION USING LC LD.
        M3.
-           DISPLAY "S3 " LC " " LD
+           MOVE LC TO LC-E
+           MOVE LD TO LD-E
+           DISPLAY "S3 " LC-E " " LD-E
            GOBACK.
        END PROGRAM SUB3.
        IDENTIFICATION DIVISION.

@@ -24,13 +24,15 @@
        01 N PIC 9 VALUE 0.
        01 TBL.
           05 ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            IF FLAG = "Y"
                MOVE "N" TO FLAG
                SET IX TO 3
            ELSE
                SET N TO IX
-               DISPLAY N
+               MOVE N TO N-E
+               DISPLAY N-E
            END-IF
            GOBACK.
        END PROGRAM SUBP.

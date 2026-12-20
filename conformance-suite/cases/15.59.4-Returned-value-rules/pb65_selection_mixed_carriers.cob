@@ -2,6 +2,7 @@
 *> id: pb65_selection_mixed_carriers
 *> rules: [RV-15.59.4-1, RV-15.61.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -37,30 +38,45 @@
        01 R9  PIC 9(9)V9(9).
        01 RFL USAGE FLOAT-LONG.
        01 O   PIC 99.
+01  R18-E PIC ZZZZZZZZZZZZZZZZZ9.
+01  R9-E PIC ZZZZZZZZ9.999999999.
+01  O-E PIC Z9.
+01  R19-E PIC ZZZZZZZZZZZZZZZZZ9.9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(F1 N1) TO R18.
-           DISPLAY "T1 MAX(F1 N1)=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T1 MAX(F1 N1)=" R18-E.
            MOVE FUNCTION MIN(F1 N1) TO R18.
-           DISPLAY "T2 MIN(F1 N1)=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T2 MIN(F1 N1)=" R18-E.
            MOVE FUNCTION MAX(D9 F1) TO R9.
-           DISPLAY "T3 MAX(D9 F1)=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "T3 MAX(D9 F1)=" R9-E.
            MOVE FUNCTION MIN(D9 F2) TO R9.
-           DISPLAY "T4 MIN(D9 F2)=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "T4 MIN(D9 F2)=" R9-E.
            COMPUTE O = FUNCTION ORD-MAX(F1 N1 N0).
-           DISPLAY "T5 ORD-MAX=" O.
+           MOVE O TO O-E
+           DISPLAY "T5 ORD-MAX=" O-E.
            COMPUTE O = FUNCTION ORD-MIN(N1 F1 N0).
-           DISPLAY "T6 ORD-MIN=" O.
+           MOVE O TO O-E
+           DISPLAY "T6 ORD-MIN=" O-E.
            MOVE FUNCTION MAX(F1 F2) TO RFL.
            DISPLAY "T7 MAX(F1 F2)=" RFL.
            MOVE FUNCTION MAX(N1 N0) TO R18.
-           DISPLAY "T8 MAX(N1 N0)=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T8 MAX(N1 N0)=" R18-E.
            IF FUNCTION MAX(F1 N1) = N1 DISPLAY "T9 EQ" ELSE DISPLAY "T9 NE" END-IF.
            COMPUTE R18 = FUNCTION MAX(F1 N1) - 1.
-           DISPLAY "T10 MAX - 1=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T10 MAX - 1=" R18-E.
            MOVE FUNCTION MEDIAN(F1 N1 N2) TO R18.
-           DISPLAY "T11 MEDIAN(F1 N1 N2)=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T11 MEDIAN(F1 N1 N2)=" R18-E.
            MOVE FUNCTION MEDIAN(F1 N1 N2 N2) TO R19.
-           DISPLAY "T12 MEDIAN(F1 N1 N2 N2)=" R19.
+           MOVE R19 TO R19-E
+           DISPLAY "T12 MEDIAN(F1 N1 N2 N2)=" R19-E.
            MOVE FUNCTION MEDIAN(N1 N2 5) TO R18.
-           DISPLAY "T13 MEDIAN(N1 N2 5)=" R18.
+           MOVE R18 TO R18-E
+           DISPLAY "T13 MEDIAN(N1 N2 5)=" R18-E.
            STOP RUN.

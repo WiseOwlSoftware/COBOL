@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 9.
        01 Y PIC 9 VALUE 1.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            ADD 5 TO X
                ON SIZE ERROR
@@ -28,5 +29,6 @@
                NOT ON SIZE ERROR
                    DISPLAY "NO OVERFLOW"
            END-ADD
-           DISPLAY "X=" X
+           MOVE X TO X-E
+           DISPLAY "X=" X-E
            STOP RUN.

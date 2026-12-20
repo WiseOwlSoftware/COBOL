@@ -1,0 +1,1 @@
+       01  WS-B PIC X(6) VALUE "SECOND".

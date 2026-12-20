@@ -2,8 +2,8 @@
 *> id: pb343_read_previous_relative_2023
 *> rules: [GR-14.9.30.4-21]
 *> accept: {from: 2023}
+*> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB343 — READ ... PREVIOUS on a file with RELATIVE organization, the 2023 leg.
       *> Until PB343 the connector applied the INDEXED block's after-OPEN carve-out here: a READ
@@ -79,6 +79,9 @@
        01  D-K           PIC 9(4).
        01  S-K           PIC 9(4).
        01  E-K           PIC 9(4).
+01  D-K-E PIC ZZZ9.
+01  S-K-E PIC ZZZ9.
+01  E-K-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT DEN
@@ -98,11 +101,15 @@
            OPEN INPUT DEN
            READ DEN PREVIOUS RECORD
                AT END DISPLAY "R1=ATEND|" D-ST
-               NOT AT END DISPLAY "R1=" D-REC "|" D-K "|" D-ST
+               NOT AT END
+               MOVE D-K TO D-K-E
+               DISPLAY "R1=" D-REC "|" D-K-E "|" D-ST
            END-READ
            READ DEN PREVIOUS RECORD
                AT END DISPLAY "R2=ATEND|" D-ST
-               NOT AT END DISPLAY "R2=" D-REC "|" D-K "|" D-ST
+               NOT AT END
+               MOVE D-K TO D-K-E
+               DISPLAY "R2=" D-REC "|" D-K-E "|" D-ST
            END-READ
            CLOSE DEN
       *> Phase 2 - rule c) in both directions, and rule f).
@@ -110,13 +117,17 @@
            READ DEN NEXT RECORD
            READ DEN NEXT RECORD
            READ DEN NEXT RECORD
-           DISPLAY "R3=" D-REC "|" D-K "|" D-ST
+           MOVE D-K TO D-K-E
+           DISPLAY "R3=" D-REC "|" D-K-E "|" D-ST
            READ DEN PREVIOUS RECORD
-           DISPLAY "R4=" D-REC "|" D-K "|" D-ST
+           MOVE D-K TO D-K-E
+           DISPLAY "R4=" D-REC "|" D-K-E "|" D-ST
            READ DEN PREVIOUS RECORD
-           DISPLAY "R5=" D-REC "|" D-K "|" D-ST
+           MOVE D-K TO D-K-E
+           DISPLAY "R5=" D-REC "|" D-K-E "|" D-ST
            READ DEN NEXT RECORD
-           DISPLAY "R6=" D-REC "|" D-K "|" D-ST
+           MOVE D-K TO D-K-E
+           DISPLAY "R6=" D-REC "|" D-K-E "|" D-ST
            CLOSE DEN
       *> Phase 3 - the SPARSE file: OPEN's indicator of 1 names an EMPTY slot.  At 2023 rule b)
       *> ignores the direction ("regardless of whether NEXT or PREVIOUS is specified"), so S1 = S2;
@@ -132,13 +143,17 @@
            OPEN INPUT SPA
            READ SPA PREVIOUS RECORD
                AT END DISPLAY "S1=ATEND|" S-ST
-               NOT AT END DISPLAY "S1=" S-REC "|" S-K "|" S-ST
+               NOT AT END
+               MOVE S-K TO S-K-E
+               DISPLAY "S1=" S-REC "|" S-K-E "|" S-ST
            END-READ
            CLOSE SPA
            OPEN INPUT SPA
            READ SPA NEXT RECORD
                AT END DISPLAY "S2=ATEND|" S-ST
-               NOT AT END DISPLAY "S2=" S-REC "|" S-K "|" S-ST
+               NOT AT END
+               MOVE S-K TO S-K-E
+               DISPLAY "S2=" S-REC "|" S-K-E "|" S-ST
            END-READ
            CLOSE SPA
       *> Phase 4 - rule b)'s START leg, forward and REVERSE START.  T2's START searches in
@@ -151,7 +166,9 @@
            END-START
            READ SPA PREVIOUS RECORD
                AT END DISPLAY "T1=ATEND|" S-ST
-               NOT AT END DISPLAY "T1=" S-REC "|" S-K "|" S-ST
+               NOT AT END
+               MOVE S-K TO S-K-E
+               DISPLAY "T1=" S-REC "|" S-K-E "|" S-ST
            END-READ
            CLOSE SPA
            OPEN INPUT SPA
@@ -161,7 +178,9 @@
            END-START
            READ SPA NEXT RECORD
                AT END DISPLAY "T2=ATEND|" S-ST
-               NOT AT END DISPLAY "T2=" S-REC "|" S-K "|" S-ST
+               NOT AT END
+               MOVE S-K TO S-K-E
+               DISPLAY "T2=" S-REC "|" S-K-E "|" S-ST
            END-READ
            CLOSE SPA
       *> Phase 5 - rule e) on an EMPTY file, backward: rule b) selects the first existing
@@ -171,7 +190,9 @@
            OPEN INPUT EMP
            READ EMP PREVIOUS RECORD
                AT END DISPLAY "E1=ATEND|" E-ST
-               NOT AT END DISPLAY "E1=" E-REC "|" E-K "|" E-ST
+               NOT AT END
+               MOVE E-K TO E-K-E
+               DISPLAY "E1=" E-REC "|" E-K-E "|" E-ST
            END-READ
            CLOSE EMP
            STOP RUN.

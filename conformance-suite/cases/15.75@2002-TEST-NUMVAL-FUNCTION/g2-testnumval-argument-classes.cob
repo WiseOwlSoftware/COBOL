@@ -30,19 +30,26 @@
        01  W-N   PIC N(6) VALUE N" -7".
        01  W-B   PIC X(4) VALUE "1A".
        01  R     PIC 9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE 12.34 TO W-E
            COMPUTE R = FUNCTION TEST-NUMVAL("12.5")
-           DISPLAY "LIT=" R
+           MOVE R TO R-E
+           DISPLAY "LIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(N" -3.25 ")
-           DISPLAY "NATLIT=" R
+           MOVE R TO R-E
+           DISPLAY "NATLIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(W-X)
-           DISPLAY "ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "ITEM=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(W-E)
-           DISPLAY "EDIT=" R
+           MOVE R TO R-E
+           DISPLAY "EDIT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(W-N)
-           DISPLAY "NAT=" R
+           MOVE R TO R-E
+           DISPLAY "NAT=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(W-B)
-           DISPLAY "BAD=" R
+           MOVE R TO R-E
+           DISPLAY "BAD=" R-E
            STOP RUN.

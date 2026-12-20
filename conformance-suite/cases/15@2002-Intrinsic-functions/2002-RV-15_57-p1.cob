@@ -21,9 +21,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 999.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD("A") TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION ORD(" ") TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5072 - ISO/IEC 1989:2002 Annex F.2 item 145: the
       *>   data-item format of the VALUE clause "may be specified ... for

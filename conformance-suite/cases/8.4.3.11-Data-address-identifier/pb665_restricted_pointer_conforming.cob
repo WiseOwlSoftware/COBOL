@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb665_restricted_pointer_conforming
-*> rules: [SR-8.4.3.11.3-2, SR-14.9.39.3-19, SR-14.9.39.3-24]
+*> rules: [SR-8.4.3.11.3-2, SR-14.9.39.3-19, SR-14.9.39.3-24, 2002-SR-8.4.2.11.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB665 + PB816 -- the CONFORMING spellings of the two
       *> restricted-data-pointer rules their negatives refuse.

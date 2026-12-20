@@ -1,0 +1,2 @@
+       01 WS-A PIC X(5) VALUE "HELLO".
+       01 WS-B PIC X(6) VALUE "SAY HI".

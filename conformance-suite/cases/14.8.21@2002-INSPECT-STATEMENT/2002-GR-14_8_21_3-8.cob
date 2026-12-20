@@ -20,6 +20,11 @@
        01 CNT3 PIC 99 VALUE 0.
        01 CNT4 PIC 99 VALUE 0.
        01 CNT5 PIC 99 VALUE 0.
+       01  CNT1-E PIC Z9.
+       01  CNT2-E PIC Z9.
+       01  CNT3-E PIC Z9.
+       01  CNT4-E PIC Z9.
+       01  CNT5-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-TEXT TALLYING CNT1 FOR ALL "A"
                BEFORE INITIAL "B".
@@ -31,9 +36,14 @@
                BEFORE INITIAL "X".
            INSPECT WS-TEXT TALLYING CNT5 FOR CHARACTERS
                BEFORE INITIAL "B".
-           DISPLAY CNT1.
-           DISPLAY CNT2.
-           DISPLAY CNT3.
-           DISPLAY CNT4.
-           DISPLAY CNT5.
+           MOVE CNT1 TO CNT1-E
+           DISPLAY CNT1-E.
+           MOVE CNT2 TO CNT2-E
+           DISPLAY CNT2-E.
+           MOVE CNT3 TO CNT3-E
+           DISPLAY CNT3-E.
+           MOVE CNT4 TO CNT4-E
+           DISPLAY CNT4-E.
+           MOVE CNT5 TO CNT5-E
+           DISPLAY CNT5-E.
            STOP RUN.

@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The literals N"ÀÉ" and N"àé" need À, É, à and é
+      *> in the national character set, and a source encoding that maps
+      *> them; both are implementor-specified. LOWER-CASE and UPPER-CASE
+      *> (15.45.3, 15.78.3) replace only letters that have a
+      *> corresponding letter of the other case in that set. Annex D
+      *> governs case folding of user-defined words, not these
+      *> functions. GnuCOBOL (national literals 'unfinished') prints NG.
       *> §2002:D.2.1 GR1 (?). An output test: the program must translate
       *> and run at 2002 and DISPLAY exactly the lines its .out holds,
       *> the outcome the rule requires. Placed from the confirmation

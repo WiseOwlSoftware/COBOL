@@ -18,12 +18,15 @@
        01 B PIC 9(3) USAGE BINARY VALUE 42.
        01 C PIC 9(3) USAGE PACKED-DECIMAL VALUE 42.
        01 R PIC 9(3) USAGE DISPLAY.
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD A B C GIVING R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            IF A = B AND B = C
                DISPLAY "EQUAL"
            END-IF
            MOVE C TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

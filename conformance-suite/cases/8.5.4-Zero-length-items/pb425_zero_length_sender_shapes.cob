@@ -4,7 +4,6 @@
 *>    GR-14.9.25.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.25.4 GR1's zero-length-ITEM clause, asked of the two sending shapes whose
       *> LENGTH is not a stable field read (kb/Work PB425). GR1 is CONDITIONAL — "If identifier-1 IS a
@@ -46,21 +45,27 @@
        01 W-ZERO  PIC 9      VALUE 0.
        01 W-TWO   PIC 9      VALUE 2.
        01 R-NUM   PIC 9(3).
+       01 R-ALP   PIC X(3).
        01 R-FRAC  PIC 9V9(15).
+01  R-NUM-E PIC ZZ9.
+01  R-FRAC-E PIC Z9.999999999999999.
        PROCEDURE DIVISION.
        MAIN.
       *> ── (1) §2023:8.5.4 GR9 — the ref-mod arm, inside the directive's region ──
        >>REF-MOD-ZERO-LENGTH ON
-           MOVE 123 TO R-NUM.
-           MOVE W-S(1:W-ZERO) TO R-NUM.
-           DISPLAY "RM-ZL=[" R-NUM "]".
+           MOVE "123" TO R-ALP.
+           MOVE W-S(1:W-ZERO) TO R-ALP.
+           DISPLAY "RM-ZL=[" R-ALP "]".
            MOVE 123 TO R-NUM.
            MOVE W-S(1:W-TWO) TO R-NUM.
-           DISPLAY "RM-NZ=[" R-NUM "]".
+           MOVE R-NUM TO R-NUM-E
+           DISPLAY "RM-NZ=[" R-NUM-E "]".
        >>REF-MOD-ZERO-LENGTH OFF
       *> ── (2) §2023:8.5.4 GR6 — a NUMERIC function result is never a zero-length item ──
            MOVE FUNCTION NUMVAL("0.123456789012345") TO R-FRAC.
-           DISPLAY "FN-NUM=[" R-FRAC "]".
-           MOVE FUNCTION TRIM(W-BLANK) TO R-NUM.
-           DISPLAY "FN-ZL=[" R-NUM "]".
+           MOVE R-FRAC TO R-FRAC-E
+           DISPLAY "FN-NUM=[" R-FRAC-E "]".
+           MOVE "123" TO R-ALP.
+           MOVE FUNCTION TRIM(W-BLANK) TO R-ALP.
+           DISPLAY "FN-ZL=[" R-ALP "]".
            STOP RUN.

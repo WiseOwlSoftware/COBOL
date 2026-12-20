@@ -96,18 +96,34 @@
        01 X1 PIC X(4).
        01 X2 PIC X(4).
        01 IMGF PIC X(3).
+       01 EQF PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "L77=" FUNCTION BYTE-LENGTH(K1)
-               " " FUNCTION BYTE-LENGTH(K2)
-           DISPLAY "ELEM=" FUNCTION BYTE-LENGTH(E1)
-               " " FUNCTION BYTE-LENGTH(E2)
-           DISPLAY "LEFT=" FUNCTION BYTE-LENGTH(LF1)
-               " " FUNCTION BYTE-LENGTH(LF2)
-           DISPLAY "RIGHT=" FUNCTION BYTE-LENGTH(RT1)
-               " " FUNCTION BYTE-LENGTH(RT2)
-           DISPLAY "GROUP=" FUNCTION BYTE-LENGTH(GRA)
-               " " FUNCTION BYTE-LENGTH(GRB)
+           MOVE "DIFF" TO EQF
+           IF FUNCTION BYTE-LENGTH(K1) = FUNCTION BYTE-LENGTH(K2)
+               MOVE "SAME" TO EQF
+           END-IF
+           DISPLAY "L77=" EQF
+           MOVE "DIFF" TO EQF
+           IF FUNCTION BYTE-LENGTH(E1) = FUNCTION BYTE-LENGTH(E2)
+               MOVE "SAME" TO EQF
+           END-IF
+           DISPLAY "ELEM=" EQF
+           MOVE "DIFF" TO EQF
+           IF FUNCTION BYTE-LENGTH(LF1) = FUNCTION BYTE-LENGTH(LF2)
+               MOVE "SAME" TO EQF
+           END-IF
+           DISPLAY "LEFT=" EQF
+           MOVE "DIFF" TO EQF
+           IF FUNCTION BYTE-LENGTH(RT1) = FUNCTION BYTE-LENGTH(RT2)
+               MOVE "SAME" TO EQF
+           END-IF
+           DISPLAY "RIGHT=" EQF
+           MOVE "DIFF" TO EQF
+           IF FUNCTION BYTE-LENGTH(GRA) = FUNCTION BYTE-LENGTH(GRB)
+               MOVE "SAME" TO EQF
+           END-IF
+           DISPLAY "GROUP=" EQF
            MOVE E1 TO X1
            MOVE E2 TO X2
            MOVE "NO" TO IMGF

@@ -2,8 +2,8 @@
 *> id: message-tag-property
 *> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-5 - 13.18.42.4 GR1 and GR2 define the implicit GET and SET methods of a PROPERTY clause,
       *> and for a subject "of class index, message-tag, object, or pointer" the definition is a SET statement, not a MOVE

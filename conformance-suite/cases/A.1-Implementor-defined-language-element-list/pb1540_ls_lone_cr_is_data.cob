@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-114, DOC-A.1-146]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1540 -- the LINE SEQUENTIAL line delimiter, as READ
       *> sees it (Annex A.1 item 114, docs/CONFORMANCE.md DOC-A.1-114).

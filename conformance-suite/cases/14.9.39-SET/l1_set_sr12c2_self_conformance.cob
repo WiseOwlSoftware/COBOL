@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: l1_set_sr12c2_self_conformance
-*> rules: [SR-14.9.39.3-12]
+*> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 SR12c.2. — SET format 5 with the predefined
       *> object reference SELF as identifier-4 and an

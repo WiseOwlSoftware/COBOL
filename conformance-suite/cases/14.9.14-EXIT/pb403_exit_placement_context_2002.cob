@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb403_exit_placement_context_2002
-*> rules: [SR-14.9.14.3-7, SR-14.9.14.3-8]
+*> rules: [SR-14.9.14.3-7, SR-14.9.14.3-8, 2002-SR-14.8.13.2-7, 2002-SR-14.8.13.2-10]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

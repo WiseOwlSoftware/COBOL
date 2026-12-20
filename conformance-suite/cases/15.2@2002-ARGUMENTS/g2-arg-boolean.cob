@@ -39,33 +39,47 @@
           05 BG2 PIC 1(4) VALUE B"0001".
        01 N3A          PIC 999.
        01 N3B          PIC 999.
+       01  N3A-E PIC ZZ9.
+       01  N3B-E PIC ZZ9.
        PROCEDURE DIVISION.
        P0.
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-BOOL) TO N3A
-           DISPLAY "BO1 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO1 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B"101") TO N3A
-           DISPLAY "BO2 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO2 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-BOOL B-AND B-BOOL2)
              TO N3A
-           DISPLAY "BO3 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO3 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-BOOL B-OR B-BOOL2)
              TO N3A
-           DISPLAY "BO4 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO4 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-BOOL B-XOR B-BOOL2)
              TO N3A
-           DISPLAY "BO5 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO5 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-NOT B-BOOL) TO N3A
-           DISPLAY "BO6 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO6 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(
                 (B-BOOL B-OR B-BOOL2) B-AND B"1100") TO N3A
-           DISPLAY "BO7 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO7 " N3A-E
            MOVE FUNCTION INTEGER-OF-BOOLEAN(B-BOOL B-AND B"11")
              TO N3A
-           DISPLAY "BO8 " N3A
+           MOVE N3A TO N3A-E
+           DISPLAY "BO8 " N3A-E
            MOVE FUNCTION LENGTH(BG) TO N3A
            MOVE FUNCTION INTEGER-OF-BOOLEAN(BG) TO N3B
-           DISPLAY "BO9 " N3A " " N3B
+           MOVE N3A TO N3A-E
+           MOVE N3B TO N3B-E
+           DISPLAY "BO9 " N3A-E " " N3B-E
            MOVE FUNCTION LENGTH(B-BOOL) TO N3A
            MOVE FUNCTION LENGTH(B"101") TO N3B
-           DISPLAY "BO10 " N3A " " N3B
+           MOVE N3A TO N3A-E
+           MOVE N3B TO N3B-E
+           DISPLAY "BO10 " N3A-E " " N3B-E
            STOP RUN.

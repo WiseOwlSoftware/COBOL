@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: item may not be subordinate to any item with SIGN clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: item may not be subordinate to any item with SIGN clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.47.3 GR5"}

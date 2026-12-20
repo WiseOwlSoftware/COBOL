@@ -2,8 +2,8 @@
 *> id: message-tag-usage
 *> rules: [GR-13.18.60.4-9, GR-13.18.63.4-4, DOC-A.1-212, FMT-13.18.60.2, GR-8.4.3.10.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - USAGE MESSAGE-TAG (ISO 13.18.60.4 GR9; the message-tag class of 8.5.2.1 Table 2).
       *> GR9: "The MESSAGE-TAG clause specifies that a data item is a message-tag data item and contains an
@@ -29,6 +29,7 @@
        01 G1 TYPE TG.
        01 T1 USAGE MESSAGE-TAG.
        01 BLEN PIC 9(3).
+01  BLEN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            IF T1 = NULL
@@ -42,8 +43,10 @@
               DISPLAY "TGT NOT NULL"
            END-IF
            MOVE FUNCTION BYTE-LENGTH(T1) TO BLEN
-           DISPLAY "TAG BYTES " BLEN
+           MOVE BLEN TO BLEN-E
+           DISPLAY "TAG BYTES " BLEN-E
            MOVE FUNCTION BYTE-LENGTH(G1) TO BLEN
-           DISPLAY "GROUP BYTES " BLEN
+           MOVE BLEN TO BLEN-E
+           DISPLAY "GROUP BYTES " BLEN-E
            STOP RUN.
        END PROGRAM MSGTAGUSAGE.

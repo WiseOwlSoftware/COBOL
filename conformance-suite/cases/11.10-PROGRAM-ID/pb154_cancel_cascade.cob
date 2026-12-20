@@ -4,7 +4,6 @@
 *>    GR-14.9.5.4-7]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB154CC.
@@ -40,10 +39,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 0.
+01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            CALL "INNERA154"
            CALL "INNERA154"
            GOBACK.
@@ -52,10 +53,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 0.
+01  A-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO A
-           DISPLAY "A=" A
+           MOVE A TO A-E
+           DISPLAY "A=" A-E
            GOBACK.
        END PROGRAM INNERA154.
        END PROGRAM OUTER154.
@@ -64,10 +67,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC 9(4) VALUE 0.
+01  C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO C
-           DISPLAY "C=" C
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEVER154.

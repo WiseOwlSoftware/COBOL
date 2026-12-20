@@ -2,8 +2,8 @@
 *> id: pb367_use_procedure_is_the_section
 *> rules: [GR-14.6.3-1, GR-14.9.49.4-3, GR-14.9.49.4-7, GR-14.9.49.4-13]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB367 - A USE PROCEDURE IS THE WHOLE REMAINDER OF ITS DECLARATIVE SECTION.
       *> Both declaratives below are written in the shape that used to truncate them: named
@@ -81,6 +81,7 @@
           05 T PIC 9(2) OCCURS 3 TIMES.
        01 IDX PIC 9(2) VALUE 5.
        01 R  PIC 9(2) VALUE 0.
+01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -136,7 +137,8 @@
            DISPLAY "AFTER-READ FS=" FS1.
            CLOSE F1.
            MOVE T (IDX) TO R.
-           DISPLAY "AFTER-SUB R=" R.
+           MOVE R TO R-E
+           DISPLAY "AFTER-SUB R=" R-E.
            RAISE EXCEPTION EC-USER-DEMO.
            DISPLAY "AFTER-RAISE".
            STOP RUN.

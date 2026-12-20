@@ -2,8 +2,8 @@
       *> id: pb4641_float_edited_receiver_quotient
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-1]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4641 review R1-1: a floating-point edited receiver
       *> may carry a 1 to 36 digit significand (PICTURE, §2023:13.18.40.3 SR15; cite.py

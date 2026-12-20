@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> Numeric-edited VALUE rework, COBOL-2023 (ISO §2023:13.18.63.3 SR6/SR11; Annex E.2
       *> item 28 + E.3.3 item 43). VCR 35: a figurative ZERO on a numeric-edited item

@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1497 (sibling sweep) -- an ACTIVE-CLASS formal of an
       *> INHERITED method, invoked on an instance of the SUBCLASS.

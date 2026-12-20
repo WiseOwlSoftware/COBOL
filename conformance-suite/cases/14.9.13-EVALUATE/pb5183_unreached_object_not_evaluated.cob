@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5183. §2023:14.9.13.4 GR4: the WHEN phrases are
       *> analyzed in turn, and "If the result of the analysis is false

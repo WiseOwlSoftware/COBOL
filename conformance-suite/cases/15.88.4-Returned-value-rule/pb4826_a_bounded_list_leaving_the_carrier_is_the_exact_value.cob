@@ -28,17 +28,24 @@
        01 C PIC V9(9) VALUE 0.005000001.
        01 R PIC 9(26)V99.
        01 H PIC 9(25)V999.
+       01  R-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZ9.99.
+       01  H-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.999.
        PROCEDURE DIVISION.
            COMPUTE R ROUNDED = FUNCTION SUM (A B)
-           DISPLAY "S1 " R
+           MOVE R TO R-E
+           DISPLAY "S1 " R-E
            COMPUTE R ROUNDED = A + B
-           DISPLAY "S2 " R
+           MOVE R TO R-E
+           DISPLAY "S2 " R-E
            COMPUTE R ROUNDED = FUNCTION RANGE (A C)
-           DISPLAY "R1 " R
+           MOVE R TO R-E
+           DISPLAY "R1 " R-E
            COMPUTE H ROUNDED = FUNCTION MIDRANGE (A B)
-           DISPLAY "D1 " H
+           MOVE H TO H-E
+           DISPLAY "D1 " H-E
            COMPUTE H ROUNDED = FUNCTION MEDIAN (A B)
-           DISPLAY "M1 " H
+           MOVE H TO H-E
+           DISPLAY "M1 " H-E
            DISPLAY "M2 " FUNCTION MEDIAN (A B)
            DISPLAY "D2 " FUNCTION MIDRANGE (A B)
            STOP RUN.

@@ -49,13 +49,15 @@
        01 L PIC 9.
        01 Y PIC X(80) VALUE 'SAY "HI                                    
       -    'THERE'.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "V=[" V "]"
            DISPLAY 'IT''S'
            DISPLAY "IT'S"
            MOVE FUNCTION LENGTH('A''B') TO L
-           DISPLAY "LEN-SQ=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-SQ=" L-E
            DISPLAY "H=[" H "]"
            IF V = 'AB' DISPLAY "EQ" END-IF
            DISPLAY "[" 'QQ' "]"

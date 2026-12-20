@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-101, GR-14.9.23.4-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.23.4 GR2b — a non-COBOL method is never invoked:
       *> the universal-receiver arm of the DOC-A.1-101 determination.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c10_function_id_prototype_as_and_is
-      *> rules: [FMT-11.5.2]
+      *> rules: [FMT-11.5.2, 2002-FMT-11.4.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -63,12 +63,15 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 0007.
        01 WS-R PIC 9(6).
+       01  WS-R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE WS-R = FUNCTION L1C10SQ(WS-N).
-           DISPLAY "SQ=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "SQ=" WS-R-E.
            COMPUTE WS-R = FUNCTION L1C10CU(WS-N).
-           DISPLAY "CU=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "CU=" WS-R-E.
            STOP RUN.
        END PROGRAM L1C10F.
        IDENTIFICATION DIVISION.

@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.38.3-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1260 - ISO 13.18.38.3 SR10: tables may nest "as long as the
       *>   number of subscripts required does not exceed seven" - so SEVEN

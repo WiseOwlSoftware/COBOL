@@ -21,9 +21,11 @@
        01 S.
           05 S1 PIC 99 VALUE 12.
           05 S2 PIC X(3) VALUE "ABC".
+       01  G2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE N TO G
-           DISPLAY G1 "/" G2
+           MOVE G2 TO G2-E
+           DISPLAY G1 "/" G2-E
            MOVE S TO G
            DISPLAY G
            MOVE "XY1Z" TO G

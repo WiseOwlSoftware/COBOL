@@ -2,6 +2,7 @@
 *> id: pb367b_nonfatal_runtime_resume
 *> rules: [GR-14.9.33.4-2]
 *> accept: {from: 2023}
+*> requires: [A.4.4, A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

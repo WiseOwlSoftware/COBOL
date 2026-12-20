@@ -44,6 +44,7 @@
        01  TN              PIC N(6) VALUE N"130509".
        01  S               PIC X(12).
        01  N               PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -71,9 +72,11 @@
            MOVE FUNCTION LOCALE-TIME(TN GER) TO S
            DISPLAY "TIME-NAT-DE=[" S "]"
            MOVE FUNCTION LENGTH(FUNCTION LOCALE-TIME(T GER)) TO N
-           DISPLAY "LEN-DE=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-DE=" N-E
            MOVE FUNCTION LENGTH(FUNCTION LOCALE-TIME(T USA)) TO N
-           DISPLAY "LEN-US=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-US=" N-E
            SET LOCALE LC_TIME TO USA
            MOVE FUNCTION LOCALE-TIME(T) TO S
            DISPLAY "CUR-US=[" S "]"

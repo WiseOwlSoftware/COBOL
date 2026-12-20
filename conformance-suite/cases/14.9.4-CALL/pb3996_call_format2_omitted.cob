@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.4.2, GR-14.9.4.4-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.4.2 Format 2 (program-prototype) prints `[ BY REFERENCE ]
       *> { identifier-2 | OMITTED }`, bare or under BY REFERENCE: the control for the

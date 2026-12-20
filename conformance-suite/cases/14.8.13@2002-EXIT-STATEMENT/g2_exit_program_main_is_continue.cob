@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR5 - "If the EXIT PROGRAM statement is
       *>   executed in a program that is not under the control of a

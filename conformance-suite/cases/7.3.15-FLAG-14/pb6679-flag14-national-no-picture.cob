@@ -2,6 +2,7 @@
       *> id: pb6679-flag14-national-no-picture
       *> rules: [GR-7.3.15.4-4, SR-13.16.3-9]
       *> accept: {from: 2023}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -67,6 +67,7 @@
        01 RK2 PIC 9(3).
        01 FS  PIC XX.
        01 EOF-SW PIC X VALUE "N".
+       01  RK2-E PIC ZZ9.
        PROCEDURE DIVISION.
        M1.
            OPEN OUTPUT FR
@@ -82,19 +83,24 @@
            MOVE 0 TO RK2
            MOVE "EXT6" TO X-REC
            WRITE X-REC
-           DISPLAY "E1 " FS " RK2=" RK2
+           MOVE RK2 TO RK2-E
+           DISPLAY "E1 " FS " RK2=" RK2-E
            MOVE 999 TO RK2
            WRITE FILE FX FROM "EXT7"
-           DISPLAY "E2 " FS " RK2=" RK2
+           MOVE RK2 TO RK2-E
+           DISPLAY "E2 " FS " RK2=" RK2-E
            MOVE "EXT8" TO X-REC
            WRITE X-REC
-           DISPLAY "E3 " FS " RK2=" RK2
+           MOVE RK2 TO RK2-E
+           DISPLAY "E3 " FS " RK2=" RK2-E
            CLOSE FX
            OPEN INPUT FX
            PERFORM UNTIL EOF-SW = "Y"
                READ FX NEXT RECORD
                    AT END MOVE "Y" TO EOF-SW
-                   NOT AT END DISPLAY "R " RK2 " " X-REC
+                   NOT AT END
+                   MOVE RK2 TO RK2-E
+                   DISPLAY "R " RK2-E " " X-REC
                END-READ
            END-PERFORM
            DISPLAY "END"

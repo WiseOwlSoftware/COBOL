@@ -2,8 +2,8 @@
       *> id: l1c33_terminate_single_in_exc_perform
       *> rules: [SR-14.9.46.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.46.3 SR3 — single-name TERMINATEs, exception PERFORM
       *> "A TERMINATE statement that specifies more than one report-name

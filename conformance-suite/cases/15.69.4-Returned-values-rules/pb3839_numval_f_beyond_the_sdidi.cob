@@ -2,6 +2,7 @@
 *> id: pb3839_numval_f_beyond_the_sdidi
 *> rules: [RV-15.69.4-2, GR-14.7.5-5, GR-14.7.5-L2.1]
 *> accept: {from: 2014}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -22,13 +23,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R4   PIC S9(3)V9(4) SIGN LEADING SEPARATE VALUE 7.
-       01 F1   COMP-2 VALUE 5.
+       01 F1   FLOAT-LONG VALUE 5.
+01  R4-E PIC +999.9999.
        PROCEDURE DIVISION.
            COMPUTE R4 = FUNCTION NUMVAL-F("1E+7000")
                ON SIZE ERROR DISPLAY "S1=SIZE-ERROR"
                NOT ON SIZE ERROR DISPLAY "S1=NO-SIZE-ERROR"
            END-COMPUTE.
-           DISPLAY "R1=" R4.
+           MOVE R4 TO R4-E
+           DISPLAY "R1=" R4-E.
            COMPUTE F1 = FUNCTION NUMVAL-F("1E+7000")
                ON SIZE ERROR DISPLAY "S3=SIZE-ERROR"
                NOT ON SIZE ERROR DISPLAY "S3=NO-SIZE-ERROR"
@@ -38,6 +41,7 @@
                ON SIZE ERROR DISPLAY "S2=SIZE-ERROR"
                NOT ON SIZE ERROR DISPLAY "S2=NO-SIZE-ERROR"
            END-COMPUTE.
-           DISPLAY "R2=" R4.
+           MOVE R4 TO R4-E
+           DISPLAY "R2=" R4-E.
            STOP RUN.
        END PROGRAM PB3839NVFRANGE.

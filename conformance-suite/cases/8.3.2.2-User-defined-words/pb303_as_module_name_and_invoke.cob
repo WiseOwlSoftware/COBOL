@@ -4,7 +4,6 @@
 *>    FMT-11.7.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        *> kb/Work PB303 - the AS externalized-name phrase, the half only COBOL-2023 can
        *> observe: WHICH of the two names each surface reports.

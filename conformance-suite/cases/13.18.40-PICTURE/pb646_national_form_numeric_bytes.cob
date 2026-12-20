@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads the storage byte image of USAGE NATIONAL characters (UTF-16BE), whose size and representation the implementor specifies (§2023:13.18.60.4 GR8).
       *> kb/Work PB646 - the BYTE IMAGE of national-form numeric data (ISO 1989:2023 13.18.60.4 GR8).
       *>
       *> GR8: "National characters shall be represented in the storage of the computer as characters of

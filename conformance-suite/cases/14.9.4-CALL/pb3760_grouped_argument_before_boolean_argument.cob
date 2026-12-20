@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, GR-14.9.23.4-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3760 review R1-1. A parenthesized argument is an arithmetic expression whatever a LATER argument holds:
 *>   cite.py --check 14.9.4.4 "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression"
@@ -35,11 +34,14 @@ PROCEDURE DIVISION.
 IDENTIFICATION DIVISION.
 METHOD-ID. MN.
 DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  LN-E PIC Z9.
 LINKAGE SECTION.
 01 LN PIC 99.
 01 LB PIC 1(4) USAGE BIT.
 PROCEDURE DIVISION USING LN LB.
-    DISPLAY "M [" LN "]"
+    MOVE LN TO LN-E
+    DISPLAY "M [" LN-E "]"
     MOVE 77 TO LN
     GOBACK.
 END METHOD MN.
@@ -58,30 +60,39 @@ WORKING-STORAGE SECTION.
 01 N PIC 99 VALUE 5.
 01 B1V PIC 1(4) USAGE BIT VALUE B"1010".
 01 B2V PIC 1(4) USAGE BIT VALUE B"0110".
+01  N-E PIC Z9.
 PROCEDURE DIVISION.
 MAIN.
     CALL "PB3760GX" AS NESTED USING (N) B1V B-AND B2V
-    DISPLAY "N AFTER " N
+    MOVE N TO N-E
+    DISPLAY "N AFTER " N-E
     CALL "PB3760GX" AS NESTED USING ((N)) B1V B-AND B2V
-    DISPLAY "N AFTER " N
+    MOVE N TO N-E
+    DISPLAY "N AFTER " N-E
     CALL "PB3760GX" AS NESTED USING N B1V B-AND B2V
-    DISPLAY "N AFTER " N
+    MOVE N TO N-E
+    DISPLAY "N AFTER " N-E
     MOVE 5 TO N
     INVOKE PB3760GK "NEW" RETURNING O
     INVOKE O "MN" USING (N) B1V B-AND B2V
-    DISPLAY "N AFTER " N
+    MOVE N TO N-E
+    DISPLAY "N AFTER " N-E
     INVOKE O "MN" USING N B1V B-AND B2V
-    DISPLAY "N AFTER " N
+    MOVE N TO N-E
+    DISPLAY "N AFTER " N-E
     STOP RUN.
 
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB3760GX.
 DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LN-E PIC Z9.
 LINKAGE SECTION.
 01 LN PIC 99.
 01 LB PIC 1(4) USAGE BIT.
 PROCEDURE DIVISION USING LN LB.
-    DISPLAY "N [" LN "]"
+    MOVE LN TO LN-E
+    DISPLAY "N [" LN-E "]"
     MOVE 77 TO LN
     GOBACK.
 END PROGRAM PB3760GX.

@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R1-3 - the twin of
       *> pb5891-sdidi-lane-identity without the SQRT pair: every
@@ -25,9 +24,11 @@
        01  X  PIC 9(31) VALUE 9999999999999999999999999999999.
        01  Y  PIC 9(31) VALUE 2050000000000000000000000000000.
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

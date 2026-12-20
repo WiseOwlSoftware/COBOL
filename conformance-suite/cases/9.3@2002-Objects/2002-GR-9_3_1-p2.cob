@@ -45,6 +45,7 @@
        01 O1 USAGE OBJECT REFERENCE CNTR.
        01 O2 USAGE OBJECT REFERENCE CNTR.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            INVOKE CNTR "NEW" RETURNING O1
            INVOKE CNTR "NEW" RETURNING O2
@@ -55,6 +56,7 @@
            END-IF
            INVOKE CNTR "BUMP" RETURNING N
            INVOKE CNTR "BUMP" RETURNING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.9.3-2, GR-14.9.9.4-1, FMT-14.9.9.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> CONTINUE AFTER arithmetic-expression SECONDS (ISO §2023:14.9.9, COBOL-2023): a timed pause. A negative interval
       *> is forced to 0 (GR1a) and, when EC-CONTINUE-LESS-THAN-ZERO checking is enabled, sets that nonfatal

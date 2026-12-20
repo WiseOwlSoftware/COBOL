@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.18.4-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1177 (review finding R2-1's sibling sweep) - an
       *> INVOKE SELF "NEW" in an inherited factory method reaches a

@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> files: [PB4281RB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 6.5: the logical conversion happens "before the
       *> application of replacing and conditional compilation actions",

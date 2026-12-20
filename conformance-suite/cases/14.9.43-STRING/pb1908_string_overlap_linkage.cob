@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb1908_string_overlap_linkage
-      *> rules: [GR-14.9.43.4-10]
+      *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1908 -- STRING overlap through CALL BY REFERENCE: the
       *> sending, delimiter and receiving LINKAGE items are one

@@ -24,9 +24,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = 7 * 6.
-           DISPLAY "NATIVE " R.
+           MOVE R TO R-E
+           DISPLAY "NATIVE " R-E.
            CALL "G2ARI01S".
            STOP RUN.
        END PROGRAM G2ARI01.
@@ -37,8 +39,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = 7 * 6.
-           DISPLAY "STANDARD " R.
+           MOVE R TO R-E
+           DISPLAY "STANDARD " R-E.
            GOBACK.
        END PROGRAM G2ARI01S.

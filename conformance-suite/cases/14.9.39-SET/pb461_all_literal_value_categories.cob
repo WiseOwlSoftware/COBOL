@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb461_all_literal_value_categories
-*> rules: [GR-14.9.39.4-6]
+*> rules: [GR-14.9.39.4-6, 2002-GR-14.8.35.3-5]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

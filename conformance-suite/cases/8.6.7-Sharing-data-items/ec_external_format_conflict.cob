@@ -2,8 +2,8 @@
 *> id: ec_external_format_conflict
 *> rules: [GR-8.6.7-1, GR-13.18.22.4-6, GR-14.9.4.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-EXTERNAL-FORMAT-CONFLICT (ISO §2023:14.8.4.3 / §2023:13.18.22.4 GR6; raise point §2023:14.9.4.4
       *> GR3e; VCR 15). MAIN describes external record XFC-SHARED as 4 bytes, the CALLed
@@ -26,6 +26,7 @@
           05 XFC-A PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
+           MOVE SPACES TO XFC-A
            CALL "XFCBAD"
                ON EXCEPTION
                    DISPLAY "BAD=[" FUNCTION EXCEPTION-STATUS "]"

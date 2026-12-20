@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_display_admitted_classes
-*> rules: [SR-14.9.11.3-1]
+*> rules: [SR-14.9.11.3-1, 2002-SR-14.8.10.2-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

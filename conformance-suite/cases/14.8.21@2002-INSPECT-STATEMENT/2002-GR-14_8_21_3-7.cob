@@ -18,10 +18,14 @@
        01 W2 PIC X(5) VALUE "ABCAB".
        01 C1 PIC 9(2) VALUE 0.
        01 C2 PIC 9(2) VALUE 0.
+       01  C1-E PIC Z9.
+       01  C2-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS TALLYING C1 FOR ALL "AB" C2 FOR ALL "A".
-           DISPLAY "C1=" C1.
-           DISPLAY "C2=" C2.
+           MOVE C1 TO C1-E
+           DISPLAY "C1=" C1-E.
+           MOVE C2 TO C2-E
+           DISPLAY "C2=" C2-E.
            INSPECT W2 REPLACING ALL "AB" BY "XY" CHARACTERS BY "*".
            DISPLAY W2.
            STOP RUN.

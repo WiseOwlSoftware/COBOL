@@ -18,10 +18,12 @@
        01 Y PIC 999.
        01 E1 PIC **9.
        01 E2 PIC 99B99.
+       01  Y-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 500 TO X
            MOVE X TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            MOVE 5 TO E1
            DISPLAY E1
            MOVE 1234 TO E2

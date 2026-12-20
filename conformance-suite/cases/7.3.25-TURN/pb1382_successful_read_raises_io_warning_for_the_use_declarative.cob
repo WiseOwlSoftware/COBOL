@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.25.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1382 - ISO 9.1.13.1: a successful completion with an I-O status other than 00 is
       *>   EC-I-O-WARNING; with it turned on explicitly (7.3.25.4 GR4) a USE declarative for it

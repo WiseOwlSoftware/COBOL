@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MOVE of an integer function result to PIC X shows the digits of a native-arithmetic temporary, whose representation is implementor-defined (§2023:15.4.1).
       *> PB73 - two Table-16 (ISO 14.9.25.3 SR10) derivations, adjudicated 2026-08-18.
       *>
       *> (1) A function's 15.2 TYPE decides its Table-16 row as a MOVE sender. An INTEGER function ("an operational

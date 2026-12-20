@@ -2,8 +2,8 @@
 *> id: pb464_set_size_fraction_truncates
 *> rules: [GR-14.9.39.4-37]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB464 - SET [SIZE OF] data-name-3 TO arithmetic-expression-5 (ISO 14.9.39 Format 16, COBOL-2023)
       *> with a nonnegative amount that is NOT an integer.
@@ -46,38 +46,47 @@
        01 WS-P    PIC 9V9(17) VALUE 2.99999999999999999.
        01 WS-M    PIC 9V9 VALUE 9.5.
        01 WS-N    PIC 9(2).
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-A.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "2.7 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "2.7 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-B.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "2.2 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "2.2 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-H.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "2.5 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "2.5 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-Z.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "0.9 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "0.9 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-E.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "8.9 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "8.9 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "AB" TO WS-D.
            SET SIZE OF WS-D TO WS-G.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "GROW LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "GROW LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-P.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "EXACT LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "EXACT LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            MOVE "ABCDEFGHI" TO WS-D.
            SET SIZE OF WS-D TO WS-M.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "9.5 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "9.5 LEN=" WS-N-E " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
            STOP RUN.

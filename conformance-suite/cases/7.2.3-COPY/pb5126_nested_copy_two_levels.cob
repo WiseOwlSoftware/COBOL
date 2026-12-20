@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> files: [PB5126O2.cpy, PB5126I2.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR14 (cite.py --check: OK): "If the REPLACING phrase is not
       *> specified, the library text may contain a COPY statement that does not

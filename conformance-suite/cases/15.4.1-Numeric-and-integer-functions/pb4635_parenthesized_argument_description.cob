@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: DISPLAY of a native function temporary shows its implementor-defined description (§2023:15.4.1).
       *> kb/Work PB4635 review R2-2 (DOC-A.1-92). The selecting functions (ABS, MAX, MIN, MEDIAN, MEAN) return a copy of the
       *> argument they select, and the description of that temporary is implementor-defined (§2023:15.4.1: "the characteristics
       *> and representation of the returned value are defined by the implementor"; §2023:14.9.11.4 GR1), which CLAUDE.md rule 1 and

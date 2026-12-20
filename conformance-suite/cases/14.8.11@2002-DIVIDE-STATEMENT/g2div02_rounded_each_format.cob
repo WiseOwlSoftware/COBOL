@@ -58,39 +58,74 @@
        01 QT PIC 99 VALUE 0.
        01 R  PIC 99 VALUE 0.
        01 S  PIC 9  VALUE 9.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  Q-E PIC Z9.
+       01  QT-E PIC Z9.
+       01  R-E PIC Z9.
+       01  S-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 2 INTO A ROUNDED B
                ON SIZE ERROR DISPLAY "F1 SE"
-               NOT ON SIZE ERROR DISPLAY "F1 OK " A " " B
+               NOT ON SIZE ERROR
+               MOVE A TO A-E
+               MOVE B TO B-E
+               DISPLAY "F1 OK " A-E " " B-E
            END-DIVIDE.
            DIVIDE D4 INTO 10 GIVING Q ROUNDED QT
                ON SIZE ERROR DISPLAY "F2 SE"
-               NOT ON SIZE ERROR DISPLAY "F2 OK " Q " " QT
+               NOT ON SIZE ERROR
+               MOVE Q TO Q-E
+               MOVE QT TO QT-E
+               DISPLAY "F2 OK " Q-E " " QT-E
            END-DIVIDE.
            DIVIDE 10 BY D4 GIVING QT Q ROUNDED
-               NOT ON SIZE ERROR DISPLAY "F3 OK " QT " " Q
+               NOT ON SIZE ERROR
+               MOVE QT TO QT-E
+               MOVE Q TO Q-E
+               DISPLAY "F3 OK " QT-E " " Q-E
            END-DIVIDE.
            DIVIDE D4 INTO 11 GIVING Q ROUNDED REMAINDER R
                ON SIZE ERROR DISPLAY "F4 SE"
-               NOT ON SIZE ERROR DISPLAY "F4 OK " Q " " R
+               NOT ON SIZE ERROR
+               MOVE Q TO Q-E
+               MOVE R TO R-E
+               DISPLAY "F4 OK " Q-E " " R-E
            END-DIVIDE.
            DIVIDE 19 BY 5 GIVING Q ROUNDED REMAINDER R
                ON SIZE ERROR DISPLAY "F5 SE"
-               NOT ON SIZE ERROR DISPLAY "F5 OK " Q " " R
+               NOT ON SIZE ERROR
+               MOVE Q TO Q-E
+               MOVE R TO R-E
+               DISPLAY "F5 OK " Q-E " " R-E
            END-DIVIDE.
            DIVIDE 19 BY 2 GIVING S ROUNDED
-               ON SIZE ERROR DISPLAY "F3R SE " S
-               NOT ON SIZE ERROR DISPLAY "F3R NSE " S
+               ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "F3R SE " S-E
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "F3R NSE " S-E
            END-DIVIDE.
            MOVE 77 TO R.
            DIVIDE 2 INTO 19 GIVING S ROUNDED REMAINDER R
-               ON SIZE ERROR DISPLAY "F4R SE " S " " R
-               NOT ON SIZE ERROR DISPLAY "F4R NSE " S " " R
+               ON SIZE ERROR
+               MOVE S TO S-E
+               MOVE R TO R-E
+               DISPLAY "F4R SE " S-E " " R-E
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               MOVE R TO R-E
+               DISPLAY "F4R NSE " S-E " " R-E
            END-DIVIDE.
            DIVIDE 0 INTO S
-               ON SIZE ERROR DISPLAY "F1Z SE " S
-               NOT ON SIZE ERROR DISPLAY "F1Z NSE " S
+               ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "F1Z SE " S-E
+               NOT ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "F1Z NSE " S-E
            END-DIVIDE.
            STOP RUN.
        END PROGRAM G2DIV02.

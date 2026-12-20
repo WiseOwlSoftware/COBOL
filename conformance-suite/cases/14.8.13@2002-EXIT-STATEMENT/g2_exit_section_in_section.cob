@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.13.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR11 - "The EXIT statement with the SECTION
       *>   phrase may be specified only in a section." The granted form:

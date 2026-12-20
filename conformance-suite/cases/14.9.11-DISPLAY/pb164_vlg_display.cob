@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.11.4-4, GR-14.9.11.4-6, GR-14.9.11.4-7,
       *>    DOC-A.1-57]
       *> accept: {from: 2023}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -39,16 +40,19 @@
              10 GT-A PIC X.
           05 GD PIC X DYNAMIC LENGTH.
           05 GN PIC N(1).
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION CHAR-NATIONAL(16707) TO GN
            MOVE 42 TO GT-N(1)
            MOVE "a" TO GT-A(1)
-           DISPLAY "L1=" FUNCTION LENGTH(G)
+           MOVE FUNCTION LENGTH (G) TO FN-LENGTH-E1
+           DISPLAY "L1=" FN-LENGTH-E1
            DISPLAY "G1=[" G "]"
            MOVE 7 TO GT-N(3)
            MOVE "c" TO GT-A(3)
            MOVE "xyz" TO GD
-           DISPLAY "L2=" FUNCTION LENGTH(G)
+           MOVE FUNCTION LENGTH (G) TO FN-LENGTH-E1
+           DISPLAY "L2=" FN-LENGTH-E1
            DISPLAY "G2=[" G "]"
            STOP RUN.

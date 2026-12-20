@@ -2,8 +2,8 @@
 *> id: pb154_cancel_scope
 *> rules: [GR-14.9.5.4-2, GR-14.9.5.4-7, GR-14.9.5.4-10, GR-14.9.5.4-12]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FCTR154.
@@ -37,15 +37,19 @@
        WORKING-STORAGE SECTION.
        01 R PIC 9(4).
        01 DL PIC X DYNAMIC LENGTH.
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F1=" R
+           MOVE R TO R-E
+           DISPLAY "F1=" R-E
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F2=" R
+           MOVE R TO R-E
+           DISPLAY "F2=" R-E
            CANCEL "FCTR154"
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F3=" R
+           MOVE R TO R-E
+           DISPLAY "F3=" R-E
            CALL "HLP154"
            CANCEL DL
            CALL "HLP154"
@@ -58,9 +62,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 0.
+01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO N
-           DISPLAY "H=" N
+           MOVE N TO N-E
+           DISPLAY "H=" N-E
            GOBACK.
        END PROGRAM HLP154.

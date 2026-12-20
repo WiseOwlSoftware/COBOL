@@ -3,7 +3,6 @@
       *> rules: [RV-15.14.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3321. BYTE-LENGTH's rule for a DEPENDING ON item is
       *> in the 2002 text word for word (§2002:15.12.3 RV2, and in
@@ -21,8 +20,10 @@
        01 G.
           05 T  PIC X OCCURS 1 TO 9 TIMES DEPENDING ON N.
        01 R     PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION BYTE-LENGTH(G).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

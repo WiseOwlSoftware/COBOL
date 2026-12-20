@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> files: [r34lvl2.cpy, r34lvl3.cpy, r34lvl4.cpy, r34lvl5.cpy]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R34's legal half - 7.2.3.4 GR12: without REPLACING, library text may contain COPY
       *> statements and "the implementation shall support nesting of at least 5 levels, including

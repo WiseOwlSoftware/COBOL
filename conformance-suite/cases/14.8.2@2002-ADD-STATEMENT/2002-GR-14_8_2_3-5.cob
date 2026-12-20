@@ -22,10 +22,18 @@
           05 F1 PIC 99 VALUE 1.
           05 F3 PIC 99 VALUE 3.
           05 F4 PIC 99 VALUE 4.
+       01  F1-E1 PIC Z9.
+       01  F3-E1 PIC Z9.
+       01  F4-E1 PIC Z9.
+       01  F2-E1 PIC Z9.
        PROCEDURE DIVISION.
            ADD CORRESPONDING GRP-A TO GRP-B.
-           DISPLAY F1 OF GRP-B.
-           DISPLAY F3 OF GRP-B.
-           DISPLAY F4 OF GRP-B.
-           DISPLAY F2 OF GRP-A.
+           MOVE F1 OF GRP-B TO F1-E1
+           DISPLAY F1-E1.
+           MOVE F3 OF GRP-B TO F3-E1
+           DISPLAY F3-E1.
+           MOVE F4 OF GRP-B TO F4-E1
+           DISPLAY F4-E1.
+           MOVE F2 OF GRP-A TO F2-E1
+           DISPLAY F2-E1.
            STOP RUN.

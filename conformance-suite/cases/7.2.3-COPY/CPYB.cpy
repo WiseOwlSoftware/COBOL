@@ -1,0 +1,1 @@
+       01 WS-C PIC 9 VALUE 7.

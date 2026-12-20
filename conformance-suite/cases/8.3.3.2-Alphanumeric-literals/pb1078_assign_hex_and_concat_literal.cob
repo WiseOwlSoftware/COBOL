@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.2.4-2, GR-8.8.3.3-3, SR-12.4.5.2-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1078 - ISO 12.4.5.2 SR4: literal-1 of the ASSIGN clause is an
       *>   alphanumeric literal. The hexadecimal-alphanumeric literal

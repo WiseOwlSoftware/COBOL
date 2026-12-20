@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB165 - ISO 8.8.4.8.4 GR1c with 14.9.4.4 GR12: forwarding an OMITTED formal parameter as an
       *> argument. GR12 - "If a parameter for which the omitted-argument condition is true is referenced in a

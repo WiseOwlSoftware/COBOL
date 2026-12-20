@@ -2,8 +2,8 @@
 *> id: w59h_non_cobol_function_not_found
 *> rules: [DOC-A.1-88]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3, kb/Work PB5703 - Annex A.1 item 88 is
       *> CONDITIONALLY REQUIRED on support for non-COBOL functions, and
@@ -40,6 +40,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 Y  PIC 9 VALUE 7.
+01  Y-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HF SECTION.
@@ -51,6 +52,7 @@
        MAIN SECTION.
        M-P.
            MOVE FUNCTION W59HFN TO Y
-           DISPLAY "Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "Y=" Y-E
            STOP RUN.
        END PROGRAM W59HFNF.

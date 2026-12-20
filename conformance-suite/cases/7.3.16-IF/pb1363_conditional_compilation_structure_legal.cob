@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.16.3-7, FMT-7.3.13.2, FMT-7.3.16.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 7.3.16.2 / 7.3.13.2 general formats (kb/Work PB1363): IF [ELSE] END-IF and
       *> EVALUATE WHEN... [WHEN OTHER] END-EVALUATE nest freely, and the phrase directives may carry an inline comment

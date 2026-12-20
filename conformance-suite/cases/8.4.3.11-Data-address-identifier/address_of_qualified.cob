@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: address_of_qualified
-      *> rules: [GR-8.4.3.11.4-1, FMT-8.4.3.11.2]
+      *> rules: [GR-8.4.3.11.4-1, FMT-8.4.3.11.2, 2002-FMT-8.4.2.11.1,
+      *>    2002-GR-8.4.2.11.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.3.11 ADDRESS OF with qualified and subscripted
       *> operands (2002). GR1: the address-identifier references the

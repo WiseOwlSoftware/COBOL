@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.40.3-27, GR-13.18.40.5-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6116 - the shapes ISO 1989:2023 13.18.40.3 SR27 admits beside the refused
       *> negative/pb6116-picture-two-extended-floating-strings: ONE floating string of an extended editing sign

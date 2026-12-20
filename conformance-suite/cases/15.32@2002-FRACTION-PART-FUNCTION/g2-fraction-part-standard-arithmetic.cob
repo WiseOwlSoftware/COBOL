@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.32.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.32.3 RV1 - "The equivalent arithmetic expression is:
       *> (argument-1 - FUNCTION INTEGER-PART (argument-1)) where the

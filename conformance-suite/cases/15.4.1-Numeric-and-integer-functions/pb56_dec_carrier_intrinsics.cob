@@ -5,8 +5,8 @@
 *>    RV-15.56.4-1, RV-15.62.4-1, RV-15.74.4-1, RV-15.81.4-1,
 *>    RV-15.98.4-1, FMT-15.86.2, FMT-15.98.2]
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.4.1 r1 under ARITHMETIC IS STANDARD-DECIMAL — the Dec-carrier intrinsic bodies
       *> (fix-queue PB56). "The returned value shall equal the value of the equivalent arithmetic
@@ -36,6 +36,7 @@
        01 AN  PIC 9.99.
        01 PV  PIC 9.
        01 SDV PIC 9.9.
+01  PV-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE SG = FUNCTION SIGN(A9 - 0)
@@ -51,7 +52,8 @@
            COMPUTE AN = FUNCTION ANNUITY(0, 4)
            DISPLAY "AN=" AN
            COMPUTE PV = FUNCTION PRESENT-VALUE(1, 8, 8)
-           DISPLAY "PV=" PV
+           MOVE PV TO PV-E
+           DISPLAY "PV=" PV-E
            COMPUTE SDV = FUNCTION STANDARD-DEVIATION(2, 2, 2)
            DISPLAY "SD=" SDV
       *> The exponent lifts from the RAW operand (e^1e-9 = 1.000000001…, §2023:15.34.4 RV1's EAE over the

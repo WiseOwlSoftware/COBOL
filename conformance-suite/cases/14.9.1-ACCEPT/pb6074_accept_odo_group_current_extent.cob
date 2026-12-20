@@ -6,6 +6,9 @@
       *> portable: unverified
       *> stdin: pb6074_accept_odo_group_current_extent.in
       *>---
+      *> NOT PORTABLE: ACCEPT device, transfer size, and conversion of
+      *> device characters into national and bit receivers are
+      *> implementor-defined (§2023:14.9.1.4 GR1).
       *> kb/Work PB6074 item 1 (PB5777 R1-2, R2-1). §2023:13.18.38.4 GR8a: an occurs-depending group whose
       *>   DEPENDING ON item is outside it is used only to "that part of the table area that is specified by
       *>   the value of the data item referenced by data-name-1 at the start of the operation"; so its size, for

@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads an out-of-range subscript with checking off; the value it gets is the implementor's (§2023:14.6.13.1.3 GR8).
       *> ISO §2023:14.9.28.4 GR14 (Format 3 PERFORM): "An implicit PUSH ALL followed by TURN OFF ALL is assumed at
       *> the END of imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit
       *> POP ALL …". imp-2/3/4 (WHEN / OTHER / COMMON) and imp-5 (FINALLY) all execute BETWEEN those two

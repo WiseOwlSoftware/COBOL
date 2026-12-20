@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: every value follows WiseOwl's documented compile-
+      *> time arithmetic mode (A.1 item 29), which the implementor
+      *> defines (§2023:7.3.6.3 GR2).
       *> ISO §2023:7.3.6.3 GR2 + §2023:7.3.6.2 SR2 (Annex A.1 item 29) — the
       *>   documented compile-time arithmetic mode and rounding
       *> Rules: §2023:7.3.6.3 GR2 "The implementor shall define and document

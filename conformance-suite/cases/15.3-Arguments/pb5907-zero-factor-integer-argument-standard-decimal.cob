@@ -2,6 +2,7 @@
       *> id: pb5907-zero-factor-integer-argument-standard-decimal
       *> rules: [AR-15.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

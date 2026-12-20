@@ -35,6 +35,8 @@
        01 D PIC 9.
        01 N-TRUE PIC 99.
        01 N-BAD  PIC 99.
+01  N-TRUE-E PIC Z9.
+01  N-BAD-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO N-TRUE N-BAD
@@ -56,7 +58,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X1 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X1 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -76,7 +80,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X2 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X2 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -96,7 +102,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X3 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X3 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -118,7 +126,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X4 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X4 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -138,7 +148,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X5 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X5 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -158,7 +170,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X6 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X6 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             AFTER B FROM 1 BY 1 UNTIL B > 3
@@ -178,7 +192,9 @@
                    ADD 1 TO N-BAD END-IF
              END-IF
            END-PERFORM
-           DISPLAY "X7 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "X7 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
              EVALUATE A
@@ -186,7 +202,8 @@
                WHEN OTHER CONTINUE
              END-EVALUATE
            END-PERFORM
-           DISPLAY "P1 " N-TRUE
+           MOVE N-TRUE TO N-TRUE-E
+           DISPLAY "P1 " N-TRUE-E
            MOVE 0 TO N-TRUE
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
              EVALUATE A
@@ -194,7 +211,8 @@
                WHEN OTHER CONTINUE
              END-EVALUATE
            END-PERFORM
-           DISPLAY "P2 " N-TRUE
+           MOVE N-TRUE TO N-TRUE-E
+           DISPLAY "P2 " N-TRUE-E
            MOVE 0 TO N-TRUE
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
              EVALUATE A
@@ -202,7 +220,8 @@
                WHEN OTHER CONTINUE
              END-EVALUATE
            END-PERFORM
-           DISPLAY "P3 " N-TRUE
+           MOVE N-TRUE TO N-TRUE-E
+           DISPLAY "P3 " N-TRUE-E
        >>IF 1 = 2 XOR 1 = 1
            DISPLAY "K1 TRUE"
        >>ELSE

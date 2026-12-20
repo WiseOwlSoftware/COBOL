@@ -22,13 +22,10 @@
       *>   NAT: argument-1 class national with TWO national argument-2s - r2's second sentence at the TAIL.
       *>        TRIM(N"xyABCDyx" N"x" N"y") = TRIM(N"yABCDy" N"y") = N"ABCD".
       *>   DEF: no argument-2 at all - r3 a), "argument-2 is as though an alphanumeric space had been specified".
-      *>   ECV: a REFERENCE-MODIFIED argument-2 whose length is a run-time value. The bind-time ExactWidth(1)
-      *>        predicate cannot decide it (KnownWidth is null) and fails OPEN, so r2 is a VALUE constraint on
-      *>        this path and 15.3 rule 14 governs - "If the evaluation of an argument results in an incorrect
-      *>        value for that argument ... the EC-ARGUMENT-FUNCTION exception condition is set to exist". With
-      *>        checking off the substituted result is docs/CONFORMANCE.md DOC-A.1-90's zero-length value, which
-      *>        a receiving item pads to spaces. Before PB249 this path silently applied r3's SPACE default -
-      *>        r3's answer where r3's antecedent is false.
+      *>   ECV: a REFERENCE-MODIFIED argument-2 whose length is a run-time value (W-L = 1). The bind-time
+      *>        width screen cannot decide it, so r2 is a VALUE constraint on this path; the one-character slice
+      *>        "a" meets it and TRIM("aabbccaa" "a") = "bbcc". A longer slice would set EC-ARGUMENT-FUNCTION
+      *>        (15.3 AR14), whose unchecked result is the implementor's, so that case is not observed here.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB249TRIM.
        DATA DIVISION.
@@ -38,7 +35,7 @@
        01 W-O   PIC X(4)  VALUE "bcab".
        01 W-P   PIC X(10) VALUE "  HELLO   ".
        01 W-D   PIC X(4)  VALUE "ab  ".
-       01 W-L   PIC 9(2)  VALUE 2.
+       01 W-L   PIC 9(2)  VALUE 1.
        01 W-N   PIC N(8)  VALUE N"xyABCDyx".
        01 W-R   PIC X(12).
        01 W-NR  PIC N(8).

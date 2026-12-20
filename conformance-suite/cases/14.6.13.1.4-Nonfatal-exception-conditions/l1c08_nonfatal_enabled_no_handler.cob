@@ -55,12 +55,14 @@
        WORKING-STORAGE SECTION.
        01 T PIC X(4) VALUE "....".
        01 P PIC 99 VALUE 1.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            STRING "ABCDEF" DELIMITED BY SIZE INTO T WITH POINTER P
                NOT ON OVERFLOW DISPLAY "NOT-OVF"
            END-STRING
-           DISPLAY "T=" T " P=" P
+           MOVE P TO P-E
+           DISPLAY "T=" T " P=" P-E
            DISPLAY "ST=" FUNCTION EXCEPTION-STATUS
            RAISE EXCEPTION EC-USER-GOON
            DISPLAY "AFTER-RAISE"

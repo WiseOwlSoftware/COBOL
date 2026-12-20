@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.1-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1 GR2 (Compiler directing facility). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RES PIC 99.
+       01  RES-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE RES = FUNCTION REM (11 4) + 1
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            IF FUNCTION REM (11 4) = 3
                DISPLAY "NUMERIC"
            END-IF

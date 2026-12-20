@@ -17,6 +17,7 @@
        01 WS-CODE PIC 9 VALUE 3.
           88 LOW-CODE VALUE 1 THRU 3.
           88 HIGH-CODE VALUE 7 8 9.
+       01  WS-CODE-E PIC X.
        PROCEDURE DIVISION.
            IF LOW-CODE
               DISPLAY "LOW"
@@ -24,7 +25,8 @@
               DISPLAY "NOT LOW"
            END-IF
            SET HIGH-CODE TO TRUE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            IF HIGH-CODE
               DISPLAY "HIGH"
            ELSE

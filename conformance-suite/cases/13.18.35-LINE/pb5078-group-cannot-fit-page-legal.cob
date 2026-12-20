@@ -2,8 +2,8 @@
       *> id: pb5078-group-cannot-fit-page-legal
       *> rules: [GR-13.18.35.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5078 - 1985:XIII.3.8.3 SR9: "All report groups must be described such that they can be presented on one page."
       *> (cite.py: OK). The page is two lines (PAGE LIMIT 2, FIRST DETAIL 1, LAST DETAIL 2) and the detail is three LINE PLUS 1 lines,

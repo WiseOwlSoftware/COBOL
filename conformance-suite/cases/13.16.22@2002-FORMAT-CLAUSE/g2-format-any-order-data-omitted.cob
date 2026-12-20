@@ -48,6 +48,7 @@
        WORKING-STORAGE SECTION.
        01  WS-E3 PIC -999.
        01  WS-E4 PIC -9999.
+       01  F2-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
@@ -71,6 +72,7 @@
            INITIALIZE F2-REC.
            OPEN INPUT F2.
            READ F2.
-           DISPLAY "F2 " F2-NUM " " F2-TXT.
+           MOVE F2-NUM TO F2-NUM-E
+           DISPLAY "F2 " F2-NUM-E " " F2-TXT.
            CLOSE F2.
            STOP RUN.

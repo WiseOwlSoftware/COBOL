@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: pb#_set_index_overflow_unchan.cob: error: numeric literal 'N' exceeds limit 'N'", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: pb#_set_index_overflow_unchan.cob: error: numeric literal 'N' exceeds limit 'N'", "cause": "non-portable-test"}

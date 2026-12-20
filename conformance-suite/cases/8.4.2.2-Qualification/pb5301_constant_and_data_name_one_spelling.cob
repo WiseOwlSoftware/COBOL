@@ -24,7 +24,9 @@
        01  KK CONSTANT AS 5.
        01  G.
            05  KK PIC 9 VALUE 1.
+       01  KK-E1 PIC X.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY KK OF G.
+           MOVE KK OF G TO KK-E1
+           DISPLAY KK-E1.
            STOP RUN.

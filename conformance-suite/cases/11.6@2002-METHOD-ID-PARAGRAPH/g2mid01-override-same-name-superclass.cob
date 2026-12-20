@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.6.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR3 - "If the OVERRIDE phrase is specified, there
       *> shall be a method with the same name as the method declared by

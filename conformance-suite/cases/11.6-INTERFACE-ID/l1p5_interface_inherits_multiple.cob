@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1p5_interface_inherits_multiple
-      *> rules: [GR-11.6.4-2]
+      *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -37,13 +37,15 @@
        WORKING-STORAGE SECTION.
        01 OD USAGE OBJECT REFERENCE L1P5ID.
        01 N  PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE L1P5K "NEW" RETURNING OD.
            INVOKE OD "SPEAK".
            MOVE 0 TO N.
            INVOKE OD "STEPS" RETURNING N.
-           DISPLAY "STEPS=" N.
+           MOVE N TO N-E
+           DISPLAY "STEPS=" N-E.
            INVOKE OD "JUMP".
            STOP RUN.
        END PROGRAM L1P5IFM.

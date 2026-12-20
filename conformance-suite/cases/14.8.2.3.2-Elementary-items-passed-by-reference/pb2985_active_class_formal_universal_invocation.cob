@@ -2,8 +2,8 @@
 *> id: pb2985_active_class_formal_universal_invocation
 *> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2985 (review finding R1-2: the formal half of the returning-item rule) - an ACTIVE-CLASS FORMAL
       *> parameter handed an argument through a UNIVERSAL invocation (a method invoked through an object reference

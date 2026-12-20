@@ -1,7 +1,7 @@
-Z1=05 []
-Z2=07 [ZZ]
-S1=02 [5BBAAA]
-L1=01
+Z1= 5 []
+Z2= 7 [ZZ]
+S1= 2 [5BBAAA]
+L1= 1
 L2=[XYAA]
-L3=02 [ABQBA]
-L4=02
+L3= 2 [ABQBA]
+L4= 2

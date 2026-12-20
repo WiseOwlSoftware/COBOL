@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.23.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.23.2 — the INVOKE general format's BY CONTENT branch admits
       *> `arithmetic-expression-1 | boolean-expression-1 | identifier-5 |
@@ -71,11 +70,14 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKEN.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  P-E PIC +9999.
        LINKAGE SECTION.
        01 P PIC S9(4).
        PROCEDURE DIVISION USING P.
        M.
-           DISPLAY "N=[" P "]".
+           MOVE P TO P-E
+           DISPLAY "N=[" P-E "]".
        END METHOD TAKEN.
        METHOD-ID. TAKEA.
        DATA DIVISION.

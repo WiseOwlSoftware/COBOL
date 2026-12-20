@@ -2,8 +2,8 @@
 *> id: l1_use_mixed_org_format3
 *> rules: [SR-14.9.49.3-5]
 *> accept: [2002, 2023]
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.3 SR5 — "The files implicitly or explicitly referenced in the USE statement
       *> need not all have the same organization or access." The rule is headed FORMATS 1 AND 3;

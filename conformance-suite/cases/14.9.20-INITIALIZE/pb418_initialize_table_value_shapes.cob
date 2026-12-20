@@ -2,6 +2,7 @@
 *> id: pb418_initialize_table_value_shapes
 *> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

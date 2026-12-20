@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-9, GR-13.18.60.4-23]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.60.4 / §2023:8.4.3.10 / §2023:14.9.39 — COBOL-2002 POINTER data (Phase 1).
       *> A USAGE POINTER item is an 8-byte opaque machine-address handle. NULL is the predefined null

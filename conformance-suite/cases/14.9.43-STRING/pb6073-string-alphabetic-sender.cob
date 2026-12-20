@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6073 - §2023:14.9.43.3 SR1: "all identifiers, except
       *>   identifier-4, shall be described implicitly or explicitly as

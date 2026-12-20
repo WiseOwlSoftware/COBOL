@@ -3,7 +3,6 @@
       *> rules: [AR-15.92.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.92.3 AR1 — TEST-FORMATTED-DATETIME, national argument-1
       *> with the alphanumeric arm beside it as the control.
@@ -50,15 +49,20 @@
        01 ND3 PIC N(8) VALUE N"20210616".
        01 AD1 PIC X(8) VALUE "20051314".
        01 T   PIC 9(2).
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME(N"YYYYMMDD" ND1)
-           DISPLAY "NAT-BADMONTH=" T
+           MOVE T TO T-E
+           DISPLAY "NAT-BADMONTH=" T-E
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME(N"YYYYMMDD" ND2)
-           DISPLAY "NAT-BADYEAR=" T
+           MOVE T TO T-E
+           DISPLAY "NAT-BADYEAR=" T-E
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME(N"YYYYMMDD" ND3)
-           DISPLAY "NAT-VALID=" T
+           MOVE T TO T-E
+           DISPLAY "NAT-VALID=" T-E
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME("YYYYMMDD" AD1)
-           DISPLAY "ANU-BADMONTH=" T
+           MOVE T TO T-E
+           DISPLAY "ANU-BADMONTH=" T-E
            STOP RUN.
        END PROGRAM L1TFD01.

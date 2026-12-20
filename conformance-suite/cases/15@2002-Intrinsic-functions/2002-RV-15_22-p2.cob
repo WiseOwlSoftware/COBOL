@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9(4).
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE X = FUNCTION E * 1000
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            IF FUNCTION E > 2.7 AND FUNCTION E < 2.8
                DISPLAY "NUMERIC"
            END-IF

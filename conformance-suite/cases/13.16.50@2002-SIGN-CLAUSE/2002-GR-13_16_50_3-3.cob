@@ -17,10 +17,14 @@
        01  GRP SIGN IS LEADING SEPARATE CHARACTER.
            05  A PIC S99.
            05  B PIC S99 SIGN IS TRAILING SEPARATE CHARACTER.
+       01  A-E PIC +99.
+       01  B-E PIC 99+.
        PROCEDURE DIVISION.
            MOVE -12 TO A
            MOVE -34 TO B
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            DISPLAY GRP
            STOP RUN.

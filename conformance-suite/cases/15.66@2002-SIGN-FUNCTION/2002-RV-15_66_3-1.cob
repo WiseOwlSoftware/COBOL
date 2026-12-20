@@ -18,11 +18,15 @@
        01  Z   PIC S9(3) VALUE 0.
        01  N   PIC S9(3) VALUE -7.
        01  R   PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SIGN(P) + 1
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION SIGN(Z) + 1
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION SIGN(N) + 1
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

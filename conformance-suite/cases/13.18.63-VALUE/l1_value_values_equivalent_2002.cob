@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-17]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.63.3 SR17 — "The words VALUE and VALUES are
       *> equivalent." — THE GATE-BOUNDARY COPY, compiled at --std 2002.

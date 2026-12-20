@@ -45,10 +45,12 @@
            05  X PIC X.
            05  Y PIC X.
        01  N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE FUNCTION LENGTH (R1) TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            MOVE "1A2B3C" TO R3.
            SEARCH ALL TK
                AT END DISPLAY "NOT FOUND"

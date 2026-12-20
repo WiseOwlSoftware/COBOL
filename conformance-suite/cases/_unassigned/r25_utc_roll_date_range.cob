@@ -2,6 +2,7 @@
 *> id: r25_utc_roll_date_range
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

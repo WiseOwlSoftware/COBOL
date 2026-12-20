@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-2, SR-8.3.2.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB990 - ISO 8.3.2.2: "Within a source element, a given user-defined word may be used as only one type
       *> of user-defined word with the following exceptions: ... 3) the same name may be used as any of the following

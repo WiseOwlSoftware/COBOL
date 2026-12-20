@@ -34,9 +34,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 1.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "BEFORE " X.
+           MOVE X TO X-E
+           DISPLAY "BEFORE " X-E.
            INVOKE CNT "BUMP" USING BY REFERENCE X.
-           DISPLAY "OUT " X.
+           MOVE X TO X-E
+           DISPLAY "OUT " X-E.
            STOP RUN.
        END PROGRAM MAIN.

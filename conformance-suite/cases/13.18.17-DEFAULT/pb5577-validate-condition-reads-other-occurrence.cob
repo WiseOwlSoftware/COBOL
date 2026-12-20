@@ -2,8 +2,8 @@
       *> id: pb5577-validate-condition-reads-other-occurrence
       *> rules: [GR-13.18.17.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: once a default value is established
       *> for a data item, "any subsequent reference to that data item

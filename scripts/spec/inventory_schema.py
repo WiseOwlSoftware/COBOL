@@ -48,8 +48,8 @@ import git_batch  # noqa: E402  (scripts/: one git process for many objects)
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA_REL = "tests/version-matrix/inventory-schema.json"
 # The IMPLEMENTOR-DEFINED ELEMENT REGISTER is docs/CONFORMANCE.md §7, whose rows are keyed by the inventory rule-id
-# `DOC-A.1-<n>` because `kinds.DOC.anchor-template` computes that key as the row's own anchor; `conformance_source.py` is the
-# one reader of it. An item's FURTHER determinations are keyed by that id plus a letter (`DOC-A.1-92b`,
+# `DOC-A.1-<n>` because `kinds.DOC.anchor-template` computes that key as the row's own anchor (and §10 and §11 are 2002's Annex
+# B.1 and B.3 registers, keyed `2002-DOC-B.1-<n>` and `2002-DOC-B.3-<n>` the same way); `conformance_source.py` is the one reader of it. An item's FURTHER determinations are keyed by that id plus a letter (`DOC-A.1-92b`,
 #); no inventory row anchors on those.
 #: THE REGISTERS' EXTRACT: what the tests and the state rule read of docs/CONFORMANCE.md's §7 and §8 (each §7 row's key
 #: and determination lead; each §8 row's key, arm, names, signature and refuter file), written from the Markdown by
@@ -1325,15 +1325,18 @@ class Schema:
         return self._register_leads
 
     def register_items(self) -> set[str]:
-        """The rule-ids docs/CONFORMANCE.md §7 carries a determination for, as this tree's extract has them
-        (`REGISTER_EXTRACT_REL`).
+        """The rule-ids docs/CONFORMANCE.md carries a determination for, as this tree's extract has them
+        (`REGISTER_EXTRACT_REL`): §7's (2023 Annex A.1, `annexA1`) and the older editions' annex registers' (§10 2002's B.1,
+        §11 2002's B.3, `olderAnnexes`), each row keyed
+        by the rule-id whose anchor `kinds.DOC.anchor-template` computes. An extract without `olderAnnexes` has none of their rows.
 
         Injectable through `_register_items` for the same reason the C# side makes it a Schema FIELD: a
         hermetic case has to be able to drive both arms of `anchor_obliged` against a fabricated register. Read
         once, from this schema's tree.
         """
         if self._register_items is None:
-            self._register_items = {r["key"] for r in register_extract(self.tree)["annexA1"]}
+            extract = register_extract(self.tree)
+            self._register_items = {r["key"] for r in (*extract["annexA1"], *extract.get("olderAnnexes", []))}
         return self._register_items
 
     def determination_keys(self) -> set[str]:

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1308_method_storage_is_local_or_object
-*> rules: [SR-13.5.3-1]
+*> rules: [SR-13.5.3-1, 2002-SR-13.4.2-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

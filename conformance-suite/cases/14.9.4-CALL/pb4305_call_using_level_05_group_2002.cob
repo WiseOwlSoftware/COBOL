@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.4.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - A CALL argument may be a group item at any
       *>   level (14.9.4.3 SR3 names "a data item defined in the ...

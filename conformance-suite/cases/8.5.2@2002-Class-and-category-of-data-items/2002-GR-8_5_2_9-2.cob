@@ -19,10 +19,12 @@
        01 B FLOAT-LONG VALUE 3.
        01 E PIC 99.9.
        01 F PIC 9.
+       01  F-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE A = A + B.
            MOVE A TO E.
            DISPLAY E.
            MOVE C TO F.
-           DISPLAY F.
+           MOVE F TO F-E
+           DISPLAY F-E.
            STOP RUN.

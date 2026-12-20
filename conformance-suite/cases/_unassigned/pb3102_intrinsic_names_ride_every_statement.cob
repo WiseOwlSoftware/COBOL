@@ -2,6 +2,7 @@
 *> id: pb3102_intrinsic_names_ride_every_statement
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-25, A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

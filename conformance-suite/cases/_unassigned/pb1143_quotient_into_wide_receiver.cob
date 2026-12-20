@@ -2,6 +2,7 @@
 *> id: pb1143_quotient_into_wide_receiver
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,7 +3,6 @@
 *> rules: [2002-SR-12.3.4.6.2-6, 2002-SR-12.3.4.6.2-7, 2002-SR-12.3.4.12.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 a key-level COLLATING SEQUENCE operand names the subscripted key the RECORD KEY
       *> clause names. §2002:12.3.4.6.2 SR4 requires data-name-1 to be "a name specified as the data-name in an

@@ -5,7 +5,6 @@
       *>    FMT-14.9.44.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 5.2.6.4 — the ON SIZE ERROR / NOT ON SIZE ERROR pair is enclosed in CHOICE INDICATORS in every
       *> arithmetic statement's printed general format, so BOTH phrases may be written, each at most once,

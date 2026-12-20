@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: udf_prototype
-*> rules: [GR-12.3.8.4-11, GR-13.7.4-4]
+*> rules: [GR-12.3.8.4-11, GR-13.7.4-4, 2002-GR-12.2.7.3-11, 2002-GR-13.6.3-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

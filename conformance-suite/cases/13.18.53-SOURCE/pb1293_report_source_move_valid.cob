@@ -2,8 +2,8 @@
 *> id: pb1293_report_source_move_valid
 *> rules: [SR-13.18.53.3-2]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1293 - ISO 13.18.53.3 SR2 and 13.18.53.4 GR1: a SOURCE clause identifier-1 (without ROUNDED) is the sending operand of an implicit MOVE to the
       *> printable item, so every pairing 14.9.25.3 Table 16 marks valid compiles and moves by the MOVE rules.  The negative twins

@@ -6,6 +6,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: The test depends on ALPHABET ... IS EBCDIC / IS
+      *> ASCII; at 2002 EBCDIC and ASCII are not standard words but
+      *> code-name-1, whose supported names (and their collating
+      *> sequences, 12.2.6.3 GR7i) the implementor specifies. GnuCOBOL
+      *> -std=cobol2002 supporting no such code-name is conforming; the
+      *> test is to be withdrawn from the portable 2002 suite.
       *> ISO 12.3.7.3 SR15 / 12.3.7.4 GR7 i AT COBOL-85. The ALPHABET clause's code-name operand is not a
       *> post-85 feature - it is the "implementor-name" alternative the 1985 standard already spelled - so
       *> the code-name set kb/Work PB793 decided (ASCII and EBCDIC) is available in EVERY edition and this

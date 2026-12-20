@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-3, GR-14.9.18.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB408 - ISO 14.9.18.4 GR1 b): "If the RAISING phrase is specified, an
       *> exception condition is raised in the activating runtime element IF CHECKING FOR

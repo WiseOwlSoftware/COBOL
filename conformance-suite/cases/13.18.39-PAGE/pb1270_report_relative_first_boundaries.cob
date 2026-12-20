@@ -2,6 +2,7 @@
       *> id: pb1270_report_relative_first_boundaries
       *> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.39.4-4]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

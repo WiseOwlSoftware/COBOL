@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-27]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB920 - SR27 IS A DISTINCTNESS SCREEN. ISO 13.18.63.3 SR27, first sentence: "The value of
       *> literal-4 shall not be equal to the value of any occurrence of literal-2." The rule forbids an EQUAL
@@ -38,6 +37,7 @@
            88  N-FIVE      VALUE 5 WHEN SET TO FALSE IS 7.
        01  A               PIC X(3).
            88  A-ABC       VALUE "ABC" WHEN SET TO FALSE IS "ZZZ".
+01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET X-TEN TO TRUE
@@ -52,9 +52,11 @@
            DISPLAY "YF=[" Y "]"
            IF Y-TEN DISPLAY "YF-ON=yes" ELSE DISPLAY "YF-ON=no" END-IF
            SET N-FIVE TO TRUE
-           DISPLAY "NT=[" N "]"
+           MOVE N TO N-E
+           DISPLAY "NT=[" N-E "]"
            SET N-FIVE TO FALSE
-           DISPLAY "NF=[" N "]"
+           MOVE N TO N-E
+           DISPLAY "NF=[" N-E "]"
            IF N-FIVE DISPLAY "NF-ON=yes" ELSE DISPLAY "NF-ON=no" END-IF
            SET A-ABC TO TRUE
            DISPLAY "AT=[" A "]"

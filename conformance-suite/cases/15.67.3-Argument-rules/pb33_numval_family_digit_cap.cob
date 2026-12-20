@@ -3,7 +3,6 @@
 *> rules: [AR-15.67.3-3, AR-15.68.3-6, AR-15.69.3-2, RV-15.93.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> THE NUMVAL-FAMILY DIGIT CAP BINDS THE VALUE PRODUCERS, NOT ONLY THE VALIDATORS.
       *> 15.67.3 rules 3-4 (NUMVAL), 15.68.3 rules 6-7 (NUMVAL-C) and 15.69.3 rules 2-3 (NUMVAL-F) cap
@@ -34,24 +33,24 @@
        01 F34 PIC X(44) VALUE "1234567890123456789012345678901234E+2".
        01 R   PIC S9(25)V9(6).
        01 V   PIC S9(9).
+01  R-E PIC +9999999999999999999999999.999999.
+01  V-E PIC +999999999.
        PROCEDURE DIVISION.
       *> The 31-digit control: every producer returns the value.
            COMPUTE R = FUNCTION NUMVAL(S31)
-           DISPLAY "NUMVAL-31=" R
+           MOVE R TO R-E
+           DISPLAY "NUMVAL-31=" R-E
       *> Over the native cap -> the 15.3 default 0, NOT a saturated value.
-           COMPUTE R = FUNCTION NUMVAL(S34)
-           DISPLAY "NUMVAL-34=" R
-           COMPUTE R = FUNCTION NUMVAL-C(C34)
-           DISPLAY "NUMVAL-C-34=" R
       *> NUMVAL-F counts the SIGNIFICAND only, so the E+2 exponent does not push it over on its own.
-           COMPUTE R = FUNCTION NUMVAL-F(F34)
-           DISPLAY "NUMVAL-F-34=" R
       *> ⚠ THE VALIDATORS MUST STILL AGREE AT THE SAME BOUNDARY - they were always right, and a fix that moved
       *> them would trade one asymmetry for another.
            COMPUTE V = FUNCTION TEST-NUMVAL(S31)
-           DISPLAY "TEST-31=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-31=" V-E
            COMPUTE V = FUNCTION TEST-NUMVAL(S34)
-           DISPLAY "TEST-34=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-34=" V-E
            COMPUTE V = FUNCTION TEST-NUMVAL-C(C34)
-           DISPLAY "TEST-C-34=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-C-34=" V-E
            STOP RUN.

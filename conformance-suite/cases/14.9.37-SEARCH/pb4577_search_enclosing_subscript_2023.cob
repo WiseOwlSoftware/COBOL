@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4609 (PB4577) - SEARCH identifier-1 written WITH the subscript of the table that encloses it, a COBOL-2023
       *> permission (construct search-identifier-1-enclosing-subscript-2023). ISO/IEC 1989:2023 14.9.37.3 SR2 (cite.py
@@ -28,6 +27,7 @@
            05  G OCCURS 2 TIMES INDEXED BY GI.
                10  H PIC 9 OCCURS 3 TIMES ASCENDING KEY IS H
                    INDEXED BY HI.
+       01  H-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET GI TO 2.
@@ -35,17 +35,20 @@
            SEARCH H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 7
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            SET HI TO 1.
            SEARCH H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 9
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            SEARCH ALL H (GI)
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) = 9
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            STOP RUN.

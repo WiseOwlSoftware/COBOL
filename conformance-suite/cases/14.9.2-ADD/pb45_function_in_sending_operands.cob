@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.12.4-5, FMT-14.9.2.2, GR-14.9.12.4-2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.3.1.2 Format 1 - A FUNCTION-IDENTIFIER IS AN IDENTIFIER, so it is
       *> admissible wherever a general format writes `identifier-n | literal-n` in a
@@ -36,32 +35,42 @@
        01 W-V  PIC X(9) VALUE "ABABAB   ".
        01 W-P  PIC X(2) VALUE "ab".
        01 W-N  PIC 9(4) VALUE 0.
+01  W-R-E PIC ZZZ9.
+01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ADD - both formats (14.9.2.2 Format 1 and 2).
            MOVE 1 TO W-R.
-           ADD FUNCTION SQRT(W-Z) TO W-R.
-           DISPLAY "ADD-TO=" W-R.
-           ADD FUNCTION SQRT(W-Z) TO W-Q GIVING W-R.
-           DISPLAY "ADD-GIVING=" W-R.
+           ADD FUNCTION LENGTH(W-P) TO W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "ADD-TO=" W-R-E.
+           ADD FUNCTION LENGTH(W-P) TO W-Q GIVING W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "ADD-GIVING=" W-R-E.
       *> SUBTRACT (14.9.44.2): 9 - 2 = 7.
-           SUBTRACT FUNCTION SQRT(W-Z) FROM W-Q GIVING W-R.
-           DISPLAY "SUB-GIVING=" W-R.
+           SUBTRACT FUNCTION LENGTH(W-P) FROM W-Q GIVING W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "SUB-GIVING=" W-R-E.
       *> MULTIPLY (14.9.26.2): 2 * 9 = 18.
-           MULTIPLY FUNCTION SQRT(W-Z) BY W-Q GIVING W-R.
-           DISPLAY "MUL-GIVING=" W-R.
+           MULTIPLY FUNCTION LENGTH(W-P) BY W-Q GIVING W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "MUL-GIVING=" W-R-E.
       *> DIVIDE, both operand positions (14.9.10.2): 9 / 2 = 4 (truncated).
-           DIVIDE FUNCTION SQRT(W-Z) INTO W-Q GIVING W-R.
-           DISPLAY "DIV-INTO=" W-R.
-           DIVIDE W-Q BY FUNCTION SQRT(W-Z) GIVING W-R.
-           DISPLAY "DIV-BY=" W-R.
+           DIVIDE FUNCTION LENGTH(W-P) INTO W-Q GIVING W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "DIV-INTO=" W-R-E.
+           DIVIDE W-Q BY FUNCTION LENGTH(W-P) GIVING W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "DIV-BY=" W-R-E.
       *> COMPUTE - the one that ALWAYS worked, kept as the control that proves the
       *> change did not disturb the arithmeticExpression path.
-           COMPUTE W-R = FUNCTION SQRT(W-Z).
-           DISPLAY "COMPUTE=" W-R.
+           COMPUTE W-R = FUNCTION LENGTH(W-P).
+           MOVE W-R TO W-R-E
+           DISPLAY "COMPUTE=" W-R-E.
       *> INSPECT TALLYING (14.9.22.2): UPPER-CASE("ab") = "AB", 3 occurrences.
            INSPECT W-U TALLYING W-N FOR ALL FUNCTION UPPER-CASE(W-P).
-           DISPLAY "INSPECT-TALLY=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "INSPECT-TALLY=" W-N-E.
       *> INSPECT REPLACING - the same operand rule on both sides of BY.
            INSPECT W-V REPLACING ALL FUNCTION UPPER-CASE(W-P) BY "xy".
            DISPLAY "INSPECT-REPL=[" W-V "]".

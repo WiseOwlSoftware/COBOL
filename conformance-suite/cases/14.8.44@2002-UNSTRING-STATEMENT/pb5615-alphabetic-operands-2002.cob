@@ -33,6 +33,7 @@
        01  P1  PIC X(4).
        01  P2  PIC X(5).
        01  N   PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            CALL NM
@@ -42,5 +43,6 @@
            UNSTRING NM DELIMITED BY "S" INTO P1 P2
            DISPLAY P1 "|" P2
            MOVE FUNCTION TEST-NUMVAL (TV) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

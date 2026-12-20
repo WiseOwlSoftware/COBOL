@@ -3,7 +3,6 @@
 *> rules: [2002-SR-14.8.47.2-7, 2002-SR-14.8.47.2-10, 2002-GR-14.8.47.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - (the 2002 twin of pb5579_write_file_sequential: one program, the 2002 rules it witnesses) - WRITE FILE file-name-1 FROM { identifier-1 | literal-1 }, the FILE alternative of the WRITE
 *> statement (Annex A.4.13 item 2; required from COBOL-2002, §2002:3.1.1).

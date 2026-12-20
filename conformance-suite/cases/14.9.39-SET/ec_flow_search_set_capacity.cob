@@ -2,8 +2,8 @@
 *> id: ec_flow_search_set_capacity
 *> rules: [GR-14.9.39.4-31]
 *> accept: {from: 2023}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.4 GR31: "This statement shall not be executed during the execution of a SEARCH statement
       *> referring to the same table. If this rule is violated, the EC-FLOW-SEARCH exception condition is set to

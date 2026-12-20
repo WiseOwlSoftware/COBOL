@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.5-1, GR-13.18.22.4-4, GR-14.9.27.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOEF1.

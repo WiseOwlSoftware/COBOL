@@ -5,7 +5,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: P5658R1.TXT,
       *>    expected: pb5658_report_odo_subscripted.exp}
       *>---

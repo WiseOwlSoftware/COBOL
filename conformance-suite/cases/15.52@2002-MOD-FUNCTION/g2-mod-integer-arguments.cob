@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.52.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.52.2 AR1 - "Argument-1 and argument-2 shall be
       *> integers." An integer argument is "An arithmetic expression

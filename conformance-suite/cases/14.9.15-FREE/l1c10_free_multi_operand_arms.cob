@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c10_free_multi_operand_arms
-      *> rules: [GR-14.9.15.4-1, GR-14.9.15.4-2, FMT-14.9.15.2]
+      *> rules: [GR-14.9.15.4-1, GR-14.9.15.4-2, FMT-14.9.15.2,
+      *>    2002-GR-14.8.14.3-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

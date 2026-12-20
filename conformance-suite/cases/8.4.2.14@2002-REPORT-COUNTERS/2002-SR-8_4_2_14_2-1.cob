@@ -22,6 +22,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 60 LINES.
@@ -31,9 +32,11 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            MOVE PAGE-COUNTER TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE LINE-COUNTER TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

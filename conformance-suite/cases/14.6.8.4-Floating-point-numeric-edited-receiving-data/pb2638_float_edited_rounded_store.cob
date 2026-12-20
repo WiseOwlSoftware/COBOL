@@ -4,8 +4,8 @@
       *>    GR-14.7.4.3-5, GR-14.7.4.3-6, GR-14.7.4.3-7, GR-14.7.4.3-8,
       *>    GR-14.7.4.3-9, GR-14.7.4.3-10, GR-14.7.5-3, GR-14.7.5-4]
       *> accept: {from: 2023}
+      *> requires: [A.3-14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2638 - an ARITHMETIC store into a FLOATING-POINT
       *>   numeric-edited receiver obeys the receiver's ROUNDED [MODE].

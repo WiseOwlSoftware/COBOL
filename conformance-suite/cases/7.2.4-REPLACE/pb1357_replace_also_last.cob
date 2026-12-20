@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: pb1357_replace_also_last
       *> rules: [GR-7.2.4.4-4, GR-7.2.4.4-5, GR-7.2.4.4-6, GR-7.2.4.4-7,
-      *>    FMT-7.2.4.2]
+      *>    FMT-7.2.4.2, 2002-FMT-7.1.3.1, 2002-GR-7.1.3.3-6,
+      *>    2002-GR-7.1.3.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1357 - the REPLACE statement's states (ISO 7.2.4.4
       *> GR4-GR7): an active statement, a last-in first-out queue of

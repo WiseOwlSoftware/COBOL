@@ -3,7 +3,6 @@
 *> rules: [AR-15.12.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4507 - ISO §2023:15.12.3 AR1: "Argument-2 and argument-3 shall be positive nonzero numeric integer literals or data
       *> items with unequal values in the range 2 to 16." (cite.py --check 15.12.3 OK). §2023:8.4.3.2.4 GR1: "A function-identifier

@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.6-L2.1, GR-11.3.4-2, GR-13.18.60.4-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.3/§2023:11.7 (OO COBOL) — INHERITS FROM + polymorphism. DOG INHERITS FROM ANIMAL and
       *> overrides SPEAK; invoking SPEAK through an ANIMAL-typed reference that holds a DOG dispatches to the

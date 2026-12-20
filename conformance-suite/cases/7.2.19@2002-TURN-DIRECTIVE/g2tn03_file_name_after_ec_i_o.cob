@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.19.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.19.2 SR5 - "If file-name-1 is specified,
       *>   exception-name-1 shall begin with the COBOL characters

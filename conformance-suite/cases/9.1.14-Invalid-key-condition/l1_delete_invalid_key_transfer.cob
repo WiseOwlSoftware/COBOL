@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.14-2, GR-9.1.14-3, GR-9.1.14-L2.1,
       *>    GR-9.1.14-L2.2, GR-14.9.10.4-11]
       *> accept: {from: 85}
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

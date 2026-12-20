@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: S70, S90, S97 (and S4, S5) name ordinals IN AL of
+      *> characters the literal phrase "Z" "Y" ALSO "W" "X" does not
+      *> specify; their ordinals in that code set are implementor-
+      *> defined (§2002:12.2.6.3 GR7k.4), and the test itself relies on
+      *> WiseOwl's documented scheme (DOC-A.1-186). GnuCOBOL's scheme
+      *> gives '`' where WiseOwl's gives 'a' (SPEC=[ZYXBV`]); both are
+      *> permitted.
       *> ISO §2023:12.3.7.4 GR7k.4 — ordinals of unspecified characters
       *> THE RULE (Annex A.1 item 186, documented scheme):
       *>   cite.py --check 12.3.7.4 "the implementor defines the ordinal

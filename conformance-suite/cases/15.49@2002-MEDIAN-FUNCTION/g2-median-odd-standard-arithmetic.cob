@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.49.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.49.3 RV1 - for an odd number of occurrences "at least
       *> half of the occurrences referenced by argument-1 are greater than

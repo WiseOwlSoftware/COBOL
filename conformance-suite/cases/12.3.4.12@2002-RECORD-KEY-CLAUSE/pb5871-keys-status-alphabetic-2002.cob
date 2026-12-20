@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.3.4.12.2-2, 2002-SR-12.3.4.5.2-2, 2002-SR-12.3.4.7.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5871 - §2002:12.3.4.12.2 SR2 (RECORD KEY) and
       *>   §2002:12.3.4.5.2 SR2 (ALTERNATE RECORD KEY) require "a data

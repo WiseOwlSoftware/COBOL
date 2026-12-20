@@ -30,6 +30,7 @@
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT LPF
@@ -39,6 +40,7 @@
                NOT AT END-OF-PAGE ADD 2 TO N
                WITH LOCK
            END-WRITE
-           DISPLAY "W " FS " N=" N
+           MOVE N TO N-E
+           DISPLAY "W " FS " N=" N-E
            CLOSE LPF
            STOP RUN.

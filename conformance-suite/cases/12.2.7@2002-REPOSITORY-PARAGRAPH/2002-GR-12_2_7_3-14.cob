@@ -20,9 +20,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9.
        01 S PIC X(3).
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N = MAX (3 7 5)
            MOVE UPPER-CASE ("abc") TO S
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY S
            STOP RUN.

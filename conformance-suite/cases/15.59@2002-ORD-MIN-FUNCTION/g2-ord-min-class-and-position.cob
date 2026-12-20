@@ -53,30 +53,43 @@
        01  W-N   PIC N VALUE N"B".
        01  W-N2  PIC N VALUE N"A".
        01  I     PIC 9(3).
+       01  I-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION ORD-MIN(3 1 4) TO I
-           DISPLAY "NUM=" I
+           MOVE I TO I-E
+           DISPLAY "NUM=" I-E
            MOVE FUNCTION ORD-MIN(-5 W-S2 -9) TO I
-           DISPLAY "NEG=" I
+           MOVE I TO I-E
+           DISPLAY "NEG=" I-E
            MOVE FUNCTION ORD-MIN(W-SC 1.24 W-PK) TO I
-           DISPLAY "SCALE=" I
+           MOVE I TO I-E
+           DISPLAY "SCALE=" I-E
            MOVE FUNCTION ORD-MIN(5) TO I
-           DISPLAY "ONE=" I
+           MOVE I TO I-E
+           DISPLAY "ONE=" I-E
            MOVE FUNCTION ORD-MIN(3 1 7 1) TO I
-           DISPLAY "TIE=" I
+           MOVE I TO I-E
+           DISPLAY "TIE=" I-E
            MOVE FUNCTION ORD-MIN(4 4 4) TO I
-           DISPLAY "TIEALL=" I
+           MOVE I TO I-E
+           DISPLAY "TIEALL=" I-E
            MOVE FUNCTION ORD-MIN(W-D W-NN W-NU) TO I
-           DISPLAY "NATNUM=" I
+           MOVE I TO I-E
+           DISPLAY "NATNUM=" I-E
            MOVE FUNCTION ORD-MIN("BETA" "ALPHA" "GAMMA") TO I
-           DISPLAY "ALNUM=" I
+           MOVE I TO I-E
+           DISPLAY "ALNUM=" I-E
            MOVE FUNCTION ORD-MIN(W-X W-A "ABZ") TO I
-           DISPLAY "MIX=" I
+           MOVE I TO I-E
+           DISPLAY "MIX=" I-E
            MOVE FUNCTION ORD-MIN("ZZ" "AB" W-X2) TO I
-           DISPLAY "PADTIE=" I
+           MOVE I TO I-E
+           DISPLAY "PADTIE=" I-E
            MOVE FUNCTION ORD-MIN(N"B" N"A" N"C") TO I
-           DISPLAY "NAT=" I
+           MOVE I TO I-E
+           DISPLAY "NAT=" I-E
            MOVE FUNCTION ORD-MIN(N"B" N"A" W-N2) TO I
-           DISPLAY "NATTIE=" I
+           MOVE I TO I-E
+           DISPLAY "NATTIE=" I-E
            STOP RUN.

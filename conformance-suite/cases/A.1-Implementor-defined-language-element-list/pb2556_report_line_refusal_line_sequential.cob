@@ -2,9 +2,13 @@
       *> id: pb2556_report_line_refusal_line_sequential
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: a report line holding a character above U+00FF
+      *> being dropped is WiseOwl's report-file record structure
+      *> (DOC-A.1-159) (§2023:13.4.5.4 GR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2556RL.
       *> ISO/IEC 1989:2023 §2023:13.4.5 FD entry GR4 (§2023:13.4.5.4: the report

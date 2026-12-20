@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4794 review R1-1 - ISO §2023:15.3 AR6 (cite.py --check 15.3 OK: "will always result in an integer value") and §2023:15.7.4 RV1a
       *> (FUNCTION ABS of a zero or positive argument is "(argument-1)"). 2 ** -20 is a power to an integer exponent, not a nested
@@ -17,7 +16,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R    PIC 9(9).
+01  R-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION ABS (2 ** -20 * 1048576))
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

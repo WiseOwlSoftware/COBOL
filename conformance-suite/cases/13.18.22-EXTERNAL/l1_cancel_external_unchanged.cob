@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.22.4-1, GR-14.9.5.4-8]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.5.4 8 — "The contents of data items in external data records described by a program are not
       *> changed when that program is canceled."  DERIVED FROM THE RULE TEXT, and corroborated by a second,
@@ -50,10 +49,12 @@
        01 L1X-SHARED IS EXTERNAL.
           05 L1X-SUB PIC X(5).
        01 L1X-CTR PIC 9 VALUE 0.
+01  L1X-CTR-E PIC X.
        PROCEDURE DIVISION.
        SUB-P.
            ADD 1 TO L1X-CTR.
-           DISPLAY "SUBSEES=[" L1X-SUB "] CTR=" L1X-CTR.
+           MOVE L1X-CTR TO L1X-CTR-E
+           DISPLAY "SUBSEES=[" L1X-SUB "] CTR=" L1X-CTR-E.
            MOVE "OMEGA" TO L1X-SUB.
            GOBACK.
        END PROGRAM L1XCNS.

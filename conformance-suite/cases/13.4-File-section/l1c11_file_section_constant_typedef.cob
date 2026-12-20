@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c11_file_section_constant_typedef
-      *> rules: [FMT-13.4.2]
+      *> rules: [FMT-13.4.2, 2002-FMT-13.3.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
@@ -60,14 +60,18 @@
        01 W-T TYPE T-3.
        01 W-K PIC 99.
        01 W-EOF PIC X.
+       01  W-K-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE K-SEVEN TO W-K.
-           DISPLAY "K=" W-K " " WITH NO ADVANCING.
+           MOVE W-K TO W-K-E
+           DISPLAY "K=" W-K-E " " WITH NO ADVANCING.
            MOVE K-NINE TO W-K.
-           DISPLAY W-K " " WITH NO ADVANCING.
+           MOVE W-K TO W-K-E
+           DISPLAY W-K-E " " WITH NO ADVANCING.
            MOVE K-ELEVEN TO W-K.
-           DISPLAY W-K.
+           MOVE W-K TO W-K-E
+           DISPLAY W-K-E.
            MOVE "ABCDE" TO W-T.
            DISPLAY "T=" W-T " LEN=" FUNCTION LENGTH(W-T).
            OPEN OUTPUT F-OUT.

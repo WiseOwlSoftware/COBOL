@@ -2,6 +2,7 @@
 *> id: message-tag-call-argument-mismatch
 *> rules: [GR-14.8.2.3.2-4]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

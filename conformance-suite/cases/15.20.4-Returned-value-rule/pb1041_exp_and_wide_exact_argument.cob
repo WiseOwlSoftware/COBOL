@@ -4,7 +4,6 @@
 *>    RV-15.89.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1041 - EXP / EXP10 of an EXACT argument, and SIN / COS /
       *> TAN of a 31-digit one (a PICTURE this wide is legal from 2002).

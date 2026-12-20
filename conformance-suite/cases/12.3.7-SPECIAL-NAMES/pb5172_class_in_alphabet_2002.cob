@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-12]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5172 - the CLASS clause's IN alphabet-name phrase. §2023:12.3.7.4 GR12 a: a numeric literal is "the
       *> ordinal number of a character within the relevant native character set, or, when the IN phrase is

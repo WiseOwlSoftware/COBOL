@@ -2,8 +2,8 @@
       *> id: pb5079-source-table-redefines-control-legal
       *> rules: [SR-13.18.53.3-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 review R1-1 (second round) - the program 1985:XIII.3.20.3 SR5 c refuses
       *> (conformance:pb5079-source-table-redefines-control): a SOURCE naming a table that redefines the control data item.

@@ -19,8 +19,10 @@
        01 B PIC 9 VALUE 1.
        01 TC VALUE "000".
           05 C PIC 9 OCCURS 3 TIMES.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
            MOVE A (B) TO B, C (B).
-           DISPLAY B.
+           MOVE B TO B-E
+           DISPLAY B-E.
            DISPLAY TC.
            STOP RUN.

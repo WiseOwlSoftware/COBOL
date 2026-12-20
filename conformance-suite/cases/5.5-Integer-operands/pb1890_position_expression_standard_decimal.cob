@@ -2,8 +2,8 @@
 *> id: pb1890_position_expression_standard_decimal
 *> rules: [GR-5.5-3, DOC-A.1-124]
 *> accept: {from: 2023}
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1890, the STANDARD-ARITHMETIC arm. ISO 5.5 3) b): under
       *> standard-decimal arithmetic an integer operand "shall be equal to a
@@ -27,6 +27,7 @@
           05 T PIC 9 OCCURS 3.
        01 IX PIC 9 VALUE 2.
        01 R PIC 9(2) VALUE 77.
+01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-SUB SECTION.
@@ -39,9 +40,12 @@
        MAIN-P.
            MOVE "123" TO TB.
            MOVE T (IX + 0.0000000001) TO R.
-           DISPLAY "SD-SUB=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB=" R-E.
            MOVE T (IX / 1) TO R.
-           DISPLAY "SD-SUB-DIV=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB-DIV=" R-E.
            MOVE T (6 / 3 + 1) TO R.
-           DISPLAY "SD-SUB-LIT=" R.
+           MOVE R TO R-E
+           DISPLAY "SD-SUB-LIT=" R-E.
            STOP RUN.

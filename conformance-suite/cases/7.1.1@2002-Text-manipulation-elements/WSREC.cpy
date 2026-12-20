@@ -1,0 +1,1 @@
+       01 WS-TEXT PIC X(6) VALUE "COPIED".

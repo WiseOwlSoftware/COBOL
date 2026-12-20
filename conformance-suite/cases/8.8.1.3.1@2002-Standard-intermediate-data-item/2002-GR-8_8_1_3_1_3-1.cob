@@ -17,9 +17,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD-MAX(
                .3333333333333333333333333333333,
                1 / 3) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

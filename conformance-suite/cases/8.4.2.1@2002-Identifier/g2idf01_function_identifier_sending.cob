@@ -43,6 +43,7 @@
        01  A   PIC X(8) VALUE "abcdefgh".
        01  T   PIC X(8).
        01  CNT PIC 9(3) VALUE 0.
+       01  CNT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -59,7 +60,8 @@
            MOVE 0 TO CNT.
            INSPECT FUNCTION UPPER-CASE(A) TALLYING CNT FOR ALL "C".
            INSPECT FUNCTION UPPER-CASE(A) TALLYING CNT FOR ALL "D".
-           DISPLAY "INSPECT-TALLY=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "INSPECT-TALLY=" CNT-E.
            SORT SF ASCENDING KEY SREC
                INPUT PROCEDURE IS FEED-SORT
                GIVING OF1.

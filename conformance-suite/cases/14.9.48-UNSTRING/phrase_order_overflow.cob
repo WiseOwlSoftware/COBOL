@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-16, FMT-14.9.43.2, GR-14.9.43.4-9]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 5.2.6.4 — STRING's and UNSTRING's ON OVERFLOW / NOT ON OVERFLOW pair is enclosed in CHOICE
       *> INDICATORS in the printed general format, so BOTH may be written, each at most once, IN ANY ORDER.

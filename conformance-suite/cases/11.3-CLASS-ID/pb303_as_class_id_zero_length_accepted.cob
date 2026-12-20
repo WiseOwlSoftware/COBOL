@@ -3,7 +3,6 @@
 *> rules: [SR-11.3.3-1, GR-11.3.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        *> kb/Work PB303 - the deliberate asymmetry of ISO 11.3.3 syntax rule 1.
        *>

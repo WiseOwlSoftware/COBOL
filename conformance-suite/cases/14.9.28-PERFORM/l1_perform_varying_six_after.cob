@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-9, GR-14.9.28.4-13]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR9 — "At least six AFTER phrases shall be
       *> permitted in varying-phrase."
@@ -69,6 +68,7 @@
           05 Q5 PIC 9 VALUE 0.
           05 Q6 PIC 9 VALUE 0.
           05 Q7 PIC 9 VALUE 0.
+       01  CNT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM VARYING I1 FROM 1 BY 1 UNTIL I1 > 2
@@ -96,7 +96,8 @@
            MOVE I5 TO Q5.
            MOVE I6 TO Q6.
            MOVE I7 TO Q7.
-           DISPLAY "SR9-COUNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "SR9-COUNT=" CNT-E.
            DISPLAY "SR9-SNAP2=" SNAP2.
            DISPLAY "SR9-FINAL=" FINALT.
            STOP RUN.

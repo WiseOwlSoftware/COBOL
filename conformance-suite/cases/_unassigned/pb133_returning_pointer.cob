@@ -8,8 +8,9 @@
       *> kb/Work PB133 wave B - ISO 14.2.3 GR7 over POINTER carriers: a program-pointer and a data-pointer
       *> RETURNING item each deliver through their own typed lane (the old ABI had numeric/string lanes
       *> only, and LEGAL source drew backend CS1503 - the PB111 shape). The program-pointer comes back
-      *> non-null (SET ... TO ENTRY of the OUTERMOST program, 8.4.3.13 GR1); the data-pointer stays NULL
-      *> (the callee never sets it - 13.18.63 initial state). Derived: PP-SET, DP-NULL.
+      *> non-null (SET ... TO ENTRY of the OUTERMOST program, 8.4.3.13 GR1); the data-pointer, set non-null by
+      *> the caller first, comes back NULL because the callee SETs it so (14.2.3 GR7: an unset returning item is
+      *> undefined, so the callee must store it). Derived: PP-SET, DP-NULL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PPRET.
        DATA DIVISION.
@@ -19,6 +20,7 @@
        PROCEDURE DIVISION.
        MAIN.
            CALL "PPS" AS NESTED RETURNING PP
+           SET DP TO ADDRESS OF PP
            CALL "DPS" AS NESTED RETURNING DP
            IF PP NOT = NULL DISPLAY "PP-SET" END-IF
            IF DP = NULL DISPLAY "DP-NULL" END-IF
@@ -40,6 +42,7 @@
        01 L-D USAGE POINTER.
        PROCEDURE DIVISION RETURNING L-D.
        P.
+           SET L-D TO NULL
            GOBACK.
        END PROGRAM DPS.
        END PROGRAM PPRET.

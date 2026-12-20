@@ -3,7 +3,6 @@
 *> rules: [2002-SR-12.3.4.12.2-2, 2002-SR-12.3.4.12.2-5, 2002-GR-12.3.4.12.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the data-name-2 operands of a RECORD KEY ... SOURCE phrase take subscripts too.
       *> §2002:12.3.4.12.2 SR1 ("Data-name-1 and data-name-2 may be qualified") and §2002:5.1.3 (a data-name-n operand

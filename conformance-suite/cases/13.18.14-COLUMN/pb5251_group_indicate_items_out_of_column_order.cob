@@ -2,8 +2,8 @@
       *> id: pb5251_group_indicate_items_out_of_column_order
       *> rules: [SR-13.18.14.3-7, GR-13.18.28.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5251. §2023:13.18.14.3 SR7: absolute items "not in
       *> increasing numerical order shall be subject to a different

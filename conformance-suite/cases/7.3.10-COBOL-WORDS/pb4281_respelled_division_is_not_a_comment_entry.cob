@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB4281CB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 7.3.10.4 GR2: a word that EQUATE makes a synonym
       *> "may be used in any syntax requiring the use of" the reserved

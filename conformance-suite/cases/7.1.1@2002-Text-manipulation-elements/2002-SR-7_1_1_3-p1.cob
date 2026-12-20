@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.1.1.3-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.1.3 p1 (Text manipulation elements). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

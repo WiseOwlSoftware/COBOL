@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.68.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.68.3 RV3 (SQRT function). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

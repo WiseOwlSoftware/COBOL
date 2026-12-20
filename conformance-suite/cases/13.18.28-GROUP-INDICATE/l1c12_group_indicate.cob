@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c12_group_indicate
-      *> rules: [GR-13.18.28.4-1, FMT-13.18.28.2]
+      *> rules: [GR-13.18.28.4-1, FMT-13.18.28.2, 2002-FMT-13.16.26.1,
+      *>    2002-GR-13.16.26.3-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

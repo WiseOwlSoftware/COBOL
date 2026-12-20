@@ -2,9 +2,12 @@
       *> id: pb5475_code_all_symbolic_character
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> NOT PORTABLE AT 2023: it reads the report file back assuming
+      *> the CODE character then the line image; that report writer
+      *> record structure is the implementor's (§2023:13.4.5.4 GR4).
       *> kb/Work PB5475, review R1-2. 2023:8.3.3.6.3 SR1: "A figurative
       *> constant may be used whenever 'literal' appears in a format",
       *> and ALL symbolic-character-1 (2023:12.3.7.4 GR11 a) is a

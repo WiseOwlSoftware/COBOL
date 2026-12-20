@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.13.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 8.4.3.13.3 SR1: the program-address-identifier's
       *> "Identifier-1 shall be of category alphanumeric or national." An

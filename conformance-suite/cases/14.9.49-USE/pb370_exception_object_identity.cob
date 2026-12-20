@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.49.4-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.4 GR15: "Upon entry to the associated declarative,
       *> the predefined object reference EXCEPTION-OBJECT references the

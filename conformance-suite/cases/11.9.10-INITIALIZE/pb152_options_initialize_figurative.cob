@@ -2,8 +2,8 @@
 *> id: pb152_options_initialize_figurative
 *> rules: [GR-11.9.10.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB152 - ISO 11.9.10.4 GR5's FOUR FIGURATIVE fill arms, one runtime element each because a
       *> source unit may carry only one OPTIONS paragraph. (GR5 c, literal-1, is pb152_options_initialize_
@@ -45,11 +45,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = LOW-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "BZ=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "BZ=" W-N-E.
        END PROGRAM PB152FIGBZ.
 
        IDENTIFICATION DIVISION.
@@ -60,11 +62,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = HIGH-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "HV=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "HV=" W-N-E.
        END PROGRAM PB152FIGHV.
 
        IDENTIFICATION DIVISION.
@@ -75,11 +79,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = LOW-VALUES MOVE 1 TO W-N END-IF.
-           DISPLAY "LV=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "LV=" W-N-E.
        END PROGRAM PB152FIGLV.
 
        IDENTIFICATION DIVISION.
@@ -90,9 +96,11 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4).
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P.
            MOVE 0 TO W-N.
            IF A = SPACES MOVE 1 TO W-N END-IF.
-           DISPLAY "SP=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "SP=" W-N-E.
        END PROGRAM PB152FIGSP.

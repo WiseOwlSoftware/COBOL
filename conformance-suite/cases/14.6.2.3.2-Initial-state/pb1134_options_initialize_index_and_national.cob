@@ -17,13 +17,13 @@
            INITIALIZE ALL TO X"5A".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 NN PIC 9(2) USAGE NATIONAL.
        01 IG.
           05 IXA USAGE INDEX.
           05 IXB PIC X.
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "NN=[" NN "]".
            DISPLAY "IXB=[" IXB "]".
-           DISPLAY "IX=" FUNCTION ORD(IG(1:1)) " " FUNCTION ORD(IG(8:1)).
+           MOVE FUNCTION ORD (IG(1:1)) TO FN-ORD-E1
+           DISPLAY "IX=" FN-ORD-E1.
            STOP RUN.

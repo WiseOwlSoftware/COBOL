@@ -20,13 +20,19 @@
        01 T PIC S9(3) SIGN LEADING SEPARATE.
        01 A PIC X(2) VALUE "12".
        01 N PIC 9(4).
+       01  U-E PIC ZZ9.
+       01  T-E PIC +999.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE S TO X
            DISPLAY "[" X "]"
            MOVE S TO U
-           DISPLAY U
+           MOVE U TO U-E
+           DISPLAY U-E
            MOVE U TO T
-           DISPLAY T
+           MOVE T TO T-E
+           DISPLAY T-E
            MOVE A TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

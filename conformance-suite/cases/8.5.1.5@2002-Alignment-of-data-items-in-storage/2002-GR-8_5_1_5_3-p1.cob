@@ -26,7 +26,9 @@
              10 B8 PIC 1.
           05 C PIC X.
        01 N PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION BYTE-LENGTH(W) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

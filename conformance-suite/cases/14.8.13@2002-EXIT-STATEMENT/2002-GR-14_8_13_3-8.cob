@@ -34,10 +34,12 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 RES PIC 9(4) VALUE 0.
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION DOUBLEIT(N) TO RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            DISPLAY "BACK IN MAIN"
            STOP RUN.
        END PROGRAM MAINP.

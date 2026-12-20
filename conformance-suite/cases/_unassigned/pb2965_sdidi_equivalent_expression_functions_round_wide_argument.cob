@@ -2,6 +2,7 @@
 *> id: pb2965_sdidi_equivalent_expression_functions_round_wide_argument
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

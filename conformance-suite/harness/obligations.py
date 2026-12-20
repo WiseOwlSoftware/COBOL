@@ -14,7 +14,8 @@ first witness kind that holds:
                          (`closed-departures.json`, kb/Work PB7229): nothing to observe, and nothing will ever implement it
     non-support          the row's verdict is DOCUMENTED-NON-SUPPORT: nothing to observe until implemented
     suite                a test of the suite (a cleared test) that accepts at the edition names the row in its header `rules`
-    determination        a DOC row docs/CONFORMANCE.md §7 determines
+    determination        a DOC row docs/CONFORMANCE.md determines (§7 a 2023 Annex A.1 item, §10 and §11 a 2002
+                         Annex B.1 or B.3 item)
     derivation           a standing derivation settles the row (no test owed)
     implementor-only     every effect a program can show of the row is the implementor's choice, so no portable test can
                          witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect

@@ -4,7 +4,6 @@
       *>    SR-14.9.37.3-9, SR-14.9.37.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4609: accept is 2023, not 2014 (PB4577 had it at 2014). `SEARCH INNER (OX)` writes an enclosing table's subscript on SEARCH
       *> identifier-1, which the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 (14.9.34.2 ALL FORMATS rule 1) refuse ("Identifier-1 shall
@@ -65,6 +64,11 @@
                    88  CN VALUE 03.
                10  K2 PIC 99.
                    88  CN VALUE 07.
+       01  K-E1 PIC Z9.
+       01  K-E2 PIC Z9.
+       01  NK-E1 PIC Z9.
+       01  K1-E1 PIC Z9.
+       01  K2-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 91 TO K IN G1 (1).
@@ -92,36 +96,43 @@
            SEARCH E IN G2
                AT END DISPLAY "SERIAL-IN NONE"
                WHEN K IN G2 (IX2) = 13
-                   DISPLAY "SERIAL-IN " K IN G2 (IX2)
+                   MOVE K IN G2 (IX2) TO K-E1
+                   DISPLAY "SERIAL-IN " K-E1
            END-SEARCH.
            SET IX1 TO 1.
            SET IX2 TO 1.
            SEARCH E OF G2
                AT END DISPLAY "SERIAL-OF NONE"
                WHEN K OF G2 (IX2) = 13
-                   DISPLAY "SERIAL-OF " K OF G2 (IX2)
+                   MOVE K OF G2 (IX2) TO K-E2
+                   DISPLAY "SERIAL-OF " K-E2
            END-SEARCH.
            SEARCH ALL E IN G2
                AT END DISPLAY "ALL-IN NONE"
                WHEN K IN G2 (IX2) = 12
-                   DISPLAY "ALL-IN " K IN G2 (IX2)
+                   MOVE K IN G2 (IX2) TO K-E1
+                   DISPLAY "ALL-IN " K-E1
            END-SEARCH.
            SET OX TO 2.
            SET IX3 TO 1.
            SEARCH INNER (OX)
                AT END DISPLAY "NESTED NONE"
                WHEN NK (OX IX3) = 23
-                   DISPLAY "NESTED " NK (OX IX3)
+                   MOVE NK (OX IX3) TO NK-E1
+                   DISPLAY "NESTED " NK-E1
            END-SEARCH.
            SET IX3 TO 1.
            SEARCH INNER
                AT END DISPLAY "NESTBARE NONE"
                WHEN NK (OX IX3) = 23
-                   DISPLAY "NESTBARE " NK (OX IX3)
+                   MOVE NK (OX IX3) TO NK-E1
+                   DISPLAY "NESTBARE " NK-E1
            END-SEARCH.
            SEARCH ALL CE
                AT END DISPLAY "COND NONE"
                WHEN CN OF K2 (IX4)
-                   DISPLAY "COND " K1 (IX4) " " K2 (IX4)
+                   MOVE K1 (IX4) TO K1-E1
+                   MOVE K2 (IX4) TO K2-E1
+                   DISPLAY "COND " K1-E1 " " K2-E1
            END-SEARCH.
            STOP RUN.

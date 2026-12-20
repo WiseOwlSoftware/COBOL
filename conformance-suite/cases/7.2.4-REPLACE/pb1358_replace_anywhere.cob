@@ -3,7 +3,6 @@
       *> rules: [SR-7.2.4.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1358 - a REPLACE statement is recognized wherever the
       *> character-string REPLACE is a text-word, not only as the first

@@ -2,8 +2,8 @@
       *> id: pb5127_detail_use_computes_source_before_rolled_addition
       *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5127 review R1-1 - a detail's USE BEFORE REPORTING procedure that COMPUTES the detail's SOURCE
       *> operand runs BEFORE the detail's contribution is added into the control footing's SUM counter.
@@ -26,6 +26,8 @@
        01  WS-IN   PIC 99 VALUE 0.
        01  WS-X    PIC 999 VALUE 0.
        01  WS-T    PIC 9999.
+       01  WS-X-E PIC ZZ9.
+       01  WS-T-E PIC ZZZ9.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL.
        01  DE-1 TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -38,12 +40,14 @@
            USE BEFORE REPORTING DE-1.
        D1-P.
            COMPUTE WS-X = WS-IN * 10.
-           DISPLAY "DETAIL " WS-X.
+           MOVE WS-X TO WS-X-E
+           DISPLAY "DETAIL " WS-X-E.
        D2 SECTION.
            USE BEFORE REPORTING CF-F.
        D2-P.
            MOVE TOT TO WS-T.
-           DISPLAY "TOTAL " WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "TOTAL " WS-T-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.

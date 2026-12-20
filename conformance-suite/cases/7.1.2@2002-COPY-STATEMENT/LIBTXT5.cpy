@@ -1,0 +1,2 @@
+       >>LISTING OFF
+       01  WS-MSG PIC X(5) VALUE "HELLO".

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.6.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.3 GR5 - "If a given user-defined word is defined in
       *> the data division of this method definition and in the data

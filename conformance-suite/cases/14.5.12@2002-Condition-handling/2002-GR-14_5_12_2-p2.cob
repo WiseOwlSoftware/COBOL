@@ -17,9 +17,11 @@
        WORKING-STORAGE SECTION.
        01 G.
           05 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO G.
            MOVE 123 TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.
        END PROGRAM INCOMPAT.

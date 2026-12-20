@@ -18,6 +18,7 @@
            05  ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
        01  SAVE-IX USAGE INDEX.
        01  N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE "ABCDE" TO TBL.
            SET IX TO 4.
@@ -25,6 +26,7 @@
            SET IX TO 1.
            SET IX TO SAVE-IX.
            SET N TO IX.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            DISPLAY ELEM (IX).
            STOP RUN.

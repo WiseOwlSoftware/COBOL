@@ -21,8 +21,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CTR PIC 9 VALUE 1.
+       01  CTR-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY CTR
+           MOVE CTR TO CTR-E
+           DISPLAY CTR-E
            ADD 1 TO CTR
            EXIT PROGRAM.
        END PROGRAM SUBPROG.

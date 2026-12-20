@@ -16,13 +16,17 @@
        WORKING-STORAGE SECTION.
        01 CYCLE PIC 9 VALUE 0.
        01 I PIC 9.
+       01  I-E PIC X.
+       01  CYCLE-E PIC X.
        PROCEDURE DIVISION.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
                IF I = 2
                    EXIT PERFORM CYCLE
                END-IF
                ADD 1 TO CYCLE
-               DISPLAY I
+               MOVE I TO I-E
+               DISPLAY I-E
            END-PERFORM
-           DISPLAY CYCLE
+           MOVE CYCLE TO CYCLE-E
+           DISPLAY CYCLE-E
            STOP RUN.

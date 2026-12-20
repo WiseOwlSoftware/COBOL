@@ -2,6 +2,7 @@
       *> id: l1_open_no_first_record
       *> rules: [GR-14.9.27.4-9]
       *> accept: [85, 2002, 2023]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.27.4 GR9 — "Execution of the OPEN statement does not

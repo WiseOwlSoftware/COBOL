@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.45.2-17]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.45.2 SR17 - "Interface-name-1 shall be the name of an
       *>   interface specified in the REPOSITORY paragraph." G2IF01 is a

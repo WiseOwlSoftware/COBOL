@@ -17,11 +17,15 @@
        01 A PIC 9(4) VALUE 0.
        01 B PIC 9(4) VALUE 0.
        01 C PIC X(4) VALUE "AB" & "CD".
+       01  A-E PIC ZZZ9.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE A = (2 + 3) * 4 - 6 / 2 ** 1 *> COMMENT HERE
            COMPUTE B = - (- A) + 1
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            DISPLAY C
            IF A >= 17 AND A <= 17 AND A > 16 AND A < 18 AND A = 17
                DISPLAY "REL OK"

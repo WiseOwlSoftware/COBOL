@@ -1,0 +1,1 @@
+       01 WS-ITEM PIC X(6) VALUE "COPIED".

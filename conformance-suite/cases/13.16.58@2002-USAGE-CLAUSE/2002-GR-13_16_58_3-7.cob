@@ -18,9 +18,11 @@
            05  WS-A  PIC X(3) USAGE DISPLAY VALUE "ABC".
            05  WS-B  PIC 9(3) USAGE IS DISPLAY VALUE 123.
            05  WS-C  PIC X(2) VALUE "YZ".
+       01  WS-B-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY WS-A
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            DISPLAY WS-C
            DISPLAY WS-GRP
            STOP RUN.

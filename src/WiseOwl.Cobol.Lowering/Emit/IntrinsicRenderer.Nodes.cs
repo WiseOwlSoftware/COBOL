@@ -80,8 +80,9 @@ internal sealed partial class IntrinsicRenderer
         ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic) is var cap && cap != ArithmeticModes.DefaultDigitCap
             ? [new Named("digitCap", Int(cap))] : [];
 
-    private IEnumerable<Named> ExponentDigitsFlag =>
-        DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, ctx.Data.DialectLevel) ? [] : [new Named("exponentDigits", Int(3))];
+    private IEnumerable<Named> ExponentRulesFlags =>
+        DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, ctx.Data.DialectLevel)
+            ? [] : [new Named("exponentDigits", Int(3)), new Named("exponentSpacesIgnored", Flg(false))];
 
     private IEnumerable<Named> CapacityExponentFlag =>
         ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap ? [new Named("capacityExponent", Int(cap))] : [];

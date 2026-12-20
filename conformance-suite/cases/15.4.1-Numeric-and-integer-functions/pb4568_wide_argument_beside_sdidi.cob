@@ -3,6 +3,7 @@
       *> rules: [RV-15.4.1-1, RV-15.71.4-2, RV-15.72.4-2, RV-15.64.4-1,
       *>     RV-15.77.4-1, RV-15.88.4-1, RV-15.76.4-1, DOC-A.1-123]
       *> accept: {from: 2002}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

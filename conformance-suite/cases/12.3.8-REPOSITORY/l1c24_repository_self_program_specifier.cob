@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c24_repository_self_program_specifier
-*> rules: [SR-12.3.8.3-15]
+*> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w73a_prefix_literal_beside_named_item
-      *> rules: [SR-8.3.3.4.3-3, SR-8.3.3.5.3-4, SR-8.3.5-5]
+      *> rules: [SR-8.3.3.4.3-3, SR-8.3.3.5.3-4, SR-8.3.5-5,
+      *>    2002-SR-8.3.1.2.3.2-3]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
