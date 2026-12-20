@@ -459,12 +459,13 @@ public static partial class CobolIntrinsics
     /// significand × 10^(exponent − fraction digits), through the §2023:8.8.1.5.2 GR2 range check (a 4-digit
     /// E-exponent can exceed decimal128's ±6144 adjusted exponent — EC-SIZE-OVERFLOW / UNDERFLOW, the same
     /// disposition every SDIDI operation result gets). <paramref name="mode"/> is the INTERMEDIATE ROUNDING
-    /// mode (§2023:11.9.11) the range check's subnormal re-round uses. <paramref name="exponentDigits"/> is the edition's
-    /// exponent width (<see cref="NvfScan"/>).</summary>
+    /// mode (§2023:11.9.11) the range check's subnormal re-round uses. <paramref name="exponentDigits"/> and
+    /// <paramref name="exponentSpacesIgnored"/> are the edition's exponent rules (<see cref="NvfScan"/>).</summary>
     [GeneratedCodeCallable]
-    public static CobolDec NumvalFDec(CobolRounding mode, string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4)
+    public static CobolDec NumvalFDec(CobolRounding mode, string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
+                                      bool exponentSpacesIgnored = true)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, capacityExponent: null);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, exponentSpacesIgnored, capacityExponent: null);
         if (p.ErrPos != 0) return CobolDec.From(NumvalFReject(p, text, digitCap), 0);
         return CobolDec.FromParsed(p.Neg ? -p.Unscaled : p.Unscaled, p.Exp - p.Frac, mode);
     }
@@ -479,7 +480,7 @@ public static partial class CobolIntrinsics
     [CorrectlyRounded]
     public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, exponentSpacesIgnored: true, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // The scan accumulates a NON-NEGATIVE magnitude below 10^digitCap (the cap is tested BEFORE each digit and
         // is at most 34), so negating it is total: Int128.MinValue is unreachable here;
@@ -499,7 +500,7 @@ public static partial class CobolIntrinsics
     [CorrectlyRounded]
     public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, exponentSpacesIgnored: true, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // A non-negative magnitude below 10^digitCap, so the negation is total (see NumvalFSingle).
         return CobolFloat.ScaledToDouble(p.Neg ? -p.Unscaled : p.Unscaled, p.Frac - p.Exp);
@@ -524,15 +525,17 @@ public static partial class CobolIntrinsics
     /// <c>DigitCapFlag</c>, exactly as TEST-NUMVAL/TEST-NUMVAL-C already receive it (a hardcoded 31 would not
     /// follow the mode's cap).</param>
     /// <param name="exponentDigits">The edition's exponent width: 3 at 2002, 4 from 2014 (<see cref="NvfScan"/>).</param>
+    /// <param name="exponentSpacesIgnored">Whether a space inside the exponent's digits is ignored: from 2014, not at 2002
+    /// (<see cref="NvfScan"/>).</param>
     /// <param name="capacityExponent">The largest adjusted exponent the mode's standard intermediate data item admits for the
     /// r1b.6 leg, or null where the edition and mode state no such leg (the emitter's <c>ArithmeticModes.NumvalFCapacityExponent</c>).</param>
     [GeneratedCodeCallable]
     public static long TestNumvalF(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
-                                   int? capacityExponent = null)
+                                   bool exponentSpacesIgnored = true, int? capacityExponent = null)
     {
         // §2023:15.95.4 RV1b.6: a conforming scan can still carry the capacity
         // flag — TEST-NUMVAL-F reports it; the value twins do not (their own range check disposes).
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, capacityExponent);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, exponentSpacesIgnored, capacityExponent);
         return p.ErrPos != 0 ? p.ErrPos : p.CapPos;
     }
 
@@ -709,9 +712,9 @@ public static partial class CobolIntrinsics
 
     /// <summary>The §2023:15.69.3 E-form scan (see the family comment above): mantissa sign · significand with one
     /// decimal separator · optional <c>E{+|-}n(1..4)</c>. Spaces are legal leading, trailing, between sign and
-    /// first digit, and around the exponent parts — and a space may not SPLIT either digit run, the significand's
-    /// (r5's except-clause) or the exponent's <c>n</c> (the determination at the exponent loop below); §2023:15.95.4
-    /// r1 b) 1 reports the first non-space character following such a space in both.</summary>
+    /// first digit, and around the exponent parts. A space may not split the significand (§2023:15.69.3 AR5's
+    /// except-clause; §2023:15.95.4 RV1b 1 reports the first non-space character following it); from 2014 a space
+    /// inside the exponent's <c>n</c> is ignored (AR5), at 2002 it ends <c>n</c> (the exponent loop below).</summary>
     /// <param name="CapPos">§2023:15.95.4 RV1b sub-note 6: when the scan CONFORMS but the magnitude
     /// exceeds the standard intermediate data item's capacity for the mode in effect (the scan's
     /// <c>capacityExponent</c>: the SDIDI's 6144 adjusted exponent under standard-decimal, §2023:8.8.1.5.2 NOTE 2; 999 under
@@ -728,7 +731,8 @@ public static partial class CobolIntrinsics
     /// (§2014:15.64.2 AR1), the digit past it the character in error (§2002:15.77.3 RV1 NOTE 2, the 4th; §2014:15.88.3 RV1 NOTE 5,
     /// the fifth). <paramref name="capacityExponent"/> is the largest adjusted exponent of the r1b.6 leg, null
     /// where none applies.</summary>
-    private static NvfParse NvfScan(string text, bool commaMode, int digitCap, int exponentDigits, int? capacityExponent)
+    private static NvfParse NvfScan(string text, bool commaMode, int digitCap, int exponentDigits, bool exponentSpacesIgnored,
+                                    int? capacityExponent)
     {
         char dec = commaMode ? ',' : '.';
         int n = text.Length, i = 0, sig = 0, frac = -1, exp = 0;
@@ -775,27 +779,19 @@ public static partial class CobolIntrinsics
             else return new(Pos(), false, false, 0, 0, 0);            // a sign is required after E (§2023:15.69.3)
             while (i < n && text[i] == ' ') i++;
             int ed = 0, ev = 0;
-            // ⛔ DETERMINATION — A SPACE DOES NOT SPLIT THE EXPONENT'S `n` (the loop is
-            // CONTIGUOUS by construction, and that is the recorded reading of a normative tension, not an
-            // oversight). §2023:15.69.3 AR5 makes embedded spaces "ignored except between the first numeric digit and
-            // the last digit that precedes a letter 'E'" — the significand — which read as "elide the space and
-            // JOIN the runs on either side" would make "1E+1 2345" a FIVE-digit exponent, and §2023:15.95.4 RV1b 5
-            // would then want the position of its fifth digit (9). It does not, on two grounds that agree:
-            //   (a) §2023:15.69.3 AR1's figure (printed page 898, rendered — the transcription is faithful) draws `n`
-            //       as ONE contiguous metavariable, "one, two, three, or four digits representing the exponent",
-            //       with [ space-string ] only BEFORE and AFTER it. Nothing admits a space inside it.
-            //   (b) §2023:15.95.4 RV1b 1 governs the case directly and is UNQUALIFIED as to which run: "if one or
-            //       more spaces are embedded within a string of numeric characters, the returned value is the
-            //       position of the first non-space character following the spaces" — where sub-notes 2, 3 and 4
-            //       each say "of the significand" explicitly. The drafters distinguished inside one list, so
-            //       sub-note 1 reaches the exponent's digit string too.
-            // So "ignored" is about a space CONTRIBUTING NOTHING where the figure admits one, never about
-            // joining digit runs: "1E+1 2345" → the space is the figure's trailing space-string, '2' is the
-            // first character in error → 6; "1E+ 1234" and "1E+1234 " → 0. Sub-note 5 fires only on a
-            // CONTIGUOUS fifth digit ("1E+12345" → 8). Witnessed by conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces
-            // and recorded in docs/CONFORMANCE.md §3.
-            while (i < n && char.IsAsciiDigit(text[i]))               // n = 1..exponentDigits exponent digits
+            // ⛔ A SPACE INSIDE THE EXPONENT'S `n` IS IGNORED FROM 2014. §2023:15.69.3 AR5 (§2014:15.64.2 AR5 the
+            // same): "Embedded spaces in argument-1 are ignored except between the first numeric digit and the last
+            // digit that precedes a letter 'E'". The except-clause spans the significand alone, so a space between two
+            // exponent digits is ignored and the digits on either side are one `n`: "1E+1 234" conforms (0), and
+            // "1E+1 2345" has a five-digit exponent whose fifth digit, at 9, is the character in error. §2023:15.95.4
+            // RV1b 1 ("the position of the first non-space character following the spaces") is a leg of RV1b, which
+            // applies only to content that does not conform, so it reaches the significand's spaces, not these.
+            // §2002:15.56.2 has no such rule: its figure alone admits spaces, around `n` and not inside it, so at
+            // 2002 a space ends `n` and the next non-space character is in error (DialectBehavior.NumvalFExponentRules).
+            // Pinned by conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces (kb/Work PB7481).
+            while (i < n && (char.IsAsciiDigit(text[i]) || (exponentSpacesIgnored && text[i] == ' ')))
             {
+                if (text[i] == ' ') { i++; continue; }
                 // §2014:15.88.3 RV1 NOTE 5 — the FIFTH digit; §2002:15.77.3 RV1 NOTE 2 — the 4th
                 if (++ed > exponentDigits) return new(Pos(), false, false, 0, 0, 0);
                 if (ed == 1) expDig1 = Pos();
