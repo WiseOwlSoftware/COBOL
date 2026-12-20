@@ -300,6 +300,16 @@ internal sealed class ObjectClassNames
     /// the external repository — without recording a use of the word (the NON-diagnosing, census-free half of
     /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
     /// in.</summary>
+    /// <summary>The REPOSITORY entries of the specifiers in force at <paramref name="site"/> that declare <paramref name="word"/> as
+    /// <paramref name="want"/> asks (a class-specifier, an interface-specifier, or either): the declarations a reference that
+    /// resolves to nothing answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
+    internal IEnumerable<object> SpecifierEntries(RuleContext? site, string word, OoNameWant want)
+    {
+        var scope = _elements.RepositoryScopeFor(site);
+        if (want is OoNameWant.Class or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: false) is { } cls) yield return cls;
+        if (want is OoNameWant.Interface or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: true) is { } ifc) yield return ifc;
+    }
+
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
     {
         var scope = _elements.RepositoryScopeFor(entry);

@@ -201,7 +201,6 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         _constantsInProgress.Add(d);
         ConstantDef? def;
         bool waits = false;
-        int errorsBefore = owner.Edition.ErrorsRecorded;
         try
         {
             def = EvaluateConstantEntry(d.Body, name, d.Level.Start, where, demanded, out waits);
@@ -218,10 +217,6 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         d.State = ConstantBindState.Finished;
         if (def is null)
         {
-            // A refused entry declares no constant a literal position can read; each such use of the name is the refusal's cascade
-            // (RefusedDeclarationKind.Constant, kb/Work PB7362).
-            if (owner.Edition.ErrorsRecorded > errorsBefore)
-                owner.Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Constant, name);
             // The entry yielded no value, and the evaluation reported why (here, or at an entry it depends on): on the refusal
             // ledger, so a reference to the constant-name is that report's consequence (NameResolution; kb/Work PB7440).
             if (owner.Edition.ErrorsRecorded != evaluated) owner.Edition.NoteEntryRefusalReported(d);

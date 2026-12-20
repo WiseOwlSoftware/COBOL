@@ -73,17 +73,14 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
             $"FUNCTION {name.ToUpperInvariant()}");
 
-        // A specifier whose AS literal-5 was refused (§2023:12.3.8.3 SR2) was reported where it is written and registers no
-        // prototype; the reference is its cascade and adds no COBOL1505. Asked BEFORE the table: a refused
-        // specifier must not let the bare word resolve to a same-named function of the group.
-        if (function.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, function.Word))
+        // A specifier refused where it is written — its AS literal-5 (§2023:12.3.8.3 SR2) or no provider answering it (REPO-1,
+        // §2023:12.3.8.3 SR10) — registers no prototype and is on the refusal ledger; the reference is its cascade and adds no
+        // COBOL1505. Asked BEFORE the table: a refused specifier must not let the bare word resolve to a same-named function of
+        // the group.
+        if (ctx.Edition.NoteCauseReportedAtEntry(function.Specifier))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
-            // A specifier no provider answers was reported where it is written (REPO-1, §2023:12.3.8.3 SR10): this reference
-            // is its cascade.
-            if (ctx.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, function.Word))
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()} is declared in the REPOSITORY paragraph but the compilation "
                 + "group contains neither a FUNCTION-ID definition specified BEFORE this source element nor a "
@@ -116,12 +113,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
-        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, prototype.Word))   // the same cascade
+        if (ctx.Edition.NoteCauseReportedAtEntry(prototype.Specifier))   // the same cascade
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
-            if (ctx.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.Function, prototype.Word))   // the same cascade
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()}: function-pointer '{name}' is restricted to function-prototype "
                 + $"'{proto.ToUpperInvariant()}', but the compilation group contains neither a FUNCTION-ID "
@@ -147,7 +142,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // definition." A definition of this compilation group without it was refused once, at its FUNCTION-ID (COBOL1507),
             // and the activation is that refusal's cascade (kb/Work PB7364). A signature from elsewhere that lacks it is
             // refused here, under the same rule.
-            if (!ctx.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.FunctionDefinition, fn.Externalized))
+            if (!ctx.Edition.NoteCauseReportedAtEntry(fn.Definition))
                 ctx.Edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
                     $"FUNCTION {name.ToUpperInvariant()}: the function \"{fn.Externalized}\" specifies no RETURNING phrase, so it delivers "
                     + "no result to activate; the RETURNING phrase shall be specified in a function definition and in a function "
