@@ -801,12 +801,19 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `CheckValueLiteralClassesPass`)
     and the SPECIAL-NAMES operands (CLASS, ALPHABET, literal-9, CURRENCY) ask `LiteralScreen.EditionHasFormat`, which
     looks through `ALL`, and stand down.
-- ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration the binder
-  refuses is reported once, where it is written, and nothing that depends on it reports again; a dependent that goes quiet
-  must still be answered for, so the statement funnel's internal-error net (COBOL2362) fires on any refusal no rule reported.
-  - *The description face* — what later rules read off the declaration itself. A refused data description binds the
-    recovery profile (`PicInfo.IsRecovery`), which no rule reads as a description (above); `Table16Operand.IsRefused` is that
-    flag seen from Table 16, not a second record.
+- ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration (or a literal)
+  the binder refuses is reported once, where it is written, and nothing that depends on it reports again; a dependent that
+  goes quiet must still be answered for, so a refusal no rule reported fails the compile under the internal-error net
+  COBOL2362.
+  - *The description face* — what a rule reads off the refused thing itself, through every copy of it. The refused marker
+    rides the VALUE that describes it, because the description is copied (SAME AS, TYPE, an inherited usage, a re-worded
+    literal) and an identity record could not follow the copies: `PicInfo.IsRecovery` on a data item's profile
+    (`PicInfo.Recovery`, and `PicInfo.RefusedByGate`, the same profile naming the gate that refused it in `RefusingGate`),
+    and `IsRefused` on a bound literal (`BoundStringLiteral`, `BoundAllLiteral`). The rest are views of that one marker, not
+    records of their own: `DataItem.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
+    is either marker seen from Table 16, and the operand classifiers answer "not statically decidable" for either. A rule
+    that reads a refused description fails open; the net is the end of the group bind (`BinderDriver.Bind`): a group that
+    recorded no error and still holds a refused description draws COBOL2362.
   - *The reference face* — what a reference to the declaration answers. ONE ledger on `EditionContext`, keyed by the
     declaration's IDENTITY (reference equality): `NoteEntryRefusalReported(entry)` at the one site that reports the refusal,
     and `NoteCauseReportedAtEntry(entries)` at a reference, which goes quiet (and counts as an error recorded for its
@@ -819,6 +826,11 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     whose entry was refused, a subject whose SAME AS or TYPE composition was refused), a `DeclaredConstant`, a REPOSITORY entry
     (refused by its AS literal, §2023:12.3.8.3 SR2, or answered by no provider, REPO-1), a function `BoundUnit` without
     RETURNING (§2023:14.2.2 SR3), the declined SCREEN SECTION and a refused property method.
+  - *Not part of the mechanism:* `EditionContext.GateRefuses(construct)` is a predicate on the edition and a construct —
+    whether the construct's edition gate is an error at this edition — read BEFORE a description or literal is bound, to
+    decide to bind it refused and to keep the construct's own rules from being asked. It records nothing about any
+    declaration and answers no reference; the gate pass (`VersionConformancePass`, `LiteralScreen.GateFormat`) is what
+    reports.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 
