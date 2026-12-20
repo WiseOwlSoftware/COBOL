@@ -833,14 +833,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // classifier's business, not this site's.
         var form = FigurativeConstants.Classify(raw);
         if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
-        if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1);
+        if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         string t = raw.Trim();
         // N"…"/B"…" (and the apostrophe forms) VALUE clauses re-produce their category-tagged literal (declaration-time
         // validation — 0898/0900 — already ran in DataBinder; no re-gating here). Test the prefix letter, then the codec.
         if (t.Length >= 3 && t[0] is 'N' or 'n' && CobolLiteral.IsStringLiteral(t))
-            return new BoundStringLiteral(CobolLiteral.Decode(t)) { Category = PicCategory.National };
+            return ConcatFolder.StringLiteral(new(PicCategory.National, CobolLiteral.Decode(t)), ctx.Edition);
         if (t.Length >= 3 && t[0] is 'B' or 'b' && CobolLiteral.IsStringLiteral(t))
-            return new BoundStringLiteral(CobolLiteral.Decode(t)) { Category = PicCategory.Boolean };
+            return ConcatFolder.StringLiteral(new(PicCategory.Boolean, CobolLiteral.Decode(t)), ctx.Edition);
         if (CobolLiteral.IsStringLiteral(t)) return new BoundStringLiteral(CobolLiteral.Decode(t));
         return new BoundNumericLiteral(t);
     }

@@ -110,4 +110,96 @@ public sealed class EditionGateAloneTests
     [InlineData(2023, "01 W PIC +9.99E+99 VALUE 1.5.", "COBOL1659")]
     public void TheSameEntry_BreaksItsOwnEditionsRule_AtThatEdition(int edition, string entries, string code) =>
         Assert.Contains(code, Assert.Single(EditionHarness.GetDiagnostics(Program(entries), edition)));
+
+    private static string WithSpecialNames(string clause) => $"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB7431S.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   {clause}.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 P PIC $$9.
+               PROCEDURE DIVISION.
+               MAIN.
+                   STOP RUN.
+        """;
+
+    private const string LiteralWs = "01 X PIC X(4).|01 N PIC 9(4).|01 T.|   05 E PIC X OCCURS 4 INDEXED BY I.";
+
+    /// <summary>⛔ A LITERAL ITS EDITION LACKS IS ITS GATE'S ALONE (kb/Work PB7431). A COBOL-85 literal is nonnumeric or numeric
+    /// (§1985:IV.4.2.2.2): <c>N"…"</c> and <c>B"…"</c> are no literals of the edition, so the literal's format gate (COBOL0900)
+    /// is the statement's one report, and no rule that judges the literal's class or category — a MOVE's Table 16, a
+    /// relation's class rules, an arithmetic operand, a STRING / UNSTRING / INSPECT operand, a VALUE, a program-name, a
+    /// SPECIAL-NAMES operand — is asked of it. Each row breaks such a rule at COBOL-2002, where the literal exists
+    /// (<see cref="TheSameLiteral_BreaksItsOwnEditionsRule_At2002"/>).</summary>
+    [Theory]
+    [InlineData("MOVE N\"A\" TO X.")]
+    [InlineData("MOVE B\"1\" TO N.")]
+    [InlineData("MOVE ALL B\"1\" TO N.")]
+    [InlineData("MOVE BX\"F\" TO N.")]
+    [InlineData("IF X = B\"1\" DISPLAY \"Y\" END-IF.")]
+    [InlineData("IF B\"1\" < N DISPLAY \"Y\" END-IF.")]
+    [InlineData("IF X = ALL B\"1\" DISPLAY \"Y\" END-IF.")]
+    [InlineData("EVALUATE N WHEN B\"1\" DISPLAY \"Y\" END-EVALUATE.")]
+    [InlineData("EVALUATE N WHEN N\"1\" THRU 5 CONTINUE END-EVALUATE.")]
+    [InlineData("PERFORM UNTIL X = B\"1\" CONTINUE END-PERFORM.")]
+    [InlineData("SET I TO 1.|SEARCH E WHEN E(I) = B\"1\" CONTINUE END-SEARCH.")]
+    [InlineData("ADD B\"1\" TO N.")]
+    [InlineData("COMPUTE N = N\"1\".")]
+    [InlineData("STRING N\"A\" DELIMITED SIZE INTO X.")]
+    [InlineData("UNSTRING X DELIMITED BY N\"A\" INTO X.")]
+    [InlineData("UNSTRING X DELIMITED BY ALL B\"1\" INTO X.")]
+    [InlineData("INSPECT X TALLYING N FOR ALL N\"A\".")]
+    [InlineData("INSPECT X REPLACING CHARACTERS BY B\"1\".")]
+    [InlineData("INITIALIZE X REPLACING ALPHANUMERIC BY N\"A\".")]
+    [InlineData("INITIALIZE N REPLACING NUMERIC BY B\"1\".")]
+    [InlineData("CALL B\"1\".")]
+    [InlineData("CANCEL B\"1\".")]
+    public void ALiteralTheEditionLacks_DrawsItsGateAlone_InAStatement(string statements)
+    {
+        var diags = EditionHarness.GetDiagnostics(Program(LiteralWs, statements), 85);
+        Assert.NotEmpty(diags);
+        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+    }
+
+    /// <summary>The same rule over the VALUE clause and the SPECIAL-NAMES literal operands.</summary>
+    [Theory]
+    [InlineData("01 W PIC X(4) VALUE N\"A\".", null)]
+    [InlineData("01 W PIC 9(4) VALUE B\"1\".", null)]
+    [InlineData("01 W PIC 9(4).|   88 W-ON VALUE N\"1\".", null)]
+    [InlineData("01 W PIC ZZ9 VALUE N\"1\".", null)]
+    [InlineData(null, "CLASS C IS N\"A\"")]
+    [InlineData(null, "ALPHABET A IS B\"1\"")]
+    [InlineData(null, "CURRENCY SIGN IS B\"1\"")]
+    public void ALiteralTheEditionLacks_DrawsItsGateAlone_InADeclaration(string? entries, string? specialNames)
+    {
+        var diags = EditionHarness.GetDiagnostics(entries is not null ? Program(entries) : WithSpecialNames(specialNames!), 85);
+        Assert.NotEmpty(diags);
+        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+    }
+
+    /// <summary>At COBOL-2002 the literal exists, and each rule the rows above stand down from is asked of it.</summary>
+    [Theory]
+    [InlineData("MOVE N\"A\" TO X.", null, null, "COBOL0819")]
+    [InlineData("MOVE ALL B\"1\" TO N.", null, null, "COBOL0819")]
+    [InlineData("IF X = B\"1\" DISPLAY \"Y\" END-IF.", null, null, "COBOL5995")]
+    [InlineData("EVALUATE N WHEN N\"1\" THRU 5 CONTINUE END-EVALUATE.", null, null, "COBOL2107")]
+    [InlineData("ADD B\"1\" TO N.", null, null, "COBOL0844")]
+    [InlineData("STRING N\"A\" DELIMITED SIZE INTO X.", null, null, "COBOL2306")]
+    [InlineData("UNSTRING X DELIMITED BY ALL B\"1\" INTO X.", null, null, "COBOL1651")]
+    [InlineData("INITIALIZE X REPLACING ALPHANUMERIC BY N\"A\".", null, null, "COBOL2031")]
+    [InlineData("CALL B\"1\".", null, null, "COBOL7736")]
+    [InlineData(null, "01 W PIC 9(4) VALUE B\"1\".", null, "COBOL5982")]
+    [InlineData(null, "01 W PIC ZZ9 VALUE N\"1\".", null, "COBOL5984")]
+    [InlineData(null, null, "CLASS C IS N\"A\"", "COBOL1671")]
+    [InlineData(null, null, "ALPHABET A IS B\"1\"", "COBOL1906")]
+    [InlineData(null, null, "CURRENCY SIGN IS B\"1\"", "COBOL0892")]
+    public void TheSameLiteral_BreaksItsOwnEditionsRule_At2002(string? statements, string? entries, string? specialNames, string code)
+    {
+        string source = statements is not null ? Program(LiteralWs, statements)
+            : entries is not null ? Program(entries) : WithSpecialNames(specialNames!);
+        Assert.Contains(code, Assert.Single(EditionHarness.GetDiagnostics(source, 2002)));
+    }
 }

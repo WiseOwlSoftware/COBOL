@@ -245,7 +245,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // alone, so two contiguous ones leave a receiving area space-/zero-filled (GR8).
                 if (v is BoundAllLiteral allLit)
                 {
-                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category };
+                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused };
                     all |= allLit.BeginsWithAll;
                 }
                 delims.Add(new BoundUnstringDelimiter(v, all));
@@ -590,7 +590,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // category numeric, and its callers word it so. They fell to `_ => null` because this arm was written for
         // the IDENTIFIER positions of SR2 only, so `DELIMITED BY 5` split the sender on the digit.
         BoundNumericLiteral => "numeric",
-        BoundStringLiteral { Category: PicCategory.Boolean } or BoundAllLiteral { Category: PicCategory.Boolean } => "boolean",
+        // The literal's category is asked of the ONE operand classifier, which answers none for a literal its edition gate
+        // refuses (a B"…" below COBOL-2002 is its gate's alone; kb/Work PB7431).
+        BoundStringLiteral or BoundAllLiteral when IntrinsicResultType.OperandCategory(source) is PicCategory.Boolean => "boolean",
         // ⛔ THE FUNCTION ARM OF THE ALPHABETIC FOLD: FUNCTION CONCAT over arguments that are all PIC A
         // returns a value of category ALPHABETIC (§2023:15.18.4 RV3), which the model carries as `ResultCategory`
         // Alphanumeric plus the `ResultIsAlphabetic` rider — the alphabetic result is none of SR2's two categories.
