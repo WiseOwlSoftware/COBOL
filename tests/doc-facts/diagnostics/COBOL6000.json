@@ -1,0 +1,13 @@
+{
+  "code": "COBOL6000",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-alphabetic-category",
+      "severity": "error",
+      "title": "A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean, numeric or numeric-edited item. §2023:8.8.4.4.3 SR4: \"ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the category of the data item referenced by identifier-1 is boolean, numeric, or numeric-edited.\"",
+      "rule": "ISO §2023:8.8.4.4.3 SR4",
+      "rule1985": "§1985:IV.4.3.3 / §1985:VI.6.3.1.2"
+    }
+  ]
+}

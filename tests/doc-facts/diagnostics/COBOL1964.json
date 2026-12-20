@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1964",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "search-all-table-no-key-phrase",
+      "severity": "error",
+      "title": "ISO §2023:14.9.37.3 syntax rule 7: \"The OCCURS clause associated with identifier-1 shall contain the KEY phrase.\" SEARCH ALL names a table whose OCCURS clause declares no ASCENDING/DESCENDING KEY, so the statement has no key to compare and the §2023:14.9.37.4 GR5a sequencing precondition the form is built on cannot even be stated. Add the KEY phrase to the OCCURS clause, or use the serial Format 1 (SEARCH without ALL), whose WHEN admits any conditional expression (SR6).",
+      "rule": "ISO §2023:14.9.37.3 SR7",
+      "rule1985": "§1985:VI.6.22.3 SR1 / §1985:VI.6.22.3 SR3"
+    }
+  ]
+}

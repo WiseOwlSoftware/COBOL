@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6823",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-generate-detail-count",
+      "severity": "error",
+      "title": "§1985:XIII.3.20.3 SR6: \"When a GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must include no more than one detail report group.\" (COBOL-2002 and later have no such limit, §2023:14.9.16.3 SR2.)",
+      "rule": "§1985:XIII.3.20.3 SR6"
+    }
+  ]
+}

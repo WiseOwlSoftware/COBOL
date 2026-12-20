@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2994",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "inline-invocation-empty-arguments",
+      "severity": "error",
+      "title": "An inline method invocation is written with an empty parenthesis pair; the parentheses, when written, hold at least one argument. Omit them to invoke the method without arguments.",
+      "rule": "ISO §2023:8.4.3.4.2 / §2023:5.2.6.3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

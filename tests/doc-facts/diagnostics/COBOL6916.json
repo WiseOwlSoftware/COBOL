@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6916",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-alphabetic-numeric-1985",
+      "severity": "error",
+      "title": "At COBOL-85, a class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over an item described as numeric. §1985:VI.6.3.1.2: \"The ALPHABETIC test cannot be used with an item whose data description describes the item as numeric\" (ALPHABETIC-LOWER and ALPHABETIC-UPPER the same), and \"The class-name-1 test must not be used with an item whose data description describes the item as numeric.\" A numeric edited item is of the alphanumeric class (§1985:IV.4.3.3) and may be tested.",
+      "rule": "§1985:VI.6.3.1.2"
+    }
+  ]
+}

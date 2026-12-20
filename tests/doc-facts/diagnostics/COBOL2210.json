@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2210",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "open-reversed-organization",
+      "severity": "error",
+      "title": "An OPEN statement's REVERSED phrase on a file whose organization is not RECORD sequential. REVERSED is the COBOL-85 tape phrase ISO 2002 deleted, so it is legal source only at --std 85, where its general format writes it beside WITH NO REWIND in the repeated file-name group of the OPEN statement. The phrase positions the file at its end and makes every subsequent READ retrieve the PREVIOUS record, which is the backward walk ISO §2023:14.9.30.4 GR21 c) defines and §2023:14.9.30.3 SR7 denies to LINE SEQUENTIAL organization — so the phrase is admitted for record sequential organization alone, one narrower step than its sibling WITH NO REWIND (COBOL1802, §2023:14.9.27.3 SR5, which §2023:9.1.7.2 lets reach both sequential kinds).",
+      "rule": "ISO §2023:14.9.30.3",
+      "rule1985": "§1985:VII.4.3.2 / §1985:VII.4.3.3 SR1"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL1503",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "intrinsic-function-removed",
+      "severity": "error",
+      "title": "An intrinsic function is used at an edition that removed it (ISO §15; Annex E). The function is available at the earlier editions and under --permissive.",
+      "rule": "ISO §15; Annex E"
+    }
+  ]
+}

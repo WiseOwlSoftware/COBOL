@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1620",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "flag-02-incompatibility",
+      "severity": "warning",
+      "title": "A construct is flagged by an active >>FLAG-02 option — a 2002-to-2014 incompatibility potentially affecting existing programs (the specific option + change is named in the message).",
+      "rule": "ISO §2023:7.3.14",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

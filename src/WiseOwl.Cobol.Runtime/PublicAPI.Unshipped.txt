@@ -1948,3 +1948,5 @@ static WiseOwl.Cobol.Runtime.CobolVarGroup.Join(WiseOwl.Cobol.Runtime.VarCompone
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.BaseConvertDigitViolation(string! value, long fromBase) -> string?
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! source) -> string?
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
+WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords
+static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords.Words(this WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind) -> string!

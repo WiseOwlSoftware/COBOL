@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0894",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "decimal-point-form-invalid",
+      "severity": "error",
+      "title": "The DECIMAL-POINT clause names something other than COMMA. The §2023:12.3.7.2 general format is DECIMAL-POINT IS COMMA.",
+      "rule": "ISO §2023:12.3.7.2",
+      "rule1985": "§1985:VI.4.5.2"
+    }
+  ]
+}

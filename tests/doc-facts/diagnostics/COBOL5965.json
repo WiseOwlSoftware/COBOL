@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5965",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-entry-malformed",
+      "severity": "error",
+      "title": "A repository entry's record is malformed or exceeds the reader's limits: an attribute of a type the schema does not use, a row that names no row, descriptions that form no tree, parallel arrays of unequal length, an index of more than 65,536 units. Nothing an entry holds is trusted: the record is refused whole, naming the file and the fault, and the unit is not bound against it (ISO §2023:8.13).",
+      "rule": "ISO §2023:8.13",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

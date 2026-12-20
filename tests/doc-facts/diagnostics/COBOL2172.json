@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2172",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "go-to-format-shape",
+      "severity": "error",
+      "title": "A GO TO statement was written in a shape neither general format admits.",
+      "rule": "ISO §2023:14.9.17.2 / §2023:5.2.2 / §2023:5.2.6.2 / §2023:5.2.6.3",
+      "rule1985": "§1985:VI.6.15.2 / §1985:IV.2.1.4 / §1985:IV.2.1.2"
+    }
+  ]
+}

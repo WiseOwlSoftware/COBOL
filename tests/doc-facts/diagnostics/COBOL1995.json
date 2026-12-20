@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1995",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "into-phrase-strong-receiver-record-areas",
+      "severity": "error",
+      "title": "ISO §2023:14.9.30.3 syntax rule 2: \"If identifier-1 is a strongly-typed group item, there shall be at most one record area subordinate to the FD for file-name-1.\" §2023:14.9.34.3 syntax rule 3 says the same of RETURN with \"exactly one\", an SD being required to have a record description entry at all (§2023:13.4.6.3 SR2). The INTO phrase is an implicit MOVE into identifier-1, and a strongly-typed group accepts only a whole-record source of its own type (§2023:8.5.3.3); several record descriptions share one record area, so which type the area holds is not decidable from the statement. The rule is reachable only from COBOL-2002, the edition that introduced the TYPEDEF and TYPE clauses — below it there is no strongly-typed item to be identifier-1.",
+      "rule": "ISO §2023:14.9.30.3 SR2 / §2023:14.9.34.3 SR3",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

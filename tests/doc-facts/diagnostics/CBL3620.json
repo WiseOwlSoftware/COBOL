@@ -1,0 +1,11 @@
+{
+  "code": "CBL3620",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "CBL3620",
+      "severity": "error",
+      "title": "COPY copybook '{0}' not found. Searched: {1}"
+    }
+  ]
+}

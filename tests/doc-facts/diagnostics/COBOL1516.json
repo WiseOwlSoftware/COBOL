@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1516",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "intrinsic-argument-data-item-rule",
+      "severity": "error",
+      "title": "The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not the data item its argument rule 1 requires — a data item of category numeric (and, for HIGHEST and LOWEST, numeric-edited) that \"shall not be an integer function or numeric function\" (ISO §2023:15.43.3 AR1, §2023:15.58.3 AR1, §2023:15.83.3 AR1): a FUNCTION RESULT, a literal, an arithmetic expression, a group item, a reference-modified item or an index — or it specifies a floating-point usage the ARITHMETIC mode in effect excludes (rules 2 and 3).",
+      "rule": "ISO §2023:15.43.3; §2023:15.58.3; §2023:15.83.3",
+      "no1985Rule": "It is reported only for the HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC and SMALLEST-ALGEBRAIC functions, which are not in the 1989 intrinsic function module (its list of functions, §1989:A.2.4, which \"summarizes the functions that are available\", has none of them), so the COBOL1502 function-introduction gate refuses them at 85 first."
+    }
+  ]
+}

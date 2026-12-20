@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5971",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-identity-unanswered",
+      "severity": "error",
+      "title": "A repository entry describes an object reference to a class or an interface, by its externalized name, that no class or interface of this compilation group has. ISO §2023:12.3.8.4 GR6: \"The compiler shall use the information specified for object-class-name-1 together with the external repository to determine the details of the class that is to be used\"; a formal or returning item of that class cannot be checked or passed by a group that does not know the class. Define or declare the class in this compilation group.",
+      "rule": "ISO §2023:12.3.8.4 GR6",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

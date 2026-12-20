@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1523",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "capacity-register-name-duplicated",
+      "severity": "error",
+      "title": "The data-name-3 of a CAPACITY IN phrase duplicates another data-name or capacity register. §2023:13.18.38.3 SR30: \"Data-name-3 shall not be defined elsewhere in the source element.\"",
+      "rule": "ISO §2023:13.18.38.3 SR30",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

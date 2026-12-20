@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0001",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0001",
+      "severity": "error",
+      "title": "{0}"
+    }
+  ]
+}

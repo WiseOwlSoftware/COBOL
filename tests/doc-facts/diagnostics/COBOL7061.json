@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7061",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debugging-line-syntax-both-ways",
+      "severity": "error",
+      "title": "The program is syntactically correct with its debugging lines taken one way but not the other, as source lines or as comment lines. §1985:VI.7.3: \"The content of a debugging line must be such that a syntactically correct program is formed with or without the debugging lines being considered as comment lines.\" Write the debugging line so that the statement or entry it belongs to is complete both with it and without it.",
+      "rule": "§1985:VI.7.3"
+    }
+  ]
+}

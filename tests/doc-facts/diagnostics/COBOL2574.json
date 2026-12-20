@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2574",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "replacing-result-forbidden",
+      "severity": "error",
+      "title": "The replacing action of a COPY or REPLACE statement produces a COPY statement, a REPLACE statement (REPLACE only), a SOURCE FORMAT directive, or a comment.",
+      "rule": "ISO §2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9",
+      "rule1985": "§1985:XII.2.4 GR12 / §1985:XII.3.4 GR5"
+    }
+  ]
+}

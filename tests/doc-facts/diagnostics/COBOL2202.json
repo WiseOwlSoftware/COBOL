@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2202",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-operand-usage",
+      "severity": "error",
+      "title": "A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN or class-name-1 references an operand whose usage is neither display nor national. ISO §2023:8.8.4.4.3 SR3: \"If the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 phrase is specified, identifier-1 shall reference a data-item whose usage is display or national.\"",
+      "rule": "ISO §2023:8.8.4.4.3 SR3",
+      "no1985Rule": "The alphabet-name-1 and BOOLEAN phrases of the class condition are not in ANSI X3.23-1985, whose class condition names NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 only (§1985:VI.6.3.1.2); the 1985 usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule). At COBOL-85 the alphabet-name-1 test is refused by its edition gate alone (COBOL0900), and BOOLEAN is a user-defined word there, so no 2002 phrase reaches this code at COBOL-85."
+    }
+  ]
+}

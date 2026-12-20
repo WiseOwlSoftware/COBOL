@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2155",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "signed-literal-sign-not-adjacent",
+      "severity": "error",
+      "title": "A numeric literal is written with its sign separated from its digits (by a space or a line break), or with more than one sign character. ISO §2023:8.3.3.3.2 2): \"A literal shall not contain more than one sign character. If a sign is used, it shall appear as the leftmost character of the literal\" — and a space is a separator (§2023:8.3.5), so `- 5` is two things, not the literal -5. Screened in every signed literal slot (LiteralScreen) and in the VALUE clause's literal positions, which admit no arithmetic expression.",
+      "rule": "ISO §2023:8.3.3.3.2 2)",
+      "rule1985": "§1985:IV.4.2.1 SR1 / §1985:IV.4.2.2.2.2 SR2 / §1985:VI.5.15.2"
+    }
+  ]
+}

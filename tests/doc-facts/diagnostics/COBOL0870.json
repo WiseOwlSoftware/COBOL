@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0870",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-with-fixed-width-binary-usage",
+      "severity": "error",
+      "title": "A PICTURE clause is written for an item of USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, which is picture-less. §2023:13.16.3 SR8: \"The PICTURE clause shall not be specified for the subject of a RENAMES clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer.\"",
+      "rule": "ISO §2023:13.16.3 SR8",
+      "no1985Rule": "The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

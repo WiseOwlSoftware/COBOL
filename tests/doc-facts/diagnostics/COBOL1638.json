@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1638",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "intrinsic-argument-not-a-value",
+      "severity": "error",
+      "title": "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — §2023:15.3's argument types are identifiers, literals, and expressions, never a bare reserved word.",
+      "rule": "ISO §2023:15.3 / §2023:4.2.2 ¶3 (the per-function §15.x.2 general format decides)",
+      "rule1985": "§1985:IV.4.3.8.3.3 SR1"
+    }
+  ]
+}

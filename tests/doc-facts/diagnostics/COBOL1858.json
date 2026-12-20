@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1858",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "access-mode-not-sequential-on-sequential-file",
+      "severity": "error",
+      "title": "ISO §2023:12.4.5.5.2 syntax rule 2: \"The DYNAMIC and RANDOM phrases shall not be specified for a sequential file.\" The general format says the same structurally — the Format-3 (sequential) file control entry admits only [ ACCESS MODE IS SEQUENTIAL ]. A file is sequential when its ORGANIZATION clause says RECORD SEQUENTIAL or LINE SEQUENTIAL — §2023:12.4.5.10.3 GR2/GR3 put both phrases in that clause and §2023:12.4.5.2 SR11 makes the Format-3 entry carrying it one \"for a sequential file or a report file\" — and ALSO when the clause is omitted, because §2023:12.4.5.10.3 GR6 implies \"sequential organization with the RECORD SEQUENTIAL phrase\". Accepting the combination makes a keyless connector reachable under the keyed access rules: with no NEXT implied (§2023:14.9.30.3 SR8/SR9), §2023:14.9.30.4 GR19 reads the file as a Format-2 random read on a file that has no keys.",
+      "rule": "ISO §2023:12.4.5.5.2 SR2",
+      "rule1985": "§1985:VII.2.4.2"
+    }
+  ]
+}

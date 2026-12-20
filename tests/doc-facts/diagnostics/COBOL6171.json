@@ -1,0 +1,13 @@
+{
+  "code": "COBOL6171",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "communication-statement-operand",
+      "severity": "error",
+      "title": "An operand of a statement of the communication facility is not of the class or category its syntax rule requires: RECEIVE identifier-1 shall be of category alphanumeric (ISO/IEC 1989:2002 A.2.5.2 SR2), SEND identifier-1 of class alphanumeric (A.2.6.2 SR2, SR7), identifier-2 a one-character integer without an operational sign (SR3), identifier-3 an integer data item (SR4), and mnemonic-name-1 the name of a feature (SR5).",
+      "rule": "ISO/IEC 1989:2002 A.2.5.2; A.2.6.2",
+      "rule1985": "§1985:IV.4.3.8.3.3 SR3 / §1985:VI.5.9.4 GR8 / §1985:XIV.3.2.3 SR4 / §1985:XIV.3.3.3 SR4 / §1985:XIV.3.6.3 SR2 / §1985:XIV.3.6.3 SR3 / §1985:XIV.3.6.3 SR4 / §1985:XIV.3.6.3 SR6"
+    }
+  ]
+}

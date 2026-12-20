@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6979",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "index-data-item-context",
+      "severity": "error",
+      "title": "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement.\" An intrinsic function argument is none of them at COBOL-85 (§2002:13.16.58.2 SR9 adds it).",
+      "rule": "§1985:VI.5.14.3 SR5"
+    }
+  ]
+}

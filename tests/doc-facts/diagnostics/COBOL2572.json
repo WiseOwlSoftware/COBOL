@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2572",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "replacing-operand-content",
+      "severity": "error",
+      "title": "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler directive line is written inside an operand; or a text-word is longer than 65,535 characters.",
+      "rule": "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10",
+      "rule1985": "§1985:XII.2.3 SR3 / §1985:XII.3.3 SR3 / §1985:XII.2.3 SR9 / §1985:XII.3.3 SR7 / §1985:III.2 / §1985:XII.2.3 SR8 / §1985:XII.3.3 SR6"
+    }
+  ]
+}

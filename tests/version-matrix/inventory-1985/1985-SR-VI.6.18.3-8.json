@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-SR-VI.6.18.3-8",
- "rule-digest": "c4b346205744",
+ "rule-digest": "578155955b3f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectCharactersReplacement; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectSizeRulesCoverDataItems; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KnownWidth",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-8; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-refmod-no-length-85; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-function-85; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425_static_sizes_accepted_85",

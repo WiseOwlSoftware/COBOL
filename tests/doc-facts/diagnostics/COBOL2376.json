@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2376",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "declarative-referenced-from-outside",
+      "severity": "error",
+      "title": "A GO TO, ALTER, or SORT/MERGE INPUT or OUTPUT PROCEDURE phrase names a procedure of a declarative section from outside that section. ISO §2023:14.9.49.3 SR4: \"Procedure-names within a declarative section may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.\" A USE procedure is entered by its USE dispatch or by a PERFORM, which returns; a transfer into it has no activating USE to return to.",
+      "rule": "ISO §2023:14.9.49.3 SR4",
+      "rule1985": "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3"
+    }
+  ]
+}

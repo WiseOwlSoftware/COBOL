@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1999",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "range-alphabet-class-mismatch",
+      "severity": "error",
+      "title": "ISO §2023:14.9.13.3 syntax rule 3: \"If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference an alphabet that defines a national collating sequence; otherwise, alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence.\" The two classes are disjoint reference domains (§2023:12.3.6.3 SR1/SR2): an ALPHABET … FOR NATIONAL clause declares the national one, a plain ALPHABET clause the alphanumeric one. An alphabet that names a coded character set ONLY — UTF-8 and UTF-16, whose collating-sequence column in §2023:12.3.7.4 Table 6 is empty — defines no sequence of either class and is refused here for the same reason.",
+      "rule": "ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31",
+      "no1985Rule": "The IN alphabet-name phrase of a THROUGH range is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

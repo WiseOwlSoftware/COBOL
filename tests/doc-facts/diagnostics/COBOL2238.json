@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2238",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "function-omitted-needs-optional",
+      "severity": "error",
+      "title": "ISO §2023:8.4.3.2.3 syntax rule 9: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter.\" The user-defined-function twin of COBOL1685 (CALL) and COBOL2237 (INVOKE).",
+      "rule": "ISO §2023:8.4.3.2.3 SR9",
+      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    }
+  ]
+}

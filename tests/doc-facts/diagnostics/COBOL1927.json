@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1927",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "usage-group-contradiction",
+      "severity": "error",
+      "title": "A data description entry and a group item it is subordinate to both write a USAGE clause, and the two name different usages. ISO §2023:13.18.60.3 SR2: \"If the USAGE clause is written in the data description entry for a group item, it may also be written in the data description entry for any subordinate elementary item or group item, but the same usage shall be specified in both entries.\" The comparison is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation (§2023:13.18.60.3 SR6 makes COMP the abbreviation; §2023:13.18.60.4 GR4/GR6 leave both representations to the implementor), and COMP-3 and PACKED-DECIMAL are likewise one. The violation is reported against the SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of contradictions reports each link once.",
+      "rule": "ISO §2023:13.18.60.3 SR2",
+      "rule1985": "§1985:VI.5.14.3 SR2"
+    }
+  ]
+}

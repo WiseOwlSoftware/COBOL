@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2026",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "linage-counter-receiving",
+      "severity": "error",
+      "title": "LINAGE-COUNTER is referenced as a receiving operand. ISO §2023:8.4.3.14.3 SR2: \"The LINAGE-COUNTER identifier shall not be referenced as a receiving operand.\" §2023:13.18.34.4 GR7b states the reason — \"only the input-output control system may change the value of LINAGE-COUNTER\" — so this is a permanent property of the language, not a feature awaiting implementation. The counter is set by OPEN OUTPUT and by each WRITE (GR7 c / GR7 d); a program that needs its own line count shall keep it in its own data item.",
+      "rule": "ISO §2023:8.4.3.14.3 SR2 / §2023:13.18.34.4 GR7b",
+      "rule1985": "§1985:VII.1.3.7"
+    }
+  ]
+}

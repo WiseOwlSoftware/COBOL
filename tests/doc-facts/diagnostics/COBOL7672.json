@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7672",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "separator-condition-operator-spacing",
+      "severity": "error",
+      "title": "A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition is not immediately preceded and followed by a separator space (COBOL-85).",
+      "rule": "§1985:VI.6.3.1.1 · §1985:VI.6.3.2"
+    }
+  ]
+}

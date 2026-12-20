@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VIII.4.8.4-7",
- "rule-digest": "90410f39d9b1",
+ "rule-digest": "48cc2108000a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
  "test-ref": "conformance:cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-7",

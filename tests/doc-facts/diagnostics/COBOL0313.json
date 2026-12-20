@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0313",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "extension-reserved-word-written",
+      "severity": "error",
+      "title": "A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a data-name, a paragraph-name, a >>COBOL-WORDS synonym), or a vendor JSON or XML statement is written. §2023:4.2.10 lets an implementation reserve words for its extensions, and a reserved word is no user-defined word. JSON and XML are reserved at every edition; the JSON and XML statements of other compilers are not ISO/IEC 1989 statements, and WiseOwl COBOL does not implement them. The conformance statement lists the words (D-RW1).",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}
