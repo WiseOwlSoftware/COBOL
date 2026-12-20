@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1515",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "module-name-nested-outside-nested-program",
+      "severity": "error",
+      "title": "FUNCTION MODULE-NAME specifies NESTED outside a nested program. §2023:15.65.3 rule 1: \"The NESTED keyword shall be specified only if the function is specified within a nested program.\"",
+      "rule": "ISO §2023:15.65.3 rule 1",
+      "no1985Rule": "The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it."
+    }
+  ]
+}

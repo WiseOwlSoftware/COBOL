@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2102",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "return-in-global-declarative",
+      "severity": "error",
+      "title": "A statement that returns from the source element is written inside a declarative procedure whose USE statement carries the GLOBAL phrase. ISO §2023:14.9.18.3 SR1: \"The GOBACK statement shall not be specified in a declarative procedure for which the GLOBAL phrase is specified in the associated USE statement\", and §2023:14.9.14.3 SR2 states the same prohibition for the Format-2 EXIT statement. A GLOBAL declarative may be selected on behalf of a CONTAINED program (§2023:14.9.49.4 GR4b) while running in the DECLARING program's data, so \"return to the activator\" has no single meaning there. Move the return out of the declarative — let the declarative fall through to its own end — or drop the GLOBAL phrase from the USE statement. A GOBACK written OUTSIDE the declarative but executed within its RANGE is legal source and is governed by §2023:14.9.18.4 GR6 (EC-FLOW-GLOBAL-GOBACK) instead, at run time.",
+      "rule": "ISO §2023:14.9.18.3 SR1 / §2023:14.9.14.3 SR2",
+      "rule1985": "§1985:X.5.4.3 SR2"
+    }
+  ]
+}

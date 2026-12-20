@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7609",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "relation-no-variable-reference",
+      "severity": "warning",
+      "title": "A relation condition references no variable. §1985:VI.6.3.1.1: \"The relation condition must contain at least one reference to a variable.\" Each operand is a literal, a figurative constant or an arithmetic expression of literals, so `IF 1 = 2` and `IF 2 * 2 = 4` are outside the 1985 text. The program compiles and the relation is evaluated as written; the warning is the indication that the source is outside the standard. From COBOL-2002 the rule is COBOL3146's.",
+      "rule": "§1985:VI.6.3.1.1"
+    }
+  ]
+}

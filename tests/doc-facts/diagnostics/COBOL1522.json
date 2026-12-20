@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1522",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "dynamic-capacity-bounds-invalid",
+      "severity": "error",
+      "title": "The FROM and TO capacities of an OCCURS DYNAMIC phrase are out of order. §2023:13.18.38.3 SR28: \"Integer-4 shall be nonnegative and integer-5, if both are present, shall be greater than integer-4.\"",
+      "rule": "ISO §2023:13.18.38.3 SR28",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

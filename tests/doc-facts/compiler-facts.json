@@ -1355,6 +1355,7 @@
     "--conformance-checking",
     "--copy",
     "--emit-csharp",
+    "--explain",
     "--flag-extensions",
     "--flat",
     "--frames",

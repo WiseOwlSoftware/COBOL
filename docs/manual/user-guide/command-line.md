@@ -7,6 +7,7 @@ sidebar:
 
 ```text
 cobol <source> [options]
+cobol --explain <code>
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
 cobol serve
@@ -95,7 +96,10 @@ subprograms or a function) is a library: it writes no `.runtimeconfig.json`, `--
 
 ## What the compiler prints
 
-Diagnostics go to the standard error stream, one per line, in the form `file(line,column): severity CODE: message`.
+Diagnostics go to the standard error stream, one per line, in the form `file(line,column): severity CODE: message
+(address)`, where the address is the code's page in the diagnostics reference
+(`https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/` for `COBOL1639`). A line from the C#
+compiler or the IL writer (`CS0103`, `CIL0001`) has no page and no address.
 Warnings print whether or not the compile succeeds, so a migration warning is visible on a build that passes. A
 `>>DISPLAY` compiler directive writes its text to the stream it names (ISO section 7.3.12.4, Annex A.1 item 53).
 
@@ -104,7 +108,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 64 | `--run` was given for a library, which has no main program to run |
+| 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found |
 | 69 | the back end `--backend` selected does not compile this program yet; the program is legal, and the default back end compiles it |
@@ -116,6 +120,13 @@ With `--run` the status is the program's own: the value of the `STATUS n` of a `
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
 an abnormal termination; 0 otherwise. A `.NET` host that starts the program itself receives the same information.
 [Run units and STOP RUN](../run-units/) has the full mapping.
+
+## --explain
+
+`cobol --explain <code>` prints the page of a diagnostic code from the diagnostics reference, as plain text, followed by
+the page's address, and exits 0. The code is read without regard to case, and a bare number is a `COBOL` code:
+`cobol --explain 1639` prints the page of `COBOL1639`. The page is the one the compiler was built with, so it describes
+the diagnostic this compiler reports. A code that has no page prints a message naming it and exits 64.
 
 ## check-batch
 

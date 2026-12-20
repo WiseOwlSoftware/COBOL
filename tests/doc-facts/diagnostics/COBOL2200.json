@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2200",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-operand-class",
+      "severity": "error",
+      "title": "A class condition's identifier-1 references a data item of class index, message-tag, object, or pointer, or a variable-length group. ISO §2023:8.8.4.4.3 SR1: \"Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer, nor a strongly-typed group, nor a variable-length group.\"",
+      "rule": "ISO §2023:8.8.4.4.3 SR1 / §2023:13.18.60.4",
+      "rule1985": "§1985:VI.6.3.1.2"
+    }
+  ]
+}

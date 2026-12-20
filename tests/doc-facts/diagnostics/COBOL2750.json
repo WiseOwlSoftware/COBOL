@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2750",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-sum-entry-category",
+      "severity": "error",
+      "title": "A report group entry with a SUM clause has a PICTURE of a category that cannot receive a numeric sender. ISO §2023:13.18.54.3 SR2: \"The category of the subject of the entry shall be valid as the category of a receiving operand in a MOVE statement for a sending operand of the category numeric.\" Table 16 (§2023:14.9.25.3 SR10) makes a numeric to alphabetic move and a numeric to boolean move invalid. Describe the entry as numeric, numeric-edited, alphanumeric or national.",
+      "rule": "ISO §2023:13.18.54.3 SR2",
+      "rule1985": "§1985:XIII.3.19.3 SR1"
+    }
+  ]
+}

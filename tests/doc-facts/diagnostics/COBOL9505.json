@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9505",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-reset-not-control-operand",
+      "severity": "error",
+      "title": "A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not written with integer literals.",
+      "rule": "ISO §2023:13.18.54.3 SR8",
+      "rule1985": "§1985:XIII.3.19.3 SR4 / §1985:XIII.3.7.3 SR1"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VIII.4.9.4-15",
- "rule-digest": "cacd2cdae984",
+ "rule-digest": "631ad25fe8d8",
  "test-ref": "conformance:cases/VIII.4.9@1985-WRITE-STATEMENT/g85_bf26_05",
  "next": {
   "kind": "KEPT",

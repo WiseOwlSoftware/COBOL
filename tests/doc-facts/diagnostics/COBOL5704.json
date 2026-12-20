@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5704",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "lexer-text-unrecognized",
+      "severity": "error",
+      "title": "Internal: no rule of the lexer matches the source text here (a compiler defect: every lexer mode is total).",
+      "rule": "ISO §2023:8.3.1",
+      "no1985Rule": "COBOL5704 is an internal-defect report (every lexer mode is total, so no source text of any edition reaches it) and its message cites no rule; the 1985 text's account of the character-strings the lexer forms is §1985:IV.4.2.2 ('A character-string is a character or a sequence of contiguous characters which forms a COBOL word')."
+    }
+  ]
+}

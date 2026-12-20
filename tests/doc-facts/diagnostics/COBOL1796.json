@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1796",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-pointer-or-object-item",
+      "severity": "error",
+      "title": "ISO §2023:13.18.22.3 syntax rule 4: \"The EXTERNAL clause shall not be specified for a data item of class object or pointer.\" (The rule names the ITEM's own class, so a strongly-typed EXTERNAL group with a pointer MEMBER is not barred by it — that group's class is its type-name (§2023:8.5.2.1), not pointer, and §2023:13.18.22.3 SR5 requires only that its type declaration also be external. Class pointer covers the data-pointer and program-pointer categories; class object is the object-reference category.)",
+      "rule": "ISO §2023:13.18.22.3 SR4",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

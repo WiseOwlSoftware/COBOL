@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1630",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "ref-mod-of-ref-mod",
+      "severity": "error",
+      "title": "A reference modification is applied to something that is already reference-modified. ISO §2023:8.4.3.3.3 SR3: \"Identifier-1 shall not be a reference-modification format identifier.\" §2023:8.4.3.3.4 GR5 numbers positions within the item identifier-1 references, and a ref-mod result is a NEW unique data item (GR5), so a second modifier has no defined base to count from. Write the composed positions directly: A (3:4)(2:2) is A (4:2). A SUBSCRIPT followed by a reference modification — T(I) (2:3) — is a different and entirely legal shape (§2023:8.4.3.1.4 GR1 a→g) and is not affected; only a SECOND reference modification is rejected.",
+      "rule": "ISO §2023:8.4.3.3.3 SR3 / §2023:8.4.3.3.4 GR5",
+      "rule1985": "§1985:IV.4.3.8.4.2"
+    }
+  ]
+}

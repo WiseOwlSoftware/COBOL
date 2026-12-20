@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2403",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "clause-elementary-only",
+      "severity": "error",
+      "title": "A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordinate entries. ISO §2023:13.16.3 SR11: \"The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an elementary data item.\"",
+      "rule": "ISO §2023:13.16.3 SR11 / §2023:13.18.32.3 SR1",
+      "rule1985": "§1985:VI.5.3.4 GR1"
+    }
+  ]
+}

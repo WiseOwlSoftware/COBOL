@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5563",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "literal-unterminated",
+      "severity": "error",
+      "title": "An alphanumeric, boolean or national literal has no closing delimiter: its line ends inside it, and no continuation line continues it.",
+      "rule": "ISO §2023:6.3.5 1) · §2023:6.4.2 · §2023:8.3.3.2.2",
+      "rule1985": "§1985:IV.7.2.2"
+    }
+  ]
+}

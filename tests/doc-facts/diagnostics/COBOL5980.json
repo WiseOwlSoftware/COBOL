@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5980",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "any-length-redefined-item",
+      "severity": "error",
+      "title": "The item a REDEFINES clause redefines is described with the ANY LENGTH clause. §2023:13.18.44.3 SR16: \"Data-name-2 shall not be described with the ANY LENGTH clause.\"",
+      "rule": "ISO §2023:13.18.44.3 SR16",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

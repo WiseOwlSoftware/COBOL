@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2492",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "variable-length-group-comparison",
+      "severity": "error",
+      "title": "A relation compares a variable-length group (a group with a dynamic-length elementary item or a dynamic-capacity table subordinate to it) with an operand that is not a compatible group. ISO §2023:8.5.1.12.1: \"a variable-length group is not equivalent to an alphanumeric data item and may not undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other operand is a compatible group.\" Compare it with a group whose dynamic-length items and dynamic-capacity tables correspond (§2023:8.5.1.12.2) and match (§2023:8.5.1.12.3), or compare its elementary items.",
+      "rule": "ISO §2023:8.5.1.12.1",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

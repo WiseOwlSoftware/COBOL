@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2690",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "literal-continuation-part-empty",
+      "severity": "error",
+      "title": "The continued line or a continuation line of a literal holds no literal content. ISO §2023:6.4.2: \"At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line and on each continuation line.\" Move content onto the line, or end the literal on the previous one.",
+      "rule": "ISO §2023:6.4.2",
+      "no1985Rule": "The rule is a later edition's addition: COBOL-85's fixed-form continuation of a nonnumeric literal states no minimum content on either line and makes \"All spaces at the end of the continued line ... part of the literal\" (§1985:IV.7.2.2), and the two emitters run only for a floating-indicator continuation or free form (`!fixedForm`), both 2002 (construct row floating-literal-continuation-2002)."
+    }
+  ]
+}
