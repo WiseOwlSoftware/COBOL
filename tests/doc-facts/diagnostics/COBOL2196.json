@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2196",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "exception-object-receiving",
+      "severity": "error",
+      "title": "EXCEPTION-OBJECT is specified as a receiving operand. ISO §2023:8.4.3.6.3 SR1: \"EXCEPTION-OBJECT shall not be specified as a receiving operand.\" It is the predefined object reference for the current exception object (§2023:8.4.3.6.4 GR1), of which there is one instance in a run unit (GR2).",
+      "rule": "ISO §2023:8.4.3.6.3 SR1 / §2023:8.4.3.6.4",
+      "no1985Rule": "Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct."
+    }
+  ]
+}

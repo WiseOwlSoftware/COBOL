@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2363",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "not-a-subscript",
+      "severity": "error",
+      "title": "Something that is not a subscript is written in a subscript or reference-modifier position. ISO §2023:8.4.2.3.2: a subscript is ALL, arithmetic-expression-1, or index-name-1 optionally followed by + or - and integer-1; §2023:8.4.2.3.3 SR6: \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function argument, or as the rightmost or only subscript of a table in a SORT statement's table format; §2023:8.4.3.3.3 SR4: \"Leftmost-position and length shall be arithmetic expressions.\"",
+      "rule": "ISO §2023:8.4.2.3.2 · §2023:8.4.2.3.3 SR6 · §2023:8.4.3.3.3 SR4",
+      "rule1985": "§1985:IV.4.3.8.4.3 SR2 / §1985:IV.4.3.8.2.3 SR7 / §1985:IV.4.3.8.2.2"
+    }
+  ]
+}

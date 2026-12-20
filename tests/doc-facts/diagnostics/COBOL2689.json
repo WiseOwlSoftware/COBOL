@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2689",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "floating-continuation-comment",
+      "severity": "error",
+      "title": "A line that contains a floating literal continuation indicator also holds an inline comment. ISO §2023:6.3.7.3 and §2023:6.4.4.3: \"An inline comment may be written on any line of a compilation group except on a line that contains a floating literal continuation indicator.\" Move the comment to its own line.",
+      "rule": "ISO §2023:6.3.7.3 / §2023:6.4.4.3",
+      "no1985Rule": "The floating indicators of the reference format (*>, >>D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them."
+    }
+  ]
+}

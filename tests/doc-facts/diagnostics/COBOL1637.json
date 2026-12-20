@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1637",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "index-name-context",
+      "severity": "error",
+      "title": "An index-name is written where the statement needs an identifier. An index-name is not an identifier (ISO §2023:8.4.3.1.2 defines the identifier formats and an index-name is none of them), and §2023:13.18.38.3 r7 closes the list of contexts that may reference one: a subscript, the VARYING phrase of PERFORM or SEARCH, the SET statement, and a relation-condition operand. To use the index's occurrence number elsewhere, SET a data item to it first (SET data-item TO index-name, §2023:14.9.39) and reference the data item.",
+      "rule": "ISO §2023:13.18.38.3 r7 / §2023:8.4.3.1.2",
+      "rule1985": "§1985:VI.5.8.3 SR13"
+    }
+  ]
+}

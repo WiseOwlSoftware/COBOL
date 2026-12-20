@@ -3231,12 +3231,13 @@ public static class DiagnosticCatalog
         "COBOL1657", "value-literal-class", DiagnosticSeverity.Error,
         "A VALUE clause literal's class does not match the subject's category: a numeric item takes numeric literals "
         + "(or figurative ZERO) only (ISO §2023:13.18.63.3 SR2); an alphabetic, alphanumeric or alphanumeric-edited item "
-        + "takes alphanumeric literals only (SR4). Under --permissive a representable value is stored with this "
+        + "takes alphanumeric literals only (SR4); a condition-name over a numeric-edited item takes its edited image, an "
+        + "alphanumeric or national literal, since SR6 admits a numeric literal only in formats 1, 2 and 4. Under --permissive a representable value is stored with this "
         + "warning; a value no numeric item can hold is an error on both axes. So is a numeric literal on a GROUP "
         + "subject (SR13 sentence 1): the leniency promises the literal's digits are stored as MOVE "
         + "would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric "
         + "literal has none of — the measured result was a group seeded with SPACES.",
-        "ISO §2023:13.18.63.3 SR2 / SR4 / SR13",
+        "ISO §2023:13.18.63.3 SR2 / SR4 / SR6 / SR13",
         Rule1985: "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3");
     // Data-model design D21: the floating-point numeric-edited PICTURE (the symbol E) — its syntax rules.
     public static readonly DiagnosticDescriptor PictureFloatEdited = new(
@@ -3250,7 +3251,8 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Float);
     // §2023:13.18.63.3 SR6 — a numeric-edited item's numeric VALUE literal shall be of the item's FORM:
     // a fixed-point numeric-edited item takes a fixed-point literal, a floating-point numeric-edited item a
-    // floating-point literal; ZERO and the zero forms are legal for either. Reaches the item VALUE and the level-88 set.
+    // floating-point literal; ZERO and the zero forms are legal for either. Reaches the item VALUE (formats 1, 2 and 4); a
+    // condition-name's numeric literal is COBOL1657's.
     public static readonly DiagnosticDescriptor ValueEditedLiteralForm = new(
         "COBOL1659", "value-edited-literal-form", DiagnosticSeverity.Error,
         "The form of a numeric VALUE literal for a numeric-edited item shall match the item's form (ISO §2023:13.18.63.3 SR6): "

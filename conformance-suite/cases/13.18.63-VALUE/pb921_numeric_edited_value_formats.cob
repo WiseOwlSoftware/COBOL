@@ -14,22 +14,17 @@
       *> ONE call site and so reached only formats 1 and 2; it is now asked once, from the funnel every format's
       *> literal passes through. This program is what proves the wider reach did not become a wider REJECTION:
       *> every arm below is legal at COBOL-2023 and shall compile and produce its computed value. The gating
-      *> negatives are conformance-suite/cases/13.18.63-VALUE/pb921-condition-name-numeric-edited-below-2023 (format 3) and
-      *> pb921-report-numeric-edited-below-2023 (format 4).
+      *> negative is pb921-report-numeric-edited-below-2023 (format 4). Format 3 is not in SR6's list, so a
+      *> condition-name over a numeric-edited item writes the edited image (SR7) at every edition, and its numeric
+      *> literal is refused at every edition (kb/Work PB7278: pb7278-condition-name-numeric-literal-numeric-edited).
       *>
       *> EXPECTED VALUES, COMPUTED FROM THE RULES - never measured:
-      *>   A  format 3 over PIC ZZ9.99. 14.9.39.4 GR6 places the literal "according to the rules for the VALUE
-      *>      clause", i.e. SR6's MOVE-rules conversion. 13.18.40.5 editing rule 7 a) puts the replacement
-      *>      character (a space, for 'Z') in "any character position immediately preceding ... the first nonzero
-      *>      numeric character in the item": the integer positions ZZ9 hold 010, so Z->space, Z->'1', 9->'0',
-      *>      and the fraction is 00. A = [ 10.00]. 8.8.4.5.3 then makes A-TEN true right after the SET.
-      *>   B  format 3 with the ALPHANUMERIC edited image instead - SR7's spelling, legal at EVERY edition and
-      *>      untouched by the edition screen (the screen asks about a NUMERIC literal only). B = [ 10.00].
-      *>   C  format 3 with the literal zero. It is a numeric literal like any other (kb/Work PB3566: SR6's last
-      *>      sentence, "the integer and decimal forms of the literal zero may also be specified for either
-      *>      format", exempts nothing below 2023, see pb3566-numeric-edited-value-zero-below-2023), so it is
-      *>      legal here at 2023. PIC ZZ9 holding 0 suppresses both leading zeros and prints the 9 position:
-      *>      C = [  0].
+      *>   A  format 3 over PIC ZZ9.99 with the ALPHANUMERIC edited image, SR7's spelling. 14.9.39.4 GR6 places
+      *>      the literal "according to the rules for the VALUE clause": A = [ 10.00]. 8.8.4.5.3 then makes A-TEN
+      *>      true right after the SET.
+      *>   B  the same edited image on its own item. B = [ 10.00].
+      *>   C  format 3 with the image of zero over PIC ZZ9: the edited image "  0" (both Z positions suppressed,
+      *>      the 9 position printed). C = [  0].
       *>   D  format 4 (report-section) over PIC ZZ9.99, the same conversion into a printable item, read back
       *>      through a LINE SEQUENTIAL view of the report file: D = [ 10.00].
        IDENTIFICATION DIVISION.
@@ -48,11 +43,11 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-A PIC ZZ9.99.
-          88 A-TEN VALUE 10.
+          88 A-TEN VALUE " 10.00".
        01  WS-B PIC ZZ9.99.
           88 B-TEN VALUE " 10.00".
        01  WS-C PIC ZZ9.
-          88 C-ZERO VALUE 0.
+          88 C-ZERO VALUE "  0".
        REPORT SECTION.
        RD  R-NE PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.

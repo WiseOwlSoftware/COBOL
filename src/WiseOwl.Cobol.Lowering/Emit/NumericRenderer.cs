@@ -461,8 +461,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         EmitExpr extent = n.PositionsPerCharacter == 1
             ? K.OdoExtentTrimmed(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth)
             : K.OdoExtentChars(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth, n.PositionsPerCharacter);
-        // A BASED entry not associated with actual data answers GR8b's maximum (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a);
-        // the null test comes FIRST, before data-name-1 (possibly inside the entry) is read.
+        // A BASED entry not associated with actual data whose data-name-1 is inside it answers GR8b's maximum (§2023:15.50.4
+        // RV4a / §2023:15.14.4 RV2a; the binder sets BasedAddress only then); the null test comes FIRST, before data-name-1 is read.
         long maximum = (RecordLayout.Plus(n.FixedWidth, RecordLayout.Product(n.MaxOccurs, n.ElemWidth)) - n.TrailingWidth + n.PositionsPerCharacter - 1) / n.PositionsPerCharacter;
         return new(n.BasedAddress is { } addr
             ? K.B.Conditional(OnPlaces(tree, places => places.PointerIsNull(addr)), K.L(maximum), K.B.Convert(extent, NumNodes.Long, ConversionKind.NumericWiden))

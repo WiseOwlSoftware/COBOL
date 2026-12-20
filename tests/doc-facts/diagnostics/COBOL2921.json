@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2921",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "reserve-on-line-sequential-file",
+      "severity": "error",
+      "title": "A file control entry whose ORGANIZATION clause specifies LINE SEQUENTIAL also specifies a RESERVE clause. ISO §2023:12.4.5.2 SR12: 'If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE clause shall not be specified.' Remove the RESERVE clause; a RECORD SEQUENTIAL file may keep it.",
+      "rule": "ISO §2023:12.4.5.2 SR12",
+      "no1985Rule": "Line sequential files (ORGANIZATION LINE SEQUENTIAL) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

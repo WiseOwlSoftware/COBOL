@@ -12,7 +12,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RS PIC X(8).
+       01 XX PIC X(2) VALUE "xx".
        PROCEDURE DIVISION.
        MAIN.
-           MOVE FUNCTION TRIM("xx" "y" LEADING) TO RS
+           MOVE FUNCTION TRIM(XX "y" LEADING) TO RS
            STOP RUN.

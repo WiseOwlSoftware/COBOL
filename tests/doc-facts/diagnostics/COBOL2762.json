@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2762",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "interface-inherited-prototypes-conflict",
+      "severity": "error",
+      "title": "A method-name inherited from more than one interface has prototypes that do not all conform to one another, so the inheriting interface cannot conform to all of them. ISO §2023:11.6.3 SR5; §2023:9.3.10.",
+      "rule": "ISO §2023:11.6.3 SR5",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

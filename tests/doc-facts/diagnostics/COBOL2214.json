@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2214",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "duplicate-contained-program-name",
+      "severity": "error",
+      "title": "Two programs contained within one outermost program share a program-name. ISO §2023:8.4.6.3: \"The names assigned to programs that are contained directly or indirectly within the same outermost program shall be unique within that outermost program.\"",
+      "rule": "ISO §2023:8.4.6.3",
+      "rule1985": "§1985:X.1.3.8.1"
+    }
+  ]
+}

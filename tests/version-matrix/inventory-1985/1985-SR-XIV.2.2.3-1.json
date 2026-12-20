@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-SR-XIV.2.2.3-1",
- "rule-digest": "223a0ac49dcd",
+ "rule-digest": "3d5e8591a5e3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#communicationSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#communicationDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDivision",
  "test-ref": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1",
@@ -11,6 +11,7 @@
   "to": [],
   "bridge": true,
   "reason": "1985: \"A CD entry must appear only in the Communication Section.\"; 2023: \"No 2023 clause holds the CD entry or Communication Section; the candidates cover only report, data, screen and file entries.\". No 2023 clause holds the communication feature. The wording candidates restrict other entries only, so 2023 lacks the CD entry and its placement rule.",
-  "source": "audit-1985/state-route"
+  "source": "audit-1985/state-route",
+  "digests": {}
  }
 }

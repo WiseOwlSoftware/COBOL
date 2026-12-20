@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0804",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "options-paragraph-2002",
+      "severity": "error",
+      "title": "the OPTIONS paragraph",
+      "rule": "§2002:11.8.1; §2002:11.8.3 GR1; §2002:F.1 item 6; §2014:11.9.1; §2023:11.9.2",
+      "introducedIn": 2002
+    }
+  ]
+}

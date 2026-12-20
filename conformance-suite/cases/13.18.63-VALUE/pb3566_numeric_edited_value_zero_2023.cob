@@ -19,13 +19,14 @@
 *>   ZC  PIC $ZZ9.99         VALUE 0    -> [$  0.00]  (fixed '$' insertion precedes the edited digits)
 *>   ZB  PIC ZZ9.99 BLANK WHEN ZERO VALUE 0.0 -> [      ]  (13.18.63.3 SR8 NOTE 2 - BLANK WHEN ZERO "does effect
 *>   initialization" for a numeric literal - and 13.18.8.4 GR1: the zero blanks the item)
-*>   88 ZI-ZERO VALUE 0 on ZI: ZI holds zero, so the condition is true.
+*>   88 ZI-ZERO VALUE "  0.00" on ZI: a condition-name writes the edited image (SR6 admits a numeric literal only in
+*>   formats 1, 2 and 4; SR7), and ZI holds that image, so the condition is true.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB3566NEZ2023.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 ZI PIC ZZ9.99 VALUE 0.
-   88 ZI-ZERO VALUE 0.
+   88 ZI-ZERO VALUE "  0.00".
 01 ZD PIC ZZ9.99 VALUE 0.0.
 01 ZC PIC $ZZ9.99 VALUE 0.
 01 ZB PIC ZZ9.99 BLANK WHEN ZERO VALUE 0.0.

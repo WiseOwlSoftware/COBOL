@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1593",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-editing-character-absent",
+      "severity": "error",
+      "title": "The character-1 of an EDITING phrase does not appear in the PICTURE character-string. §2023:13.18.40.3 SR10: \"If the EDITING phrase is specified, the character identified by character-1 shall appear at least once in character-string-1.\"",
+      "rule": "ISO §2023:13.18.40.3 SR10",
+      "no1985Rule": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

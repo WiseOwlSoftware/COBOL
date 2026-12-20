@@ -1,7 +1,7 @@
-- **D-IO-STATUS-37-WRITE — I-O status '37' write capability on OPEN (§2023:14.9.27.4 GR16; §2023:9.1.13.6 item 6 a)**: emitted at all editions,
+- **D-IO-STATUS-37-WRITE — I-O status '37' write capability on OPEN (§2023:14.9.27.4 GR16; §2023:9.1.13.6 GR6a)**: emitted at all editions,
   for every organization. Presence and *capability* are two questions and a file answers them differently: a
   read-only file is `FilePresence.Present` and fully observable, yet GR16 requires '37' when *"the file does not
-  support"* the statements the I-O mode permits, and §2023:9.1.13.6 item 6 a) 1. requires the same for EXTEND and
+  support"* the statements the I-O mode permits, and §2023:9.1.13.6 GR6a.1 requires the same for EXTEND and
   OUTPUT. **The question is asked once, in the OPEN contract, above the organizations**: `FileConnector.Open`
   calls `HostFile.PermitsWrite` (`Runtime/IO/HostFile.cs`) for I-O, EXTEND and OUTPUT on a file that is
   Present, before `OpenCore`. The probe is a real write open (`FileMode.Open`, `FileAccess.Write`,

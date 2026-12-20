@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1568",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-size-target-not-dynamic-length",
+      "severity": "error",
+      "title": "The data-name-3 of a SET SIZE OF statement is not a dynamic-length elementary item. §2023:14.9.39.3 SR33: \"Data-name-3 shall reference a dynamic-length elementary data item.\"",
+      "rule": "ISO §2023:14.9.39.3 SR33",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

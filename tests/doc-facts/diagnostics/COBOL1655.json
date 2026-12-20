@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1655",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "renames-operand-unresolved",
+      "severity": "error",
+      "title": "A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in the same record (ISO §2023:13.18.45.3 SR4; §2023:8.4.2.1 requires every reference to identify a resource). Name an item of the record the level-66 entry follows.",
+      "rule": "ISO §2023:13.18.45.3 / §2023:8.4.2.1",
+      "rule1985": "§1985:VI.5.11.3 SR4"
+    }
+  ]
+}

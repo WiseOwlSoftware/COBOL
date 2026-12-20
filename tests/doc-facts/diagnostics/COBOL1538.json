@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1538",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "type-superordinate-usage-clause",
+      "severity": "error",
+      "title": "A group item to which a TYPE entry is subordinate contains a GROUP-USAGE, SIGN or USAGE clause. §2023:13.18.57.3 SR5: \"No group item to which the subject of the entry is subordinate shall contain a GROUP-USAGE, SIGN, or USAGE clause.\"",
+      "rule": "ISO §2023:13.18.57.3 SR5",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

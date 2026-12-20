@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1690",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "commit-rollback-context",
+      "severity": "error",
+      "title": "A COMMIT or ROLLBACK statement in a context its syntax rules ban: \"This statement shall not be specified in a recursive source element\" (ISO §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1 — and a function or a method always is one, ISO §2023:8.6.6), and ISO §2023:14.9.7.3 SR2 — \"shall not be specified in the input or output procedure of a MERGE or file SORT statement\"; ISO §2023:14.9.36.3 SR2 states the same rule for ROLLBACK, with SORT unqualified.",
+      "rule": "ISO §2023:14.9.7.3 / §2023:14.9.36.3",
+      "no1985Rule": "The COMMIT and ROLLBACK statements and the APPLY COMMIT clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

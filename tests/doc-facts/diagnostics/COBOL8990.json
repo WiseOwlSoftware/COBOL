@@ -1,0 +1,13 @@
+{
+  "code": "COBOL8990",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "super-qualifier-required",
+      "severity": "error",
+      "title": "SUPER in a method of a class that inherits from more than one class shall be qualified: object-class-name-1 OF SUPER names the superclass whose methods the search includes.",
+      "rule": "ISO §2023:8.4.3.8.3 SR5",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

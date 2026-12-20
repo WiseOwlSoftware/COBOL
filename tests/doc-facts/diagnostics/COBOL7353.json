@@ -1,0 +1,13 @@
+{
+  "code": "COBOL7353",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "write-rewrite-file-bit-alignment",
+      "severity": "error",
+      "title": "A bit data item that is the FROM operand of a WRITE or REWRITE statement with the FILE phrase shall be aligned on a byte boundary, and its subscripting and reference modification shall consist of only fixed-point numeric literals or arithmetic expressions of such literals without exponentiation (§2023:14.9.51.3 SR9, §2023:14.9.35.3 SR7; §2002:14.8.47.2 SR9, §2002:14.8.33.2 SR7): the record released is the bytes of that item.",
+      "rule": "ISO §2023:14.9.51.3 SR9 / §2023:14.9.35.3 SR7",
+      "no1985Rule": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

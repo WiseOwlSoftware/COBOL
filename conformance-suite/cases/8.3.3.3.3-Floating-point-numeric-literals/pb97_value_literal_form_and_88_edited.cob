@@ -8,10 +8,11 @@
       *> PB97 - the numeric VALUE literal's FORM and the numeric-edited condition-name. (1) A floating-point
       *> literal is a numeric literal (8.3.3.3.3) whose value is significand x 10^exponent (GR5): on a
       *> fixed-point numeric subject it is legal when that value is representable exactly (13.18.63.3 SR2) - it
-      *> used to crash the backend (CS0595). (2) A numeric-edited item's numeric VALUE literals convert "according
-      *> to the rules for the MOVE statement" in formats 1, 2 AND 4 (13.18.63.3 SR6), so a level-88 on a
-      *> numeric-edited conditional variable compares the EDITED image (8.8.4.5 GR2 - the relation-condition
-      *> rules) - the raw text "10" was compared to " 10.00" and every such condition-name was silently false.
+      *> used to crash the backend (CS0595). (2) A level-88 on a numeric-edited conditional variable writes the
+      *> item's EDITED image (13.18.63.3 SR7; SR6 admits a numeric literal only in formats 1, 2 and 4, kb/Work
+      *> PB7278), and the test compares that image (8.8.4.5 GR2 - the relation-condition rules), character by
+      *> character (8.8.4.2.1 NOTE): " 10.00" after MOVE 10, "  1.00" THRU "  5.00" holding "  3.00" and not
+      *> "  6.00", and the floating-point edited images "+1.500E+03" and "+1.000E+02" THRU "+2.000E+02".
       *> (3) The floating-point numeric-edited item's VALUE (D21/PB66): a floating-point literal, ZERO, or the
       *> integer / decimal literal zero, each edited as MOVE would.
        IDENTIFICATION DIVISION.
@@ -25,14 +26,14 @@
        01 NU5 PIC 9(3) VALUE 12.5E+1.
        01 NU6 COMP-5 PIC S9(4) VALUE 1.5E+3.
        01 NE PIC ZZ9.99.
-          88 NE-IS-TEN VALUE 10.
+          88 NE-IS-TEN VALUE " 10.00".
           88 NE-IS-ZERO VALUE ZERO.
-          88 NE-SMALL VALUE 1 THRU 5.
+          88 NE-SMALL VALUE "  1.00" THRU "  5.00".
           88 NE-LITERAL VALUE " 10.00".
        01 FE PIC +9.9(3)E+99.
-          88 FE-IS-BIG VALUE 1.5E+3.
+          88 FE-IS-BIG VALUE "+1.500E+03".
           88 FE-IS-ZERO VALUE ZERO.
-          88 FE-RANGE VALUE 1.0E+2 THRU 2.0E+2.
+          88 FE-RANGE VALUE "+1.000E+02" THRU "+2.000E+02".
        01 NU PIC 9(5)V99.
           88 NU-IS-BIG VALUE 1.5E+3.
        01 F5 PIC +9.9(3)E+99 VALUE 1.5E+3.

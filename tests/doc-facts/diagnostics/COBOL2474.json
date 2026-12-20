@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2474",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "concat-symbolic-character-in-special-names",
+      "severity": "error",
+      "title": "ISO §2023:12.3.7.3 syntax rule 11: \"Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall specify neither a symbolic-character figurative constant nor a zero-length literal.\" A concatenation expression written in one of those positions shall not have a symbolic-character operand.",
+      "rule": "ISO §2023:12.3.7.3 SR11",
+      "no1985Rule": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1689",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "arithmetic-format-operand",
+      "severity": "error",
+      "title": "An arithmetic statement's operand does not fit the format its phrases select. The GIVING forms of ADD / SUBTRACT / MULTIPLY / DIVIDE print ONE sending `{identifier | literal}` TO/FROM/BY/INTO operand with no ROUNDED; the non-GIVING forms print receiving identifiers only, so a literal, a function-identifier (§2023:8.4.3.2.3 SR1) or an inline method invocation (§2023:8.4.3.4.3 SR1) there is illegal; and every BY form of DIVIDE prints GIVING.",
+      "rule": "ISO §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2 / §2023:8.4.3.2.3 SR1 / §2023:8.4.3.4.3 SR1",
+      "rule1985": "§1985:VI.6.11.2 / §1985:VI.6.26.2 / §1985:VI.6.6.2"
+    }
+  ]
+}

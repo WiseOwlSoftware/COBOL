@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2215",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-not-standard-float",
+      "severity": "error",
+      "title": "A FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET or FLOAT-NOT-A-NUMBER-SIGNALING class condition references an operand that is not described with a standard floating-point usage. ISO §2023:8.8.4.4.3 SR7: \"If the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or FLOAT-NOT-A-NUMBER-SIGNALING phrase is specified, identifier-1 shall reference a data item described with a standard floating-point usage.\"",
+      "rule": "ISO §2023:8.8.4.4.3 SR7",
+      "no1985Rule": "Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5848",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debug-all-operand-is-procedure",
+      "severity": "error",
+      "title": "The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item. The word written names a paragraph or section, a procedure-name (ISO §2023:14.4.1: \"A procedure-name is a word used to refer to a paragraph or section in the source element in which it occurs\"), so it identifies no data item (ISO §2023:8.4.2.1). A procedure is a debug subject by the plain operand, USE FOR DEBUGGING ON procedure-name, or with every procedure by ALL PROCEDURES.",
+      "rule": "ISO §2023:14.4.1; ISO §2023:8.4.2.1",
+      "rule1985": "§1985:XV.3.2.2"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6764",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-sum-addend-not-sum-counter",
+      "severity": "error",
+      "title": "§1985:XIII.3.19.3 SR1: \"If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter.\" The identifier names a SOURCE or VALUE entry. (COBOL-2002 and later add the operand of such an entry, §2023:13.18.54.4 GR6.)",
+      "rule": "§1985:XIII.3.19.3 SR1"
+    }
+  ]
+}

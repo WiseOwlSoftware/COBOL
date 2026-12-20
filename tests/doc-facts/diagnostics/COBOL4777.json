@@ -1,0 +1,13 @@
+{
+  "code": "COBOL4777",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "validate-operand-form",
+      "severity": "error",
+      "title": "A VALIDATE operand is reference-modified, or is not a data item described in the file, linkage, local-storage or working-storage section. §2023:14.9.50.3 SR1: \"Identifier-1 shall reference a data item described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be reference-modified.\"",
+      "rule": "ISO §2023:14.9.50.3 SR1",
+      "no1985Rule": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

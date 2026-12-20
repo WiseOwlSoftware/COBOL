@@ -264,10 +264,11 @@ public sealed class SendingValueOnceDriftTests
             01 W-J1 PIC X(8) JUSTIFIED RIGHT.
             01 W-J2 PIC X(8) JUSTIFIED RIGHT.
             01 W-T  PIC X(8).
+            01 W-S  PIC X(6) VALUE "  hi  ".
             PROCEDURE DIVISION.
             MAIN.
-                MOVE FUNCTION TRIM("  hi  ") TO W-J1.
-                MOVE FUNCTION TRIM("  hi  ") TO W-J2, W-T.
+                MOVE FUNCTION TRIM(W-S) TO W-J1.
+                MOVE FUNCTION TRIM(W-S) TO W-J2, W-T.
                 IF W-J1 = W-J2
                     DISPLAY "SAME"
                 ELSE

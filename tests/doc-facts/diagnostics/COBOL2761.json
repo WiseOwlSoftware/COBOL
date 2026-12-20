@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2761",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "interface-prototype-redeclares-inherited",
+      "severity": "error",
+      "title": "An interface's method prototype has the same method resolution signature as a method prototype it inherits. ISO §2023:11.7.3 SR4b; the OVERRIDE phrase is forbidden in a prototype (SR2).",
+      "rule": "ISO §2023:11.7.3 SR4b",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

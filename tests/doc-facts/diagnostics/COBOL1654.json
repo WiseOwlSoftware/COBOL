@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1654",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "redefines-target-unresolved",
+      "severity": "error",
+      "title": "The REDEFINES clause's data-name-2 does not name a preceding data description entry in the same scope. ISO §2023:13.18.44.3 SR4/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; §2023:8.4.2.1 requires every reference to identify a resource. Name the entry that defines the area.",
+      "rule": "ISO §2023:13.18.44.3 / §2023:8.4.2.1",
+      "rule1985": "§1985:VI.5.10.3 SR11"
+    }
+  ]
+}

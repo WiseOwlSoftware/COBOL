@@ -1064,17 +1064,21 @@ public static class PictureAnalyzer
         // condition needs no category and can be asked here, before the category is decided.
         bool nationalSubject = usage is Usage.National || expanded.Contains('N');
 
-        // Pre-scan every phrase's character-1 (SR25 admits up to two extended sign symbols — e.g. a leftmost 'L'
-        // and a rightmost 'F') so SR12b's "only character-1 and 9 . cs P V Z" test admits ALL declared editing
-        // characters, not just the phrase under validation.
+        // Pre-scan every phrase's character-1. SR12b's "only character-1 and 9 . cs P V Z" names the FOR phrase's own
+        // symbol, and SR25 admits two extended editing sign control symbols in one character-string ("the first
+        // occurrence of the EDITING phrase shall be for the leftmost symbol ... and the second ... for the rightmost
+        // symbol"), so the test admits the character-1 of EVERY FOR phrase (forChar1) — and no fixed editing sign control
+        // symbol (a literal-1 phrase's character-1, SR12's first sentence), which is on neither list.
+        var forChar1 = new HashSet<char>();
+        foreach (var ph0 in editing)
+            if (ph0.IsForForm && (ph0.Char1Text ?? "") is { Length: 1 } f0 && CobolCharacterRepertoire.IsLetter(f0[0])) forChar1.Add(char.ToUpperInvariant(f0[0]));
         // The pre-scan records every single LETTER a phrase NAMES as character-1 — an extended letter included, and a
         // letter SR8 is about to refuse — in <paramref name="char1Declared"/>: SR8 (basic letters only) is asked ONCE,
         // in the loop below, and the SR2 symbol whitelist beside it reads the DECLARED set, so a refused letter does
         // not draw a second "not an allowable picture symbol" for the same fault. char1Set, by
         // contrast, holds only the character-1 that passed SR8-SR11.
-        var allChar1 = char1Declared;
         foreach (var ph0 in editing)
-            if ((ph0.Char1Text ?? "") is { Length: 1 } t0 && CobolCharacterRepertoire.IsLetter(t0[0])) allChar1.Add(char.ToUpperInvariant(t0[0]));
+            if ((ph0.Char1Text ?? "") is { Length: 1 } t0 && CobolCharacterRepertoire.IsLetter(t0[0])) char1Declared.Add(char.ToUpperInvariant(t0[0]));
 
         var rules = new List<CobolEdit.EditRule>();
         bool error = false;
@@ -1167,7 +1171,8 @@ public static class PictureAnalyzer
                 // — so this phrase, and only this form, is one of the two SR25's second sentence orders.
                 extended.Add(char1);
                 char1Extended.Add(char1);
-                // SR12b: a FOR (extended sign-control) picture may contain only character-1 and 9 . cs P V Z — where
+                // SR12b: a FOR (extended sign-control) picture may contain only character-1 (an extended symbol; SR25's
+                // second one included, forChar1) and 9 . cs P V Z — where
                 // "the symbol period" is the DECIMAL separator, which DECIMAL-POINT IS COMMA makes the comma
                 // (SR13: "The rules for the symbol period apply to the symbol comma, and the rules for the symbol
                 // comma apply to the symbol period"). The grouping separator is NOT in the list.
@@ -1175,7 +1180,7 @@ public static class PictureAnalyzer
                 foreach (char mc in expanded)
                 {
                     char mu = char.ToUpperInvariant(mc);
-                    if (mc == cs || allChar1.Contains(mu) || mu is '9' or 'P' or 'V' or 'Z' || mu == pointSymbol || mu == cs) continue;
+                    if (mc == cs || forChar1.Contains(mu) || mu is '9' or 'P' or 'V' or 'Z' || mu == pointSymbol || mu == cs) continue;
                     edition.Error(DiagnosticCatalog.PictureEditingForSymbols, $"{where}: with a FOR (extended editing sign control) EDITING "
                         + $"phrase the PICTURE character-string may contain only character-1 and 9 {pointSymbol} {cs} P V Z "
                         + $"(ISO §2023:13.18.40.3 SR12b{(decimalPointIsComma ? "; SR13 — DECIMAL-POINT IS COMMA makes the comma the decimal point" : "")}; found '{mc}')");

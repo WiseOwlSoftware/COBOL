@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2686",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "floating-continuation-on-fixed-continuation",
+      "severity": "error",
+      "title": "A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line that contains a fixed literal continuation indicator.\" Continue the literal with one form only.",
+      "rule": "ISO §2023:6.2.3.2 SR5",
+      "no1985Rule": "The floating indicators of the reference format (*>, >>D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them."
+    }
+  ]
+}

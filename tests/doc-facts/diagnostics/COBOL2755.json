@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2755",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "program-attribute-containment",
+      "severity": "error",
+      "title": "A program's INITIAL or RECURSIVE clause conflicts with a program that contains it. ISO §2023:11.10.3 SR5: \"The INITIAL clause shall not be specified if any program that directly or indirectly contains this program is a recursive program.\" SR6: \"The RECURSIVE clause shall not be specified if any program that directly or indirectly contains this program is an initial program.\" The recursive attribute a program inherits from its container (§2023:11.10.4 GR4) counts as recursive for SR5.",
+      "rule": "ISO §2023:11.10.3 SR5 / SR6",
+      "no1985Rule": "Both arms need a recursive program (the RECURSIVE attribute, a 2002 addition refused at 85 by construct gate program-id-recursive-2002, COBOL0885); the 1985 PROGRAM-ID paragraph prints only the COMMON and INITIAL attributes and its syntax rules state no containment restriction on INITIAL (§1985:X.3.1.3)."
+    }
+  ]
+}

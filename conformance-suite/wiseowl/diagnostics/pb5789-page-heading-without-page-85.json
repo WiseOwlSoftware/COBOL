@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "requires a PAGE clause"}
+{"refuse-at": ["85"], "expect": "TYPE PAGE HEADING requires a PAGE clause"}

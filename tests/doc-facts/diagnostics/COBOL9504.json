@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9504",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-sum-addend-unresolved",
+      "severity": "error",
+      "title": "A SUM addend does not resolve to a data item outside the report section.",
+      "rule": "ISO §2023:13.18.54.3 SR5",
+      "rule1985": "§1985:XIII.3.19.3 SR1"
+    }
+  ]
+}

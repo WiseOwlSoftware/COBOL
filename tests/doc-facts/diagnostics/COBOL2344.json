@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2344",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-between-clauses-placement",
+      "severity": "warning",
+      "title": "A directive that may be specified only between clauses and between statements (PUSH ALL, POP ALL, FLAG-02, FLAG-14, or a PUSH / POP naming FLAG-02 or FLAG-14) is written outside a compilation unit, or inside a clause or statement rather than between two.",
+      "rule": "ISO §2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3 / §2023:7.3.14.3 SR1 / §2023:7.3.15.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

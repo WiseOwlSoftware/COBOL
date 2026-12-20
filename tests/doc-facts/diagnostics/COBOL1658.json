@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1658",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-float-edited",
+      "severity": "error",
+      "title": "A floating-point numeric-edited PICTURE (a significand and an exponent separated by the symbol E) violates its form: E and the decimal point may appear only once (ISO §2023:13.18.40.3 SR12 b); the exponent shall be +9, +99, +999 or +9999 (§2023:13.18.40.4 GR13 b); the significand admits only 9, B, 0, /, comma, the point and one leading + or − (§2023:13.18.40.6 Table 10 row E — no floating insertion, no zero suppression, no S/V/P/CR/DB/currency, no EDITING character); the significand carries 1 to 36 digit positions (§2023:13.18.40.3 SR15).",
+      "rule": "ISO §2023:13.18.40.3 / §2023:13.18.40.4 GR13 b / §2023:13.18.40.6",
+      "no1985Rule": "Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}
