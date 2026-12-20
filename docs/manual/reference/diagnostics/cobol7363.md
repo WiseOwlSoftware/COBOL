@@ -49,7 +49,7 @@ COBOL-2002 and later.
 <!-- hand:example -->
 This program validates a group that holds a dynamic-length item and carries a DESTINATION clause:
 
-```cobol edition=2023 format=fixed expect=COBOL7363
+```cobol edition=2023 format=fixed expect=COBOL7363,COBOL0903
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALDYN.
        DATA DIVISION.
@@ -66,10 +66,15 @@ This program validates a group that holds a dynamic-length item and carries a DE
            STOP RUN.
 ```
 
+At `--std 2023` every VALIDATE statement and validation clause also draws the warning [COBOL0903](../cobol0903/):
+COBOL-2023 makes the VALIDATE facility obsolete ([§2023:F.2](../../../standard/2023/annex-f/#f-2), item 5). The
+corrected program is shown at `--std 2014`, where the facility is not obsolete and the program compiles with no
+diagnostic.
+
 The corrected program gives the item a fixed size. The group is valid, so the VALIDATE statement moves it to its
 destination:
 
-```cobol edition=2023 format=fixed
+```cobol edition=2014 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALDYN.
        DATA DIVISION.

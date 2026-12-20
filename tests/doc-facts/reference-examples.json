@@ -2998,12 +2998,12 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0899_2",
+      "name": "reference_diagnostics_cobol0899_1",
       "page": "docs/manual/reference/diagnostics/cobol0899.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NUM             PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO NUM\n           CALL \"SHOWNUM\" USING BY CONTENT NUM\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
-      "expected": "5\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRONGCMP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-T IS TYPEDEF STRONG.\n           05  LINE-COUNT      PIC 9(2).\n           05  ORDER-LINE      PIC X(4) OCCURS 3 TIMES.\n       01  FIRST-ORDER         TYPE ORDER-T.\n       01  SECOND-ORDER        TYPE ORDER-T.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INITIALIZE FIRST-ORDER SECOND-ORDER\n           IF FIRST-ORDER = SECOND-ORDER\n               DISPLAY \"SAME\"\n           END-IF\n           STOP RUN.\n",
+      "expected": "SAME\n",
       "clean": true
     },
     {
@@ -3056,8 +3056,8 @@
       "page": "docs/manual/reference/diagnostics/cobol0903.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGLN.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n      *    DISPLAY \"TRACE\"\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
-      "expected": "DONE\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ALTERDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PATH-SWITCH     PIC 9 VALUE 2.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           GO TO FIRST-PATH SECOND-PATH DEPENDING ON PATH-SWITCH.\n       FIRST-PATH.\n           DISPLAY \"FIRST\"\n           STOP RUN.\n       SECOND-PATH.\n           DISPLAY \"SECOND\"\n           STOP RUN.\n",
+      "expected": "SECOND\n",
       "clean": true
     },
     {
@@ -3837,9 +3837,9 @@
     {
       "name": "reference_diagnostics_cobol1607_1",
       "page": "docs/manual/reference/diagnostics/cobol1607.md",
-      "edition": 2023,
+      "edition": 2014,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALONE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(3) VALUE 12.\n       01  PRICE           PIC 9(3) VALUE 40.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM\n               VALIDATE QUANTITY\n           WHEN EC-VALIDATE\n               DISPLAY \"INVALID QUANTITY\"\n           END-PERFORM\n           PERFORM\n               VALIDATE PRICE\n           WHEN EC-VALIDATE\n               DISPLAY \"INVALID PRICE\"\n           END-PERFORM\n           DISPLAY \"VALIDATED\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALBOTH.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(3) VALUE 12.\n       01  PRICE           PIC 9(3) VALUE 40.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           VALIDATE QUANTITY PRICE\n           DISPLAY \"VALIDATED\"\n           STOP RUN.\n",
       "expected": "VALIDATED\n",
       "clean": true
     },
@@ -4136,7 +4136,7 @@
       "page": "docs/manual/reference/diagnostics/cobol1642.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BASECONV.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY FUNCTION BASECONVERT(\"1010\" 2 10)\n           DISPLAY FUNCTION BASECONVERT(\"255\" 10 16)\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BASECONV.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY FUNCTION BASECONVERT(1010 2 10)\n           DISPLAY FUNCTION BASECONVERT(255 10 16)\n           STOP RUN.\n",
       "expected": "10\nFF\n",
       "clean": true
     },
@@ -7986,7 +7986,7 @@
     {
       "name": "reference_diagnostics_cobol4777_1",
       "page": "docs/manual/reference/diagnostics/cobol4777.md",
-      "edition": 2023,
+      "edition": 2014,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALID1.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-REC.\n           05  ORDER-QTY       PIC 9(3) VALUE 12.\n           05  ORDER-CODE      PIC X(2) VALUE \"AB\".\n       01  QTY-FLAG        PIC X\n                           VALIDATE-STATUS IS \"V\" WHEN NO ERROR\n                           FOR ORDER-QTY\n                           VALIDATE-STATUS IS \"E\" WHEN ERROR\n                           FOR ORDER-QTY.\n       PROCEDURE DIVISION.\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           MOVE \"1X\" TO ORDER-REC\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           STOP RUN.\n",
       "expected": "FLAG=V\nFLAG=E\n",
@@ -7995,7 +7995,7 @@
     {
       "name": "reference_diagnostics_cobol4778_1",
       "page": "docs/manual/reference/diagnostics/cobol4778.md",
-      "edition": 2023,
+      "edition": 2014,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALID2.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-REC.\n           05  ORDER-QTY       PIC 9(3) VALUE 12.\n           05  ORDER-CODE      PIC X(2) VALUE \"AB\".\n       01  QTY-FLAG        PIC X\n                           VALIDATE-STATUS IS \"V\" WHEN NO ERROR\n                           FOR ORDER-QTY\n                           VALIDATE-STATUS IS \"E\" WHEN ERROR\n                           FOR ORDER-QTY.\n       PROCEDURE DIVISION.\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           MOVE \"1X\" TO ORDER-REC\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           STOP RUN.\n",
       "expected": "FLAG=V\nFLAG=E\n",
@@ -8004,7 +8004,7 @@
     {
       "name": "reference_diagnostics_cobol4779_1",
       "page": "docs/manual/reference/diagnostics/cobol4779.md",
-      "edition": 2023,
+      "edition": 2014,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALID3.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-REC.\n           05  ORDER-QTY       PIC 9(3) VALUE 12.\n           05  ORDER-CODE      PIC X(2) VALUE \"AB\".\n       01  QTY-FLAG        PIC X\n                           VALIDATE-STATUS IS \"V\" WHEN NO ERROR\n                           FOR ORDER-QTY\n                           VALIDATE-STATUS IS \"E\" WHEN ERROR\n                           FOR ORDER-QTY.\n       PROCEDURE DIVISION.\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           MOVE \"1X\" TO ORDER-REC\n           VALIDATE ORDER-REC\n           DISPLAY \"FLAG=\" QTY-FLAG\n           STOP RUN.\n",
       "expected": "FLAG=V\nFLAG=E\n",
@@ -8949,7 +8949,7 @@
     {
       "name": "reference_diagnostics_cobol7363_1",
       "page": "docs/manual/reference/diagnostics/cobol7363.md",
-      "edition": 2023,
+      "edition": 2014,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALDYN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-RECORD DESTINATION NAME-COPY.\n           05  NAME-TEXT       PIC X(20).\n       01  NAME-COPY.\n           05  COPY-TEXT       PIC X(20).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"ADAMS\" TO NAME-TEXT\n           VALIDATE NAME-RECORD\n           DISPLAY COPY-TEXT\n           STOP RUN.\n",
       "expected": "ADAMS\n",
@@ -9214,6 +9214,87 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALCODE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  INPUT-REC.\n           05  IN-CODE         PIC X.\n               88  GOOD-CODE   VALUES \"A\" THRU \"M\" VALID.\n               88  KNOWN-CODE  VALUES \"A\" THRU \"M\"\n                                   WHEN SET TO FALSE \"Z\".\n       01  CODE-STATUS         PIC X(3)\n               VALIDATE-STATUS IS \"OK\" WHEN NO ERROR FOR IN-CODE\n               VALIDATE-STATUS IS \"BAD\" WHEN ERROR FOR IN-CODE.\n       PROCEDURE DIVISION.\n           MOVE \"B\" TO IN-CODE\n           VALIDATE INPUT-REC\n           DISPLAY IN-CODE \": \" CODE-STATUS\n           SET KNOWN-CODE TO FALSE\n           VALIDATE INPUT-REC\n           DISPLAY IN-CODE \": \" CODE-STATUS\n           STOP RUN.\n",
       "expected": "B: OK\nZ: BAD\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9469_1",
+      "page": "docs/manual/reference/diagnostics/cobol9469.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGSRC.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WISEOWL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"RUNNING\"\n           STOP RUN.\n",
+      "expected": "RUNNING\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9500_1",
+      "page": "docs/manual/reference/diagnostics/cobol9500.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NUM             PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO NUM\n           CALL \"SHOWNUM\" USING BY CONTENT NUM\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
+      "expected": "5\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9501_1",
+      "page": "docs/manual/reference/diagnostics/cobol9501.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           PAGE LIMIT IS 20 LINES\n           HEADING 1\n           FIRST DETAIL 3.\n       01  TYPE IS PAGE HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9502_1",
+      "page": "docs/manual/reference/diagnostics/cobol9502.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9503_1",
+      "page": "docs/manual/reference/diagnostics/cobol9503.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  TYPE IS CONTROL FOOTING REGION.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"TOTAL\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9504_1",
+      "page": "docs/manual/reference/diagnostics/cobol9504.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS FINAL.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       01  TYPE IS CONTROL FOOTING FINAL.\n           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9505_1",
+      "page": "docs/manual/reference/diagnostics/cobol9505.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS FINAL REGION.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       01  TYPE IS CONTROL FOOTING REGION.\n           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS\n                   RESET ON FINAL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9506_1",
+      "page": "docs/manual/reference/diagnostics/cobol9506.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS FINAL.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-REPORT\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9507_1",
+      "page": "docs/manual/reference/diagnostics/cobol9507.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  REPORT-TITLE TYPE IS REPORT HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "expected": "REPORT WRITTEN\n",
       "clean": true
     }
   ],
@@ -10861,20 +10942,7 @@
       "page": "docs/manual/reference/diagnostics/cobol0899.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"SHOWNUM\" USING BY CONTENT 5\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0899",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_1",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RPTGEN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"RPTGEN.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  REPORT-TITLE TYPE IS REPORT HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1 COLUMN 1 PIC X(4) VALUE \"ITEM\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE REPORT-TITLE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRONGCMP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-T IS TYPEDEF STRONG.\n           05  LINE-COUNT      PIC 9(2).\n           05  ORDER-LINE      PIC X(4)\n                               OCCURS DYNAMIC CAPACITY IN LINE-CAP.\n       01  FIRST-ORDER         TYPE ORDER-T.\n       01  SECOND-ORDER        TYPE ORDER-T.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF FIRST-ORDER = SECOND-ORDER\n               DISPLAY \"SAME\"\n           END-IF\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL0899",
@@ -10926,7 +10994,7 @@
       "page": "docs/manual/reference/diagnostics/cobol0903.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGLN.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n      D    DISPLAY \"TRACE\"\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ALTERDEMO.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           ALTER CHOOSE-PATH TO PROCEED TO SECOND-PATH\n           GO TO CHOOSE-PATH.\n       CHOOSE-PATH.\n           GO TO FIRST-PATH.\n       FIRST-PATH.\n           DISPLAY \"FIRST\"\n           STOP RUN.\n       SECOND-PATH.\n           DISPLAY \"SECOND\"\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL0903",
@@ -12105,6 +12173,10 @@
         {
           "code": "COBOL1607",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
@@ -12572,7 +12644,7 @@
       "page": "docs/manual/reference/diagnostics/cobol1642.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BASECONV.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY FUNCTION BASECONVERT(\"1010\" 2 2)\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BASECONV.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY FUNCTION BASECONVERT(1010 2 2)\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL1642",
@@ -18221,10 +18293,6 @@
         {
           "code": "COBOL3473",
           "severity": "error"
-        },
-        {
-          "code": "COBOL0903",
-          "severity": "warning"
         }
       ]
     },
@@ -18433,6 +18501,10 @@
         {
           "code": "COBOL4777",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
@@ -18446,6 +18518,10 @@
         {
           "code": "COBOL4778",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
@@ -18459,6 +18535,10 @@
         {
           "code": "COBOL4779",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
@@ -19703,10 +19783,6 @@
         {
           "code": "COBOL7039",
           "severity": "error"
-        },
-        {
-          "code": "COBOL0903",
-          "severity": "warning"
         }
       ]
     },
@@ -19720,10 +19796,6 @@
         {
           "code": "COBOL7060",
           "severity": "error"
-        },
-        {
-          "code": "COBOL0903",
-          "severity": "warning"
         }
       ]
     },
@@ -19737,10 +19809,6 @@
         {
           "code": "COBOL7061",
           "severity": "error"
-        },
-        {
-          "code": "COBOL0903",
-          "severity": "warning"
         }
       ]
     },
@@ -19962,6 +20030,10 @@
         {
           "code": "COBOL7363",
           "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
         }
       ]
     },
@@ -20234,7 +20306,7 @@
       "page": "docs/manual/reference/diagnostics/cobol8092.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGDIR.\n      D    >>DEFINE TRACE-LEVEL AS 2\n       PROCEDURE DIVISION.\n           DISPLAY \"RUNNING\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGDIR.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WISEOWL.\n      D    >>DEFINE TRACE-LEVEL AS 2\n       PROCEDURE DIVISION.\n           DISPLAY \"RUNNING\"\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL8092",
@@ -20346,6 +20418,127 @@
       "diagnostics": [
         {
           "code": "COBOL9446",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9469_0",
+      "page": "docs/manual/reference/diagnostics/cobol9469.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGSRC.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n      DSOURCE-COMPUTER. WISEOWL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"RUNNING\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9469",
+          "severity": "error"
+        },
+        {
+          "code": "COBOL0903",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9500_0",
+      "page": "docs/manual/reference/diagnostics/cobol9500.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"SHOWNUM\" USING BY CONTENT 5\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9500",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9501_0",
+      "page": "docs/manual/reference/diagnostics/cobol9501.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  TYPE IS PAGE HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9501",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9502_0",
+      "page": "docs/manual/reference/diagnostics/cobol9502.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS DISTRICT.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9502",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9503_0",
+      "page": "docs/manual/reference/diagnostics/cobol9503.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  TYPE IS CONTROL FOOTING OTHER-FIELD.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"TOTAL\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9503",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9504_0",
+      "page": "docs/manual/reference/diagnostics/cobol9504.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS FINAL.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  UNIT-COL COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       01  TYPE IS CONTROL FOOTING FINAL.\n           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS-SOLD.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9504",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9505_0",
+      "page": "docs/manual/reference/diagnostics/cobol9505.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS FINAL REGION.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       01  TYPE IS CONTROL FOOTING FINAL.\n           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS\n                   RESET ON OTHER-FIELD.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9505",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9506_0",
+      "page": "docs/manual/reference/diagnostics/cobol9506.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-REPORT\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9506",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9507_0",
+      "page": "docs/manual/reference/diagnostics/cobol9507.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  REPORT-TITLE TYPE IS REPORT HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE REPORT-TITLE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9507",
           "severity": "error"
         }
       ]

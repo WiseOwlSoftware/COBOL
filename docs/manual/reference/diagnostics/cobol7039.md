@@ -33,16 +33,16 @@ replaces a word on a debugging line lands on a debugging line, so a long literal
 error when the word it replaces is on one.
 
 To fix it, shorten the literal so that it fits on the debugging line, or write the statement that uses it on ordinary
-lines. Debugging lines are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/).
+lines. Debugging lines are obsolete from COBOL-2002 ([§2002:G.2](../../../standard/2002/annex-g/#g-2), item 2), where
+they draw the warning [COBOL0903](../cobol0903/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program replaces `TRACE-TEXT` with a 79-character literal, and `TRACE-TEXT` is on a debugging line. It draws the
-obsolete-element warning as well:
+This program replaces `TRACE-TEXT` with a 79-character literal, and `TRACE-TEXT` is on a debugging line:
 
-```cobol edition=85 format=fixed expect=COBOL7039,COBOL0903
+```cobol edition=85 format=fixed expect=COBOL7039
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGLIT.
        PROCEDURE DIVISION.

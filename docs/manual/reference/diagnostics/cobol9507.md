@@ -24,13 +24,92 @@ GENERATE names a report group that is not a DETAIL group.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GENERATE statement names a report group that is not a detail report group. GENERATE data-name produces one
+detail line; the report writer produces the heading and footing groups itself, at the page and control breaks.
+[§1985:XIII.4.3.3 SR1](../../../standard/1985/section-xiii/#xiii-4-3-3-sr1): "Data-name-1 must name a type detail report group and may be qualified by a report-name."
+From COBOL-2002 the rule is [§2002:14.8.15.2 SR1](../../../standard/2002/clause-14-8-15/#14-8-15-2-sr1), [§2014:14.9.15.2 SR1](../../../standard/2014/clause-14-9-15/#14-9-15-2-sr1) and [§2023:14.9.16.3 SR1](../../../standard/2023/clause-14-9-16/#14-9-16-3-sr1): "Data-name-1
+shall name a detail report group. It may be qualified by a report-name."
+
+To fix it, GENERATE a detail report group, and let the report writer produce the headings and footings.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program generates its report heading:
+
+```cobol edition=85 format=fixed expect=COBOL9507
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  REPORT-TITLE TYPE IS REPORT HEADING.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE REPORT-TITLE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program generates the detail group `SALES-LINE`; the report writer prints the report heading before
+the first detail line. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  REPORT-TITLE TYPE IS REPORT HEADING.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

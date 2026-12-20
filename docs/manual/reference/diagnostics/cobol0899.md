@@ -83,109 +83,72 @@ WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning 
 ## Cause and fix
 
 <!-- hand:cause -->
-COBOL0899 is reported for several rules. Most programs that draw it do one of two things.
+The program is valid COBOL, but it uses a construct in a shape that WiseOwl COBOL recognizes and does not yet
+implement. The compiler refuses the program rather than compile it with a different meaning. The message names the
+construct and the rule it comes under; the program itself is not in error.
 
-**A CALL argument of the wrong format.** A CALL statement that names neither NESTED nor a program prototype is
-Format 1 of [§2023:14.9.4.2](../../../standard/2023/clause-14-9-4/#14-9-4-2), and its USING phrase passes data items
-only, BY REFERENCE or BY CONTENT. A literal or an arithmetic expression as an argument, the BY VALUE phrase and the
-OMITTED phrase belong to Format 2, the CALL of a program prototype. At `--std 85` the 1985 CALL statement passes data
-items only ([§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3)), and those phrases are refused by
-their edition gates first.
+The shapes reported today are:
 
-To fix it, move the value to a data item and pass the data item, BY CONTENT if the called program must not change it.
-Or declare a program prototype for the called program and call it through the prototype.
+- a relation between strongly-typed group items that reaches a member the compiler cannot yet compare element by
+  element, such as a dynamic-capacity table. [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12): "each elementary item of the first operand is
+  compared with the corresponding elementary item of the second operand";
+- a file, sort-merge or EXTERNAL record, or the shared record area of one file description or SAME RECORD AREA clause,
+  that holds an item of a usage WiseOwl COBOL does not yet lay out in a record;
+- an operand, or a receiving operand, written in a reference shape the compiler does not yet implement in that
+  position.
 
-**A report writer reference that does not fit the report.** GENERATE names a report group that is not a detail group
-([§1985:XIII.4.3.3 SR1](../../../standard/1985/section-xiii/#xiii-4-3-3-sr1): "Data-name-1 must name a type detail
-report group and may be qualified by a report-name."), GENERATE names a report whose description has no CONTROL clause
-(SR2), or a CONTROL, TYPE, RESET or SUM operand does not resolve as the report description entry requires. To fix it,
-name a detail group in GENERATE, or give the report the clauses the reference needs.
-
-The code also reports a declared item used in a shape WiseOwl COBOL does not yet implement; the message then says so.
+To fix it, write the same work in a shape that is implemented: compare the members of the groups one by one, give the
+table a fixed number of occurrences, move the item out of the record, or rewrite the reference.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program passes a literal in a CALL that names no prototype:
+This program compares two strongly-typed groups that hold a dynamic-capacity table:
 
 ```cobol edition=2023 format=fixed expect=COBOL0899
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
+       PROGRAM-ID. STRONGCMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-T IS TYPEDEF STRONG.
+           05  LINE-COUNT      PIC 9(2).
+           05  ORDER-LINE      PIC X(4)
+                               OCCURS DYNAMIC CAPACITY IN LINE-CAP.
+       01  FIRST-ORDER         TYPE ORDER-T.
+       01  SECOND-ORDER        TYPE ORDER-T.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           CALL "SHOWNUM" USING BY CONTENT 5
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SHOWNUM.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01  NUM-IN          PIC 9.
-       PROCEDURE DIVISION USING NUM-IN.
-       SHOW-PARAGRAPH.
-           DISPLAY NUM-IN
-           GOBACK.
-       END PROGRAM SHOWNUM.
-       END PROGRAM MAINPROG.
-```
-
-This one generates the report heading, which is not a detail group:
-
-```cobol edition=85 format=fixed expect=COBOL0899
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. RPTGEN.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT REPORT-FILE ASSIGN TO "RPTGEN.TXT".
-       DATA DIVISION.
-       FILE SECTION.
-       FD  REPORT-FILE
-           REPORT IS SALES-REPORT.
-       REPORT SECTION.
-       RD  SALES-REPORT.
-       01  REPORT-TITLE TYPE IS REPORT HEADING.
-           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "SALES".
-       01  SALES-LINE TYPE IS DETAIL.
-           05  LINE PLUS 1 COLUMN 1 PIC X(4) VALUE "ITEM".
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           OPEN OUTPUT REPORT-FILE
-           INITIATE SALES-REPORT
-           GENERATE REPORT-TITLE
-           TERMINATE SALES-REPORT
-           CLOSE REPORT-FILE
+           IF FIRST-ORDER = SECOND-ORDER
+               DISPLAY "SAME"
+           END-IF
            STOP RUN.
 ```
 
-The second is corrected by writing `GENERATE SALES-LINE`. The corrected first program moves the value to a data item
-and passes the item BY CONTENT. The called program receives a copy and displays it:
+The corrected program gives the table three fixed occurrences. INITIALIZE sets the numeric member of both groups to
+zero and the alphanumeric members to spaces, so each elementary item of one group equals the corresponding item of the
+other:
 
 ```cobol edition=2023 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
+       PROGRAM-ID. STRONGCMP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  NUM             PIC 9.
+       01  ORDER-T IS TYPEDEF STRONG.
+           05  LINE-COUNT      PIC 9(2).
+           05  ORDER-LINE      PIC X(4) OCCURS 3 TIMES.
+       01  FIRST-ORDER         TYPE ORDER-T.
+       01  SECOND-ORDER        TYPE ORDER-T.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           MOVE 5 TO NUM
-           CALL "SHOWNUM" USING BY CONTENT NUM
+           INITIALIZE FIRST-ORDER SECOND-ORDER
+           IF FIRST-ORDER = SECOND-ORDER
+               DISPLAY "SAME"
+           END-IF
            STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SHOWNUM.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01  NUM-IN          PIC 9.
-       PROCEDURE DIVISION USING NUM-IN.
-       SHOW-PARAGRAPH.
-           DISPLAY NUM-IN
-           GOBACK.
-       END PROGRAM SHOWNUM.
-       END PROGRAM MAINPROG.
 ```
 
 ```text
-5
+SAME
 ```
 <!-- /hand:example -->

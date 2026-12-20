@@ -32,43 +32,59 @@ Standard COBOL", and a conforming implementation provides a warning for them. CO
 elements in [§2023:4.2.12](../../../standard/2023/clause-4/#4-2-12) and
 [§2023:4.2.13](../../../standard/2023/clause-4/#4-2-13).
 
-COBOL-85's obsolete elements include the debugging line (`D` in the indicator area), the ALTER statement, the ENTER
-statement and the LABEL RECORDS clause. When the next edition removes an element, using it there is the error
-[COBOL0902](../cobol0902/).
+Each edition lists its own obsolete elements. COBOL-85's include the ALTER statement
+([§1985:p.XVII-84](../../../standard/1985/appendix-c/#p-xvii-84), item 10), the LABEL RECORDS clause, the STOP literal
+statement and the Debug module's debugging sections. Debugging lines (`D` in the indicator area) and the WITH
+DEBUGGING MODE clause that compiles them belong to the COBOL-85 Nucleus and are not obsolete there; COBOL-2002 makes
+them obsolete ([§2002:G.2](../../../standard/2002/annex-g/#g-2), item 2). When the next edition removes an element,
+using it there is the error [COBOL0902](../cobol0902/).
 
-To fix it, rewrite the code without the element: delete a debugging line or make it a comment line, and replace ALTER
-and the GO TO it changes with a condition that selects the path.
+To fix it, rewrite the code without the element: replace ALTER and the GO TO it changes with a GO TO DEPENDING ON or a
+condition that selects the path, and make a debugging line a comment line.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program has a debugging line. It compiles at `--std 85`, with the warning. Without WITH DEBUGGING MODE in the
-SOURCE-COMPUTER paragraph, the line is treated as a comment, so the program displays DONE only:
+This program uses the ALTER statement to change the target of a GO TO. It compiles at `--std 85`, with the warning:
 
 ```cobol edition=85 format=fixed expect=COBOL0903
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DEBUGLN.
+       PROGRAM-ID. ALTERDEMO.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-      D    DISPLAY "TRACE"
-           DISPLAY "DONE"
+           ALTER CHOOSE-PATH TO PROCEED TO SECOND-PATH
+           GO TO CHOOSE-PATH.
+       CHOOSE-PATH.
+           GO TO FIRST-PATH.
+       FIRST-PATH.
+           DISPLAY "FIRST"
+           STOP RUN.
+       SECOND-PATH.
+           DISPLAY "SECOND"
            STOP RUN.
 ```
 
-The corrected program writes the line as a comment line:
+The corrected program holds the path in a data item and selects it with GO TO DEPENDING ON:
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DEBUGLN.
+       PROGRAM-ID. ALTERDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PATH-SWITCH     PIC 9 VALUE 2.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-      *    DISPLAY "TRACE"
-           DISPLAY "DONE"
+           GO TO FIRST-PATH SECOND-PATH DEPENDING ON PATH-SWITCH.
+       FIRST-PATH.
+           DISPLAY "FIRST"
+           STOP RUN.
+       SECOND-PATH.
+           DISPLAY "SECOND"
            STOP RUN.
 ```
 
 ```text
-DONE
+SECOND
 ```
 <!-- /hand:example -->

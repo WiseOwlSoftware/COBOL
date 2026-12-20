@@ -24,13 +24,74 @@ This CALL argument belongs to the program-prototype CALL format. A CALL that nam
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement that names neither NESTED nor a program-prototype-name passes an argument in a form that only the
+program-prototype format of CALL admits: a literal or an arithmetic or boolean expression as the argument, the BY VALUE
+phrase, or the OMITTED phrase. The CALL formats that name no prototype pass data items only, `[ BY REFERENCE ]
+identifier-2` or `BY CONTENT identifier-2`: Format 1 of [§2023:14.9.4.2](../../../standard/2023/clause-14-9-4/#14-9-4-2), and Formats 1 and 2 of [§2002:14.8.4.1](../../../standard/2002/clause-14-8-4/#14-8-4-1)
+and [§2014:14.9.4.1](../../../standard/2014/clause-14-9-4/#14-9-4-1). The other forms belong to the program-prototype format (Format 2 in COBOL-2023, Format 3 in
+COBOL-2002 and COBOL-2014), which a CALL selects by writing NESTED or a program-prototype-name.
+
+At `--std 85` the CALL statement passes data items only: [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3) says "Each of the operands in the USING
+phrase must have been defined as a data item". BY VALUE, a literal argument and OMITTED are COBOL-2002 constructs, and
+the edition gate [COBOL0900](../cobol0900/) refuses them there first.
+
+To fix it, move the value to a data item and pass the data item, BY CONTENT when the called program must not change
+it. Or declare a program prototype for the called program and call it through the prototype.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a literal in a CALL that names no prototype:
+
+```cobol edition=2023 format=fixed expect=COBOL9500
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWNUM" USING BY CONTENT 5
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUM-IN          PIC 9.
+       PROCEDURE DIVISION USING NUM-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUM-IN
+           GOBACK.
+       END PROGRAM SHOWNUM.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program moves the value to a data item and passes the item BY CONTENT. The called program receives a copy
+and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NUM             PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO NUM
+           CALL "SHOWNUM" USING BY CONTENT NUM
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNUM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NUM-IN          PIC 9.
+       PROCEDURE DIVISION USING NUM-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY NUM-IN
+           GOBACK.
+       END PROGRAM SHOWNUM.
+       END PROGRAM MAINPROG.
+```
+
+```text
+5
+```
 <!-- /hand:example -->

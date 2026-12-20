@@ -30,8 +30,8 @@ specifies more than one identifier shall not be specified in an exception-checki
 VALIDATE checks several items, a WHEN phrase that catches EC-VALIDATE could not tell which item failed or where the
 statement should resume.
 
-To fix it, write one VALIDATE statement per item. Each can sit in its own exception-checking PERFORM, as in the example,
-or the items can be validated outside one. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
+To fix it, write one VALIDATE statement per item, each in its own exception-checking PERFORM, or validate the items
+outside an exception-checking PERFORM. At `--std 85`, `--std 2002` and `--std 2014` the exception-checking PERFORM itself is refused by the edition gate, [COBOL0900](../cobol0900/), because COBOL-2023 introduced it.
 <!-- /hand:cause -->
 
 ## Example
@@ -39,7 +39,7 @@ or the items can be validated outside one. At `--std 85`, `--std 2002` and `--st
 <!-- hand:example -->
 This program validates two items with one VALIDATE statement inside an exception-checking PERFORM:
 
-```cobol edition=2023 format=fixed expect=COBOL1607
+```cobol edition=2023 format=fixed expect=COBOL1607,COBOL0903
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALMULTI.
        DATA DIVISION.
@@ -56,27 +56,22 @@ This program validates two items with one VALIDATE statement inside an exception
            STOP RUN.
 ```
 
-The corrected program validates each item in its own PERFORM. Both values are valid, so no WHEN phrase runs:
+The program also draws the warning [COBOL0903](../cobol0903/): COBOL-2023 makes the VALIDATE facility obsolete
+([§2023:F.2](../../../standard/2023/annex-f/#f-2), item 5), so at `--std 2023` every VALIDATE statement draws it, and
+no program that validates at `--std 2023` compiles with no diagnostic. The corrected program is shown at `--std 2014`,
+where the facility is not obsolete and the exception-checking PERFORM does not exist: it validates both items with one
+VALIDATE statement outside any PERFORM. Both values are valid:
 
-```cobol edition=2023 format=fixed
+```cobol edition=2014 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. VALONE.
+       PROGRAM-ID. VALBOTH.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  QUANTITY        PIC 9(3) VALUE 12.
        01  PRICE           PIC 9(3) VALUE 40.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           PERFORM
-               VALIDATE QUANTITY
-           WHEN EC-VALIDATE
-               DISPLAY "INVALID QUANTITY"
-           END-PERFORM
-           PERFORM
-               VALIDATE PRICE
-           WHEN EC-VALIDATE
-               DISPLAY "INVALID PRICE"
-           END-PERFORM
+           VALIDATE QUANTITY PRICE
            DISPLAY "VALIDATED"
            STOP RUN.
 ```

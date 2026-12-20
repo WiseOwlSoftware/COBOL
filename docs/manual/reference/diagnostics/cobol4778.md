@@ -39,7 +39,7 @@ index, message-tag, object or pointer item from the statement.
 <!-- hand:example -->
 This program validates a pointer:
 
-```cobol edition=2023 format=fixed expect=COBOL4778
+```cobol edition=2023 format=fixed expect=COBOL4778,COBOL0903
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALID2.
        DATA DIVISION.
@@ -54,12 +54,17 @@ This program validates a pointer:
            STOP RUN.
 ```
 
+At `--std 2023` every VALIDATE statement and validation clause also draws the warning [COBOL0903](../cobol0903/):
+COBOL-2023 makes the VALIDATE facility obsolete ([§2023:F.2](../../../standard/2023/annex-f/#f-2), item 5). The
+corrected program is shown at `--std 2014`, where the facility is not obsolete and the program compiles with no
+diagnostic.
+
 The corrected program validates the record, and reports the result for `ORDER-QTY` through a VALIDATE-STATUS clause.
 `ORDER-QTY` first holds `012`, which its PICTURE admits, so the NO ERROR phrase moves "V" to the flag. After the
 group MOVE it holds `1X `, which fails format validation, so the ERROR phrase moves "E"
 ([§2023:13.18.62.4 GR2](../../../standard/2023/clause-13-18-62/#13-18-62-4-gr2)):
 
-```cobol edition=2023 format=fixed
+```cobol edition=2014 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALID2.
        DATA DIVISION.

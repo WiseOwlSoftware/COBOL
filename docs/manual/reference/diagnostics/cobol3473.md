@@ -33,9 +33,10 @@ character of the continuation "the successor of the last nonblank character of t
 intervening comment lines or blank lines". [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) states it directly:
 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal".
 
-Debugging lines and the WITH DEBUGGING MODE clause are obsolete elements of COBOL-85 and COBOL-2002, and COBOL-2014
-removed them, so a program that uses them also draws [COBOL0903](../cobol0903/) (or, from `--std 2014`,
-[COBOL0902](../cobol0902/)).
+Debugging lines and the WITH DEBUGGING MODE clause are obsolete elements of COBOL-2002
+([§2002:G.2](../../../standard/2002/annex-g/#g-2), item 2), and COBOL-2014 removed them, so at `--std 2002` a program
+that uses them also draws [COBOL0903](../cobol0903/), and from `--std 2014` [COBOL0902](../cobol0902/). In COBOL-85 they
+belong to the Nucleus and are not obsolete.
 
 To fix it, move the debugging line before the statement that holds the literal, or after it. Without WITH DEBUGGING
 MODE the debugging line is a comment line and the literal continues past it, so deleting the clause also removes the
@@ -46,10 +47,9 @@ a data item.
 ## Example
 
 <!-- hand:example -->
-This program compiles with WITH DEBUGGING MODE and writes a debugging line between the two parts of a continued literal.
-The debugging line also draws the obsolete-element warning:
+This program compiles with WITH DEBUGGING MODE and writes a debugging line between the two parts of a continued literal:
 
-```cobol edition=85 format=fixed expect=COBOL3473,COBOL0903
+```cobol edition=85 format=fixed expect=COBOL3473
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEBUGLIT.
        ENVIRONMENT DIVISION.

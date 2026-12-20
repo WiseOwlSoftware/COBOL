@@ -42,12 +42,16 @@ define a compilation variable with `>>DEFINE` and bracket the text with `>>IF` a
 ## Example
 
 <!-- hand:example -->
-This program writes `>>DEFINE` on a debugging line, and is compiled at `--std 2002`. The debugging line draws the
-obsolete-element warning as well:
+This program writes `>>DEFINE` on a debugging line, and is compiled at `--std 2002`. The debugging line follows the
+SOURCE-COMPUTER paragraph, where [§2002:6.2.7](../../../standard/2002/clause-6/#6-2-7) permits a debugging line (one
+before it is [COBOL9469](../cobol9469/)). It draws the obsolete-element warning as well:
 
 ```cobol edition=2002 format=fixed expect=COBOL8092,COBOL0903
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEBUGDIR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL.
       D    >>DEFINE TRACE-LEVEL AS 2
        PROCEDURE DIVISION.
            DISPLAY "RUNNING"
