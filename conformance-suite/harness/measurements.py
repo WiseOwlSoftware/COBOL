@@ -445,7 +445,7 @@ def withdraw(measured: Measured, cases: Iterable[Any]) -> None:
                     failed.setdefault(t, set()).add(edition)
     for c in cases:
         if c.tree == "cases" and c.test_id in failed:
-            c.withdrawn_at = frozenset(failed[c.test_id])
+            c.withdrawn_at = c.withdrawn_at | frozenset(failed[c.test_id])
 
 
 def failure_records(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:
@@ -567,10 +567,11 @@ def verify(root: Path, compiler: str, edition: str, results_files: list[Path],
 
 
 def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
-           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int, int]:
+           population_ids: set[str], in_suite: set[str], held: set[str] | None = None) -> tuple[dict[str, Any], int, int]:
     """Write the measurement of `edition` from the population's results in run.py's results files (`select`; a test no
     file holds keeps its recorded verdict while it is in the population), and the verdicts of the `in_suite` tests into the
-    compiler's baseline; return the edition's record, the number of baseline verdicts written and the number of results
+    compiler's baseline, from which an entry for a test the edition's suite no longer holds (`held`, generate.suite_ids:
+    a test withdrawn at the edition) is dropped; return the edition's record, the number of baseline verdicts written and the number of results
     outside the population that were set aside."""
     merged, aside = select(results_files, edition, population_ids)
     previous, problems = load(root, compiler)
@@ -592,7 +593,8 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
         raise ValueError("; ".join(problems))
     verdicts = {e: dict(t) for e, t in (baseline or {}).items()}
     cleared = {t: v for t, v in body["verdicts"].items() if t in in_suite}
-    verdicts.setdefault(edition, {}).update(cleared)
+    kept = verdicts.get(edition, {})
+    verdicts[edition] = {**({t: v for t, v in kept.items() if t in held} if held is not None else kept), **cleared}
     config.write_baseline(root, compiler, verdicts)
     return body, len(cleared), aside
 
@@ -661,7 +663,8 @@ def main(argv: list[str]) -> int:
         return 0
     ids = held[args.edition]
     cleared = {c.test_id for c in reader.cases if c.cleared_at(args.edition) and args.edition in c.accept}
-    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
+    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared,
+                                  g.suite_ids(reader.cases, [args.edition])[args.edition])
     by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
           f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "

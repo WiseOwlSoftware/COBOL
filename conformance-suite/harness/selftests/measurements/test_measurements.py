@@ -105,6 +105,10 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
     baseline = T.config.load_baseline(root, "stub")[0]
     expect("the cleared test's verdict reaches the baseline, and no other", written == 1 and baseline == {"85": {"a": "PASS"}},
            str(baseline))
+    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set(), held={"z"})
+    expect("a test the suite no longer holds (withdrawn at the edition) leaves the baseline",
+           T.config.load_baseline(root, "stub")[0] in (None, {}, {"85": {}}), str(T.config.load_baseline(root, "stub")[0]))
+    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, {"a"})
     expect.equal("the second-compiler term counts the unrecorded and the unclassified",
                  T.unmet(root, "stub", "85", {"a", "b", "c"}), {"population": 3, "unrecorded": 1, "unclassified": 1})
     expect.equal("no measurement leaves every test unrecorded", T.unmet(root, "none", "85", {"a", "b"}),

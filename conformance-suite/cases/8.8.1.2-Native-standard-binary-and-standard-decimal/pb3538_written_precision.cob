@@ -4,6 +4,9 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 2023: the outcome rests on the implementor's
+      *> native intermediate precision for a nested quotient (fraction
+      *> digits + 14) (§2023:8.8.1.3).
       *> kb/Work PB3538 branch review finding R4-1: a nested quotient
       *> is truncated at the documented native precision (CONFORMANCE.md
       *> DOC-A.1-123: the receiver's or the operands' fraction digits,
