@@ -2,8 +2,8 @@
       *> id: g2clo06_absent_optional_lock
       *> rules: [2002-GR-14.8.6.3-6]
       *> accept: [2002]
+      *> requires: [A.3-28]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.6.3 GR6 -- when the file position indicator shows
       *> "that an optional input file is not present, no end-of-file
@@ -21,13 +21,13 @@
       *>   §2002:9.1.12.3 GR1c -- 47 if the CLOSE UNIT had closed
       *>   it.
       *>   CLOSE OF1 WITH LOCK: no end-of-file processing, successful,
-      *>   00; the lock still applies (GR3 symbol e), so the re-OPEN is
-      *>   38 (§2002:14.8.26.3 GR24).
+      *>   00. (The lock it applies is not shown: a re-OPEN would be a
+      *>   critical status, 38, and what follows one is the
+      *>   implementor's.)
+      *> CLOSE UNIT depends on a reel or mass storage device (§2002:B.3
+      *> item 12; 2023 Annex A.3 item 28), hence requires A.3-28.
       *> OF2: the control -- a plain CLOSE of an absent OPTIONAL file,
-      *>   00, and the re-OPEN is 05 again (no lock), so RELOCKED=38 is
-      *>   the LOCK phrase's doing and not the absent file's.
-      *> DOC-A.1-103: execution continues after the 38 because the file
-      *> has a FILE STATUS clause and EC-I-O checking is not enabled.
+      *>   00, and the re-OPEN is 05 again.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CL6O.
        ENVIRONMENT DIVISION.
@@ -58,8 +58,6 @@
            DISPLAY "READ=" ST1
            CLOSE OF1 WITH LOCK
            DISPLAY "LOCK=" ST1
-           OPEN INPUT OF1
-           DISPLAY "RELOCKED=" ST1
            OPEN INPUT OF2
            DISPLAY "OPEN2=" ST2
            CLOSE OF2

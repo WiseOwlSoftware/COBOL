@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.2.2.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.3 GR7 - "If a parameter for which the
       *>   omitted-argument condition is true is referenced in an
@@ -22,9 +21,9 @@
       *>     (§2002:14.5.12.1.2 GR2) and FUNCTION EXCEPTION-STATUS
       *>     there is the condition's name.
       *>   F-CAUGHT 02 - MOVE G1 references the omitted group G.
-      *>   RESUME AT NEXT STATEMENT abandons the interrupted MOVE, so R
-      *>     keeps "XOMT", which the IS OMITTED test (the exempt use)
-      *>     moved there without raising anything: W=[XOMT].
+      *>   The first activation's returned value is not shown: GR7
+      *>     leaves "the results of the execution of the function"
+      *>     undefined once the condition is set.
       *>   W=[GH  ] - the second activation supplies both arguments,
       *>     so nothing is raised and MOVE G1 TO R leaves "GH" padded.
        >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
@@ -33,6 +32,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(2) VALUE 0.
+       01 NE PIC XX.
        LINKAGE SECTION.
        01 X PIC X(4).
        01 G.
@@ -45,7 +45,8 @@
            USE AFTER EXCEPTION CONDITION EC-PROGRAM-ARG-OMITTED.
        H-P.
            ADD 1 TO N
-           DISPLAY "F-CAUGHT " N "=" FUNCTION EXCEPTION-STATUS.
+           MOVE N TO NE
+           DISPLAY "F-CAUGHT " NE "=" FUNCTION EXCEPTION-STATUS.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -69,7 +70,6 @@
        01 WG PIC X(4) VALUE "GHIJ".
        PROCEDURE DIVISION.
            MOVE FUNCTION P6107FN(OMITTED, OMITTED) TO W
-           DISPLAY "W=[" W "]"
            MOVE FUNCTION P6107FN(WA, WG) TO W
            DISPLAY "W=[" W "]"
            STOP RUN.

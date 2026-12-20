@@ -1800,9 +1800,9 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     (`_INVERSE`; the pair cancels, and what the inner one's argument reads is judged by itself); a comparing function of
     one argument (`_single_argument`), or of arguments whose values are equal (`_equal_values`: a tie returns the
     leftmost, §1989:A.2.32.4 RV3); and a comparing function whose arguments are all numeric, a numeric function's result
-    among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is a
-    literal of listed characters (ORD, and the comparing functions of literals only) or a literal integer place among
-    the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
+    among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is
+    known and of listed characters, each argument a literal or a data-name `_constant_values` holds (ORD, and the
+    comparing functions), or a literal integer place among the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
     (`_constant_values`), so any other reference to one is refused. Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
@@ -1834,7 +1834,7 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             if name == "CHAR":
                 if len(args) == 1 and args[0].kind == NUMBER and args[0].text.isdigit() and 1 <= int(args[0].text) <= places:
                     continue
-            elif args and all(a.kind == ALPHANUMERIC and set(a.text[1:-1]) <= fixed for a in args):
+            elif args and all((v := _fixed_operand(a, constants)) is not None and set(v) <= fixed for a in args):
                 continue
             issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}",
                                            "its result reads a place in the program collating sequence that the "
@@ -2859,6 +2859,16 @@ def _equal_values(args: list[Token], constants: dict[str, str]) -> bool:
         else:
             return False
     return len(values) > 1 and len({v.rstrip(" ") for v in values}) == 1
+
+
+def _fixed_operand(t: Token, constants: dict[str, str]) -> str | None:
+    """The characters an argument reads when the lint can know them: an alphanumeric literal's own (its quotes
+    removed), or the VALUE literal of a data-name `constants` holds (no statement changes it); else None."""
+    if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
+        return _literal_value(t)
+    if t.kind == WORD and t.upper in constants:
+        return constants[t.upper]
+    return None
 
 
 def _literal_value(t: Token) -> str:

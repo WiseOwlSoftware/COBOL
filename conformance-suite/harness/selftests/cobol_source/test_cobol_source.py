@@ -208,8 +208,14 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
                  "listed literals (§1989:A.2.31.4 RV1)", found(*config, *literal, shown=listed), [])
     unlisted = ["MOVE FUNCTION ORD ('D') TO E", "MOVE FUNCTION ORD (W) TO E", "MOVE FUNCTION CHAR (4) TO W",
                 "MOVE FUNCTION MAX ('A' W) TO W"]
-    expect.equal("an unlisted character follows in native order, and an identifier's value is not read (g85_bf03_08)",
+    expect.equal("an unlisted character follows in native order, and an item a statement may change is not read",
                  found(*config, *literal, shown=unlisted), ["FUNCTION ORD", "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION MAX"])
+    constant = ["       01 K PIC X VALUE 'B'.", "       01 L PIC X VALUE 'D'."]
+    got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *config, *literal, "       DATA DIVISION.",
+                *data, *constant, "       PROCEDURE DIVISION.", "           MOVE FUNCTION ORD (K) TO E",
+                "           MOVE FUNCTION ORD (L) TO E", "           MOVE FUNCTION MAX (K 'A') TO W", "           STOP RUN.")
+    expect.equal("an item only its VALUE clause sets is read as its literal: a listed one passes, an unlisted one does "
+                 "not (g85_bf03_08)", [i.operand for i in T.collating_issues(got)], ["FUNCTION ORD"])
     expect.equal("the FOR ALPHANUMERIC form names it too", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE",
         "           FOR NATIONAL IS N1 FOR ALPHANUMERIC S1.",
