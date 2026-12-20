@@ -87,11 +87,12 @@ THE CHECKS, each narrow on purpose:
   CONSTRUCT-CODE — a `citation` of a row of `tests/version-matrix/constructs/` NAMES CODE OR PROJECT
               HISTORY: a C# member (`CopyProcessor.GateCopyPhrase`), a grammar rule (`repositoryEntry`), a file
               (`CobolParserCore.g4:487`), an emit-site or gate pointer, a "LIVE as of the Phase-3 spine" status, a
-              DEVLOG or kb/Work id. `ConstructRegistry` interpolates `({citation})` into the edition-gate diagnostic
+              DEVLOG or kb/Work id, a VCR row, a diagnostic code, a register remark ("modeled at 85", "companion of
+              <row>") or a transcription note ("rendered, folio 78"). `ConstructRegistry` interpolates `({citation})` into the edition-gate diagnostic
               ("... requires COBOL-2002 (targeting COBOL-85) - ... (ISO 14.9.13.2 ...; bind-site gate
               (DataBinder.TryResolveRangeAlphabet))"), so a member moved by a refactor edited a message a user reads,
               and a deleted member left a citation pointing nowhere. A construct citation names the standard's rule
-              (and the VCR row that records the edition change) and nothing else; where the code that gates the
+              and nothing else (the VCR row that records the edition change is the row's `vcr` field); where the code that gates the
               construct lives is found by the construct's id and its diagnostic code, never by a pointer in a message.
               Unlike the checks above this one reads DATA, not comment text: the `citation` field of every row and of
               its `directiveOperand` / `directivePlacement` blocks.
@@ -1350,6 +1351,11 @@ CONSTRUCT_HISTORY = (
     ("an emit-site or gate pointer", re.compile(r"emit site|\bgate\b|\bgated\b|-gated")),
     ("a decision or review id", re.compile(r"\bD\d+\b|\bD-[A-Z]\d|\bR\d+\b")),
     ("a line pointer into the spec", re.compile(r"@\d{3,}|\s:\d{3,}")),
+    ("a version-change-reference pointer", re.compile(r"\bVCR\b")),
+    ("a diagnostic code", re.compile(r"\bCOBOL\d{4}\b")),
+    ("a register remark", re.compile(r"\bmodeled at\b|\bcompanion of\b|\bpinned\b|\binterval encoding\b|dual-obligation")),
+    ("a change-list marker", re.compile(r"\b(?:REMOVED|CHANGED)\b")),
+    ("a transcription note", re.compile(r"\bfolio\b|\brendered\b|\btranscription\b")),
 )
 
 
@@ -1369,7 +1375,7 @@ def construct_citation_defects(text: str) -> list[str]:
 
 def construct_citation_scan(root: pathlib.Path = REPO):
     """CONSTRUCT-CODE over every citation `ConstructRegistry` and `CompilerDirectiveCatalog` put in front of a user:
-    a row's `citation` and the `citation` of its directive blocks. The catalogue is one file per construct
+    a row's `citation` and `rule1985`, and the `citation` of its directive blocks. The catalogue is one file per construct
     (construct_store, kb/Work PB5110), so a finding is sited at the row's own file."""
     findings: list[tuple[str, str, str, str]] = []
     try:
@@ -1380,7 +1386,7 @@ def construct_citation_scan(root: pathlib.Path = REPO):
         rel = f"{construct_store.STORE_REL}/{construct_store.row_name(row['id'])}"
         at = next((n for n, ln in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1)
                    if re.match(r'\s*"id":\s*"', ln)), 1)
-        blocks_ = [("citation", row.get("citation"))] + [
+        blocks_ = [("citation", row.get("citation")), ("rule1985", row.get("rule1985"))] + [
             (f"{k}.citation", (row.get(k) or {}).get("citation")) for k in ("directiveOperand", "directivePlacement")]
         for key, text in blocks_:
             if not text:
@@ -1550,14 +1556,29 @@ CONSTRUCT_SELF_TEST = [
      "ISO §2023:13.18.60.4 GR13 (USAGE clause; the implementor-defined float trio); LIVE",
      "ISO §2023:13.18.60.4 GR13 (USAGE clause; the implementor-defined float trio)"),
     ("a DEVLOG / register pointer",
-     "§2023:8.9 interval encoding: user-definable at 85, reserved since 2002 (the EC family, DEVLOG 585 correction)",
-     "§2023:8.9 interval encoding: user-definable at 85, reserved since 2002"),
+     "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002 (the EC family, DEVLOG 585 correction)",
+     "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002"),
     ("a line pointer into the spec",
-     "obsolete '85 other-language entry deleted by ISO 2002 (§2023:8.9 absence @10459-10460)",
-     "obsolete '85 other-language entry deleted by ISO 2002 (§2023:8.9 absence)"),
+     "an obsolete COBOL-85 element that ISO/IEC 1989:2002 deleted (§2023:8.9 @10459-10460)",
+     "an obsolete COBOL-85 element that ISO/IEC 1989:2002 deleted (§2023:8.9)"),
     ("a line pointer into the spec",
      "obsolete 2014, removed 2023 (Annex E :49036)",
      "obsolete 2014, removed 2023 (Annex E)"),
+    ("a version-change-reference pointer",
+     "§2002:12.3.4.15; §2023:12.4.5.15.1; VCR row 7.39",
+     "§2002:12.3.4.15; §2023:12.4.5.15.1"),
+    ("a diagnostic code",
+     "ISO §2023:13.18.60.4 GR16 (binary128); non-support COBOL1564",
+     "ISO §2023:13.18.60.4 GR16 (binary128)"),
+    ("a register remark",
+     "the COBOL-85 debugging declarative; modeled at 85; companion of debugging-mode-removed-2002",
+     "the COBOL-85 debugging declarative"),
+    ("a change-list marker",
+     "an obsolete COBOL-85 element (§1985:VI.6.7.2, REMOVED)",
+     "an obsolete COBOL-85 element (§1985:VI.6.7.2)"),
+    ("a transcription note",
+     "ISO §2023:7.3.18.2 general format (rendered, folio 78)",
+     "ISO §2023:7.3.18.2 general format"),
     ("a generated name",
      "ISO §2023:11.7.4 GR1a; the accessors are named __GET_P and __SET_P",
      "ISO §2023:11.7.4 GR1a"),
@@ -1580,8 +1601,8 @@ CONSTRUCT_SELF_TEST = [
      "ISO §2023:15.51 LOCALE-COMPARE; D8 window 1502 below 2002",
      "ISO §2023:15.51 LOCALE-COMPARE"),
     (None,
-     "GnuCOBOL 3.2 cobol2002.conf: obsolete 2002, removed 2014; VCR Table 7 row 7.20; Annex E.3.3 item 14; X3.23-1985 Format 2",
-     "GnuCOBOL 3.2 cobol2002.conf: obsolete 2002, removed 2014; VCR Table 7 row 7.20; Annex E.3.3 item 14; X3.23-1985 Format 2"),
+     "GnuCOBOL 3.2 cobol2002.conf: obsolete 2002, removed 2014; Annex E.3.3 item 14; X3.23-1985 Format 2",
+     "GnuCOBOL 3.2 cobol2002.conf: obsolete 2002, removed 2014; Annex E.3.3 item 14; X3.23-1985 Format 2"),
 ]
 
 

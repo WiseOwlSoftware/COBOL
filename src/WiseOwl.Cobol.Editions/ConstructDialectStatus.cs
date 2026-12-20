@@ -32,9 +32,9 @@ public enum ConstructAvailability
 /// as archaic is <see cref="ArchaicIn"/>'s, and one that moves from the archaic list to the obsolete one carries both.</param>
 /// <param name="DiagnosticCode">The code its gate emits (the TARGET code where surfacing is still a raw
 /// parse error today — the W1.5 upgrade wires it).</param>
-/// <param name="Citation">The ISO rule (and the VCR row that records the edition change) the row rests on, and nothing
-/// else: the text is copied into the user-visible edition-gate diagnostic, so it names no code member, grammar rule,
-/// wave or implementation status. <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
+/// <param name="Citation">The ISO rule the row rests on, said for the user, and nothing else: the text is copied into the
+/// user-visible edition-gate diagnostic, so it names no code member, grammar rule, wave, implementation status, diagnostic
+/// code, VCR row or register remark (the row's <c>vcr</c> and <c>description</c> fields keep those). <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
 ///.</param>
 public sealed record ConstructDialectStatus(
     string Id, string Display, int IntroducedIn, int? RemovedIn, int? ObsoleteIn,
