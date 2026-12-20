@@ -374,8 +374,11 @@ sameClause
 // The file list is optional HERE ON PURPOSE (kb/Work PB4307): a required list would send `MULTIPLE FILE TAPE.` to
 // the I-O-CONTROL error production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on;
 // FileControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
+// §1985:VII.2.11.2 `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: the file list is required, but
+// it is optional HERE, and CONTAINS optional on its own, so `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and
+// reaches FileControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
 multipleFileClause
-    : multipleKeyword FILE TAPE? (CONTAINS? refMultipleFileTapeEntry1=multipleFileTapeEntry ({!keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
+    : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
 
 multipleFileTapeEntry

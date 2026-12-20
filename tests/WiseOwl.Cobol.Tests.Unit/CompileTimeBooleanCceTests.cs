@@ -32,7 +32,7 @@ public sealed class CompileTimeBooleanCceTests
 
     private static (CtValue? Value, CollectingDiag Diag) EvalOperand(string text, Dictionary<string, CtValue>? names = null)
     {
-        var frag = DirectiveExpressionFragment.ParseOperand(text);
+        var frag = DirectiveExpressionFragment.ParseOperand(text, EditionInfo.Latest);
         Assert.NotNull(frag);
         var diag = new CollectingDiag();
         return (NewEval(diag, names).EvaluateOperand(frag!.compileTimeOperand(), "test"), diag);
@@ -40,7 +40,7 @@ public sealed class CompileTimeBooleanCceTests
 
     private static (bool? Result, CollectingDiag Diag) EvalCce(string text, Dictionary<string, CtValue>? names = null)
     {
-        var frag = DirectiveExpressionFragment.ParseCce(text);
+        var frag = DirectiveExpressionFragment.ParseCce(text, EditionInfo.Latest);
         Assert.NotNull(frag);
         var diag = new CollectingDiag();
         return (NewEval(diag, names).EvaluateCce(frag!.constantConditionalExpression(), "test"), diag);

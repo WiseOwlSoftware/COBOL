@@ -8,6 +8,9 @@
       *> though the figurative constant ZERO or ZEROES and the integer and decimal forms of the literal zero may
       *> also be specified" - a NONZERO fixed-point literal on a floating-point numeric-edited item is
       *> COBOL1659 (kb/Work PB66); the level-88 (format 2) form of the VALUE clause is under the same rule.
+      *> Below COBOL-2023 a numeric literal in a numeric-edited item's
+      *> VALUE is itself refused by its gate (COBOL0900), alone (kb/Work
+      *> PB7430).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB66NVF.
        DATA DIVISION.

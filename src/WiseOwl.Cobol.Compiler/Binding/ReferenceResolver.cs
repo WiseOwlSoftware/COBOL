@@ -322,16 +322,25 @@ public sealed class ReferenceResolver
 
     /// <summary>The non-place answer when <see cref="PlaceForItem"/> built no place: its deferred shape, or —
     /// when it names none — the entry whose declaration was refused (a REJECTED REDEFINES view, Tier D
-    /// <see cref="RedefinesTier.Rejected"/>; a level-66 RENAMES entry whose operands did not resolve). A reference
-    /// to it is reported here, once per reference (COBOL2364), because the statement holding it must say why
-    /// it cannot bind.</summary>
+    /// <see cref="RedefinesTier.Rejected"/>, or a subordinate of one; a level-66 RENAMES entry whose operands did not
+    /// resolve). ⛔ ONE MISTAKE, ONE DIAGNOSTIC (kb/Work PB7440): the refusal was reported at the declaration, and the
+    /// reference is its consequence, so it reports nothing more. It answers for the statement through the refusal
+    /// ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>), which holds the entries
+    /// whose screens reported; a refusal no entry of the declaration reported is left to the statement funnel's
+    /// COBOL2362 net.</summary>
     private RefResolution ItemFailure(Core.DataReferenceContext dref, PlaceGap gap)
     {
         string written = WrittenSource.Of(dref);
         if (gap.Deferred is { } shape) return RefResolution.Deferred(shape, written);
-        Names.ReportRefusedDeclaration(dref, gap.Refused.DisplayNameOrMember, gap.Refused.Class?.RejectReason);
+        if (ReportOnce(dref)) _data.Edition.NoteCauseReportedAtEntry(RefusalEntriesOf(gap.Refused));
         return RefResolution.Refused(written);
     }
+
+    /// <summary>The entries whose reported refusal leaves <paramref name="refused"/> without a place: for a view of a
+    /// rejected REDEFINES class, every entry of the class's members (a clause screen reports at the redefining entry,
+    /// COBOL0855 at the area, a placement screen at the leaf the area cannot carry); otherwise the entry itself.</summary>
+    private static IEnumerable<object> RefusalEntriesOf(DataItem refused) =>
+        refused.Class is { Tier: RedefinesTier.Rejected } cls ? cls.Members.SelectMany(DataItem.SelfAndDescendantsOf) : [refused];
 
     /// <summary>What <see cref="Identify"/> concluded about a written data reference: EITHER a final
     /// <paramref name="Answer"/> (the name is no storage data item — a register, a sum counter, a refused reference —

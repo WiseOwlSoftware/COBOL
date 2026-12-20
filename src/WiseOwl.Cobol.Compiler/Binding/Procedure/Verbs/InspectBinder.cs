@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions;
@@ -104,6 +105,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             if ((target = host.Expr.ResolveReceiving(ins.dataReference())) is null)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         }
+        else if (CounterRegisterOperand(ins.dataReference()) is { } register)
+            return BindPhrases(register, ins);   // Format 1 only READS identifier-1: the register's digits, as identifier-3's are
         else if (host.Expr.ResolveSending(ins.dataReference()) is var sent && (target = sent.Place) is null)
             return sent.Refusal(ctx.Edition);   // the resolver's answer
         // SR1: identifier-1 is an alphanumeric/national group or an elementary usage DISPLAY/NATIONAL item — a
@@ -441,6 +444,15 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// the edition in force (kb/Work PB4950): §1985:VI.6.18.3 SR3 or §2023:14.9.22.3 SR3.</summary>
     private string InspectLiteralRule => ctx.Edition.Edition.CiteByChain("§2023:14.9.22.3 SR3", y2002: "§2002:14.8.21.2 SR3", y2014: "§2014:14.9.21.2 SR3");
 
+    /// <summary>A counter register written as an INSPECT identifier — LINAGE-COUNTER (§2023:8.4.3.14.4 GR1; §1985:VII.1.3.7), LINE-COUNTER or
+    /// PAGE-COUNTER (§2023:8.4.3.15.4 GR1) — bound through the ONE bare-reference classifier
+    /// (<see cref="ExpressionBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
+    /// whose description states no usage, so its usage is implicitly display (§2023:13.18.60.3 SR13; §1985:VI.5.14.4 GR6) and SR1 and SR2 admit it; the
+    /// emitter reads its digits, zero-filled to the description's size. Only a SENDING position asks this: a REPLACING or CONVERTING identifier-1 is a
+    /// receiving operand, which the receiving chokepoint refuses for a register (§2023:8.4.3.14.3 SR2).</summary>
+    private BoundOperand? CounterRegisterOperand(Core.DataReferenceContext dref) =>
+        dref.Register() == SpecialRegister.None ? null : host.Expr.FieldOperand(dref);
+
     private (BoundOperand Op, bool Figurative) InspectCharOperandOf(Core.SendingOperandContext c, bool literal5)
     {
         var fig = c.literal()?.nonNumericLiteral()?.figurativeConstant();
@@ -527,6 +539,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 ctx.Validation.CheckInspectFunctionUsage(omitted, WrittenSource.Of(dref));   // SR2 — pure check
                 return (omitted, false);
             }
+            if (CounterRegisterOperand(dref) is { } register) return (register, false);
             if (host.Expr.ResolveSending(dref) is var pr && pr.Place is not { } p)
                 return (pr.OperandError(ctx.Edition), false);   // the resolver's answer
             ctx.Validation.CheckInspectOperandUsage(p, WrittenSource.Of(dref));   // SR2 — pure check

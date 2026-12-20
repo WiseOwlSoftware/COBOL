@@ -63,6 +63,19 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     public DeclScope? DeclBindUse(Core.UseStatementContext use, string sectionName)
     {
         bool global = use.GLOBAL() is not null;
+        // §2023:14.9.49.2 prints [GLOBAL] in Format 1 (file exceptions) and Format 2 (BEFORE REPORTING) only: the exception-name
+        // format (3) and the exception-object format (4) do not take it. The parse admits it there so that the refusal names
+        // GLOBAL; the declarative is then bound as written without it.
+        if (global && (use.exceptionSelectionOperand().Length > 0 || use.OBJECT() is not null || use.EO() is not null))
+        {
+            using var atGlobal = ctx.Edition.At(use.GLOBAL().Symbol);
+            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"declarative section '{sectionName}': USE GLOBAL AFTER "
+                + (use.exceptionSelectionOperand().Length > 0 ? "EXCEPTION CONDITION" : "EXCEPTION OBJECT")
+                + ": the GLOBAL phrase is written only in the file-exception and BEFORE REPORTING formats of the USE statement; "
+                + "the exception-name and exception-object formats do not take it ("
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.45.1", "§2023:14.9.49.2", "§2014:14.9.45.1") + ")");
+            global = false;
+        }
         if (use.exceptionSelectionOperand() is { Length: > 0 } ecEntries)
             return DeclBindUseF3(ecEntries, sectionName);
         if (use.OBJECT() is not null || use.EO() is not null)

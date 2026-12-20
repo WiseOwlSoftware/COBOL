@@ -157,35 +157,42 @@ public sealed class Refusal1985CitationTests
     }
 
     /// <summary>Below COBOL-2002 a boolean receiver or a sole boolean operand is not re-routed to a Format 2
-    /// the edition lacks: the item is refused where it is declared (COBOL0900, boolean data) and the COMPUTE by 1985's own
-    /// rules, §1985:VI.6.8.3 SR1 ("Identifier-1 must reference either an elementary numeric item or an elementary numeric
-    /// edited item") and §1985:VI.6.2.1 p2 ("must represent either numeric elementary items or numeric literals"); a
-    /// boolean function is also refused as the 2002 function it is.</summary>
+    /// the edition lacks, and the compiler does not crash (exit 70) on it. The boolean item is refused where it is declared,
+    /// by its gate alone (COBOL0900, boolean data): COBOL-85 has no picture symbol 1 (§1985:VI.5.9.3 SR2), so the item is a
+    /// refused description with no category, and §1985:VI.6.8.3 SR1 ("Identifier-1 must reference either an elementary
+    /// numeric item or an elementary numeric edited item") has no subject to judge (kb/Work PB7360, PB7430). A right side
+    /// that 1985 refuses on its own (a nonnumeric literal or figurative in an arithmetic expression, §1985:VI.6.2.1 p2:
+    /// "must represent either numeric elementary items or numeric literals") and a boolean function (the 2002 function it
+    /// is) are still refused by 1985's own rule, which <paramref name="cite"/> names; an empty <paramref name="cite"/> is the
+    /// gate alone.</summary>
     [Theory]
-    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X", "§1985:VI.6.8.3 SR1")]
-    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.8.3 SR1")]
-    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = 1 + 2 NOT ON SIZE ERROR DISPLAY \"N\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X", "")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X ON SIZE ERROR DISPLAY \"SE\"", "")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = 1 + 2 NOT ON SIZE ERROR DISPLAY \"N\"", "")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8)", "§1985:VI.6.2.1")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8) ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
-    // A boolean FIRST receiver with a sole literal or figurative right side does not crash the compiler
-    // (exit 70) below 2002; the sole operand is Format 1 there whatever the receiver.
-    [InlineData(BoolWs, "A = \"5\"", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A = ZERO", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A = B\"1\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = \"5\"", "§1985:VI.6.2.1")]
+    [InlineData(BoolWs, "A = ZERO", "")]
+    [InlineData(BoolWs, "A = B\"1\"", "")]
     [InlineData(BoolWs, "A = SPACE ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
     [InlineData(BoolWs, "A = ALL \"1\"", "§1985:VI.6.2.1")]
-    [InlineData(BoolWs, "A = 5", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A = N", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = 5", "")]
+    [InlineData(BoolWs, "A = N", "")]
     [InlineData(BoolWs, "A = (\"5\")", "§1985:VI.6.2.1")]
-    [InlineData(BoolWs, "A = (ZERO)", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A = (N)", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A N = \"5\" ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "A N = ZERO", "§1985:VI.6.8.3 SR1")]
-    [InlineData(BoolWs, "N A = B\"1\"", "§1985:VI.6.8.3 SR1")]
-    public void ComputeWithABooleanReceiverOrOperand_At85_IsRefusedByThe1985Format(string ws, string compute, string cite)
+    [InlineData(BoolWs, "A = (ZERO)", "")]
+    [InlineData(BoolWs, "A = (N)", "")]
+    [InlineData(BoolWs, "A N = \"5\" ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
+    [InlineData(BoolWs, "A N = ZERO", "")]
+    [InlineData(BoolWs, "N A = B\"1\"", "")]
+    public void ComputeWithABooleanReceiverOrOperand_At85_IsNotFormat2(string ws, string compute, string cite)
     {
-        string d = Joined(ws, $"           COMPUTE {compute}.", 85);
-        Assert.Contains(cite, d);
+        var diags = EditionHarness.GetDiagnostics(Program(ws, $"           COMPUTE {compute}."), 85);
+        string d = string.Join("\n", diags);
+        if (cite.Length == 0)
+            Assert.All(diags, x => Assert.Contains("COBOL0900", x));
+        else
+            Assert.Contains(cite, d);
+        Assert.NotEmpty(diags);
         Assert.DoesNotContain("COBOL1511", d);
         Assert.DoesNotContain("Format 2", d);
     }

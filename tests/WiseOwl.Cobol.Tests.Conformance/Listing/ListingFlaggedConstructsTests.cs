@@ -72,8 +72,8 @@ public sealed class ListingFlaggedConstructsTests : IDisposable
         return
         [
             (debugging.RemovedIn!.Value, ListingFlagKind.Removed, debugging.Id, debugging.Display, LinesOf(l => l.Length > 6 && l[6] == 'D')),
+            (exitProgram.ArchaicIn!.Value, ListingFlagKind.Archaic, exitProgram.Id, exitProgram.Display, LinesOf(l => l.Contains("EXIT PROGRAM", StringComparison.Ordinal))),
             (col7.ObsoleteIn!.Value, ListingFlagKind.Obsolete, col7.Id, col7.Display, continuation),
-            (exitProgram.ObsoleteIn!.Value, ListingFlagKind.Obsolete, exitProgram.Id, exitProgram.Display, LinesOf(l => l.Contains("EXIT PROGRAM", StringComparison.Ordinal))),
             (closeLock.RemovedIn!.Value, ListingFlagKind.Removed, closeLock.Id, closeLock.Display, LinesOf(l => l.Contains("WITH LOCK", StringComparison.Ordinal))),
             (wordContinuation.RemovedIn!.Value, ListingFlagKind.Removed, wordContinuation.Id, wordContinuation.Display, continuation),
             (2023, ListingFlagKind.Extension, comp3.Id, comp3.Display, LinesOf(l => l.Contains("COMP-3", StringComparison.Ordinal))),

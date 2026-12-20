@@ -1126,8 +1126,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
-                + "the INVOKE must specify RETURNING to receive it (the binder's signature check, deep-dive "
-                + $"D1; {InvokeReturningRule})");
+                + $"the INVOKE must specify RETURNING to receive it ({InvokeReturningRule})");
         }
         if (retRef is not null)
         {

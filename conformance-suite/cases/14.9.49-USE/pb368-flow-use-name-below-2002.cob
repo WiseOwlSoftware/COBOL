@@ -8,15 +8,14 @@
       *> EC-FLOW-USE is the exception-name ISO §2023:14.9.49.4 GR2 sets to
       *> exist, and §2023:14.6.13.1.6 Table 13 carries it as Fatal; both
       *> belong to the exception-condition facility ISO/IEC 1989:2002
-      *> introduced, so naming it in a declarative below COBOL-2002 is
-      *> refused with the introduction-band diagnostic COBOL0878.
+      *> introduced, so a declarative naming it below COBOL-2002 is
+      *> refused. COBOL-85 has no exception-condition model at all: the
+      *> USE format-3 header is refused by its own gate (COBOL0877), and
+      *> the name inside it is not judged against an edition window as
+      *> well (kb/Work PB7363: one mistake, one diagnostic).
       *> This fixture carries NO >>TURN directive on purpose: that would
       *> be refused first (COBOL0900 — the §2023:7.3 directive facility is
-      *> itself 2002+) and the case would pin the directive's gate
-      *> instead of the NAME's, which is the thing kb/Work PB368 made
-      *> raisable.  The USE format-3 header takes COBOL0877 on the
-      *> same compile; the .err names 0878 because the exception-name is
-      *> this case's subject.
+      *> itself 2002+) and the case would pin the directive's gate.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB368N1.
        ENVIRONMENT DIVISION.

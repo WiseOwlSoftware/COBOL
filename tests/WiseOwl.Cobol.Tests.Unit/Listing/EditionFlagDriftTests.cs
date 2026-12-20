@@ -46,6 +46,7 @@ public sealed class EditionFlagDriftTests
                     EditionFlag? expected = availability switch
                     {
                         ConstructAvailability.Obsolete => new(EditionFlagKind.Obsolete, row.Id, row.Display, row.ObsoleteIn!.Value),
+                        ConstructAvailability.Archaic => new(EditionFlagKind.Archaic, row.Id, row.Display, row.ArchaicIn!.Value),
                         ConstructAvailability.Removed => new(EditionFlagKind.Removed, row.Id, row.Display, row.RemovedIn!.Value),
                         _ => null,
                     };
@@ -76,6 +77,8 @@ public sealed class EditionFlagDriftTests
             {
                 var context = new EditionContext(year) { FlagExtensions = true };
                 context.Extension(row, "the use");
+                // A row an edition's text defines (NonstandardExtension.StandardFrom) is no extension there and draws no flag.
+                if (!row.IsExtensionAt(year)) { Assert.Empty(context.Records); continue; }
                 var record = Assert.Single(context.Records);
                 Assert.Equal(new EditionFlag(EditionFlagKind.Extension, row.Id, row.Display, year), record.Flag);
                 var quiet = new EditionContext(year);

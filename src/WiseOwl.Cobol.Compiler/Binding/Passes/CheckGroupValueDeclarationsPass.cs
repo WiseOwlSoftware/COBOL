@@ -160,7 +160,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             {
                 using var _ = binder.Edition.At(item);
                 var subjectPic = GroupSubjectPic(item);
-                var groupSubject = ValueSubject.ForGroup(subjectPic.Length);
+                var groupSubject = ValueSubject.ForGroup(item, subjectPic.Length);
                 string groupWhere = $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item, "
                     + binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13") + ")";
                 if (item.RawValue is { } literal)

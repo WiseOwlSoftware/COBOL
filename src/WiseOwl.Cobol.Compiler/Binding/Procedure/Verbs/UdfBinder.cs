@@ -73,10 +73,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
             $"FUNCTION {name.ToUpperInvariant()}");
 
-        // A specifier whose AS literal-5 was refused (§2023:12.3.8.3 SR2) was reported where it is written and registers no
-        // prototype; the reference is its cascade and adds no COBOL1505. Asked BEFORE the table: a refused
-        // specifier must not let the bare word resolve to a same-named function of the group.
-        if (function.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, function.Word))
+        // A specifier refused where it is written — its AS literal-5 (§2023:12.3.8.3 SR2) or no provider answering it (REPO-1,
+        // §2023:12.3.8.3 SR10) — registers no prototype and is on the refusal ledger; the reference is its cascade and adds no
+        // COBOL1505. Asked BEFORE the table: a refused specifier must not let the bare word resolve to a same-named function of
+        // the group.
+        if (ctx.Edition.NoteCauseReportedAtEntry(function.Specifier))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
@@ -112,7 +113,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
-        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade
+        if (ctx.Edition.NoteCauseReportedAtEntry(prototype.Specifier))   // the same cascade
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
@@ -136,8 +137,18 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<Core.FunctionArgumentContext> argCtxs, BoundFieldOperand? pointer)
     {
         if (fn.Returning is null)
-            // Ill-formed function definition — COBOL1507 already reported once at the unit.
+        {
+            // §2023:14.2.2 SR3: "The RETURNING phrase shall be specified in a function definition and in a function prototype
+            // definition." A definition of this compilation group without it was refused once, at its FUNCTION-ID (COBOL1507),
+            // and the activation is that refusal's cascade (kb/Work PB7364). A signature from elsewhere that lacks it is
+            // refused here, under the same rule.
+            if (!ctx.Edition.NoteCauseReportedAtEntry(fn.Definition))
+                ctx.Edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
+                    $"FUNCTION {name.ToUpperInvariant()}: the function \"{fn.Externalized}\" specifies no RETURNING phrase, so it delivers "
+                    + "no result to activate; the RETURNING phrase shall be specified in a function definition and in a function "
+                    + "prototype definition (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ")");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} RETURNING");
+        }
 
         // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION (§2023:8.4.3.2.4 GR1 — the temp's "description, class, and
         // category" ARE the RETURNING item's; §2023:14.2.2 SR5 places NO category restriction on a function's RETURNING

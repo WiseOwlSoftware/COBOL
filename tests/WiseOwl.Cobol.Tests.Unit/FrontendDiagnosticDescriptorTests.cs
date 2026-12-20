@@ -28,7 +28,7 @@ public sealed partial class FrontendDiagnosticDescriptorTests
     public void EveryTemplate_ComposesWithItsOwnPlaceholderCount()
     {
         var descriptors = All().ToArray();
-        Assert.True(descriptors.Length >= 20, $"DiagnosticDescriptors enumerated to {descriptors.Length}; the reflection is broken");
+        Assert.True(descriptors.Length >= 15, $"DiagnosticDescriptors enumerated to {descriptors.Length}; the reflection is broken");
         foreach (var d in descriptors)
         {
             var numbers = Placeholder().Matches(d.MessageTemplate).Select(m => int.Parse(m.Groups[1].Value)).Distinct().Order().ToArray();

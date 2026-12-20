@@ -73,7 +73,7 @@ internal static class ItemLength
     /// decimal or COMP-5 is stored in a radix-2 or BCD form whose standard characters are its digits
     /// (<see cref="StandardDataFormatCharacters"/>).</summary>
     internal static bool IsStoredAsDigits(PicInfo pic) =>
-        pic is { Category: PicCategory.Numeric, Usage: Usage.Binary or Usage.Packed or Usage.Comp5 };
+        pic is { Category: PicCategory.Numeric, Usage: Usage.Binary or Usage.Computational or Usage.Packed or Usage.Comp5 };
 
     /// <summary>One part of <see cref="StandardLayout"/>: an elementary item or a group occurring <paramref name="Count"/> times,
     /// <paramref name="Width"/> storage bytes apart from <paramref name="Offset"/> in the enclosing group; <paramref name="Converted"/> is

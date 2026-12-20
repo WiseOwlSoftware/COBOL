@@ -26,13 +26,18 @@ internal sealed class RepositoryScope
     internal static readonly RepositoryScope Empty = new([], [], []);
 
     // Declared name → the EXTERNALIZED name the specifier's `AS literal-n` gives, or null when it wrote none (the containing
-    // definition's own name, too): null resolves by the declared word.
-    private readonly Dictionary<CobolName, string?> _classes;
-    private readonly Dictionary<CobolName, string?> _interfaces;
+    // definition's own name, too): null resolves by the declared word; and the specifier's REPOSITORY entry, null for the
+    // containing definition's own name.
+    private readonly Dictionary<CobolName, Target> _classes;
+    private readonly Dictionary<CobolName, Target> _interfaces;
     // The parameter-names of a containing PARAMETERIZED class or interface definition (its USING clause).
     private readonly Dictionary<CobolName, Core.OoParameterNameContext> _formals;
 
-    private RepositoryScope(Dictionary<CobolName, string?> classes, Dictionary<CobolName, string?> interfaces,
+    /// <summary>What a declared class or interface word stands for in this scope: the externalized name its specifier's AS phrase
+    /// gave it (null: the declared word) and the specifier's REPOSITORY entry (null: the containing definition's own name).</summary>
+    private readonly record struct Target(string? Externalized, Core.RepositoryEntryContext? Entry);
+
+    private RepositoryScope(Dictionary<CobolName, Target> classes, Dictionary<CobolName, Target> interfaces,
         Dictionary<CobolName, Core.OoParameterNameContext> formals)
     {
         _classes = classes;
@@ -54,10 +59,26 @@ internal sealed class RepositoryScope
 
     /// <summary>Whether <paramref name="name"/> is a class-name in this scope, and the externalized name its specifier's AS
     /// phrase gave it (null: resolve by the declared word).</summary>
-    internal bool ClassTarget(string name, out string? externalized) => _classes.TryGetValue(NameKeys.Key(name), out externalized);
+    internal bool ClassTarget(string name, out string? externalized)
+    {
+        bool declared = _classes.TryGetValue(NameKeys.Key(name), out var target);
+        externalized = target.Externalized;
+        return declared;
+    }
 
     /// <summary>The interface twin of <see cref="ClassTarget"/>.</summary>
-    internal bool InterfaceTarget(string name, out string? externalized) => _interfaces.TryGetValue(NameKeys.Key(name), out externalized);
+    internal bool InterfaceTarget(string name, out string? externalized)
+    {
+        bool declared = _interfaces.TryGetValue(NameKeys.Key(name), out var target);
+        externalized = target.Externalized;
+        return declared;
+    }
+
+    /// <summary>The REPOSITORY entry of the class-specifier (<paramref name="interfaceSpecifier"/> false) or interface-specifier in
+    /// force here that declares <paramref name="name"/>, or null (none, or the containing definition's own name): the declaration
+    /// a reference answers through on the refusal ledger when the specifier was refused where it is written.</summary>
+    internal Core.RepositoryEntryContext? SpecifierEntry(string name, bool interfaceSpecifier) =>
+        (interfaceSpecifier ? _interfaces : _classes).GetValueOrDefault(NameKeys.Key(name)).Entry;
 
     /// <summary>Build the scope visible at <paramref name="site"/> by walking its parse-tree ancestors: every REPOSITORY
     /// paragraph on the way out contributes (the reference's own source element first, then each containing one —
@@ -67,8 +88,8 @@ internal sealed class RepositoryScope
     internal static RepositoryScope Build(RuleContext? site, DirectiveTimeline<CompilationVariableEvent> variables,
         int dialectLevel)
     {
-        var classes = new Dictionary<CobolName, string?>();
-        var interfaces = new Dictionary<CobolName, string?>();
+        var classes = new Dictionary<CobolName, Target>();
+        var interfaces = new Dictionary<CobolName, Target>();
         var formals = new Dictionary<CobolName, Core.OoParameterNameContext>();
         for (RuleContext? c = site; c is not null; c = c.Parent)
         {
@@ -78,11 +99,11 @@ internal sealed class RepositoryScope
                     // className()[0] is the class's OWN name; the rest are the INHERITS operands (§2023:11.3.2's
                     // `[ INHERITS FROM { object-class-name-2 } … ]`), which are REFERENCES. §2023:12.3.8.3 SR5/SR8: a specifier
                     // naming the containing definition "is ignored" — its own name resolves to it, whatever an inner entry wrote.
-                    if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) classes[NameKeys.Key(cn.GetText())] = null;
+                    if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) classes[NameKeys.Key(cn.GetText())] = default;
                     foreach (var p in cd.classIdParagraph()?.ooParameterName() ?? []) formals.TryAdd(NameKeys.Key(p.GetText()), p);
                     break;
                 case Core.InterfaceDefinitionContext idf:
-                    if (idf.interfaceName().FirstOrDefault() is { } inm) interfaces[NameKeys.Key(inm.GetText())] = null;
+                    if (idf.interfaceName().FirstOrDefault() is { } inm) interfaces[NameKeys.Key(inm.GetText())] = default;
                     foreach (var p in idf.ooParameterName()) formals.TryAdd(NameKeys.Key(p.GetText()), p);
                     break;
             }
@@ -95,8 +116,8 @@ internal sealed class RepositoryScope
         return classes.Count == 0 && interfaces.Count == 0 ? Empty : new RepositoryScope(classes, interfaces, formals);
     }
 
-    private static void Collect(Core.EnvironmentDivisionContext env, Dictionary<CobolName, string?> classes,
-        Dictionary<CobolName, string?> interfaces, DirectiveTimeline<CompilationVariableEvent> variables, int dialectLevel)
+    private static void Collect(Core.EnvironmentDivisionContext env, Dictionary<CobolName, Target> classes,
+        Dictionary<CobolName, Target> interfaces, DirectiveTimeline<CompilationVariableEvent> variables, int dialectLevel)
     {
         // The source element's OWN specifiers are collected before a containing element's (the ancestor walk runs outward), so
         // TryAdd keeps the innermost declaration — §2023:12.3.4 GR1 spreads a container's entries to contained units, and a
@@ -109,8 +130,8 @@ internal sealed class RepositoryScope
             string? ext = re.externalizedNamePhrase() is { } asPhrase
                 ? ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, variables), dialectLevel)
                 : null;
-            if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), ext);
-            else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), ext);
+            if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), new Target(ext, re));
+            else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), new Target(ext, re));
         }
     }
 
