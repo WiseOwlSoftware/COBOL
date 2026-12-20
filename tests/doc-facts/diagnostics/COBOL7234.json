@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7234",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "before-reporting-perform-range",
+      "severity": "error",
+      "title": "A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range. \"A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range.\" (§1985:XIII.4.9.3 SR3)",
+      "rule": "§1985:XIII.4.9.3 SR3"
+    }
+  ]
+}

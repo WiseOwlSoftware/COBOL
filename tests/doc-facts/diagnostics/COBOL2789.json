@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2789",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "occurs-format-not-printed",
+      "severity": "error",
+      "title": "An OCCURS clause in a data description entry is in none of ISO §2023:13.18.38.2's formats for one: Format 1 `OCCURS integer-2 TIMES`, Format 2 `OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1` (no part of it optional), or Format 4 `OCCURS DYNAMIC [ CAPACITY IN data-name-3 ] [ FROM integer-4 ] [ TO integer-5 ] [ INITIALIZED ]` (each phrase once, in that order, §2023:5.2.1), each followed by its KEY and INDEXED BY phrases. The optional TO, the optional DEPENDING and the STEP phrase belong to Format 3, the report writer's.",
+      "rule": "ISO §2023:13.18.38.2; §2023:5.2.1",
+      "rule1985": "§1985:VI.5.8.2"
+    }
+  ]
+}

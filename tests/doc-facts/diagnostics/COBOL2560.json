@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2560",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "based-subject-variable-length",
+      "severity": "error",
+      "title": "ISO §2023:13.18.5.3 syntax rule 2: \"The subject of the entry shall not be a dynamic-length elementary item or a variable-length group.\" A variable-length group is §2023:8.5.1.12.1's — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate to it; an occurs-depending group is not one.",
+      "rule": "ISO §2023:13.18.5.3 SR2",
+      "no1985Rule": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

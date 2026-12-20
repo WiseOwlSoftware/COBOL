@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1541",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "concat-all-figurative",
+      "severity": "error",
+      "title": "Neither operand of a concatenation expression shall be a figurative constant that begins with the word ALL.",
+      "rule": "ISO §2023:8.8.3.2 SR1",
+      "no1985Rule": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

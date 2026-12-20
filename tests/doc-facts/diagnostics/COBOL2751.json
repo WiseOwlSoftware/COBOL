@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2751",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-subscript-counter",
+      "severity": "error",
+      "title": "A report group description entry uses a sum counter, LINE-COUNTER or PAGE-COUNTER as a subscript. ISO §2023:8.4.2.3.3 SR8: \"In the report section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used as a subscript.\" Subscript with a data item described outside the report section.",
+      "rule": "ISO §2023:8.4.2.3.3 SR8",
+      "rule1985": "§1985:XIII.1.2.4"
+    }
+  ]
+}

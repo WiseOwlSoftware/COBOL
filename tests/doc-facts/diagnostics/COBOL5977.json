@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5977",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "any-length-picture-form",
+      "severity": "error",
+      "title": "The subject of an ANY LENGTH clause has no PICTURE clause, or its PICTURE is not exactly one instance of N, X or 1. §2023:13.18.2.3 SR1: \"A PICTURE clause shall be specified for the subject of the entry. The character-string specified in that PICTURE clause shall be one instance of the picture symbol 'N', 'X', or '1'.\"",
+      "rule": "ISO §2023:13.18.2.3 SR1",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

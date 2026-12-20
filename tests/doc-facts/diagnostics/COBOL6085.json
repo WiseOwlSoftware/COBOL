@@ -1,0 +1,13 @@
+{
+  "code": "COBOL6085",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directing-statement-synonym-before-syntax-error",
+      "severity": "warning",
+      "title": "A syntax error stands at, or right after, a word that a >>COBOL-WORDS directive of the compilation group made a synonym for COPY or REPLACE. ISO §2023:7.3.10.4 GR6: \"A COBOL-WORDS directive does not affect any Compiler directing statements or Compiler directives.\" The compiler directing statements are the COPY statement and the REPLACE statement (§2023:7.2.2.2), and §2023:7.2.1 applies the directive's actions last, in Step 4, after COPY (Step 1) and REPLACE (Step 3), so the synonym begins no statement. Write COPY or REPLACE as the reserved word, or remove the directive.",
+      "rule": "ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

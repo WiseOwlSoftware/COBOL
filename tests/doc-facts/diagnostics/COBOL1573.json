@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1573",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-file-status-consistency",
+      "severity": "error",
+      "title": "At COBOL-2023, for an external file all corresponding file control entries in the run unit shall specify the FILE STATUS clause naming the same corresponding external data item (ISO §2023:12.4.5.3 GR1(i); §2023:14.8.4.2; Annex E.2 item 12) — a corresponding SELECT omitting FILE STATUS, or naming a non-external / different external item, is rejected. Below 2023 the requirement did not exist.",
+      "rule": "ISO §2023:12.4.5.3 GR1(i) / §2023:14.8.4.2 / Annex E.2 item 12",
+      "no1985Rule": "The FILE STATUS agreement of an external file connector is new in COBOL-2023 (Annex E.2 item 12) and is asked only when DialectLevel >= 2023; the 1985 list of what every file control entry of an external file connector must share, §1985:VII.2.3.4 GR1 and §1985:VIII.2.3.4 GR1 ('all file control entries in the run unit which reference this file connector must have'), names no FILE STATUS item."
+    }
+  ]
+}

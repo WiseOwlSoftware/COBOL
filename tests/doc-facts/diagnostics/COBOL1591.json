@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1591",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-editing-character-invalid",
+      "severity": "error",
+      "title": "The character-1 of a PICTURE EDITING phrase is not a usable editing sign control symbol. §2023:13.18.40.3 SR8: \"Character-1 shall be any basic letter in the COBOL character set except those specified in a CURRENCY-SIGN clause or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents.\"",
+      "rule": "ISO §2023:13.18.40.3 SR8",
+      "no1985Rule": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

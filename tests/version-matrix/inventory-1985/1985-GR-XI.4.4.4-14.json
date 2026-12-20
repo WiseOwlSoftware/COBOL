@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-XI.4.4.4-14",
- "rule-digest": "c27e3cff36c4",
+ "rule-digest": "0e9911f9fcaf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#CheckProcedures; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#RangeAllowed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#RulesInForce; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#CheckSegmentation",
  "test-ref": "conformance:cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-14",
@@ -11,6 +11,7 @@
   "to": [],
   "bridge": true,
   "reason": "1985: \"Segmentation as defined in Section XVI can be applied to programs containing the SORT statement. However, the following restrictions apply\"; 2023: \"No candidate mentions segments; the SORT rules in 14.9.40 state no segment restriction on input or output procedures.\". The 1985 rule restricts where SORT input/output procedures sit relative to independent segments. No 2023 candidate mentions segmentation or carries this restriction.",
-  "source": "audit-1985/state-route"
+  "source": "audit-1985/state-route",
+  "digests": {}
  }
 }

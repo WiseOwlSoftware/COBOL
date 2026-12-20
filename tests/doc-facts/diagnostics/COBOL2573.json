@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2573",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "pseudo-text-delimiter-placement",
+      "severity": "error",
+      "title": "A pseudo-text delimiter is not separated from its neighbour: an opening == shall be immediately preceded by a space, and a closing == immediately followed by a space, comma, semicolon or period.",
+      "rule": "ISO §2023:8.3.5 6) / 8) c)",
+      "rule1985": "§1985:IV.4.2.1 SR6"
+    }
+  ]
+}

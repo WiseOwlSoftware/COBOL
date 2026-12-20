@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2126",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "capacity-register-under-table",
+      "severity": "error",
+      "title": "A CAPACITY register is referenced whose dynamic-capacity table is itself subordinate to another table. ISO §2023:13.18.38.3 SR30 treats data-name-3 \"as though implicitly defined at the same level as the entry containing the OCCURS clause\" — inside that outer table, and deliberately unlike an occurs-depending item, which SR20 forces outside the table it sizes — so ISO §2023:8.4.2.3.3 SR3 and SR5 require one subscript per enclosing OCCURS clause while ISO §2023:13.18.38.3 SR31 forbids subscripting data-name-3 at all. No reference form satisfies both: each outer occurrence holds its own dynamic-capacity table with its own capacity, and the bare name designates none of them. DEFINING such a table is legal (§2023:8.5.1.9.1: it \"may be nested in any combination to the same number of levels as a fixed-capacity table\") — only naming and then referencing its register is not. Drop the CAPACITY phrase from the nested table and read its current capacity with FUNCTION LENGTH over the subscripted inner table.",
+      "rule": "ISO §2023:13.18.38.3 SR30/SR31 · §2023:8.4.2.3.3 SR3/SR5",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

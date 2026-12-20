@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2713",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-code-clause-rule",
+      "severity": "error",
+      "title": "A CODE clause breaks a syntax rule of ISO §2023:13.18.12.3: literal-1 shall be an alphanumeric literal (SR1); identifier-1 shall reference an alphanumeric data item that is not an occurs-depending-on group item, a variable-length group, or a dynamic-length elementary item (SR2); and if the CODE clause is specified for any report it shall be specified for each report associated with the same report file (SR3).",
+      "rule": "ISO §2023:13.18.12.3 SR1–SR3",
+      "rule1985": "§1985:XIII.3.6.2 / §1985:XIII.3.6.3 SR1 / §1985:XIII.3.6.3 SR2"
+    }
+  ]
+}

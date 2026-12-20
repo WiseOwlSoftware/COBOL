@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2450",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "copy-literal-form",
+      "severity": "error",
+      "title": "COPY literal-1 or literal-2 is a concatenation expression, a figurative constant, or a literal that is not alphanumeric; the library text is named by a text-name or a single alphanumeric literal.",
+      "rule": "ISO §2023:7.2.3.3 SR4 / SR5",
+      "rule1985": "§1985:XII.2.2 / §1985:IV.4.2.2.1.1 / §1985:IV.4.2.2.1 SR1a"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1563",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "dynamic-length-other-clauses",
+      "severity": "error",
+      "title": "An entry with a DYNAMIC LENGTH clause specifies a clause the combination does not allow. §2023:13.16.3 SR18: \"If a DYNAMIC LENGTH clause is specified, the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE.\"",
+      "rule": "ISO §2023:13.16.3 SR18",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL7598",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "record-delimiter-name-undefined",
+      "severity": "error",
+      "title": "The RECORD DELIMITER clause names a word that is not one of this implementation's implementor-names for the clause, or one whose method the file cannot have. §1985:VII.2.8.4 GR3: the method is \"that associated with implementor-name-1 by the implementor\"; §2023:12.4.5.11.3 SR2: \"The implementor shall specify the names available for use as feature-name-1.\" WiseOwl COBOL defines BINARY-SEQUENTIAL (the record sequential file's 4-byte length prefix) and LINE-SEQUENTIAL (the line sequential file's line delimiter); a file whose ORGANIZATION clause writes LINE SEQUENTIAL cannot take BINARY-SEQUENTIAL. See the conformance statement, section 7, Annex A.1 item 150.",
+      "rule": "§1985:VII.2.8.4 GR3 / §2023:12.4.5.11.3 SR2 / §2023:12.4.5.11.4 GR4"
+    }
+  ]
+}

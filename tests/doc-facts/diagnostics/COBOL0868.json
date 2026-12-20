@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0868",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "object-relation-shape",
+      "severity": "error",
+      "title": "An object-reference relation condition is not of a shape ISO §2023:8.8.4.2.2 Format 3 admits — an ordering operator (that format prints only [NOT] EQUAL / '=' / '<>'), an operand that is neither of class message-tag, object or pointer nor the predefined NULL, or a pair whose two operands are of different categories (§2023:8.8.4.2.3 SR5). The site names the rule it caught.",
+      "rule": "ISO §2023:8.8.4.2.1 / §2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5 / §2023:8.4.3.9 / §2023:8.4.3.10.3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

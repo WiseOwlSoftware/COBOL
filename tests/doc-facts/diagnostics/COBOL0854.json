@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0854",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "occurs-depending-table-nested",
+      "severity": "error",
+      "title": "An occurs-depending table is subordinate to another OCCURS item. §2023:13.18.38.3 SR1b: the OCCURS clause shall not be specified in an entry that \"Has an occurs-depending table subordinate to it\"; SR10: an OCCURS clause may be subordinate to another OCCURS entry only \"if the DEPENDING ON phrase is not specified\".",
+      "rule": "ISO §2023:13.18.38.3 SR1b, SR10",
+      "rule1985": "§1985:VI.5.8.3 SR1b"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1542",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "any-length-placement",
+      "severity": "error",
+      "title": "An ANY LENGTH clause is written where it may not be. §2023:13.18.2.3 SR2: it \"may be specified only in an elementary level 1 entry in the linkage section of a function, of a contained program, or of a method that is not a property method\"; an outermost program is excluded.",
+      "rule": "ISO §2023:13.18.2.3 SR2",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

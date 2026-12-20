@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0841",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "interface-not-implemented",
+      "severity": "error",
+      "title": "A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall implement all the method specifications of the interface, including inherited ones, each with a method whose procedure division header conforms to the prototype.",
+      "rule": "ISO §2023:9.3.11 / §2023:11.7.3 SR9 / §2023:9.3.8.2.3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

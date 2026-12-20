@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1680",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "call-variable-length-group",
+      "severity": "error",
+      "title": "ISO §2023:14.9.4.3 syntax rule 12 (Format 1): \"Identifier-2 shall not reference a variable-length group.\" A group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to it (§2023:8.5.1.12.1) has no prototype-less byte image to pass.",
+      "rule": "ISO §2023:14.9.4.3 SR12 / §2023:8.5.1.12.1",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

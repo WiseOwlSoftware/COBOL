@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0885",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "program-id-recursive-2002",
+      "severity": "error",
+      "title": "PROGRAM-ID RECURSIVE",
+      "rule": "§2002:11.9.2 SR6; §2002:11.9.3 GR4; §2002:F.2 item 14; §2014:11.10.3 GR4; §2023:11.10.2; §2023:11.10.4 GR4",
+      "introducedIn": 2002
+    }
+  ]
+}

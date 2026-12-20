@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1984",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "picture-editing-phrase-order",
+      "severity": "error",
+      "title": "ISO §2023:13.18.40.3 syntax rule 25, second sentence: \"When extended editing sign control symbols are used and two are specified, the first occurrence of the EDITING phrase shall be for the leftmost symbol in character-string-1 and the second occurrence shall be for the rightmost symbol in character-string-1.\" The first FOR phrase here is not for the character-string's first symbol, or the second is not for its last. The order is not cosmetic: each extended symbol renders its own literal at its own position, so `PIC F999.99L` with the phrases reversed renders -1.5 as \")001.50(\" where the conforming spelling renders \"(001.50)\". The sentence is read as written: \"the leftmost symbol\" is the leftmost symbol of character-string-1. §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' is applied to every symbol but another currency-like one, so Annex D.24's `PIC IS L9999.99F` is accepted.",
+      "rule": "ISO §2023:13.18.40.3 SR25",
+      "no1985Rule": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

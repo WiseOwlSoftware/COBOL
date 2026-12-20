@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2274",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "source-unit-format",
+      "severity": "error",
+      "title": "A source unit does not follow its §2023:10.6.1 format. ISO §2023:10.6.1 prints four unit formats that differ in exactly three ways, and every one is checked once, from one table: a program-definition alone has the contained `[ procedure-division [ program-definition ] … ]` slot (so only a program definition contains source units, only a program definition is contained, and the contained slot sits INSIDE the procedure-division bracket); its end marker is `END PROGRAM`, where a function definition and a function prototype close with `END FUNCTION`; and the end marker is bracketed only in the program-definition format — a program prototype, a function prototype and a function definition always end with it.",
+      "rule": "ISO §2023:10.6.1",
+      "rule1985": "§1985:X.2.5.4 GR2 / §1985:X.2.5.4 GR1"
+    }
+  ]
+}

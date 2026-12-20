@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5962",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "repository-specifier-unanswered",
+      "severity": "error",
+      "title": "A REPOSITORY specifier names a program, function or class that neither this compilation group nor the external repository holds. For a class, ISO §2023:12.3.8.3 syntax rule 6 requires, without an EXPANDS phrase, \"If literal-1 is specified, there shall be information in the external repository for the class literal-1\" and \"If literal-1 is not specified, there shall be information in the external repository for the class object-class-name-1\" (a class the group defines, and the standard class BASE, are in it). For a program, ISO §2023:12.3.8.3 syntax rule 14 requires literal-3, or program-prototype-name-1, to be \"the name of a program prototype specified in this compilation group\", \"the name of a program definition specified previously in this compilation group\" or \"the name of a program for which information exists in the external repository\"; syntax rule 10 states the same three alternatives for a function, and a function is also reached by the user-function-name its definition declares (§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. WiseOwl COBOL's external repository is the compiled assemblies of the --repository directories (by default the output directory) and the --reference files, searched in that order; the message names every place searched.",
+      "rule": "ISO §2023:12.3.8.3 SR14 / SR10 / SR6",
+      "no1985Rule": "The REPOSITORY paragraph, its program, function and class specifiers and the external repository are not in ANSI X3.23-1985, whose CALL names a literal or an identifier and which has no object-oriented facility, so there is no 1985 rule to cite (the facility begins in COBOL-2002)."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1762",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "call-by-value-literal-kind",
+      "severity": "error",
+      "title": "A CALL … USING literal argument is passed BY VALUE but is not a numeric literal. ISO §2023:14.9.4.3 SR23: \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal.\" The phrase may be WRITTEN on the argument or DERIVED from the corresponding formal parameter through §2023:14.9.4.4 GR9b, and both spellings are screened. The figurative ZERO is admitted: §2023:8.3.3.6.3 SR1a makes it a numeric literal wherever a literal is restricted to numeric. A constant-name argument is screened on the literal it SUBSTITUTES (§2023:13.10.4 GR1 — \"as if literal-1 … were written where constant-name-1 is written\" — and GR2 for its class and category), not on the name. Edition-invariant in substance; BY VALUE is a COBOL-2002 introduction, so it is unreachable below --std 2002 and needs no introduction axis of its own.",
+      "rule": "ISO §2023:14.9.4.3 SR23 / §2023:8.3.3.6.3 SR1a / §2023:13.10.4 GR1",
+      "no1985Rule": "BY VALUE and OMITTED arguments, the OPTIONAL phrase of a formal parameter and the RETURNING phrase are not in ANSI X3.23-1985, whose CALL passes its USING operands BY REFERENCE or BY CONTENT, so the 1985 text has no rule of them."
+    }
+  ]
+}

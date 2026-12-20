@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1906",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "alphabet-clause",
+      "severity": "error",
+      "title": "An ALPHABET clause specified with a literal phrase violates one of ISO §2023:12.3.7.3 SR14's sub-rules (the message names which): a) a given character shall not be specified more than once in that ALPHABET clause; b1/c1) each numeric literal shall be an unsigned integer with a value from one through the maximum number of characters in the native alphanumeric / national character set; b2/c2) each noninteger literal shall be an alphanumeric / a national literal; b3/c3) each such literal, when a THROUGH or ALSO phrase is specified, shall be one character in length. (b4/c4 — the character count shall not exceed the native set's — follows from a): distinct characters of a set cannot outnumber the set. An unsupported code-name is COBOL1907, SR15; a form violation of the clause itself is the COBOL0898 band.)",
+      "rule": "ISO §2023:12.3.7.3 SR14",
+      "rule1985": "§1985:VI.4.5.3 SR3 / §1985:VI.4.5.3 SR4a / §1985:VI.4.5.3 SR4b / §1985:VI.4.5.3 SR5"
+    }
+  ]
+}
