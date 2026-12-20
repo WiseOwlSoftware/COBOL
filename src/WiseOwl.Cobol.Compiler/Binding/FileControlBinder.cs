@@ -381,7 +381,7 @@ public sealed partial class FileControlBinder
             : "it writes no RECORD clause and no record description of it is variable-length, so this implementation gives "
               + "it fixed-length records ("
               + Edition.Edition.Cite("§1985:II.2.1.4.3", "§2023:13.18.43.4 GR5", y2002: "§2002:13.16.41.3 GR5", y2014: "§2014:13.18.43.3 GR5")
-              + "; docs/CONFORMANCE.md §7, Annex A.1 item 147)";
+              + "; WiseOwl COBOL's conformance statement, section 7, Annex A.1 item 147)";
         using var at = Edition.At(file.RecordDelimiterAt);
         Edition.Error(DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords,
             $"file '{file.DisplayName}': RECORD DELIMITER IS {word} is specified for fixed-length records — {why}; the clause "

@@ -91,7 +91,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         {
             _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
                 $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" and names no registrar type, "
-                + "so the namespace its types live in is unknown (ISO §2023:8.13; DESIGN-external-repository §4.5)");
+                + "so the namespace its types live in is unknown (ISO §2023:8.13)");
             _cache.Refuse(family, identity);
             return null;
         }
@@ -99,8 +99,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         {
             _cache.Edition.Error(DiagnosticCatalog.RepositoryAssemblyNamespaceCollision,
                 $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" in the namespace "
-                + $"{module.ClrName}, which {collision}; one assembly simple name names one assembly per load context (ISO §2023:8.13; "
-                + "DESIGN-external-repository §8.6)");
+                + $"{module.ClrName}, which {collision}; one assembly simple name names one assembly per load context (ISO §2023:8.13)");
             _cache.Refuse(family, identity);
             return null;
         }
@@ -140,7 +139,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
                 symbol.DeriveFrom(derived);
             else if (symbol.Superclasses.Count == facts.Superclasses.Count)
                 _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13; kb/Work PB5580)");
+                    $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13)");
         }
         // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them.
         foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);

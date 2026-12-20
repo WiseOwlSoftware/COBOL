@@ -346,14 +346,15 @@ public sealed class StandardCompareTests
 
     /// <summary>The §2023:12.3.7.2 general format brackets the ORDER TABLE clause WITHOUT the ellipsis its repeatable
     /// neighbours carry (CLASS, CURRENCY, LOCALE, the switch entry, SYMBOLIC CHARACTERS), so a second clause is a
-    /// form violation — measured against the printed format, not assumed from the singular wording of GR17.</summary>
+    /// form violation — measured against the printed format, not assumed from the singular wording of GR17 — and it
+    /// draws ONE diagnostic, the repeated-element code COBOL2423 (§2023:5.2.6.2, §2023:5.2.7; kb/Work PB7390).</summary>
     [Fact]
-    public void ASecondOrderTableClause_IsRejected()
+    public void ASecondOrderTableClause_IsRejectedOnce()
     {
         var (ok, errors, _) = Compile(
-            Ot1 + "           ORDER TABLE OT2 IS \"es-ES\".\n", Move);
+            "           ORDER TABLE OT1 IS \"ISO 14651_2020_TABLE1\"\n           ORDER TABLE OT2 IS \"es-ES\".\n", Move);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL5990") && e.Contains("only once"));
+        Assert.Contains("COBOL2423", Assert.Single(errors), StringComparison.Ordinal);
     }
 
     /// <summary>§2023:15.85.3 AR5 / §2023:15.3 argument type 12: with four arguments written the third position IS

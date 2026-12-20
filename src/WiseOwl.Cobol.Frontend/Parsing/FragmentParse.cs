@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -59,15 +60,31 @@ public static class FragmentParse
     /// <c>&gt;&gt;IF 1 = 1,</c> was a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
     /// characters and an optional inline comment, and a semicolon is none: with this set a trailing one is a syntax error,
     /// as the comma is.</param>
+    /// <param name="wordsFreeAt">The edition whose §2023:8.9 reservations decide the fragment's user-defined words, when the
+    /// text is parsed at another (<paramref name="edition"/>) and names no declared word: a syntax error whose offending token
+    /// is a reservation-gated word this edition leaves free is that word's user-defined reading — the reservation gate's
+    /// second witness (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) — so the word is retyped to
+    /// <c>IDENTIFIER</c> everywhere in the text and the text parsed again. Each round frees one more word of the text, so
+    /// the rounds end.</param>
     public static T? Parse<T>(string text, EditionInfo edition, TokenRetypes retypes, System.Action<CobolLexer>? prime,
-        bool rewriteZero, System.Func<CobolParserCore, T> rule, bool trailingSeparatorIsError = false) where T : class
+        bool rewriteZero, System.Func<CobolParserCore, T> rule, bool trailingSeparatorIsError = false,
+        EditionInfo? wordsFreeAt = null) where T : class
     {
-        var flag = new SyntaxErrorFlag();
-        var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.HideDebuggingLines,
-            rewriteZero, CobolTokenStream.Retype.Slice, prime);
-        var tree = rule(CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
-        if (trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
-        return flag.HasError ? null : tree;
+        while (true)
+        {
+            var flag = new SyntaxErrorFlag();
+            var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.HideDebuggingLines,
+                rewriteZero, CobolTokenStream.Retype.Slice, prime);
+            var tree = rule(CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
+            if (trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
+            if (!flag.HasError) return tree;
+            if (wordsFreeAt is not { } free) return null;
+            var freed = new HashSet<string>(retypes.FreedReservedWords, System.StringComparer.Ordinal);
+            if (!flag.Offenders.Any(t => CobolLexerWordSet.IsReservationGated(t.Type) && t.Text is { Length: > 0 } w
+                    && ReservedWordSet.Default.AdmitsAsUserWord(CobolKeywords.Spelling(w), free) && freed.Add(CobolNames.UpperFold(w))))
+                return null;
+            retypes = retypes with { FreedReservedWords = freed };
+        }
     }
 
     /// <summary>The last token before the end of the text is the lexer's hidden <c>SEMICOLON</c> (see

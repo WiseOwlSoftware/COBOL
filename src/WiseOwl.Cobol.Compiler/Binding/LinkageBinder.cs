@@ -116,6 +116,11 @@ public sealed record UserFunctionSignature(
     /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one.</summary>
     public IEnumerable<DataItem> SignatureItems =>
         Returning is { } returning ? Formals.Select(formal => formal.Item).Append(returning) : Formals.Select(formal => formal.Item);
+
+    /// <summary>The function unit of this compilation group the signature is read from, or null for a signature the external
+    /// repository supplies: the declaration an activation answers through on the refusal ledger when the definition was refused
+    /// where it is written (<c>EditionContext.NoteCauseReportedAtEntry</c>; a definition without RETURNING, §2023:14.2.2 SR3).</summary>
+    internal BoundUnit? Definition { get; init; }
 }
 
 /// <summary>ONE Format-2 callee's activation signature: its positional USING formals and its PROCEDURE DIVISION
@@ -145,18 +150,6 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
-
-/// <summary>The kind of a REPOSITORY specifier whose <c>AS literal-n</c> was refused (§2023:12.3.8.3 SR2) and reported where it is
-/// written: the key of <c>EditionContext.NoteSpecifierRefusalReported</c> / <c>NoteCauseReportedEarlier</c>, so a reference through
-/// the refused word is a silent cascade. The next kind that needs it (class, interface and property specifiers) is a member here and a method on <c>ConfigurationSlice</c>.</summary>
-internal enum RefusedSpecifierKind
-{
-    /// <summary>A PROGRAM specifier whose <c>AS literal-3</c> was refused.</summary>
-    Program,
-
-    /// <summary>A FUNCTION specifier whose <c>AS literal-5</c> was refused.</summary>
-    Function,
-}
 
 /// <summary>Why a WRITTEN program-specifier registers no program prototype although it declares its word:
 /// the one fact <c>ConfigurationSlice.WhyNoPrototype</c> reads to name the right refusal. The third route — no provider answers it,

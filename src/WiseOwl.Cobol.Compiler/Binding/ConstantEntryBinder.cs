@@ -196,6 +196,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         }
         if (name is null) { d.State = ConstantBindState.Finished; return; }
 
+        int evaluated = owner.Edition.ErrorsRecorded;
         d.State = ConstantBindState.Evaluating;
         _constantsInProgress.Add(d);
         ConstantDef? def;
@@ -214,7 +215,13 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             return;
         }
         d.State = ConstantBindState.Finished;
-        if (def is null) return;
+        if (def is null)
+        {
+            // The entry yielded no value, and the evaluation reported why (here, or at an entry it depends on): on the refusal
+            // ledger, so a reference to the constant-name is that report's consequence (NameResolution; kb/Work PB7440).
+            if (owner.Edition.ErrorsRecorded != evaluated) owner.Edition.NoteEntryRefusalReported(d);
+            return;
+        }
         d.Def = def;   // what the entry stands for, which the finished symbol table reads off the entry's symbol (SymbolTableFinish)
 
         // §2023:13.10.3 SR9: "If constant-name-1 duplicates another constant-name, the specification of

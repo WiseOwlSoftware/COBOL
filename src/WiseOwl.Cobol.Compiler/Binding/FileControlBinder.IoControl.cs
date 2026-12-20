@@ -100,8 +100,8 @@ public sealed partial class FileControlBinder
 
     /// <summary>The X3.23-1985 MULTIPLE FILE TAPE clause against its general format (§1985:VII.2.11.2; the clause prints
     /// no syntax rules) and its file-name references. Each file-name resolves to a file; the file
-    /// list, <c>{file-name [POSITION integer]} …</c>, is not optional, so <c>MULTIPLE FILE TAPE.</c> is refused like
-    /// <c>MULTIPLE FILE TAPE CONTAINS.</c>, which the parser already refuses. The grammar keeps the list optional on
+    /// list, <c>{file-name [POSITION integer]} …</c>, is not optional, so <c>MULTIPLE FILE TAPE.</c> and
+    /// <c>MULTIPLE FILE TAPE CONTAINS.</c> are refused here. The grammar keeps the list (and CONTAINS) optional on
     /// purpose: a required list would send the bare clause to the I-O-CONTROL error production, whose COBOL1970 ("not
     /// a clause") is false, and would lose the clause's COBOL0902 from 2002 on. Asked at every edition: the clause is
     /// otherwise a null facility (a reel-sharing description has nothing to do on disk storage) once it has recorded its
@@ -123,7 +123,7 @@ public sealed partial class FileControlBinder
         if (multiple.multipleFileTapeEntry().Length > 0) return;
         Edition.Error(DiagnosticCatalog.MultipleFileNamesNoFile,
             "the MULTIPLE FILE clause names no file: its format is MULTIPLE FILE [TAPE] [CONTAINS] "
-            + "{file-name [POSITION integer]} ..., so at least one file-name is required (X3.23-1985; VCR Table 7 row 7.6)");
+            + "{file-name [POSITION integer]} ..., so at least one file-name is required (§1985:VII.2.11.2)");
     }
 
     /// <summary>The file a file-name operand of an obsolete I-O-CONTROL clause (RERUN, MULTIPLE FILE) references, or null
@@ -243,7 +243,7 @@ public sealed partial class FileControlBinder
                     Edition.Error(DiagnosticCatalog.RerunRecordsNoFile,
                         "the RERUN clause's integer-1 RECORDS phrase names no file: its format is RERUN [ON {file-name-1 | "
                         + "implementor-name-1}] EVERY {[END OF] {REEL | UNIT} | integer-1 RECORDS} OF file-name-2 ..., so "
-                        + "file-name-2 is required (§1985:VII.2.12.2; VCR Table 7 row 7.15)");
+                        + "file-name-2 is required (§1985:VII.2.12.2)");
                 else if (ResolveIoControlFile(countedName, "the RERUN clause") is { } counted)
                 {
                     if (!recordsFiles.Add(counted))

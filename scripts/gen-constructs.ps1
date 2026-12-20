@@ -8,7 +8,7 @@
 # MSBuild build hook, so a stale .g.cs is caught by CI, not a silent wrong build).
 #
 # Input:
-#   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn /
+#   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn / archaicIn /
 #                                           diagnosticCode / citation / rule1985 / directiveWords (+ description / vcr / source /
 #                                           status / expectDiagnostic used by the version-matrix tests, not the
 #                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
@@ -52,6 +52,13 @@ foreach ($r in $rows) {
     }
     if (-not $seenId.Add($r.id)) { throw "duplicate construct id '$($r.id)'" }
     if (-not $seenPascal.Add((To-Pascal $r.id))) { throw "PascalId collision for '$($r.id)'" }
+    # ⛔ THE ARCHAIC EDGE (archaicIn): the first edition whose archaic list names the construct (§2002:G.1, §2014:F.1, §2023:F.1).
+    # COBOL-85 has no archaic category, and an element that moves to the obsolete list moves there LATER (archaic first).
+    if ($null -ne $r.archaicIn) {
+        if ([int]$r.archaicIn -lt 2002) { throw "row '$($r.id)': archaicIn $($r.archaicIn) — COBOL-85 lists no archaic elements" }
+        if ($null -ne $r.obsoleteIn -and [int]$r.obsoleteIn -le [int]$r.archaicIn) { throw "row '$($r.id)': obsoleteIn $($r.obsoleteIn) is not after archaicIn $($r.archaicIn)" }
+        if ($null -ne $r.removedIn -and [int]$r.removedIn -le [int]$r.archaicIn) { throw "row '$($r.id)': removedIn $($r.removedIn) is not after archaicIn $($r.archaicIn)" }
+    }
     # ⛔ A DIRECTIVE ROW CARRIES ITS OPERAND SYNTAX. "Which words may follow the directive word"
     # is the same kind of fact as "from which edition may the word appear", so it lives on the same row — and the
     # partition is TOTAL by construction: words (a closed set, checked centrally), text (content unchecked, and
@@ -106,6 +113,8 @@ foreach ($r in $rows) {
     $inits = [System.Collections.Generic.List[string]]::new()
     # The COBOL-85 rule a relaxation row's 85 program breaks: the edition gate cites it at --std 85.
     if (-not [string]::IsNullOrEmpty($r.rule1985)) { $inits.Add('Rule1985 = "{0}"' -f (Esc $r.rule1985)) }
+    # The first edition whose archaic list names the construct: the gate words its COBOL0903 "archaic" from there.
+    if ($null -ne $r.archaicIn) { $inits.Add('ArchaicIn = {0}' -f ([int]$r.archaicIn)) }
     # The ISO §2023:7.3 directive words this row gates.
     if ($null -ne $r.directiveWords -and @($r.directiveWords).Count -gt 0) {
         $words = (@($r.directiveWords) | ForEach-Object { '"' + (Esc $_) + '"' }) -join ', '

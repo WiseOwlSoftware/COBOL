@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N',
 /// literal-1, literal-2, and literal-3 shall be national literals. Otherwise, literal1, literal-2, and literal-3
 /// shall be alphanumeric literals." The decoded TEXT alone would leave neither half of that
-/// sentence askable, so both would go unenforced — `PIC NNTNN EDITING "T" IS ":"` and
-/// `PIC XXTXX EDITING "T" IS N":"` would both bind silently.</para>
+/// sentence askable, so both would go unenforced — `PIC NNTNN EDITING T IS ":"` and
+/// `PIC XXTXX EDITING T IS N":"` would both bind silently.</para>
 /// <para>A literal position admits more than a written literal: a constant-name (§2023:13.10.3 SR2)
 /// and a symbolic-character arrive here AS the literal they stand for, and a keyword figurative constant
 /// (§2023:8.3.3.6.3 SR1) arrives as <see cref="EditLiteralClass.Figurative"/> — ONE character (§2023:8.3.3.6.4 GR3b)
@@ -101,7 +101,11 @@ public static class PictureAnalyzer
             editing, currencies, localeFormat2, decimalPointIsComma, out var clause);
         // The entry's own SIGN clause on a COBOL-85 BLANK WHEN ZERO promotion of a signed picture, read once the PICTURE is
         // recorded (PicInfo.BlankWhenZeroSigned; a no-op on every other profile).
-        return pic.IsRecovery || clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
+        if (pic.IsRecovery) return pic;
+        var analysed = clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
+        // A national or boolean PICTURE, or a 2002 usage beside it, below its edition: the description is refused by its gate
+        // and binds as a refused one, so no later rule reads a category the edition does not have (kb/Work PB7430).
+        return DataDescriptionGates.RefuseIfGated(analysed, explicitUsage ? usage : null, edition);
     }
 
     /// <summary>The body of <see cref="Analyze"/>; <paramref name="clause"/> is the PICTURE clause identity, set
@@ -260,7 +264,7 @@ public static class PictureAnalyzer
         // ── The FLOATING-POINT numeric-edited form (§2023:13.18.40.4 GR13 b — data-model design D21): the
         //    whole string is validated as significand 'E' exponent and returned as a numeric-edited PicInfo whose
         //    IsFloatEdited flag drives every store / read dispatch. The COBOL-2002 introduction gate keys on that flag
-        //    in VersionConformancePass.UsageConstructId (no SkeletonGate: the category is not recovered). ──
+        //    in DataDescriptionGates.Of (no SkeletonGate: the category is not recovered). ──
         // Its character-1 are the IS form alone (SR12 b admits no 'E' beside a FOR phrase), which never floats, so its
         // rules are final here. §2023:13.18.40.4 GR14 'es' sizes them (EditingPositions).
         if (hasE && invalid is null && !hasN && !has1)
@@ -296,7 +300,7 @@ public static class PictureAnalyzer
         // row — "'N' may be combined only with the insertion symbols B 0 /" — which the 24×24 matrix already
         // answers (row N admits only the 'B 0 /' and 'N' columns; row '1' only the '1' column; and only those
         // same rows admit their columns). A copy would spell a SET as a literal list and leave out the declared
-        // EDITING character-1, so GR10's character-1 leg — `PIC NNTNN EDITING "T" IS N":"` — would be refused as an
+        // EDITING character-1, so GR10's character-1 leg — `PIC NNTNN EDITING T IS N":"` — would be refused as an
         // invalid PICTURE. The matrix is transparent to character-1 by design (its own note says why), so routing
         // the question here is what makes the legal shape legal. N-with-1 is the blank cell at (row N, column 1)
         // and the walk names the offending pair better than a hand-written message would; a guard on it would also
@@ -339,7 +343,8 @@ public static class PictureAnalyzer
             bool nationalEdited = runs.Any(c => CobolEdit.IsEditedCategorySymbol(c, char1Set));
             if (runs.All(c => c is 'N' || CobolEdit.IsEditedCategorySymbol(c, char1Set)))
             {
-                ScreenUsageAgainstPicture(PicCategory.National, usage, explicitUsage, picture, edition, where);
+                if (ScreenUsageAgainstPicture(PicCategory.National, usage, explicitUsage, picture, edition, where) is null)
+                    return PicInfo.Recovery(expanded.Length);
                 // GR4 through the ONE count: every symbol of a national or national-edited
                 // character-string is COUNTED in the size — each 'N' a national character position (GR1), each
                 // 'B'/'0'/'/' an insertion position, and character-1 "the size of literal-1" (GR14's 'es'
@@ -365,7 +370,9 @@ public static class PictureAnalyzer
             {
                 // BooleanData2002 (the introduction gate) fires on the RESOLVED item in the VersionConformancePass
                 // GateData enumerator (keyed on Pic.Category Boolean); Step 14g.1.
-                usage = ScreenUsageAgainstPicture(PicCategory.Boolean, usage, explicitUsage, picture, edition, where);
+                if (ScreenUsageAgainstPicture(PicCategory.Boolean, usage, explicitUsage, picture, edition, where) is not { } booleanUsage)
+                    return PicInfo.Recovery(expanded.Length);
+                usage = booleanUsage;
                 // GR4 through the ONE count: GR14's '1' entry — "Each symbol '1' represents a boolean position
                 // … Each symbol '1' is counted in the size of the item" — is the "boolean positions" half of
                 // GR4's own sentence.
@@ -373,7 +380,7 @@ public static class PictureAnalyzer
                     Length: CharacterPositions(runs), Digits: 0, Scale: 0, Signed: false);
             }
             // REACHABLE, and the citation is the one that governs: §2023:13.18.40.4 GR8 admits ONLY the symbol '1',
-            // while Table 10 is transparent to a declared EDITING character-1 — so `PIC 11T EDITING "T" IS ":"`
+            // while Table 10 is transparent to a declared EDITING character-1 — so `PIC 11T EDITING T IS ":"`
             // passes the matrix and still defines no category. There is no boolean-edited category (Table 7 gives
             // category boolean "None").
             edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR8: to define "
@@ -436,9 +443,11 @@ public static class PictureAnalyzer
         // inheritance pass makes for a usage an elementary item acquires from its group. The category-national
         // and category-boolean pictures never reach here (both returned above), so what remains is
         // alphabetic/alphanumeric (anyAlpha), numeric-edited (anyEdit) and pure numeric.
-        usage = ScreenUsageAgainstPicture(
-            anyAlpha ? PicCategory.Alphanumeric : anyEdit ? PicCategory.NumericEdited : PicCategory.Numeric,
-            usage, explicitUsage, picture, edition, where, currencyClass);
+        if (ScreenUsageAgainstPicture(
+                anyAlpha ? PicCategory.Alphanumeric : anyEdit ? PicCategory.NumericEdited : PicCategory.Numeric,
+                usage, explicitUsage, picture, edition, where, currencyClass) is not { } screenedUsage)
+            return PicInfo.Recovery(expanded.Length);
+        usage = screenedUsage;
 
         if (anyAlpha)
         {
@@ -553,11 +562,14 @@ public static class PictureAnalyzer
     /// §2023:8.5.2 Table 2), which is what all four rules key on — not the item's final category, which a BLANK WHEN
     /// ZERO clause can move (§2023:13.18.8.4 GR2) without changing the string.</para>
     ///
-    /// <para>Returns the usage the item BINDS with: the screened one, or <see cref="Usage.Display"/> where a
-    /// violation has been reported — the recovery discipline, since the compile has already failed and the value
-    /// only keeps the doomed emit crash-free (DEVLOG 597).</para>
+    /// <para>Returns the usage the item BINDS with, or <see langword="null"/> where a violation has been reported. A
+    /// refused USAGE × PICTURE pair leaves the item with no category the program declared (the two clauses disagree,
+    /// and nothing says which the programmer meant), so every caller binds it as <see cref="PicInfo.Recovery"/>, which no
+    /// later rule reads as a description: one mistake, one diagnostic. Binding it as the picture's category with usage
+    /// display, as this screen once did, made <c>PIC X(4) USAGE COMP VALUE 5</c> draw COBOL0881 and then COBOL1657
+    /// "the item is alphanumeric", and every MOVE or arithmetic statement on it another error (kb/Work PB7360).</para>
     /// </summary>
-    internal static Usage ScreenUsageAgainstPicture(PicCategory category, Usage usage, bool explicitUsage,
+    internal static Usage? ScreenUsageAgainstPicture(PicCategory category, Usage usage, bool explicitUsage,
         string picture, EditionContext edition, string where, LiteralClass? currencyClass = null)
     {
         // ── §2023:12.3.7.3 SR28 ── "If literal-7 is of class alphanumeric, the associated currency symbol may be used
@@ -577,15 +589,30 @@ public static class PictureAnalyzer
                 + $", not one with USAGE {UsageFamilies.UsageWord(usage)} ("
                 + edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2014: "§2014:12.3.6.2 SR28") + ")");
 
+        // ⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. Below the edition that introduced national or boolean data, the
+        // symbol 'N' or '1' and the words NATIONAL and BIT are not that edition's language at all: COBOL-85's PICTURE symbols
+        // (§1985:VI.5.9.3 SR2, the categories of §1985:VI.5.9.4) and its USAGE clause (§1985:VI.5.14.2) have none of them, so
+        // the one fault is the introduction gate's COBOL0900, which the version pass reports from the item's category or
+        // written usage (DataDescriptionGates.Of) whenever the registry gives that gate an error here. Asking
+        // SR5, SR12 or SR20 of such an item as well would refuse a rule of an edition the program does not target (kb/Work
+        // PB7360).
+        // Each gated arm returns what keeps the gate's key in place: the national or boolean category, or (for a refused
+        // pair) the recovery profile beside the written NATIONAL or BIT usage the gate reads.
+        bool nationalGated = edition.GateRefuses(Constructs.NationalData2002);
+        bool booleanGated = edition.GateRefuses(Constructs.BooleanData2002);
+
         // ── §2023:13.18.60.3 SR20 ── "Only the NATIONAL phrase may be specified in a USAGE clause associated with an
         // elementary data item whose explicit or implicit picture character-string contains the symbol 'N'."
         // With no clause associated at all, SR13a supplies NATIONAL — so the rule bites only on a written one.
         if (category is PicCategory.National)
         {
-            if (explicitUsage && usage is not Usage.National)
+            if (explicitUsage && usage is not Usage.National && !nationalGated)
+            {
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a national PICTURE (symbol N) admits only USAGE "
                     + $"NATIONAL, not {UsageFamilies.UsageWord(usage)} (ISO §2023:13.18.60.3 SR20; SR13a implies NATIONAL "
                     + "when no USAGE clause is specified)");
+                return null;
+            }
             return Usage.National;
         }
 
@@ -602,19 +629,21 @@ public static class PictureAnalyzer
                     // boundary (D-N7).
                     return usage;
                 default:
+                    if (booleanGated) return Usage.Display;
                     edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a boolean PICTURE (symbol 1) admits only USAGE "
                         + $"DISPLAY, BIT, or NATIONAL, not {UsageFamilies.UsageWord(usage)} "
                         + "(ISO §2023:13.18.60.3 SR5/SR12/SR13b)");
-                    return Usage.Display;
+                    return null;
             }
 
         // ── §2023:13.18.60.3 SR5 ── "An elementary data item with usage bit shall be specified only with a picture
         // character-string that describes a boolean data item" — and this one describes none.
         if (usage is Usage.Bit)
         {
+            if (booleanGated) return null;
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE BIT requires a boolean PICTURE (symbol 1 only) — "
                 + $"PICTURE {picture} is not boolean (ISO §2023:13.18.60.3 SR5)");
-            return Usage.Display;
+            return null;
         }
 
         // ── §2023:13.18.60.3 SR12 ── usage national "shall be described with a picture character-string that
@@ -626,11 +655,12 @@ public static class PictureAnalyzer
         {
             if (category is PicCategory.Alphanumeric)
             {
+                if (nationalGated) return null;
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE NATIONAL may not be specified with an "
                     + $"alphabetic or alphanumeric PICTURE ({picture}) — it admits boolean, national, "
                     + "national-edited, numeric, and numeric-edited pictures only (ISO §2023:13.18.60.3 SR12; "
                     + "§2023:13.18.40.3 SR30)");
-                return Usage.Display;
+                return null;
             }
             // A national-form NUMERIC or NUMERIC-EDITED item. §2023:13.18.40.4 GR1 — "When the usage of the subject
             // of the entry is national, each symbol representing a character position defines a national
@@ -649,7 +679,7 @@ public static class PictureAnalyzer
         // image). Without the screen a `PIC XX COMP` bound as category Alphanumeric with the
         // numeric usage DROPPED. The picture-LESS BINARY-CHAR/-SHORT/-LONG/-DOUBLE usages take no PICTURE at all
         // — that is §2023:13.16.3 SR8, screened in DataBinder against UsageFamilies.IsPictureless.
-        if (usage is Usage.Binary or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
+        if (usage is Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
         {
             // ⛔ UsageFamilies.UsageWord is THE spelling table (it has the drift test) — a three-member copy here would render
             // the C# enum name in its default arm.
@@ -657,7 +687,7 @@ public static class PictureAnalyzer
                 + $"item — PICTURE {picture} is "
                 + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
                 + " (" + edition.Edition.CiteRuleByChain("§2023:13.18.60.3 SR3") + ")");
-            return Usage.Display;
+            return null;
         }
 
         return usage;
@@ -730,7 +760,7 @@ public static class PictureAnalyzer
     /// <para>Annex D.24 states the arithmetic for the floating case outright: <c>PIC LLLL9,88 EDITING "L" FOR
     /// NEGATIVE IS "DEBIT "</c> "would result in an item size of 13 characters: 6 for the first 'L', 3 for the
     /// next three, and 4 for the numbers". A bare occurrence count would give
-    /// <c>PIC NNTNN EDITING "T" IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
+    /// <c>PIC NNTNN EDITING T IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
     private static int EditingPositions(string expanded, IReadOnlyList<CobolEdit.EditRule>? rules)
     {
         // Every rule here is ONE kind: a letter holding both a floating string and a fixed occurrence has been
@@ -1095,8 +1125,8 @@ public static class PictureAnalyzer
             // same walk, because they are one rule: a national subject (USAGE IS NATIONAL, or an 'N' in
             // character-string-1) takes NATIONAL literals and every other subject takes ALPHANUMERIC ones. Both
             // halves were unenforced while national-edited could not be defined at all: the
-            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING "T"
-            // IS ":"` and `PIC XXTXX EDITING "T" IS N":"` each bound silently.
+            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING T
+            // IS ":"` and `PIC XXTXX EDITING T IS N":"` each bound silently.
             // A figurative operand takes the subject's class here (§2023:8.3.3.6.4 GR1), before either sentence is asked.
             EditLiteral? simpleLit = ph.Simple?.InContext(nationalSubject);
             EditLiteral? negLitSpec = ph.Neg?.InContext(nationalSubject);
@@ -1242,7 +1272,9 @@ public static class PictureAnalyzer
         switch (keyword?.ToUpperInvariant().Replace("COMPUTATIONAL", "COMP"))
         {
             case null or "DISPLAY": return Usage.Display;
-            case "COMP" or "COMP-4" or "BINARY": return Usage.Binary;
+            // COMPUTATIONAL (COMP, §2023:13.18.60.3 SR6) is its own usage; BINARY and the vendor COMP-4 are BINARY.
+            case "COMP": return Usage.Computational;
+            case "COMP-4" or "BINARY": return Usage.Binary;
             case "COMP-3" or "PACKED-DECIMAL": return Usage.Packed;
             case "COMP-5": return Usage.Comp5;
             case "COMP-1": return Usage.Float;
@@ -1263,12 +1295,12 @@ public static class PictureAnalyzer
             case "POINTER":
                 return Usage.Pointer;
             // USAGE PROGRAM-POINTER — LIVE (P10 Step 7): the introduction gate (0900 below 2002) fires from
-            // UsageConstructId; the caller synthesizes PicInfo.ProgramPointerItem (PICTURE-less, the
+            // DataDescriptionGates.Of; the caller synthesizes PicInfo.ProgramPointerItem (PICTURE-less, the
             // PointerItem pattern). The restricted TO-prototype form stages loud at the BindEntry site.
             case "PROGRAM-POINTER":
                 return Usage.ProgramPointer;
             // USAGE FUNCTION-POINTER: the introduction gate (0900 below 2014)
-            // fires from UsageConstructId; the caller synthesizes PicInfo.FunctionPointerItem with the MANDATORY
+            // fires from DataDescriptionGates.Of; the caller synthesizes PicInfo.FunctionPointerItem with the MANDATORY
             // TO function-prototype-name operand (PICTURE-less, the ProgramPointerItem pattern). Refusing it here
             // with the 0899 staged-loud band would leave the entry with no PicInfo at all, and
             // `01 FP USAGE FUNCTION-POINTER TO FPROTO.` would draw a COBOL0881 "a PICTURE clause shall be
@@ -1305,7 +1337,7 @@ public static class PictureAnalyzer
                 return Usage.FloatExtended;
             // The COBOL-2014 IEEE-754 interchange float family (§2023:13.18.60.4 GR14-18). binary32/64 map EXACTLY to
             // native float/double (the pinned ISO/IEC 60559:2020 formats are conforming) — LIVE (P12 wave 3). The
-            // introduction gate (0900 below 2014) fires from UsageConstructId.
+            // introduction gate (0900 below 2014) fires from DataDescriptionGates.Of.
             case "FLOAT-BINARY-32":
                 return Usage.FloatBinary32;
             case "FLOAT-BINARY-64":
@@ -1361,6 +1393,11 @@ public static class PictureAnalyzer
         // SR13: under DECIMAL-POINT IS COMMA the COMMA is "the symbol period" of SR12 b (the point, once) and the
         // period is the grouping insertion symbol; the runtime renderer already swaps them
         // (CobolEdit.FloatMask.Parse commaMode), so this is the compile-time half of the same rule.
+        // ⛔ THE GATE FIRST AND ALONE (kb/Work PB7430). Below COBOL-2002 the floating-point form is no PICTURE of the
+        // edition — §1985:VI.5.9.3 SR2's symbols have no E — so none of its rules is asked: the description is refused
+        // by its introduction gate (COBOL0900, pic-external-float-2002), which reads the gate this profile names.
+        if (edition.GateRefuses(Constructs.PicExternalFloat2002))
+            return PicInfo.RefusedByGate(expanded.Length, Constructs.PicExternalFloat2002);
         char point = PictureComposition.DecimalSeparator(decimalPointIsComma);
         char grouping = PictureComposition.GroupingSeparator(decimalPointIsComma);
         void Bad(string why) => edition.Error(DiagnosticCatalog.PictureFloatEdited,
@@ -1389,14 +1426,11 @@ public static class PictureAnalyzer
                 + "editing (ISO §2023:13.18.40.5 Table 7: \"None for the exponent part\")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // ⛔ The bounds are one register row: four exponent digits and 36 significand digits from COBOL-2014, three and 31 at 2002.
-        // Below COBOL-2002 the form itself is the construct gate's refusal (COBOL0900, pic-external-float-2002, raised by VersionConformancePass from
-        // PicInfo.IsFloatEdited), which a bound's error here would hide: no bound is measured there, so the message's text and its
-        // count come from the one register row below, never from the gate's availability.
+        // ⛔ The bounds are one register row: four exponent digits and 36 significand digits from COBOL-2014, three and 31 at 2002
+        // (below 2002 the gate refused the form above).
         bool wideBounds = DialectBehaviors.IsActive(DialectBehavior.FloatEditedPictureWideBounds, edition.DialectLevel);
-        bool constructGated = !ConstructRegistry.IsAvailable(edition.Edition, Constructs.PicExternalFloat2002);
         int maxExponent = wideBounds ? 4 : 3;
-        if (exp.Length < 2 || exp[0] != '+' || exp[1..].Any(c => c != '9') || (!constructGated && exp.Length - 1 > maxExponent))
+        if (exp.Length < 2 || exp[0] != '+' || exp[1..].Any(c => c != '9') || exp.Length - 1 > maxExponent)
         {
             Bad($"the exponent shall be '+' and 1 to {maxExponent} nines (+9, +99, +999 or +9(n)) ("
                 + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.3 GR12", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12") + ")");
@@ -1445,7 +1479,7 @@ public static class PictureAnalyzer
         int exponentDigits = exp.Length - 1;
         int maxSignificand = wideBounds ? 36 : 31;
         int countedDigits = wideBounds ? digits : digits + exponentDigits;
-        if (digits < 1 || (!constructGated && countedDigits > maxSignificand))
+        if (digits < 1 || countedDigits > maxSignificand)
         {
             // 2002 counts both parts, so the message names the sum of its parts; from 2014 only the significand counts.
             string counted = edition.Edition.Cite(
@@ -1460,7 +1494,9 @@ public static class PictureAnalyzer
         // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. Carrying an SR12 half of
         // its own here — a hand-written staging of the national form — and NOTHING else would let
         // a floating-point edited picture under USAGE BINARY/COMP/PACKED slip past SR3 entirely.
-        usage = ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where);
+        if (ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where) is not { } floatEditedUsage)
+            return PicInfo.Recovery(expanded.Length);
+        usage = floatEditedUsage;
         // GR4 through the ONE count. The loop above has already refused 'S', 'V' and 'P' in the
         // significand and the exponent is '+' and '9's, so nothing is excluded here — asking the one function is
         // what keeps that agreement from becoming a fourth reading of GR4 that nobody re-derives.
@@ -1558,8 +1594,9 @@ public static class PictureAnalyzer
         // GR1 admits USAGE NATIONAL for format 2 (each position a national character position) and SR12 admits a
         // numeric-edited picture, so there is ONE national posture, never a locale-specific fork. A hand-written
         // SR12 staging alone here would leave SR3 unasked of a format-2 picture.
-        usage = ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where);
-        return new PicInfo(PicCategory.NumericEdited, usage, Length: locale2.Size, Digits: digits,
+        if (ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where) is not { } localeUsage)
+            return PicInfo.Recovery(locale2.Size);
+        return new PicInfo(PicCategory.NumericEdited, localeUsage, Length: locale2.Size, Digits: digits,
             Scale: digitsRight, Signed: plus > 0)
         { DigitPositions = digits, LocaleEdit = locale2 with { Picture = canonical } };
     }

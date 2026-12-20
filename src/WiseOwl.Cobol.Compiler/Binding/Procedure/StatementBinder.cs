@@ -495,9 +495,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // X3.23-1985 USE FOR DEBUGGING syntax rule 11 — asked HERE, of every statement, because this is the one funnel and
         // BoundReferences reads the statement's OWN references (a nested statement is asked at its own position).
         if (!_inDebuggingSection && Ctx.Table.HasDebugRegisters && ReferencesDebugItem(core, marks.PreOps, identificationMark))
-            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection,
-                "the statement references the DEBUG-ITEM special register or one of its members outside a debugging section; "
-                + "X3.23-1985 USE FOR DEBUGGING syntax rule 11 restricts references to DEBUG-ITEM to references from within a debugging section");
+            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
         bool drewError = data.Edition.ErrorsRecorded != errorMark;
         // ⛔ A STATEMENT AN EXPANSION OWNS: a site of this statement met a question only an expansion of
         // the parameterized definition being bound as itself can answer (EditionContext.NoteExpansionDeferred). Its own
@@ -540,9 +538,18 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // compile fails anyway, and announcing a gap in WiseOwl COBOL on top of it (`INSPECT A(1) …` on a non-table
         // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
+        {
             data.Edition.Warning(DiagnosticCatalog.StatementNotImplemented,
                 $"{gap} — not implemented; reaching this statement aborts the run unit "
                 + "(DESIGN §1.4)");
+            // ⛔ AND THE STATEMENT IS THE DEFERRAL, so what the warning says is what runs. An unbuilt OPERAND leaves an
+            // error node inside the verb's bound node, and a verb emitter has no character image, place or value for it:
+            // lowering the verb crashed the compiler (kb/Work PB7370, INSPECT … FOR ALL LINAGE-COUNTER). The statement
+            // is replaced HERE, once, by the statement-level deferral the emitter renders as the run-time refusal, so no
+            // verb emitter has to know about unbuilt operands.
+            if (core is not BoundUnsupported)
+                core = new BoundUnsupported(gap) { At = core.At, DebugLine = core.DebugLine };
+        }
         // ⛔ THROUGH Rewrap, NOT AROUND: a multi-operand CLOSE/FREE/INITIALIZE/INITIATE/OPEN/TERMINATE/VALIDATE
         // binds to a BoundImplicitSeries — N separate statements per the seven identically-worded general rules
         // (ISO §2023:14.9.20.4 GR3 and siblings) — and EcWrap distributes the checked wrapper over its members to give
@@ -889,7 +896,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// own: a facility statement below its introduction (<see cref="BindIntroducedAt"/>; a not-yet-introduced construct is an error on both axes),
     /// ENTER from its removal (<see cref="BindEnter"/>; a removed construct only warns under <c>--permissive</c>, where the binder still refuses it)
     /// and the message-tag operand screen (<see cref="NamesGatedMessageTag(Core.StatementContext)"/>).</summary>
-    private bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Ctx.Edition.Edition, construct) is not null;
+    private bool GateRefuses(string construct) => Ctx.Edition.GateRefuses(construct);
 
     /// <summary>COMMIT / ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36): §2023:14.9.7.3/§2023:14.9.36.3 SR1 rejects the
     /// statement in a RECURSIVE source element at bind (a function and a method are ALWAYS recursive, §2023:8.6.6), and the

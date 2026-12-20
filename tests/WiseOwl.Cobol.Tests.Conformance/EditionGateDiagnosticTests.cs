@@ -207,7 +207,8 @@ public sealed class EditionGateDiagnosticTests
                 STOP RUN.
             """, 85);
         Assert.NotEmpty(errors);
-        EditionHarness.AssertHasDiagnostic(errors, "not an ISO/IEC 1989 construct");
+        EditionHarness.AssertHasDiagnostic(errors, "COBOL0313");
+        EditionHarness.AssertHasDiagnostic(errors, "statements of other compilers that ISO/IEC 1989 does not define");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0900");
     }
 

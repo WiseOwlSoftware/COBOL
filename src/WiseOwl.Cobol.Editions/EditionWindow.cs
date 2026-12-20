@@ -13,8 +13,10 @@ namespace WiseOwl.Cobol.Editions;
 /// </summary>
 /// <param name="IntroducedIn">The first edition that has the element (85/2002/2014/2023).</param>
 /// <param name="RemovedIn">The first edition that removed it (null: never).</param>
-/// <param name="ObsoleteIn">The first edition that marks it obsolete or archaic (null: never).</param>
-public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = null, int? ObsoleteIn = null)
+/// <param name="ObsoleteIn">The first edition whose obsolete list names it (null: never).</param>
+/// <param name="ArchaicIn">The first edition whose archaic list names it (null: never). An element on both lists in turn
+/// (archaic in one edition, obsolete in a later one) is obsolete from <paramref name="ObsoleteIn"/> on.</param>
+public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = null, int? ObsoleteIn = null, int? ArchaicIn = null)
 {
     /// <summary>The availability verdict at <paramref name="edition"/> (the year as <c>--std</c> spells it).</summary>
     public ConstructAvailability StatusAt(int edition)
@@ -22,6 +24,7 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
         if (edition < IntroducedIn) return ConstructAvailability.NotYetIntroduced;
         if (RemovedIn is { } r && edition >= r) return ConstructAvailability.Removed;
         if (ObsoleteIn is { } o && edition >= o) return ConstructAvailability.Obsolete;
+        if (ArchaicIn is { } a && edition >= a) return ConstructAvailability.Archaic;
         return ConstructAvailability.Available;
     }
 
@@ -30,7 +33,7 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
     /// COBOL is required to support obsolete language elements"), so <see cref="ConstructAvailability.Obsolete"/> is in force:
     /// the ONE spelling of that rule for every site that branches on the edition fact.</summary>
     public bool IsInForceAt(int edition) =>
-        StatusAt(edition) is ConstructAvailability.Available or ConstructAvailability.Obsolete;
+        StatusAt(edition) is ConstructAvailability.Available or ConstructAvailability.Obsolete or ConstructAvailability.Archaic;
 
     /// <summary>⛔ THE ONE REPORT VERDICT of a windowed element at <paramref name="edition"/>, or null when it is in force and
     /// unflagged: the availability, the severity <see cref="EditionSeverityPolicy"/> dictates for it (a removed element is an
@@ -48,6 +51,7 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
             ConstructAvailability.NotYetIntroduced => (codes.NotYetIntroduced, (EditionFlag?)null),
             ConstructAvailability.Removed => (codes.Removed, new EditionFlag(EditionFlagKind.Removed, construct, display, RemovedIn!.Value)),
             ConstructAvailability.Obsolete => (EditionCodes.ObsoleteFlag, new EditionFlag(EditionFlagKind.Obsolete, construct, display, ObsoleteIn!.Value)),
+            ConstructAvailability.Archaic => (EditionCodes.ObsoleteFlag, new EditionFlag(EditionFlagKind.Archaic, construct, display, ArchaicIn!.Value)),
             _ => throw new ArgumentOutOfRangeException(nameof(edition), availability, "an availability with no code"),
         };
         return new EditionVerdict(availability, EditionSeverityPolicy.For(availability, edition), code, flag);

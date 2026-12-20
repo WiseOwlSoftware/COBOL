@@ -460,51 +460,8 @@ internal sealed class VersionConformancePass
     private void GateDataItem(DataItem item, string where)
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
-        string? id = item.Pic?.ConstructId() ?? UsageConstructId(item);
+        string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
         if (id is { } gate) Check(gate, where);
-    }
-
-    /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
-    /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
-    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DescriptionInheritance.UsageInheritanceWalk</c>), leaving only the
-    /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>Carrier</c>) carries the identity for the
-    /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> Carrier with COMP-2.</summary>
-    private static string? UsageConstructId(DataItem item)
-    {
-        var cat = item.Pic?.Category;
-        var pu = item.Pic?.Usage;
-        var ou = item.OwnUsage;
-        return
-            // ⛔ The RESOLVED usage is read beside the written keyword, exactly as every arm below does: a
-            // national-form numeric / numeric-edited / boolean item (§2023:13.18.60.3 SR12)
-            // is category-neutral, so only Pic.Usage names it — and the §2023:13.18.60.4 GR1 INHERITED
-            // spelling (`01 G USAGE NATIONAL. 05 L PIC 9(3).`) leaves the leaf no OwnUsage at all.
-            cat is PicCategory.National || pu is Usage.National || ou is Usage.National ? Constructs.NationalData2002
-            : cat is PicCategory.Boolean || ou is Usage.Bit ? Constructs.BooleanData2002
-            : pu is Usage.Pointer || ou is Usage.Pointer ? Constructs.UsagePointer2002
-            : cat is PicCategory.ProgramPointer || pu is Usage.ProgramPointer || ou is Usage.ProgramPointer
-                ? Constructs.UsageProgramPointer2002
-            : cat is PicCategory.FunctionPointer || pu is Usage.FunctionPointer || ou is Usage.FunctionPointer
-                ? Constructs.UsageFunctionPointer2014   // LIVE — the 0900 introduction gate below 2014, the ProgramPointer2002 shape
-            : cat is PicCategory.ObjectReference || pu is Usage.ObjectReference || ou is Usage.ObjectReference
-                ? Constructs.UsageObjectReference2002
-            // USAGE MESSAGE-TAG — a 2023 introduction (§2023:8.9; Annex E.2 item 25): below 2023 the word is a user-defined
-            // word and THIS gate is the whole edition answer. The WRITTEN keyword is read beside the
-            // category, as every arm above does.
-            : cat is PicCategory.MessageTag || pu is Usage.MessageTag || ou is Usage.MessageTag ? Constructs.UsageMessageTag2023
-            : pu is { } fixedPu && UsageFamilies.IsFixedWidthBinary(fixedPu)
-              || ou is { } fixedOu && UsageFamilies.IsFixedWidthBinary(fixedOu)
-                ? Constructs.UsageBinaryCharFamily2002
-            : pu is Usage.FloatShort || ou is Usage.FloatShort ? Constructs.UsageFloatShort2002
-            : pu is Usage.FloatLong || ou is Usage.FloatLong ? Constructs.UsageFloatLong2002
-            : pu is Usage.FloatExtended || ou is Usage.FloatExtended ? Constructs.UsageFloatExtended2002
-            // The 2014 IEEE interchange floats binary32/64 (LIVE) — the 0900 introduction gate below 2014. The
-            // FLOAT-BINARY-128 / FLOAT-DECIMAL-16/34 non-support forms have no construct row: their operative
-            // diagnostic is COBOL1564 (processor-dependent non-support, Annex A.3), fired by ParseUsage at every
-            // edition, so a redundant 0900 introduction gate below 2014 would only add noise.
-            : pu is Usage.FloatBinary32 || ou is Usage.FloatBinary32 ? Constructs.UsageFloatBinary322014
-            : pu is Usage.FloatBinary64 || ou is Usage.FloatBinary64 ? Constructs.UsageFloatBinary642014
-            : null;
     }
 
     /// <summary>
@@ -3524,14 +3481,17 @@ internal sealed class VersionConformancePass
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
-            // Under WITH DEBUGGING MODE a DEBUG-* occurrence is the X3.23-1985 REGISTER (DEBUG-ITEM family), not a
-            // user-defined word — a legal '85 reference to the now-modeled debug facility (VCR Table 7 row 7.17;
-            // the switch-ABSENT case never gets here — comment treatment skips the section body). The binder
-            // resolves it to a DebugRegisterPlace, so ACCEPT it here (no §2023:8.9 violation, no not-implemented note).
+            // A DEBUG-* occurrence INSIDE A STATEMENT is a reference to the X3.23-1985 DEBUG-ITEM REGISTER family, never a
+            // user-defined word (§1985:XV.1.3.2: "The names of the subordinate data items in DEBUG-ITEM are also reserved
+            // words"; VCR Table 7 row 7.17). The binder rules on every such reference: inside a debugging section under WITH
+            // DEBUGGING MODE it resolves to a DebugRegisterPlace; anywhere else it is §1985:XV.3.2.3 SR11's violation, reported
+            // once as COBOL6442 (NameResolution, StatementBinder). Without the mode a debugging section's body is a comment
+            // and never gets here. Flagging it here as well told the user a reserved word was misused as a user-defined word,
+            // beside the binder's report (kb/Work PB7396).
             // ⛔ ONLY AS A REFERENCE: a DECLARATION (`02 DEBUG-NAME PIC X.`) has no enclosing statement and keeps the
             // funnel, because DEBUG-NAME and its family are reserved at COBOL-85: the register
             // exempts the reference, never a user-defined word of the same spelling.
-            if (_debuggingModeDeclared && word.StartsWith("DEBUG-", StringComparison.Ordinal))
+            if (word.StartsWith("DEBUG-", StringComparison.Ordinal))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);

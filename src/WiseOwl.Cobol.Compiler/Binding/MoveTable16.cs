@@ -17,14 +17,18 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ("Alphanumeric-edited, Alphanumeric" and "National, National-edited"), which is why only the ROWS read this.</param>
 /// <param name="IsNonInteger">A numeric operand with digits right of the decimal point — Table 16 splits the
 /// numeric ROW into Integer and Noninteger and they differ in three columns.</param>
+/// <param name="IsRefused">The operand is an item whose description was already refused (<see cref="PicInfo.IsRecovery"/>),
+/// or a literal its edition gate refused (<see cref="BoundStringLiteral.IsRefused"/>): its <paramref name="Category"/> is not
+/// a category the program's edition gives it, so it is no heading of the table and no MOVE involving it is refused by
+/// Table 16 (kb/Work PB7360, PB7431).</param>
 public readonly record struct Table16Operand(
-    PicCategory Category, bool IsAlphabetic = false, bool IsEdited = false, bool IsNonInteger = false)
+    PicCategory Category, bool IsAlphabetic = false, bool IsEdited = false, bool IsNonInteger = false, bool IsRefused = false)
 {
     /// <summary>⛔ THE ONE MAPPING of these axes to the table's printed headings (<see cref="Table16Category"/>), which
     /// the ONE table reads (<see cref="MoveValidity.Table16Refusal"/>, in the runtime because §2023:9.3.6 match rule 7 asks
     /// it at run time too). The alphabetic rider wins over an edit mask (a PIC A item is Table 16's
-    /// Alphabetic row and column whatever else it carries); a group and every class SR1 governs are no heading.</summary>
-    public Table16Category Heading => Category switch
+    /// Alphabetic row and column whatever else it carries); a group, every class SR1 governs and a refused description (<see cref="IsRefused"/>) are no heading.</summary>
+    public Table16Category Heading => IsRefused ? Table16Category.None : Category switch
     {
         PicCategory.Alphanumeric => IsAlphabetic ? Table16Category.Alphabetic
             : IsEdited ? Table16Category.AlphanumericEdited : Table16Category.Alphanumeric,
@@ -46,7 +50,7 @@ public readonly record struct Table16Operand(
     /// <c>MoveTable16.NumericSenderRefusal</c>).</summary>
     public static Table16Operand Of(PicInfo p) =>
         new(p.Category, p.IsAlphabetic, p.EditMask is not null || p.LocaleEdit is not null,
-            p.Category is PicCategory.Numeric && (p.IsFloat || p.Scale > 0));
+            p.Category is PicCategory.Numeric && (p.IsFloat || p.Scale > 0), IsRefused: p.IsRecovery);
 
     /// <summary>The Table-16 position of a PLACE — the entry every MOVE/INVOKE crossing must use, because a
     /// REFERENCE-MODIFIED view carries only PART of the inner item's finer flags: §2023:8.4.3.3.4
@@ -176,8 +180,8 @@ public static class MoveTable16
     ///.</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
-        BoundStringLiteral sl => new Table16Operand(sl.Category),
-        BoundAllLiteral al => new Table16Operand(al.Category),
+        BoundStringLiteral sl => new Table16Operand(sl.Category, IsRefused: sl.IsRefused),
+        BoundAllLiteral al => new Table16Operand(al.Category, IsRefused: al.IsRefused),
         BoundFieldOperand f when f.Place.DenotedItem is not null && f.Place.Item.OperandPic is null =>
             new Table16Operand(PicCategory.Group),   // GR4 — an ALPHANUMERIC group moves without conversion (D20)
         BoundFieldOperand f => Table16Operand.Of(f.Place),

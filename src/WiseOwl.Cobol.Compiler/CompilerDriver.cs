@@ -316,43 +316,46 @@ public static class CompilerDriver
         // or not-yet-introduced construct may have no emit path at all (exit criterion 9: no codegen on an
         // errored tree). parsed.Directives carries the >>TURN directive events (ISO §2023:7.3.25) that build the
         // group's compile-time TurnState (deep-dive D10).
-        var edition = new Binding.EditionContext(options.Edition.Year, options.Edition.Permissive)
-        {
-            // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
-            // EXCEPTION-LOCATION) name the file and line the USER edits, through the frontend's origin map.
-            LineMap = parsed.LineMap,
-            SourceFile = options.SourcePath,
-            // The COBOL-85 area-placement rules read where each token begins its fixed-form line.
-            Areas = parsed.Areas,
-            // Below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of the program.
-            CopyNames = parsed.CopyNames,
-            // kb/Work PB803: the compilation's over-punch convention travels to the emitter on the SAME
-            // per-compilation object the edition does (DataBinder.Edition → EmitContext.SignEncoding), so every
-            // NumProfile and every signed class condition this compile emits states one convention.
-            SignEncoding = options.SignEncoding,
-            // The form DISPLAY gives a numeric operand rides the same per-compilation object, and is
-            // read by the DISPLAY emitter alone (EmitContext.NumericDisplay).
-            NumericDisplay = options.NumericDisplay,
-            // The §2023:4.2.10 warning mechanism rides the same per-compilation object, and is read by
-            // EditionContext.Extension alone.
-            FlagExtensions = options.FlagExtensions,
-            // --suppress rides the same object, and is asked by the one way a warning is kept.
-            Suppression = suppression,
-            // The §2023:4.2.2 conformance-checking suboption rides the same object, and is read by the
-            // conformance checks alone (EditionContext.ConformanceChecking).
-            ConformanceChecking = options.ConformanceChecking,
-            // --repository-update rides the same per-compilation object to the binder, which writes each
-            // published unit's record at the end of the bind. A check-only compile writes no module, so it publishes nothing.
-            RepositoryUpdate = options.RepositoryUpdate && !options.CheckOnly,
-            // --repository-definitions rides with it: whether a published class carries its definition (RepositoryPublication).
-            RepositoryDefinitions = options.RepositoryDefinitions,
-            // The screens of the bind skip a word or literal the client wrote into this expansion's text.
-            ClientWritten = options.ClientWritten,
-            // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
-            RecordsSymbols = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
-            RecordsNames = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
-            RecordsReferences = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsReferences(listing.Request),
-        };
+        // The edition sink of a bind: the program's own, and a CHECK sink for a bind whose only output is its diagnostics (the other
+        // reading of the debugging lines, OtherDebuggingReadingCheck), which publishes nothing and records nothing for a listing.
+        Binding.EditionContext NewEdition(bool check) => new(options.Edition.Year, options.Edition.Permissive)
+            {
+                // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
+                // EXCEPTION-LOCATION) name the file and line the USER edits, through the frontend's origin map.
+                LineMap = parsed.LineMap,
+                SourceFile = options.SourcePath,
+                // The COBOL-85 area-placement rules read where each token begins its fixed-form line.
+                Areas = parsed.Areas,
+                // Below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of the program.
+                CopyNames = parsed.CopyNames,
+                // kb/Work PB803: the compilation's over-punch convention travels to the emitter on the SAME
+                // per-compilation object the edition does (DataBinder.Edition → EmitContext.SignEncoding), so every
+                // NumProfile and every signed class condition this compile emits states one convention.
+                SignEncoding = options.SignEncoding,
+                // The form DISPLAY gives a numeric operand rides the same per-compilation object, and is
+                // read by the DISPLAY emitter alone (EmitContext.NumericDisplay).
+                NumericDisplay = options.NumericDisplay,
+                // The §2023:4.2.10 warning mechanism rides the same per-compilation object, and is read by
+                // EditionContext.Extension alone.
+                FlagExtensions = options.FlagExtensions,
+                // --suppress rides the same object, and is asked by the one way a warning is kept.
+                Suppression = suppression,
+                // The §2023:4.2.2 conformance-checking suboption rides the same object, and is read by the
+                // conformance checks alone (EditionContext.ConformanceChecking).
+                ConformanceChecking = options.ConformanceChecking,
+                // --repository-update rides the same per-compilation object to the binder, which writes each
+                // published unit's record at the end of the bind. A check-only compile writes no module, so it publishes nothing.
+                RepositoryUpdate = options.RepositoryUpdate && !options.CheckOnly && !check,
+                // --repository-definitions rides with it: whether a published class carries its definition (RepositoryPublication).
+                RepositoryDefinitions = options.RepositoryDefinitions,
+                // The screens of the bind skip a word or literal the client wrote into this expansion's text.
+                ClientWritten = options.ClientWritten,
+                // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
+                RecordsSymbols = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
+                RecordsNames = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
+                RecordsReferences = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsReferences(listing.Request),
+            };
+        var edition = NewEdition(check: false);
         // ⛔ The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged HERE, on the directive stage's map
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse
         // errors instead of losing it behind them. A directive that fails SR3/SR4 on a program that parses
@@ -378,6 +381,9 @@ public static class CompilerDriver
             var binder = new Binding.BinderDriver();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
             bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
+            // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound
+            // check-only (a COBOL-85 program with debugging lines only).
+            OtherDebuggingReadingCheck.Run(parsed, edition, () => NewEdition(check: true), repository, options.SourcePath);
             // The finished symbol table, when the bind accepted the program (DESIGN-listing.md section 4.3: a refused program has none).
             if (binder.Symbols is { } symbols && !edition.HasErrors) listing?.DepositSymbols(symbols);
         }

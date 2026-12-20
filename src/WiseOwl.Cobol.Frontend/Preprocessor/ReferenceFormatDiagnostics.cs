@@ -309,15 +309,19 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             At(file, line, FixedFormLine.IndicatorColumn), default);
     }
 
-    /// <summary>A continuation that SPLICES a COBOL word across lines — REMOVED at 2023
-    /// (Annex E.2 item 1 bullet 2; VCR row 2; registry row <c>fixed-form-word-continuation-removed-2023</c>, whose verdict gives
-    /// the severity, the code and the edition flag). Pre-removal join semantics are preserved either way.</summary>
+    /// <summary>A continuation that SPLICES a COBOL word across lines — ARCHAIC at 2002 and 2014 ("Continuation of COBOL
+    /// words", §2002:G.1 item 1, §2014:F.1 item 1) and REMOVED at 2023 (Annex E.2 item 1 bullet 2; VCR row 2); registry row
+    /// <c>fixed-form-word-continuation-removed-2023</c>, whose verdict gives the severity, the code and the edition flag.
+    /// Pre-removal join semantics are preserved either way.</summary>
     public void OnWordContinuation(string file, int line)
     {
         if (_wordFlagged || ConstructRegistry.VerdictAt(Edition, Constructs.FixedFormWordContinuationRemoved2023) is not { } verdict) return;
         _wordFlagged = true;
-        diagnostics.Report(verdict, "continuation of a COBOL word in fixed-form reference format was removed in "
-            + "COBOL-2023 (Annex E.2 item 1 bullet 2) — first use at line " + line, At(file, line, FixedFormLine.IndicatorColumn), default);
+        string standing = verdict.Availability == ConstructAvailability.Removed
+            ? "was removed in COBOL-2023 (Annex E.2 item 1 bullet 2)"
+            : "is archaic (§2002:G.1 item 1; §2014:F.1 item 1) and removed in COBOL-2023";
+        diagnostics.Report(verdict, $"continuation of a COBOL word in fixed-form reference format {standing} — first use at line "
+            + line, At(file, line, FixedFormLine.IndicatorColumn), default);
     }
 
     /// <summary>

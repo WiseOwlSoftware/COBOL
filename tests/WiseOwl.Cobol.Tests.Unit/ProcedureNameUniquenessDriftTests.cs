@@ -86,6 +86,26 @@ public sealed class ProcedureNameUniquenessDriftTests
         Assert.Empty(errors);
     }
 
+    /// <summary>kb/Work PB7372 — §2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6): "If explicitly referenced, a paragraph-name shall
+    /// not be duplicated within a section". The rule is conditioned on the reference, not on where it stands, so a reference
+    /// from ANOTHER section to a name whose every declaration lies in one section breaks SR7 (COBOL2122, "rename"), and no
+    /// qualifier repairs it: `IN TOTALS` names the section both declarations share. With one more declaration in another section
+    /// the name is the rule-1 case a qualifier resolves (COBOL2121).</summary>
+    [Theory]
+    [InlineData(85, "", "COBOL2122")]
+    [InlineData(2023, "", "COBOL2122")]
+    [InlineData(85, "        EXTRAS SECTION.\n        SHOW-TOTALS.\n            DISPLAY \"THIRD\".\n", "COBOL2121")]
+    [InlineData(2023, "        EXTRAS SECTION.\n        SHOW-TOTALS.\n            DISPLAY \"THIRD\".\n", "COBOL2121")]
+    public void AReferenceFromAnotherSectionToAnInSectionDuplicate_IsTheDuplicateRule(int edition, string more, string code)
+    {
+        string source = "        IDENTIFICATION DIVISION.\n        PROGRAM-ID. PB7372D.\n        PROCEDURE DIVISION.\n"
+            + "        MAIN-LINE SECTION.\n        START-UP.\n            PERFORM SHOW-TOTALS\n            STOP RUN.\n"
+            + "        TOTALS SECTION.\n        SHOW-TOTALS.\n            DISPLAY \"FIRST\".\n        SHOW-TOTALS.\n"
+            + "            DISPLAY \"SECOND\".\n" + more;
+        var errors = Compile("pb7372", source, edition);
+        Assert.Contains(code, Assert.Single(errors), StringComparison.Ordinal);
+    }
+
     private static List<string> Compile(string tag, string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB466_");
