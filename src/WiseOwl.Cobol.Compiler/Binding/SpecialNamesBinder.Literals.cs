@@ -34,6 +34,16 @@ public sealed partial class SpecialNamesBinder
         text = "";
         if (written is Core.CobolWordContext word)
         {
+            // SR11's FIRST half: a symbolic-character name reaches here as a word, and it is THAT rule it breaks — not
+            // "names no constant entry" (kb/Work PB7392). The literal-phrase operands ask the same question
+            // (LiteralPhraseOperand), as does a figurative written ALL symbolic-character (SpecialNamesFigurative).
+            if (IsSymbolicCharacterName(word.GetText()))
+            {
+                ReportEmpty($"{what}: {operand} shall specify neither a symbolic-character figurative constant nor a "
+                    + $"zero-length literal ({EditionInfo.Designated(SymbolicBarRule())}); '{word.GetText()}' is a "
+                    + "symbolic-character");
+                return false;
+            }
             if (_host.SpecialNamesConstant(word, ReportClass, what, operand) is not { } constant) return false;
             if (constant.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {

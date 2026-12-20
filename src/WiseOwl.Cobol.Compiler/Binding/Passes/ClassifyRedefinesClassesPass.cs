@@ -98,7 +98,14 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         {
             if (item.RedefinesTarget is null) continue;
             using var _ = binder.Edition.At(item);
-            if (item.RedefinesKind is RedefinitionKind.Clause) ScreenRedefinesClause(binder, item, item.RedefinesTarget);
+            if (item.RedefinesKind is RedefinitionKind.Clause)
+            {
+                // An entry a clause screen refuses is on the refusal ledger, so a reference to the view it heads is that
+                // one report's consequence (ReferenceResolver.ItemFailure; kb/Work PB7440).
+                int screened = binder.Edition.ErrorsRecorded;
+                ScreenRedefinesClause(binder, item, item.RedefinesTarget);
+                if (binder.Edition.ErrorsRecorded != screened) binder.Edition.NoteEntryRefusalReported(item);
+            }
             DataItem anchor = item;
             // Chase data-name-2 to the non-redefining anchor. A CHAIN (X REDEFINES Y, Y REDEFINES Z) is
             // SR7-ILLEGAL (the skeptic round corrected this comment's SR11 miscitation — SR11 is the
@@ -180,6 +187,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
                     + "it shall not be the subject of a REDEFINES");
+                binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
             }
@@ -245,10 +253,12 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                           + "(ISO/IEC 1989:2002 A.1.2.2)"
                         : "multiple level 1 entries of one FD or SD are implicit redefinitions of the same area "
                           + "(ISO §2023:13.18.33.4 GR3)";
-                    using var __ = binder.Edition.At(cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical);
+                    var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
+                    using var __ = binder.Edition.At(sharedAt);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
                         $"the record area of '{cls.Canonical.DisplayNameOrMember}' is shared — {rule} — "
                         + $"and {reject}: a shared record area of that shape is recognized but not yet implemented");
+                    binder.Edition.NoteEntryRefusalReported(sharedAt);
                 }
             }
             // The width is a member table's FULL STORAGE extent (every occurrence) — §2023:13.18.44.4 GR1: when the
@@ -327,7 +337,14 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// In the template itself it is not: the template root carries TYPEDEF, not a TYPE clause, so an unused STRONG
     /// template holding such a REDEFINES conforms. §2023:13.18.57.3 SR4 answers a different question
     /// — the subject of the TYPE entry — which is a different rule from this one;
-    /// <c>CheckStrongTypeDeclarations</c> still leaves the internal case to this screen so it is reported once.</para></summary>
+    /// <c>CheckStrongTypeDeclarations</c> still leaves the internal case to this screen so it is reported once.</para>
+    /// <para>⛔ AND THE EXTERNAL CASE IS SR4'S, NOT THIS SCREEN'S. Where the subject sits OUTSIDE data-name-2's strong
+    /// subtree (<c>01 PRICE TYPE MONEY-T. 01 PRICE-TEXT REDEFINES PRICE PIC X(7).</c> — data-name-2 is itself the TYPE
+    /// subject, so the two strong roots differ), the standard states the one restriction twice, as SR14 here and as
+    /// §2023:13.18.57.3 SR4 ("the subject of the entry shall not be implicitly or explicitly redefined in whole or in
+    /// part"). SR4 is the rule that covers every such redefinition, the implicit ones included, so
+    /// <c>CheckStrongTypeDeclarations</c> reports it once as COBOL5991 and the SR14 strong arms stand aside: one
+    /// REDEFINES, one diagnostic (kb/Work PB7390).</para></summary>
     private static string? Sr12Sr14Violation(DataItem subject, DataItem target)
     {
         if (PointerObjectClass(subject))
@@ -339,6 +356,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         if (PointerObjectClass(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
                 + "object, message-tag, or pointer (ISO §2023:13.18.44.3 SR14)";
+        if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
+            return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is a strongly-typed "
                 + "group item (ISO §2023:13.18.44.3 SR14)";

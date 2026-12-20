@@ -495,9 +495,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // X3.23-1985 USE FOR DEBUGGING syntax rule 11 — asked HERE, of every statement, because this is the one funnel and
         // BoundReferences reads the statement's OWN references (a nested statement is asked at its own position).
         if (!_inDebuggingSection && Ctx.Table.HasDebugRegisters && ReferencesDebugItem(core, marks.PreOps, identificationMark))
-            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection,
-                "the statement references the DEBUG-ITEM special register or one of its members outside a debugging section; "
-                + "X3.23-1985 USE FOR DEBUGGING syntax rule 11 restricts references to DEBUG-ITEM to references from within a debugging section");
+            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
         bool drewError = data.Edition.ErrorsRecorded != errorMark;
         // ⛔ A STATEMENT AN EXPANSION OWNS: a site of this statement met a question only an expansion of
         // the parameterized definition being bound as itself can answer (EditionContext.NoteExpansionDeferred). Its own

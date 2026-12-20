@@ -214,7 +214,8 @@ deferral of that operand, so no verb emitter meets an unbuilt operand's error no
 over one crashed lowering). ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
 `ReferenceResolver.Resolve` / `ResolveForItem` (and `ExpressionBinder.ResolveSending`) return a `RefResolution` —
 exactly one of `Place`, `Reported` (the resolver reported the rule: an undefined name, a subscript screen, something in
-a subscript position that is not a subscript — COBOL2363, a reference to a refused declaration — COBOL2364) or
+a subscript position that is not a subscript — COBOL2363; a reference to a declaration refused at its entry reports
+nothing more and answers through the refusal ledger, `EditionContext.NoteCauseReportedAtEntry`, kb/Work PB7440) or
 `Deferred` (a legal shape not built, named by one `DeferredShape` census member). The resolver puts every deferral on
 the unbuilt ledger before any caller sees it, so a caller that drops the answer cannot make it silent, and a caller
 builds its node FROM the answer (`Refusal` / `OperandError` / `ExprError` / `BoolError`; `PlaceOrReported` where the

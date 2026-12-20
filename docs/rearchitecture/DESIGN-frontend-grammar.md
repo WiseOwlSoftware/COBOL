@@ -1323,8 +1323,16 @@ reference formats, and the only place source comments are recognized. Its model:
   `HideAll` is exactly right for them.
   §1985:VI.7.3 asks the program to be syntactically correct "with or without" its debugging lines as comments, at `--std 85`
   only: `DebuggingLineSyntax.ReportBreakingTheProgram` (the lines that are source, parsed again
-  hidden: COBOL7061) and `ReportDebuggingLinesBreakingTheProgramAsSource` (the lines that are comment, `Rewrite`'s
-  `hiddenLines`, parsed again with their carriers blanked: also COBOL7061) are the two directions; each runs after a clean parse. The as-source reading runs the same token screens source text gets (`GroupParse.ReportTokenScreens`: lexer errors, the unterminated-literal screen, the PICTURE separator period and the separator rules) beside the parse, and a hidden line COBOL7060 already refused is left a comment there, so one cause draws one code.
+  hidden: COBOL7061) and `ReportBreakingTheProgramAsSource` (the lines that are comment, `Rewrite`'s
+  `hiddenLines`, parsed again with their carriers blanked: also COBOL7061) are the two directions; each runs after a clean parse.
+  **The other reading of the debugging lines goes to the binder too.** The grammar is a superset parse, so a reading can parse
+  clean and still break a syntax rule the binder enforces (`ADD 1` with no TO or GIVING, COBOL1689: kb/Work PB7393). Each
+  direction whose parse was clean returns an `OtherDebuggingReading` (the WHOLE group parsed under that reading, carrying the
+  main tree's `DebuggingModeUnits`, and the debugging lines it reads differently), and `FrontendResult.OtherDebuggingReadings`
+  hands them on. The front end references no binder: the compiler driver binds each reading check-only after the program's own
+  bind (`OtherDebuggingReadingCheck`, into a sink of its own that publishes nothing and records nothing for a listing), and an
+  error that reading draws and the program as written does not (same code, same location) is COBOL7061 on the program's sink,
+  once per reading, at the last of its lines at or before the first such error, naming that error. The as-source reading runs the same token screens source text gets (`GroupParse.ReportTokenScreens`: lexer errors, the unterminated-literal screen, the PICTURE separator period and the separator rules) beside the parse, and a hidden line COBOL7060 already refused is left a comment there, so one cause draws one code.
 - **The program-text area is always positions 8–72**, a shorter record read as space-filled to margin R
   (DOC-A.1-157), so a continued literal carries every position to margin R (§2023:6.3.5).
 - **A syntax error beside text the margin cut NAMES the cut** (COBOL5788). Text past margin R is not program
