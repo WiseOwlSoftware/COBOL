@@ -664,6 +664,20 @@ internal static class BitLayout
         return off;
     }
 
+    /// <summary>⛔ THE STORAGE AREA OF <c>RENAMES data-name-2 THROUGH data-name-3</c> IN A RECORD THAT HOLDS A BIT ITEM, in bits of
+    /// <paramref name="root"/>: from <paramref name="from"/>'s first bit to the end of <paramref name="thru"/>'s run. §2023:8.5.1.6.3 packs same-level
+    /// bit items into shared bytes, so the record's character offset walk (each bit item its own <see cref="DataItem.ByteWidth"/>) does not see where
+    /// the area begins or ends; this does. Null for a record with no bit item (whose character walk is exact) and for a layout not resolved.
+    /// §2023:13.18.45.3 SR10 requires the area to be an integral number of bytes, and §2023:13.18.45.4 GR2 makes data-name-1 the alphanumeric group
+    /// item over it.</summary>
+    public static (int StartBit, int Bits)? RenamesArea(DataItem root, DataItem from, DataItem thru)
+    {
+        if (!root.HasBitDescendant) return null;
+        int fromBit = StartBitOf(root, from), thruBit = StartBitOf(root, thru);
+        if (fromBit < 0 || thruBit < 0) return null;
+        return (fromBit, thruBit + RunBits(thru) - fromBit);
+    }
+
     /// <summary>The character positions a bit extent occupies — the ceiling, which is also the shape
     /// <b>§2023:15.50.4 RV9</b> requires ("if argument-1 does not occupy an integral number of positions, the returned
     /// value is rounded to the next larger integer value"). With rule 4 above the extent is already integral for a

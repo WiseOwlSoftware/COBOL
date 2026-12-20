@@ -1950,3 +1950,5 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! s
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
 WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords.Words(this WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind) -> string!
+WiseOwl.Cobol.Runtime.CobolArg.CurrentLength.get -> int
+WiseOwl.Cobol.Runtime.CobolArg.CurrentLength.init -> void
