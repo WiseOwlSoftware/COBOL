@@ -9,8 +9,8 @@
       *> (Annex E.3.3 item 43) as its format-1 and format-2 siblings. It did not: a report entry's VALUE operands
       *> never passed through the data-division literal funnel, so this program compiled clean at --std 85 and
       *> PRINTED the COBOL-2023 edited image ` 10.00`, while `01 X PIC ZZ9.99 VALUE 10.` was refused there
-      *> (kb/Work PB921 - the third arm of the one dispatch; the other two are format 1, already gated, and
-      *> format 3, whose gating negative is pb921-condition-name-numeric-edited-below-2023).
+      *> (kb/Work PB921 - the third arm of the one dispatch; the other is format 1, already gated. Format 3 is not
+      *> in SR6's list and takes no numeric literal at any edition: pb7278-condition-name-numeric-literal-numeric-edited).
       *>
       *> The report-writer vehicle itself is available at every edition this case is rejected at: a single-operand
       *> COLUMN with a LINE clause needs none of the COBOL-2002 multiple-COLUMN / COLUMNS-ARE spellings, so the

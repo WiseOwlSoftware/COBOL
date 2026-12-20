@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A PARENTHESIZED ITEM AT A CHARACTER POSITION OF A STRING FUNCTION RUNS UNDER <c>--permissive</c> AS THE ITEM DOES.
 /// Strict conformance refuses it: <c>(X9)</c> is "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1), whose operand
-/// must reference a numeric data item (COBOL0844), and an arithmetic expression is class numeric where TRIM and UPPER-CASE require a
-/// character class (§2023:15.96.3 AR1, §2023:15.97.3 AR1; COBOL1627). <c>--permissive</c> demotes both to warnings and coerces, and the coercion every
+/// must reference a numeric data item (COBOL0844), and an arithmetic expression is class numeric where LOWER-CASE and UPPER-CASE require a
+/// character class (§2023:15.57.3 AR1, §2023:15.97.3 AR1; COBOL1627). <c>--permissive</c> demotes both to warnings and coerces, and the coercion every
 /// other operand that holds characters gets is its own image, so the enclosed item is rendered. The binder wraps the item as a computed
 /// operand to make it an expression; the string-argument visitor reads the item back out of the wrapper, so the coercion does not reach the
 /// visitor's loud arm (which would end the program at run time with <c>NotImplementedCobolFeatureException</c>).
@@ -35,10 +35,9 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
             01 I2 PIC 9 VALUE 2.
             PROCEDURE DIVISION.
             MAIN.
-                DISPLAY "TRIM=" FUNCTION TRIM(X9) "|" FUNCTION TRIM((X9)) "|"
-                DISPLAY "TRIML=" FUNCTION TRIM(XL) "|" FUNCTION TRIM((XL)) "|"
+                DISPLAY "LOWER=" FUNCTION LOWER-CASE(X9) "|" FUNCTION LOWER-CASE((X9)) "|"
                 DISPLAY "UPPER=" FUNCTION UPPER-CASE(XL) "|" FUNCTION UPPER-CASE((XL)) "|"
-                DISPLAY "NUMERIC=" FUNCTION TRIM(I2) "|" FUNCTION TRIM((I2)) "|"
+                DISPLAY "NUMERIC=" FUNCTION LOWER-CASE(I2) "|" FUNCTION LOWER-CASE((I2)) "|"
                 STOP RUN.
             """;
         string srcPath = Path.Combine(TempDir, "pb4635perm.cob");
@@ -51,14 +50,14 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         var (ran, stdout, detail) = RunAssembly(dllPath);
         Assert.True(ran, detail);
         Assert.Equal(
-            ["TRIM=123456789|123456789|", "TRIML=abc|abc|", "UPPER= ABC | ABC |", "NUMERIC=2|2|"],
+            ["LOWER=123456789|123456789|", "UPPER= ABC | ABC |", "NUMERIC=2|2|"],
             stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
     /// <summary>
     /// ⛔ THE SHAPE RULE OF A CHARACTER-READING POSITION HAS NO <c>--permissive</c> COERCION.
     /// CONCAT's arguments are "data items or literals" (§2023:15.18.3 AR1) and BASECONVERT's argument-1 "a usage display or national data item
-    /// or literal" (§2023:15.12.3 AR1); a parenthesized item is an arithmetic expression (§2023:8.8.1.1) and a parenthesized boolean item "a boolean
+    /// or literal" (§2023:15.12.3 AR1), and TRIM's argument-1 "a data item" (§2023:15.96.3 AR1); a parenthesized item is an arithmetic expression (§2023:8.8.1.1) and a parenthesized boolean item "a boolean
     /// expression enclosed in parentheses" (§2023:8.8.2), neither of them either. The coercion <c>--permissive</c> offers an operand that holds
     /// characters is its image, and an expression has none, so the violation stays an error in the mode that demotes the class rules
     /// (FIND-STRING argument-3, an INTEGER position, reads the expression's value and keeps its coercion:
@@ -69,6 +68,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
     [InlineData("FUNCTION CONCAT(\"A\" (U2))")]
     [InlineData("FUNCTION BASECONVERT((U2) 10 16)")]
     [InlineData("FUNCTION LENGTH((BB))")]
+    [InlineData("FUNCTION TRIM((U2))")]
     public void AParenthesizedItemAtACharacterReadingPosition_IsAnErrorEvenUnderPermissive(string call)
     {
         string source = $"""
@@ -92,7 +92,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
     }
     /// <summary>
     /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT.
-    /// <c>FUNCTION TRIM (I2 + 1)</c> is refused in every strict mode (class numeric where §2023:15.96.3 AR1 requires a character class,
+    /// <c>FUNCTION LOWER-CASE (I2 + 1)</c> is refused in every strict mode (class numeric where §2023:15.57.3 AR1 requires a character class,
     /// COBOL1627); <c>--permissive</c> demotes the refusal and coerces. An expression has no characters, so its image is the value's
     /// text, the form a numeric function's returned value has at a character position (DOC-A.1-92): "3" for I2 = 2. It reached the
     /// string-argument visitor's loud arm and died at run time with <c>NotImplementedCobolFeatureException</c>. The negation and the
@@ -109,8 +109,8 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
             01 I2 PIC 9 VALUE 2.
             PROCEDURE DIVISION.
             MAIN.
-                DISPLAY "SUM=" FUNCTION TRIM(I2 + 1) "|" FUNCTION UPPER-CASE(I2 * 5) "|"
-                DISPLAY "NEG=" FUNCTION TRIM(- I2) "|" FUNCTION TRIM(I2 ** 3) "|"
+                DISPLAY "SUM=" FUNCTION LOWER-CASE(I2 + 1) "|" FUNCTION UPPER-CASE(I2 * 5) "|"
+                DISPLAY "NEG=" FUNCTION LOWER-CASE(- I2) "|" FUNCTION LOWER-CASE(I2 ** 3) "|"
                 STOP RUN.
             """;
         string srcPath = Path.Combine(TempDir, "pb4710perm.cob");
