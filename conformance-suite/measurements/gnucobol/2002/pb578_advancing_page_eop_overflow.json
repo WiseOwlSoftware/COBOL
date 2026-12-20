@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.3.14-LINAGE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:14.8.47.3 GR23"}
+{"verdict": "FAIL", "bucket": "output: 8.4.3.14-LINAGE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR23"}

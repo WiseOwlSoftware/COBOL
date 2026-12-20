@@ -3,16 +3,11 @@
       *> rules: [2002-RV-15.23-p2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: GnuCOBOL's syntax error on 'FUNCTION EXCEPTION-
-      *> STATEMENT (1:1)' is itself contrary to §2002:8.4.2.3.2 SR2, but
-      *> the expected output is not portable: with no LOCATION phrase,
-      *> EXCEPTION-STATEMENT returns 31 spaces only if 'the implementor
-      *> does not save the location information' (§2002:15.27.2 RV1),
-      *> which the implementor specifies (7.2.19.3 GR5); 15.27.2 gives
-      *> no value for the other choice. Withdraw (the ref-mod
-      *> nonconformance is witnessed by 2002-GR-14_5_12_1_5-T14_33).
+      *> §2002:15.23: "The type of the function is alphanumeric." With no
+      *> exception raised, EXCEPTION-FILE returns two alphanumeric zeros
+      *> (§2002:15.23.2 RV1a): moved to PIC X(31) it is "00" padded with
+      *> spaces, and it compares equal to the alphanumeric literal "00".
       *> §2002:15.23 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -24,20 +19,11 @@
        WORKING-STORAGE SECTION.
        01 WS-TEXT PIC X(31) VALUE ALL "Z".
        PROCEDURE DIVISION.
-           MOVE FUNCTION EXCEPTION-STATEMENT TO WS-TEXT
-           IF WS-TEXT = SPACES
-               DISPLAY "MOVED SPACES"
+           MOVE FUNCTION EXCEPTION-FILE TO WS-TEXT
+           DISPLAY "[" WS-TEXT "]"
+           IF FUNCTION EXCEPTION-FILE = "00"
+               DISPLAY "COMPARE OK"
            ELSE
-               DISPLAY "NOT SPACES"
-           END-IF
-           IF FUNCTION EXCEPTION-STATEMENT (1:1) = SPACE
-               DISPLAY "REFMOD OK"
-           ELSE
-               DISPLAY "REFMOD BAD"
-           END-IF
-           IF FUNCTION EXCEPTION-LOCATION (1:1) = SPACE
-               DISPLAY "LOCATION OK"
-           ELSE
-               DISPLAY "LOCATION BAD"
+               DISPLAY "COMPARE BAD"
            END-IF
            STOP RUN.

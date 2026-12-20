@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.33.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.33.2 SR8 - "The NEXT PAGE phrase may appear only
       *> in the description of a body group or a report footing".
@@ -24,33 +23,25 @@
       *>    absolute LINE with NEXT PAGE -> "the first line is
       *>    printed beginning on a new page" (GR5 a)): page 4 line 3
       *>    "R1".
-      *> The printed values are fixed by VALUE and by SOURCE WS-N,
-      *> never by PAGE-COUNTER or LINE-COUNTER: §2002:13.16.51.3 GR3
-      *> puts the implicit SOURCE MOVE only "before the associated
-      *> report line is printed", unordered against the page fit
-      *> test and the LINE-COUNTER update, so a counter's printed
-      *> value is not fixed by the 2002 text. The page positions are
-      *> pinned by the line numbering and PAGE markers below.
-      *> The read-back numbers each physical line of each page and
-      *> shows each form feed as a PAGE marker. Fails if any NEXT
-      *> PAGE is refused, ignored, or advances on the first group.
+      *> The report file is not read back (its record structure is the
+      *> implementor's, §2002:13.3.4.3 GR4): after each GENERATE and the
+      *> TERMINATE the program shows PAGE-COUNTER and LINE-COUNTER, the
+      *> line counter naming the last line printed (§2002:8.4.2.14.3):
+      *>   G1 P2 L4, G2 P3 L4, T P4 L3.
+      *> Fails if any NEXT PAGE is refused, ignored, or advances on the
+      *> first group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2LIN01.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "g2lin01.txt".
-           SELECT CHK ASSIGN TO "g2lin01.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  PRT REPORT IS R-L.
-       FD  CHK.
-       01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
-       01  WS-EOF  PIC X     VALUE "N".
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LN   PIC 99    VALUE 0.
-       01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-PC   PIC Z.
+       01  WS-LC   PIC Z.
        01  WS-N    PIC 9     VALUE 0.
        REPORT SECTION.
        RD  R-L CONTROL IS FINAL
@@ -74,40 +65,17 @@
            INITIATE R-L
            MOVE 1 TO WS-N
            GENERATE DE-N
+           MOVE PAGE-COUNTER TO WS-PC
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "G1 P" WS-PC " L" WS-LC
            MOVE 2 TO WS-N
            GENERATE DE-N
+           MOVE PAGE-COUNTER TO WS-PC
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "G2 P" WS-PC " L" WS-LC
            TERMINATE R-L
+           MOVE PAGE-COUNTER TO WS-PC
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "T P" WS-PC " L" WS-LC
            CLOSE PRT
-           OPEN INPUT CHK
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM
-           CLOSE CHK
-           IF WS-I > 0
-               PERFORM SHOW-LINE
-           END-IF
            STOP RUN.
-       TAKE-BYTE.
-           EVALUATE TRUE
-               WHEN CHK-REC = X"0A"
-                   PERFORM SHOW-LINE
-               WHEN CHK-REC = X"0C"
-                   IF WS-I > 0
-                       PERFORM SHOW-LINE
-                   END-IF
-                   DISPLAY "---- PAGE ----"
-                   MOVE 0 TO WS-LN
-               WHEN CHK-REC = X"0D"
-                   CONTINUE
-               WHEN OTHER
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE (WS-I:1)
-           END-EVALUATE.
-       SHOW-LINE.
-           ADD 1 TO WS-LN
-           DISPLAY "LINE " WS-LN " [" WS-LINE (1:4) "]"
-           MOVE SPACES TO WS-LINE
-           MOVE 0 TO WS-I.

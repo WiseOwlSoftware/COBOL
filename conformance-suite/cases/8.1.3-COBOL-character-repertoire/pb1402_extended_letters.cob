@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: an Annex C character is an extended letter only "if it exists in the
+      *>   implementor-defined compile-time coded character set" (§2002:8.1.2.1 GR4a). The
+      *>   basic-letter case rules are witnessed portably by pb1402_basic_letters_case_2002.
       *> kb/Work PB1402 - extended letters in COBOL words (ISO 8.3.2.1; 8.1.3.2 GR4; Annex B; Annex A.4.6).
       *> COBOL 2002 introduced them: data-, condition-, paragraph- and program-names hold Annex B letters,
       *> and an uppercase letter folds to its Annex C lowercase (8.1.3.2 GR4 b), so CAFE-acute and cafe-acute

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.27.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.27.2 SR3: "Any signed numeric data items shall be
       *> described with the SIGN IS SEPARATE clause" under GROUP-USAGE
@@ -13,7 +12,11 @@
       *> applies"); M writes its own
       *> TRAILING SEPARATE; U is unsigned. All conform, so the program
       *> compiles and runs. A separate sign is a character of its own:
-      *> N is -012 (leading), M is 007+ (trailing), U is 005.
+      *> N is -012 (leading), M is 007+ (trailing), U is 005, and the
+      *> national group G is those eleven national characters. Each is
+      *> compared, not shown (a national item's device form is the
+      *> implementor's); reference modification of a national numeric
+      *> item is allowed (§2002:8.4.2.3.2 SR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GUNSS.
        DATA DIVISION.
@@ -25,5 +28,12 @@
            05 U PIC 9(3) VALUE 5.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY N " " M " " U.
+           IF N = -12 AND N(1:1) = N"-" AND FUNCTION LENGTH(N) = 4
+               DISPLAY "N OK" ELSE DISPLAY "N BAD" END-IF
+           IF M = 7 AND M(4:1) = N"+" AND FUNCTION LENGTH(M) = 4
+               DISPLAY "M OK" ELSE DISPLAY "M BAD" END-IF
+           IF U = 5 AND FUNCTION LENGTH(U) = 3
+               DISPLAY "U OK" ELSE DISPLAY "U BAD" END-IF
+           IF G = N"-012007+005"
+               DISPLAY "G OK" ELSE DISPLAY "G BAD" END-IF
            STOP RUN.

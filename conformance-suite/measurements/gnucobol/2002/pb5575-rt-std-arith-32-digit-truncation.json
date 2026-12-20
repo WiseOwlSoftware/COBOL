@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.1.3.6 GR2"}
+{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.1.3.1 GR2"}

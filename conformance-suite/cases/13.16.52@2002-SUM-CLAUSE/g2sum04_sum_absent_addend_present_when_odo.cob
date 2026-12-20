@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.52.3-11, 2002-GR-13.16.52.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.52.3 GR11 - "If the operand is data-name-1 and is
       *>   declared to be absent as a result of a PRESENT WHEN clause or
@@ -35,7 +34,10 @@
       *>   GR8 a) per occurrence, GR11 an absent occurrence adds nothing
       *>   (an implementation summing every declared occurrence answers
       *>   013 013 013).
-      *>  Columns: DET DA 1, DP 4, DX 7 STEP 3; CF TA 1, TP 5, TX 9 STEP 4.
+      *>  The sum counters are shown from a USE BEFORE REPORTING procedure
+      *>  for the footing: a sum counter "may be inspected or altered in
+      *>  the procedure division" (§2002:13.7.5.1.3 SR1); the report file
+      *>  is not read back (its record structure is the implementor's).
       *> cite.py --check: OK §2002:13.16.52.3 GR7, GR8, GR11;
       *>   §2002:13.16.52.2 SR3; §2002:13.16.39.3 GR2;
       *>   §2002:13.16.36.3 GR13.
@@ -45,20 +47,13 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "g2sum04.txt".
-           SELECT CHK ASSIGN TO "g2sum04.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  PRT REPORT IS R.
-       FD  CHK.
-       01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
        01  WS-AMT  PIC 99    VALUE 0.
        01  WS-N    PIC 9     VALUE 0.
-       01  WS-EOF  PIC X     VALUE "N".
-       01  WS-BYTE PIC X.
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LN   PIC 99    VALUE 0.
-       01  WS-LINE PIC X(30) VALUE SPACES.
+       01  E       PIC ZZ9.
        REPORT SECTION.
        RD  R CONTROLS ARE FINAL.
        01  DET TYPE DE LINE PLUS 1.
@@ -72,6 +67,17 @@
            05  TP COLUMN 5 PIC 999 SUM DP.
            05  TX COLUMN 9 PIC 999 SUM DX OCCURS 3 STEP 4.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       CF-S SECTION.
+           USE BEFORE REPORTING CFF.
+       CF-P.
+           MOVE TA TO E  DISPLAY "TA=" E
+           MOVE TP TO E  DISPLAY "TP=" E
+           MOVE TX(1) TO E  DISPLAY "TX1=" E
+           MOVE TX(2) TO E  DISPLAY "TX2=" E
+           MOVE TX(3) TO E  DISPLAY "TX3=" E.
+       END DECLARATIVES.
+       MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
            INITIATE R.
@@ -83,36 +89,4 @@
            GENERATE DET.
            TERMINATE R.
            CLOSE PRT.
-           OPEN INPUT CHK.
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       MOVE CHK-REC TO WS-BYTE
-                       PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM.
-           CLOSE CHK.
-           IF WS-I > 0
-               PERFORM SHOW-LINE
-           END-IF.
            STOP RUN.
-       TAKE-BYTE.
-           EVALUATE TRUE
-               WHEN WS-BYTE = X"0A"
-                   PERFORM SHOW-LINE
-               WHEN WS-BYTE = X"0C"
-                   IF WS-I > 0
-                       PERFORM SHOW-LINE
-                   END-IF
-               WHEN WS-BYTE = X"0D"
-                   CONTINUE
-               WHEN OTHER
-                   ADD 1 TO WS-I
-                   MOVE WS-BYTE TO WS-LINE(WS-I:1)
-           END-EVALUATE.
-       SHOW-LINE.
-           ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:20) "]".
-           MOVE SPACES TO WS-LINE.
-           MOVE 0 TO WS-I.

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.48-UNSTRING", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:14.8.44.3 GR11"}
+{"verdict": "FAIL", "bucket": "output: 14.9.48-UNSTRING", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.44.3 GR11"}

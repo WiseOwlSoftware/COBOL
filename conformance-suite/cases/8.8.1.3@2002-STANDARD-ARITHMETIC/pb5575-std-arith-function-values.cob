@@ -6,7 +6,6 @@
 *>    2002-AR-15.36.2-1, 2002-RV-15.29.3-1, 2002-RV-15.30.3-1, 2002-RV-15.31.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575. Under ARITHMETIC IS STANDARD the standard intermediate
 *> data item holds 32 digits and each operation's result is the exact
@@ -31,10 +30,9 @@
 *> root truncated, .47140452079103168293389624140321; PRESENT-VALUE
 *> (2 1) is 1 / 3; ANNUITY (1 2) is 1 / (1 - 1 / (2 * 2)), 4 / 3 cut to
 *> 32 digits; EXP (2) is FUNCTION E ** 2, which is E * E,
-*> 7.3890560989306502272304274605746; EXP10 (.5) is 10 ** .5, whose value
-*> is the implementor's (§2002:8.8.1.3.6 GR2e) stored in a standard
-*> intermediate data item: the square root of 10 truncated to 32 digits,
-*> 3.1622776601683793319988935444327; FACTORIAL (40) is 40 * 39 * ... * 1
+*> 7.3890560989306502272304274605746; EXP10 (2) is 10 ** 2, which is
+*> 10 * 10 (§2002:8.8.1.3.6 GR2b), 100 (a fractional argument is not
+*> used: 10 ** .5 is the implementor's, GR2e); FACTORIAL (40) is 40 * 39 * ... * 1
 *> with each product cut to 32 digits, 8.1591528324789773434561126959604E+47
 *> (the exact 40! is 8.15915283247897734345611269596115894272E+47), so
 *> divided by 10 ** 18 and less 815915283247897734345611269596 it is .04.
@@ -64,9 +62,12 @@ WORKING-STORAGE SECTION.
 01 M   PIC -9.
 01 I   PIC S9(9).
 01 F   PIC 99.
+01 FX  REDEFINES F PIC XX.
 01 H   PIC SV9 VALUE .5.
 01 N   PIC S9(31) VALUE 1000000000000000000000000000000.
 01 R2  PIC S9(31).
+01 IE  PIC -9(9).
+01 R2E PIC -9(31).
 PROCEDURE DIVISION.
     COMPUTE D = (FUNCTION PI - 3.14159265358979323846264338327) * 10 ** 29
     DISPLAY "PI " D
@@ -95,14 +96,17 @@ PROCEDURE DIVISION.
     DISPLAY "ANNUITY " D
     COMPUTE D = (FUNCTION EXP (2) - 7.389056098930650227230427460574) * 10 ** 30
     DISPLAY "EXP " D
-    COMPUTE D = (FUNCTION EXP10 (.5) - 3.16227766016837933199889354443) * 10 ** 29
-    DISPLAY "EXP10 " D
+    COMPUTE D4 = FUNCTION EXP10 (2)
+    DISPLAY "EXP10 " D4
     COMPUTE F = (FUNCTION FACTORIAL (40) / 10 ** 18 - 815915283247897734345611269596) * 100
-    DISPLAY "FACTORIAL " F
+    DISPLAY "FACTORIAL " FX
     COMPUTE I = FUNCTION INTEGER-PART (1 / K * K)
-    DISPLAY "INTEGER-PART " I
+    MOVE I TO IE
+    DISPLAY "INTEGER-PART " IE
     COMPUTE I = FUNCTION INTEGER (1 / K * K)
-    DISPLAY "INTEGER " I
+    MOVE I TO IE
+    DISPLAY "INTEGER " IE
     ADD H TO N GIVING R2
-    DISPLAY "ADD GIVING " R2
+    MOVE R2 TO R2E
+    DISPLAY "ADD GIVING " R2E
     STOP RUN.

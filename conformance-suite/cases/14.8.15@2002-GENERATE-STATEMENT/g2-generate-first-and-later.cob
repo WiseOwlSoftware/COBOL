@@ -5,7 +5,6 @@
       *>    2002-FMT-14.8.15.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.15.3 GR4 - the chronologically first GENERATE after
       *>   an INITIATE prints, in order: a) the report heading (and, if it
@@ -48,13 +47,17 @@
       *>   PAGE-COUNTER incremented: [RH P] / page / [PH 2] [DE P].
       *> R-Q: the same WITH RESET - GR4 a and §2002:13.16.35.3 GR6:
       *>   PAGE-COUNTER set to 1: [RH Q] / page / [PH 1] [DE Q].
+      *> Each heading and footing is shown by a USE BEFORE REPORTING
+      *>   procedure for its group (a CF procedure sees the prior control
+      *>   value, §2002:13.16.15.3 GR4a; a PH procedure shows
+      *>   PAGE-COUNTER); the report files are not read back (their record
+      *>   structure is the implementor's, §2002:13.3.4.3 GR4), and no
+      *>   detail has a procedure, so whether a detail is printed is not
+      *>   observed.
       *> EACH LEG CAN FAIL: CH printed minor first puts CHK A before CHF;
-      *>   a CF that sees the new value prints CFK B for CFK A; summary
-      *>   reporting that prints a detail adds DE C 4; an RH that shares
-      *>   its page drops the page line; an advance that leaves
-      *>   PAGE-COUNTER alone prints PH 1 for R-P, and an ignored RESET
-      *>   prints PH 2 for R-Q. The reader shows non-blank lines in order
-      *>   and a form feed as "---- PAGE ----".
+      *>   a CF that sees the new value shows CFK B for CFK A; an advance
+      *>   that leaves PAGE-COUNTER alone shows PH 1 for R-P, and an
+      *>   ignored RESET shows PH 2 for R-Q.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GEN01.
        ENVIRONMENT DIVISION.
@@ -63,50 +66,44 @@
            SELECT PRTG ASSIGN TO "G2GEN01G.TXT".
            SELECT PRTP ASSIGN TO "G2GEN01P.TXT".
            SELECT PRTQ ASSIGN TO "G2GEN01Q.TXT".
-           SELECT CHK ASSIGN USING WS-FN.
        DATA DIVISION.
        FILE SECTION.
        FD  PRTG REPORT IS R-G.
        FD  PRTP REPORT IS R-P.
        FD  PRTQ REPORT IS R-Q.
-       FD  CHK.
-       01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
-       01  WS-FN   PIC X(12) VALUE SPACES.
-       01  WS-EOF  PIC X     VALUE "N".
        01  WS-K    PIC X     VALUE "A".
        01  WS-N    PIC 9     VALUE 0.
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-PC   PIC Z9.
        REPORT SECTION.
        RD  R-G CONTROLS ARE FINAL WS-K
            PAGE LIMIT 40 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 30 FOOTING 35.
-       01  TYPE RH.
+       01  G-RH TYPE RH.
            02 LINE 1. 03 COLUMN 1 PIC X(2) VALUE "RH".
-       01  TYPE PH.
+       01  G-PH TYPE PH.
            02 LINE 2. 03 COLUMN 1 PIC X(2) VALUE "PH".
                       03 COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
-       01  TYPE CH FINAL.
+       01  G-CHF TYPE CH FINAL.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(3) VALUE "CHF".
-       01  TYPE CH WS-K.
+       01  G-CHK TYPE CH WS-K.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(3) VALUE "CHK".
                            03 COLUMN 5 PIC X SOURCE WS-K.
        01  DET TYPE DE.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(2) VALUE "DE".
                            03 COLUMN 4 PIC X SOURCE WS-K.
                            03 COLUMN 6 PIC 9 SOURCE WS-N.
-       01  TYPE CF WS-K.
+       01  G-CFK TYPE CF WS-K.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(3) VALUE "CFK".
                            03 COLUMN 5 PIC X SOURCE WS-K.
-       01  TYPE CF FINAL.
+       01  G-CFF TYPE CF FINAL.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(3) VALUE "CFF".
        RD  R-P
            PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
-       01  TYPE RH NEXT GROUP NEXT PAGE.
+       01  P-RH TYPE RH NEXT GROUP NEXT PAGE.
            02 LINE 1. 03 COLUMN 1 PIC X(4) VALUE "RH P".
-       01  TYPE PH.
+       01  P-PH TYPE PH.
            02 LINE 1. 03 COLUMN 1 PIC X(2) VALUE "PH".
                       03 COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
        01  DET-P TYPE DE.
@@ -114,14 +111,60 @@
        RD  R-Q
            PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
-       01  TYPE RH NEXT GROUP NEXT PAGE WITH RESET.
+       01  Q-RH TYPE RH NEXT GROUP NEXT PAGE WITH RESET.
            02 LINE 1. 03 COLUMN 1 PIC X(4) VALUE "RH Q".
-       01  TYPE PH.
+       01  Q-PH TYPE PH.
            02 LINE 1. 03 COLUMN 1 PIC X(2) VALUE "PH".
                       03 COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
        01  DET-Q TYPE DE.
            02 LINE PLUS 1. 03 COLUMN 1 PIC X(4) VALUE "DE Q".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-G-RH SECTION.
+           USE BEFORE REPORTING G-RH.
+       D-G-RH-P.
+           DISPLAY "RH".
+       D-G-PH SECTION.
+           USE BEFORE REPORTING G-PH.
+       D-G-PH-P.
+           MOVE PAGE-COUNTER OF R-G TO WS-PC
+           DISPLAY "PH" WS-PC.
+       D-G-CHF SECTION.
+           USE BEFORE REPORTING G-CHF.
+       D-G-CHF-P.
+           DISPLAY "CHF".
+       D-G-CHK SECTION.
+           USE BEFORE REPORTING G-CHK.
+       D-G-CHK-P.
+           DISPLAY "CHK " WS-K.
+       D-G-CFK SECTION.
+           USE BEFORE REPORTING G-CFK.
+       D-G-CFK-P.
+           DISPLAY "CFK " WS-K.
+       D-G-CFF SECTION.
+           USE BEFORE REPORTING G-CFF.
+       D-G-CFF-P.
+           DISPLAY "CFF".
+       D-P-RH SECTION.
+           USE BEFORE REPORTING P-RH.
+       D-P-RH-P.
+           DISPLAY "RH P".
+       D-P-PH SECTION.
+           USE BEFORE REPORTING P-PH.
+       D-P-PH-P.
+           MOVE PAGE-COUNTER OF R-P TO WS-PC
+           DISPLAY "PH" WS-PC.
+       D-Q-RH SECTION.
+           USE BEFORE REPORTING Q-RH.
+       D-Q-RH-P.
+           DISPLAY "RH Q".
+       D-Q-PH SECTION.
+           USE BEFORE REPORTING Q-PH.
+       D-Q-PH-P.
+           MOVE PAGE-COUNTER OF R-Q TO WS-PC
+           DISPLAY "PH" WS-PC.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN.
            OPEN OUTPUT PRTG.
            INITIATE R-G.
@@ -135,53 +178,16 @@
            GENERATE R-G.
            TERMINATE R-G.
            CLOSE PRTG.
+           DISPLAY "== R-P ==".
            OPEN OUTPUT PRTP.
            INITIATE R-P.
            GENERATE DET-P.
            TERMINATE R-P.
            CLOSE PRTP.
+           DISPLAY "== R-Q ==".
            OPEN OUTPUT PRTQ.
            INITIATE R-Q.
            GENERATE DET-Q.
            TERMINATE R-Q.
            CLOSE PRTQ.
-           MOVE "G2GEN01G.TXT" TO WS-FN.
-           DISPLAY "== R-G ==".
-           PERFORM SHOW-FILE.
-           MOVE "G2GEN01P.TXT" TO WS-FN.
-           DISPLAY "== R-P ==".
-           PERFORM SHOW-FILE.
-           MOVE "G2GEN01Q.TXT" TO WS-FN.
-           DISPLAY "== R-Q ==".
-           PERFORM SHOW-FILE.
            STOP RUN.
-       SHOW-FILE.
-           MOVE "N" TO WS-EOF.
-           OPEN INPUT CHK.
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM.
-           CLOSE CHK.
-           PERFORM SHOW-LINE.
-       TAKE-BYTE.
-           EVALUATE TRUE
-               WHEN CHK-REC = X"0A"
-                   PERFORM SHOW-LINE
-               WHEN CHK-REC = X"0C"
-                   PERFORM SHOW-LINE
-                   DISPLAY "---- PAGE ----"
-               WHEN CHK-REC = X"0D"
-                   CONTINUE
-               WHEN OTHER
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE(WS-I:1)
-           END-EVALUATE.
-       SHOW-LINE.
-           IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE(1:WS-I) "]"
-           END-IF.
-           MOVE SPACES TO WS-LINE.
-           MOVE 0 TO WS-I.

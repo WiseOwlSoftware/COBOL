@@ -1,7 +1,6 @@
-NAT=[ABC     ]
-NAT-ED=[X Y     ]
-NUM-ED=[ 12.5   ]
-LEN-NUM-ED=05
-NAT-GRP=[GHI     ]
-NAT-LIT=[LIT     ]
-NAT-FN=[FN      ]
+NAT=OK
+NAT-ED=OK
+NUM-ED=OK
+NAT-GRP=OK
+NAT-LIT=OK
+NAT-FN=OK

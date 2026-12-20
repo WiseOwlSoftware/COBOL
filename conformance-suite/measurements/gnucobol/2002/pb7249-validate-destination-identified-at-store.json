@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.18-DESTINATION", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:13.16.17.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 13.18.18-DESTINATION", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.17.3 GR1"}
