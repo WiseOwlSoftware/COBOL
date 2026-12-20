@@ -3,7 +3,7 @@
  "description": "The SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause (ISO 12.4.5.6.2) - alternate-key suppression: a record's alternate access path is withheld when the key value equals literal-1 (12.4.5.6.4 GR6), and the record is not considered to exist for READ/START. A COBOL-2023 addition; 0900 below 2023. Parses at all editions (superset), introduction-gated post-bind by VersionConformancePass.",
  "display": "the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause",
  "diagnosticCode": "COBOL0900",
- "citation": "ISO §2023:12.4.5.6.2 / §2023:12.4.5.6.4 GR6 (Annex E.3.3 item 42); 2023 introduction",
+ "citation": "ISO §2023:12.4.5.6.2 / §2023:12.4.5.6.4 GR6 (Annex E.3.3 item 42)",
  "introducedIn": 2023,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

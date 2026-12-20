@@ -4,7 +4,7 @@
  "description": "The word CONSTANT as a user-defined word — user-definable at 85, reserved since 2002 (§2023:8.9; reserved-words.json row CONSTANT r85=false r2002..r2023=true). Interval row per the user-word-prototype-2002 precedent: cobolWord/_dataNameTokens/CheckedTokenTypes-admitted at P10 Step 15.",
  "display": "the word CONSTANT as a user-defined word",
  "diagnosticCode": "COBOL0901",
- "citation": "§2023:8.9 interval encoding: user-definable at 85, reserved since 2002",
+ "citation": "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0901",
