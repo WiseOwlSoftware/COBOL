@@ -64,7 +64,9 @@ them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbi
   compiler trees, and the conformance statement a user reads is byte-for-byte the one that shipped with their version.
 
 Every link between pages is relative and ends in a slash (`../editions/`), so a bundle mounted at any version prefix
-keeps its links; no page links a file outside `docs/manual/`.
+keeps its links; no page links a file outside `docs/manual/`, and no page sends the reader to a path of the source
+repository (`docs/…`, `tests/…`), which is private: a page names the document it means (the conformance statement)
+and, once the manual carries it, links that chapter.
 
 ## §4 Content map
 
@@ -116,8 +118,14 @@ catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writer
 transcription's Preface, verbatim, which carries the acknowledgment paragraphs the edition prints (the 2002 standard
 prints none, and its Preface says so); then the contents. The 1985 text is split by section (`section-vi`) and, where a
 section is large, by chapter (`section-vi-6`), its appendices and amendments on pages of their own (`appendix-a`,
-`amendment-1`); an ISO edition is split by clause (`clause-14-9`) and annex. A page over 256 KB is split by its
-subclauses.
+`amendment-1`), and the Errata the transcription appends (its own record of where it departs from the printed page, no
+part of the standard) on the page `errata`; an ISO edition is split by clause (`clause-14-9`) and annex. A page over
+256 KB is split by its subclauses. A page whose table of contents would list more than 200 headings (the Errata's 338
+entries, which the table that opens the page already lists) shows its level-2 headings only.
+
+The text is the transcription's, and so are its cross-references: a same-document link (`](#section-6-2-3-1)`, which
+the 2023 transcription writes some 3,800 times) is pointed at the page that carries its target when the document is
+split (`ref_standard.relink`). The link check of §5 judges the appendix as the bundle publishes it, rendered in memory.
 
 **The anchor scheme.** Every clause and every rule the citation grammar (`scripts/spec/citation.py`) can name has a
 stable anchor, derived from its locator and designator: the text lowercased, each run of other characters one hyphen.
@@ -157,9 +165,10 @@ record, the listing and every other reader of a diagnostic see the code and mess
 
 ### §4.6 Hand-written pages
 
-- *Install* (`install.md`) — prerequisites (.NET 11 runtime) and verifying the install. It builds the compiler from source;
-  once the packages of §6 are published, it gives `dotnet tool install -g WiseOwl.COBOL` in place of the build steps
-  and doubles as the package README.
+- *Install* (`install.md`) — prerequisites (.NET 11 runtime), verifying the install and what a compile deploys. The page
+  is public, so it says the compiler is not released yet and gives no install command that does not work today (no
+  clone of the source repository, which is private); once the packages of §6 are published, it gives
+  `dotnet tool install -g WiseOwl.COBOL` and doubles as the package README.
 - *Getting started* (`getting-started.md`) — hello world; compile, run, the produced assembly, reading a diagnostic.
 - *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, `--explain`, output
   files, exit statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings,
@@ -194,7 +203,8 @@ Each generator writes its chapter from the source it names, so a generated regio
 
 - the generated regions of every reference page are what their generator writes now, and every 1985 catalog rule is on
   exactly one page and mentioned, by id or citation, in that page's Rules section and in no other page's;
-- every link of a reference page reaches a page and an anchor, an appendix anchor as `ref_standard` derives it;
+- every link of a reference page reaches a page and an anchor, and so does every link of an appendix page (its
+  contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
   (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in

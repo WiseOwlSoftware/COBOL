@@ -44,7 +44,7 @@ unchanged ([§1989:A.2.22.4 RV3](../../../../standard/1985/amendment-1/#a-2-22-4
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1989-RV-A.2.22.4-3** (signed derivation): unpopulatable-antecedent
 

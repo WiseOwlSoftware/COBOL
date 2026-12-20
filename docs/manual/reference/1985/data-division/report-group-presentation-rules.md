@@ -229,7 +229,7 @@ Table 5 gives the rules for a report footing ([§1985:XIII.3.10.10 p1](../../../
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item

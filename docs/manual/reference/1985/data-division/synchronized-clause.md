@@ -76,7 +76,7 @@ rules for synchronizing the records of a data file
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-IV.4.3.7-p3** (signed derivation): indistinguishable-consequent
 - **DRV-1985-GR-VI.5.13.4-3** (signed derivation): unfalsifiable-under-determination

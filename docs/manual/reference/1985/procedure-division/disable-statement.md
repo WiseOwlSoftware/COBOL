@@ -78,7 +78,7 @@ The statement sets the status key of the CD and, for OUTPUT, the error key of ea
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-MCS-SEEDED-DISABLED** (determination): a message mcs.json seeds for a terminal it defines disabled, at COBOL-85
 <!-- /generated:specifics -->

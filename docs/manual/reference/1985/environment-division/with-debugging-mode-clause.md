@@ -49,7 +49,7 @@ as comment lines ([§1985:XV.2.1.3 GR2](../../../../standard/1985/section-xv/#xv
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-DEBUG-COMMENT** (determination): a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one
 - **D-DEBUG-PROGRAM-RULES** (determination): the debugging sections' program-level syntax rules

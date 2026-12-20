@@ -60,7 +60,7 @@ numeric item gives another numeric item ([§1985:VI.5.11.4 GR2](../../../../stan
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-RENAMES-SAME-NAME** (determination): "the same data-name" in RENAMES is the same item, not the same word, at COBOL-85
 

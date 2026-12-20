@@ -108,7 +108,7 @@ and SUM, a word that is a function-name may also appear, in another context, as 
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DOC-A.1-198** (Annex A.1, implementor-defined): System-names — rules for the formation of a system-name

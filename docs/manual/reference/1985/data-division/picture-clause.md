@@ -144,7 +144,7 @@ refused ([COBOL1934](../../../../reference/diagnostics/cobol1934/)).
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-43** (Annex A.1, implementor-defined): Currency symbol — equivalence of a currency symbol that is not a COBOL character
 

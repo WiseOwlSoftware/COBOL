@@ -46,7 +46,7 @@ obsolete feature, to be deleted from the next revision of the standard
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-III.2-p29** (signed derivation): definitional
 - **DRV-1985-GR-IV.4.1-p2** (signed derivation): unpopulatable-antecedent

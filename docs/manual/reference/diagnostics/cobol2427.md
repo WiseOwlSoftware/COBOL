@@ -30,7 +30,7 @@ standard lets an implementation have limits.
 [§2023:4.5](../../../standard/2023/clause-4/#4-5): "Translation may be unsuccessful due to factors other than lack of conformance of a
 compilation group". COBOL-85 says the same in [§1985:I.1.7](../../../standard/1985/section-i/#i-1-7): "It is recognized that these
 limits will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some
-programs that meet the requirements of Standard COBOL." The limit is listed in `docs/CONFORMANCE.md`, section 3.
+programs that meet the requirements of Standard COBOL." The limit is listed in the conformance statement, section 3.
 
 A size within that limit can still exceed the limit of 134,217,728 character positions for one data item; that limit
 has codes of its own.

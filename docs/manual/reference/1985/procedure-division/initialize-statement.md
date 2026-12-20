@@ -75,7 +75,7 @@ they are defined by the same data description entry ([§1985:VI.6.17.4 GR7](../.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **DRV-1985-GR-VI.6.17.4-7** (signed derivation): undefined-in-rule

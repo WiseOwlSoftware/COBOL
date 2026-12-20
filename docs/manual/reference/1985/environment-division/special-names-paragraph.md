@@ -155,7 +155,7 @@ literals ([§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-44** (Annex A.1, implementor-defined): Currency symbol — non-COBOL characters prohibited as a currency symbol
 
