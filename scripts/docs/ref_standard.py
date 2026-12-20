@@ -491,11 +491,11 @@ def self_test() -> list[str]:
     arm("Amendment 2's page does not carry the Errata", "# Errata" in pages["standard/1985/amendment-2.md"], False)
     arm("a page with more headings than TOC_LIMIT lists its level-2 headings only",
         "maxHeadingLevel: 2" in pages["standard/1985/errata.md"].split("---")[1], True)
-    page, child = Page("clause-7", "", [], "unit"), Page("index", "", [], "index")
+    page, index = Page("clause-7", "", [], "unit"), Page("index", "", [], "index")
     ids = {"section-6-2-3-1": "clause-6", "addendum": "annex-g", "front": "index", "here": "clause-7"}
     arm("a same-document link goes to the page that carries its target",
         relink("see [6.2.3.1](#section-6-2-3-1).", page, ids), "see [6.2.3.1](../clause-6/#section-6-2-3-1).")
-    arm("a link from the index page climbs no level", relink("[A](#addendum)", child, ids), "[A](annex-g/#addendum)")
+    arm("a link from the index page climbs no level", relink("[A](#addendum)", index, ids), "[A](annex-g/#addendum)")
     arm("a link to the index page names no page", relink("[F](#front)", page, ids), "[F](../#front)")
     arm("a link to the page itself is kept", relink("[H](#here)", page, ids), "[H](#here)")
     arm("a link to no id is kept, for the link check to report", relink("[N](#nothing)", page, ids), "[N](#nothing)")
