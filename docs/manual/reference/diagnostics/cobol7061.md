@@ -31,17 +31,17 @@ comment lines." In the example, the debugging line starts a MOVE statement and a
 debugging line read as a comment, `TRACE-VALUE` stands alone in the Procedure Division.
 
 To fix it, put the whole statement on debugging lines, or the whole statement on ordinary lines. Debugging lines and the
-WITH DEBUGGING MODE clause are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/); a program that is to
-compile with no diagnostic at all writes its statements on ordinary lines.
+WITH DEBUGGING MODE clause are obsolete from COBOL-2002 ([§2002:G.2](../../../standard/2002/annex-g/#g-2), item 2), where
+they draw the warning [COBOL0903](../cobol0903/); a program meant for a later edition writes its statements on ordinary
+lines.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program begins a MOVE statement on a debugging line and ends it on an ordinary line. It draws the obsolete-element
-warnings as well:
+This program begins a MOVE statement on a debugging line and ends it on an ordinary line:
 
-```cobol edition=85 format=fixed expect=COBOL7061,COBOL0903
+```cobol edition=85 format=fixed expect=COBOL7061
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGSYN.
        ENVIRONMENT DIVISION.

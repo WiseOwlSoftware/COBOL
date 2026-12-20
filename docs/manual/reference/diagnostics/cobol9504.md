@@ -24,13 +24,95 @@ A SUM addend does not resolve to a data item outside the report section.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of a SUM clause, the addend, names nothing that the report can total: no data item of that name is
+declared outside the report section. [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "Identifier-1 must reference a numeric data item. If
+identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter." From COBOL-2002 an addend
+written as an identifier is a data item outside the report section: [§2002:13.16.52.2 SR4](../../../standard/2002/clause-13-16-52/#13-16-52-2-sr4),
+[§2014:13.18.54.2 SR5](../../../standard/2014/clause-13-18-54/#13-18-54-2-sr5) and [§2023:13.18.54.3 SR5](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr5): "If the addend is identifier-1, it shall specify a numeric data
+item not defined in the report section."
+
+To fix it, correct the name, or declare the numeric item the SUM clause totals in the file, working-storage or linkage
+section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's final total sums `UNITS-SOLD`, which nothing declares:
+
+```cobol edition=85 format=fixed expect=COBOL9504
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  UNIT-COL COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS-SOLD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program sums the declared item `UNITS`. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

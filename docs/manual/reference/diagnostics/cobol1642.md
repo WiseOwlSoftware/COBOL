@@ -29,11 +29,13 @@ the input data item to be converted and shall be a usage display or national dat
 specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal. Argument-2 and
 argument-3 shall be positive nonzero numeric integer literals or data items with unequal values in the range 2 to 16."
 The message names which part is broken. A literal base outside 2 to 16, two equal literal bases, a base written with a
-decimal point, and a signed or fractional argument-1 under a base below 11 are each reported when the program is
-compiled.
+decimal point, and, under a base below 11, an argument-1 that is not an unsigned integer are each reported when the
+program is compiled. An integer literal is a numeric literal
+([§2023:8.3.3.3.2](../../../standard/2023/clause-8-3/#8-3-3-3-2)), so under a base below 11 an alphanumeric literal
+such as `"1010"` is refused whatever characters it holds.
 
-To fix it, write argument-1 as digits of the base in argument-2, and give argument-2 and argument-3 two different
-integers from 2 to 16.
+To fix it, write argument-1 as digits of the base in argument-2 (as a numeric literal or an unsigned integer data item
+when that base is below 11), and give argument-2 and argument-3 two different integers from 2 to 16.
 
 BASECONVERT is a COBOL-2023 function. At `--std 85` the intrinsic edition gate refuses it.
 <!-- /hand:cause -->
@@ -48,7 +50,7 @@ This program converts from base 2 to base 2:
        PROGRAM-ID. BASECONV.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           DISPLAY FUNCTION BASECONVERT("1010" 2 2)
+           DISPLAY FUNCTION BASECONVERT(1010 2 2)
            STOP RUN.
 ```
 
@@ -59,8 +61,8 @@ The corrected program converts binary 1010 to decimal, and decimal 255 to hexade
        PROGRAM-ID. BASECONV.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           DISPLAY FUNCTION BASECONVERT("1010" 2 10)
-           DISPLAY FUNCTION BASECONVERT("255" 10 16)
+           DISPLAY FUNCTION BASECONVERT(1010 2 10)
+           DISPLAY FUNCTION BASECONVERT(255 10 16)
            STOP RUN.
 ```
 

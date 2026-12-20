@@ -24,13 +24,91 @@ GENERATE report-name requires a CONTROL clause in the report description.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GENERATE statement names a report, and the report's description (RD) entry has no CONTROL clause. GENERATE
+report-name does summary reporting: it processes control breaks without printing a detail line, so the report needs
+controls. [§1985:XIII.4.3.3 SR2](../../../standard/1985/section-xiii/#xiii-4-3-3-sr2): "Report-name-1 may be used only if the referenced report description contains:"
+a CONTROL clause, not more than one detail report group, and at least one body group. From COBOL-2002 the rule is
+[§2002:14.8.15.2 SR2](../../../standard/2002/clause-14-8-15/#14-8-15-2-sr2), [§2014:14.9.15.2 SR2](../../../standard/2014/clause-14-9-15/#14-9-15-2-sr2) and [§2023:14.9.16.3 SR2](../../../standard/2023/clause-14-9-16/#14-9-16-3-sr2): "Report-name-1 may be used only if the
+referenced report description entry contains a CONTROL clause." This code reports the missing CONTROL clause; two or
+more detail groups are [COBOL6823](../cobol6823/).
+
+To fix it, add a CONTROL clause to the RD entry (CONTROL IS FINAL when the report has no other control), or GENERATE a
+detail report group instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program generates the report by its name, and the RD entry has no CONTROL clause:
+
+```cobol edition=85 format=fixed expect=COBOL9506
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-REPORT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program gives the report the control FINAL. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-REPORT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

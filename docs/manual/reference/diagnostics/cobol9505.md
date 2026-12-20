@@ -24,13 +24,98 @@ A RESET ON operand is not an operand of the CONTROL clause, or its reference mod
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The RESET phrase of a SUM clause names a data item that is not an operand of the report's CONTROL clause, or names
+one through a reference modification whose positions are not integer literals. RESET ON says at which control break
+the sum counter returns to zero, so it names a level of control. [§1985:XIII.3.19.3 SR4](../../../standard/1985/section-xiii/#xiii-3-19-3-sr4): "Data-name-2 must be one of
+the data-names specified in the CONTROL clause for this report." From COBOL-2002 the rule is
+[§2002:13.16.52.2 SR7](../../../standard/2002/clause-13-16-52/#13-16-52-2-sr7), [§2014:13.18.54.2 SR8](../../../standard/2014/clause-13-18-54/#13-18-54-2-sr8) and [§2023:13.18.54.3 SR8](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr8): "Data-name-3 or FINAL shall be an operand
+of the CONTROL clause of the current report description."
+
+To fix it, name an operand of the CONTROL clause, or FINAL when the CONTROL clause names FINAL, at a level of control
+higher than that of the control footing that holds the SUM clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program resets its sum on `OTHER-FIELD`, which is not a control of the report:
+
+```cobol edition=85 format=fixed expect=COBOL9505
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL REGION.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS
+                   RESET ON OTHER-FIELD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program totals the units in the `REGION` control footing and resets the total only at FINAL, a control
+of the report at a higher level than `REGION`. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL REGION.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       01  TYPE IS CONTROL FOOTING REGION.
+           05  LINE PLUS 1 COLUMN 10 PIC ZZZ9 SUM UNITS
+                   RESET ON FINAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

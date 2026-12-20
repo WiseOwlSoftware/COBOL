@@ -24,13 +24,91 @@ A CONTROL operand does not resolve to a data item.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of the CONTROL clause of a report description (RD) entry names no data item. The CONTROL clause names
+the data items whose changes of value break the report into control groups, so each operand shall identify one.
+[§1985:XIII.3.7.3 SR1](../../../standard/1985/section-xiii/#xiii-3-7-3-sr1): "Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified.", and
+[§1985:IV.4.3.8](../../../standard/1985/section-iv/#iv-4-3-8) requires every reference to identify its resource uniquely. In the later editions the rule is
+[§2002:13.16.15.2 SR2](../../../standard/2002/clause-13-16-15/#13-16-15-2-sr2), [§2014:13.18.16.2 SR2](../../../standard/2014/clause-13-18-16/#13-18-16-2-sr2) and [§2023:13.18.16.3 SR2](../../../standard/2023/clause-13-18-16/#13-18-16-3-sr2): "Data-name-1 shall not be defined in the
+report section.", and [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) requires a reference to identify its resource. The usual cause is a misspelled
+name, or a control item that the program never declared.
+
+To fix it, correct the name, or declare the control item in the file, working-storage or linkage section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's CONTROL clause names `DISTRICT`, which nothing declares:
+
+```cobol edition=85 format=fixed expect=COBOL9502
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS DISTRICT.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program uses the declared item `REGION` as its control. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS REGION.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

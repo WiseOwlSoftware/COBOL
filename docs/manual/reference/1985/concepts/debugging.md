@@ -79,9 +79,9 @@ separate program in the same source file. A debugging line before the end of the
 COBOL7060 (conformance entry **D-DEBUG**). A debugging line written in the replacement text of a REPLACE statement
 stays a debugging line (conformance entry **D-85-REPLACE-DEBUGGING-LINES**).
 
-A USE FOR DEBUGGING statement draws warning COBOL0903, because the Debug module is an obsolete element. WiseOwl COBOL
-also draws COBOL0903 for a debugging line and for the WITH DEBUGGING MODE clause, which COBOL-85 does not make obsolete:
-they belong to the Nucleus module. That warning is defect PB7315 in the repository's register.
+A USE FOR DEBUGGING statement draws warning COBOL0903, because the Debug module is an obsolete element. A debugging
+line and the WITH DEBUGGING MODE clause draw no warning at `--std 85`: they belong to the Nucleus module, which COBOL-85
+does not make obsolete. COBOL-2002 makes them obsolete, so they draw COBOL0903 from `--std 2002`.
 <!-- /hand:specifics -->
 
 ## Editions

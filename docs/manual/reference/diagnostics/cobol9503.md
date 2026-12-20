@@ -24,13 +24,96 @@ A TYPE CH/CF operand is not the same as one of the operands of the CONTROL claus
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A control heading (TYPE CH) or control footing (TYPE CF) report group names a data item that is not an operand of
+the report's CONTROL clause, or names one through a reference modification whose positions are not integer literals.
+A control group belongs to one level of control, and the CONTROL clause is what defines the levels.
+[§1985:XIII.3.20.3 SR4](../../../standard/1985/section-xiii/#xiii-3-20-3-sr4): "Data-name-1, data-name-2, and FINAL, if present, must be specified in the CONTROL clause of
+the corresponding report description entry." From COBOL-2002 the rule is [§2002:13.16.55.2 SR10](../../../standard/2002/clause-13-16-55/#13-16-55-2-sr10),
+[§2014:13.18.57.2 SR10](../../../standard/2014/clause-13-18-57/#13-18-57-2-sr10) and [§2023:13.18.57.3 SR10](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr10): each data-name-1, data-name-2, and FINAL "shall be the same as
+one of the operands of the CONTROL clause of the corresponding report description entry", and a reference
+modification of one is written with integer literals.
+
+To fix it, name an operand of the CONTROL clause in the TYPE clause, or add the item to the CONTROL clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's control footing names `OTHER-FIELD`, and the CONTROL clause names only `REGION`:
+
+```cobol edition=85 format=fixed expect=COBOL9503
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS REGION.
+       01  TYPE IS CONTROL FOOTING OTHER-FIELD.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "TOTAL".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program's control footing names `REGION`. It writes the report and displays its message:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SALESRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALESRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5) VALUE "NORTH".
+       01  UNITS           PIC 9(3) VALUE 7.
+       01  OTHER-FIELD     PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS REGION.
+       01  TYPE IS CONTROL FOOTING REGION.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "TOTAL".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

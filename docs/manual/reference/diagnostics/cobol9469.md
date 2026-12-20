@@ -24,13 +24,56 @@ A debugging line stands before the end of the SOURCE-COMPUTER paragraph, or in a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A debugging line (a `D` in the indicator area, or a line that starts with the floating indicator `>>D`) stands before
+the end of the SOURCE-COMPUTER paragraph, or, in a source unit that has no SOURCE-COMPUTER paragraph, before the Data
+Division. [§2002:6.2.7](../../../standard/2002/clause-6/#6-2-7): "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER
+paragraph." The paragraph is where WITH DEBUGGING MODE decides whether debugging lines are compiled, so a debugging line
+before it cannot depend on that decision.
+
+The code is reported at `--std 2002` only. COBOL-85 draws the line at the end of the OBJECT-COMPUTER paragraph instead
+([§1985:VI.7.3](../../../standard/1985/section-vi-7/#vi-7-3): "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
+paragraph."), and reports a misplaced line as [COBOL7060](../cobol7060/). COBOL-2014 removed debugging lines
+([§2014:E.2 item 19](../../../standard/2014/annex-e/#e-2)), so from `--std 2014` a debugging line is [COBOL0902](../cobol0902/). Debugging lines are
+obsolete in COBOL-2002 ([§2002:G.2 item 2](../../../standard/2002/annex-g/#g-2)), so a program that has one also draws the warning
+[COBOL0903](../cobol0903/).
+
+To fix it, move the debugging line after the SOURCE-COMPUTER paragraph, or remove its indicator so that it is an
+ordinary source line.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program marks its SOURCE-COMPUTER paragraph as a debugging line, and is compiled at `--std 2002`. The debugging
+line draws the obsolete-element warning as well:
+
+```cobol edition=2002 format=fixed expect=COBOL9469,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGSRC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      DSOURCE-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+The corrected program writes the paragraph as an ordinary source line:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGSRC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+```text
+RUNNING
+```
 <!-- /hand:example -->
