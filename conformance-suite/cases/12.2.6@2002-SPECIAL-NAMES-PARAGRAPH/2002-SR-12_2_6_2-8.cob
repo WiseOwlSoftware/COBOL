@@ -18,9 +18,9 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           DECIMAL-POINT IS COMMA
            CLASS HEXDIG IS "0" "1" "2" "3" "4" "5" "6" "7"
-                           "8" "9" "A" "B" "C" "D" "E" "F".
+                           "8" "9" "A" "B" "C" "D" "E" "F"
+           DECIMAL-POINT IS COMMA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E PIC 9,99.
