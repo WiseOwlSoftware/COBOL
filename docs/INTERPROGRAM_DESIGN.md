@@ -1101,7 +1101,10 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
 - ADDRESS OF as a sending operand passed BY REFERENCE across a CALL (address-identifier, §2023:14.9.4.3 SR3-4) passes the carrier itself.
 - **A character-carried formal has THREE length regimes, and `ActivatedFormalEmitter.FormalTextCarrier` is the one place
   they are distinguished.** ANY LENGTH (§2023:13.18.2.4 GR1) — the formal's length IS the argument's,
-  fixed for the activation: the full-string view (`CobolArgAdapt.Text`, width sentinel −1). DYNAMIC LENGTH
+  fixed for the activation: the full-string view (`CobolArgAdapt.Text`, width sentinel −1). An occurs-depending
+  group argument passed BY REFERENCE crosses on its MAXIMUM-length storage (§2023:14.8.2.2) and states its length at the
+  reference beside it (`CobolArg.CurrentLength`, the part of the table area §2023:13.18.38.4 GR8 uses, zero making a
+  zero-length item); the ANY LENGTH view is then the window of that many positions over the storage. DYNAMIC LENGTH
   (§2023:13.18.19.4 GR1/GR2) — the length VARIES during execution, minimum zero, maximum the LIMIT phrase:
   `CobolArgAdapt.DynText`, a full-string view whose store carries §2023:8.5.1.10.4's replace-and-truncate rule.
   Fixed — the declared width window (§2023:14.2.3 GR8: the callee touches only its formal's character positions).

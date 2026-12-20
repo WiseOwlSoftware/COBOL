@@ -131,7 +131,7 @@ internal sealed partial class CallEmitter
                 return NewArg(CobolPassMode.Reference, Forwarded(probe, b.Load(b.LocalAt(local))), profile, atoms, ArgumentAreaNode(p));
             // A NON-resident formal (an AREA formal, a variable-length group's image) is passed on as a fresh view over its storage, and only the PRESENCE is taken from the
             // incoming carrier: rebuilding it unconditionally made an omitted group formal arrive at the next activation as PRESENT.
-            return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, ArgumentAreaNode(p));
+            return WithCurrentLength(p, NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, ArgumentAreaNode(p)));
         }
         // §2023:14.2.3 GR9's MOVE leg: the record of a known non-numeric formal's description, filled by the MOVE, read through the same omitted-formal guard as the
         // snapshot below (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
@@ -158,6 +158,14 @@ internal sealed partial class CallEmitter
             };
         return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
     }
+
+    /// <summary>⛔ A BY REFERENCE OCCURS-DEPENDING GROUP STATES ITS LENGTH AT THE REFERENCE beside its maximum-length carrier (<c>CobolArg.CurrentLength</c>). §2023:14.8.2.2
+    /// gives the argument "the maximum length" for its storage, but an ANY LENGTH formal is n repetitions of its picture symbol "where n is the length of the corresponding
+    /// argument", and a zero-length item when the argument is one (§2023:13.18.2.4 GR1; §2002:8.5.4 item 1): the part of the table area data-name-1 names at the start of
+    /// the activation (§2023:13.18.38.4 GR8), <see cref="PlaceTree.CurrentPositions"/> — the one current-size reader, in the positions of the value channel the carrier
+    /// holds. Every other argument's carrier is already its length.</summary>
+    private EmitExpr WithCurrentLength(Place p, EmitExpr arg) =>
+        p is OdoGroupPlace o ? B.CloneWith(arg, B.PropertyInit(RuntimeRefs.CobolArg.CurrentLength, Tree.Places.CurrentPositions(o))) : arg;
 
     /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>): a literal, a figurative constant, an arithmetic expression, a function
     /// value or NULL.</summary>

@@ -191,17 +191,20 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
         // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
         // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
-        // characters by construction.
-        if (root.HasBitDescendant
-            && BitLayout.StartBitOf(root, info.From) is var fromBit and >= 0
-            && BitLayout.StartBitOf(root, info.Thru) is var thruBit and >= 0
-            && (thruBit + BitLayout.RunBits(info.Thru) - fromBit) is var areaBits
-            && areaBits % BitLayout.BitsPerCharacter != 0)
+        // characters by construction. ⛔ An area that BEGINS inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`
+        // (bits 4-7) THRU a following 8-bit and 4-bit item is 16 bits over parts of three bytes, and data-name-1, "an alphanumeric group item"
+        // over the area (GR2), would have no first byte.
+        var bitArea = BitLayout.RenamesArea(root, info.From, info.Thru);
+        if (bitArea is { StartBit: var areaStart, Bits: var areaBits }
+            && (areaBits % BitLayout.BitsPerCharacter != 0 || areaStart % BitLayout.BitsPerCharacter != 0))
         {
             using var __b = binder.Edition.At(ren);
             binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
                 $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
-                + $"{areaBits} bits, which is not a whole number of bytes; the area described by data-name-2 "
+                + (areaBits % BitLayout.BitsPerCharacter != 0
+                    ? $"{areaBits} bits, which is not a whole number of bytes"
+                    : $"{areaBits} bits beginning at bit {areaStart % BitLayout.BitsPerCharacter} of a byte, which covers no whole byte at its start")
+                + "; the area described by data-name-2 "
                 + "THROUGH data-name-3 shall define an integral number of bytes ("
                 // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
                 // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
@@ -218,8 +221,10 @@ internal sealed class ResolveRedefinesPass : IBindPass
             info.Span.Clear();
             return;
         }
+        // The alias's length is the area's: in a record that holds a bit item, the bytes its bits fill (SR10 makes them whole), which the character
+        // walk above, giving each bit item a byte of its own, overstates (§2023:8.5.1.6.3).
         ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
-            Length: endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
+            Length: bitArea is { Bits: var bits } ? bits / BitLayout.BitsPerCharacter : endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
     }
 
     /// <summary>The first §2023:13.18.45.3 SR8 violation among the items WITHIN a RENAMES range, as the clause of the

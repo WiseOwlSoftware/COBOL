@@ -10,8 +10,7 @@
       *> so A (3 bits) + B (5 bits) is ONE byte and C + D (4 + 4 bits) is the next: X1 = A THRU B and X2 = A THRU D
       *> are whole bytes (8 and 16 bits), so both entries are legal and the program compiles and runs. (A THRU C,
       *> 11 bits, is not — the negative pb1284-renames-bit-area-fractional.) This golden pins the ACCEPTANCE side of
-      *> SR10 only: the aliases are not referenced, because the alias window over packed bit items is still
-      *> measured in character positions (one per bit leaf), which is a separate recorded defect.
+      *> SR10 only; the alias's storage over packed bit items is renames-thru-bit-items-round-trip's (kb/Work PB7265).
       *> Hand-derived stdout:
       *>   101 11001 0110 1111
        IDENTIFICATION DIVISION.
