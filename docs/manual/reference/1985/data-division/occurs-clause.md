@@ -122,7 +122,7 @@ the program ([§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs
 

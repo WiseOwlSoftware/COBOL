@@ -83,7 +83,7 @@ elements in Standard COBOL "because they are to be deleted from the next revisio
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
 <!-- /generated:specifics -->

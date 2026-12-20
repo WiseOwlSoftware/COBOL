@@ -28,7 +28,7 @@ An OCCURS DYNAMIC clause gives a FROM or TO value larger than this implementatio
 table's minimum capacity and the TO integer its expected capacity.
 [§2023:13.18.38.3 SR29](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr29): "The implementor shall specify a
 maximum permissible value for integer-4 and integer-5. Their values shall not exceed this maximum value." WiseOwl COBOL's
-maximum is 1,073,741,823, the highest occurrence number a dynamic-capacity table can have (docs/CONFORMANCE.md
+maximum is 1,073,741,823, the highest occurrence number a dynamic-capacity table can have (the conformance statement,
 DOC-A.1-60).
 
 To fix it, lower the value to the capacity the program needs. A dynamic-capacity table grows when the program stores

@@ -325,7 +325,7 @@ page ([§1985:XIII.3.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-2-4
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 

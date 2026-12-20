@@ -61,7 +61,7 @@ item ([§1985:X.4.1.2 p1](../../../../standard/1985/section-x/#x-4-1-2-p1)).
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-X.4.1-p6** (signed derivation): undefined-in-rule
 <!-- /generated:specifics -->

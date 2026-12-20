@@ -89,7 +89,7 @@ RECEIVE statement, unless a statement in it transfers control explicitly
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-MCS-SEEDED-DISABLED** (determination): a message mcs.json seeds for a terminal it defines disabled, at COBOL-85
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs

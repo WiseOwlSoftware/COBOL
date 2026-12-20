@@ -97,7 +97,7 @@ these ways:
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-SORT-GIVING-SAME-85** (determination): two GIVING files of one SORT in a SAME RECORD AREA clause
 
