@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0310",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0310",
+      "severity": "error",
+      "title": "The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0})."
+    }
+  ]
+}

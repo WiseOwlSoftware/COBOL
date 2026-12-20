@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0837",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "redefinition-without-override",
+      "severity": "error",
+      "title": "A method of a class definition has the same method resolution signature as an inherited method, and its METHOD-ID does not specify OVERRIDE: no inherited method shall have the same method resolution signature as a method this class definition declares without the OVERRIDE phrase. A warning under --permissive.",
+      "rule": "ISO §2023:11.7.3 SR4 a)",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

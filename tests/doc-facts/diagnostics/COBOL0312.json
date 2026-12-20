@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0312",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0312",
+      "severity": "error",
+      "title": "Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax."
+    }
+  ]
+}

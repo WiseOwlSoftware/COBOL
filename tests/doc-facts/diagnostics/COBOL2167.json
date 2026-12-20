@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2167",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-format-requires-level-88",
+      "severity": "error",
+      "title": "§2023:13.18.63.3 SR33: \"Formats 3 and 5 may be specified only when the level-number of the subject of the entry is 88.\" The THROUGH phrase and the IN alphabet-name phrase belong to formats 3 and 5, the WHEN SET TO FALSE phrase to format 3 and the VALID / INVALID phrase to format 5; none of them describes a data item's initial value, so on a level-01/05/77 entry there is no rule under which they could take effect.",
+      "rule": "ISO §2023:13.18.63.3 / §2023:13.18.63.2",
+      "rule1985": "§1985:VI.5.15.5 GR2"
+    }
+  ]
+}

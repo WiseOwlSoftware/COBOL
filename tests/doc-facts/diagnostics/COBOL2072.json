@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2072",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "required-imperative-missing",
+      "severity": "error",
+      "title": "An imperative-statement operand that the general format leaves unbracketed was written empty.",
+      "rule": "ISO §2023:5.2.6.2 / §2023:5.2.6.3 / §2023:14.9.19.3 SR1",
+      "rule1985": "§1985:IV.2.1.4 / §1985:VI.6.13.2"
+    }
+  ]
+}

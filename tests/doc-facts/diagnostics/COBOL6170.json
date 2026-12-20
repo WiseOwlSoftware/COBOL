@@ -1,0 +1,13 @@
+{
+  "code": "COBOL6170",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "communication-statement-cd-name",
+      "severity": "error",
+      "title": "A statement of the communication facility names something other than a cd-name, or a cd-name of a format its syntax rule does not admit: ACCEPT MESSAGE COUNT an input CD (ISO/IEC 1989:2002 A.2.1.2 SR1), ENABLE and DISABLE an input CD with INPUT, an input-output CD with I-O TERMINAL and an output CD with OUTPUT (A.2.2.2, A.2.3.2), PURGE and SEND an output or input-output CD (A.2.4.2 SR1, A.2.6.2 SR1), RECEIVE an input or input-output CD (A.2.5.2 SR1).",
+      "rule": "ISO/IEC 1989:2002 A.2.1.2; A.2.2.2; A.2.3.2; A.2.4.2; A.2.5.2; A.2.6.2",
+      "rule1985": "§1985:XIV.3.1.3 SR1 / §1985:XIV.3.2.3 SR1 / §1985:XIV.3.2.3 SR2 / §1985:XIV.3.2.3 SR3 / §1985:XIV.3.3.3 SR1 / §1985:XIV.3.3.3 SR2 / §1985:XIV.3.3.3 SR3 / §1985:XIV.3.4.3 SR1 / §1985:XIV.3.5.3 SR1 / §1985:XIV.3.6.3 SR1"
+    }
+  ]
+}

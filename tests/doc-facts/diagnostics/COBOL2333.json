@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2333",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "property-with-based-or-typedef",
+      "severity": "error",
+      "title": "A data description entry specifies the PROPERTY clause together with a BASED clause or a TYPEDEF clause. ISO §2023:13.16.3 SR21: \"The PROPERTY clause shall not be specified in the same data description entry as: a) a BASED clause, b) a TYPEDEF clause.\" A property's GET and SET methods act on the object's own storage for the item, which a based entry (a template with no storage until an address is set) and a type declaration (a template that describes no data item) do not have.",
+      "rule": "ISO §2023:13.16.3 SR21",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

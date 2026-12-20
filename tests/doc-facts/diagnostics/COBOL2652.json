@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2652",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-placement-violation",
+      "severity": "error",
+      "title": "A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE (§2023:7.3.21.3 SR1) not within a compilation unit, COBOL-WORDS (§2023:7.3.10.3 SR1) only before the first IDENTIFICATION DIVISION of the compilation group, and a POP or PUSH naming a directive (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2) not where that directive must not be specified.",
+      "rule": "ISO §2023:7.3.17.3 SR1 / §2023:7.3.21.3 SR1 / §2023:7.3.10.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

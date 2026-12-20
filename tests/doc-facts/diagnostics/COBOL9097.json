@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9097",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "validation-clause-rule",
+      "severity": "error",
+      "title": "A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall not be of class index, object, or pointer; or §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in identifier-1 shall be a global name.",
+      "rule": "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
+      "no1985Rule": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

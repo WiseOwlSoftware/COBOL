@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0842",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "property-clause-unnamed-subject",
+      "severity": "error",
+      "title": "A PROPERTY clause is specified for a data description entry that has no data-name: the PROPERTY clause may be specified only for an elementary item whose name does not require qualification, and the property it defines is named by that data-name.",
+      "rule": "ISO §2023:13.18.42.3 SR3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

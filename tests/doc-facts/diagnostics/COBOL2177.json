@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2177",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-connective-not-printed",
+      "severity": "error",
+      "title": "ISO §2023:13.18.63.2: Format 1 (data-item) prints \"VALUE IS literal-1\" — VALUE underlined, IS not, and neither VALUES nor ARE appears in it; Formats 2 (table), 3 (condition-name) and 4 (report-section) print a two-line REQUIRED CHOICE between 'VALUE IS' and 'VALUES ARE', so VALUE pairs with IS and VALUES pairs with ARE. §2023:5.2.6.3 makes a brace choice exactly one of its alternatives, so the cross-product spellings 'VALUE ARE' and 'VALUES IS' are printed by no format. §2023:13.18.63.3 SR17 ('The words VALUE and VALUES are equivalent') is a FORMAT 2 rule, reached by Format 3 through SR24 and by Format 4 through SR34; Format 1 applies neither, which is why VALUES is not a Format-1 spelling. §2023:13.18.63.3 SR39 states the same pairing for Format 5, the one format that detaches the connective.",
+      "rule": "ISO §2023:13.18.63.2 / §2023:13.18.63.3 SR17 / SR39 / §2023:5.2.6.3",
+      "rule1985": "§1985:VI.5.15.2"
+    }
+  ]
+}

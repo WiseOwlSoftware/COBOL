@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2709",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-page-phrase-without-limit",
+      "severity": "error",
+      "title": "A PAGE clause writes a HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL or FOOTING phrase but not integer-1. ISO §2023:13.18.39.3 SR3: \"The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, or FOOTING phrase may be specified only if integer-1 is specified.\" Integer-1 is the page limit (§2023:13.18.39.4 GR2a) and the phrases subdivide the page it bounds, so a PAGE clause that gives only the page width (integer-2 COLUMNS) cannot carry them. Write the page limit, or drop the phrases.",
+      "rule": "ISO §2023:13.18.39.3 SR3",
+      "rule1985": "§1985:XIII.3.8.2"
+    }
+  ]
+}

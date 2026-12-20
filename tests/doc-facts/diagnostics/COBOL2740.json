@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2740",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "renames-entry-rule",
+      "severity": "error",
+      "title": "A RENAMES entry violates one of its entry-level syntax rules. All RENAMES entries of a record immediately follow the last data description entry of that record (SR2); data-name-1, data-name-2 and data-name-3 are not subject to any OCCURS clause (SR3); data-name-2 and data-name-3 do not refer to a level-1, 66, 77 or 88 entry (SR5) nor to an entry within a CONSTANT RECORD (SR6); and data-name-3 does not begin before data-name-2 and ends after it (SR11).",
+      "rule": "ISO §2023:13.18.45.3 SR2, SR3, SR5, SR6, SR11",
+      "rule1985": "§1985:VI.5.11.3 SR2 / §1985:VI.5.11.3 SR3 / §1985:VI.5.11.3 SR4 / §1985:VI.5.11.3 SR8"
+    }
+  ]
+}

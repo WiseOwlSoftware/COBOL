@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2969",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "function-word-names-another-function",
+      "severity": "warning",
+      "title": "A REPOSITORY FUNCTION specifier names two different functions. ISO §2023:12.3.8.4 GR11 takes the details for activating a function from \"a function definition specified previously in the same compilation group\" whose externalized name is the specifier's (a), else from a function prototype definition of that externalized name (b) — and GR11 NOTE 2 makes the externalized name literal-5, or the function-prototype-name itself when there is no AS phrase. §2023:8.4.6.7 independently lets the user-function-name be written as a function-prototype-name, so a function whose user-function-name is the word but whose externalized name differs (FUNCTION-ID. F AS \"G\") is another candidate; the standard does not rank the two clauses. The externalized name wins, which is GnuCOBOL 3.2.0's answer (it resolves by externalized name only); the other function is reachable through a specifier FUNCTION F AS \"G\".",
+      "rule": "ISO §2023:12.3.8.4 GR11 / §2023:8.4.6.7",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

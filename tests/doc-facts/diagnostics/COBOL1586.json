@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1586",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "table-value-from-subscript-out-of-range",
+      "severity": "error",
+      "title": "A subscript-1 of a Format 2 VALUE FROM phrase exceeds the maximum number of occurrences of its OCCURS clause. §2023:13.18.63.3 SR20: \"Each instance of subscript-1 shall not exceed the maximum number of occurrences specified in the OCCURS clause associated with that instance.\"",
+      "rule": "ISO §2023:13.18.63.3 SR20",
+      "no1985Rule": "The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it."
+    }
+  ]
+}

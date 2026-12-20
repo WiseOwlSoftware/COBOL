@@ -8137,7 +8137,7 @@ Environment Division
    [<u>DECIMAL-POINT</u> IS <u>COMMA</u>].]]]
 </pre>
 
-> ⚠ **CORRECTED — see the Errata (C108).** The standard prints `SYMBOLIC CHARACTERS { {symbolic-character-1} ... {IS|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` (page 195, folio V-3). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page V-3 (T) (page 844, folio A-14), applied in place: "SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045). Corrected to `the format above, its outermost braces deleted`.
+> ⚠ **CORRECTED — see the Errata (C108).** The standard prints `SYMBOLIC CHARACTERS { { {symbolic-character-1} ... {IS|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` (page 195, folio V-3). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page V-3 (T) (page 844, folio A-14), applied in place: "SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045). Corrected to `the format above, its outermost braces deleted`.
 
 V-3
 
@@ -8174,9 +8174,7 @@ V-4
 
 ## Page 197
 
-<pre style="line-height:1">
-                                       Environment Division - File Control Entry
-</pre>
+Environment Division - File Control Entry
 
 ## <u>GENERAL FORMAT FOR FILE CONTROL ENTRY</u>
 
@@ -8277,9 +8275,7 @@ V-6
 
 ## Page 199
 
-<pre style="line-height:1">
-                                                    Environment Division - File Control Entry
-</pre>
+Environment Division - File Control Entry
 
 ## <u>GENERAL FORMAT FOR FILE CONTROL ENTRY</u>
 
@@ -8315,9 +8311,7 @@ V-7
 
 ## Page 200
 
-<pre style="line-height:1">
 Data Division
-</pre>
 
 ## <u>GENERAL FORMAT FOR DATA DIVISION</u>
 
@@ -8403,9 +8397,7 @@ V-9
 
 ## Page 202
 
-<pre style="line-height:1">
 Data Division - File Description Entry
-</pre>
 
 ## <u>GENERAL FORMAT FOR FILE DESCRIPTION ENTRY</u>
 
@@ -8845,9 +8837,7 @@ V-18
 
 ## Page 211
 
-<pre style="line-height:1">
-                                                                    Procedure Division
-</pre>
+Procedure Division
 
 ## <u>GENERAL FORMAT FOR PROCEDURE DIVISION</u>
 
@@ -9294,9 +9284,7 @@ V-25
 
 ## Page 218
 
-<pre style="line-height:1">
 Verb Formats (MULTIPLY - PERFORM)
-</pre>
 
 ## <u>GENERAL FORMAT FOR COBOL VERBS</u>
 
@@ -9676,9 +9664,7 @@ V-31
 
 ## Page 224
 
-<pre style="line-height:1">
 Verb Formats (UNSTRING - USE)
-</pre>
 
 ## <u>GENERAL FORMAT FOR COBOL VERBS</u>
 
@@ -9732,9 +9718,7 @@ V-32
 
 ## Page 225
 
-<pre style="line-height:1">
-                                                            Verb Formats (WRITE)
-</pre>
+Verb Formats (WRITE)
 
 ## <u>GENERAL FORMAT FOR COBOL VERBS</u>
 
@@ -10605,7 +10589,7 @@ The SPECIAL-NAMES paragraph provides a means for specifying the currency sign; c
   [<u>DECIMAL-POINT</u> IS <u>COMMA</u>].]
 </pre>
 
-> ⚠ **CORRECTED — see the Errata (C124).** The standard prints `SYMBOLIC CHARACTERS { {symbolic-character-1} ... {IS|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` (page 245, folio VI-13). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-13 (T) (page 848, folio A-18), applied in place: "Paragraph 4.5.2, SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045). Corrected to `the format above, its outermost braces deleted`.
+> ⚠ **CORRECTED — see the Errata (C124).** The standard prints `SYMBOLIC CHARACTERS { { {symbolic-character-1} ... {IS|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` (page 245, folio VI-13). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-13 (T) (page 848, folio A-18), applied in place: "Paragraph 4.5.2, SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045). Corrected to `the format above, its outermost braces deleted`.
 
 #### 4.5.3 Syntax Rules
 
@@ -12910,9 +12894,7 @@ VI-79
 
 ## Page 312
 
-<pre style="line-height:1">
 Nucleus - DIVIDE
-</pre>
 
 ### 6.11 THE DIVIDE STATEMENT
 
@@ -12967,9 +12949,7 @@ VI-80
 
 ## Page 313
 
-<pre style="line-height:1">
 Nucleus - DIVIDE
-</pre>
 
 <pre style="line-height:1">
 ╔<u>Format 4</u>:                                                               ╗
@@ -14415,9 +14395,7 @@ VI-120
 
 ## Page 353
 
-<pre style="line-height:1">
 Nucleus - PERFORM
-</pre>
 
 <pre style="line-height:1">
   x   PERFORM a THRU m                    x   PERFORM a THRU m
@@ -14989,9 +14967,7 @@ VI-135
 
 ## Page 368
 
-<pre style="line-height:1">
 Nucleus - UNSTRING
-</pre>
 
 ### ║6.27 THE UNSTRING STATEMENT║
 
@@ -18064,7 +18040,7 @@ VIII-29
 
 ## Page 460
 
-<pre>Relative I-O - REWRITE</pre>
+Relative I-O - REWRITE
 
 ### 4.6 THE REWRITE STATEMENT
 
@@ -18296,9 +18272,7 @@ VIII-36
 
 ## Page 467
 
-<pre style="line-height:1">
 Relative I-O - WRITE
-</pre>
 
 ### 4.9 THE WRITE STATEMENT
 
@@ -37920,7 +37894,7 @@ Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page IV-46 (page 844,
 
 | | |
 |---|---|
-| **Printed** | `SYMBOLIC CHARACTERS { {symbolic-character-1} ... {ISARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` |
+| **Printed** | `SYMBOLIC CHARACTERS { { {symbolic-character-1} ... {IS\|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` |
 | **This transcription** | `the format above, its outermost braces deleted` |
 
 Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page V-3 (T) (page 844, folio A-14), applied in place: "SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045).
@@ -38096,7 +38070,7 @@ Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, 
 
 | | |
 |---|---|
-| **Printed** | `SYMBOLIC CHARACTERS { {symbolic-character-1} ... {ISARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` |
+| **Printed** | `SYMBOLIC CHARACTERS { { {symbolic-character-1} ... {IS\|ARE} {integer-1} ... } ... [IN alphabet-name-2] } ... (two sets of braces)` |
 | **This transcription** | `the format above, its outermost braces deleted` |
 
 Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-13 (T) (page 848, folio A-18), applied in place: "Paragraph 4.5.2, SYMBOLIC CHARACTERS clause, delete outermost set of braces", a typographical error (kb/Work PB5045).

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2697",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-within-text-manipulation-statement",
+      "severity": "error",
+      "title": "A compiler directive is specified within a COPY or REPLACE statement. ISO §2023:7.3.3 SR8: \"A compiler directive may be specified anywhere in a compilation group, in source text or in library text, except ... b) within a source text manipulation statement\". Inside the ==pseudo-text== of a REPLACING operand the directive line is barred twice: §2023:7.2.3.3 SR10 (COPY) and §2023:7.2.4.3 SR10 (REPLACE), \"Compiler directive lines shall not be specified within pseudo-text-1, pseudo-text-2, partial-word-1, or partial-word-2\" — and that holds for >>SOURCE FORMAT, which logical conversion consumes before text manipulation, as for every other directive. Finish the statement with its separator period first, or move the directive before it.",
+      "rule": "ISO §2023:7.3.3 SR8b; §2023:7.2.3.3 SR10; §2023:7.2.4.3 SR10",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

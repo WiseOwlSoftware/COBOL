@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2156",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-clause-as-literal",
+      "severity": "error",
+      "title": "The EXTERNAL clause's AS literal-1 is not an admissible externalized name.",
+      "rule": "ISO §2023:13.18.22.3 SR3",
+      "no1985Rule": "Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

@@ -11,9 +11,10 @@
   preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic
   expression"), and a parenthesis is itself a separator (`§1985:IV.4.2.1 SR4`). So for that one
   position, a left parenthesis directly before a unary operator or NOT, the text admits two readings. GnuCOBOL 3.2.0 at
-  `-std=cobol85` accepts `(-M)` and `(NOT (M = 1))`, and by the precedence of CLAUDE.md rule 1 the position is
-  accepted. Every other position keeps the sentence's plain reading, because no 1985 text writes an operator touching a
-  parenthesis there and its examples put a space there (`NOT (`, `) AND (`, `(1 - (1 + argument-1)`). So `-(M)`,
+  `-std=cobol85` accepts `(- M)` and `(NOT (M = 1))`, and by the precedence of CLAUDE.md rule 1 the position is
+  accepted. The exception reaches only the left side: the operator is still followed by a space, as in the standard's
+  `(- argument-2)`, so `(-M)` is refused (COBOL2993). Every other position keeps the sentence's plain reading, because no 1985 text writes an operator touching a
+  parenthesis there and its examples put a space there (`NOT (`, `) AND (`, `(1 - (1 + argument-1)`). So `(-M)`, `-(M)`,
   `NOT(A = 1)`, `(A = 1)AND(B = 2)` and `N GREATER(M)` are refused at COBOL-85 (COBOL2993, COBOL7672). From 2002 the
   arithmetic exception covers both sides of a unary operator by its own text (`§2023:8.7.1`), and no later edition
   states the relational or logical sentences. The glossary's Unary Operator, a sign "which precedes a variable or a left

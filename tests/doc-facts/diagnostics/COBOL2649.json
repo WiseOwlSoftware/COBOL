@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2649",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-structure-violation",
+      "severity": "error",
+      "title": "A conditional-compilation directive breaks the structure of its general format. ISO §2023:7.3.16.2: >> IF, an optional >> ELSE, then >> END-IF; §2023:7.3.13.2: >> EVALUATE, one or more >> WHEN, an optional final >> WHEN OTHER, then >> END-EVALUATE. The phrases of one IF directive (§2023:7.3.16.3 SR7) and of one EVALUATE directive (§2023:7.3.13.3 SR9) are all in the same library text or all in source text. The message names the violated phrase.",
+      "rule": "ISO §2023:7.3.16.2 / §2023:7.3.16.3 SR7 / §2023:7.3.13.2 / §2023:7.3.13.3 SR9",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

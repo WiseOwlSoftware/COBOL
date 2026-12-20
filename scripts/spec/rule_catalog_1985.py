@@ -214,7 +214,7 @@ def running_header(line: str) -> bool:
     closing punctuation, and none of the shapes a rule, a heading, a figure or a table opens with."""
     s = line.strip()
     return (0 < len(s) <= 70 and not re.search(r"[.:;,]$", s) and not re.match(r"[(#<|>\-*a-z0-9]", s)
-            and ORDINAL.match(s) is None)
+            and not re.search(r"[\[\]{}<>]", s) and ORDINAL.match(s) is None)
 
 
 @dataclasses.dataclass
@@ -297,8 +297,18 @@ class Catalog:
                 + len(self.dispositions) + len(self.margin_levels) + len(self.misattributed))
 
 
+#: What a text outside its box spans may hold and still be wholly boxed: no printed word, only the transcription's markup
+#: (a table's header separator row, its cell bars, an HTML tag: a boxed table's bars stand outside the box,
+#: `| ║+ | Addition║ |`) and spacing or closing punctuation.
+TABLE_SEPARATOR = re.compile(r"^\s*\|[\s|:-]*$", re.M)
+MARKUP = re.compile(r"\||<[^>]+>")
+
+
 def box_of(text: str, kind: str) -> str:
-    """How much of the rule the level-2 box covers: none, part or whole."""
+    """THE ONE READING OF HOW MUCH OF A TEXT THE LEVEL-2 BOX COVERS (none, part, whole), for a numbered rule's text
+    (`add_row`) and a unit's printed lines (`_box`) alike: whole when nothing printed stands outside a box span (BOX_SPAN;
+    MARKUP and punctuation are nothing printed), part when something does, none with no span. A general format (FMT)
+    is read by its double-line box drawing."""
     if kind == "FMT":
         lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("<")]
         if not any(BOX_GLYPHS.search(ln) for ln in lines):
@@ -306,13 +316,36 @@ def box_of(text: str, kind: str) -> str:
         return "whole" if all(re.match(r"\s*[╔║╚]", ln) for ln in lines) else "part"
     if not BOX_SPAN.search(text):
         return "none"
-    rest = BOX_SPAN.sub("", text)
+    rest = MARKUP.sub("", TABLE_SEPARATOR.sub("", BOX_SPAN.sub("", text)))
     return "whole" if not re.sub(r"[\s.,;:]", "", rest) else "part"
 
 
 #: What `furniture` says a line of the transcription is when it is no text: a page heading (`## Page 599`), a line of a
-#: page the scan prints twice (SCAN_REPEAT_85, its marker included), an editorial note, a folio, a running header.
-PAGE, REPEAT, NOTE, FOLIO, HEADER = "page", "repeat", "note", "folio", "header"
+#: page the scan prints twice (SCAN_REPEAT_85, its marker included), an editorial note, a folio, a running header, a
+#: line of the transcriber's own HTML comment (`<!-- This page is blank in the printed standard. -->`).
+PAGE, REPEAT, NOTE, FOLIO, HEADER, COMMENT = "page", "repeat", "note", "folio", "header", "comment"
+#: The opening and closing of an HTML comment, and of a `<pre>` display (`_pre_header`).
+COMMENT_OPEN, COMMENT_CLOSE = re.compile(r"^\s*<!--"), "-->"
+PRE_OPEN, PRE_CLOSE = re.compile(r"^\s*<pre\b[^>]*>"), re.compile(r"</pre>\s*$")
+
+
+def _pre_header(lines: list[str], at: int) -> int | None:
+    """The line after a `<pre>` display that opens at `at` and holds nothing but a running header (`running_header`),
+    else None. The running header is page furniture in whatever markup the transcription gave it: a page whose head was
+    set as a display (`<pre style="line-height:1">` / `Nucleus - DIVIDE` / `</pre>`, or `<pre>Relative I-O -
+    REWRITE</pre>` on one line) prints the same head in the same margin as a page whose head is a plain line."""
+    if (m := PRE_OPEN.match(lines[at])) is None:
+        return None
+    text: list[str] = []
+    rest = lines[at][m.end():]
+    for end in range(at, min(at + 4, len(lines))):
+        line = rest if end == at else lines[end]
+        closed = PRE_CLOSE.search(line)
+        if piece := (line[:closed.start()] if closed else line).strip():
+            text.append(piece)
+        if closed:
+            return end + 1 if len(text) == 1 and running_header(text[0]) else None
+    return None
 
 
 def furniture(lines: list[str]) -> list[str | None]:
@@ -326,15 +359,25 @@ def furniture(lines: list[str]) -> list[str | None]:
         it; a reconstruction's opening and closing notes name its folios, sources and confidence. The reconstruction is
         no printed page, so it opens with no running header; the printed page after it resumes with one.
       - A folio ends a printed page. It is the last line of a `## Page` but where printed pages from another scan stand
-        inside one (cite.SOURCE, kb/Work PB5789), and the next printed page opens with its running header."""
+        inside one (cite.SOURCE, kb/Work PB5789), and the next printed page opens with its running header, a plain line
+        or a display holding nothing else (`_pre_header`).
+      - ⛔ AN HTML COMMENT IS THE TRANSCRIBER'S, NEVER THE STANDARD'S: every line of one (a blank printed page's
+        note) is furniture, so the rule printed before a blank page does not end in it."""
     out: list[str | None] = [None] * len(lines)
-    page_top = repeat = in_note = False
+    page_top = repeat = in_note = in_comment = False
+    skip_to = 0
     for at, line in enumerate(lines):
+        if at < skip_to:
+            out[at] = HEADER
+            continue
         if PAGE_HEADING.match(line):
             out[at], page_top, repeat = PAGE, True, False
             continue
         if repeat:
             out[at] = REPEAT
+            continue
+        if in_comment:
+            out[at], in_comment = COMMENT, COMMENT_CLOSE not in line
             continue
         if not line.strip():
             in_note = False
@@ -350,6 +393,9 @@ def furniture(lines: list[str]) -> list[str | None]:
         if SCAN_REPEAT_85.match(line):
             out[at], repeat = REPEAT, True
             continue
+        if COMMENT_OPEN.match(line):
+            out[at], in_comment = COMMENT, COMMENT_CLOSE not in line
+            continue
         if FOLIO_85.match(line):
             out[at], page_top = FOLIO, True
             continue
@@ -357,6 +403,8 @@ def furniture(lines: list[str]) -> list[str | None]:
             page_top = False
             if running_header(line):
                 out[at] = HEADER
+            elif (after := _pre_header(lines, at)) is not None:
+                out[at], skip_to = HEADER, after
     return out
 
 
@@ -462,6 +510,12 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None, carved: fro
     drawn_from: set[bool] = set()
     para: Paragraph | None = None   # the paragraph the walk is in (Catalog.paragraphs), None outside every section
     furn = furniture(lines)
+    # For each line, the next line that is text (not blank, not furniture), else 0: what a format band stands above.
+    next_text, following = [0] * len(lines), 0
+    for at in range(len(lines) - 1, -1, -1):
+        next_text[at] = following
+        if furn[at] is None and lines[at].strip():
+            following = at
     for at, line in enumerate(lines):
         if furn[at] == PAGE:
             page = int(line.split()[-1])
@@ -577,6 +631,13 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None, carved: fro
             continue
         if (b := GROUP_LABEL.match(line)) is not None and not ORDINAL.match(line):
             band = b.group("label").strip()
+            continue
+        if (fb := format_band(line)) is not None and ORDINAL.match(lines[next_text[at]] if next_text[at] else ""):
+            # A FORMAT BAND BETWEEN RULES ("<u>FORMAT 2</u>:" above the next rule, §1985:VI.6.18.4) closes the rule
+            # before it and labels the ones after it: it is no rule's text. A band above a display a rule holds
+            # (§1985:IV.4.3.8.1 SR4's "Format 1:" figures) labels that display and stays in the rule's text.
+            flush()
+            band = fb
             continue
         if (m := ORDINAL.match(line)) is not None:
             n = int(m.group("n"))
@@ -993,14 +1054,26 @@ def unit_rule_id(kind: str, clause: str, label: str) -> str:
 
 #: The sides of a level-2 box at either end of a line (`unboxed`).
 BOX_EDGE = re.compile(rf"^\s*{BOX_SIDE}\s*|\s*{BOX_SIDE}\s*$")
-#: A label inside a rule's text: a band naming formats ("<u>FORMATS 1 AND 3</u>:") or a figure's or table's caption
-#: ("Figure 4: ...", "Table 1. ..."). It is no paragraph of the clause: it is the rule's (`_rules_of`), as a table the
-#: rule's text holds is, in either markup (text_units.HTML_TABLE_OPEN for the sixteen the 1985 text holds in HTML).
-FORMAT_BAND = r"^\s*(?:<u>)?FORMATS?\s+\d+(?:\s*(?:,|AND)\s*\d+)*(?:</u>)?:?(?:</u>)?\s*$"
+#: A label inside a rule's text: a band naming formats ("<u>FORMATS 1 AND 3</u>:", "<u>ALL FORMATS</u>:", boxed or not:
+#: `format_band`) or a figure's or table's caption ("Figure 4: ...", "Table 1. ..."). It is no paragraph of the clause:
+#: it is the rule's (`_rules_of`), as a table the rule's text holds is, in either markup (text_units.HTML_TABLE_OPEN for
+#: the sixteen the 1985 text holds in HTML).
+FORMAT_BAND = (r"^\s*(?:<u>)?(?P<label>ALL\s+FORMATS|FORMATS?\s+\d+(?:\s*(?:,|AND)\s*\d+)*)(?:</u>)?:?(?:</u>)?"
+               r"\s*$")
 RULE_LABEL = re.compile(rf"{FORMAT_BAND}|^\s*(?:<u>)?(?:Figure|Table)\s+\d+[.:]", re.I)
 #: A band naming a format on a line of its own ("<u>Format 1</u>:", page 182) is part of the general-format display it
 #: labels, in prose as in a rule's text: no unit.
 FORMAT_LABEL = re.compile(FORMAT_BAND, re.I)
+
+
+def format_band(line: str) -> str | None:
+    """THE ONE READING OF A FORMAT BAND, the line naming the formats the text after it is about ("<u>FORMAT 2</u>:",
+    "║<u>FORMAT 4</u>:║" when the format is level 2, "FORMAT 3:", "<u>FORMATS 1 AND 3</u>:", "<u>ALL FORMATS</u>:"): its
+    label in one spelling ("FORMAT 2"), else None. The box sides are the format's level, never part of the band. Between
+    numbered rules the band opens the next rule's group (`parse` records it as the row's `band`, and no rule's text
+    holds it); above a display it labels the display (`_spans`)."""
+    m = FORMAT_LABEL.match(unboxed(line))
+    return None if m is None else re.sub(r"\s+", " ", m.group("label")).upper()
 
 
 def _bodies(lines: list[str], rows: list[dict], whole: frozenset[str] = frozenset()
@@ -1025,7 +1098,7 @@ def _bodies(lines: list[str], rows: list[dict], whole: frozenset[str] = frozense
         body = bodies.setdefault(clause, [])
         for at in range(start + 1, end):
             line = lines[at]
-            if furn[at] is not None or ANY_HEADING.match(line) or FORMAT_LABEL.match(line):
+            if furn[at] is not None or ANY_HEADING.match(line) or format_band(line):
                 continue
             body.append((at + 1, unboxed(line) if line.strip() else line))
     return bodies
@@ -1155,7 +1228,7 @@ def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[t
             shown = text_units.display_mask(lines[u.line - 1:end - 1])
             for i, display in zip(range(u.line, end), shown):
                 line = lines[i - 1]
-                if not display and not text_units.TABLE_LINE.match(line) and not FORMAT_LABEL.match(line):
+                if not display and not text_units.TABLE_LINE.match(line) and not format_band(line):
                     own.append(i)   # (a format band labels the display after it, and stays with it)
             out[clause, u.line] = tuple(own)
     return out
@@ -1170,10 +1243,10 @@ def carved_lines(lines: list[str], cat: Catalog, units: dict[str, list], blocks:
 
 
 def _box(lines: list[str], span: tuple[int, ...], furn: list[str | None]) -> str:
-    """How much of a unit the level-2 box covers (none, part, whole), read on its printed lines (`_spans`)."""
-    printed = [lines[i - 1] for i in span if lines[i - 1].strip() and furn[i - 1] is None]
-    boxed = sum(BOX_SIDE in ln for ln in printed)
-    return "none" if not boxed else "whole" if boxed == len(printed) else "part"
+    """How much of a unit the level-2 box covers (none, part, whole), read on its printed lines (`_spans`) by `box_of`, the
+    reading a numbered rule's text gets: a line that boxes only some of its words leaves the unit part-boxed (kb/Work
+    PB7350: "║either a fixed overlayable segment or║" does not box §1985:XVI.1.4.3's first paragraph)."""
+    return box_of("\n".join(lines[i - 1] for i in span if lines[i - 1].strip() and furn[i - 1] is None), "unit")
 
 
 def mint(cat: Catalog, lines: list[str], units: dict[str, list], blocks: dict[str, dict],
@@ -1632,6 +1705,49 @@ def self_test() -> int:
               ("Report Writer - Body Group", HEADER), ("XIII-31", FOLIO), ("## Page 612", PAGE),
               (pages[16], REPEAT), ("", REPEAT), ("(1) A rule.", REPEAT), ("", REPEAT), ("## Page 613", PAGE),
               ("Report Writer - TYPE", HEADER)])
+    heads = ["## Page 312", "", '<pre style="line-height:1">', "Nucleus - DIVIDE", "</pre>", "", "(1) A rule.", "",
+             "## Page 460", "", "<pre>Relative I-O - REWRITE</pre>", "", "Text.", "", "<!-- This page is blank in the",
+             "printed standard. -->", "", "## Page 461", "", "Relative I-O - REWRITE", "", '<pre style="line-height:1">',
+             "[<u>END-REWRITE</u>]", "</pre>"]
+    furn = furniture(heads)
+    check("a running header set as a display, on lines of its own or one, is furniture like a plain one, an HTML comment "
+          "is the transcriber's (every line of it), and a one-line display at a page's top after its head is text "
+          "(kb/Work PB7281, PB7290)",
+          [(t, furn[i]) for i, t in enumerate(heads) if furn[i] is not None] == [
+              ("## Page 312", PAGE), (heads[2], HEADER), ("Nucleus - DIVIDE", HEADER), ("</pre>", HEADER),
+              ("## Page 460", PAGE), (heads[10], HEADER), (heads[14], COMMENT), (heads[15], COMMENT),
+              ("## Page 461", PAGE), ("Relative I-O - REWRITE", HEADER)])
+    check("a format band in each of its spellings, its box sides no part of it, and a line that is no band",
+          [format_band(t) for t in ("<u>FORMAT 2</u>:", "║<u>FORMAT 4</u>:║", "FORMAT 3:", "<u>FORMATS 1 AND 3</u>:",
+                                    "<u>ALL FORMATS</u>:", "<u>Format 1:</u>", "FORMAT 2 of the statement.")]
+          == ["FORMAT 2", "FORMAT 4", "FORMAT 3", "FORMATS 1 AND 3", "ALL FORMATS", "FORMAT 1", None])
+    banded = parse(["# SECTION VI: NUCLEUS MODULE", "", "## Page 330", "", "Nucleus - INSPECT", "",
+                    "#### 6.18.4 General Rules", "", "<u>ALL FORMATS</u>:", "", "(1) A rule of every format.", "",
+                    "<u>FORMAT 1</u>:", "", "(2) A rule of format 1, its text holding a labelled display:", "",
+                    "<u>Format 1</u>:", "", '<pre style="line-height:1">', "INSPECT identifier-1", "</pre>", "",
+                    "║<u>FORMAT 4</u>:║", "", "║(3) A rule of format 4.║", "",
+                    "<!-- This page is blank in the printed standard. -->"]).rules
+    check("a format band between rules ends the rule before it and labels the rules after it, a band above a display "
+          "the rule holds stays its text, and a comment after the last rule is no text of it (kb/Work PB7281)",
+          [(r["band"], r["text"].split("\n")[-1], r["box"]) for r in banded] == [
+              ("ALL FORMATS", "A rule of every format.", "none"), ("FORMAT 1", "</pre>", "none"),
+              ("FORMAT 4", "║A rule of format 4.║", "whole")]
+          and "<u>Format 1</u>:" in banded[1]["text"])
+    units_at = ["An independent segment can overlay ║either a fixed overlayable segment or║ another one.",
+                "║The WITH ESI phrase indicates to the MCS that the message segment is complete.║",
+                "| ║Binary Arithmetic Operator | Meaning║ |", "|---|---|", "| ║+ | Addition║ |",
+                "<pre style=\"line-height:1\">", "║ DATE-COMPILED. current date. ║", "</pre>",
+                "Not boxed at all.", "## Page 700", "", "Segmentation - Introduction", "", "║Boxed on both pages.║"]
+    furn = furniture(units_at)
+    check("a unit's box is the one reading a numbered rule's is (`box_of`): a line boxing some of its words is part, "
+          "a line boxing all of them whole, a boxed table's bars and separator row and a display's tags are no printed "
+          "text, an unboxed unit none, and the page furniture between a unit's lines is not read (kb/Work PB7350)",
+          [_box(units_at, span, furn) for span in ((1,), (2,), (3, 4, 5), (6, 7, 8), (9,), (2, 10, 11, 12, 13, 14),
+                                                   (1, 2))]
+          == ["part", "whole", "whole", "whole", "none", "whole", "part"])
+    check("a numbered rule holding a boxed table is wholly boxed when every word is (§1985:XIV.3.6.4 GR9)",
+          box_of("║The content of identifier-2 indicates:║\n| ║0 | no indicator║ |\n|---|---|\n║Any other is 0.║", "GR")
+          == "whole" and box_of("║Boxed.║ Not boxed.", "GR") == "part")
     check("a printed band scopes the rules after it and is not rule text",
           by["1985-GR-VI.5.7.4-2"]["band"] == "FORMAT 2" and "FORMAT 2" not in by["1985-GR-VI.5.7.4-1"]["text"])
     check("the page and folio a rule starts on", r2["page"] == 257 and r2["folio"] == "VI-25"

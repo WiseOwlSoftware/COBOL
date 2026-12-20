@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0825",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "invoke-method-not-defined",
+      "severity": "error",
+      "title": "The literal-1 of an INVOKE statement names no method of the class or interface the receiver references. §2023:14.9.23.3 SR3: \"The value of literal-1 shall be the name of a method defined in the factory interface of object-class-name-1.\" SR4 e): \"If identifier-1 references an object reference described with an interface-name, literal-1 shall be the name of a method contained in the interface referenced by that interface-name.\"",
+      "rule": "ISO §2023:14.9.23.3 SR3, SR4",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0898",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-national-literal-rule",
+      "severity": "error",
+      "title": "The VALUE of a national or national-edited item is not a national literal, the literal exceeds the item's size, or a national literal seeds an item of another category. §2023:13.18.63.3 SR5: \"If the item is of category national or national-edited, literals in the VALUE clause shall be national literals. National literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause.\"",
+      "rule": "ISO §2023:13.18.63.3 SR5",
+      "no1985Rule": "The national category and the national literal (N\"...\") are not in ANSI X3.23-1985, whose literals are numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones (§1985:VI.5.9.4 GR1), so no 1985 rule says what a national literal may seed."
+    }
+  ]
+}

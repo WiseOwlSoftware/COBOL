@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2960",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "type-object-reference-file-section",
+      "severity": "error",
+      "title": "ISO §2023:13.18.57.3 SR8: \"When the TYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.\" A file record is external storage, which an object reference cannot occupy; describe the record without the object reference, or keep the typed item in working-storage.",
+      "rule": "ISO §2023:13.18.57.3 SR8",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

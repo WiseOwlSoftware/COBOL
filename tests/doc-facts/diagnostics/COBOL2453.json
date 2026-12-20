@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2453",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "invoke-bit-alignment",
+      "severity": "error",
+      "title": "A bit data item referenced by an INVOKE BY REFERENCE argument (identifier-3) or RETURNING item (identifier-4) shall be aligned on a byte boundary, and its subscripts and reference-modification leftmost position shall consist of only fixed-point numeric literals or all-literal arithmetic expressions without exponentiation — the referenced address must be statically byte-aligned.",
+      "rule": "ISO §2023:14.9.23.3 SR12 / §2023:8.5.1.6.3",
+      "no1985Rule": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

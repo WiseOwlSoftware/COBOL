@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1977",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "condition-name-no-conditional-variable",
+      "severity": "error",
+      "title": "ISO §2023:13.16.3 syntax rule 24: \"The condition-name entries for a particular conditional variable shall immediately follow the entry describing the item with which the condition-name is associated.\" This level-88 entry follows no such entry — it is the first entry of its section, or the entry before it is a constant entry (§2023:13.10), which describes no data item. A condition-name with no conditional variable has nothing to test, so it is refused at compile time rather than bound to whatever entry happens to precede it.",
+      "rule": "ISO §2023:13.16.3 SR24",
+      "rule1985": "§1985:VI.5.3.4 GR2"
+    }
+  ]
+}

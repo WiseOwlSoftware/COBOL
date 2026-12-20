@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1942",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "aligned-clause-subject",
+      "severity": "error",
+      "title": "ISO §2023:13.18.1.3 syntax rule 1: \"The ALIGNED clause may be specified only for a bit group item or an elementary bit data item.\" A bit group item is a group carrying (or inheriting, §2023:13.16.4 GR1) a GROUP-USAGE BIT clause; an elementary bit data item is an elementary item of category boolean whose usage is BIT (§2023:13.18.60.4 GR5). On any other subject the clause has no defined effect — §2023:13.18.1.4 GR1 states its effect purely in bits (\"aligned on the first bit of the first available byte boundary\", with implicit filler bits per §2023:8.5.1.6.3) — so it is refused rather than accepted inert.",
+      "rule": "ISO §2023:13.18.1.3 SR1",
+      "no1985Rule": "The ALIGNED clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

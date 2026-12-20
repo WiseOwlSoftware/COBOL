@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1663",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "standard-compare-argument",
+      "severity": "error",
+      "title": "A FUNCTION STANDARD-COMPARE argument violates ISO §2023:15.85.3: ordering-name-1 shall be a name associated with a cultural ordering table in the ORDER TABLE clause of the SPECIAL-NAMES paragraph (r5; §2023:15.3 argument type 12, and §2023:12.3.7.3 SR9 makes this function the only place such a name may be specified), and argument-4 shall be a positive nonzero integer (r6). The §2023:15.85.2 general format admits at most one of each, so a second ordering-name or a second level violates the format.",
+      "rule": "ISO §2023:15.85.3 AR5 / r6 / §2023:15.85.2",
+      "no1985Rule": "The ORDER TABLE clause and cultural ordering (STANDARD-COMPARE) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

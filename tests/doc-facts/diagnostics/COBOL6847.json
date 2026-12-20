@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6847",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "external-file-entry-disagreement",
+      "severity": "error",
+      "title": "Two file control entries of the run unit describe the same external file connector and specify a clause differently. §2023:12.4.5.3 GR1: \"If the file connector referenced by file-name-1 is an external file connector (see 13.18.22, EXTERNAL clause), all file control entries in the run unit that reference this file connector shall have\" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD DELIMITER phrase, the same RESERVE integer, organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and COBOL-2002 state the same rule and add the PADDING CHARACTER clause (§1985:VII.2.7.4 GR6, §2002:12.3.4.3 GR1h). WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same specification as written. Write the clause the same way in every program that describes the file.",
+      "rule": "ISO §2023:12.4.5.3 GR1; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; §1985:VIII.2.3.4 GR1; §1985:IX.2.3.4 GR1; §1985:IX.2.5.4 GR5"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1961",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "index-name-not-in-table",
+      "severity": "error",
+      "title": "ISO §2023:8.4.2.3.3 syntax rule 4: \"Index-name-1 shall correspond to a data description entry in the hierarchy of the table being referenced that contains an INDEXED BY phrase specifying that index-name.\" The index-name written in this subscript is declared in the INDEXED BY phrase of a DIFFERENT table, so it does not identify an occurrence of the table being referenced. Subscript with an index-name of this table's own hierarchy, or with an integer data item / arithmetic expression (§2023:8.4.2.3.2). Refused in BOTH dialect lanes: the reference has a computable occurrence number, so accepting it would silently read or write the wrong table element rather than fail — there is no leniency to offer that is not a wrong answer.",
+      "rule": "ISO §2023:8.4.2.3.3 SR4",
+      "rule1985": "§1985:IV.4.3.8.2.3 SR3"
+    }
+  ]
+}

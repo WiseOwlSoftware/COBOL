@@ -1115,7 +1115,10 @@ kb/Work PB5256), its change records do not yet.
 - **A rule block** is a paragraph headed Syntax Rules (SR), General Rules (GR), Arguments (AR) or Returned Values (RV),
   headed with `#` or, where the transcription did not head it, a plain line opening with its number; a **rule** is a
   column-0 `(n)`, and its lettered `a.` items and their `1)` items are its text (THE RULE IS THE UNIT, §3). A General
-  Format paragraph is an FMT row. The page-break furniture (the folio, the page's running header) is never rule text.
+  Format paragraph is an FMT row. The page-break furniture (the folio, the page's running header, read by its place
+  whether a plain line or a display holding nothing else) and the transcriber's HTML comments are never rule text.
+  A format band between rules ("<u>FORMAT 2</u>:", boxed or not, "ALL FORMATS"; `rule_catalog_1985.format_band`) ends
+  the rule before it and is the `band` of the rules after it; a band above a display a rule holds stays its text.
 - **The row key** is `<year>-<kind>-<locator>-<n>` (`1985-SR-VI.5.7.3-1`; a list restarted inside a block `-L<k>.<n>`, an
   FMT row `1985-FMT-VI.5.8.2`), with its citation (`§1985:VI.5.7.3 SR1`). A CITATION NAMES ONE RULE: a rule of a
   restarted list is cited by its list, `GRL2.1` for the id's `-L2.1` (`citation.rule_designator`, the one writer; the format's
@@ -1141,7 +1144,9 @@ kb/Work PB5256), its change records do not yet.
   Report Writer and Intrinsic Function has two levels (§1985:I.1.2; Amendment 1 adds the third one-level module), and the
   standard boxes every specification unique to level 2. A row's `box` is `none`, `part` or `whole` (the prose box is the
   transcription's one markup, `rule_catalog_1985.BOX_SPAN`; a general format's is FIGURE-STYLE.md rule 9's double line),
-  and its `level` is 2 only when the whole rule is boxed in a two-level module. A `part` row is a level-1 rule with a
+  and its `level` is 2 only when the whole rule is boxed in a two-level module. A numbered rule's text and a unit's
+  printed lines are read by the one `box_of`: whole when no printed word stands outside a box span (a table's bars and
+  separator row, an HTML tag and punctuation are none), so a paragraph boxing one phrase is `part`. A `part` row is a level-1 rule with a
   level-2 span, verified at both levels. A box in a one-level module is a finding. The high subset (§1985:I.1.5.1) is
   every row of the required modules at its module's highest level.
 - **The amendment.** The amended 1985 is a different language level for edition gating, so a row carries its `document`
