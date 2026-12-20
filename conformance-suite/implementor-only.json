@@ -956,6 +956,60 @@
       "quote": "Each hex-character-sequence-1 shall consist of the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character",
       "argument": "The row owes an accepted test of the legal form NX\"...\" of hexadecimal digits. Whether a given NX literal is legal at all depends on the implementor's digit count (SR5): a sequence of 8 digits is legal at a count of 2, 4 or 8 and illegal at 3, 5, 6 or 7, and no length is a multiple of every count, so no NX literal is a legal form on every implementation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-A.1.2.3-4": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "The rule itself: the names in SYMBOLIC QUEUE and SUB-QUEUE-1..3 designate queues that shall have been defined to the MCS by means the 2002 text does not give. A program can show that a name is or is not defined only through the status of a statement against it (20 unknown, 00 known), and which names an MCS knows is the implementor's configuration: no program can name a queue every implementation knows, or one none knows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.1.2.3-5": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "RECEIVE returns the next message or portion from the queue the CD names, serially. Showing it needs a queue holding messages: one defined to the MCS (GR4) and filled by a SEND routed to it by the MCS's own definitions, or by a source outside the run unit. The routing from a destination to a queue is the MCS's definition, so no portable program can put a known message into a known queue and read it back.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.1.2.3-32": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "TEXT LENGTH is set by a RECEIVE to the positions filled and read by a SEND as the positions to send. Both show only in a message passed through the MCS: a RECEIVE needs a defined queue with a message, and what a SEND sent shows only when a RECEIVE (or the destination's device) returns it, through routing the MCS defines.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.1.3-1": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "ACCEPT MESSAGE COUNT sets the count of complete messages in the queue structure the CD names. A count other than an unchanged item needs a queue defined to the MCS (GR4); its value is what the MCS holds there, which depends on definitions and traffic the implementor's MCS supplies.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-1": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE disconnects sources or destinations; no action is taken for one already disconnected (status 15). Both outcomes need a source or destination the MCS knows (GR4): against an unknown name every DISABLE answers 20 or 21 (table A.1), so neither the disconnection nor the 'already disconnected' case shows in a program that cannot name a defined endpoint.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-3": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE INPUT deactivates the paths between the named queue structure and its enabled sources. A path exists only between a queue and sources defined to the MCS; its state shows only in later traffic or statuses against those defined names.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-4": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE INPUT TERMINAL deactivates the paths between the named source and its queues: a source and queues defined to the MCS, observable only through their later traffic or statuses.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-5": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE I-O TERMINAL deactivates the path between the named terminal and the program; it shows only in a later SEND or RECEIVE against that terminal (status 10, or no data), which needs a terminal the MCS knows: against an unknown one the statuses are 21 and 20 whether or not the DISABLE ran.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-6": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
     }
   }
 }
