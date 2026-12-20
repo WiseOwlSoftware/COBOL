@@ -27,7 +27,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// can use it (<see cref="ImplicitOpFixedPoint.Run"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
     /// </summary>
     internal (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses) LexAndParse(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings) LexAndParse(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, DiagnosticBag diagnostics, FixedFormAreas areas,
         ReferenceFormatDiagnostics gates)
     {
@@ -63,7 +63,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// <summary>One lex + parse of <paramref name="text"/> with <paramref name="retypes"/> priming the lexer (see
     /// <see cref="LexAndParse"/>), reporting into <paramref name="diagnostics"/>.</summary>
     private (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses) LexAndParseOnce(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings) LexAndParseOnce(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
         bool priorErrors, DiagnosticBag diagnostics, FixedFormAreas areas, ReferenceFormatDiagnostics gates)
     {
@@ -208,15 +208,19 @@ internal sealed class GroupParse(FrontendOptions options)
             DebuggingLineSyntax.ReportMisplaced(rule, reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
         // §1985:VI.7.3, the syntax rule of the debugging-line presentation. A COBOL-85 rule: the later editions
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
+        // A reading that parses clean goes on to the binder's syntax rules (OtherDebuggingReading).
+        List<OtherDebuggingReading> otherReadings = [];
         if (options.DialectLevel < 2002)
         {
-            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
-                DebuggingLineSyntax.ReportBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
-                    sourcePath, areas, diagnostics);
-            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any && reading.HiddenLines.Count > 0)
-                DebuggingLineSyntax.ReportBreakingTheProgramAsSource(tree, text, sourceDebuggingLines,
+            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any
+                && DebuggingLineSyntax.ReportBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
+                    sourcePath, areas, diagnostics) is { } asComment)
+                otherReadings.Add(asComment);
+            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any && reading.HiddenLines.Count > 0
+                && DebuggingLineSyntax.ReportBreakingTheProgramAsSource(tree, text, sourceDebuggingLines,
                     reading.HiddenLines.Where(h => reading.MisplacedLines.All(m => m.Line != h.Line)).ToList(), retypes, edition,
-                    cobolWordsMap, sourcePath, areas, diagnostics);
+                    cobolWordsMap, sourcePath, areas, diagnostics) is { } asSource)
+                otherReadings.Add(asSource);
         }
 
         // The source listing's classes of the text (DESIGN-listing.md section 7.2): the final stream, as the parse read it, at the
@@ -224,7 +228,8 @@ internal sealed class GroupParse(FrontendOptions options)
         var textClasses = commentStarts is null ? null
             : SourceTextClassifier.Classify(tokens.GetTokens(), tree, commentStarts, text, edition.Year,
                 ReservedWordSet.Compose(cobolWordsMap));
-        return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, reading.CommentLines, textClasses);
+        return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, reading.CommentLines, textClasses,
+            otherReadings);
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside

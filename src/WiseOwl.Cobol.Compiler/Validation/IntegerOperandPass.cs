@@ -407,7 +407,7 @@ internal static class IntegerOperandRules
     /// <param name="dialectLevel">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85 (kb/Work PB4950).</param>
     internal static string BeyondLimitMessage(string where, string subject, int dialectLevel) =>
         $"{where}: {subject} exceeds this implementation's limit of {HostLimit:N0} for an integer-n that sizes, "
-        + "counts or positions something the compiler lays out (docs/CONFORMANCE.md §3 'Integer operands and host "
+        + "counts or positions something the compiler lays out (WiseOwl COBOL's conformance statement, section 3, 'Integer operands and host "
         + "carriers'). "
         + EditionInfo.Of(dialectLevel).Cite(
             "§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and "

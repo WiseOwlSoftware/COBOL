@@ -50,7 +50,7 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
             var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
-            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
             var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
@@ -99,7 +99,10 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
             {
                 foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
                 diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
-                return passResult with { Tree = tree, Directives = directives.WithStackOps(ops) };
+                return passResult with
+                {
+                    Tree = tree, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
+                };
             }
             if (pass > SpeculationBound(encounters, formats))
                 throw new InvalidOperationException(

@@ -57,6 +57,7 @@ public sealed class UsageDeclarationPlacementDriftTests
     {
         ["Display"] = null,
         ["Binary"] = null,
+        ["Computational"] = null,
         ["Packed"] = null,
         ["Comp5"] = null,
         ["Float"] = null,

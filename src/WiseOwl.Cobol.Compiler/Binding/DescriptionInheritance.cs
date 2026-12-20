@@ -70,12 +70,13 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // in the data description entry for any subordinate elementary item or group item, but the same usage
         // shall be specified in both entries." Compared against the NEAREST enclosing entry that wrote one, so a
         // chain G→H→A reports each adjacent contradiction once, at the entry whose clause has to change.
-        // ⛔ "The same USAGE" is compared as the RESOLVED Usage member, not as the written word: ParseUsage has
-        // already folded every spelling of one representation onto one member, which is exactly what SR6 asks
-        // for ("COMP is an abbreviation for COMPUTATIONAL") and what this implementation's BINARY ≡ COMPUTATIONAL
-        // identification (§2023:13.18.60.4 GR4/GR6, both implementor-defined) means. `USAGE COMP` inside a
-        // `USAGE BINARY` group is therefore the same usage in both entries and conforms.
-        if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup && ownWritten != fromGroup)
+        // ⛔ "The same USAGE" is compared as one REPRESENTATION, not as the written word: ParseUsage folds COMP onto
+        // COMPUTATIONAL (SR6, "COMP is an abbreviation for COMPUTATIONAL"), and this implementation represents
+        // COMPUTATIONAL as BINARY (§2023:13.18.60.4 GR6 leaves its radix and format to the implementor;
+        // UsageFamilies.Representation). `USAGE COMP` inside a `USAGE BINARY` group is therefore the same usage in both
+        // entries and conforms; the message, where the usages differ, names each as declared.
+        if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup
+            && !UsageFamilies.SameRepresentation(ownWritten, fromGroup))
         {
             using var sr2 = data.Edition.Muted(answered);
             data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "
@@ -318,6 +319,15 @@ internal sealed class DescriptionInheritance(DataBinder data)
             // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
             // spelling that writes the clause on this entry (BindEntry's SR8 screen) — the ONE thing GR1 forbids
             // is that the two spellings differ.
+            // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and the leaf binds as a
+            // refused description (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430).
+            if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.OfUsage(effective) is { } gate
+                && data.Edition.GateRefuses(gate))
+            {
+                item.Pic = PicInfo.RefusedByGate(fromGroup.Pictureless ?? PicInfo.Recovery(), gate);
+                item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
+                return;
+            }
             if (UsageFamilies.IsPictureless(effective))
             {
                 (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
@@ -396,11 +406,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
             return;
         }
         if (screened != pic.Usage)
-            item.Pic = pic with
+            item.Pic = DataDescriptionGates.RefuseIfGated(pic with
             {
                 Usage = screened,
                 SignKind = PicInfo.SignKindFor(screened, pic.Signed, item.OwnSign),
-            };
+            }, null, data.Edition);
     }
 
     /// <summary>Apply an elementary item's EFFECTIVE SIGN clause to its analyzed PICTURE — the SIGN twin of

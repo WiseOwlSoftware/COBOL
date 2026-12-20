@@ -31,6 +31,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the size of an external file's records, "all record description entries associated with this file connector must be the
 /// same length" (§1985:VII.3.8.4 GR2, asked by <see cref="ExternalFileConnectorRules"/>, COBOL6847), so they are not
 /// compared again here.</para>
+/// <para>⛔ ONLY DESCRIPTIONS IN DIFFERENT SOURCE ELEMENTS ARE COMPARED. The rule is written about "two or more programs"
+/// (§1985:X.4.5.4 GR2) and the "source elements" of a run unit; a second description of the same externalized name in ONE
+/// element is that element's own error (§1985:X.4.5.3 SR2, §2023:13.18.22.3 SR2: COBOL2159), reported where it is written, and
+/// comparing it here would answer one mistake under two rules (kb/Work PB7382). The first description of a name in each element
+/// is the one compared. Nor is a description compared whose record (or an entry in it) was refused at its declaration
+/// (<see cref="Model.DataItem.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
 /// <para>⛔ EVERY REPORT IS POSITIONED: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
@@ -42,10 +48,14 @@ internal static class ExternalRecordDescriptionRules
         // Each external record of every element, by its externalized name, in the run-unit store's own comparison.
         Dictionary<string, (string Describer, CallExternalBacking Backing)>? first = null;
         foreach (var e in elements)
+        {
+            // The names this element has already described: its own repeat is COBOL2159's, never compared (above).
+            var describedHere = new HashSet<string>(ExternalizedNames.Comparer);
             foreach (var backing in e.Data.Linkage.ExternalBackings)
             {
                 bool fileArea = backing.ExternalName.StartsWith(FileRegistryKey.ExternalRecordAreaPrefix, StringComparison.Ordinal);
                 if (fileArea && edition.DialectLevel < 2002) continue;   // §1985:VII.3.8.4 GR2's, above
+                if (!describedHere.Add(backing.ExternalName) || Model.DataItem.HasRefusedDescription(backing.Record)) continue;
                 string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
                 first ??= new Dictionary<string, (string, CallExternalBacking)>(ExternalizedNames.Comparer);
                 if (!first.TryGetValue(backing.ExternalName, out var earlier))
@@ -66,6 +76,7 @@ internal static class ExternalRecordDescriptionRules
                         + "the same number of bytes")
                     + $" ({edition.Edition.CiteRule("§1985:X.4.5.4 GR2", "§2023:13.18.22.4 GR6", y2002: "§2002:13.16.20.3 GR4", y2014: "§2014:13.18.22.3 GR4")})");
             }
+        }
     }
 
     /// <summary>What the edition's rule compares and <paramref name="backing"/>'s description does not share with

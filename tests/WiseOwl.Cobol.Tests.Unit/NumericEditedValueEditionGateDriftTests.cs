@@ -56,7 +56,11 @@ public sealed class NumericEditedValueEditionGateDriftTests
     [MemberData(nameof(GatedFormats))]
     public void NumericLiteralOnANumericEditedSubject_IsRefusedBelow2023_InEveryFormat(string label, string src)
     {
-        foreach (int edition in (int[])[85, 2002, 2014])
+        // A floating-point edited subject is itself a COBOL-2002 construct: at 85 its PICTURE's own gate refuses the entry
+        // alone (VersionConformancePass, which this data-binder harness does not run), and no VALUE rule is asked of it
+        // (kb/Work PB7430; EditionGateAloneTests). Its numeric literal is measured where the subject exists.
+        int[] editions = label.Contains("float-edited", StringComparison.Ordinal) ? [2002, 2014] : [85, 2002, 2014];
+        foreach (int edition in editions)
             Assert.True(Bind(label + edition, src, edition).Any(d => d.Contains("COBOL0900", StringComparison.Ordinal)),
                 $"{label} at --std {edition}: a numeric literal on a numeric-edited subject drew no COBOL0900. "
                 + "ISO §2023:13.18.63.3 SR6's permission is a COBOL-2023 addition (Annex E.3.3 item 43), so every "

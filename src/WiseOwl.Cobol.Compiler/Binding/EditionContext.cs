@@ -52,6 +52,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The targeted ISO edition year (85 / 2002 / 2014 / 2023) — delegated to <see cref="Edition"/>.</summary>
     public int DialectLevel => Edition.Year;
 
+    /// <summary>⛔ THE GATE FIRST AND ALONE (kb/Work PB7384, PB7430): whether construct <paramref name="construct"/>'s edition
+    /// gate reports an ERROR at the edition in force — the construct is not the targeted edition's language, so its gate's
+    /// report is the one report, and no rule of the edition that introduced it is asked of it. The gate's own reading
+    /// (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so a stage that stands down never disagrees with the report.</summary>
+    public bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Edition, construct) is not null;
+
 
     /// <summary>The severity axis (VERSION_TEST_MATRIX_DESIGN §10 #1): strict (default) rejects removed
     /// constructs; permissive accepts them with a warning and the pre-removal semantics (the migration mode).
@@ -315,7 +321,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // funnel every statement passes — reads the ledger: a refusal with no error during the statement fails the
     // compile (COBOL2362), an unbuilt operand in a statement that drew no error is announced (COBOL1756).
 
-    /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedEarlier"/> answer that found
+    /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
     /// its report in the ledger, a de-duplicated repeat INCLUDED — so a
     /// parameterized expansion that re-binds a line and re-finds its error (where the text is
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
@@ -338,29 +344,48 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return any;
     }
 
-    /// <summary>The REPOSITORY specifiers whose refusal was reported where they are written, by kind and
-    /// folded word: the ledger <see cref="NoteCauseReportedEarlier"/> checks before it answers for a reference.</summary>
-    private readonly HashSet<(RefusedSpecifierKind Kind, string Word)> _refusedSpecifiersReported = [];
+    /// <summary>⛔ THE REFUSAL LEDGER — the declarations (by identity) whose refusal was REPORTED where they are written, the one
+    /// record a reference to a refused declaration answers through (<see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/>;
+    /// docs/rearchitecture/DESIGN-data-model.md §2.7). A reference resolves its NAME to the declaration(s) the name table holds for
+    /// it, then asks the ledger: a name is never the key, so a refused declaration in one source element never silences a reference
+    /// to a different declaration of the same spelling. An entry is the object that stands for one declaration:
+    /// <list type="bullet">
+    /// <item>a <see cref="Model.DataItem"/> — a REDEFINES or RENAMES entry, a leaf whose own entry was refused, a subject whose SAME AS
+    /// or TYPE composition was refused (it declares none of the subordinates the clause would have copied);</item>
+    /// <item>a <see cref="DeclaredConstant"/> whose entry yielded no value;</item>
+    /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
+    /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
+    /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
+    /// <item>a declined SCREEN SECTION; a property method symbol.</item>
+    /// </list></summary>
+    private readonly HashSet<object> _entryRefusalsReported = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Record that the REPOSITORY specifier of <paramref name="kind"/> naming <paramref name="word"/> was refused
-    /// and the refusal REPORTED (by the <see cref="Error(string, string)"/> call the caller just made, at the specifier).
-    /// Called once at the site that writes the specifier's refusal, never by a reference.</summary>
-    internal void NoteSpecifierRefusalReported(RefusedSpecifierKind kind, string word) =>
-        _refusedSpecifiersReported.Add((kind, CobolNames.Fold(word)));
+    /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(string, string)"/>
+    /// call the caller made while deciding it, at the entry. Called at the site that decides the refusal, never by a
+    /// reference.</summary>
+    internal void NoteEntryRefusalReported(object entry) => _entryRefusalsReported.Add(entry);
 
-    /// <summary>Answer for a refusal whose ONLY cause was reported EARLIER, where the construct it depends on was written (a
-    /// reference to a REPOSITORY word whose specifier was refused): a second report here would be a
-    /// cascade of the first, but the statement funnel still wants "this statement drew an error" before it accepts a refusal
-    /// node. Returns whether the ledger (<see cref="NoteSpecifierRefusalReported"/>) holds a reported refusal for
-    /// <paramref name="kind"/> <paramref name="word"/>; only then does it count as an error recorded, so a caller that
-    /// wrongly claims "reported earlier" gets <c>false</c> and reports the refusal itself, and the backstop of
-    /// <see cref="NoteRefusal"/> keeps its meaning: <see cref="ErrorsRecorded"/> is never raised without a report behind it.</summary>
-    internal bool NoteCauseReportedEarlier(RefusedSpecifierKind kind, string word)
+    /// <summary>Answer for a reference to a refused declaration whose ONLY cause was reported EARLIER, where the declaration is
+    /// written: a second report here would be a cascade of the first, but the statement funnel still wants "this statement drew an
+    /// error" before it accepts a refusal node. True, and counted as an error recorded, only when the ledger
+    /// (<see cref="NoteEntryRefusalReported"/>) holds one of <paramref name="entries"/> (the declarations the reference's name
+    /// resolves to, and the entries their refusal can come from), so the reference is a silent consequence of the one report. False
+    /// when none is on the ledger: the caller then reports the refusal itself, or reports nothing and the statement funnel's
+    /// COBOL2362 net names the refusal no rule reported. <see cref="ErrorsRecorded"/> is never raised without a report behind
+    /// it.</summary>
+    internal bool NoteCauseReportedAtEntry(IEnumerable<object> entries)
     {
-        if (!_refusedSpecifiersReported.Contains((kind, CobolNames.Fold(word)))) return false;
+        if (!entries.Any(IsEntryRefusalReported)) return false;
         ErrorsRecorded++;
         return true;
     }
+
+    /// <summary><see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> for one entry; false for none.</summary>
+    internal bool NoteCauseReportedAtEntry(object? entry) => entry is not null && NoteCauseReportedAtEntry([entry]);
+
+    /// <summary>Whether <paramref name="entry"/>'s refusal was reported (<see cref="NoteEntryRefusalReported"/>), asked WITHOUT
+    /// answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>
+    internal bool IsEntryRefusalReported(object entry) => _entryRefusalsReported.Contains(entry);
 
     private readonly List<string> _unbuilt = [];
 
@@ -554,7 +579,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10")}). Standard form: {row.Standard} "
-            + "(docs/CONFORMANCE.md §3.2)", EditionFlag.Of(row, DialectLevel));
+            + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
     }
 
     /// <summary>THE severity seam for removed-construct gating (P2.1): a construct the targeted edition REMOVED

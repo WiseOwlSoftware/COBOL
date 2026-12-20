@@ -67,7 +67,8 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {bwz}");
             }
-            if (item.Justified && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is { } jus)
+            // The same holds for JUSTIFIED, and for a description its edition gate refused (kb/Work PB7430).
+            if (item.Justified && !pic.IsRecovery && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is { } jus)
             {
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {jus}");

@@ -39,8 +39,8 @@ using Core = CobolParserCore;
 /// Rules enforced here, one diagnostic code per rule (DiagnosticCatalog):
 /// <list type="bullet">
 /// <item>§2023:8.8.3.2 SR1 first sentence — both operands of each pair the same class → <c>COBOL1540</c> (a numeric
-/// constant-name is of none of the three classes SR1 admits, and a figurative with no character value in the
-/// pair's class fails the same rule).</item>
+/// literal or a numeric constant-name is of none of the three classes SR1 admits, and a figurative with no character
+/// value in the pair's class fails the same rule).</item>
 /// <item>§2023:8.8.3.2 SR1 second sentence — neither operand a figurative constant beginning with ALL →
 /// <c>COBOL1541</c>.</item>
 /// <item>§2023:8.8.3.2 SR2–SR4 — the resulting value at most 8,191 character positions (per class; 160 below COBOL-2014) →
@@ -92,16 +92,30 @@ internal static class ConcatFolder
     /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
     /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
     /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type.</summary>
-    public static BoundAllLiteral AllLiteral(string rawLiteral) =>
-        new(CobolLiteral.Decode(rawLiteral))
-        {
-            Category = CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
-        };
+    public static BoundAllLiteral AllLiteral(string rawLiteral, EditionContext edition) =>
+        AllLiteral(new Folded(CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
+            CobolLiteral.Decode(rawLiteral)), edition);
 
     /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
     /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
     /// operand's prefix).</summary>
-    public static BoundAllLiteral AllLiteral(Folded literal1) => new(literal1.Value) { Category = literal1.Category };
+    public static BoundAllLiteral AllLiteral(Folded literal1, EditionContext edition) =>
+        new(literal1.Value) { Category = literal1.Category, IsRefused = RefusedAt(literal1.Category, edition) };
+
+    /// <summary>⛔ THE ONE CONSTRUCTOR OF A BOUND LITERAL FROM A WRITTEN ONE (a quoted literal, a folded concatenation, a
+    /// constant-name's value, a VALUE literal re-produced): its value and category, and whether its edition gate refuses it
+    /// (<see cref="BoundStringLiteral.IsRefused"/>, kb/Work PB7431).</summary>
+    public static BoundStringLiteral StringLiteral(Folded literal, EditionContext edition) =>
+        new(literal.Value) { Category = literal.Category, IsRefused = RefusedAt(literal.Category, edition) };
+
+    /// <summary>Whether the edition lacks literals of <paramref name="category"/> — LiteralScreen's own reading of the
+    /// literal's format gate (<see cref="LiteralScreen.EditionHasClass"/>), so the bound literal and the gate's report agree.</summary>
+    private static bool RefusedAt(PicCategory category, EditionContext edition) => category switch
+    {
+        PicCategory.National => !LiteralScreen.EditionHasClass(LiteralClass.National, edition.Edition),
+        PicCategory.Boolean => !LiteralScreen.EditionHasClass(LiteralClass.Boolean, edition.Edition),
+        _ => false,
+    };
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator
@@ -318,9 +332,16 @@ internal static class ConcatFolder
     }
 
     /// <summary>Classify one operand, reporting the rules that belong to the operand ALONE (an ALL figurative, a word
-    /// that is no literal, a numeric constant-name, a symbolic-character SR11 forbids here).</summary>
+    /// that is no literal, a numeric literal or constant-name, a symbolic-character SR11 forbids here).</summary>
     private static Term Classify(Core.ConcatOperandContext op, LiteralEnvironment env, EditionContext? report)
     {
+        // A numeric literal is a literal of class numeric (§2023:8.3.3.3), and SR1 admits alphanumeric, boolean and national.
+        if (op.numericLiteral() is { } number)
+        {
+            report?.Error(DiagnosticCatalog.ConcatClassMismatch, $"numeric literal {number.GetText()} — a concatenation-expression "
+                + "operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
+            return Term.Refusal(number.GetText());
+        }
         if (op.quotedLiteral() is { } q)
         {
             // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2.1) — class alphanumeric; the message

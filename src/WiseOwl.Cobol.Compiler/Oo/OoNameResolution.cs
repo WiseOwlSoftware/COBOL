@@ -50,6 +50,11 @@ internal static class OoNameResolution
             return default;
         }
 
+        // A REPOSITORY specifier that declared the word and was refused where it is written (REPO-1, or its AS literal) declares
+        // nothing to resolve to: the reference is that refusal's cascade, and the specifier's one diagnostic is the report.
+        if (edition.NoteCauseReportedAtEntry(names.SpecifierEntries(site, name, want)))
+            return default;
+
         string kind = want switch
         {
             OoNameWant.Class => "a class",

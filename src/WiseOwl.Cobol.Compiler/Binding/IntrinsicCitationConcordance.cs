@@ -48,7 +48,6 @@ internal static class IntrinsicCitationConcordance
         new("15.14.3", "BYTE-LENGTH", null, "§2002:15.12.2", "§2014:15.13.2"),
         new("15.14.4", "BYTE-LENGTH", null, "§2002:15.12.3", "§2014:15.13.3"),
         new("15.15.3", "CHAR", null, "§2002:15.13.2", "§2014:15.14.2"),
-        new("15.16", "CHAR-NATIONAL", null, "§2002:15.14", "§2014:15.15"),
         new("15.16.3", "CHAR-NATIONAL", null, "§2002:15.14.2", "§2014:15.15.2"),
         new("15.17.3", "COMBINED-DATETIME", null, null, "§2014:15.16.2"),
         new("15.18.3", "CONCAT", null, null, null),

@@ -17,9 +17,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ("Alphanumeric-edited, Alphanumeric" and "National, National-edited"), which is why only the ROWS read this.</param>
 /// <param name="IsNonInteger">A numeric operand with digits right of the decimal point — Table 16 splits the
 /// numeric ROW into Integer and Noninteger and they differ in three columns.</param>
-/// <param name="IsRefused">The operand is an item whose description was already refused (<see cref="PicInfo.IsRecovery"/>):
-/// its <paramref name="Category"/> is the recovery profile's storage placeholder, not a category the program declared, so it
-/// is no heading of the table and no MOVE involving it is refused by Table 16 (kb/Work PB7360).</param>
+/// <param name="IsRefused">The operand is an item whose description was already refused (<see cref="PicInfo.IsRecovery"/>),
+/// or a literal its edition gate refused (<see cref="BoundStringLiteral.IsRefused"/>): its <paramref name="Category"/> is not
+/// a category the program's edition gives it, so it is no heading of the table and no MOVE involving it is refused by
+/// Table 16 (kb/Work PB7360, PB7431).</param>
 public readonly record struct Table16Operand(
     PicCategory Category, bool IsAlphabetic = false, bool IsEdited = false, bool IsNonInteger = false, bool IsRefused = false)
 {
@@ -179,8 +180,8 @@ public static class MoveTable16
     ///.</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
-        BoundStringLiteral sl => new Table16Operand(sl.Category),
-        BoundAllLiteral al => new Table16Operand(al.Category),
+        BoundStringLiteral sl => new Table16Operand(sl.Category, IsRefused: sl.IsRefused),
+        BoundAllLiteral al => new Table16Operand(al.Category, IsRefused: al.IsRefused),
         BoundFieldOperand f when f.Place.DenotedItem is not null && f.Place.Item.OperandPic is null =>
             new Table16Operand(PicCategory.Group),   // GR4 — an ALPHANUMERIC group moves without conversion (D20)
         BoundFieldOperand f => Table16Operand.Of(f.Place),

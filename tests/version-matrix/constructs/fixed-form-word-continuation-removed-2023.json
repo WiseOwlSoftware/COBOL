@@ -3,7 +3,7 @@
  "description": "Continuation of a COBOL word across fixed-form lines via the col-7 hyphen - permitted through 2014, REMOVED by ISO 2023 (Annex E.2 item 1 bullet 2). Emit site: the frontend LogicalLineConverter (only the column-aware pass sees the indicator); 0902 error strict / warning permissive at 2023, pre-removal join semantics preserved. ARCHAIC from COBOL-2002 (§2002:G.1 item 1; §2014:F.1 item 1: 'Continuation of COBOL words'), so the warning COBOL0903 at 2002 and 2014 (kb/Work PB7315's sweep).",
  "display": "continuation of a COBOL word in fixed-form reference format",
  "diagnosticCode": "COBOL0902",
- "citation": "Annex E.2 item 1 bullet 2; §1985:IV.7.2.2 (continuation of lines, prose); VCR row 2; archaic 2002 and 2014 (§2002:G.1 item 1; §2014:F.1 item 1)",
+ "citation": "Annex E.2 item 1 bullet 2; §1985:IV.7.2.2 (continuation of lines, prose); archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 1; §2014:F.1 item 1)",
  "introducedIn": 85,
  "removedIn": 2023,
  "obsoleteIn": null,

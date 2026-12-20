@@ -65,7 +65,10 @@
   lexed and parsed again and put through the same token and operator screens source text gets, so an unterminated literal, a
   missing separator or an operator's spacing on a hidden debugging line is found too), and reported the same way, by one
   reporter for both directions. The rule reads "with or without" and refuses neither side's program, so each parse is asked, and
-  the 1985 text gives no reason to refuse one program form and accept the other). COBOL7061 is a 1985 rule and binds below
+  the 1985 text gives no reason to refuse one program form and accept the other. A reading that parses is bound as well,
+  check-only, so a syntax rule the binder enforces, a statement format the grammar leaves open such as `ADD 1` with no TO or
+  GIVING, is asked of it too: an error that reading draws and the program as written does not is COBOL7061 at the last
+  debugging line before it, naming that error, kb/Work PB7393). COBOL7061 is a 1985 rule and binds below
   COBOL-2002 only. The placement rule is every edition's that has debugging lines, each naming its own paragraph
   (`DebuggingLinePlacement`, kb/Work PB7450): COBOL 2002 permits a debugging line "anywhere in a compilation unit after the
   SOURCE-COMPUTER paragraph" (§2002:6.2.7; free form §2002:6.3.4), so at `--std 2002` a line before the end of that paragraph,
