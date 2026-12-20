@@ -287,6 +287,24 @@ internal static class RecordClauseRules
             DiagnosticCatalog.FileClauseSizeRange),
     ];
 
+    /// <summary>⛔ FORMAT 3 AT COBOL-85, WHICH NO ROW CAN BE: §1985:VII.3.8 prints no syntax rule ordering integer-4 and integer-5
+    /// (SR9 begins in 2002, so <c>RECORD CONTAINS 5 TO 5 CHARACTERS</c> is legal there), but its general rule names what the two
+    /// integers ARE — "integer-4 and integer-5 refer to the minimum number of characters in the smallest size data record and the
+    /// maximum number of characters in the largest size data record, respectively" (§1985:VII.3.8.4 GR14). An inverted pair names
+    /// a smallest record larger than the largest, which no file has: the program is refused under the same code as SR9, citing the
+    /// rule it contradicts. It is a general rule, not a numbered syntax rule, so it is no row of <see cref="Rules"/> (whose rows and
+    /// 1985 designations are syntax rules the drift tests re-derive). The BLOCK CONTAINS clause's GR4 twin is screened where that
+    /// clause is bound (<c>FileControlBinder.BindBlockContainsClause</c>; kb/Work PB7375).</summary>
+    private static void ScreenFormat3Bounds1985(FileModel file, RecordClauseFacts clause, EditionContext edition)
+    {
+        if (edition.DialectLevel >= 2002 || clause is not { Format: RecordClauseFormat.FixedOrVariable, Lower: { } lo, Upper: { } hi }
+            || hi >= lo) return;
+        edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"{file.EntryFace} '{file.DisplayName}': the RECORD CONTAINS clause states "
+            + $"{lo} TO {hi}; integer-4 and integer-5 are the minimum number of characters in the smallest size data record and the "
+            + $"maximum number of characters in the largest size data record (§1985:VII.3.8.4 GR14), and a smallest record of {lo} "
+            + $"characters exceeds a largest of {hi}");
+    }
+
     /// <summary>The table, for <c>RecordClauseRuleDriftTests</c> — the only reason it is not private.</summary>
     internal static IReadOnlyList<RecordClauseRule> Catalog => Rules;
 
@@ -310,6 +328,7 @@ internal static class RecordClauseRules
             var subject = default(RecordClauseSubject);
             if (rule.Violated(clause, subject)) edition.Error(rule.Code, rule.Render(file, clause, subject, edition));
         }
+        ScreenFormat3Bounds1985(file, clause, edition);
         // data-name-1 of the DEPENDING phrase, RESOLVED by FileControlBinder.ResolveFiles before this screen runs (null when
         // the phrase is absent or its resolution failed and was reported there), reported at the phrase.
         if (file.VaryingDependingItem is { } depending)

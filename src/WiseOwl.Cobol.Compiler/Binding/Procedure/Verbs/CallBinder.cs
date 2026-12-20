@@ -152,6 +152,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // The AS NESTED callee's bound formals (§2023:14.9.4.3 SR15 sentence 2 enforced here:
         // the name shall be a directly-contained or visible-COMMON program; the flag is bound and kept, so
         // ProgramTable never resolves ANY outermost program at run time).
+        // A program-name literal its edition gate refuses (a national or boolean literal below COBOL-2002) is the statement's
+        // one report: the CALL binds quietly, as a statement its own gate refuses does (kb/Work PB7431).
+        if (literal1 is { Operand: BoundStringLiteral { IsRefused: true } }) return new BoundNop();
         if (asNested && literal1 is { } asLit)
         {
             // The name is read and FORMED by the ONE program-name-literal reader, exactly as the target below is,
@@ -929,6 +932,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     static bool IsSoleIdentifierExpression(Core.ArithmeticExpressionContext ax) =>
         SoleOperand.FunctionCall(ax) is not null || SoleOperand.OoIdentifier(ax) is not null;
 
+    /// <summary>The general format of the program-prototype CALL at the edition in force: §2023:14.9.4.2 Format 2, Format 3 of
+    /// §2002:14.8.4.1 and §2014:14.9.4.1. COBOL-85 has no such format (§1985:X.5.2.2 prints one), and a spelling only it prints is
+    /// reported there as the construct the edition lacks, except an OMITTED no edition admits, which is named against the 2023 format.</summary>
+    private string PrototypeFormatCitation() =>
+        ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.1 Format 3", "§2023:14.9.4.2 Format 2", "§2014:14.9.4.1 Format 3");
+
     /// <summary>A USING argument spelling that only §2023:14.9.4.2 Format 2 prints, and the refusal text that names it.
     /// <paramref name="VendorLane"/> is true for the spellings GnuCOBOL accepts on a CALL naming no prototype and the
     /// dialect axis admits under <c>--permissive</c>: the five literal / expression / BY VALUE
@@ -980,10 +989,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private Format2OnlySpelling? Format2OnlySpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare,
         CobolPassMode carriedMode)
     {
-        const string Shared = " belongs to the program-prototype CALL (ISO §2023:14.9.4.2 Format 2), which the AS phrase selects";
+        // The program-prototype format is the one a CALL selects by writing NESTED or program-prototype-name-1 after its optional
+        // `{ identifier-1 | literal-1 } AS` (§2023:14.9.4.2 Format 2; Format 3 of §2002:14.8.4.1 and §2014:14.9.4.1); the formats that
+        // name no prototype print USING as `[ BY REFERENCE ] { identifier-2 } …` or `BY CONTENT { identifier-2 } …` only.
+        string prototypeFormat = PrototypeFormatCitation();
+        string shared = $" belongs to the program-prototype CALL ({prototypeFormat}), which a CALL selects by writing NESTED or a "
+            + "program-prototype-name";
         if (a.callByValue() is { } byValue)
             return new($"CALL USING {WrittenSource.Of(byValue)}",
-                $"CALL USING {WrittenSource.Of(byValue)}{Shared} — Format 1’s USING admits BY REFERENCE and BY CONTENT only", true,
+                $"CALL USING {WrittenSource.Of(byValue)}{shared} — a CALL that names no prototype admits BY REFERENCE and BY CONTENT only", true,
                 Constructs.CallByValue2002);
         if (a.callByReference() is { } byRef)
             return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED", vendorLane: true) : null;
@@ -996,8 +1010,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 || (cArith is not null && cDref is null && !IsSoleIdentifierExpression(cArith));
             return expressionOperand
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",
-                      $"CALL USING {WrittenSource.Of(byContent)}: an expression operand{Shared}. "
-                      + "Format 1's BY CONTENT admits `{ identifier-2 } …` only", true, Constructs.CallLiteralExpressionArgument2002)
+                      $"CALL USING {WrittenSource.Of(byContent)}: an expression operand{shared}. "
+                      + "The BY CONTENT phrase of a CALL that names no prototype admits `{ identifier-2 } …` only", true, Constructs.CallLiteralExpressionArgument2002)
                 : null;
         }
         if (a.expressionArgument()?.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
@@ -1012,13 +1026,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             || (bare.Arith is { } arith && !IsSoleIdentifierExpression(arith));
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",
-                  $"CALL USING {WrittenSource.Of(a)}: a keyword-less literal or expression argument{Shared} — Format 1's "
-                  + "bare argument is identifier-2 only", true, Constructs.CallLiteralExpressionArgument2002)
+                  $"CALL USING {WrittenSource.Of(a)}: a keyword-less literal or expression argument{shared} — the "
+                  + "bare argument of a CALL that names no prototype is identifier-2 only", true, Constructs.CallLiteralExpressionArgument2002)
             : null;
 
-        static Format2OnlySpelling OmittedSpelling(string spelling, bool vendorLane) =>
-            new($"CALL USING {spelling}", $"CALL USING {spelling}: the OMITTED phrase belongs to the program-prototype CALL (ISO §2023:14.9.4.2 "
-                + "Format 2), which the AS phrase selects — Format 1's USING prints `{ identifier-2 } …` only"
+        Format2OnlySpelling OmittedSpelling(string spelling, bool vendorLane) =>
+            new($"CALL USING {spelling}", $"CALL USING {spelling}: the OMITTED phrase{shared} — the USING phrase of a CALL that "
+                + "names no prototype prints `{ identifier-2 } …` only"
                 + (vendorLane ? "" : "; an omitted argument is passed BY REFERENCE, never by the BY CONTENT or BY VALUE "
                     + "phrase that precedes it, so no --permissive vendor spelling admits it"), vendorLane, Constructs.OmittedArguments2002);
     }
@@ -1212,7 +1226,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto) return proto;
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
-        if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier
+        if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(name))) return null;   // reported at the specifier
         ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
             $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name)}{alsoNot}");
         return null;

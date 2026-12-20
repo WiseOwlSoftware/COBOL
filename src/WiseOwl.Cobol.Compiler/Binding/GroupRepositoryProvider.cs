@@ -108,6 +108,6 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
         var origin = new GroupUnitOrigin(u);
         var signature = _binders.SignatureOf(u);
         return new(new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
-            origin.IsDefinitionCompiledHere), origin);
+            origin.IsDefinitionCompiledHere) { Definition = u }, origin);
     }
 }

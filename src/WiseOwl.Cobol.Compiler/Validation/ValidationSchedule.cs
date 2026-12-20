@@ -8,7 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// ⛔ THE VALIDATION SCHEDULE'S PRE-BIND PHASE (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
-/// BinderDriver row): the six syntax screens that read only the raw parse tree, the edition and the directive sites, run in
+/// BinderDriver row): the seven syntax screens that read only the raw parse tree, the edition, the directive sites and the logical
+/// conversion's record of each line, run in
 /// one fixed order before the group is bound. They run first because a malformed structure (a level-number outside its section's set,
 /// a zero integer-n, a conditional statement as an imperative operand) would otherwise reach the binder and fail there, preempting
 /// the screen's diagnostic; no <c>BoundCompilation</c> exists yet, so they are a phase of their own beside the post-bind passes.
@@ -54,6 +55,10 @@ public static class ValidationSchedule
         // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
         // source states (parameterized skeletons included) before the OO table renames anything.
         EndMarkerPass.Run(tree, edition);
+        // §1985:IV.7.2.4 p1 — COBOL-85 places a comment line after the IDENTIFICATION DIVISION header; one written before it is an
+        // accepted nonstandard extension, named under --flag-extensions. Pre-bind for the same reason: it needs the tree and the
+        // logical conversion's record of each line, nothing the binder produces.
+        CommentLinePlacementPass.Run(tree, edition);
         // WHERE a directive may be written, for the placement rules that need the parse tree:
         // PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
         // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit

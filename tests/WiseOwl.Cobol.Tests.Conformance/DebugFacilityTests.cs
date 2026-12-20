@@ -423,7 +423,7 @@ public sealed class DebugFacilityTests
         var (ok, diags) = EditionHarness.Compile(OperandProgram(operand), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, $"COBOL5848: declarative section 'DBG': USE FOR DEBUGGING ON ALL REFERENCES OF '{name}' names a paragraph or section");
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
         EditionHarness.AssertHasDiagnostic(diags, "(18,");
         EditionHarness.AssertEveryDiagnosticPositioned(diags, operand);
     }
@@ -444,7 +444,7 @@ public sealed class DebugFacilityTests
         var (ok, diags) = EditionHarness.Compile(OperandProgram(operand), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, "COBOL1639: " + text);
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
         EditionHarness.AssertHasDiagnostic(diags, "(18,");
         EditionHarness.AssertEveryDiagnosticPositioned(diags, operand);
     }
@@ -457,7 +457,7 @@ public sealed class DebugFacilityTests
     {
         var (ok, diags) = EditionHarness.Compile(OperandProgram("SF"), 85);
         Assert.True(ok, string.Join("; ", diags));
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
         EditionHarness.AssertNoDiagnostic(diags, "COBOL1639");
     }
 
@@ -521,7 +521,7 @@ public sealed class DebugFacilityTests
         var (ok, diags) = EditionHarness.Compile(CdOperandProgram("CM-IN NOSUCH"), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, "COBOL1639: 'NOSUCH' is not defined");
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
     }
 
     /// <summary>A cd-name after ALL is no identifier-1: a cd-name is declared, so the refusal says what it is declared as
@@ -577,7 +577,7 @@ public sealed class DebugFacilityTests
         var (ok, diags) = EditionHarness.Compile(src, 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, "COBOL6334: declarative section 'DBG': USE FOR DEBUGGING ON");
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
         EditionHarness.AssertEveryDiagnosticPositioned(diags, operand);
     }
 
@@ -629,7 +629,7 @@ public sealed class DebugFacilityTests
         var (ok, diags) = EditionHarness.Compile(OperandProgram(operand), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, $"COBOL1639: USE FOR DEBUGGING ON '{written}' names no procedure");
-        EditionHarness.AssertNoDiagnostic(diags, "COBOL1571");
+        EditionHarness.AssertNoDiagnostic(diags, "COBOL2362");
         EditionHarness.AssertEveryDiagnosticPositioned(diags, operand);
     }
 

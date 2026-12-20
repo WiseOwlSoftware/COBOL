@@ -195,7 +195,7 @@ public sealed partial class DataBinder
         Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
             $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "
             + $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0} for integer-4 and integer-5 "
-            + "(docs/CONFORMANCE.md DOC-A.1-60); ISO §2023:13.18.38.3 SR29: \"Their values shall not exceed this maximum "
+            + "(WiseOwl COBOL's conformance statement, DOC-A.1-60); ISO §2023:13.18.38.3 SR29: \"Their values shall not exceed this maximum "
             + "value.\"");
         return null;
     }

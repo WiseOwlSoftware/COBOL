@@ -282,6 +282,17 @@ public closed class CobolLexerBase : Lexer
         if (_primeDirectiveExpr) RetypeDirectiveKeyword();
     }
 
+    // COMMA's action: a comma no space follows is no separator (§2023:8.3.5 SR2; §1985:IV.4.2.1 SR2), and SeparatorRule
+    // reports it (COBOL2631) from the token stream, channel or not. The parser needs it only where it can be part of what is
+    // written: the decimal point of a numeric literal under DECIMAL-POINT IS COMMA, which a digit follows (`1,5`, `,5`;
+    // §2023:8.3.3.3.2 SR3), and a list item boundary inside a list region, which the list rules take (`T(I,-1)`). Anywhere
+    // else (`DISPLAY A,B`) it rides the HIDDEN channel like SEMICOLON: read as the space the programmer meant, it
+    // leaves COBOL2631 the one report instead of a parse error after it (kb/Work PB7386).
+    private protected void OnNonSeparatorComma()
+    {
+        if (!InListRegion() && !char.IsAsciiDigit((char)InputStream.LA(1))) Channel = Hidden;
+    }
+
     // FNARG_SEPARATOR's action: a comma or semicolon separator is a token only where it is a list-item boundary
     // (ListItemBoundary); everywhere else it is the space separator it stands for, and is skipped.
     private protected void OnListSeparator()

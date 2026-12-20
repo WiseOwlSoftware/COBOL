@@ -155,6 +155,31 @@ public static class ClosedFormats
         return (format.Diagnostic, format.Refusal(word, OwnerName(production), edition));
     }
 
+    /// <summary>Is <paramref name="format"/> a list of PARAGRAPHS (the configuration section, the identification division), whose
+    /// error production is a whole paragraph — a header the list does not print, its period, and the entries under it?</summary>
+    public static bool IsParagraphList(ClosedFormat format) => format.Diagnostic == DiagnosticCatalog.ClosedFormatUnrecognizedParagraph;
+
+    /// <summary>The run of a paragraph a paragraph list does not print (<c>unrecognizedClause DOT</c>) when <paramref name="paragraph"/>
+    /// is one — its header as written — or null. ⛔ THE ENTRIES UNDER SUCH A HEADER ARE THAT PARAGRAPH'S: the list is closed
+    /// (§2023:12.3.2, §2023:11.2.1; §1985:VI.4.2), so a word run that follows a foreign header, up to the next header the list
+    /// prints, is no paragraph of its own. The closed-format pass refuses the header and not its entries
+    /// (<see cref="IsEntryOfForeignParagraph"/>), and the parse layer names the header where an entry opens with a reserved word
+    /// the error production cannot take (<c>SPECIAL-NAME.</c> then <c>DECIMAL-POINT IS COMMA.</c>).</summary>
+    public static Core.UnrecognizedClauseContext? ForeignParagraphHeader(RuleContext? paragraph)
+        => paragraph is ParserRuleContext p && Of(p.GetType()) is { } format && IsParagraphList(format)
+           && p.GetChild(0) is Core.UnrecognizedClauseContext run
+            ? run
+            : null;
+
+    /// <summary>Is <paramref name="production"/> the run of a foreign paragraph that directly follows another foreign paragraph of the same
+    /// list — an entry of that paragraph (<see cref="ForeignParagraphHeader"/>), not a header of its own?</summary>
+    public static bool IsEntryOfForeignParagraph(ParserRuleContext production)
+    {
+        if (ForeignParagraphHeader(production.Parent) is null || production.Parent.Parent is not ParserRuleContext list) return false;
+        int at = Enumerable.Range(0, list.ChildCount).First(i => list.GetChild(i) == production.Parent);
+        return at > 0 && ForeignParagraphHeader(list.GetChild(at - 1) as RuleContext) is not null;
+    }
+
     /// <summary>The name of the entry <paramref name="ctx"/> sits in, for a message that points at the user's own
     /// declaration rather than at a line number alone. Four of the formats have such a name (the data description
     /// entry's data-name, the FD's and SD's file-name, the file control entry's SELECT file-name; a report group

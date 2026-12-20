@@ -951,8 +951,9 @@ predefinedNull
 // ISO §2023:8.8.3.1 general format: {literal-1 | concatenation-expression-1} & literal-2 — left-recursive in the
 // spec, flattened here to operand (& operand)+; ConcatFolder folds the class back LEFT-to-right, pair by pair
 // (§2023:8.8.3.3 GR1 — kb/Work PB1406). Operands are literals of class alphanumeric (STRINGLIT and its X"…" hex
-// format), national, or boolean, or figurative constants (§2023:8.8.3.2 SR1); numeric literals are NOT operands (SR1
-// admits only the three classes), so `5 & …` is a parse error by construction. A WORD is an operand too: the two
+// format), national, or boolean, or figurative constants (§2023:8.8.3.2 SR1). A numeric literal is a literal-1 / literal-2
+// of the general format too, of a class SR1 does not admit: the arm parses it so ConcatFolder refuses it by SR1 (COBOL1540)
+// rather than the parse reporting a stray token (kb/Work PB7368). A WORD is an operand too: the two
 // words that stand for a literal — a constant-name (§2023:13.10.3 SR2: "anywhere that a format specifies a literal of
 // the class and category of constant-name-1") and a symbolic-character (a figurative constant its SPECIAL-NAMES
 // SYMBOLIC CHARACTERS clause defines, §2023:12.3.7.4 GR11a
@@ -968,6 +969,7 @@ concatenationExpression
 
 concatOperand
     : quotedLiteral
+    | numericLiteral     // class numeric: NO operand (§2023:8.8.3.2 SR1) — admitted so ConcatFolder refuses it by SR1 (kb/Work PB7368)
     | figurativeConstant
     | predefinedNull     // NO operand (§2023:8.8.3.2 SR1) — admitted so ConcatFolder refuses it by name (kb/Work PB1427)
     | refCobolWord1=cobolWord          // a constant-name or a symbolic-character (kb/Work PB1406); LAST, after the keyword figuratives

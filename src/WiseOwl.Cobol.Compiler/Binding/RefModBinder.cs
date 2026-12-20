@@ -276,10 +276,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The positions of <paramref name="item"/> when its size is a compile-time fact, else null: a DYNAMIC LENGTH item
     /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic table)
-    /// have a run-time size, which is the run-time range test's.</summary>
+    /// have a run-time size, which is the run-time range test's. An item whose description (or a subordinate's) was refused
+    /// has no size the program declared (<see cref="DataItem.HasRefusedDescription"/>), so its reference is not screened.</summary>
     internal static int? FixedPositionCount(DataItem item) =>
         item.IsDynamicLength || item.IsAnyLength || DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable
-        || DataItem.HasVariableLengthSubordinate(item)
+        || DataItem.HasVariableLengthSubordinate(item) || DataItem.HasRefusedDescription(item)
             ? null
             : RefModPlace.PositionCount(item);
 

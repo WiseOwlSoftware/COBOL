@@ -123,6 +123,8 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     {
         if (t is not SetPlaceTarget { Place: var p }) return true;   // index-name-1 — GR2 a) admits every sender
         if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.SetIndexAssignmentReceiver, p, text)) return false;
+        // A receiver whose description was refused at its entry is of no class SR3 or SR4 could name (kb/Work PB7383).
+        if (!OperandClassScreen.IsDecidable(p)) return true;
         bool indexReceiver = (OperandClassScreen.ClassesOf(p) & OperandClasses.IndexDataItem) != 0;
         // The rule each pairing breaks, per edition (§1985:VI.6.23.4 GR5's table names the general rule of each "No": an index data
         // item receiver is GR3b's, an integer data item receiver GR3c's); a later edition's wording is one more Cite argument.

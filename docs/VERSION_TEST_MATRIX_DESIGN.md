@@ -479,15 +479,16 @@ refused at every edition (COBOL7240).
 Core/CobolData.g4:106; 0902) · VALUE OF (:118; 0902) · DATA RECORDS FD+SD (:111; **0873** — the DataBinder.cs:322
 SD gate MIGRATES into the validator, one enforcement site; Table 7 row 7.1's recorded follow-up) · MEMORY SIZE,
 SEGMENT-LIMIT (the modelled `memorySizeClause` / `segmentLimitClause`, CobolParserCore.g4; 0902) ·
-WITH DEBUGGING MODE (the modelled `debuggingModeClause`; NOT a 2002 removal — obsolete from 85 with 0903 (§1985:p.XVII-86 (obsolete list item 18) names the Debug module an obsolete element), removed 2014,
+WITH DEBUGGING MODE (the modelled `debuggingModeClause`; NOT a 2002 removal — the Nucleus's switch at 85 with no warning (§1985:VI.7.1 p1; kb/Work PB7315), obsolete at 2002 with 0903 (§2002:G.2 item 2), removed 2014,
 owner decision kb/Work R61, row `debugging-mode-removed-2014`) · MULTIPLE FILE [TAPE] (CobolIO.g4:170; 0902) · the five identification comment
 paragraphs AUTHOR/INSTALLATION/DATE-WRITTEN/DATE-COMPILED/SECURITY (0902) · REMARKS (0902 at EVERY
 edition, row `remarks-removed-85`: §1985:VI.3.2.1.1 prints no REMARKS paragraph) · STOP literal (CobolControlFlow.g4:222;
 0902) · OPEN REVERSED (CobolIO.g4:193; 0902).
 2014→2023 removals — `Removed` ≥2023: CLOSE WITH LOCK (CobolIO.g4:214; 0902; VCR row 7) · EXIT METHOD / EXIT
 FUNCTION (CobolControlFlow.g4:213; ALSO introduction-gated 0900 <2002; VCR rows 5/6).
-2023 archaic flags — 0903 warnings @≥2023: EXIT PROGRAM (VCR 89) · NEXT SENTENCE (VCR 90). No 85-obsolete
-warnings this wave (NIST noise; the 85 FIPS flagger is future strictness work).
+Archaic flags — 0903 warnings worded "archaic" from each row's `archaicIn` (kb/Work PB7451): EXIT PROGRAM @≥2023 (VCR 89) ·
+NEXT SENTENCE @≥2002 (§2002:G.1 item 3; VCR 90) · the other 2002/2014 archaic elements (§2002:G.1 items 1, 2, 4, 5). The
+85-obsolete warnings are the rows with `obsoleteIn` 85 (§1985:p.XVII-81 Appendix C).
 Binder migrations — `Error`→`Removed` at: AlterSwitches 0810/0811, Call 0882; VERIFY each site still BINDS the
 construct after a permissive warn (permissive @2002 must run ALTER with 85 semantics).
 

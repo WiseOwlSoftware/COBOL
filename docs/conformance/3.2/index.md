@@ -13,7 +13,8 @@ register, the reserved-word table (D-RW1) and the grammar's `usageKeyword` equal
 no binder site names.
 
 **The warning mechanism is `cobol --flag-extensions`.** Off by default — a compile that does not ask is byte-identical to
-one that never had the option. On, every use of an extension below that the compiler ACCEPTS draws **COBOL2894**, a
+one that never had the option. On, every use of an extension below that the compiler ACCEPTS draws **COBOL2894** (at the
+editions where it is one: a row a later edition makes standard says so, and is silent there), a
 warning that names the construct, its origin and the standard form to write instead; it is orthogonal to `--std` and to
 `--permissive`, and it never changes whether the program compiles. A row marked *not flagged* is documented and never
 flagged, because it is not a property of the compilation group's text (§2023:4.2.10: "flag only extensions that are

@@ -4,7 +4,7 @@
  "description": "EXIT METHOD statement - introduced 2002 (OO), REMOVED 2023 (Annex E; dual-obligation window). ACTIVE since OO port slice 2 (DEVLOG 602): the source is a real driver+class+method (the placement SR is enforced - 0827 outside a method); the dual-edge codes ride the new expectDiagnosticBelow mechanism (0900 at 85 via the class parse gate, 0902 at 2023 via the exit-method-window registry row); at 2002/2014 EXIT METHOD is the method-return synonym (BoundMethodReturn), proven by OoSpineTests run facts.",
  "display": "the EXIT METHOD statement",
  "diagnosticCode": "COBOL0902",
- "citation": "introduced 2002 (OO), REMOVED 2023 (Annex E; VCR row 5) — the dual-obligation window: 0900 below 2002, 0902 at 2023",
+ "citation": "introduced by ISO/IEC 1989:2002 with object orientation and deleted by ISO/IEC 1989:2023 (Annex E)",
  "introducedIn": 2002,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0902",

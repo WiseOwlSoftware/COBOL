@@ -376,7 +376,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         for (int i = 0; i < src.Count; i++)
         {
             var (a, b) = (src[i].Pic!, tgt[i].Pic!);
-            if (a.Usage != b.Usage || a.Category != b.Category || a.Digits != b.Digits || a.Scale != b.Scale
+            if (!UsageFamilies.SameRepresentation(a.Usage, b.Usage) || a.Category != b.Category || a.Digits != b.Digits || a.Scale != b.Scale
                 || a.Signed != b.Signed || a.Length != b.Length || src[i].StoreAsImage != tgt[i].StoreAsImage)
                 return null;
         }

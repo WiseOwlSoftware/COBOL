@@ -97,8 +97,9 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         var wrong = new List<string>();
         foreach (var (word, clause) in SpecDirectives())
-            if (CompilerDirectiveCatalog.Find(word) is { } row && !row.Citation.Contains("§2023:" + clause + ";")
-                && !row.Citation.Contains("§2023:" + clause + " "))
+            // The clause number stands whole: §2023:7.3.1 is not cited by §2023:7.3.10.
+            if (CompilerDirectiveCatalog.Find(word) is { } row
+                && !System.Text.RegularExpressions.Regex.IsMatch(row.Citation, "§2023:" + System.Text.RegularExpressions.Regex.Escape(clause) + @"(?![\d.]*\d)"))
                 wrong.Add($"{word} is §2023:{clause} but its row cites \"{row.Citation}\"");
 
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));

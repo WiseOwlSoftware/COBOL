@@ -60,6 +60,7 @@ public sealed class CobolLocaleTests
             // cannot tell the two apart — which is how "" survived here for a year.
             Assert.Equal(" ", CobolLocale.Date("20261399", null));              // §2023:15.52.3 AR2 — month 13
             Assert.Equal(" ", CobolLocale.Date("2026081", null));               // r1 — 7 positions
+            Assert.Equal(" ", CobolLocale.Date("20260819  ", null));            // r1 — 10 positions: a run-time length's space fill counts
             Assert.Equal(" ", CobolLocale.Date("16000101", null));              // year < 1601 — not a CURRENT-DATE value
             ExceptionState.ArgumentFunctionChecking = true;
             try
@@ -87,6 +88,7 @@ public sealed class CobolLocaleTests
             Assert.Equal(" ", CobolLocale.Time("250000", null));                 // r3a — hour 25 is not
             Assert.Equal(" ", CobolLocale.Time("126000", null));                 // minute 60 is not
             Assert.Equal(" ", CobolLocale.Time("12345", null));                  // r1 — 5 positions
+            Assert.Equal(" ", CobolLocale.Time("130509 ", null));                // r1 — 7 positions: a run-time length's space fill counts
             var us = CultureInfo.GetCultureInfo("en-US");
             if (us.DateTimeFormat.LongTimePattern.Contains('t'))
                 Assert.EndsWith(us.DateTimeFormat.PMDesignator, CobolLocale.Time("130509", "en-US"));

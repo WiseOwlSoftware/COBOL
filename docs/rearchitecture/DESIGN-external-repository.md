@@ -1276,6 +1276,11 @@ other version, as above (the reader implements one).
 under `--repository-definitions on` (`ClassRecord.Definition`), so a later module can bind it again as a copy (docs/OO_DESIGN.md, "A copy
 of an imported class"). Every class that is not FINAL is `Carried`: it emits its class and factory interfaces and every reference to it
 that is not ONLY is typed by them, since any later module may copy it. A version-4 module is any other version, as above.
+**Version 5 → 6 (USAGE COMPUTATIONAL).** A description's `Usage` adds `RepositoryUsage.Computational = 26`: USAGE
+COMPUTATIONAL (COMP) is its own usage (§2023:13.18.60.3 SR6, §2023:13.18.60.4 GR6), recorded as declared, where version 5
+recorded it as `Binary`. Its representation is unchanged (WiseOwl COBOL represents COMPUTATIONAL as BINARY), and the clause
+identity an importer compares reads the representation, so a COMP formal still matches a BINARY argument. A version-5
+module is any other version, as above.
 
 ---
 
