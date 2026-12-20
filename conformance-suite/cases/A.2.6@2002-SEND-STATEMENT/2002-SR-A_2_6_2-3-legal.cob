@@ -2,8 +2,8 @@
       *> id: 2002-SR-A_2_6_2-3-legal
       *> rules: [2002-SR-A.2.6.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.2.6.2 SR3 (SEND statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

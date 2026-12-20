@@ -5,6 +5,7 @@
       *>    2002-SR-14.8.22.2-11, 2002-SR-14.8.22.2-15,
       *>    2002-GR-14.8.22.3-2, 2002-GR-14.8.22.3-6]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2002_figurative_low_all_symbolic_cd
       *> rules: [2002-GR-8.3.1.2.5.3-6, 2002-GR-8.3.1.2.5.3-8, 2002-GR-8.3.1.2.5.3-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

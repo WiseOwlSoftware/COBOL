@@ -4,8 +4,8 @@
       *>    2002-SR-8.4.1.1.2-4, 2002-SR-8.4.1.2.2-1,
       *>    2002-FMT-8.4.2.1.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Two output CDs each carry a record with FLD, its condition-name
       *> FLD-YES and a table TAB INDEXED BY TX: every one of those names

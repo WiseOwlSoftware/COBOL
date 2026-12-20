@@ -2,8 +2,15 @@
       *> id: pb4677_cd_area_layout
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> kb/Work PB4677 - the record areas of a communication description
       *> entry, ISO/IEC 1989:2002 A.1.2.3 GR2, GR16, GR24 (the 2002 text is
       *> not in the repository). Each leg can fail: a clause's data-name at

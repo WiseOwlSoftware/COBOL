@@ -2,8 +2,8 @@
       *> id: g2-search-all-cd-keys
       *> rules: [2002-SR-14.8.34.2-5, 2002-SR-14.8.34.2-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> SEARCH ALL of tables in a record under an output CD
       *> (§2002:A.1.2.2 SR9; the record's entries are ordinary data

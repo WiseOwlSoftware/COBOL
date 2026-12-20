@@ -2,9 +2,15 @@
       *> id: pb5384_receive_into_refmod_2002
       *> rules: []
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> kb/Work PB5384 - ISO/IEC 1989:2002 A.2.5.2 SR2: "Identifier-1
       *> shall reference a data item of category alphanumeric." A
       *> reference modification of a numeric item is one: its unique

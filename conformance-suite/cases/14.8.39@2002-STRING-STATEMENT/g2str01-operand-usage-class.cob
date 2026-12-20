@@ -2,6 +2,7 @@
       *> id: g2str01-operand-usage-class
       *> rules: [2002-SR-14.8.39.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

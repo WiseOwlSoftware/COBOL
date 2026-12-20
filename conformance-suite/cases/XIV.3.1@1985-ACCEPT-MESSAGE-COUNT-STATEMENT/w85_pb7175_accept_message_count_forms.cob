@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XIV.3.1.2, 1985-SR-XIV.3.1.3-1,
       *>    1985-GR-XIV.1.2-p1]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7175): the ACCEPT MESSAGE

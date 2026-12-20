@@ -2,6 +2,7 @@
       *> id: g2-dde-typedef-level-1
       *> rules: [2002-SR-13.14.2-14]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

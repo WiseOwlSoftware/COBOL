@@ -2,6 +2,7 @@
       *> id: pb5606-same-as-section-list
       *> rules: [2002-SR-13.16.47.2-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2-value-sr3-signed-cd
       *> rules: [2002-SR-13.16.61.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_1_1
       *> rules: [2002-FMT-13.1.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:13.1.1 - the data division general format: FILE,

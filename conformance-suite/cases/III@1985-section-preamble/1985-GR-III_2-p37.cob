@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p37
       *> rules: [1985-GR-III.2-p37, 1985-GR-III.2-p39]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p37; §1985:III.2 p39 ((section preamble)). An

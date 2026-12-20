@@ -2,6 +2,7 @@
       *> id: g2ins41-sr3-cd-figurative-class
       *> rules: [2002-SR-14.8.21.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

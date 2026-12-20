@@ -5,7 +5,8 @@
     "summary claims what is Claimed or Partial there); the DOC AUDITS gate audit (scripts/docchecks/register.py) holds this file to those",
     "tables. The A.1 values are the register's determinations (docs/CONFORMANCE.md §7, DOC-A.1-148 and",
     "DOC-A.1-204), which the A.1-valued tests verify by running. WiseOwl reserves exactly the standard's words",
-    "(tests/version-matrix/reserved-words.json), so it has no extra reserved words."
+    "(tests/version-matrix/reserved-words.json), so it has no extra reserved words.",
+    "The constructs are the construct rows of an element an edition makes optional that the 2023 annexes do not name: the communication facility (85 and 2002), which WiseOwl implements."
   ],
   "compiler": "wiseowl",
   "editions": [
@@ -67,6 +68,9 @@
     "A.3-43": "docs/CONFORMANCE.md §2, A.3 item 43: Claimed — on BOTH organizations the item names, at every supported edition",
     "A.3-44": "docs/CONFORMANCE.md §2, A.3 item 44: Claimed",
     "A.3-46": "docs/CONFORMANCE.md §2, A.3 item 46: Claimed"
+  },
+  "constructs": {
+    "communication-facility-removed-2014": "kb/Work PB4677: WiseOwl COBOL implements the communication facility at --std 85 and --std 2002 (owner decision 12 of kb/Work PB4614), the MCS directory being WISEOWL_COBOL_MCS"
   },
   "implementor-defined": {
     "148": "variable",

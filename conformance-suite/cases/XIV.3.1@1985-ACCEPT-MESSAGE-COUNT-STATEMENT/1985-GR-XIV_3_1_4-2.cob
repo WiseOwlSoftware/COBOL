@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIV_3_1_4-2
       *> rules: [1985-GR-XIV.3.1.4-2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

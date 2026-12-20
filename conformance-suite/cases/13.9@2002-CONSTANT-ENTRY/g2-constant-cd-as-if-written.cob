@@ -2,6 +2,7 @@
       *> id: g2-constant-cd-as-if-written
       *> rules: [2002-GR-13.9.3-1, 2002-SR-13.9.2-9, 2002-SR-13.9.2-11]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

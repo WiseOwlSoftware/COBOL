@@ -2,8 +2,8 @@
       *> id: pb5722-send-from-numeric-edited-2002
       *> rules: [2002-SR-A.2.6.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5722 - §2002:A.2.6.2 SR2: "Identifier-1 shall
       *>   reference a data item of class alphanumeric." §2002:8.5.2

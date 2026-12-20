@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIV_2_2_4-24
       *> rules: [1985-GR-XIV.2.2.4-24]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:XIV.2.2.4 GR24 (THE COMMUNICATION DESCRIPTION ENTRY). An

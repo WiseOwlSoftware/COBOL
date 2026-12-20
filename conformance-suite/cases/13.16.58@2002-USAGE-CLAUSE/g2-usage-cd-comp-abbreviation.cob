@@ -2,8 +2,8 @@
       *> id: g2-usage-cd-comp-abbreviation
       *> rules: [2002-SR-13.16.58.2-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR5 - "COMP is an abbreviation for
       *> COMPUTATIONAL." C1 (USAGE COMP) and C2 (USAGE COMPUTATIONAL)

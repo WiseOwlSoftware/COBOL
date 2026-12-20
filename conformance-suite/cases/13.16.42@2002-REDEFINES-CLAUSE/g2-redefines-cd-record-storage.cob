@@ -2,6 +2,7 @@
       *> id: g2-redefines-cd-record-storage
       *> rules: [2002-SR-13.16.42.2-9, 2002-SR-13.16.42.2-10, 2002-SR-13.16.42.2-15, 2002-GR-13.16.42.3-1, 2002-GR-13.16.42.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

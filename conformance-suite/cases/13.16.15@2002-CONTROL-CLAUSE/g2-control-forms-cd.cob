@@ -3,8 +3,8 @@
       *> rules: [2002-FMT-13.16.15.1, 2002-SR-13.16.15.2-3,
       *>    2002-SR-13.16.15.2-4, 2002-GR-13.16.15.3-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.15.1 - the CONTROL clause format (IS and ARE
       *>   are optional words, the 2002 page 277 diagram): R-A writes

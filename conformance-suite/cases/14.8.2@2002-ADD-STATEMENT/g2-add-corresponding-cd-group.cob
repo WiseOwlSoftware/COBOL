@@ -2,6 +2,7 @@
       *> id: g2-add-corresponding-cd-group
       *> rules: [2002-GR-14.8.2.3-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

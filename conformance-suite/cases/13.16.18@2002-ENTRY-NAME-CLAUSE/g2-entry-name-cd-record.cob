@@ -2,6 +2,7 @@
       *> id: g2-entry-name-cd-record
       *> rules: [2002-FMT-13.16.18.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

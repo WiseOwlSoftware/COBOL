@@ -2,8 +2,8 @@
       *> id: g2-subscript-cd-table-element
       *> rules: [2002-SR-8.4.1.2.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.2.2 SR2 - "If a subscript is specified, the data
       *> description entry describing qualified-data-name-1 or the

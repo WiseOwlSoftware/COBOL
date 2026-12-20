@@ -2,6 +2,7 @@
       *> id: g2-boolean-of-integer-arguments
       *> rules: [2002-AR-15.11.2-1, 2002-AR-15.11.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2mov19_cd_move_corresponding
       *> rules: [2002-SR-14.8.24.2-10, 2002-SR-14.8.24.2-11]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

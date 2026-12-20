@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_6_3_2_1-p5
       *> rules: [1985-GR-IV.6.3.2.1-p5]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.3.2.1 p5 (Physical and Logical Aspects of Data

@@ -2,8 +2,8 @@
       *> id: g2_if_statement_operands_and_nesting
       *> rules: [2002-SR-14.8.18.2-1, 2002-SR-14.8.18.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.18.2 SR1 - "Statement-1 and statement-2 represent
       *>   either one or more imperative statements or a conditional

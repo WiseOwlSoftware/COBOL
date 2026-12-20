@@ -2,8 +2,8 @@
       *> id: g2-sort-table-cd-occurs-key
       *> rules: [2002-SR-14.8.36.2-15]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.2 SR15 - "The KEY phrase may be omitted only if
       *> the description of the table referenced by data-name-2

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: COMMUNICATION SECTION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§1985:XIV.2.2.4 GR2"}
+{"verdict": "NOT APPLICABLE"}

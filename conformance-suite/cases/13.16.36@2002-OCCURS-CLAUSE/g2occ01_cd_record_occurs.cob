@@ -2,6 +2,7 @@
       *> id: g2occ01_cd_record_occurs
       *> rules: [2002-GR-13.16.36.3-1, 2002-GR-13.16.36.3-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

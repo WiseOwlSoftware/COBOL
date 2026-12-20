@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XIV.3.5.2, 1985-GR-IV.4.4.4-T1.4,
       *>    1985-SR-XIV.3.5.3-1, 1985-GR-XIV.3.5.4-11]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7024): every phrase of

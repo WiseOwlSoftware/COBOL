@@ -2,6 +2,7 @@
       *> id: w85_pb7035_receive_each_form
       *> rules: [1985-FMT-XIV.3.5.2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

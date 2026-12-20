@@ -2,6 +2,7 @@
       *> id: g2-sign-cd-record
       *> rules: [2002-SR-13.16.50.2-1, 2002-GR-13.16.50.3-5, 2002-GR-13.16.50.3-6, 2002-GR-13.16.50.3-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

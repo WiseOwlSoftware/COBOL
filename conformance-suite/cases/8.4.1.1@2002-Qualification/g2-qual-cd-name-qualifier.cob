@@ -2,8 +2,8 @@
       *> id: g2-qual-cd-name-qualifier
       *> rules: [2002-SR-8.4.1.1.2-2, 2002-SR-8.4.1.1.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.1.1 - "where file-cd-report-qualifier is" IN/OF
       *> file-name-1 | cd-name-1 | report-name-1: at 2002 a cd-name

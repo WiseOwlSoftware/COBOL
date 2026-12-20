@@ -69,7 +69,7 @@ internal static class ConformanceSuite
         using var profile = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "profiles", profileName + ".json")));
         JsonElement p = profile.RootElement;
         var claims = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string key in new[] { "modules", "elements" })
+        foreach (string key in new[] { "modules", "elements", "constructs" })
             if (p.TryGetProperty(key, out JsonElement claimed))
                 claims.UnionWith(claimed.EnumerateObject().Select(c => c.Name));
         var a1 = p.TryGetProperty("implementor-defined", out JsonElement values)

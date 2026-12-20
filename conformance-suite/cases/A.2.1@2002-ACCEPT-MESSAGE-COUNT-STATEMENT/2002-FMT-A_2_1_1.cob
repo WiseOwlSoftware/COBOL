@@ -2,9 +2,15 @@
       *> id: 2002-FMT-A_2_1_1
       *> rules: [2002-FMT-A.2.1.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> §2002:A.2.1.1 - ACCEPT cd-name-1 MESSAGE COUNT, where MESSAGE
       *> is an optional word (printed without underline on 2002 PDF
       *> page 689) and COUNT a key word: both spellings, MESSAGE

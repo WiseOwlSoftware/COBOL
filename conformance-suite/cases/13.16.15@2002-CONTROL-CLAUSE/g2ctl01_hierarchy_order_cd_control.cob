@@ -2,6 +2,7 @@
       *> id: g2ctl01_hierarchy_order_cd_control
       *> rules: [2002-GR-13.16.15.3-1, 2002-GR-13.16.15.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

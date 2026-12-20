@@ -3,8 +3,8 @@
       *> rules: [2002-SR-13.16.18.2-1, 2002-SR-13.16.18.2-2,
       *>    2002-GR-13.16.18.3-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.18.2 SR1 - "If the entry-name clause is not specified
       *> in a data description entry, a report group description entry, or

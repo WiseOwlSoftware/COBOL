@@ -2,8 +2,8 @@
       *> id: g2inv43-cd-null-receiver
       *> rules: [2002-GR-14.8.22.3-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.3 GR5 - "If identifier-1 is null, the EC-OO-NULL
       *> exception condition is set to exist and execution of the

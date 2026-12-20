@@ -2,6 +2,7 @@
       *> id: g2div04_cd_operand_categories
       *> rules: [2002-SR-14.8.11.2-1, 2002-SR-14.8.11.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

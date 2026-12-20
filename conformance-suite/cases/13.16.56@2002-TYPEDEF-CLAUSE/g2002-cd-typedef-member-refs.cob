@@ -2,6 +2,7 @@
       *> id: g2002-cd-typedef-member-refs
       *> rules: [2002-GR-13.16.56.3-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

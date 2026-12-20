@@ -2,8 +2,8 @@
       *> id: g2002_cd_record_object_reference_kinds
       *> rules: [2002-GR-13.16.58.3-14]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.3 GR14 - an object reference "shall contain
       *> either null or a reference to an object", within the limits of

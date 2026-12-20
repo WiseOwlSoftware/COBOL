@@ -2,6 +2,7 @@
       *> id: 1985-SR-XIV_2_2_3-7
       *> rules: [1985-SR-XIV.2.2.3-7]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:XIV.2.2.3 SR7 (THE COMMUNICATION DESCRIPTION ENTRY). An

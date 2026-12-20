@@ -2,6 +2,7 @@
       *> id: g2-pic38-cd-categories-locale
       *> rules: [2002-GR-13.16.38.3-1, 2002-GR-13.16.38.3-2, 2002-GR-13.16.38.3-3, 2002-GR-13.16.38.3-6, 2002-GR-13.16.38.4-14, 2002-GR-13.16.38.4-15]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

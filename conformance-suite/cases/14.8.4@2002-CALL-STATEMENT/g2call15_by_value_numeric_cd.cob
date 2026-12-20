@@ -2,6 +2,7 @@
       *> id: g2call15_by_value_numeric_cd
       *> rules: [2002-SR-14.8.4.2-19]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

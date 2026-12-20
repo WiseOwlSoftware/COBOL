@@ -2,6 +2,7 @@
       *> id: g2-cancel-cd-identifier-initial-state
       *> rules: [2002-GR-14.8.5.3-1, 2002-GR-14.8.5.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

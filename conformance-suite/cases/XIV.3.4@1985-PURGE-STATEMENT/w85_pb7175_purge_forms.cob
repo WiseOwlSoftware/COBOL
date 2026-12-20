@@ -2,6 +2,7 @@
       *> id: w85_pb7175_purge_forms
       *> rules: [1985-FMT-XIV.3.4.2, 1985-SR-XIV.3.4.3-1]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7175): the PURGE

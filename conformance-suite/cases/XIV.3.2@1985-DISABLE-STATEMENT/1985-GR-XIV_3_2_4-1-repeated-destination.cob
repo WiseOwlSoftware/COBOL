@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIV_3_2_4-1-repeated-destination
       *> rules: [1985-GR-XIV.3.2.4-1, 1985-GR-XIV.3.3.4-1]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

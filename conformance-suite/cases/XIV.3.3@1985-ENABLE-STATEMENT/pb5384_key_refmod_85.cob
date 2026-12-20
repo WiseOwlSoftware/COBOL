@@ -2,6 +2,7 @@
       *> id: pb5384_key_refmod_85
       *> rules: [1985-SR-XIV.3.3.3-4, 1985-SR-XIV.3.2.3-4]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

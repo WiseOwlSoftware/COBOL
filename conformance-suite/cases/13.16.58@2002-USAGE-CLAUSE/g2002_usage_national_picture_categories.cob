@@ -2,6 +2,7 @@
       *> id: g2002_usage_national_picture_categories
       *> rules: [2002-SR-13.16.58.2-11]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

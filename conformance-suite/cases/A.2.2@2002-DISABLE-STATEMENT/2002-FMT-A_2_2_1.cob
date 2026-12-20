@@ -2,9 +2,15 @@
       *> id: 2002-FMT-A_2_2_1
       *> rules: [2002-FMT-A.2.2.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> §2002:A.2.2.1 - DISABLE {INPUT [TERMINAL] | I-O TERMINAL |
       *> OUTPUT} cd-name-1 (2002 has no KEY phrase): every arm of the
       *> format, INPUT, INPUT TERMINAL, I-O TERMINAL and OUTPUT, is

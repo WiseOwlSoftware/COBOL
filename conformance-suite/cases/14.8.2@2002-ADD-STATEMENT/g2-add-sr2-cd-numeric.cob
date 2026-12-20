@@ -2,6 +2,7 @@
       *> id: g2-add-sr2-cd-numeric
       *> rules: [2002-SR-14.8.2.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

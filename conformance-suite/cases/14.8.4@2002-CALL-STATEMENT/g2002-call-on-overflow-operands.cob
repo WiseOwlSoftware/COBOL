@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.4.2-1, 2002-SR-14.8.4.2-4, 2002-SR-14.8.4.2-5,
       *>    2002-SR-14.8.4.2-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

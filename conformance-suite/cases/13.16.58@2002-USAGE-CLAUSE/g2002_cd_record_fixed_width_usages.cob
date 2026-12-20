@@ -2,6 +2,7 @@
       *> id: g2002_cd_record_fixed_width_usages
       *> rules: [2002-GR-13.16.58.3-12, 2002-GR-13.16.58.3-13]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

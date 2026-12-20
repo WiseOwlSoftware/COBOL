@@ -2,8 +2,8 @@
       *> id: g2002u-pic-cd-sign-currency-forms
       *> rules: [2002-SR-13.16.38.2-8, 2002-SR-13.16.38.2-9, 2002-SR-13.16.38.2-10, 2002-SR-13.16.38.2-19, 2002-SR-13.16.38.2-20, 2002-SR-13.16.38.2-21, 2002-SR-13.16.38.2-22, 2002-SR-13.16.38.2-23]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The PICTURE syntax rules of §2002:13.16.38.2 reach a record
       *> description entry written after an OUTPUT CD entry

@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIV_2_2_4-28
       *> rules: [1985-GR-XIV.2.2.4-28]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:XIV.2.2.4 GR28: "Whenever a program is scheduled by the

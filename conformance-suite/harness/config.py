@@ -65,7 +65,7 @@ COMPUTER_NAME = re.compile(r"^(?=.{1,30}$)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9](?
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "computer-name",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
                             "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
-PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "implementor-defined",
+PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
                             "extra-reserved-words"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
 BASELINES = "baselines"
@@ -133,6 +133,9 @@ class Profile:
     modules: dict[str, str]
     #: Annex A.3 element (`A.3-15`) -> the evidence for the claim.
     elements: dict[str, str]
+    #: Construct row (`communication-facility-removed-2014`) of an element some edition makes optional, which the 2023
+    #: annexes do not name -> the evidence for the claim (§3.1; generate.optional_constructs).
+    constructs: dict[str, str]
     #: Annex A.1 item -> the compiler's value of it (one the standard enumerates; implementor-defined.json).
     implementor_defined: dict[int, str]
     #: edition -> the words the compiler reserves there beyond the standard's (upper case).
@@ -140,7 +143,7 @@ class Profile:
     path: Path
 
     def claims(self, name: str) -> bool:
-        return name in self.modules or name in self.elements
+        return name in self.modules or name in self.elements or name in self.constructs
 
 
 # ── the hook's interface (an adapter's `hook`, §5) ──
@@ -346,8 +349,9 @@ def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...
 
 def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: frozenset[str] | None = None,
                  implementor_defined: dict[int, tuple[str, ...]] | None = None) -> tuple[Profile | None, list[str]]:
-    """A profile and its problems. What only the repository knows (its editions, the annexes' names, the A.1 items
-    whose values the standard enumerates) is checked when given: by the generator's audit, never by a run."""
+    """A profile and its problems. What only the repository knows (its editions, the annexes' names and the optional
+    construct rows, the A.1 items whose values the standard enumerates) is checked when given: by the generator's
+    audit, never by a run."""
     raw, problems = _read_json(path)
     if raw is None:
         return None, problems
@@ -381,6 +385,18 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
             if not why.strip():
                 problems.append(f"{name}: the claim {claim} states its evidence")
         claims[key] = dict(value)
+    constructs = raw.get("constructs", {})
+    if not _string_map(constructs):
+        problems.append(f"{name}: constructs maps each claimed construct row to the evidence for the claim")
+        constructs = {}
+    for claim, why in constructs.items():
+        if not NAME.match(claim):
+            problems.append(f"{name}: constructs names a construct row's id, not {claim!r}")
+        elif requirable is not None and claim not in requirable:
+            problems.append(f"{name}: {claim} is no construct row that records the editions where its element is "
+                            f"optional (`optionalIn`)")
+        if not why.strip():
+            problems.append(f"{name}: the claim {claim} states its evidence")
     values: dict[int, str] = {}
     a1 = raw.get("implementor-defined", {})
     if not _string_map(a1) or not all(k.isdigit() for k in a1):
@@ -411,7 +427,7 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
     if problems:
         return None, problems
     return Profile(compiler=raw["compiler"], editions=tuple(eds), modules=claims["modules"],
-                   elements=claims["elements"], implementor_defined=values, extra_reserved_words=extra,
+                   elements=claims["elements"], constructs=dict(constructs), implementor_defined=values, extra_reserved_words=extra,
                    path=path), []
 
 

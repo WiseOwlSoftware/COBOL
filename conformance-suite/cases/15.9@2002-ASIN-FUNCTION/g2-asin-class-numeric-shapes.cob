@@ -2,8 +2,8 @@
       *> id: g2-asin-class-numeric-shapes
       *> rules: [2002-AR-15.9.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.9.2 AR1 - "Argument-1 shall be of class numeric."
       *> §2002:15.2 AR9 - "An arithmetic expression or a numeric

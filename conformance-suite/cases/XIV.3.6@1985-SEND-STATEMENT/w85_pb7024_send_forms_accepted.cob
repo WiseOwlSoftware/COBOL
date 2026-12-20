@@ -4,6 +4,7 @@
       *>    1985-SR-XIV.3.6.3-2, 1985-SR-XIV.3.6.3-3,
       *>    1985-SR-XIV.3.6.3-5, 1985-SR-XIV.2.2.3-13]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7024): the phrases of

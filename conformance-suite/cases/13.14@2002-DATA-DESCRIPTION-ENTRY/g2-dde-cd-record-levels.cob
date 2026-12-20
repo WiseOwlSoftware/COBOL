@@ -2,8 +2,8 @@
       *> id: g2-dde-cd-record-levels
       *> rules: [2002-SR-13.14.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR1 - "Level-number may be 77 or 1 through 49."
       *> The permitted levels are written and run: 77 in working

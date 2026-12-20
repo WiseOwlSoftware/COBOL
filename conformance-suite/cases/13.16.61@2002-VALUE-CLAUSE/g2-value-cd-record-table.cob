@@ -2,8 +2,8 @@
       *> id: g2-value-cd-record-table
       *> rules: [2002-GR-13.16.61.3-15, 2002-GR-13.16.61.3-1, 2002-SR-13.16.61.2-12, 2002-SR-13.16.61.2-15, 2002-SR-13.16.61.2-16, 2002-SR-13.16.61.2-17]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> VALUE clauses in a record description entry under an output
       *> CD. The record is

@@ -2,6 +2,7 @@
       *> id: pb7029-redefines-file-and-communication-sections-85
       *> rules: [1985-SR-VI.5.10.3-3, 1985-SR-VI.5.10.3-4]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.10.3 SR3, "This clause must not be used in level 01 entries in the File Section", and

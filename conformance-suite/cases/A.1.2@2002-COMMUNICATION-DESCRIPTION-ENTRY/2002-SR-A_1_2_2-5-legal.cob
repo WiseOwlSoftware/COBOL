@@ -2,8 +2,8 @@
       *> id: 2002-SR-A_1_2_2-5-legal
       *> rules: [2002-SR-A.1.2.2-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.2.2 SR5 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY

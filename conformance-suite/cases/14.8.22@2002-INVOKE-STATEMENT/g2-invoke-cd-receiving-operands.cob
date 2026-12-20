@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.22.2-2, 2002-SR-14.8.22.2-6,
       *>    2002-SR-14.8.22.2-19, 2002-SR-14.8.22.2-21]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> INVOKE arguments and RETURNING items that are record items

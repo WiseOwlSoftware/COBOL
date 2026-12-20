@@ -2,6 +2,7 @@
       *> id: g2rct01_report_counters_in_integer_contexts
       *> rules: [2002-SR-8.4.2.14.2-1, 2002-SR-8.4.2.1.2-12]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

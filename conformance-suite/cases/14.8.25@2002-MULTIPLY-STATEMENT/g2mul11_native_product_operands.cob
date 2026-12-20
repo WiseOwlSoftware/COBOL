@@ -2,6 +2,7 @@
       *> id: g2mul11_native_product_operands
       *> rules: [2002-GR-14.8.25.3-1, 2002-GR-14.8.25.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

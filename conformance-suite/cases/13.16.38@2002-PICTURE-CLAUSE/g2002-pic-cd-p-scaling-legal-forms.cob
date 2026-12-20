@@ -2,6 +2,7 @@
       *> id: g2002-pic-cd-p-scaling-legal-forms
       *> rules: [2002-SR-13.16.38.2-1, 2002-SR-13.16.38.2-5, 2002-SR-13.16.38.2-12, 2002-SR-13.16.38.2-13, 2002-SR-13.16.38.2-14, 2002-SR-13.16.38.2-15]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb5604-output-cd-pointer-records
       *> rules: [2002-SR-13.16.58.2-7, 2002-SR-13.16.58.2-8, 2002-GR-13.16.58.3-15, 2002-GR-13.16.58.3-16, 2002-SR-14.8.3.2-3, 2002-SR-14.8.35.2-17, 2002-SR-14.8.35.2-20, 2002-SR-14.8.35.2-26, 2002-SR-14.8.35.2-27, 2002-SR-14.8.28.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5604 - records after an OUTPUT CD are ordinary record

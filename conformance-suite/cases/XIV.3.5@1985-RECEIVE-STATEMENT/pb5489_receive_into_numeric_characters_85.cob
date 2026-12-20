@@ -2,6 +2,7 @@
       *> id: pb5489_receive_into_numeric_characters_85
       *> rules: [1985-GR-XIV.3.5.4-3]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

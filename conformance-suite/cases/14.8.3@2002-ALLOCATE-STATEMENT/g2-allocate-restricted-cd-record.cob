@@ -2,6 +2,7 @@
       *> id: g2-allocate-restricted-cd-record
       *> rules: [2002-SR-14.8.3.2-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

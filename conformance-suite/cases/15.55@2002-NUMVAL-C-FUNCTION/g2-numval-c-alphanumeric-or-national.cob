@@ -2,6 +2,7 @@
       *> id: g2-numval-c-alphanumeric-or-national
       *> rules: [2002-AR-15.55.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.55.2 AR1 - "Argument-1 shall be of category alphanumeric

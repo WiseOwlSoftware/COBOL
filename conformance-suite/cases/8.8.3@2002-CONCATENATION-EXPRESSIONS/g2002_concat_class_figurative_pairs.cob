@@ -2,6 +2,7 @@
       *> id: g2002_concat_class_figurative_pairs
       *> rules: [2002-GR-8.8.3.3-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

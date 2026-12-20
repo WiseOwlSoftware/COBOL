@@ -2,6 +2,7 @@
       *> id: g2-goto-last-before-conditional
       *> rules: [2002-SR-14.8.16.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

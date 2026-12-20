@@ -2,6 +2,7 @@
       *> id: g2-occurs-cd-record-tables
       *> rules: [2002-SR-13.16.36.2-3, 2002-SR-13.16.36.2-4, 2002-SR-13.16.36.2-5, 2002-SR-13.16.36.2-6, 2002-SR-13.16.36.2-7, 2002-GR-13.16.36.3-3, 2002-SR-13.16.36.2-9, 2002-SR-13.16.36.2-15, 2002-SR-13.16.36.2-16, 2002-SR-13.16.36.2-18]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

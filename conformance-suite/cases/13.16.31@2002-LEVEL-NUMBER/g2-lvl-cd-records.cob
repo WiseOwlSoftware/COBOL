@@ -2,6 +2,7 @@
       *> id: g2-lvl-cd-records
       *> rules: [2002-GR-13.16.31.3-1, 2002-GR-13.16.31.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2inv01-cd-identifier-2-and-single-identifier-args
       *> rules: [2002-SR-14.8.22.2-7, 2002-SR-14.8.22.2-8, 2002-GR-14.8.22.3-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

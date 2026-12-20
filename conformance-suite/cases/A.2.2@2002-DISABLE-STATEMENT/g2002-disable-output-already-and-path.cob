@@ -2,9 +2,15 @@
       *> id: g2002-disable-output-already-and-path
       *> rules: [2002-GR-A.2.2.3-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> §2002:A.2.2.3 GR1 - DISABLE disconnects the MCS from the named
       *> destination; one "already disconnected" takes no action
       *> "except that the value in the status key data item indicates

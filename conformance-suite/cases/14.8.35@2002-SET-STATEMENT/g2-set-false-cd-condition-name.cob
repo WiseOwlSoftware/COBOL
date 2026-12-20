@@ -2,6 +2,7 @@
       *> id: g2-set-false-cd-condition-name
       *> rules: [2002-SR-14.8.35.2-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

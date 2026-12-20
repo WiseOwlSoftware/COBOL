@@ -2,6 +2,7 @@
       *> id: pb5286_enable_input_reopens_source_path
       *> rules: [1985-GR-XIV.3.3.4-2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

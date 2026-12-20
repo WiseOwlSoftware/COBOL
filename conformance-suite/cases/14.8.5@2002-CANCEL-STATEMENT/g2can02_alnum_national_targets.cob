@@ -2,6 +2,7 @@
       *> id: g2can02_alnum_national_targets
       *> rules: [2002-SR-14.8.5.2-1, 2002-SR-14.8.5.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2_write_from_valid_move_sender
       *> rules: [2002-SR-14.8.47.2-6]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

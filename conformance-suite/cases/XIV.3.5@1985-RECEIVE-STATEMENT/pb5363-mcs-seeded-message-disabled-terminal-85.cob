@@ -2,6 +2,7 @@
       *> id: pb5363-mcs-seeded-message-disabled-terminal-85
       *> rules: [1985-GR-XIV.3.5.4-5]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

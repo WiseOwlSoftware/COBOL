@@ -2,8 +2,8 @@
       *> id: g2-subscript-index-cd-table
       *> rules: [2002-SR-8.4.1.2.2-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.2.2 SR4 - "Index-name-1 shall correspond to a data
       *> description entry in the hierarchy of the table being

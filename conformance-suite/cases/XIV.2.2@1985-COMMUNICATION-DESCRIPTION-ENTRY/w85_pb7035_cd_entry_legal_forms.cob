@@ -8,6 +8,7 @@
       *>    1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.1.1-p1,
       *>    1985-SR-XIV.2.1.2-p2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): the legal forms of the

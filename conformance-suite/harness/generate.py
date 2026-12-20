@@ -64,6 +64,7 @@ sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
+import construct_store  # noqa: E402  (scripts/spec: the construct rows, one file each)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
 import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
@@ -273,8 +274,12 @@ class Inputs:
     rows: dict[str, dict[str, Any]]
     #: the windows of the facilities the inventory and the tests name (`construct:<id>`, `function:<NAME>`, `word:<WORD>`).
     facilities: facility.Registry
-    #: `A.4.<n>` for each optional module and `A.3-<n>` for each processor-dependent element the standard lists.
+    #: What a test's `requires` and a profile's claims may name (§3.1): `A.4.<n>` for each optional module and `A.3-<n>` for
+    #: each processor-dependent element the 2023 standard lists, and the id of each construct row that records the editions
+    #: where its element is optional (`optional`).
     requirable: frozenset[str]
+    #: construct id -> the editions where its element is optional (`optional_constructs`).
+    optional: dict[str, frozenset[str]]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
     implementor_defined: dict[int, tuple[str, ...]]
     #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "warn-at": [...], "expect": "..."}: the editions at
@@ -1160,11 +1165,16 @@ def check_cases(reader: Reader) -> None:
             _check_flag(reader, case, known, windows, by_id)
         elif case.control is not None:
             reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-        # Annexes.
+        # Annexes, and the construct rows of an element an edition makes optional.
         for name in case.requires:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
-                                      f"element `A.3-<n>` of the standard")
+                                      f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
+                                      f"records the editions where its element is optional")
+            elif name in inputs.optional and (outside := [e for e in case.accept if e not in inputs.optional[name]]):
+                reader.refuse(rel, 1, f"requires names {name!r}, an element optional at "
+                                      f"{', '.join(sorted(inputs.optional[name], key=int))} only, but the test is "
+                                      f"accepted at {', '.join(outside)}, where a compiler has no choice to decline it")
         _check_outputs(reader, case)
     for test_id in sorted(inputs.variant_baseline - baseline_used):
         reader.refuse(placement.BASELINE.relative_to(SUITE).as_posix(), 1,
@@ -1501,6 +1511,16 @@ def manifests(cases: list[Case], inputs: Inputs,
 
 # ── inputs from the repository ───────────────────────────────────────────────────────────────────────────────────────
 
+def optional_constructs(root: Path = REPO) -> dict[str, frozenset[str]]:
+    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional: the rows of the construct store
+    that carry `optionalIn`, the years where the edition's own text makes the element optional (the communication
+    facility: one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
+    A test that needs such an element names the row in `requires`, and a profile that claims it names it in
+    `constructs` (§3.1): a compiler that does not claim it gets NOT APPLICABLE there."""
+    return {str(row["id"]): frozenset(str(y) for y in row["optionalIn"])
+            for row in construct_store.read_rows(root) if row.get("optionalIn")}
+
+
 def annex_names(spec_text: str) -> frozenset[str]:
     """`A.4.<n>` for each optional module heading of Annex A.4 (A.4.1 is its General) and `A.3-<n>` for each numbered
     processor-dependent element of A.3, read from the standard's transcription."""
@@ -1756,8 +1776,10 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         by_year[int(edge.older) + 1900].values(), lineage.upheld_reads(int(edge.newer)), schema).items()
         if (kept := [x for x in xs if x not in altered])}
     spec = SPEC_PATH.read_text(encoding="utf-8")
+    optional = optional_constructs()
     inputs = Inputs(
-        schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions), requirable=annex_names(spec),
+        schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
+        requirable=annex_names(spec) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
@@ -1902,7 +1924,8 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         schema=schema, rows=rows, facilities=facility.Registry({
             "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
             "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
-        requirable=frozenset({"A.4.11", "A.3-2"}), implementor_defined={9: ("one", "two")},
+        requirable=frozenset({"A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
+        implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
@@ -2396,6 +2419,10 @@ def self_test() -> int:
         "requires": ("cases/1.1.1-Rule/needs.cob",
                      _fixed(["id: needs", "rules: [GR-1.1.1-1]", "accept: [85]", "requires: [A.4.99]",
                              "source-format: fixed"], _PROGRAM), "not an Annex A.4 module"),
+        "requires an optional element where it is not optional": (
+            "cases/1.1.1-Rule/needs-row.cob",
+            _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
+                    "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),
@@ -2511,6 +2538,10 @@ def self_test() -> int:
             "profiles/vendor.json", json.dumps({"compiler": "vendor", "editions": ["85"], "modules": {"A.4.99": "x"},
                                                 "implementor-defined": {"9": "one"}}),
             "A.4.99 is not an Annex A.4 module of the standard"),
+        "a profile claiming a construct row no edition makes optional": (
+            "profiles/rowclaim.json", json.dumps({"compiler": "rowclaim", "editions": ["85"], "constructs": {"c-2002": "x"},
+                                                  "implementor-defined": {"9": "one"}}),
+            "c-2002 is no construct row that records the editions where its element is optional"),
         "a profile with no value of an enumerated A.1 item": (
             "profiles/silent.json", json.dumps({"compiler": "silent", "editions": ["85"]}),
             "states no value of Annex A.1 item 9"),
