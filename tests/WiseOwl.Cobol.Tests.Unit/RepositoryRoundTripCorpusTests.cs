@@ -32,13 +32,16 @@ public sealed class RepositoryRoundTripCorpusTests
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
-    /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>). A case WiseOwl wrongly refuses, crashes or hangs on, and the suite records so
+    /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>). A case requiring a module or
+    /// element the WiseOwl profile does not claim is NOT APPLICABLE to WiseOwl (<see cref="SuiteProfile.Applies"/>): the
+    /// compiler refuses its syntax by name (A.4.1), so it is not in it. A case WiseOwl wrongly refuses, crashes or hangs on, and the suite records so
     /// (<see cref="SuiteTest.Translates"/>), has no bound unit to round-trip: it is not in it either, and the suite's own judgement fails when the
     /// compiler accepts the source and the record is left in place.</summary>
     internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking)> Corpus()
     {
         var cases = SuiteManifest.Manifest.Editions
-            .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && t.Translates && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
+            .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && t.Translates && SuiteProfile.WiseOwl.Applies(t)
+                                                       && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
                 .Select(t => (Edition: int.Parse(e.Key, System.Globalization.CultureInfo.InvariantCulture), Test: t)))
             .Select(c => (c.Edition, c.Test.Id, Path.Combine(SuiteManifest.Root, c.Test.Source),
                 InitialReferenceFormatOption.TryParse(c.Test.SourceFormat, out var format) ? format
