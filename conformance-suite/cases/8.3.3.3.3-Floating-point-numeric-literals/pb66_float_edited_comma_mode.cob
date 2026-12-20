@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB66 / PB98 - DECIMAL-POINT IS COMMA (12.3.7.4 GR14 a) exchanges the functions of the comma and the period in
       *> PICTURE character-strings (13.18.40.3) AND in numeric literals - the floating-point literal's significand

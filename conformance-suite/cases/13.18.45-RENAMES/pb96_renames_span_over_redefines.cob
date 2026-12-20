@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.45.3-11, GR-13.18.45.4-1, GR-13.18.45.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB96 - a level-66 RENAMES THRU alias is the record's STORAGE WINDOW from data-name-2's first character to
       *> data-name-3's last (13.18.45.4 GR1/GR2): a REDEFINES view inside the range adds no characters (13.18.44 -

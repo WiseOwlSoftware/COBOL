@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35, A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB334 — READ ... PREVIOUS on a file with SEQUENTIAL organization, the 2023 leg.
       *> Until PB334 this arm of the binder never called readDirection(): PREVIOUS bound as a forward

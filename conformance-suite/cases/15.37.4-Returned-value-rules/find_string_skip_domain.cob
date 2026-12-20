@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.4 RV2 — "If argument-3 is specified, argument-3 represents the number of matches
       *> to ignore before determining the character position that shall be returned." — beyond the small

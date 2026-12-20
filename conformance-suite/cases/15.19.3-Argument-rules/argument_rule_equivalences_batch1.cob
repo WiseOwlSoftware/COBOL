@@ -3,7 +3,6 @@
 *> rules: [AR-15.19.3-2, AR-15.19.3-6, AR-15.25.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> Two ARGUMENT RULES adjudicated CONFORMS with no spec-derived test, so each stayed a GAP:
       *> AR-15.19.3-2 (CONVERT) and AR-15.25.3-3 (DAY-TO-YYYYDDD). Both rules state an EQUIVALENCE, which is

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB640 - the SCOPE of the activating-side landing: ISO 14.2.3 GR9 splits the
       *> argument crossing three ways, and only ONE of them is the COMPUTE the landing performs.

@@ -3,7 +3,6 @@
 *> rules: [AR-15.67.3-3, AR-15.68.3-6, AR-15.69.3-2, RV-15.93.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> THE NUMVAL-FAMILY DIGIT CAP BINDS THE VALUE PRODUCERS, NOT ONLY THE VALIDATORS.
       *> 15.67.3 rules 3-4 (NUMVAL), 15.68.3 rules 6-7 (NUMVAL-C) and 15.69.3 rules 2-3 (NUMVAL-F) cap

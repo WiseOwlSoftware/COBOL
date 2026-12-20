@@ -7,7 +7,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB66 - the FLOATING-POINT NUMERIC-EDITED picture (13.18.40.4 GR13 b: a significand character-string and
       *> an exponent +9{1..4} joined by the symbol E; category numeric-edited, class alphanumeric). A store

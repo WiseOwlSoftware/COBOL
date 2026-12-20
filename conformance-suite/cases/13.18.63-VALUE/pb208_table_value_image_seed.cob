@@ -4,7 +4,6 @@
 *>    GR-13.18.63.4-15]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB208TVI.

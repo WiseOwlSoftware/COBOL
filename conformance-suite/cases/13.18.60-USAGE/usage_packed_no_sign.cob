@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 USAGE clause §2023:13.18.60.4 GR11 — PACKED-DECIMAL WITH NO SIGN reserves no sign nibble (SR31 forbids
       *> 'S'); the value is always considered zero-or-positive. The ONLY observable difference from plain unsigned

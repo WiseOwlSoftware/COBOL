@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.39.4-36]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 Annex D.32, third equivalence - "The statements  SET numeric-item TO NEAREST-TO-ZERO
       *> IN-ARITHMETIC-RANGE  and  MOVE SMALLEST-ALGEBRAIC (numeric-item) TO numeric-item  may be used to set the

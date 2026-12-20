@@ -4,7 +4,6 @@
 *>    GR-13.18.40.4-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB535 - ISO 1989:2023 13.18.40.4 GR3's EIGHT CATEGORIES, each one constructible, each one
       *> sized by GR4. "A PICTURE clause defines the subject of the entry to fall into one of the following

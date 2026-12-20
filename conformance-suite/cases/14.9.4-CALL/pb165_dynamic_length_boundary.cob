@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB165 - a DYNAMIC LENGTH formal parameter across the activation boundary, the THIRD length
       *> regime (13.18.19: "the length of the data item defined by the entry can vary. The minimum length of

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB574 - a TYPE clause composes a DYNAMIC LENGTH subordinate.
       *> ISO 13.18.57.4 GR2 a): the subject of a TYPE entry "is a group whose

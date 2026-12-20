@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.2.3-1, SR-14.9.12.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB155CE.

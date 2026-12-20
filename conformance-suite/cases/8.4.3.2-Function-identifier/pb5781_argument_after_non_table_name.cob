@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-5, SR-8.4.2.3.3-2, SR-8.4.3.2.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5781 - a '(' after a name that cannot be
       *> subscripted begins the NEXT item of the list it stands in,

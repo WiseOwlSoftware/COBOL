@@ -3,7 +3,6 @@
 *> rules: [AR-15.68.3-6, AR-15.69.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.68.3 AR6 (NUMVAL-C) and §2023:15.69.3 AR2 (NUMVAL-F) — "If native arithmetic is in
       *> effect, the total number of digits in argument-1 [NUMVAL-F: in the significand] shall not

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5793 - 8.3.5 SR2: the comma and semicolon followed
       *> by a space "are separators that may be used anywhere the

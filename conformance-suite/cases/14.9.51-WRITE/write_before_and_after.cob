@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-37, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.51.2 Format 1 — WRITE … BEFORE AFTER ADVANCING … (COBOL-2023, Annex §2023:E.3.3 item 2).
       *> ⛔ THE PRINTED FORMAT WAS MEASURED OFF THE PDF (page 815, printed folio 785): the choice indicators

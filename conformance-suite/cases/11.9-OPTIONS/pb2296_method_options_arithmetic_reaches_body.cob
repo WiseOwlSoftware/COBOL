@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2296 - a METHOD's own OPTIONS paragraph governs the arithmetic of its whole body, not only its
       *> LOCAL-STORAGE initial state (ISO 11.9.4 GR1: the clauses of an OPTIONS paragraph "apply to the source element in

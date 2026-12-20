@@ -4,7 +4,6 @@
 *> constructs: [picture-string-50-2002]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4304 - ISO 13.18.40.3 SR4: "The maximum number of characters allowed in
       *> character-string-1 is 63." (the 2023 text; python scripts/spec/cite.py --check 13.18.40.3

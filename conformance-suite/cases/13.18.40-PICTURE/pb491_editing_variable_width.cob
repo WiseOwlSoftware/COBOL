@@ -4,7 +4,6 @@
 *>    GR-13.18.40.4-14, GR-13.18.40.5-5, GR-13.18.40.5-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB491 / PB568 - THE PICTURE EDITING PHRASE AS THE STANDARD WRITES AND RENDERS IT.
       *> Every expected image below is Annex D.24's own, or GR14's arithmetic; none is measured.

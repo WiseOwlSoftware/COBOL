@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R18 (ledger F15/F19) - EXP / EXP10 / E / PI under ARITHMETIC IS STANDARD-DECIMAL.
       *> Derived from ISO/IEC 1989:2023:

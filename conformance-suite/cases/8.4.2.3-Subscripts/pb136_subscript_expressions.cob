@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.2.3.4-1, GR-8.8.1.2-5, FMT-8.4.2.3.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB136 - the subscript splitter and quotient evaluation. (1) The spec's own NOTE 2 form:
       *> a depth-0 '(' after an identifier starts a NEW subscript segment when the name carries no OCCURS

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.52.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.52.4 GR3 — the SIGN clause of an ELEMENTARY numeric item
       *> subordinate to a group that carries its own SIGN clause takes

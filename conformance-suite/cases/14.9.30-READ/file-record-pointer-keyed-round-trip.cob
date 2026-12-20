@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4838 - an INDEXED and a RELATIVE file whose record is a strongly-typed group (13.18.60.3 SR14) holding a
       *> data-pointer: the pointer rides the file as its 8-position token (DOC-A.1-216) and a READ, a READ KEY and a REWRITE
