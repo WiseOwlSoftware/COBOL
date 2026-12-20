@@ -149,6 +149,22 @@ public sealed class IlModule
         }
     }
 
+    /// <summary>What the types the module references state that the type loader reads (kb/Work PB7483; <see cref="ReferencedTypeShapes"/>): the classes and interfaces
+    /// its own types extend and implement, so <see cref="Finish"/> refuses a type the runtime would not load (<see cref="IlTypeLoadRules"/>). The IL emitter states the
+    /// compilation's references. Null: the module states nothing of them, and the type-load rules hold its types only to what the module itself defines (a
+    /// referenced interface then demands nothing, and a referenced base class may supply any method).</summary>
+    internal ReferencedTypeShapes? ReferencedTypes
+    {
+        get => _referencedTypes;
+        set
+        {
+            ThrowIfFinished();
+            _referencedTypes = value;
+        }
+    }
+
+    private ReferencedTypeShapes? _referencedTypes;
+
     /// <summary>The PDB's file name as the assembly's debug directory names it: the assembly's name with <c>.pdb</c>, never
     /// a path, so the assembly's bytes do not depend on where it is written. A back end writes the PDB under this name
     /// beside the assembly (the assembly's name is the output file's base name).</summary>
