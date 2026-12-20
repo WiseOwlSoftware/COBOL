@@ -161,7 +161,7 @@ def read(edition: str = "85") -> Partition:
     witness = {f.rule_id: f.witness for f in facts}
     met = crosswalk.MET
     rows = [(f.rule_id, f.witness) for f in facts if f.witness not in met and f.witness not in obligations.UNOBSERVABLE]
-    data = points_catalog.load()
+    data = points_catalog.load(edition)
     record = coverage.read_record(edition)
     credited = {p for t in {c.test_id for c in coverage.accepted(edition)} for p in record.get(t, ())}
     import reachable

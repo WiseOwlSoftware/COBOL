@@ -22,6 +22,14 @@
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 
+  <!-- THE DIAGNOSTICS REFERENCE SHIPS IN THE COMPILER (DiagnosticHelp; DESIGN-USER-DOCUMENTATION section 4.5): each page
+       scripts/docs/ref_diagnostics.py writes is a resource, so the explain verb (`cobol` with the option explain and a CODE) prints the page of this build. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\manual\reference\diagnostics\*.md" Exclude="..\..\docs\manual\reference\diagnostics\index.md"
+                      LogicalName="WiseOwl.Cobol.Cli.DiagnosticPages.%(Filename)%(Extension)"
+                      Link="DiagnosticPages\%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
     <!-- CompiledProgramCache compiles with the back end Backends.Create constructs (kb/Work PB6834); the runner-drift replay reads

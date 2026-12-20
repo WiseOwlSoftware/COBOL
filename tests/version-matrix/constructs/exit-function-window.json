@@ -4,7 +4,7 @@
  "description": "EXIT FUNCTION statement - introduced 2002 with user-defined functions, REMOVED 2023 (Annex E :49036; dual-obligation window: 0900 below 2002 via expectDiagnosticBelow, 0902 at 2023). ACTIVE as of Phase 4c (DEVLOG 616): the binder realizes the function-return synonym (UdfBindExitFunction -> BoundGoback, the 14.9.18.4 GR5 semantics) with the 0827 placement band (only in a function definition); the conforming witness is a whole-source caller + FUNCTION-ID unit (the udf_exit_function golden proves the early-return behavior X=0014). At 85 the {is2002()}? PD-header RETURNING parse hint names the edition (0900).",
  "display": "the EXIT FUNCTION statement",
  "diagnosticCode": "COBOL0902",
- "citation": "introduced 2002 (UDF), REMOVED 2023 (Annex E; VCR row 6) — dual-obligation window",
+ "citation": "introduced by ISO/IEC 1989:2002 with user-defined functions and deleted by ISO/IEC 1989:2023 (Annex E)",
  "introducedIn": 2002,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0902",

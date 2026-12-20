@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1959",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "prototype-pointer-signature",
+      "severity": "error",
+      "title": "A SET between restricted pointers requires the associated function-prototypes or program-prototypes to have the same signature.",
+      "rule": "ISO §2023:14.9.39.3 SR20 / SR22",
+      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    }
+  ]
+}

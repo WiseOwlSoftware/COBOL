@@ -11,27 +11,27 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ONE RULE, EVERY FORMAT: ISO §2023:13.18.63.3 SR6's edition reaches every general format of the VALUE clause
-/// that can carry a numeric literal on a numeric-edited subject.
+/// that SR6 lets carry a numeric literal on a numeric-edited subject, and the formats it leaves out take none.
 ///
 /// <para>SR6 — "If the item is of category numeric-edited, then, subject to Syntax rules 2 and 3, literals in
 /// formats 1, 2, and 4 of the VALUE clause may be numeric when they shall be converted to their numeric-edited
 /// forms according to the rules for the MOVE statement" — is the only rule that admits a numeric literal on a
-/// numeric-edited subject, and Annex E.3.3 item 43 dates it as a COBOL-2023 addition. §2023:13.18.63.4 GR19 and
-/// §2023:14.9.39.4 GR6 carry it onto the format-3 (condition-name) spelling as well.</para>
+/// numeric-edited subject, and Annex E.3.3 item 43 dates it as a COBOL-2023 addition. Format 3, the condition-name
+/// VALUE, is not in its list: a condition-name over a numeric-edited item writes the edited image (SR7) at every
+/// edition, and a numeric literal there is refused at every edition (kb/Work PB7278).</para>
 ///
 /// <para><b>Why a property and not only a golden.</b> The rule was written down TWICE — its literal-FORM half in
 /// <c>ValueLiteralScreen.ValidateValueCategory</c>, which the item VALUE, the level-88 set and the group VALUE all funnel
 /// through, and its EDITION half inline in <c>ValueLiteralScreen.ScreenValueLiteral</c>, which only the item VALUE
 /// reaches. The two places covered different formats, so at <c>--std 85</c> the format-1 spelling
-/// <c>01 X PIC ZZ9.99 VALUE 10.</c> was refused while the format-3 spelling
-/// <c>01 X PIC ZZ9.99. 88 X-TEN VALUE 10.</c> was ACCEPTED and stored the COBOL-2023 edited image, and a
-/// format-4 report entry <c>03 COLUMN 1 PIC ZZ9.99 VALUE 10.</c> was accepted and printed it. A corpus fixture
-/// pins each of those programs; this pins the PROPERTY across the formats, so a fifth site — or a fourth one
-/// that stops consulting the screen — fails here rather than in a user's program at the wrong edition.</para>
+/// <c>01 X PIC ZZ9.99 VALUE 10.</c> was refused while a format-4 report entry
+/// <c>03 COLUMN 1 PIC ZZ9.99 VALUE 10.</c> was accepted and printed the COBOL-2023 edited image. A corpus fixture
+/// pins each of those programs; this pins the PROPERTY across the formats, so a new site — or one that stops
+/// consulting the screen — fails here rather than in a user's program at the wrong edition.</para>
 /// </summary>
 public sealed class NumericEditedValueEditionGateDriftTests
 {
-    /// <summary>Every general format of the VALUE clause that §2023:13.18.63.3 SR6 reaches, each carrying a numeric
+    /// <summary>Every general format of the VALUE clause that §2023:13.18.63.3 SR6 names, each carrying a numeric
     /// literal on a numeric-edited subject — the exact construct Annex E.3.3 item 43 introduced. The literal zero
     /// is a numeric literal like any other: SR6's last sentence ("the integer and decimal forms
     /// of the literal zero may also be specified for either format") separates the fixed-point from the
@@ -41,13 +41,9 @@ public sealed class NumericEditedValueEditionGateDriftTests
         { "FORMAT1-item-zero", Data("       01  X  PIC ZZ9 VALUE 0.\r\n") },
         { "FORMAT1-item-decimal-zero", Data("       01  X  PIC ZZ9.99 VALUE 0.0.\r\n") },
         { "FORMAT1-item-float-edited-zero", Data("       01  X  PIC -9.9(3)E+99 VALUE 0.\r\n") },
-        { "FORMAT3-condition-name-zero", Data("       01  X  PIC ZZ9.\r\n           88  X-ZERO  VALUE 0.\r\n") },
         { "FORMAT1-item", Data("       01  X  PIC ZZ9.99 VALUE 10.\r\n") },
         { "FORMAT2-table", Data("       01  T.\r\n"
             + "           05  E  PIC ZZ9.99 OCCURS 2 VALUE 10 FROM (1) TO (2).\r\n") },
-        { "FORMAT3-condition-name", Data("       01  X  PIC ZZ9.99.\r\n           88  X-TEN  VALUE 10.\r\n") },
-        { "FORMAT3-condition-name-range", Data("       01  X  PIC ZZ9.99.\r\n"
-            + "           88  X-RANGE  VALUE 1 THRU 9.\r\n") },
         { "FORMAT4-report-section", Report("           03  COLUMN 1 PIC ZZ9.99 VALUE 10.\r\n") },
     };
 
@@ -56,7 +52,11 @@ public sealed class NumericEditedValueEditionGateDriftTests
     [MemberData(nameof(GatedFormats))]
     public void NumericLiteralOnANumericEditedSubject_IsRefusedBelow2023_InEveryFormat(string label, string src)
     {
-        foreach (int edition in (int[])[85, 2002, 2014])
+        // A floating-point edited subject is itself a COBOL-2002 construct: at 85 its PICTURE's own gate refuses the entry
+        // alone (VersionConformancePass, which this data-binder harness does not run), and no VALUE rule is asked of it
+        // (kb/Work PB7430; EditionGateAloneTests). Its numeric literal is measured where the subject exists.
+        int[] editions = label.Contains("float-edited", StringComparison.Ordinal) ? [2002, 2014] : [85, 2002, 2014];
+        foreach (int edition in editions)
             Assert.True(Bind(label + edition, src, edition).Any(d => d.Contains("COBOL0900", StringComparison.Ordinal)),
                 $"{label} at --std {edition}: a numeric literal on a numeric-edited subject drew no COBOL0900. "
                 + "ISO §2023:13.18.63.3 SR6's permission is a COBOL-2023 addition (Annex E.3.3 item 43), so every "
@@ -71,6 +71,24 @@ public sealed class NumericEditedValueEditionGateDriftTests
     public void NumericLiteralOnANumericEditedSubject_IsAcceptedAt2023_InEveryFormat(string label, string src)
         => Assert.DoesNotContain(Bind(label + "2023", src, 2023),
             d => d.Contains("COBOL0900", StringComparison.Ordinal));
+
+    /// <summary>Format 3 is not in SR6's list, and no earlier edition admits the numeric literal either
+    /// (§2014:13.18.63.2 SR4, §2002:13.16.61.2 SR4, §1985:VI.5.15.4 GR1b), so a condition-name's numeric literal over a
+    /// numeric-edited conditional variable is refused at EVERY edition, once, by the literal-class diagnostic and not by
+    /// the edition gate (kb/Work PB7278).</summary>
+    [Theory]
+    [InlineData("FORMAT3-condition-name", "       01  X  PIC ZZ9.99.\r\n           88  X-TEN  VALUE 10.\r\n")]
+    [InlineData("FORMAT3-condition-name-zero", "       01  X  PIC ZZ9.\r\n           88  X-ZERO  VALUE 0.\r\n")]
+    [InlineData("FORMAT3-condition-name-range", "       01  X  PIC ZZ9.99.\r\n           88  X-RANGE  VALUE 1 THRU 9.\r\n")]
+    public void NumericLiteralOnANumericEditedConditionName_IsRefusedAtEveryEdition(string label, string ws)
+    {
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            List<string> diagnostics = Bind(label + edition, Data(ws), edition);
+            Assert.Single(diagnostics, d => d.Contains("COBOL1657", StringComparison.Ordinal));
+            Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL0900", StringComparison.Ordinal));
+        }
+    }
 
     /// <summary>The operands SR6's edition does NOT gate, at the LOWEST edition — the screen's complement: the
     /// figurative constant ZERO or ZEROES (no numeric literal; Annex E.2 item 28 changed only its stored image at

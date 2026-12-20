@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1994",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "into-phrase-receiver-not-admissible",
+      "severity": "error",
+      "title": "ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on exactly two grounds: a) the file description entry has at most one record description subordinate to it (the RETURN wording is \"only one\"; READ's also admits \"no record description entry\"), or b) the data item referenced by identifier-1 AND ALL record-names associated with file-name-1 \"describe an alphanumeric group item or an elementary item of category alphanumeric or category national\". Neither ground holds here. The phrase is an implicit MOVE from the record area (§2023:14.9.30.4 GR4 b) / §2023:14.9.34.4 GR5 b)), and with several record descriptions sharing one area the area's content has no single category — which is why the rule confines the multi-record case to the categories a group move copies without conversion. An alphanumeric group item is §2023:13.18.29.4 GR3's: no GROUP-USAGE clause specified or implied, not strongly typed, not a variable-length group; a GROUP-USAGE NATIONAL group qualifies through GR2 b) as an elementary item of category national. Read into the record area and move from the record-name you mean, or reduce the file description entry to one record description.",
+      "rule": "ISO §2023:14.9.30.3 SR1 / §2023:14.9.34.3 SR2",
+      "rule1985": "§1985:VII.4.4.4 GR7 / §1985:VIII.4.5.4 GR7 / §1985:IX.4.5.4 GR7 / §1985:XI.4.3.4 GR5"
+    }
+  ]
+}

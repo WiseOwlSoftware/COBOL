@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1623",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "cobol-words-directive-invalid",
+      "severity": "error",
+      "title": "A >>COBOL-WORDS directive is malformed or violates a syntax rule — a missing/unknown option word, a missing WITH/BY, a non-plain-alphanumeric literal (SR2), a word used in more than one directive (SR5), an existing word that is not a reserved / context-sensitive / intrinsic-function word (SR3), or a new word that is not a valid user-defined word or is itself reserved/context/intrinsic (SR4). The message names the specific rule.",
+      "rule": "ISO §2023:7.3.10.2 / §2023:7.3.10.3",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

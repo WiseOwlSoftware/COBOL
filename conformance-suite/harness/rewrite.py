@@ -735,6 +735,9 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
     `run(program path, std, files beside it, standard input file or None)` returns the program's standard output, or
     raises ProbeFailed with the reason when it could not be run."""
     text = path.read_bytes().decode("utf-8")
+    if re.search(r"^(?:      )?\*> source-format: free\b", text, re.M):
+        # the rewrite reads and writes fixed form (columns 8 to 72, `fit`), and the probe runner compiles fixed form
+        return f"SKIP {path.name}: free-form source, which the rewrite does not read", None, None
     try:
         new = rewrite(text)
         expected = expected_outputs(path, text)

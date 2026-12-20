@@ -37,30 +37,24 @@ public static class DiagnosticDescriptors
         "{0}");
 
     // ══════════════════════════════════════
-    // COBOL0100: Parser — a misplaced OCCURS KEY phrase
+    // COBOL0100: Parser — a misplaced OCCURS KEY phrase ({0} the word as written, {1} the edition's general format)
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL0100 = new("COBOL0100",
-        "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2).");
+        "{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1}).");
     // COBOL0101-0107 were "may not be supported" / "not yet supported" hints keyed on a word's spelling, each
     // claiming a limitation the compiler does not have: 0104 (OCCURS DEPENDING ON), 0105 (INSPECT CONVERTING) and
     // 0106 (INITIALIZE REPLACING) are not defined; neither are 0101 (BLANK WHEN ZERO), 0102 (SET), 0103 (SEARCH) and
     // 0107 (EVALUATE ALSO).
 
-    // ══════════════════════════════════════
-    // COBOL0200–0201: Parser — reserved word conflicts
-    // ══════════════════════════════════════
-    public static readonly DiagnosticDescriptor COBOL0200 = new("COBOL0200",
-        "STATUS is a reserved word here. For file status, use 'FILE STATUS IS <data-name>'.");
-    public static readonly DiagnosticDescriptor COBOL0201 = new("COBOL0201",
-        "PROGRAM is a reserved word. If this is a paragraph name, it cannot be named PROGRAM.");
+    // COBOL0200 ("STATUS is a reserved word here") and COBOL0201 ("PROGRAM is a reserved word") are not defined: a reserved
+    // word where a user-defined word is due is COBOL0901 or COBOL5506, which name the word and the rule (kb/Work PB7361).
 
     // ══════════════════════════════════════
     // COBOL0300–0312: Parser — syntax guidance
     // ══════════════════════════════════════
-    public static readonly DiagnosticDescriptor COBOL0300 = new("COBOL0300",
-        "THROUGH/THRU is not recognized in this context. Check PERFORM or VALUE THROUGH syntax.");
-    public static readonly DiagnosticDescriptor COBOL0303 = new("COBOL0303",
-        "In a MOVE statement, did you forget TO before the target?");
+    // COBOL0300 ("THROUGH/THRU is not recognized in this context") and COBOL0303 ("did you forget TO") are not defined: a
+    // THRU no format prints is the closed-format refusal (COBOL1941, COBOL1970) or COBOL2269, and a missing TO is COBOL5506's
+    // "expected TO" (kb/Work PB7361).
     // COBOL0304 ("Missing period after paragraph name") is not defined: a check keyed on a token's text containing ".MOVE" and its
     // siblings would fire on text only a literal or a PICTURE string can contain.
     public static readonly DiagnosticDescriptor COBOL0305 = new("COBOL0305",
@@ -72,15 +66,16 @@ public static class DiagnosticDescriptors
     // COBOL0308 ("A data-name is expected here, not a literal.") and COBOL0309 ("A literal value is expected here, not
     // a data-name.") named the kind a position admits in two shapes only; COBOL5506 names it in every shape.
     public static readonly DiagnosticDescriptor COBOL0310 = new("COBOL0310",
-        "Missing BY keyword. INDEXED BY requires 'INDEXED BY <index-name>'.");
+        "The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}).");
     // COBOL0311 ("NOT = / NOT > / NOT < abbreviated condition not yet supported") was a hint for a
     // feature that now works; removed (DEVLOG 232).
     public static readonly DiagnosticDescriptor COBOL0312 = new("COBOL0312",
         "Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax.");
-    // W1.5 (VERSION_TEST_MATRIX_DESIGN P2.8): a non-ISO vendor statement (JSON/XML) behind a parse error —
-    // NOT the 0900 edition band (no ISO edition has the construct; owner decision 2, DEVLOG 581).
-    public static readonly DiagnosticDescriptor COBOL0313 = new("COBOL0313",
-        "{0}");
+    // COBOL0313: a word reserved for a nonstandard extension written as a user-defined word, or a vendor JSON/XML
+    // statement behind a parse error — NOT the 0900 edition band (no ISO edition has the construct). Same single-sourcing
+    // as 2072/2073 below: the CODE comes from the catalogue descriptor, the message is composed at the hint site.
+    public static readonly DiagnosticDescriptor COBOL0313 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExtensionReservedWordWritten.Code, "{0}");
 
     // ══════════════════════════════════════
     // COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER.

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1966",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "search-all-when-sending-operand",
+      "severity": "error",
+      "title": "The ISO §2023:14.9.37.3 syntax rules about the SENDING side of a Format-2 WHEN phrase. SR10: \"Identifier-3, identifier-4, identifiers specified in arithmetic-expression-1, and identifiers specified in arithmetic-expression-2 shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1 nor subscripted by the first index-name associated with identifier-1.\" The sending operand is what the key is compared AGAINST, so an operand that moves with the search index — or that is itself a key — makes the comparison a function of the probe rather than a test of it, and the binary search has nothing to converge on. SR12 forbids a variable-length group as identifier-3 or identifier-4; SR13: \"Neither literal-1 nor literal-2 shall be zero-length literals.\"",
+      "rule": "ISO §2023:14.9.37.3 SR10, SR12, SR13",
+      "rule1985": "§1985:VI.6.22.3 SR4 / §1985:IV.4.2.2.2.1"
+    }
+  ]
+}

@@ -89,8 +89,14 @@ public enum Usage
 {
     /// <summary>USAGE DISPLAY (the default) — character form.</summary>
     Display,
-    /// <summary>COMP / COMP-4 / BINARY — binary integer.</summary>
+    /// <summary>USAGE BINARY (and the vendor spelling COMP-4) — radix 2 (§2023:13.18.60.4 GR4).</summary>
     Binary,
+    /// <summary>USAGE COMPUTATIONAL, which COMP abbreviates (§2023:13.18.60.3 SR6; §1985:VI.5.14.3 SR4) — a usage of its own
+    /// in every edition, whose radix and format the implementor specifies (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A
+    /// item 208). WiseOwl COBOL's choice is the BINARY representation: <see cref="UsageFamilies.Representation"/> is the one
+    /// place that says so, and every representation question asks it. The member keeps the usage the program declared,
+    /// so a message names COMPUTATIONAL, never BINARY, for a COMP item.</summary>
+    Computational,
     /// <summary>COMP-3 / PACKED-DECIMAL — packed decimal.</summary>
     Packed,
     /// <summary>COMP-5 — native binary (no PICTURE truncation).</summary>
@@ -132,7 +138,7 @@ public enum Usage
     ProgramPointer,
     /// <summary>USAGE FUNCTION-POINTER (ISO §2023:13.18.60) — recognized, STAGED LOUD (P10 Step 7): function
     /// prototypes are the P13 repository work; ParseUsage rejects with the named 0899-band descriptor and the
-    /// member exists so the 2014 introduction gate (UsageConstructId) still fires below 2014.</summary>
+    /// member exists so the 2014 introduction gate (DataDescriptionGates.Of) still fires below 2014.</summary>
     FunctionPointer,
     /// <summary>USAGE MESSAGE-TAG (ISO §2023:13.18.60.4 GR9; COBOL-2023, Annex E.2 item 25) — LIVE: the
     /// message-tag carrier (<see cref="PicCategory.MessageTag"/>), the data-item half of the asynchronous messaging
@@ -189,6 +195,17 @@ public enum Usage
 /// and missed at others.</summary>
 public static class UsageFamilies
 {
+    /// <summary>⛔ THE ONE PLACE COMPUTATIONAL'S REPRESENTATION IS DECIDED: the usage whose storage form, width, capacity and
+    /// clause identity <paramref name="usage"/> takes. USAGE COMPUTATIONAL leaves its radix and format to the implementor
+    /// (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A item 208, docs/CONFORMANCE.md), and WiseOwl COBOL represents it
+    /// exactly as USAGE BINARY (§2023:13.18.60.4 GR4); every other usage is its own representation. A site that asks how an
+    /// item is stored, or whether two items are stored alike, asks this; a site that names the usage reads the member.</summary>
+    public static Usage Representation(Usage usage) => usage is Usage.Computational ? Usage.Binary : usage;
+
+    /// <summary>True when <paramref name="a"/> and <paramref name="b"/> are one representation (<see cref="Representation"/>):
+    /// USAGE COMP inside a USAGE BINARY group is the same usage under this implementation's identification.</summary>
+    public static bool SameRepresentation(Usage a, Usage b) => Representation(a) == Representation(b);
+
     /// <summary>ISO §2023:3.166 — the standard BINARY floating-point usages.</summary>
     public static bool IsStandardBinaryFloat(Usage u) =>
         u is Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128;
@@ -320,7 +337,8 @@ public static class UsageFamilies
     /// member's rendering is made of RESERVED COBOL words, so "automatic" stays true.</para></summary>
     public static string UsageWord(Usage usage) => usage switch
     {
-        Usage.Binary => "BINARY",                   // COMP / COMPUTATIONAL are the §2023:13.18.60.2 synonyms
+        Usage.Binary => "BINARY",                   // COMP-4 is the dialect spelling
+        Usage.Computational => "COMPUTATIONAL",     // COMP is its abbreviation (§2023:13.18.60.3 SR6)
         Usage.Packed => "PACKED-DECIMAL",           // COMP-3 / COMPUTATIONAL-3 are the dialect synonyms
         Usage.Comp5 => "COMPUTATIONAL-5",           // no §2023:13.18.60.2 spelling — the dialect word IS the name
         Usage.Float => "FLOAT-SHORT",               // §2023:13.18.60.2's word; COMP-1 / COMPUTATIONAL-1 the dialect one
@@ -388,8 +406,16 @@ public sealed record PicInfo(
     /// analysis of anything, so a LATER screen must not read it as one: the §2023:13.18.60.4 GR1 inheritance pass
     /// skips its usage × picture screen on a recovery profile, because the written-clause path never reached
     /// that screen either (<c>PictureAnalyzer.Analyze</c> returns Recovery before it) and the two arms of one
-    /// rule must agree.</summary>
+    /// rule must agree. A description is refused by a syntax rule or by its edition gate
+    /// (<see cref="RefusingGate"/>); both bind this one profile.</summary>
     public bool IsRecovery { get; init; }
+
+    /// <summary>The construct whose edition gate refused this description (<see cref="RefusedByGate(PicInfo, string)"/>), or
+    /// null. Below the edition that introduced a data construct — a national or boolean PICTURE, the floating-point edited
+    /// PICTURE, a 2002 usage — the construct is no description of the targeted edition, so the description binds as a
+    /// refused one (kb/Work PB7430), and <see cref="ConstructId"/> answers this name so the introduction gate still reports
+    /// it. Neither compared nor keyed: no program that compiles holds one.</summary>
+    public string? RefusingGate { get; init; }
 
     /// <summary>⛔ THE 'S' A COBOL-85 BLANK WHEN ZERO PROMOTION TAKES OUT OF THE PROFILE. At --std 85 a
     /// signed numeric PICTURE written with BLANK WHEN ZERO is "considered to be numeric edited" (§1985:VI.5.4.4 GR2), so
@@ -524,7 +550,8 @@ public sealed record PicInfo(
     /// key compiled into the program renders) or <c>StrongTypeModel.NotEssentialProfileMembers</c>, and
     /// this derived fact is neither compared nor keyed.</summary>
     public string? ConstructId() =>
-        IsFloatEdited ? Constructs.PicExternalFloat2002
+        RefusingGate is { } gate ? gate
+        : IsFloatEdited ? Constructs.PicExternalFloat2002
         : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
         : null;
 
@@ -808,7 +835,7 @@ public sealed record PicInfo(
             : Signed;
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
-    /// <c>ArithmeticEmitter.ScaleOf</c> and the
+    /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
     /// picture's digits right of '.' (<see cref="Scale"/> — the analyzer set it; there is no mask); a masked
@@ -818,7 +845,7 @@ public sealed record PicInfo(
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
     /// intermediate's landing (<c>Roslyn.ReceiverContext.FloatEdited</c> (the C# back end)). A rule that needs the item's
     /// SHAPE - DIVIDE ... REMAINDER's subsidiary quotient, §2023:14.9.12.4 GR6c - asks the form first
-    /// (<c>ArithmeticEmitter.SubsidiaryShapeOf</c>), never this scale.</summary>
+    /// (<c>DivideRemainderEmitter.SubsidiaryShapeOf</c>), never this scale.</summary>
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
         : this is { Category: PicCategory.NumericEdited, EditMask: { } mask }
@@ -1081,7 +1108,7 @@ public sealed record PicInfo(
     /// <c>RecordStructEmitter.ProfiledItems</c>); <see cref="NumericByteForm.None"/> remains only for the
     /// usages that carry no profile at all. <c>NumericByteFormDriftTests</c> pins the whole table.</para>
     /// </summary>
-    public NumericByteForm ByteForm => Usage switch
+    public NumericByteForm ByteForm => UsageFamilies.Representation(Usage) switch
     {
         // Radix 2 (GR4 BINARY / GR6 COMPUTATIONAL / GR12 the fixed-width binary usages) — two's complement,
         // big-endian, StorageWidth bytes. COMP-5 and BINARY-CHAR..DOUBLE share the form: their
@@ -1159,7 +1186,7 @@ public sealed record PicInfo(
     /// representation: BINARY truncates by PICTURE digit count exactly as DISPLAY does, while COMP-5 and the
     /// fixed-width binary usages hold the native two's-complement range of their byte width (ISO §2023:13.18.60.4
     /// GR12), and PACKED-DECIMAL's capacity follows its BCD nibbles.</summary>
-    public NumericTruncation Truncation => Usage switch
+    public NumericTruncation Truncation => UsageFamilies.Representation(Usage) switch
     {
         Usage.Packed => NumericTruncation.PackedDecimal,
         Usage.Comp5 or Usage.BinaryChar or Usage.BinaryShort or Usage.BinaryLong or Usage.BinaryDouble
@@ -1186,7 +1213,7 @@ public sealed record PicInfo(
     /// <summary>The item's storage width in BYTES for every usage that has one of its own — the width its
     /// <see cref="ByteForm"/> lays out, the width <c>FUNCTION BYTE-LENGTH</c> reports, and the width it
     /// occupies in a record image (0 for the usages whose bytes ARE their character positions).</summary>
-    public int StorageWidth => Usage switch
+    public int StorageWidth => UsageFamilies.Representation(Usage) switch
     {
         // WITH NO SIGN (§2023:13.18.60.4 GR11) drops the trailing sign nibble → exactly the digit nibbles.
         Usage.Packed => PackedNoSign ? (Digits + 1) / 2 : Digits / 2 + 1,
@@ -1267,6 +1294,18 @@ public sealed record PicInfo(
     public static PicInfo Recovery(int length = 1) =>
         new(PicCategory.Alphanumeric, Usage.Display, Length: Math.Max(1, length), Digits: 0, Scale: 0, Signed: false)
         { IsRecovery = true };
+
+    /// <summary>The profile of a description its edition gate refuses (<see cref="RefusingGate"/>; kb/Work PB7430): the
+    /// analysed profile <paramref name="analysed"/>, marked refused, so every later screen reads it as no category and no
+    /// size (<see cref="IsRecovery"/>, <see cref="AnalyzedCategory"/>) while the statements that dispatch on its kind — a
+    /// pointer, an object reference — still bind it as one. It names the construct <paramref name="construct"/> whose
+    /// introduction gate (COBOL0900, <c>VersionConformancePass.GateDataItem</c>) is the description's one report.</summary>
+    public static PicInfo RefusedByGate(PicInfo analysed, string construct) =>
+        analysed with { IsRecovery = true, RefusingGate = construct };
+
+    /// <summary>The <see cref="Recovery"/> shape for a description its edition gate refuses before any profile could be
+    /// analysed (a floating-point edited PICTURE below COBOL-2002, whose shape is not checked).</summary>
+    public static PicInfo RefusedByGate(int length, string construct) => Recovery(length) with { RefusingGate = construct };
 
     /// <summary>A USAGE MESSAGE-TAG item's representation (ISO §2023:13.18.60.4 GR9; PICTURE-less per §2023:13.16.3 SR8 — the
     /// <see cref="FunctionPointerItem"/> synthesis pattern). Occupies NO character positions of its own: the item is the

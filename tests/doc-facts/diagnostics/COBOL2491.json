@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2491",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "all-literal-class",
+      "severity": "error",
+      "title": "The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal. ISO §2023:8.3.3.6.3 SR2: \"Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression.\"",
+      "rule": "ISO §2023:8.3.3.6.3 SR2",
+      "no1985Rule": "The refusal fires only for ALL constant-name, and constant-names are a COBOL-2002 construct refused at 85 by constant-entry-2002 (COBOL0900); the 1985 rule on ALL literal is in §1985:IV.4.2.2.2.3 GR6 ('The literal must be a nonnumeric literal'), which a written literal, never a constant-name, can violate."
+    }
+  ]
+}

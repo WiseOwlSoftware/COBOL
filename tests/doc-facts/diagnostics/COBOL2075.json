@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2075",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "search-identifier-1-operand",
+      "severity": "error",
+      "title": "The three ISO §2023:14.9.37.3 ALL-FORMATS syntax rules about SEARCH's identifier-1. SR1: \"Identifier-1 shall not be reference-modified\" — identifier-1 names a TABLE, and a character slice of one is not a table. SR2: \"The data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase and identifier-1 shall not be subscripted at the level for which the SEARCH is applicable\" — the statement varies the first index associated with identifier-1 (§2023:14.9.37.4 GR1), so it needs an index to vary and supplies the searched occurrence itself. SR3: \"Identifier-1 may be contained within one or more other tables, for which the subscripting is still required\" — a PERMISSION, not a demand on identifier-1's written form, because §2023:14.9.37.4 GR1 puts that obligation elsewhere: \"The subscript that is used to determine the occurrence of each superordinate table to search is specified by the user in the WHEN phrases.\" A nested table's identifier-1 may therefore be written bare OR with one subscript per enclosing table (outermost first, and never one for the searched level); this diagnostic asks for no MINIMUM count, and a screen that did would reject legal source — the CCVS suite writes the bare form throughout. The enclosing tables' subscripts are a COBOL-2023 permission: the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 say \"Identifier-1 shall not be subscripted or reference modified\", so below COBOL-2023 every subscript on identifier-1 is also refused, on recognition, by the search-identifier-1-enclosing-subscript-2023 construct (COBOL0900, which sits beside this diagnostic when the subscript is the searched level's).",
+      "rule": "ISO §2023:14.9.37.3 SR1, SR2, SR3",
+      "rule1985": "§1985:VI.6.22.3 SR1 / §1985:VI.6.22.4 GR2"
+    }
+  ]
+}

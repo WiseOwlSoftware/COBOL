@@ -57,7 +57,9 @@
            DISPLAY "02-UPPER-ZERO=[" W-1 "]".
            MOVE FUNCTION REVERSE(ZERO) TO W-1.
            DISPLAY "03-REVERSE-ZERO=[" W-1 "]".
-           MOVE FUNCTION TRIM(ZERO) TO W-1.
+      *> TRIM's argument-1 shall be a DATA ITEM (15.96.3 AR1), so ZERO reaches it as
+      *> the character '0' through LOWER-CASE's temporary data item (8.4.3.2.4 GR1).
+           MOVE FUNCTION TRIM(FUNCTION LOWER-CASE(ZERO)) TO W-1.
            DISPLAY "04-TRIM-ZERO=[" W-1 "]".
       *> 15.70.4 - ORD returns the ordinal position in the collating sequence, and
       *> "the lowest ordinal position is 1". '0' is position 48 in the native set,

@@ -139,7 +139,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   0.1000000000000000055511151231257827, not 0.1, and under PROHIBITED an inexact one raises
 >   EC-SIZE-TRUNCATION; Infinity ⇒ EC-SIZE-OVERFLOW, NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE. The
 >   same value is what a MOVE and a native landing see, so `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` store one value; a float item that is the WHOLE
->   expression is converted at the store (`ArithmeticEmitter.StoreArith`), an operand beside an operator at
+>   expression is converted at the store (`NumericStoreEmitter.StoreArith`), an operand beside an operator at
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
 >   not a data item: it enters through `CobolDec.FromApproximation`, its SHORTEST round-trip decimal (at most 17
 >   digits; what a reader of `FUNCTION SIN (1)` expects), and it LANDS into a fixed-point receiver by the same value
@@ -330,7 +330,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 
 The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. Goldens `{85,2002,2014,2023}/pb490_simple_insertion_strings`, `2023/pb490_editing_simple_insertion` and `2023/pb490_simple_insertion_comma_mode` hold the rendered bytes.
 
-**The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING "T" IS ":"` renders `AB:CD`. The rules reach it because the one character-edited store, `ElementaryMoveConverter.CharacterStore`, passes `CobolEdit.FormatSimpleInsertion` the mask and the item's `PicInfo.EditingRules` (`NumericMove.EditRules`, the one rules argument the numeric edits pass too) together, so the mask LETTER never reaches the edited image.
+**The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING T IS ":"` renders `AB:CD`. The rules reach it because the one character-edited store, `ElementaryMoveConverter.CharacterStore`, passes `CobolEdit.FormatSimpleInsertion` the mask and the item's `PicInfo.EditingRules` (`NumericMove.EditRules`, the one rules argument the numeric edits pass too) together, so the mask LETTER never reaches the edited image.
 
 ### D5. NumProfile carries TWO ORTHOGONAL SIGN AXES — `SignKind` (the enum `NumericSign`: LeadingOverpunch / TrailingOverpunch[default] / LeadingSeparate / TrailingSeparate / BinaryMinus), which is the sign's POSITION, and `SignEncoding` (the enum `SignEncoding`: Ibm[default] / Ascii), which is the CHARACTER SET a fused sign uses. ⛔ Both tables of both conventions live in ONE place, `ZonedSign` — never in the encoder, and never a second time in the class condition. The convention is selected by the compile option `--sign-encoding` (kb/Work PB803, owner decision) and is a property of the COMPILED PROGRAM.
 
@@ -717,9 +717,9 @@ through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`
 unchecked entries, `CobolEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
 under a SIZE ERROR phrase or EC-SIZE checking the statement's own catch takes the raise and sets the flag; with
-neither, `ArithmeticEmitter.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
+neither, `SizeErrorScope.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
 catches THAT condition alone, so the receiver is unchanged and the statement goes on (CONFORMANCE.md DOC-A.1-70). The
-try is ONE emitted shape, `ArithmeticEmitter.ProhibitedInexactKeep`, and its other caller is the report's implicit
+try is ONE emitted shape, `SizeErrorScope.ProhibitedInexactKeep`, and its other caller is the report's implicit
 COMPUTE (§2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4): `ReportSectionEmitter.FieldImage` forms a PROHIBITED printable item's image
 inside it over a local holding the item's unchanged content, SPACES, because the compose runs outside every
 statement's EC-SIZE checking (uncaught, the raise would end the run unit).
@@ -854,9 +854,9 @@ Statement arithmetic (ADD/SUB/MUL/DIV with GIVING) enforces the composite-of-ope
 
 Mined from legacy ArithmeticLowerer.LowerDivide: it divides into a `decimal` accumulator (28-29 sig digits) then rescales to the receiver only on the final store. Reproduce with guardScale = max(receiver scales, operand scales) + DIV_GUARD_DIGITS(=14); RoundDiv at guardScale, then TryStore rounds once to the receiver scale per the ROUNDED mode. REMAINDER (DIVIDE…REMAINDER): quotient truncated to GIVING's fraction-digits (NOT rounded), remainder = dividend − quotient×divisor at the GIVING scale (legacy ComputeCobolRemainder / IrCobolRemainder uses givingFracDigits, no rounding).
 
-**The subsidiary quotient's sign is the edition's (`ArithmeticEmitter.UnsignedSubsidiary`).** From 2002 it is always signed (§2002:14.8.11.3 GR6c, §2023:14.9.12.4 GR6c); at --std 85 §1985:VI.6.11.4 GR6 gives the intermediate field "the same presence or absence of a sign as the quotient (identifier-3)", so an identifier-3 with no sign (`PicInfo.HoldsSign` false: no `S`, no `+ - CR DB` in an edited mask) forms the remainder from the absolute value of the quotient, whatever lane formed it: `DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER` gives -20 at 85, -2 from 2002.
+**The subsidiary quotient's sign is the edition's (`DivideRemainderEmitter.UnsignedSubsidiary`).** From 2002 it is always signed (§2002:14.8.11.3 GR6c, §2023:14.9.12.4 GR6c); at --std 85 §1985:VI.6.11.4 GR6 gives the intermediate field "the same presence or absence of a sign as the quotient (identifier-3)", so an identifier-3 with no sign (`PicInfo.HoldsSign` false: no `S`, no `+ - CR DB` in an edited mask) forms the remainder from the absolute value of the quotient, whatever lane formed it: `DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER` gives -20 at 85, -2 from 2002.
 
-**DIVIDE ... GIVING ... REMAINDER has one kernel per lane (`ArithmeticEmitter.EmitDivideRemainder`).** §2023:14.9.12.4
+**DIVIDE ... GIVING ... REMAINDER has one kernel per lane (`DivideRemainderEmitter.EmitDivideRemainder`).** §2023:14.9.12.4
 GR1/GR7 define the quotient and the remainder as SDIDI expressions under standard-decimal arithmetic and GR6 c) derives the
 subsidiary quotient from that quotient by truncation, so the STANDARD / STANDARD-DECIMAL lane forms the quotient
 (`CobolDec.Div` over each operand's `DecOperand` lift), the subsidiary quotient (`CobolDec.SubsidiaryQuotient`: truncated
@@ -883,7 +883,7 @@ The native lane's subsidiary quotient carries the quotient's own digit bound (`N
 rule the nested quotient states) into the back-multiply.
 ⛔ **A native sender on the EXACT WIDE form (a nested product or a FUNCTION value past the Int128 carrier, `NumX.Wide` /
 `NumX.Exact`, no binary64) forms its subsidiary quotient from the operands' EXACT values** (
-`ArithmeticEmitter.TakesExactSubsidiary`, `NumericRenderer.ExactSubsidiaryQuotient`, `CobolExact.SubsidiaryQuotient`): the exact
+`DivideRemainderEmitter.TakesExactSubsidiary`, `NumericRenderer.ExactSubsidiaryQuotient`, `CobolExact.SubsidiaryQuotient`): the exact
 quotient truncated toward zero at identifier-3's scale with every integer digit, an exact value that GR7's back-multiply and
 subtraction keep exact. The stored quotient is the final transfer's, `FinalQuotient`, held to the SDIDI's 34 digits
 (`CobolExact.DivToOdd`), and truncating THAT at the scale gave a subsidiary quotient of 34 digits: `DIVIDE FUNCTION ABS (A * A * A + 4321)
@@ -894,7 +894,7 @@ the SDIDI's 34-digit quotient (§2023:14.9.12.4 GR1 names the SDIDI expression; 
 still the 34-digit image's low-order digits (a lead, not a rule).
 
 **The subsidiary quotient is identifier-3's SHAPE under truncation, one arm per form (
-`ArithmeticEmitter.SubsidiaryShapeOf`, `SubsidiaryForm`).** §2023:14.9.12.4 GR6c gives it "the same number of digits and the same
+`DivideRemainderEmitter.SubsidiaryShapeOf`, `SubsidiaryForm`).** §2023:14.9.12.4 GR6c gives it "the same number of digits and the same
 decimal point location as" identifier-3, which only a fixed-point item has in the sense the old (scale, digit cap) pair
 modelled. A FIXED-POINT identifier-3 keeps its decimal point location, and no digit cap (above). A FLOATING-POINT numeric-edited identifier-3 (`PIC +9.99E+99`)
 has a significand of `SigDigits` digits at an exponent and no decimal point location, so its subsidiary quotient is the
@@ -931,7 +931,7 @@ For a typed numeric field the value is always a valid number, so IS NUMERIC is t
 
 ### ON SIZE ERROR semantics across multiple receivers and the initial-evaluation step (ISO rule 4, p595).
 
-Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`ArithmeticEmitter.EmitArith`).
+Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`SizeErrorScope.EmitArith`).
 
 ## Edge cases
 
@@ -945,7 +945,7 @@ Two-phase per the spec: (a) evaluate the expression into the intermediate CobolI
 - COMP-5 signed negative extreme (−2^(width−1), e.g. −32768 for 2 bytes) is IN range — a naive magnitude check mis-flags it; bound the signed two's-complement value, not the magnitude (legacy clean ExceedsBinaryCapacity).
 - COMP-5 unsigned 8-byte range (long.Max, ulong.Max] requires `Int128` storage — a signed-long codec cannot hold it; the monomorphic wide engine carries the full 0..2^64−1 range.
 - Exponentiation: 0**0 → EC-SIZE-EXPONENTIATION; negative base with non-integer exponent → EC-SIZE-EXPONENTIATION; negative base with integer exponent → defined (real) result; a base whose both-roots are returned uses the positive root (§2023:8.8.1.2 GR6).
-- Divide by zero → EC-SIZE-ZERO-DIVIDE in every lane (`CobolSizeError.ZeroDivide()`, never a .NET DivideByZeroException, a 0 or an Infinity): under SIZE ERROR the receiver is unchanged and the phrase runs; with checking off and no phrase the run unit terminates abnormally (CONFORMANCE.md DOC-A.1-70) from 2002, while at COBOL-85 the arithmetic statement ends, its resultant unchanged, and the program continues (§1985:VI.6.4.2 p3; `ArithmeticEmitter.EmitArith`'s two-phase shape with no condition checked and every raise caught); a size error in a COBOL-85 CONDITION's expression likewise continues, the relation or sign condition being false (`ConditionRenderer.SizeErrorGuarded`).
+- Divide by zero → EC-SIZE-ZERO-DIVIDE in every lane (`CobolSizeError.ZeroDivide()`, never a .NET DivideByZeroException, a 0 or an Infinity): under SIZE ERROR the receiver is unchanged and the phrase runs; with checking off and no phrase the run unit terminates abnormally (CONFORMANCE.md DOC-A.1-70) from 2002, while at COBOL-85 the arithmetic statement ends, its resultant unchanged, and the program continues (§1985:VI.6.4.2 p3; `SizeErrorScope.EmitArith`'s two-phase shape with no condition checked and every raise caught); a size error in a COBOL-85 CONDITION's expression likewise continues, the relation or sign condition being false (`ConditionRenderer.SizeErrorGuarded`).
 - ROUNDED MODE PROHIBITED: an inexact result at the receiver scale raises SIZE ERROR and leaves the receiver UNCHANGED even though no overflow occurred (ISO §2023:14.7.4.3 GR7) — TryStore checks inexactness before the capacity check.
 - Trailing-P rounding grid: PIC 9(3)P value 1234 is stored as 1230 (multiple of 10^1) and capacity counts only the 3 nines; ScaleAndRound must round to the 10^P grid, not to scale 0.
 - Composite-of-operands limit is a COMPILE-time diagnostic for ADD/SUBTRACT/MULTIPLY/DIVIDE (not COMPUTE); exceeding it is a compile error, not a runtime SIZE ERROR. The threshold is 18 digits at 85 (§1985:VI.6.4.4 SR2) and 31 from 2002 (§2023:14.7.7 SR2 — see the Edition gating section).
@@ -1078,12 +1078,12 @@ fraction and its full magnitude, so `NumericRenderer.LandedAmount` leaves an SDI
 `NumX.Carrier` into the runtime's `SetAmount.Land(CobolDec, …)` overload (at scale 6 a 1E-20 fraction vanished and
 `10 ** 40` ended the run with EC-SIZE-OVERFLOW instead of the format's range condition); the NATIVE DIVIDE … REMAINDER
 lane, which once landed a float sender truncated at `FloatWorkingScale` through a `FixedLane` of its own, now
-divides such a sender as it is (`ArithmeticEmitter.CarriedSubsidiaryQuotient`); the sign condition
+divides such a sender as it is (`DivideRemainderEmitter.CarriedSubsidiaryQuotient`); the sign condition
 tests `Int128.Sign(dec.Sig)` (`ConditionNodes.SignOf` — exact at every exponent, never a landing);
 `NumericRenderer.StoreNode` is THE carrier switch at a fixed-point store, spelled once for the
 arithmetic store, the numeric MOVE and INVOKE BY CONTENT; `NumericRenderer.EditedLandingNode` is its sibling at a
 fixed-scale numeric-EDITED receiver (the mask's or the LOCALE picture's scale, `PicInfo.ReceiverScale`), spelled once
-for the masked and LOCALE arms of `ArithmeticEmitter.StoreArith` and for the MOVE's non-native carriers ,
+for the masked and LOCALE arms of `NumericStoreEmitter.StoreArith` and for the MOVE's non-native carriers ,
 a `switch` over `NumX.Carrier` that throws on an unmapped carrier — the unsigned-wide carrier lands through
 `CobolNum.RescaleCheckedU` / `RescaleStoreCapU` at every scale; and `NumericMove.FloatEditedEntry.Of` is the same total
 switch for a floating-point edited receiver (`CobolEdit.FormatFloatStoreU` / `TryFormatFloatU` on that lane).

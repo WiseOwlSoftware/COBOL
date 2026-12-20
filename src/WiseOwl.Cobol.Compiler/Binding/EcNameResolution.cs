@@ -118,7 +118,7 @@ internal static class EcNameResolution
         // descriptor is the SCREEN STATEMENT code (1707), not 1710: the module owns a code per division
         // surface and this is its procedure surface.
         new("EC-SCREEN", DiagnosticCatalog.ScreenStatementUnsupported, "the screen handling module",
-            "ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39", "docs/CONFORMANCE.md §4 item 4"),
+            "ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39", "WiseOwl COBOL's conformance statement, section 4 item 4"),
     ];
 
     /// <summary>The declined module owning <paramref name="name"/>, or null. Prefix-matched so a family's

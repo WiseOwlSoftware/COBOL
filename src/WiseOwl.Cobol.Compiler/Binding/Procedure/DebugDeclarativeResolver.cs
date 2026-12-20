@@ -56,10 +56,10 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // so `ALL W-A` is this operand too and never a procedure-name subject. The
                     // message names the operand, so two ALL operands of one USE are two diagnostics (DB201A).
                     // ⛔ THE OPERAND IS RESOLVED BEFORE IT IS CALLED A DATA ITEM: identifier-1 is a
-                    // data item, and a word that names a procedure or names nothing is not the legal-but-unmodeled
-                    // subject COBOL1571 tells the user about.
+                    // data item, and a word that names a procedure or names nothing is refused for what it names.
                     var adr = t.dataReference();
                     string anm = DebugOperandAsWritten(adr);
+                    if (NamesDebugRegister(adr)) continue;   // legal, and never a trigger (NamesDebugRegister)
                     if (!NamesDataItem(adr))
                     {
                         if (ResolveDebugProcedure(adr, section, report: false) is { Procedure: not null } or { Ambiguity: not null })
@@ -98,10 +98,14 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                         AddDebugCdTarget(dr, section);
                     else if (NamesFile(dr))
                         AddDebugFileTarget(dr, section);
+                    else if (NamesDebugRegister(dr))
+                        continue;   // legal, and never a trigger (NamesDebugRegister)
+                    // Ordinary reference resolution names every other operand: a word that names nothing, or a resource that is
+                    // none of the four kinds of §1985:XV.3.2.2 (an index-name, a condition-name, a report-name...). An operand it
+                    // resolves silently and no arm above classifies is a defect of this resolver, never of the program.
                     else if (!ReportUnresolvedDebugOperand(dr, section))
-                        ctx.Edition.Error(DiagnosticCatalog.DebugSubFacilityStaged, $"declarative section '{section.Name}': USE FOR DEBUGGING "
-                            + $"ON '{nm}' names an operand no rule classifies as a procedure-name, data-name, file-name or cd-name "
-                            + "(X3.23-1985 USE FOR DEBUGGING general format; VCR Table 7 row 7.17)");
+                        ctx.Edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage(
+                            $"the USE FOR DEBUGGING operand '{nm}' of declarative section '{section.Name}'"));
                 }
             }
         }
@@ -148,6 +152,14 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// purpose: the debug identifier of a table element is written without its subscripts (the DEBUG-SUB-n items
     /// report them, X3.23-1985), so that operand is the data item the trigger watches, not one the
     /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges.</summary>
+    /// <summary>Whether the operand names the DEBUG-ITEM special register or one of its members. It is identifier-1 of §1985:XV.3.2.2
+    /// (§1985:XV.3.2.4 GR10 gives it an implicit data description), so the operand is legal; and it is never a trigger: §1985:XV.3.2.3
+    /// SR11 confines every reference to DEBUG-ITEM to a debugging section, and §1985:XV.3.2.4 GR1 says "Automatic execution of a
+    /// debugging section is not caused by a statement appearing in a debugging section." The operand therefore adds no target.</summary>
+    private bool NamesDebugRegister(Core.DataReferenceContext operand) =>
+        operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
+        && ctx.Symbols.DebugRegisters.Named(NameKeys.Key(word.GetText())).Symbol is not null;
+
     private bool NamesDataItem(Core.DataReferenceContext operand) =>
         operand.Register() != SpecialRegister.None || ctx.Refs.ProbeDeclaration(operand) is not null
         || SumCounterOf(operand) is not null;

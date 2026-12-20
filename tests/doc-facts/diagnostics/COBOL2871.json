@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2871",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "object-view-receiving",
+      "severity": "error",
+      "title": "An object-view is a reference to identifier-1's object under another description; it is not a data item and shall not be specified as a receiving operand. Write identifier-1 itself as the receiver.",
+      "rule": "ISO §2023:8.4.3.5.3 SR2",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

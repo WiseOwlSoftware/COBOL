@@ -461,8 +461,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         EmitExpr extent = n.PositionsPerCharacter == 1
             ? K.OdoExtentTrimmed(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth)
             : K.OdoExtentChars(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth, n.PositionsPerCharacter);
-        // A BASED entry not associated with actual data answers GR8b's maximum (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a);
-        // the null test comes FIRST, before data-name-1 (possibly inside the entry) is read.
+        // A BASED entry not associated with actual data whose data-name-1 is inside it answers GR8b's maximum (§2023:15.50.4
+        // RV4a / §2023:15.14.4 RV2a; the binder sets BasedAddress only then); the null test comes FIRST, before data-name-1 is read.
         long maximum = (RecordLayout.Plus(n.FixedWidth, RecordLayout.Product(n.MaxOccurs, n.ElemWidth)) - n.TrailingWidth + n.PositionsPerCharacter - 1) / n.PositionsPerCharacter;
         return new(n.BasedAddress is { } addr
             ? K.B.Conditional(OnPlaces(tree, places => places.PointerIsNull(addr)), K.L(maximum), K.B.Convert(extent, NumNodes.Long, ConversionKind.NumericWiden))
@@ -919,7 +919,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // the §2023:8.8.1.5.1 implementor-defined conversion (CobolDec.FromBinary64 — the exact value of the IEEE value
         // rounded once to 34 digits under INTERMEDIATE ROUNDING; see DecOperand) and the operation itself is the
         // SDIDI one. A float item that is the WHOLE expression (`COMPUTE R = F`) converts through the same function,
-        // at the store (ArithmeticEmitter.StoreArith).
+        // at the store (NumericStoreEmitter.StoreArith).
         // ⛔ AND A NATIVE OPERATION WITH AN SDIDI-CARRIED OPERAND EVALUATES ON THE SDIDI TOO. The
         // Dec producers under NATIVE arithmetic are THREE, not one (D-B makes the third the common case):
         //   · a power with an exact base (CobolExact.Pow for every base shape — exact while it fits the wide form, exact on the
@@ -1988,7 +1988,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// scale (<paramref name="scale"/> — the mask's, or a format-2 LOCALE picture's: <c>PicInfo.ReceiverScale</c>)
     /// for an ARITHMETIC statement's final transfer, which the edit then formats: the edited receiver's sibling of
     /// <see cref="StoreNode"/>, and the ONE place its carriers are told apart (the masked and the
-    /// LOCALE arms of <c>ArithmeticEmitter.StoreArith</c> each spelled this switch). The receiver's ROUNDED
+    /// LOCALE arms of <c>NumericStoreEmitter.StoreArith</c> each spelled this switch). The receiver's ROUNDED
     /// <paramref name="mode"/> applies here, at the receiver's scale, because the formatter only truncates.
     /// <paramref name="checkedLanding"/> is the statement's landing form (an ON SIZE ERROR / EC-SIZE store): a float
     /// lands through <c>ToScaled</c> or <c>ToScaledUnchecked</c> (the low-order digits past the carrier; the Real arm honours the form); an SDIDI through <c>ToUnscaledChecked</c> or <c>ToUnscaled</c>

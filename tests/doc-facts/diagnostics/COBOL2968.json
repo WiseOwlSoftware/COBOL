@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2968",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "stop-not-last",
+      "severity": "error",
+      "title": "A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute. ISO §2023:14.9.42.3 SR1: \"The STOP statement shall be specified only as the last statement in any discreet block of code.\" The standard does not define \"discreet block of code\"; this implementation reads it as the consecutive sequence of imperative statements (within one sentence, or within one phrase of another statement, and ended by a conditional statement) that §2023:14.9.17.3 SR2 states for GO TO and that IBM and Micro Focus document for STOP (the conformance statement, section 3, D-SEQ).",
+      "rule": "ISO §2023:14.9.42.3 SR1",
+      "rule1985": "§1985:VI.6.24.3 SR2"
+    }
+  ]
+}

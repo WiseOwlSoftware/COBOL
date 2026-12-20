@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2073",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "when-other-out-of-position",
+      "severity": "error",
+      "title": "A WHEN OTHER phrase is repeated or precedes a WHEN phrase.",
+      "rule": "ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3 / §2023:5.2.7",
+      "rule1985": "§1985:VI.6.13.2 / §1985:IV.2.1.5"
+    }
+  ]
+}

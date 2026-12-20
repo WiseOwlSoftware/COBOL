@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1931",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "move-variable-length-incompatible",
+      "severity": "error",
+      "title": "ISO §2023:14.9.25.3 syntax rule 9: \"If identifier-1 or identifier-2 references a variable-length group then these groups shall be compatible groups as specified in 8.5.1.12, Variable-length groups.\" A variable-length group is a group with a DYNAMIC LENGTH elementary item or an OCCURS DYNAMIC table subordinate to it (§2023:8.5.1.12.1), and §2023:8.5.1.12.1 states the prohibition over the OTHER operand — such a group \"may not undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other operand is a compatible group\". So a literal, a figurative constant, a function result, a reference-modified operand and an elementary item are each refused outright, and two groups are refused when their variable-length components do not correspond by relative byte position (§2023:8.5.1.12.2) or do not match (§2023:8.5.1.12.3). INITIALIZE is the statement that fills such a group without a compatible sender (§2023:14.9.20.4 GR7/GR10).",
+      "rule": "ISO §2023:14.9.25.3 SR9 / §2023:8.5.1.12",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

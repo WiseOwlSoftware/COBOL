@@ -92,14 +92,18 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
     public RepositoryIndexCache External { get; } = external;
 
     /// <summary>⛔ REPO-1 (ISO §2023:12.3.8.3 SR14 for a program, SR10 for a function; DESIGN-external-repository §14) for the
-    /// <paramref name="specifier"/> — the written <c>PROGRAM</c> / <c>FUNCTION <paramref name="word"/> [AS literal]</c> whose
+    /// <paramref name="specifier"/> — the REPOSITORY entry of the written <c>PROGRAM</c> / <c>FUNCTION <paramref name="word"/> [AS literal]</c> whose
     /// externalized name is <paramref name="externalizedName"/> — that no provider answered, at the edition's current position
     /// (the caller places it on the specifier): once per specifier, however many source elements inherit it, and not at all
     /// when the external repository refused it with a finding of its own.</summary>
-    public void ReportUnanswered(object specifier, bool function, string word, string externalizedName, EditionContext edition)
+    public void ReportUnanswered(Antlr4.Runtime.ParserRuleContext specifier, bool function, string word, string externalizedName, EditionContext edition)
     {
         var family = function ? RepositoryFamily.Function : RepositoryFamily.Program;
-        if (!_reported.Add(specifier) || External.Refused(family, word, externalizedName)) return;
+        if (!_reported.Add(specifier)) return;
+        // The specifier declares no prototype a reference can resolve to, and its refusal is reported here or by the external
+        // repository's finding: each reference through the word answers through the entry on the refusal ledger.
+        edition.NoteEntryRefusalReported(specifier);
+        if (External.Refused(family, word, externalizedName)) return;
         string kind = function ? "function" : "program";
         string written = ExternalizedNames.Same(word, externalizedName) ? word : $"{word} AS \"{externalizedName}\"";
         string alternatives = function

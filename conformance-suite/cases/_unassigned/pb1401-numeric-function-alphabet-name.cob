@@ -9,7 +9,8 @@
       *> display or national. If identifier-1 is a function-identifier, it shall reference an alphanumeric or
       *> national function." SQRT is a NUMERIC function (15.2 item 4), and alphabet-name-1 is named by SR3
       *> alone (SR4's list omits it), so this is the rule's function sentence speaking (kb/Work PB1401).
-      *> COBOL2202.
+      *> COBOL2202. At 85 the alphabet-name class test is itself COBOL-2002, and its edition gate (COBOL0900)
+      *> is the one report (kb/Work PB7384; ReportedRuleTests.AlphabetNameClassTest_IsItsGateAloneBelowItsEdition).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1401NEGSR3.
        ENVIRONMENT DIVISION.

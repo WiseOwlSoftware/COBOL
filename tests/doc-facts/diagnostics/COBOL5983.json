@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5983",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "boolean-condition-name-through",
+      "severity": "error",
+      "title": "A condition-name entry whose conditional variable is boolean specifies THROUGH. §2023:13.18.63.3 SR29: \"If the category of the subject of the entry is boolean, the THROUGH phrase shall not be specified.\"",
+      "rule": "ISO §2023:13.18.63.3 SR29",
+      "no1985Rule": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

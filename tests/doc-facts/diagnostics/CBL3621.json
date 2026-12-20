@@ -1,0 +1,11 @@
+{
+  "code": "CBL3621",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "CBL3621",
+      "severity": "error",
+      "title": "Circular COPY: copybook '{0}' is already being included"
+    }
+  ]
+}

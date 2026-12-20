@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1756",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "statement-not-implemented",
+      "severity": "warning",
+      "title": "A statement this compiler has not implemented was accepted and compiled to a run-time refusal: the compilation succeeds and every other statement runs, but reaching this one ends the run unit with a not-implemented error. This is a gap in WiseOwl COBOL, not an error in the source — the warning exists so the gap is visible before the program is run. It is never raised for a statement whose bind already drew an error: a refused statement makes no claim about the compiler.",
+      "rule": "WiseOwl COBOL implementation limit (no ISO rule)",
+      "suppressKey": "statement-not-implemented"
+    }
+  ]
+}

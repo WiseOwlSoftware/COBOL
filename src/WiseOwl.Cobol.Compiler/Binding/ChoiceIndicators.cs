@@ -78,7 +78,7 @@ internal static class ChoiceIndicators
     public static void AtMostOnce(EditionContext edition, int count, string statement, string alternative, string format,
                                   ConstructDialectStatus? construct)
     {
-        if (count > 1 && !(construct is not null && ConstructRegistry.GateErrorCodeAt(edition.Edition, construct.Id) is not null))
+        if (count > 1 && !(construct is not null && edition.GateRefuses(construct.Id)))
             edition.Error(DiagnosticCatalog.ChoiceAlternativeRepeated,
                 $"{statement}: {alternative} is specified {count} times; {format}'s general "
                 + edition.Edition.Cite(

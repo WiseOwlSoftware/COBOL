@@ -204,7 +204,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// result of the arithmetic statement is a value further from zero than permitted for the associated resultant data
     /// item, the EC-SIZE-TRUNCATION exception condition is set to exist") and rule 5 (the PROHIBITED-inexact value). Each
     /// numeric arm then lands through its CHECKED form and its Try store — the forms the arithmetic statement's store
-    /// takes under checking (<c>ArithmeticEmitter.StoreArith</c>) — and a failed store throws the condition as a
+    /// takes under checking (<c>NumericStoreEmitter.StoreArith</c>) — and a failed store throws the condition as a
     /// <c>CobolSizeError</c>, the expression-position shape <c>CobolNum.StoreOrRaise</c> already gives the fixed-point
     /// arm. A MOVE never passes it (§2023:14.6.8.2 GR4 truncates by rule, and MOVE is not in §2023:14.7.5's list of statements the
     /// size error condition may occur as a result of). It governs the receivers an implicit COMPUTE can have — numeric
@@ -492,7 +492,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// intrinsic source renders at the precision the receiver can store instead of the receiver-less floor.
     /// Measured: <c>MOVE FUNCTION NUMVAL-C("$0.123456789") TO PIC S9(4)V9(9)</c> stored 0.123456000 while
     /// COMPUTE stored the exact value — §2023:15.68.4 RV1 carries no channel qualification. The scale mirrors
-    /// <c>ArithmeticEmitter.ScaleOf</c> (a numeric-edited receiver's scale is its MASK's) and the digits
+    /// <c>NumericStoreEmitter.ScaleOf</c> (a numeric-edited receiver's scale is its MASK's) and the digits
     /// <c>ReceiverContext.Of</c>'s integer-digit rule (from <c>DigitPositions</c>, never the '9' count — under-counting
     /// breaks the saturation-is-visible invariant).</summary>
     internal static ReceiverContext SenderContext(DataItem target)

@@ -12852,8 +12852,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 233,
@@ -12875,8 +12875,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 233,
@@ -12898,8 +12898,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 234,
@@ -12921,8 +12921,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 234,
@@ -12992,8 +12992,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 234,
@@ -13038,8 +13038,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 235,
@@ -13061,8 +13061,8 @@
    "kind": "GR",
    "ordinal": 2,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 235,
@@ -13505,8 +13505,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "obsolete: C.1(3)",
    "page": 240,
@@ -13993,8 +13993,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 245,
@@ -15304,8 +15304,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 257,
@@ -18605,8 +18605,8 @@
    "kind": "GR",
    "ordinal": 5,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 284,
@@ -18718,8 +18718,8 @@
    "kind": "SR",
    "ordinal": 3,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 285,
@@ -18806,8 +18806,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 286,
@@ -18829,8 +18829,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 286,
@@ -18852,8 +18852,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 286,
@@ -18875,8 +18875,8 @@
    "kind": "SR",
    "ordinal": 3,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 286,
@@ -19036,8 +19036,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 287,
@@ -20214,8 +20214,8 @@
    "kind": "GR",
    "ordinal": 2,
    "sublist": 2,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 293,
@@ -20699,8 +20699,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 301,
@@ -20789,8 +20789,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 301,
@@ -20933,7 +20933,7 @@
    "status": "normal",
    "page": 303,
    "folio": "VI-71",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The ACCEPT statement causes the transfer of data from the hardware device. This data replaces the content of the data item referenced by identifier-1. Any conversion of data required between the hardware device and the data item referenced by identifier-1 is defined by the implementor.",
    "provisional": "none"
   },
@@ -20955,7 +20955,7 @@
    "status": "normal",
    "page": 303,
    "folio": "VI-71",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The implementor will define, for each hardware device, the size of a data transfer.",
    "provisional": "none"
   },
@@ -20977,7 +20977,7 @@
    "status": "normal",
    "page": 303,
    "folio": "VI-71",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "If a hardware device is capable of transferring data of the same size as the receiving data item, the transferred data is stored in the receiving data item.",
    "provisional": "none"
   },
@@ -20999,7 +20999,7 @@
    "status": "normal",
    "page": 303,
    "folio": "VI-71",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "If a hardware device is not capable of transferring data of the same size as the receiving data item, then:\na. If the size of the receiving data item ║(or of the portion of the receiving data item not yet currently occupied by transferred data)║ exceeds the size of the transferred data, the transferred data is stored aligned to the left in the receiving data item ║(or the portion of the receiving data item not yet occupied), and additional data is requested.║ In level 1, only one transfer of data is provided.\nb. If the size of the transferred data exceeds the size of the receiving data item ║(or the portion of the receiving data item not yet occupied by transferred data),║ only the leftmost characters of the transferred data are stored in the receiving data item ║(or in the portion remaining).║ The remaining characters of the transferred data which do not fit into the receiving data item are ignored.",
    "provisional": "none"
   },
@@ -21021,8 +21021,8 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
-   "text": "║If the FROM option is not given,║ the device that the implementor specifies as standard is used.\n║<u>FORMAT 2</u>:║",
+   "band": "FORMAT 1",
+   "text": "║If the FROM option is not given,║ the device that the implementor specifies as standard is used.",
    "provisional": "none"
   },
   {
@@ -21043,7 +21043,7 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║The ACCEPT statement causes the information requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.) DATE, DAY, DAY-OF-WEEK, and TIME are conceptual data items and, therefore, are not described in the COBOL program.║",
    "provisional": "none"
   },
@@ -21065,7 +21065,7 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║DATE is composed of the data elements year of century, month of year, and day of month. The sequence of the data element codes is from high order to low order (left to right), year of century, month of year, and day of month. Therefore, December 25, 1986, would be expressed as 861225. DATE, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item six digits in length.║",
    "provisional": "none"
   },
@@ -21087,7 +21087,7 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║DAY is composed of the data elements year of century and day of year. The sequence of the data element codes is from high order to low order (left to right) year of century, day of year. Therefore, December 25, 1986, would be expressed as 86359. DAY, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item five digits in length.║",
    "provisional": "none"
   },
@@ -21109,7 +21109,7 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║TIME is composed of the data elements hours, minutes, seconds, and hundredths of a second. TIME is based on elapsed time after midnight on a 24-hour clock basis - thus, 2:41 p. m. would be expressed as 14410000. TIME when accessed by a COBOL program behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item eight digits in length. The minimum value of TIME is 00000000; the maximum value of TIME is 23595999. If the system does not have the facility to provide fractional parts of a second, the value zero is returned for those parts which cannot be determined.║",
    "provisional": "none"
   },
@@ -21131,7 +21131,7 @@
    "status": "normal",
    "page": 304,
    "folio": "VI-72",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║DAY-OF-WEEK is composed of a single data element whose content represents the day of the week. DAY-OF-WEEK, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item one digit in length. In DAY-OF-WEEK, the value 1 represents Monday, 2 represents Tuesday, ... , 7 represents Sunday.║",
    "provisional": "none"
   },
@@ -22015,7 +22015,7 @@
    "page": 311,
    "folio": "VI-79",
    "band": "",
-   "text": "If vertical positioning is not applicable on the hardware device, the operating system will ignore the vertical positioning specified or implied.\n<pre style=\"line-height:1\">\nNucleus - DIVIDE\n</pre>",
+   "text": "If vertical positioning is not applicable on the hardware device, the operating system will ignore the vertical positioning specified or implied.",
    "provisional": "none"
   },
   {
@@ -22037,7 +22037,7 @@
    "page": 312,
    "folio": "VI-80",
    "band": "",
-   "text": "<u>Format 1</u>:\n<pre style=\"line-height:1\">\n       ╭ identifier-1 ╮\n<u>DIVIDE</u> ┤              ├ <u>INTO</u> { identifier-2 [ <u>ROUNDED</u> ] } …\n       ╰ literal-1    ╯\n[ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]\n[ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]\n[ <u>END-DIVIDE</u> ]\n</pre>\n<u>Format 2</u>:\n<pre style=\"line-height:1\">\n       ╭identifier-1╮        ╭identifier-2╮\n<u>DIVIDE</u> ┤            ├ <u>INTO</u>   ┤            ├\n       ╰literal-1   ╯        ╰literal-2   ╯\n    <u>GIVING</u>  {identifier-3 [<u>ROUNDED</u>]} …\n    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]\n    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]\n    [<u>END-DIVIDE</u>]\n</pre>\n<u>Format 3</u>:\n<pre style=\"line-height:1\">\n       ╭ identifier-1 ╮    ╭ identifier-2 ╮\n<u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├\n       ╰ literal-1    ╯    ╰ literal-2    ╯\n<u>GIVING</u> { identifier-3 [ <u>ROUNDED</u> ] } …\n[ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]\n[ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]\n[ <u>END-DIVIDE</u> ]\n</pre>\n<pre style=\"line-height:1\">\nNucleus - DIVIDE\n</pre>\n<pre style=\"line-height:1\">\n╔<u>Format 4</u>:                                                               ╗\n║                                                                        ║\n║<u>DIVIDE</u> ╭identifier-1╮ <u>INTO</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║\n║       ┤            ├      ┤            ├                               ║\n║       ╰literal-1   ╯      ╰literal-2   ╯                               ║\n║                                                                        ║\n║    <u>REMAINDER</u> identifier-4                                              ║\n║                                                                        ║\n║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                              ║\n║                                                                        ║\n║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                          ║\n║                                                                        ║\n╚    [<u>END-DIVIDE</u>]                                                        ╝\n</pre>\n<pre style=\"line-height:1\">\n╔<u>Format 5</u>:                                                             ╗\n║                                                                      ║\n║<u>DIVIDE</u> ╭identifier-1╮ <u>BY</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║\n║       ┤            ├    ┤            ├                               ║\n║       ╰literal-1   ╯    ╰literal-2   ╯                               ║\n║                                                                      ║\n║    <u>REMAINDER</u> identifier-4                                            ║\n║                                                                      ║\n║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                            ║\n║                                                                      ║\n║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                        ║\n║                                                                      ║\n╚    [<u>END-DIVIDE</u>]                                                      ╝\n</pre>",
+   "text": "<u>Format 1</u>:\n<pre style=\"line-height:1\">\n       ╭ identifier-1 ╮\n<u>DIVIDE</u> ┤              ├ <u>INTO</u> { identifier-2 [ <u>ROUNDED</u> ] } …\n       ╰ literal-1    ╯\n[ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]\n[ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]\n[ <u>END-DIVIDE</u> ]\n</pre>\n<u>Format 2</u>:\n<pre style=\"line-height:1\">\n       ╭identifier-1╮        ╭identifier-2╮\n<u>DIVIDE</u> ┤            ├ <u>INTO</u>   ┤            ├\n       ╰literal-1   ╯        ╰literal-2   ╯\n    <u>GIVING</u>  {identifier-3 [<u>ROUNDED</u>]} …\n    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]\n    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]\n    [<u>END-DIVIDE</u>]\n</pre>\n<u>Format 3</u>:\n<pre style=\"line-height:1\">\n       ╭ identifier-1 ╮    ╭ identifier-2 ╮\n<u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├\n       ╰ literal-1    ╯    ╰ literal-2    ╯\n<u>GIVING</u> { identifier-3 [ <u>ROUNDED</u> ] } …\n[ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]\n[ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]\n[ <u>END-DIVIDE</u> ]\n</pre>\n<pre style=\"line-height:1\">\n╔<u>Format 4</u>:                                                               ╗\n║                                                                        ║\n║<u>DIVIDE</u> ╭identifier-1╮ <u>INTO</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║\n║       ┤            ├      ┤            ├                               ║\n║       ╰literal-1   ╯      ╰literal-2   ╯                               ║\n║                                                                        ║\n║    <u>REMAINDER</u> identifier-4                                              ║\n║                                                                        ║\n║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                              ║\n║                                                                        ║\n║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                          ║\n║                                                                        ║\n╚    [<u>END-DIVIDE</u>]                                                        ╝\n</pre>\n<pre style=\"line-height:1\">\n╔<u>Format 5</u>:                                                             ╗\n║                                                                      ║\n║<u>DIVIDE</u> ╭identifier-1╮ <u>BY</u> ╭identifier-2╮ <u>GIVING</u> identifier-3 [<u>ROUNDED</u>] ║\n║       ┤            ├    ┤            ├                               ║\n║       ╰literal-1   ╯    ╰literal-2   ╯                               ║\n║                                                                      ║\n║    <u>REMAINDER</u> identifier-4                                            ║\n║                                                                      ║\n║    [ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1]                            ║\n║                                                                      ║\n║    [<u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2]                        ║\n║                                                                      ║\n╚    [<u>END-DIVIDE</u>]                                                      ╝\n</pre>",
    "provisional": "none"
   },
   {
@@ -23474,10 +23474,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "Identifier-1 must reference either a group item or any category of elementary item described, implicitly or explicitly, as USAGE IS DISPLAY.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-2",
@@ -23497,10 +23496,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "Identifier-3, ... , identifier-n must reference an elementary item described, implicitly or explicitly, as USAGE IS DISPLAY.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-3",
@@ -23520,10 +23518,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "Each literal must be a nonnumeric literal and must not be a figurative constant that begins with the word ALL. If literal-1, literal-2, or literal-4 is a figurative constant, it refers to an implicit one character data item.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-4",
@@ -23543,10 +23540,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "║No more than one BEFORE phrase and one AFTER phrase can be specified for any one ALL, LEADING, CHARACTERS, FIRST, or CONVERTING phrase.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-5",
@@ -23566,10 +23562,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
-   "text": "In level 1, literal-1, literal-2, and literal-3, and the data items referenced by identifier-3, identifier-4, and identifier-5 must be one character in length. ║Except as specifically noted in syntax and general rules, this restriction on length does not apply to level 2.║\n<u>FORMATS 1 AND 3</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "ALL FORMATS",
+   "text": "In level 1, literal-1, literal-2, and literal-3, and the data items referenced by identifier-3, identifier-4, and identifier-5 must be one character in length. ║Except as specifically noted in syntax and general rules, this restriction on length does not apply to level 2.║",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-6",
@@ -23589,10 +23584,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
-   "text": "Identifier-2 must reference an elementary numeric data item.\n<u>FORMATS 2 AND 3</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMATS 1 AND 3",
+   "text": "Identifier-2 must reference an elementary numeric data item.",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-7",
@@ -23612,10 +23606,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "FORMATS 2 AND 3",
    "text": "The size of literal-3 or the data item referenced by identifier-5 must be equal to the size of literal-1 or the data item referenced by identifier-3. When a figurative constant is used as literal-3, the size of the figurative constant is equal to the size of literal-1 or the size of the data item referenced by identifier-3.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-8",
@@ -23629,7 +23622,7 @@
    "kind": "SR",
    "ordinal": 8,
    "sublist": 1,
-   "box": "part",
+   "box": "none",
    "level": 1,
    "amended_by": [
     "X3.23b-1993"
@@ -23637,10 +23630,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
-   "text": "When the CHARACTERS phrase is used, literal-3 or the size of the data item referenced by identifier-5 must be one character in length.\n║<u>FORMAT 4</u>:║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMATS 2 AND 3",
+   "text": "When the CHARACTERS phrase is used, literal-3 or the size of the data item referenced by identifier-5 must be one character in length.",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-9",
@@ -23660,10 +23652,9 @@
    "status": "normal",
    "page": 327,
    "folio": "VI-95",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║The size of literal-5 or the data item referenced by identifier-7 must be equal to the size of literal-4 or the data item referenced by identifier-6. When a figurative constant is used as literal-5, the size of the figurative constant is equal to the size of literal-4 or the size of the data item referenced by identifier-6.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-VI.6.18.3-10",
@@ -23683,10 +23674,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-1",
@@ -23708,10 +23698,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-2",
@@ -23733,10 +23722,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "Inspection (which includes the comparison cycle, the establishment of boundaries for the BEFORE or AFTER phrase, and the mechanism for tallying and/or replacing) begins at the leftmost character position of the data item referenced by identifier-1, regardless of its class, and proceeds from left to right to the rightmost character position as described in general rules 6 through 8.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-3",
@@ -23758,10 +23746,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "For use in the INSPECT statement, the content of the data item referenced by identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 will be treated as follows:\na. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference an alphabetic or alphanumeric data item, the INSPECT statement treats the contents of each such identifier as a character-string.\nb. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference alphanumeric edited, numeric edited, or unsigned numeric data items, the data item is inspected as though it had been redefined as alphanumeric (see general rule 3a) and the INSPECT statement had been written to reference the redefined data item.\nc. If any of identifier-1, identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 reference a signed numeric data item, the data item is inspected as though it had been moved to an unsigned numeric data item with length equal to the length of the signed item excluding any separate sign position, and then the rules in general rule 3b had been applied. (See page VI-103, The MOVE Statement.) If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-4",
@@ -23783,10 +23770,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "in general rules 6 through 19, all references to literal-1, literal-2, literal-3, literal-4, or literal-5 apply equally to the content of the data item referenced by identifier-3, identifier-4, identifier-5, identifier-6, or identifier-7 respectively.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-5",
@@ -23808,10 +23794,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
-   "text": "If any identifier is subscripted or is a function-identifier, the subscript or function-identifier is evaluated only once as the first operation in the execution of the INSPECT statement.\n<u>FORMATS 1 AND 2</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "ALL FORMATS",
+   "text": "If any identifier is subscripted or is a function-identifier, the subscript or function-identifier is evaluated only once as the first operation in the execution of the INSPECT statement.",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-6",
@@ -23831,10 +23816,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "During inspection of the content of the data item referenced by identifier-1, each properly matched occurrence of literal-1 is tallied (format 1) or replaced by literal-3 (format 2).",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-7",
@@ -23856,10 +23840,9 @@
    "status": "normal",
    "page": 328,
    "folio": "VI-96",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "The comparison operation to determine the occurrence of literal-1 to be tallied or to be replaced, occurs as follows:\na. The operands of the TALLYING or REPLACING phrase are considered in the order they are specified in the INSPECT statement from left to right. The first literal-1 is compared to an equal number of contiguous characters, starting with the leftmost character position in the data item referenced by identifier-1. Literal-1 matches that portion of the content of the data item referenced by identifier-1 if they are equal, character for character and:\n1\\) If neither LEADING nor FIRST is specified; or\n2\\) If the LEADING adjective applies to literal-1 and literal-1 is a leading occurrence as defined in general rules 12 and 15; or\n3\\) If the FIRST adjective applies to literal-1 and literal-1 is the first occurrence as defined in general rule 15.\nb. If no match occurs in the comparison of the first literal-1, the comparison is repeated with each successive literal-1, if any, until either a match is found or there is no next successive literal-1. When there is no next successive literal-1, the character position in the data item referenced by identifier-1 immediately to the right of the leftmost character position considered in the last comparison cycle is considered as the leftmost character position, and the comparison cycle begins again with the first literal-1.\nc. Whenever a match occurs, tallying or replacing takes place as described in general rules 12 and 15. The character position in the data item referenced by identifier-1 immediately to the right of the rightmost character position that participated in the match is now considered to be the leftmost character position of the data item referenced by identifier-1, and the comparison cycle starts again with the first literal-1.\nd. The comparison operation continues until the rightmost character position of the data item referenced by identifier-1 has participated in a match or has been considered as the leftmost character position. When this occurs, inspection is terminated.\ne. If the CHARACTERS phrase is specified, an implied one character operand participates in the cycle described in general rules 7a through 7d above as if it had been specified by literal-1, except that no comparison to the content of the data item referenced by identifier-1 takes place. This implied character is considered always to match the leftmost character of the content of the data item referenced by identifier-1 participating in the current comparison cycle.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-8",
@@ -23881,10 +23864,9 @@
    "status": "normal",
    "page": 329,
    "folio": "VI-97",
-   "band": "",
-   "text": "The comparison operation defined in general rule 7 is restricted by the BEFORE and AFTER phrase as follows:\na. If neither the BEFORE nor AFTER phrase is specified, literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as described in general rule 7. Literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching at the leftmost character position of identifier-1.\nb. If the BEFORE phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from its leftmost character position up to, but not including, the\nfirst occurrence of literal-2 within the content of the data item referenced by identifier-1. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as though the BEFORE phrase had not been specified.\nc. If the AFTER phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from the character position immediately to the right of the rightmost character position of the first occurrence of literal-2 within the content of the data item referenced by identifier-1 to the rightmost character position of the data item referenced by identifier-1. This is the character position at which literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase is never eligible to participate in the comparison operation.\n<u>FORMAT 1</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMATS 1 AND 2",
+   "text": "The comparison operation defined in general rule 7 is restricted by the BEFORE and AFTER phrase as follows:\na. If neither the BEFORE nor AFTER phrase is specified, literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as described in general rule 7. Literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching at the leftmost character position of identifier-1.\nb. If the BEFORE phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from its leftmost character position up to, but not including, the\nfirst occurrence of literal-2 within the content of the data item referenced by identifier-1. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase participates in the comparison operation as though the BEFORE phrase had not been specified.\nc. If the AFTER phrase is specified, the associated literal-1 or the implied operand of the CHARACTERS phrase participates only in those comparison cycles which involve that portion of the content of the data item referenced by identifier-1 from the character position immediately to the right of the rightmost character position of the first occurrence of literal-2 within the content of the data item referenced by identifier-1 to the rightmost character position of the data item referenced by identifier-1. This is the character position at which literal-1 or the implied operand of the CHARACTERS phrase is first eligible to participate in matching. The position of this first occurrence is determined before the first cycle of the comparison operation described in general rule 7 is begun. If, on any comparison cycle, literal-1 or the implied operand of the CHARACTERS phrase is not eligible to participate, it is considered not to match the content of the data item referenced by identifier-1. If there is no occurrence of literal-2 within the content of the data item referenced by identifier-1, its associated literal-1 or the implied operand of the CHARACTERS phrase is never eligible to participate in the comparison operation.",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-9",
@@ -23906,10 +23888,9 @@
    "status": "normal",
    "page": 330,
    "folio": "VI-98",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "Identifier-1 is a sending data item.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-10",
@@ -23929,10 +23910,9 @@
    "status": "normal",
    "page": 330,
    "folio": "VI-98",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The required words ALL and LEADING are adjectives that apply to each succeeding literal-1 until the next adjective appears.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-11",
@@ -23952,10 +23932,9 @@
    "status": "normal",
    "page": 330,
    "folio": "VI-98",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The content of the data item referenced by identifier-2 is not initialized by the execution of the INSPECT statement.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-12",
@@ -23977,10 +23956,9 @@
    "status": "normal",
    "page": 330,
    "folio": "VI-98",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The rules for tallying are as follows:\na. If the ALL phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each occurrence of literal-1 matched within the content of the data item referenced by identifier-1.\nb. If the LEADING phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for the first and each subsequent contiguous occurrence of literal-1 matched within the content of the data item referenced by identifier-1, provided that the leftmost such occurrence is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate.\nc. If the CHARACTERS phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each character matched, in the sense of general rule 7e, within the content of the data item referenced by identifier-1.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-13",
@@ -24000,10 +23978,9 @@
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
-   "text": "If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)\n<u>FORMAT 2</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 1",
+   "text": "If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-14",
@@ -24023,10 +24000,9 @@
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The required words ALL, LEADING, and FIRST are adjectives that apply to each succeeding BY phrase until the next adjective appears.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-15",
@@ -24048,10 +24024,9 @@
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The rules for replacement are as follows:\na. When the CHARACTERS phrase is specified, each character matched, in the sense of general rule 7e, in the content of the data item referenced by identifier-1 is replaced by literal-3.\nb. When the adjective ALL is specified, each occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3.\nc. When the adjective LEADING is specified, the first and each successive contiguous occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3, provided that the leftmost occurrence is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate.\nd. When the adjective FIRST is specified, the leftmost occurrence of literal-1 matched within the content of the data item referenced by identifier-1 is replaced by literal-3. This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-16",
@@ -24071,10 +24046,9 @@
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
-   "text": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)\n<u>FORMAT 3</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 2",
+   "text": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-17",
@@ -24088,16 +24062,15 @@
    "kind": "GR",
    "ordinal": 17,
    "sublist": 1,
-   "box": "part",
+   "box": "none",
    "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
-   "text": "A format 3 INSPECT statement is interpreted and executed as though two successive INSPECT statements specifying the same identifier-1 had been written with one statement being a format 1 statement with TALLYING phrases identical to those specified in the format 3 statement, and the other statement being a format 2 statement with REPLACING phrases identical to those specified in the format 3 statement. The general rules given for matching and counting apply to the format 1 statement and the general rules given for matching and replacing apply to the format 2 statement. Subscripting associated with any identifier in the format 2 statement is evaluated only once before executing the format 1 statement.\n║<u>FORMAT 4</u>:║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 3",
+   "text": "A format 3 INSPECT statement is interpreted and executed as though two successive INSPECT statements specifying the same identifier-1 had been written with one statement being a format 1 statement with TALLYING phrases identical to those specified in the format 3 statement, and the other statement being a format 2 statement with REPLACING phrases identical to those specified in the format 3 statement. The general rules given for matching and counting apply to the format 1 statement and the general rules given for matching and replacing apply to the format 2 statement. Subscripting associated with any identifier in the format 2 statement is evaluated only once before executing the format 1 statement.",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-18",
@@ -24117,10 +24090,9 @@
    "status": "normal",
    "page": 331,
    "folio": "VI-99",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║A format 4 INSPECT statement is interpreted and executed as though a format 2 INSPECT statement specifying the same identifier-1 had been written with a series of ALL phrases, one for each character of literal-4. The effect is as if each of these ALL phrases referenced, as literal-1, a single character║\n║of literal-4 and referenced, as literal-3, the corresponding single character of literal-5. Correspondence between the characters of literal-4 and the characters of literal-5 is by ordinal position within the data item.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.4-19",
@@ -24140,10 +24112,9 @@
    "status": "normal",
    "page": 332,
    "folio": "VI-100",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See page VI-69, Overlapping Operands.)║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VI.6.18.5-p1",
@@ -25209,7 +25180,7 @@
    "page": 352,
    "folio": "VI-120",
    "band": "",
-   "text": "If the range of a PERFORM statement includes another PERFORM statement, the sequence of procedures associated with the included PERFORM must itself either be totally included in, or totally excluded from, the logical sequence referred to by the first PERFORM. Thus, an active PERFORM statement, whose execution point begins within the range of another active PERFORM statement, must not allow control to pass to the exit of the other active PERFORM statement; furthermore, two or more such active PERFORM statements may not have a common exit. See the following illustrations for examples of legal PERFORM constructs:\n<pre style=\"line-height:1\">\nNucleus - PERFORM\n</pre>\n<pre style=\"line-height:1\">\nx PERFORM a THRU m x PERFORM a THRU m\na ──────────────────────┐ a ─────────────────────────┐\n│ │\nd PERFORM f THRU j │ d PERFORM f THRU j │\n│ │\nf ───────────┐ │ h │\n│ │ │\nj ───────────┘ │ m ─────────────────────────┘\n│\nm ──────────────────────┘ f ───────────┐\n│\nj ───────────┘\nx PERFORM a THRU m\na ──────────────────────┐\n│\nf ───────────┐ │\n│ │\nm ───────────┼──────────┘\n│\nj ───────────┘\nd PERFORM f THRU j\n</pre>",
+   "text": "If the range of a PERFORM statement includes another PERFORM statement, the sequence of procedures associated with the included PERFORM must itself either be totally included in, or totally excluded from, the logical sequence referred to by the first PERFORM. Thus, an active PERFORM statement, whose execution point begins within the range of another active PERFORM statement, must not allow control to pass to the exit of the other active PERFORM statement; furthermore, two or more such active PERFORM statements may not have a common exit. See the following illustrations for examples of legal PERFORM constructs:\n<pre style=\"line-height:1\">\nx PERFORM a THRU m x PERFORM a THRU m\na ──────────────────────┐ a ─────────────────────────┐\n│ │\nd PERFORM f THRU j │ d PERFORM f THRU j │\n│ │\nf ───────────┐ │ h │\n│ │ │\nj ───────────┘ │ m ─────────────────────────┘\n│\nm ──────────────────────┘ f ───────────┐\n│\nj ───────────┘\nx PERFORM a THRU m\na ──────────────────────┐\n│\nf ───────────┐ │\n│ │\nm ───────────┼──────────┘\n│\nj ───────────┘\nd PERFORM f THRU j\n</pre>",
    "provisional": "none"
   },
   {
@@ -25784,7 +25755,7 @@
    "status": "normal",
    "page": 360,
    "folio": "VI-128",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "Index-names are associated with a given table by being specified in the INDEXED BY phrase of the OCCURS clause for that table.",
    "provisional": "none"
   },
@@ -25806,7 +25777,7 @@
    "status": "normal",
    "page": 360,
    "folio": "VI-128",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "If index-name-1 is specified, the value of the index after the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-1. The value of the index associated with an index-name after the execution of a PERFORM or SEARCH statement may be set to an occurrence number that is outside the range of its associated table. (See page VI-109, The PERFORM Statement, and page VI-122, The SEARCH Statement.)\nIf index-name-2 is specified, the value of the index before the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-2.\nIf index-name-3 is specified, the value of the index both before and after the execution of the SET statement must correspond to an occurrence number of an element in the table associated with index-name-3.",
    "provisional": "none"
   },
@@ -25828,7 +25799,7 @@
    "status": "normal",
    "page": 360,
    "folio": "VI-128",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "In format 1, the following action occurs:\na. Index-name-1 is set to a value causing it to refer to the table element that corresponds in occurrence number to the table element referenced by index-name-2, identifier-2, or integer-1. If identifier-2 references an index data item, or if index-name-2 is related to the same table as index-name-1, no conversion takes place.\nb. If identifier-1 references an index data item, it may be set equal to either the content of index-name-2 or identifier-2 where identifier-2 also references an index data item; no conversion takes place in either case.\nc. If identifier-1 does not reference an index data item, it may be set only to an occurrence number that corresponds to the value of index-name-2. Neither identifier-2 nor integer-1 can be used in this case.\nd. The process is repeated for each recurrence of index-name-1 or identifier-1, if specified. Each time, the value of index-name-2 or the data item referenced by identifier-2 is used as it was at the beginning of the execution of the statement. Any subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed.",
    "provisional": "none"
   },
@@ -25850,7 +25821,7 @@
    "status": "normal",
    "page": 360,
    "folio": "VI-128",
-   "band": "",
+   "band": "FORMATS 1 AND 2",
    "text": "In format 2, the content of index-name-3 is incremented (UP BY) or decremented (DOWN BY) by a value that corresponds to the number of occurrences represented by the value of integer-2 or the data item referenced by identifier-3; thereafter, the process is repeated for each recurrence of index-name-3. For each repetition the value of the data item referenced by identifier-3 is used as it was at the beginning of the execution of the statement.",
    "provisional": "none"
   },
@@ -25872,8 +25843,8 @@
    "status": "normal",
    "page": 361,
    "folio": "VI-129",
-   "band": "",
-   "text": "Data in the following table represents the validity of various operand combinations in format 1 of the SET statement. The general rule reference indicates the applicable general rule.\n<table>\n<thead>\n<tr>\n<th rowspan=\"2\">SENDING ITEM</th>\n<th colspan=\"3\">RECEIVING ITEM</th>\n</tr>\n<tr>\n<th>INTEGER DATA ITEM</th>\n<th>INDEX</th>\n<th>INDEX DATA ITEM</th>\n</tr>\n</thead>\n<tbody>\n<tr><td>Integer literal</td><td>No/3c</td><td>Valid/3a</td><td>No/3b</td></tr>\n<tr><td>Integer data item</td><td>No/3c</td><td>Valid/3a</td><td>No/3b</td></tr>\n<tr><td>Index</td><td>Valid/3c</td><td>Valid/3a</td><td>Valid/3b&#42;</td></tr>\n<tr><td>Index data item</td><td>No/3c</td><td>Valid/3a&#42;</td><td>Valid/3b&#42;</td></tr>\n</tbody>\n</table>\nTable 1: Validity of Operand Combinations\nin Format 1 SET Statements\n\\* No conversion takes place\n<u>FORMAT 3</u>:",
+   "band": "FORMATS 1 AND 2",
+   "text": "Data in the following table represents the validity of various operand combinations in format 1 of the SET statement. The general rule reference indicates the applicable general rule.\n<table>\n<thead>\n<tr>\n<th rowspan=\"2\">SENDING ITEM</th>\n<th colspan=\"3\">RECEIVING ITEM</th>\n</tr>\n<tr>\n<th>INTEGER DATA ITEM</th>\n<th>INDEX</th>\n<th>INDEX DATA ITEM</th>\n</tr>\n</thead>\n<tbody>\n<tr><td>Integer literal</td><td>No/3c</td><td>Valid/3a</td><td>No/3b</td></tr>\n<tr><td>Integer data item</td><td>No/3c</td><td>Valid/3a</td><td>No/3b</td></tr>\n<tr><td>Index</td><td>Valid/3c</td><td>Valid/3a</td><td>Valid/3b&#42;</td></tr>\n<tr><td>Index data item</td><td>No/3c</td><td>Valid/3a&#42;</td><td>Valid/3b&#42;</td></tr>\n</tbody>\n</table>\nTable 1: Validity of Operand Combinations\nin Format 1 SET Statements\n\\* No conversion takes place",
    "provisional": "none"
   },
   {
@@ -25888,14 +25859,14 @@
    "kind": "GR",
    "ordinal": 6,
    "sublist": 1,
-   "box": "part",
+   "box": "none",
    "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 361,
    "folio": "VI-129",
-   "band": "",
-   "text": "The status of each external switch associated with the specified mnemonic-name-1 is modified such that the truth value resultant from evaluation of a condition-name associated with that switch will reflect an on status if the ON phrase is specified, or an off status if the OFF phrase is specified. (See page VI-58, Switch-Status Condition.)\n║<u>FORMAT 4</u>:║",
+   "band": "FORMAT 3",
+   "text": "The status of each external switch associated with the specified mnemonic-name-1 is modified such that the truth value resultant from evaluation of a condition-name associated with that switch will reflect an on status if the ON phrase is specified, or an off status if the OFF phrase is specified. (See page VI-58, Switch-Status Condition.)",
    "provisional": "none"
   },
   {
@@ -25916,7 +25887,7 @@
    "status": "normal",
    "page": 361,
    "folio": "VI-129",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║The literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable according to the rules of the VALUE clause (see page VI-48, The VALUE Clause). If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the first literal that appears in the VALUE clause.║",
    "provisional": "none"
   },
@@ -25938,7 +25909,7 @@
    "status": "normal",
    "page": 361,
    "folio": "VI-129",
-   "band": "",
+   "band": "FORMAT 4",
    "text": "║If multiple condition-names are specified, the results are the same as if a separate SET statement had been written for each condition-name-1 in the same order as specified in the SET statement.║",
    "provisional": "none"
   },
@@ -26776,7 +26747,7 @@
    "page": 367,
    "folio": "VI-135",
    "band": "",
-   "text": "Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements; ║page VI-68, The CORRESPONDING Phrase.)║\n<pre style=\"line-height:1\">\nNucleus - UNSTRING\n</pre>",
+   "text": "Additional rules and explanations relative to this statement are given under the appropriate paragraphs. (See page IV-40, Scope of Statements; page VI-67, The ROUNDED Phrase; page VI-67, The ON SIZE ERROR Phrase; page VI-69, The Arithmetic Statements; page VI-69, Overlapping Operands; page VI-69, Multiple Results in Arithmetic Statements; ║page VI-68, The CORRESPONDING Phrase.)║",
    "provisional": "none"
   },
   {
@@ -27590,8 +27561,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 375,
@@ -27659,8 +27630,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 376,
@@ -29014,8 +28985,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "obsolete: C.1(5), C.1(6)",
    "page": 389,
@@ -30583,14 +30554,14 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "part",
+   "box": "none",
    "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 404,
    "folio": "VII-30",
-   "band": "",
-   "text": "No record description entry for the file may specify a number of character positions greater than integer-1.\n║<u>FORMAT 2</u>:║",
+   "band": "FORMAT 1",
+   "text": "No record description entry for the file may specify a number of character positions greater than integer-1.",
    "provisional": "none"
   },
   {
@@ -30611,7 +30582,7 @@
    "status": "normal",
    "page": 404,
    "folio": "VII-30",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║Record descriptions for the file must not describe records which contain a lesser number of character positions than that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3.║",
    "provisional": "none"
   },
@@ -30633,7 +30604,7 @@
    "status": "normal",
    "page": 404,
    "folio": "VII-30",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║Integer-3 must be greater than integer-2.║",
    "provisional": "none"
   },
@@ -30655,7 +30626,7 @@
    "status": "normal",
    "page": 404,
    "folio": "VII-30",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║Data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section.║",
    "provisional": "none"
   },
@@ -30677,10 +30648,9 @@
    "status": "normal",
    "page": 404,
    "folio": "VII-30",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "If the RECORD clause is not specified, the size of each data record is completely defined in the record description entry.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-2",
@@ -30700,10 +30670,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
-   "text": "If the associated file connector is an external file connector, all file description entries in the run unit which are associated with that file connector must specify the same values for integer-1 ║or integer-2 and integer-3.║ If the RECORD clause is not specified, all record description entries associated with this file connector must be the same length.\n<u>FORMAT 1</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "ALL FORMATS",
+   "text": "If the associated file connector is an external file connector, all file description entries in the run unit which are associated with that file connector must specify the same values for integer-1 ║or integer-2 and integer-3.║ If the RECORD clause is not specified, all record description entries associated with this file connector must be the same length.",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-3",
@@ -30717,16 +30686,15 @@
    "kind": "GR",
    "ordinal": 3,
    "sublist": 1,
-   "box": "part",
+   "box": "none",
    "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
-   "text": "Format 1 is used to specify fixed length records. Integer-1 specifies the number of character positions contained in each record in the file.\n║<u>FORMAT 2</u>:║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 1",
+   "text": "Format 1 is used to specify fixed length records. Integer-1 specifies the number of character positions contained in each record in the file.",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-4",
@@ -30746,10 +30714,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║Format 2 is used to specify variable length records. Integer-2 specifies the minimum number of character positions to be contained in any record of the file. Integer-3 specifies the maximum number of character positions in any record of the file.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-5",
@@ -30769,10 +30736,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║The number of character positions associated with a record description is determined by the sum of the number of character positions in all elementary data items excluding redefinitions and renamings, plus any implicit FILLER due to synchronization. If a table is specified:║\n║a. The minimum number of table elements described in the record is used in the summation above to determine the minimum number of character positions associated with the record description.║\n║b. The maximum number of table elements described in the record is used in the summation above to determine the maximum number of character positions associated with the record description.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-6",
@@ -30792,10 +30758,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If integer-2 is not specified, the minimum number of character positions to be contained in any record of the file is equal to the least number of character positions described for a record in that file.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-7",
@@ -30815,10 +30780,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If integer-3 is not specified, the maximum number of character positions to be contained in any record of the file is equal to the greatest number of character positions described for a record in that file.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-8",
@@ -30838,10 +30802,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If data-name-1 is specified, the number of character positions in the record must be placed into the data item referenced by data-name-1 before any RELEASE, REWRITE, or WRITE statement is executed for the file.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-9",
@@ -30861,10 +30824,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If data-name-1 is specified, the execution of a DELETE, RELEASE, REWRITE, START, or WRITE statement or the unsuccessful execution of a READ or RETURN statement does not alter the content of the data item referenced by data-name-1.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-10",
@@ -30886,10 +30848,9 @@
    "status": "normal",
    "page": 405,
    "folio": "VII-31",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║During the execution of a RELEASE, REWRITE, or WRITE statement, the number of character positions in the record is determined by the following conditions:║\n║a. If data-name-1 is specified, by the content of the data item referenced by data-name-1.║\n║b. If data-name-1 is not specified and the record does not contain a variable occurrence data item, by the number of character positions in the record.║\n║c. If data-name-1 is not specified and the record does contain a variable occurrence data item, by the sum of the fixed portion and that portion of the table described by the number of occurrences at the time of execution of the output statement.║\n║If the number of character positions in the logical record to be written is less than integer-2 or greater than integer-3, the output statement is unsuccessful and, except during execution of a RELEASE statement, the associated I-O status is set to a value indicating the cause of the condition. (See page VII-2, I-O Status.)║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-11",
@@ -30909,10 +30870,9 @@
    "status": "normal",
    "page": 406,
    "folio": "VII-32",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If data-name-1 is specified, after the successful execution of a READ or RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of character positions in the record just read.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-12",
@@ -30926,16 +30886,15 @@
    "kind": "GR",
    "ordinal": 12,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 406,
    "folio": "VII-32",
-   "band": "",
-   "text": "║If the INTO phrase is specified in the READ or RETURN statement, the number of character positions in the current record that participate as the sending data items in the implicit MOVE statement is determined by the following conditions:║\n║a. If data-name-1 is specified, by the content of the data item referenced by data-name-1.║\n║b. If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1 had data-name-1 been specified.║\n<u>FORMAT 3</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 2",
+   "text": "║If the INTO phrase is specified in the READ or RETURN statement, the number of character positions in the current record that participate as the sending data items in the implicit MOVE statement is determined by the following conditions:║\n║a. If data-name-1 is specified, by the content of the data item referenced by data-name-1.║\n║b. If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1 had data-name-1 been specified.║",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-13",
@@ -30957,10 +30916,9 @@
    "status": "normal",
    "page": 406,
    "folio": "VII-32",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "It is implementor defined whether format 3 of the RECORD clause produces fixed length records or variable length records.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-14",
@@ -30980,10 +30938,9 @@
    "status": "normal",
    "page": 406,
    "folio": "VII-32",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "When format 3 of the RECORD clause is used, integer-4 and integer-5 refer to the minimum number of characters in the smallest size data record and the maximum number of characters in the largest size data record, respectively. However, in this case, the size of each data record is completely defined in the record description entry.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.8.4-15",
@@ -31003,10 +30960,9 @@
    "status": "normal",
    "page": 406,
    "folio": "VII-32",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "The size of each data record is specified in terms of the number of character positions required to store the logical record, regardless of the types of characters used to represent the items within the logical record. The size of a record is determined by the sum of the number of characters in all fixed length elementary items plus the sum of the maximum number of characters in any variable length item subordinate to the record. This sum may be different from the actual size of the record; see page IV-16, Selection of Character Representation and Radix; page VI-44, The SYNCHRONIZED Clause; page VI-46, The USAGE Clause.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-VII.3.9.1-p1",
@@ -31153,8 +31109,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 409,
@@ -31220,8 +31176,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 409,
@@ -31421,8 +31377,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "obsolete: C.1(15)",
    "page": 413,
@@ -33960,8 +33916,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 432,
@@ -33983,8 +33939,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 432,
@@ -34345,8 +34301,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 435,
@@ -35523,8 +35479,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 447,
@@ -37037,7 +36993,7 @@
    "page": 459,
    "folio": "VIII-29",
    "band": "",
-   "text": "The END-READ phrase delimits the scope of the READ statement. (See page IV-40, Scope of Statements.)\n<pre>Relative I-O - REWRITE</pre>",
+   "text": "The END-READ phrase delimits the scope of the READ statement. (See page IV-40, Scope of Statements.)",
    "provisional": "none"
   },
   {
@@ -38078,7 +38034,7 @@
    "page": 466,
    "folio": "VIII-36",
    "band": "",
-   "text": "Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.\n<pre style=\"line-height:1\">\nRelative I-O - WRITE\n</pre>",
+   "text": "Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.",
    "provisional": "none"
   },
   {
@@ -38501,7 +38457,7 @@
    "page": 469,
    "folio": "VIII-39",
    "band": "",
-   "text": "When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected, and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page VIII-2, I-O Status, and page VIII-5, The Invalid Key Condition.)\n<!-- This page is blank in the printed standard. -->",
+   "text": "When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected, and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page VIII-2, I-O Status, and page VIII-5, The Invalid Key Condition.)",
    "provisional": "none"
   },
   {
@@ -38631,8 +38587,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 472,
@@ -38654,8 +38610,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 472,
@@ -38677,8 +38633,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 472,
@@ -39044,8 +39000,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 476,
@@ -43728,7 +43684,7 @@
    "page": 513,
    "folio": "IX-43",
    "band": "",
-   "text": "When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page IX-2, I-O Status, and page IX-6, The Invalid Key Condition.)\n<!-- This page is blank in the printed standard; it has no text to transcribe. -->",
+   "text": "When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page IX-2, I-O Status, and page IX-6, The Invalid Key Condition.)",
    "provisional": "none"
   },
   {
@@ -43743,8 +43699,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [
     "X3.23a-1989"
    ],
@@ -43814,8 +43770,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 515,
@@ -43883,8 +43839,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 516,
@@ -43906,8 +43862,8 @@
    "kind": "SR",
    "ordinal": 3,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 516,
@@ -43975,8 +43931,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 516,
@@ -44046,8 +44002,8 @@
    "kind": "GR",
    "ordinal": 4,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 516,
@@ -44069,8 +44025,8 @@
    "kind": "GR",
    "ordinal": 5,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 517,
@@ -44092,8 +44048,8 @@
    "kind": "GR",
    "ordinal": 6,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 517,
@@ -44115,8 +44071,8 @@
    "kind": "GR",
    "ordinal": 7,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 517,
@@ -44583,8 +44539,8 @@
    "kind": "SR",
    "ordinal": 5,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [
     "X3.23a-1989"
    ],
@@ -44919,8 +44875,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 519,
@@ -45010,8 +44966,8 @@
    "kind": "SR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 520,
@@ -46245,8 +46201,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [
     "X3.23a-1989"
    ],
@@ -46270,8 +46226,8 @@
    "kind": "GR",
    "ordinal": 2,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [
     "X3.23a-1989"
    ],
@@ -48048,14 +48004,14 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 551,
    "folio": "X-35",
    "band": "",
-   "text": "║Special precedence rules are followed when programs are contained within other programs. In applying these rules, only the first qualifying declarative will be selected for execution. The declarative which is selected for execution must satisfy the rules for execution of that declarative. The order of precedence for selecting a declarative is:║\n║a. The declarative within the program that contains the statement which caused the qualifying condition.║\n║b. The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the program which was last examined for a qualifying declarative.║\n║c. Any declarative selected by applying rule 1b to each more inclusive containing program until rule 1b is applied to the outermost program. If no qualifying declarative is found, none is executed.║\n<!-- This page is blank in the printed standard; it contains no text to transcribe. -->",
+   "text": "║Special precedence rules are followed when programs are contained within other programs. In applying these rules, only the first qualifying declarative will be selected for execution. The declarative which is selected for execution must satisfy the rules for execution of that declarative. The order of precedence for selecting a declarative is:║\n║a. The declarative within the program that contains the statement which caused the qualifying condition.║\n║b. The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the program which was last examined for a qualifying declarative.║\n║c. Any declarative selected by applying rule 1b to each more inclusive containing program until rule 1b is applied to the outermost program. If no qualifying declarative is found, none is executed.║",
    "provisional": "none"
   },
   {
@@ -50208,7 +50164,7 @@
    "page": 573,
    "folio": "XI-21",
    "band": "",
-   "text": "Segmentation as defined in Section XVI can be applied to programs containing the SORT statement. However, the following restrictions apply:\na. If a SORT statement appears in a section that is not in an independent segment, then any input procedures or output procedures referenced by that SORT statement must appear:\n1\\) Totally within non-independent segments, or\n2\\) Wholly contained in a single independent segment.\nb. If a SORT statement appears in an independent segment, then any input procedures or output procedures referenced by that SORT statement must be contained:\n1\\) Totally within non-independent segments, or\n2\\) Wholly within the same independent segment as that SORT statement.\n<!-- This page is blank apart from the omitted licence stamp; there is no other text to transcribe. -->",
+   "text": "Segmentation as defined in Section XVI can be applied to programs containing the SORT statement. However, the following restrictions apply:\na. If a SORT statement appears in a section that is not in an independent segment, then any input procedures or output procedures referenced by that SORT statement must appear:\n1\\) Totally within non-independent segments, or\n2\\) Wholly contained in a single independent segment.\nb. If a SORT statement appears in an independent segment, then any input procedures or output procedures referenced by that SORT statement must be contained:\n1\\) Totally within non-independent segments, or\n2\\) Wholly within the same independent segment as that SORT statement.",
    "provisional": "none"
   },
   {
@@ -50223,8 +50179,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 575,
@@ -59032,7 +58988,7 @@
    "page": 657,
    "folio": "XIII-79",
    "band": "",
-   "text": "Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.\n<!-- This page is blank apart from the omitted licence stamp. -->",
+   "text": "Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.",
    "provisional": "none"
   },
   {
@@ -59192,10 +59148,9 @@
    "status": "normal",
    "page": 662,
    "folio": "XIV-4",
-   "band": "",
-   "text": "A CD entry must appear only in the Communication Section.\n<u>FORMATS 1 AND 3</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "ALL FORMATS",
+   "text": "A CD entry must appear only in the Communication Section.",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-2",
@@ -59215,10 +59170,9 @@
    "status": "normal",
    "page": 662,
    "folio": "XIV-4",
-   "band": "",
+   "band": "FORMATS 1 AND 3",
    "text": "║Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header. (See page X-25, The Procedure Division Header.)║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-3",
@@ -59238,10 +59192,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMATS 1 AND 3",
    "text": "║Except for the INITIAL clause,║ the optional clauses may be written in any order.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-4",
@@ -59261,10 +59214,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
-   "text": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry. Either option may be followed by a level 01 data description entry.\n<u>FORMAT 1</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMATS 1 AND 3",
+   "text": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry. Either option may be followed by a level 01 data description entry.",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-5",
@@ -59284,10 +59236,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "Record description entries following an input CD entry implicitly redefine the record area established by the input CD entry and must describe a record of exactly 87 standard data format characters. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The message control system (MCS) always references the record according to the data description defined in general rule 2. (See page VI-48, The VALUE Clause.)",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-6",
@@ -59307,10 +59258,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
-   "text": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 must be unique within the CD entry. Within this series any data-name may be replaced by the reserved word FILLER.\n<u>FORMAT 2</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 1",
+   "text": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 must be unique within the CD entry. Within this series any data-name may be replaced by the reserved word FILLER.",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-7",
@@ -59330,10 +59280,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The optional clauses may be written in any order.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-8",
@@ -59353,10 +59302,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-9",
@@ -59376,10 +59324,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The MCS always references the record according to the data description defined in general rule 16. (See page VI-48, The VALUE Clause.)",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-10",
@@ -59399,10 +59346,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "Data-name-1, data-name-2, data-name-3, data-name-4, and data-name-5 must be unique within a CD entry.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-11",
@@ -59422,10 +59368,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If the DESTINATION TABLE OCCURS clause is not specified,║ one error key and one symbolic destination area are assumed. In this case, subscripting is not permitted when referencing these data items.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-12",
@@ -59445,10 +59390,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If the DESTINATION TABLE OCCURS clause is specified, data-name-4 and data-name-5 may be referenced only by subscripting.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-13",
@@ -59468,10 +59412,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
-   "text": "In level 1, the value of the data item referenced by data-name-1 must be 1. ║In level 2, there is no restriction on the value of the data item referenced by data-name-1.║\nFORMAT 3:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "FORMAT 2",
+   "text": "In level 1, the value of the data item referenced by data-name-1 must be 1. ║In level 2, there is no restriction on the value of the data item referenced by data-name-1.║",
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-14",
@@ -59491,10 +59434,9 @@
    "status": "normal",
    "page": 663,
    "folio": "XIV-5",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "Record description entries following an input-output CD entry implicitly redefine the record area established by the input-output CD entry and must describe a record of exactly 33 standard data format characters. Multiple\nredefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses. The MCS always references the record according to the data description defined in general rule 24. (See page VI-48, The VALUE Clause.)",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-SR-XIV.2.2.3-15",
@@ -59514,10 +59456,9 @@
    "status": "normal",
    "page": 664,
    "folio": "XIV-6",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, and data-name-6 must be unique within the CD entry. Within this series, any data-name may be replaced by the reserved word FILLER.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.2.2.4-1",
@@ -59537,7 +59478,7 @@
    "status": "normal",
    "page": 664,
    "folio": "XIV-6",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The input CD information constitutes the communication between the message control system (MCS) and the program about the message being handled. This information does not come from the terminal as part of the message.",
    "provisional": "none"
   },
@@ -59559,7 +59500,7 @@
    "status": "normal",
    "page": 664,
    "folio": "XIV-6",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "For each input CD entry, a record area of 87 contiguous character positions is allocated. This record area is defined to the MCS as follows:\na. The SYMBOLIC QUEUE clause defines data-name-1 as the name of an elementary alphanumeric data item of 12 characters occupying positions 1 through 12 in the record.\n║b. The SYMBOLIC SUB-QUEUE-1 clause defines data-name-2 as the name of an elementary alphanumeric data item of 12 characters occupying positions 13 through 24 in the record.║\n║c. The SYMBOLIC SUB-QUEUE-2 clause defines data-name-3 as the name of an elementary alphanumeric data item of 12 characters occupying positions 25 through 36 in the record.║\n║d. The SYMBOLIC SUB-QUEUE-3 clause defines data-name-4 as the name of an elementary alphanumeric data item of 12 characters occupying positions 37 through 48 in the record.║\ne. The MESSAGE DATE clause defines data-name-5 as the name of a data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 49 through 54 in the record.\nf. The MESSAGE TIME clause defines data-name-6 as the name of a data item whose implicit description is that of an integer of 8 digits, without an operational sign, occupying character positions 55 through 62 in the record.\ng. The SYMBOLIC SOURCE clause defines data-name-7 as the name of an elementary alphanumeric data item of 12 characters occupying positions 63 through 74 in the record.\nh. The TEXT LENGTH clause defines data-name-8 as the name of an elementary data item whose implicit description is that of an integer of 4 digits, without an operational sign, occupying character positions 75 through 78 in the record.\ni. The END KEY clause defines data-name-9 as the name of an elementary alphanumeric data item of 1 character occupying position 79 in the record.\nj. The STATUS KEY clause defines data-name-10 as the name of an elementary alphanumeric data item of 2 characters occupying positions 80 and 81 in the record.\nk. The MESSAGE COUNT clause defines data-name-11 as the name of an elementary data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 82 through 87 in the record.\n║The second option may be used to replace the above clauses by a series of data-names which, taken in order, correspond to the data-names defined by these clauses.║\nUse of either option results in a record whose implicit description is equivalent to the following:\n| IMPLICIT DESCRIPTION | COMMENT |\n|---|---|\n| 01 data-name-0. | |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-1 PICTURE X(12). | SYMBOLIC QUEUE |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-2 PICTURE X(12). | ║SYMBOLIC SUB-QUEUE-1║ |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-3 PICTURE X(12). | ║SYMBOLIC SUB-QUEUE-2║ |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-4 PICTURE X(12). | ║SYMBOLIC SUB-QUEUE-3║ |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-5 PICTURE 9(6). | MESSAGE DATE |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-6 PICTURE 9(8). | MESSAGE TIME |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-7 PICTURE X(12). | SYMBOLIC SOURCE |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-8 PICTURE 9(4). | TEXT LENGTH |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-9 PICTURE X. | END KEY |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name 10 PICTURE XX. | STATUS KEY |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-11 PICTURE 9(6). | MESSAGE COUNT |\nNOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.",
    "provisional": "none"
   },
@@ -59581,7 +59522,7 @@
    "status": "normal",
    "page": 665,
    "folio": "XIV-7",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The contents of the data items referenced by data-name-2, data-name-3, and data-name-4, ║when not being used║ must contain spaces.",
    "provisional": "none"
   },
@@ -59603,7 +59544,7 @@
    "status": "normal",
    "page": 665,
    "folio": "XIV-7",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The data items referenced by data-name-1, ║data-name-2, data-name-3, and data-name-4║ contain symbolic names designating queues, ║sub-queues, ... ,║ respectively. These symbolic names must follow the rules for the formation of system-names, and must have been previously defined to the message control system (MCS).",
    "provisional": "none"
   },
@@ -59625,7 +59566,7 @@
    "status": "normal",
    "page": 665,
    "folio": "XIV-7",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "A RECEIVE statement causes the serial return of the next message ║or a portion of a message║ from the queue as specified by the entries in the CD.\nAt the time of execution of a RECEIVE statement, the input CD area must contain, in the content of data-name-1, the name of a symbolic queue. The data items specified by data-name-2, data-name-3, and data-name-4 ║may contain symbolic sub-queue names or spaces. When a given level of the queue structure is specified all higher levels must also be specified. If less than all the levels of the queue hierarchy are specified, the MCS determines the next message or portion of a message to be accessed within the queue and/or sub-queue specified in the input CD.║\nAfter the execution of a RECEIVE statement, the contents of the data items referenced by data-name-1 through data-name-4 will contain the symbolic names of all the levels of the queue structure.",
    "provisional": "none"
   },
@@ -59647,7 +59588,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "║Whenever a program is scheduled by the message control system (MCS) to process a message, that program establishes a run unit and the symbolic names of the queue structure that demanded this activity will be placed in the data items referenced by data-name-1 through data-name-4 of the CD associated with the INITIAL clause as applicable. In all other cases, the contents of the data items referenced by data-name-1 through data-name-4 of the CD associated with the INITIAL clause are initialized to spaces.║\n║The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first Procedure Division statement.║\n║The execution of a subsequent RECEIVE statement naming the same contents of the data items referenced by data-name-1 through data-name-4 will return the actual message that caused the program to be scheduled. Only at that time will the remainder of the CD be updated.║",
    "provisional": "none"
   },
@@ -59669,7 +59610,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "║If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.║",
    "provisional": "none"
   },
@@ -59691,7 +59632,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-5, the date on which it recognized that the message was complete in the form 'YYMMDD' (year, month, day). The content of the data item referenced by data-name-5 is not updated by the MCS other than as part of the execution of a RECEIVE statement.",
    "provisional": "none"
   },
@@ -59713,7 +59654,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-6, the time at which it recognized that the message was complete in the form 'HHMMSSTT' (hours, minutes, seconds, hundredths of a second). The content of the data item referenced by data-name-6 is not updated by the MCS other than as part of the execution of a RECEIVE statement.",
    "provisional": "none"
   },
@@ -59735,7 +59676,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-7, the symbolic name of the communication terminal that is the source of the message being transferred. This symbolic name must follow the rules for the formation of system-names. However, if the symbolic name of the communication terminal is not known to the MCS, the content of the data item referenced by data-name-7 will contain spaces.",
    "provisional": "none"
   },
@@ -59757,7 +59698,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The MCS indicates via the content of the data item referenced by data-name-8 the number of character positions filled as a result of the execution of the RECEIVE statement. (See page XIV-23, The RECEIVE Statement.)",
    "provisional": "none"
   },
@@ -59779,7 +59720,7 @@
    "status": "normal",
    "page": 666,
    "folio": "XIV-8",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The content of the data item referenced by data-name-9 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules:\na. When the RECEIVE MESSAGE phrase is specified, then:\n1\\) If an end of group has been detected, the content of the data item referenced by data-name-9 is set to 3;\n2\\) If an end of message has been detected, the content of the data item referenced by data-name-9 is set to 2;\n║3\\) If less than a message is transferred, the content of the data item referenced by data-name-9 is set to 0.║\n║b. When the RECEIVE SEGMENT phrase is specified, then:║\n║1\\) If an end of group has been detected, the content of the data item referenced by data-name-9 is set to 3;║\n║2\\) If an end of message has been detected, the content of the data item referenced by data-name-9 is set to 2;║\n║3\\) If an end of segment has been detected, the content of the data item referenced by data-name-9 is set to 1;║\n║4\\) If less than a message segment is transferred, the content of the data item referenced by data-name-9 is set to 0.║\nc. When more than one of the above conditions is satisfied simultaneously, the rule first satisfied in the order listed determines the content of the data item referenced by data-name-9.",
    "provisional": "none"
   },
@@ -59801,7 +59742,7 @@
    "status": "normal",
    "page": 667,
    "folio": "XIV-9",
-   "band": "",
+   "band": "FORMAT 1",
    "text": "The content of the data item referenced by data-name-10 indicates the status condition of the previously executed RECEIVE, ACCEPT MESSAGE COUNT, ║ENABLE INPUT, or DISABLE INPUT║ statement.\nThe actual association between the content of the data item referenced by data-name-10 and the status condition itself is defined in table 1 on page XIV-15.",
    "provisional": "none"
   },
@@ -59823,8 +59764,8 @@
    "status": "normal",
    "page": 667,
    "folio": "XIV-9",
-   "band": "",
-   "text": "The content of the data item referenced by data-name-11 indicates the number of messages that exist in a queue, ║sub-queue-1, ...║ . The MCS updates the content of the data item referenced by data-name-11 only as part of the execution of an ACCEPT MESSAGE COUNT statement.\n<u>FORMAT 2</u>:",
+   "band": "FORMAT 1",
+   "text": "The content of the data item referenced by data-name-11 indicates the number of messages that exist in a queue, ║sub-queue-1, ...║ . The MCS updates the content of the data item referenced by data-name-11 only as part of the execution of an ACCEPT MESSAGE COUNT statement.",
    "provisional": "none"
   },
   {
@@ -59845,7 +59786,7 @@
    "status": "normal",
    "page": 667,
    "folio": "XIV-9",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The nature of the output CD information is such that it is not sent to the terminal, but constitutes the communication between the program and the MCS about the message being handled.",
    "provisional": "none"
   },
@@ -59867,7 +59808,7 @@
    "status": "normal",
    "page": 667,
    "folio": "XIV-9",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "In level 1 a record area of 23 contiguous character positions is allocated for each output CD. ║In level 2 a record area of contiguous character positions is allocated for each output CD according to the following formula: (10 plus (13 times integer-1)).║ The implicit description of this record area is:\na. The DESTINATION COUNT clause defines data-name-1 as the name of a data item whose implicit description is that of an integer, without an operational sign, occupying character positions 1 through 4 in the record.\nb. The TEXT LENGTH clause defines data-name-2 as the name of an elementary data item whose implicit description is that of an integer of 4\ndigits, without an operational sign, occupying character positions 5 through 8 in the record.\nc. The STATUS KEY clause defines data-name-3 to be an elementary alphanumeric data item of 2 characters occupying positions 9 and 10 in the record.\nd. Character positions 11 through 23 ║and every set of 13 characters thereafter║ will form table items of the following description:\n1\\) The ERROR KEY clause defines data-name-4 as the name of an elementary alphanumeric data item of 1 character.\n2\\) The SYMBOLIC DESTINATION clause defines data-name-5 as the name of an elementary alphanumeric data item of 12 characters.\nUse of the above clauses results in a record whose implicit description is equivalent to the following:\n| <u>IMPLICIT DESCRIPTION</u> | <u>COMMENT</u> |\n|---|---|\n| 01 data-name-0. | |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-1 PICTURE 9(4). | DESTINATION COUNT |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-2 PICTURE 9(4). | TEXT LENGTH |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name-3 PICTURE XX. | STATUS KEY |\n| &nbsp;&nbsp;&nbsp;&nbsp;02 data-name ║OCCURS integer-1 TIMES.║ | DESTINATION TABLE |\n| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;03 data-name-4 PICTURE X. | ERROR KEY |\n| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;03 data-name-5 PICTURE X(12). | SYMBOLIC DESTINATION |\nNOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.",
    "provisional": "none"
   },
@@ -59889,7 +59830,7 @@
    "status": "normal",
    "page": 668,
    "folio": "XIV-10",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "During the execution of a SEND, ║PURGE, ENABLE OUTPUT, or DISABLE OUTPUT║ statement, the content of the data item referenced by data-name-1 will indicate to the MCS the number of symbolic destinations that are to be used from the area referenced by data-name-5.\nThe MCS finds the first symbolic destination name in the first occurrence of the area referenced by data-name-5, ║the second symbolic destination name in the second occurrence of the area referenced by data-name-5, ... , up to and including the occurrence of the area referenced by data-name-5 indicated by the content of data-name-1.║\nIf during the execution of a SEND, ║PURGE, ENABLE OUTPUT, or DISABLE OUTPUT║ statement the value of the data item referenced by data-name-1 is outside the range of 1 ║through integer-1,║ an error condition is indicated, no action is taken for any destination, and the execution of the SEND, ║PURGE, ENABLE OUTPUT, or DISABLE OUTPUT║ statement is terminated.",
    "provisional": "none"
   },
@@ -59911,7 +59852,7 @@
    "status": "normal",
    "page": 668,
    "folio": "XIV-10",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "It is the responsibility of the user to insure that the value of the data item referenced by data-name-1 is valid at the time of execution of the SEND, ║PURGE, ENABLE OUTPUT, or DISABLE OUTPUT║ statement.",
    "provisional": "none"
   },
@@ -59933,7 +59874,7 @@
    "status": "normal",
    "page": 668,
    "folio": "XIV-10",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "As part of the execution of a SEND statement, the MCS will interpret the content of the data item referenced by data-name-2 to be the user's indication\nof the number of leftmost character positions of the data item referenced by the identifier in the associated SEND statement from which data is to be transferred. (See page XIV-26, The SEND Statement.)",
    "provisional": "none"
   },
@@ -59955,7 +59896,7 @@
    "status": "normal",
    "page": 669,
    "folio": "XIV-11",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║Each occurrence of║ the data item referenced by data-name-5 contains a symbolic destination name previously known to the MCS. These symbolic destination names must follow the rules for the formation of system-names.",
    "provisional": "none"
   },
@@ -59977,7 +59918,7 @@
    "status": "normal",
    "page": 669,
    "folio": "XIV-11",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The content of the data item referenced by data-name-3, indicates the status condition of the previously executed SEND, ║PURGE, ENABLE OUTPUT, or DISABLE OUTPUT║ statement.\nThe actual association between the content of the data item referenced by data-name-3 and the status condition itself is defined in the table on page XIV-15.",
    "provisional": "none"
   },
@@ -59999,8 +59940,8 @@
    "status": "normal",
    "page": 669,
    "folio": "XIV-11",
-   "band": "",
-   "text": "If, during execution of a ║DISABLE OUTPUT, ENABLE OUTPUT, PURGE, or║ SEND statement, the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and the content of ║each occurrence of║ data-name-4, ║up to and including the occurrence specified by the content of data-name-1,║ are updated.\nThe actual association between the content of the data item referenced by data-name-4 and the error condition itself is defined in the table on page XIV-16.\n<u>FORMAT 3</u>:",
+   "band": "FORMAT 2",
+   "text": "If, during execution of a ║DISABLE OUTPUT, ENABLE OUTPUT, PURGE, or║ SEND statement, the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and the content of ║each occurrence of║ data-name-4, ║up to and including the occurrence specified by the content of data-name-1,║ are updated.\nThe actual association between the content of the data item referenced by data-name-4 and the error condition itself is defined in the table on page XIV-16.",
    "provisional": "none"
   },
   {
@@ -60021,7 +59962,7 @@
    "status": "normal",
    "page": 669,
    "folio": "XIV-11",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "The input-output CD information constitutes the communication between the MCS and the program about the message being handled. This information does not come from the terminal as part of the message.",
    "provisional": "none"
   },
@@ -60043,7 +59984,7 @@
    "status": "normal",
    "page": 669,
    "folio": "XIV-11",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "For each input-output CD, a record area of 33 contiguous character positions is allocated. This record area is defined to the MCS as follows:\na. The MESSAGE DATE clause defines data-name-1 as the name of a data item whose implicit description is that of an integer of 6 digits, without an operational sign, occupying character positions 1 through 6 in the record.\nb. The MESSAGE TIME clause defines data-name-2 as the name of a data item whose implicit description is that of an integer of 8 digits, without an operational sign, occupying character positions 7 through 14 in the record.\nc. The SYMBOLIC TERMINAL clause defines data-name-3 as the name of an elementary alphanumeric data item of 12 characters occupying positions 15 through 26 in the record.\nd. The TEXT LENGTH clause defines data-name-4 as the name of an elementary data item whose implicit description is that of an integer of 4 digits, without an operational sign, occupying character positions 27 through 30 in the record.\ne. The END KEY clause defines data-name-5 as the name of an elementary alphanumeric data item of 1 character occupying position 31 in the record.\nf. The STATUS KEY clause defines data-name-6 as the name of an elementary alphanumeric data item of 2 characters occupying positions 32 and 33 in the record.\n║The second option may be used to replace the above clauses by a series of data-names which, taken in order, correspond to the data-names defined by these clauses.║\nUse of either option results in a record whose implicit description is equivalent to the following:\n<pre style=\"line-height:1\">\n<u>IMPLICIT DESCRIPTION</u> <u>COMMENT</u>\n01 data-name-0.\n02 data-name-1 PICTURE 9(6). MESSAGE DATE\n02 data-name-2 PICTURE 9(8). MESSAGE TIME\n02 data-name-3 PICTURE X(12). SYMBOLIC TERMINAL\n02 data-name-4 PICTURE 9(4). TEXT LENGTH\n02 data-name-5 PICTURE X. END KEY\n02 data-name-6 PICTURE XX. STATUS KEY\n</pre>\nNOTE: In the above, the information under 'COMMENT' is for clarification and is not part of the data description.",
    "provisional": "none"
   },
@@ -60065,7 +60006,7 @@
    "status": "normal",
    "page": 670,
    "folio": "XIV-12",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "║When a program is scheduled by the MCS to process a message, the first RECEIVE statement referencing the input-output CD with the INITIAL clause returns the actual message that caused the program to be scheduled.║",
    "provisional": "none"
   },
@@ -60087,7 +60028,7 @@
    "status": "normal",
    "page": 670,
    "folio": "XIV-12",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "Data-name-1 has the format 'YYMMDD' (year, month, day). Its content represents the date on which the MCS recognizes that the message is complete.\nThe content of the data item referenced by data-name-1 is updated only by the MCS as part of the execution of a RECEIVE statement.",
    "provisional": "none"
   },
@@ -60109,7 +60050,7 @@
    "status": "normal",
    "page": 670,
    "folio": "XIV-12",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "Data-name-2 has the format 'HHMMSSTT' (hours, minutes, seconds, hundredths of a second) and its content represents the time at which the MCS recognizes that the message is complete.\nThe content of the data item referenced by data-name-2 is updated only by the MCS as part of the execution of the RECEIVE statement.",
    "provisional": "none"
   },
@@ -60131,7 +60072,7 @@
    "status": "normal",
    "page": 670,
    "folio": "XIV-12",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "║Whenever a program is scheduled by the MCS to process a message, that program establishes a run unit and the symbolic name of the communication terminal that is the source of the message that invoked this program is placed in the data item referenced by data-name-3 of the input-output CD associated with the INITIAL clause as applicable. This symbolic name must follow the rules for the formation of system-names.║\n║In all other cases, the content of the data item referenced by data-name-3 of the input-output CD associated with the INITIAL clause is initialized to spaces.║\n║The symbolic name is inserted, or the initialization to spaces is completed, prior to the execution of the first Procedure Division statement.║",
    "provisional": "none"
   },
@@ -60153,7 +60094,7 @@
    "status": "normal",
    "page": 671,
    "folio": "XIV-13",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.",
    "provisional": "none"
   },
@@ -60175,7 +60116,7 @@
    "status": "normal",
    "page": 671,
    "folio": "XIV-13",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "║When the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS, the content of the data item referenced by data-name-3 must not be changed by the program. If this content is changed, the execution of any statement referencing cd-name-1 is unsuccessful, and the data item referenced by data-name-6 is set to indicate unknown source or destination, as applicable. (See table on page XIV-15.)║",
    "provisional": "none"
   },
@@ -60197,7 +60138,7 @@
    "status": "normal",
    "page": 671,
    "folio": "XIV-13",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "For an input-output CD ║without the INITIAL clause, or for an input-output CD with the INITIAL clause║ when the program is not scheduled by the MCS, the program must specify the symbolic name of the source or destination in data-name-3 prior to the execution of the first statement referencing cd-name-1.\nAfter executing the first statement referencing cd-name-1, the content of the data item referenced by data-name-3 must not be changed by the program. If this content is changed, the execution of any statement referencing cd-name-1 is unsuccessful, and the data item referenced by data-name-6 is set to indicate unknown source or destination, as applicable. (See table on page XIV-15.)",
    "provisional": "none"
   },
@@ -60219,7 +60160,7 @@
    "status": "normal",
    "page": 671,
    "folio": "XIV-13",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "The MCS indicates, through the content of the data item referenced by data-name-4, the number of character positions filled as a result of the execution of the RECEIVE statement. (See page XIV-23, The RECEIVE Statement.)\nAs part of the execution of a SEND statement, the MCS interprets the content of the data item referenced by data-name-4 as the user's indication of the number of leftmost character positions of the data item referenced by the associated SEND identifier from which data is transferred. (See page XIV-26, The SEND Statement.)",
    "provisional": "none"
   },
@@ -60241,7 +60182,7 @@
    "status": "normal",
    "page": 671,
    "folio": "XIV-13",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "The content of the data item referenced by data-name-5 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules:\na. When the RECEIVE MESSAGE phrase is specified:\n1\\) If an end of group has been detected, the content of the data item referenced by data-name-5 is set to 3;\n2\\) If an end of message has been detected, the content of the data item referenced by data-name-5 is set to 2;\n║3\\) If less than a message is transferred, the content of the data item referenced by data-name-5 is set to 0.║\n║b. When the RECEIVE SEGMENT phrase is specified:║\n║1\\) If an end of group has been detected, the content of the data item referenced by data-name-5 is set to 3;║\n║2\\) If an end of message has been detected, the content of the data item referenced by data-name-5 is set to 2;║\n║3\\) If an end of segment has been detected, the content of the data item referenced by data-name-5 is set to 1;║\n║4\\) If less than a message segment is transferred, the content of the data item referenced by data-name-5 is set to 0.║\nc. When more than one of the conditions is satisfied simultaneously, the rule first satisfied in the order listed determines the content of the data item referenced by data-name-5.",
    "provisional": "none"
   },
@@ -60263,7 +60204,7 @@
    "status": "normal",
    "page": 672,
    "folio": "XIV-14",
-   "band": "",
+   "band": "FORMAT 3",
    "text": "The content of the data item referenced by data-name-6 indicates the status condition of the previously executed ║DISABLE, ENABLE, PURGE,║ RECEIVE, or SEND statement.\nThe actual association between the content of the data item referenced by data-name-6 and the status condition itself is defined in table 1 on page XIV-15.",
    "provisional": "none"
   },
@@ -60279,8 +60220,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 672,
@@ -60325,8 +60266,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "normal",
    "page": 674,
@@ -61571,10 +61512,9 @@
    "status": "normal",
    "page": 684,
    "folio": "XIV-26",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "When a receiving communication device (printer, display screen, card punch, etc.) is oriented to a fixed line size:\na. Each message ║or message segment║ begins at the leftmost character position of the physical line.\nb. A message ║or message segment║ that is smaller than the physical line size is released so as to appear space filled to the right.\nc. Excess characters of a message ║or message segment║ are not truncated. Characters are packed to a size equal to that of the physical line and then transmitted to the output device. The process continues on the next line with the excess characters.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-2",
@@ -61594,10 +61534,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "When a receiving communication device (paper tape punch, another computer, etc.) is oriented to handle variable length messages, each message ║or message segment║ will begin on the next available character position of the communication device.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-3",
@@ -61617,10 +61556,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "As part of the execution of a SEND statement, the MCS will interpret the content of the text length data item of the area referenced by cd-name-1 to be the user's indication of the number of leftmost character positions of the data item referenced by identifier-1 from which data is to be transferred. (See page XIV-3, The Communication Description Entry.)\nIf the content of the text length data item of the area referenced by cd-name-1 is zero, no characters of the data item referenced by identifier-1 are transferred.\nIf the content of the text length data item of the area referenced by cd-name-1 is outside the range of zero through the size of the data item referenced by identifier-1 inclusive, an error is indicated by the value of the status key data item of the area referenced by cd-name-1, and no data is transferred. (See table on page XIV-15.)",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-4",
@@ -61640,10 +61578,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "As part of the execution of a SEND statement, the content of the status key data item of the area referenced by cd-name-1 is updated by the MCS. (See XIV-3, The Communication Description Entry.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-5",
@@ -61663,10 +61600,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "The effect of having special control characters within the content of the data item referenced by identifier-1 is undefined.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-6",
@@ -61686,10 +61622,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "║A single execution of a SEND statement represented by format 1 releases only a single portion of a message segment or a single portion of a message to the MCS.║\nA single execution of a SEND statement represented by format 2 never releases to the MCS more than a single message or a single message segment as indicated ║by the content of the data item referenced by identifier-2 or║ by the specified indicator ║ESI,║ EMI, or EGI.\nHowever, the MCS will not transmit any portion of a message to a communication device until the entire message has been released to the MCS.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-7",
@@ -61709,10 +61644,9 @@
    "status": "normal",
    "page": 685,
    "folio": "XIV-27",
-   "band": "",
+   "band": "ALL FORMATS",
    "text": "║During the execution of the run unit, the disposition of a portion of a message which is not terminated by an EMI or EGI or which has not been eliminated by the execution of a PURGE statement is undefined. However, the║\n║message does not logically exist for the MCS and hence cannot be sent to a destination.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-8",
@@ -61726,16 +61660,15 @@
    "kind": "GR",
    "ordinal": 8,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 686,
    "folio": "XIV-28",
-   "band": "",
-   "text": "║Once the execution of a SEND statement has released a portion of a message to the MCS, only subsequent execution of SEND statements in the same run unit can cause the remaining portion of the message to be released.║\n<u>FORMAT 2</u>:",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "band": "ALL FORMATS",
+   "text": "║Once the execution of a SEND statement has released a portion of a message to the MCS, only subsequent execution of SEND statements in the same run unit can cause the remaining portion of the message to be released.║",
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-9",
@@ -61749,16 +61682,15 @@
    "kind": "GR",
    "ordinal": 9,
    "sublist": 1,
-   "box": "part",
-   "level": 1,
+   "box": "whole",
+   "level": 2,
    "amended_by": [],
    "status": "normal",
    "page": 686,
    "folio": "XIV-28",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║The content of the data item referenced by identifier-2 indicates that the content of the data item referenced by identifier-1, when specified, is to have an associated end of segment indicator, end of message indicator, end of group indicator, or no indicator (which implies a portion of a message or a portion of a segment). If identifier-1 is not specified, only the indicator is transmitted to the MCS.║\n| ║If the content of the data item referenced by identifier-2 is | then the content of data item referenced by identifier-1 has an associated | which means║ |\n|---|---|---|\n| ║0 | no indicator | portion of message or of a segment║ |\n| ║1 | end of segment indicator (ESI) | end of current segment║ |\n| ║2 | end of message indicator (EMI) | end of current message║ |\n| ║3 | end of group indicator (EGI) | end of current group of messages║ |\n║Any character other than 1, 2, or 3 will be interpreted as 0.║\n║If the content of the data item referenced by identifier-2 is other than 1, 2, or 3, and identifier-1 is not specified, then an error is indicated by the value in the status key data item of the area referenced by cd-name-1, and no data is transferred.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-10",
@@ -61778,10 +61710,9 @@
    "status": "normal",
    "page": 686,
    "folio": "XIV-28",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The WITH EGI phrase indicates to the MCS that the group of messages is complete.\nThe WITH EMI phrase indicates to the MCS that the message is complete.\n║The WITH ESI phrase indicates to the MCS that the message segment is complete.║\nThe MCS will recognize these indications and establish whatever is necessary to maintain ║segment,║ message, or group control.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-11",
@@ -61801,10 +61732,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The hierarchy of ending indicators is EGI, EMI, ║and ESI.║ An EGI need not be preceded by an ║ESI or║ EMI. ║An EMI need not be preceded by an ESI.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-12",
@@ -61824,10 +61754,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "The ADVANCING phrase allows control of the vertical positioning of each message or message segment on a communication device where vertical positioning is applicable. If vertical positioning is not applicable on the device, the MCS will ignore the vertical positioning specified or implied.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-13",
@@ -61847,10 +61776,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "║If identifier-2 is specified and the content of the data item referenced by identifier-2 is zero, the ADVANCING phrase and the REPLACING phrase, if specified, are ignored by the MCS.║",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-14",
@@ -61870,10 +61798,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "On a device where vertical positioning is applicable and the ADVANCING phrase is not specified, automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-15",
@@ -61893,10 +61820,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "If the ADVANCING phrase is implicitly or explicitly specified and vertical positioning is applicable, the following rules apply:\na. If integer-1 or identifier-3 is specified, characters transmitted to the communication device are repositioned vertically downward the number of lines equal to integer-1 or the value of the data item referenced by identifier-3.\nb. If the value of the data item referenced by identifier-3 is negative, the results are undefined.\n║c. If mnemonic-name-1 is specified, characters transmitted to the communication device are positioned according to the rules specified by the implementor for that communication device.║\nd. If the BEFORE phrase is used, the message ║or message segment║ is represented on the communication device before vertical repositioning according to general rules 15a ║and 15c║ above.\ne. If the AFTER phrase is used, the message ║or message segment║ is represented on the communication device after vertical positioning according to general rules 15a ║and 15c║ above.\nf. If PAGE is specified, characters transmitted to the communication device are represented on the device before or after (depending upon the phrase used) the device is repositioned to the next (new) page. If PAGE is specified but page has no meaning in conjunction with a specific device, then advancing is provided by the implementor to act as if the user had specified BEFORE or AFTER (depending upon the phrase used) ADVANCING 1 LINE.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-16",
@@ -61916,10 +61842,9 @@
    "status": "normal",
    "page": 687,
    "folio": "XIV-29",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "When a receiving communication device is a character-imaging device on which it is possible to present two or more characters at the same position and the device permits the choice of either the second or subsequent characters appearing superimposed on characters already displayed at that position or each character appearing in the place of the characters previously transmitted to that line:\n║a. If the REPLACING phrase is specified, the characters transmitted by the SEND statement replace all characters which may have previously been║\n║transmitted to the same line beginning with the leftmost character position of the line.║\nb. ║If the REPLACING phrase is not specified,║ the characters transmitted by the SEND statement appear superimposed upon the characters which may have previously been transmitted to the same line beginning with the leftmost character position of the line.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-17",
@@ -61939,10 +61864,9 @@
    "status": "normal",
    "page": 688,
    "folio": "XIV-30",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "When a receiving communication device does not support the replacement of characters, ║regardless of whether or not the REPLACING phrase is specified,║ the characters transmitted by the SEND statement appear superimposed upon the characters which may have previously been transmitted to the same line, beginning with the leftmost character position of the line.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XIV.3.6.4-18",
@@ -61962,10 +61886,9 @@
    "status": "normal",
    "page": 688,
    "folio": "XIV-30",
-   "band": "",
+   "band": "FORMAT 2",
    "text": "When a receiving communication device does not support the superimposition of two or more characters at the same position, ║regardless of whether or not the REPLACING phrase is specified,║ the characters transmitted by the SEND statement replace all characters which may have previously been transmitted to the same line beginning with the leftmost character position of the line.",
-   "provisional": "none",
-   "lead": "<u>ALL FORMATS</u>:"
+   "provisional": "none"
   },
   {
    "id": "1985-GR-XV.1.1-p1",
@@ -63137,8 +63060,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "obsolete: C.1(17)",
    "page": 699,
@@ -63160,8 +63083,8 @@
    "kind": "GR",
    "ordinal": 2,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "obsolete: C.1(17)",
    "page": 700,
@@ -63183,8 +63106,8 @@
    "kind": "GR",
    "ordinal": 1,
    "sublist": 1,
-   "box": "whole",
-   "level": 2,
+   "box": "part",
+   "level": 1,
    "amended_by": [],
    "status": "obsolete: C.1(17)",
    "page": 700,
@@ -64116,7 +64039,7 @@
    "page": 707,
    "folio": "XVI-9",
    "band": "",
-   "text": "Wholly within the same independent segment as that SORT statement.\n<!-- This page is blank apart from scanning specks. -->",
+   "text": "Wholly within the same independent segment as that SORT statement.",
    "provisional": "none",
    "lead": "If a SORT statement appears in an independent segment, then any input procedures or output procedures referenced by that SORT statement must be contained:"
   },

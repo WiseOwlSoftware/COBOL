@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 public sealed class FlaggedConstructTests
 {
     private static readonly ListingFlag ExitProgram =
-        new(ListingFlagKind.Obsolete, "exit-program-archaic-2023", "the EXIT PROGRAM statement", 2023);
+        new(ListingFlagKind.Archaic, "exit-program-archaic-2023", "the EXIT PROGRAM statement", 2023);
     private static readonly ListingFlag CloseLock = new(ListingFlagKind.Removed, "close-with-lock-removed-2023", "the CLOSE WITH LOCK phrase", 2023);
     private static readonly ListingFlag Comp3 = new(ListingFlagKind.Extension, "usage-comp-3", "USAGE COMP-3", 2023);
     private static readonly ListingFlag Debugging = new(ListingFlagKind.Obsolete, "debugging-line-removed-2014", "the fixed-form debugging line", 2002);
@@ -47,7 +47,7 @@ public sealed class FlaggedConstructTests
         Assert.Equal(
         [
             new ListingFlaggedConstruct(2002, ListingFlagKind.Obsolete, Debugging.Construct, Debugging.Description, [5]),
-            new ListingFlaggedConstruct(2023, ListingFlagKind.Obsolete, ExitProgram.Construct, ExitProgram.Description, [2, 6]),
+            new ListingFlaggedConstruct(2023, ListingFlagKind.Archaic, ExitProgram.Construct, ExitProgram.Description, [2, 6]),
             new ListingFlaggedConstruct(2023, ListingFlagKind.Removed, CloseLock.Construct, CloseLock.Description, [4]),
             new ListingFlaggedConstruct(2023, ListingFlagKind.Extension, Comp3.Construct, Comp3.Description, [1]),
         ], table, Equivalent.Instance);
@@ -67,7 +67,7 @@ public sealed class FlaggedConstructTests
         }
         Assert.Equal(Enum.GetNames<EditionFlagKind>(), Enum.GetNames<ListingFlagKind>());
         Assert.Null(DiagnosticSectionBuilder.FlagOf(null));
-        Assert.Equal(["obsolete", "removed", "extension"], Enum.GetValues<ListingFlagKind>().Select(FlaggedConstructText.KindWord));
+        Assert.Equal(["archaic", "obsolete", "removed", "extension"], Enum.GetValues<ListingFlagKind>().Select(FlaggedConstructText.KindWord));
     }
 
     private static ListingDocument Document(IReadOnlyList<ListingDiagnostic> diagnostics) => new(
@@ -92,7 +92,7 @@ public sealed class FlaggedConstructTests
         [
             "EDITION  KIND      COUNT  CONSTRUCT; LINES",
             "   2002  obsolete      1  the fixed-form debugging line (debugging-line-removed-2014); 11",
-            "   2023  obsolete      2  the EXIT PROGRAM statement (exit-program-archaic-2023); 5 -",
+            "   2023  archaic       2  the EXIT PROGRAM statement (exit-program-archaic-2023); 5 -",
             "   2023  removed       1  the CLOSE WITH LOCK phrase (close-with-lock-removed-2023); 9",
             "   2023  extension     1  USAGE COMP-3 (usage-comp-3); 3",
         ], rows.Skip(title + 1));
@@ -127,7 +127,7 @@ public sealed class FlaggedConstructTests
         var rows = table.Element("tbody")!.Elements("tr").ToList();
         Assert.Equal(4, rows.Count);
         string[] Cells(XElement row) => [.. row.Elements("td").Select(td => td.Value)];
-        Assert.Equal(["2023", "obsolete", "2", "the EXIT PROGRAM statement (exit-program-archaic-2023)", "5 -"], Cells(rows[1]));
+        Assert.Equal(["2023", "archaic", "2", "the EXIT PROGRAM statement (exit-program-archaic-2023)", "5 -"], Cells(rows[1]));
         Assert.Equal(["#" + HtmlListingRenderer.DiagnosticId(2)], rows[1].Descendants("a").Select(a => (string?)a.Attribute("href")));
         Assert.Equal(["#" + HtmlListingRenderer.DiagnosticId(1)], rows[3].Descendants("a").Select(a => (string?)a.Attribute("href")));
         var none = HtmlListingRendererTests.Read(WiseOwl.Cobol.Tests.Shared.ListingRendering.Html(Document([Diagnostic(1, 1, null)]), new ListingRequest()));

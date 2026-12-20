@@ -1,0 +1,13 @@
+{
+  "code": "COBOL3734",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "area-a-item-outside-area-a",
+      "severity": "error",
+      "title": "COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01 or 77, DECLARATIVES, END DECLARATIVES and an end marker in area A: each begins its line, in character positions 8-11. Begin the item on a line of its own in area A, or target COBOL-2002 or later, whose program-text area has no areas (ISO §2023:6.3.1).",
+      "rule": "ANSI X3.23-1985 reference format (area A); ISO §2023:6.3.1",
+      "rule1985": "§1985:IV.7.3.1 / §1985:IV.7.3.2 / §1985:IV.7.3.3 / §1985:IV.7.4 / §1985:IV.7.5"
+    }
+  ]
+}

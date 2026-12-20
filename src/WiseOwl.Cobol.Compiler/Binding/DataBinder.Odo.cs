@@ -18,6 +18,23 @@ using Core = CobolParserCore;
 /// </summary>
 public sealed partial class DataBinder
 {
+    /// <summary>The data-name-1 a TYPE DECLARATION's own OCCURS DEPENDING <paramref name="table"/> names, read as the
+    /// declaration is written: the recorded link (<see cref="OccursSpec.Depending"/>) when data-name-1 is inside the declaration,
+    /// else the one item the reference identifies from the declaration's own element (§2023:8.4.2.2.1 SR5 qualifies from where
+    /// the description is placed, and a declaration standing as itself is placed where it is written), when §2023:13.18.38.3
+    /// admits it (<see cref="DependingAdmission"/>). <c>OdoResolvePass</c> records no link outside the declaration, because a
+    /// use site resolves its own copy's; a type-name argument (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a) is the declaration
+    /// itself, whose length §2023:13.18.38.4 GR8a reads from that item. Null when none is identified, several are, or the
+    /// one identified is not admitted (each reported at the clause's own resolution when a placement copies it).</summary>
+    internal DataItem? DeclarationDepending(DataItem table)
+    {
+        if (table.OccursSpec is not { DependingOperand: { } operand } spec) return null;
+        if (spec.Depending is { } recorded) return recorded;
+        return Symbols.IdentifyEntryClauseOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
+               && DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted
+            ? dep : null;
+    }
+
     /// <summary>Capture an OCCURS clause's structured description: the Format-2 <c>integer-1 TO integer-2</c>
     /// bounds and DEPENDING ON name, plus the ASCENDING/DESCENDING KEY data-names (Formats 1 and 2, §2023:13.18.38
     /// GR3). Returns <see langword="null"/> for a plain keyless fixed table — <see cref="DataItem.Occurs"/>
@@ -195,7 +212,7 @@ public sealed partial class DataBinder
         Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
             $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "
             + $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0} for integer-4 and integer-5 "
-            + "(docs/CONFORMANCE.md DOC-A.1-60); ISO §2023:13.18.38.3 SR29: \"Their values shall not exceed this maximum "
+            + "(WiseOwl COBOL's conformance statement, DOC-A.1-60); ISO §2023:13.18.38.3 SR29: \"Their values shall not exceed this maximum "
             + "value.\"");
         return null;
     }

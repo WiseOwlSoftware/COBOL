@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2876",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "ref-mod-leftmost-position-omitted",
+      "severity": "error",
+      "title": "A reference modifier is written with nothing before the colon — X (:2) or X (:). ISO §2023:8.4.3.3.2 prints the general format identifier-1( leftmost-position : [ length ] ): only the LENGTH is bracketed, so the leftmost-position is required and the colon cannot lead. To take the first characters, write the position explicitly — X (1:2) — and to run to the rightmost position omit the length, X (3:).",
+      "rule": "ISO §2023:8.4.3.3.2",
+      "rule1985": "§1985:IV.4.3.8.4.2"
+    }
+  ]
+}

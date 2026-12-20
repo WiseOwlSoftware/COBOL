@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0852",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "occurs-depending-object-not-integer",
+      "severity": "error",
+      "title": "The data-name-1 of an OCCURS DEPENDING ON phrase does not describe an integer. §2023:13.18.38.3 SR17: \"Data-name-1 shall describe an integer.\" (An index item is not an integer data item; a trailing-P item is.)",
+      "rule": "ISO §2023:13.18.38.3 SR17",
+      "rule1985": "§1985:VI.5.8.3 SR6"
+    }
+  ]
+}

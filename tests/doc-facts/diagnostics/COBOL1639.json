@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1639",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "undefined-reference",
+      "severity": "error",
+      "title": "A statement or clause references a name that no declaration in the source element defines, or that the written qualifiers (or an unqualified ambiguity) leave unidentified. ISO §2023:8.4.2.1: \"In order to use a resource, a statement shall contain a reference that uniquely identifies that resource\"; §2023:8.4.2.2 requires qualification to establish uniqueness when spellings collide. It is reported for a reference in the procedure division, and for a word in a VALUE clause's literal position, where the only names the position admits are a constant-name (§2023:13.10.3 SR2) and a symbolic-character (§2023:8.3.3.6.2 Format 7), so a word that is neither identifies no resource. It also carries the PROCEDURE-NAME space: a word that names no paragraph or section of this source element identifies no procedure, at PERFORM (ISO §2023:14.9.28.3 SR12 / SR13, quoted by the message), GO TO in both formats, ALTER, RESUME AT and the SORT/MERGE INPUT and OUTPUT PROCEDURE phrases, since §2023:8.4.6.1 makes paragraph-names and section-names referenceable only in the source element that declares them; and the SET Format-4 operand that names no condition-name at all (§2023:14.9.39.3 SR6). It also carries the CLASS CONDITION's user-defined-word position: §2023:8.8.4.4.2 offers exactly two there — alphabet-name-1 and class-name-1 — so a word that declares neither identifies no resource.",
+      "rule": "ISO §2023:8.4.2.1 / §2023:8.4.2.2",
+      "rule1985": "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3"
+    }
+  ]
+}

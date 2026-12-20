@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2797",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "procedure-division-format-mixed",
+      "severity": "error",
+      "title": "The procedure division body is neither §2023:14.2.1 Format 1 (with-sections) nor Format 2 (without-sections). Format 1 prints nothing between the procedure division header (or END DECLARATIVES) and the first section header and one DECLARATIVES portion; §2023:14.4.1: 'If one paragraph is in a section, all paragraphs shall be in sections.' Put the leading sentences and paragraphs in a section, or remove the sections and DECLARATIVES.",
+      "rule": "ISO §2023:14.2.1; §2023:14.4.1",
+      "rule1985": "§1985:IV.6.4.1.4.2 / §1985:IV.6.4.1.2 / §1985:IV.6.4.1.1"
+    }
+  ]
+}

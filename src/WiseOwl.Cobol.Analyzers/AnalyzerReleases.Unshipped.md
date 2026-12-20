@@ -9,4 +9,5 @@ WOCA0001 | WiseOwl.Editions | Error | EditionCiteAnalyzer: a string chosen by ed
 WOCA0002 | WiseOwl.Editions | Error | EditionCiteAnalyzer: an edition-derived member another assembly can read is not marked [EditionDerived]
 WOCA0004 | WiseOwl.Editions | Error | EditionCiteSlotAnalyzer: a citation written for an edition is not the one EditionInfo.Cite chooses at that edition
 WOCA0005 | WiseOwl.Messages | Error | InterpolatedMethodGroupAnalyzer: a method group spliced into a string
+WOCA0006 | WiseOwl.Messages | Error | InterpolatedEnumAnalyzer: an enum value spliced into a diagnostic message
 WOCA0009 | WiseOwl.Emit | Error | DroppedStatementsAnalyzer: the statements a lowering returns are discarded

@@ -258,9 +258,22 @@ public static class ArchOracle
             anyTree ? Sha256(trees.ToString()) : null, anyIl ? Sha256(il.ToString()) : null, families is null ? null : string.Join(',', families));
     }
 
-    /// <summary>Told the path of each assembly an observed compile wrote, before its scratch directory is removed (kb/Work PB6850:
-    /// the member-reference census of drift test D3 reads the population's assemblies through it). Unset, nothing is told.</summary>
-    internal static readonly AsyncLocal<Action<string>?> AssemblySink = new();
+    /// <summary>Told, once per successful observed compile and before its scratch directory is removed, the paths of every assembly
+    /// that compile wrote from COBOL source: the program's own and each expansion's (DESIGN-external-repository §10.5), never the
+    /// packaged runtime (kb/Work PB6850: the member-reference census of drift test D3 reads the population's assemblies through it).
+    /// Unset, nothing is told.</summary>
+    internal static readonly AsyncLocal<Action<IReadOnlyList<string>>?> AssemblySink = new();
+
+    /// <summary>The assemblies <paramref name="r"/> wrote from COBOL source, the program's own first: every <c>.dll</c> of its output
+    /// files but the packaged runtime's copy.</summary>
+    internal static IReadOnlyList<string> CompiledAssemblies(CompilerDriver.Result r)
+    {
+        string runtime = typeof(WiseOwl.Cobol.Runtime.CobolObject).Assembly.GetName().Name + ".dll";
+        return [.. new[] { r.OutputDll! }.Concat(r.OutputFiles)
+            .Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && File.Exists(f)
+                && !string.Equals(Path.GetFileName(f), runtime, StringComparison.OrdinalIgnoreCase))
+            .Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
 
     /// <summary>Told each observed compile's scratch directory and driver result, before the directory is removed (kb/Work PB6861: the CIL census reads the image, the PDB and runs the
     /// program there). A case that compiles several times (a negative fixture's reject-at editions, a continuity cell's two axes) tells it once per compile, in order. Unset, nothing is told.</summary>
@@ -271,7 +284,7 @@ public static class ArchOracle
     /// of a compile.</summary>
     internal static Observation Observe(string scratch, CompilerDriver.Result r)
     {
-        if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(r.OutputDll);
+        if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(CompiledAssemblies(r));
         ResultSink.Value?.Invoke(scratch, r);
         var diagnostics = new StringBuilder();
         diagnostics.Append("outcome=").Append(r.Status).Append('\n');

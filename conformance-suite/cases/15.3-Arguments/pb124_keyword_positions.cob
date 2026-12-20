@@ -23,6 +23,7 @@
           05 B PIC X(6).
        01 R PIC 9(3).
        01 RS PIC X(8).
+       01 SX PIC X(4) VALUE "  x ".
 01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
@@ -34,7 +35,7 @@
            IF R = 10 DISPLAY "KEYW OK" ELSE
            MOVE R TO R-E
            DISPLAY "KEYW BAD " R-E END-IF
-           MOVE FUNCTION TRIM("  x " LEADING) TO RS
+           MOVE FUNCTION TRIM(SX LEADING) TO RS
            IF RS = "x " DISPLAY "TRIM OK" ELSE DISPLAY "TRIM BAD [" RS "]"
            END-IF
            MOVE FUNCTION SUBSTITUTE("aAa" ANYCASE FIRST "a" "z") TO RS

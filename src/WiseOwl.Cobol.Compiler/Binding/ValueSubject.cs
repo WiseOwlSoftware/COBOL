@@ -90,9 +90,11 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// item" (SR4/SR5/SR10 sentence 3) — the group's own positions: §2023:8.5.2.1 gives a group a class and a category,
     /// and §2023:13.18.29.4 GR1b/GR2b give a bit / national group an as-if PICTURE whose length is its extent. A group
     /// whose subordinate is dynamic-length is a variable-length group, which §2023:13.18.63.3 SR1 already bars from
-    /// being a VALUE subject at all, so the size is never absent here.</summary>
-    public static ValueSubject ForGroup(int sizePositions) =>
-        new(ValueSubjectKind.Group, sizePositions);
+    /// being a VALUE subject at all. The size is absent for a group that contains an entry whose description was refused
+    /// (<see cref="DataItem.HasRefusedDescription"/>): its positions are no size the program declared, so the size sentences
+    /// stay dark and the refusal at that entry is the one diagnostic (kb/Work PB7383); the category sentence still applies.</summary>
+    public static ValueSubject ForGroup(DataItem group, int sizePositions) =>
+        new(ValueSubjectKind.Group, DataItem.HasRefusedDescription(group) ? null : sizePositions);
 
     /// <summary>⛔ A CONDITION-NAME — the subject of a Format-3 VALUE clause (§2023:13.18.63.3 SR33: "Formats 3 and 5
     /// may be specified only when the level-number of the subject of the entry is 88"). From COBOL-2002 on it

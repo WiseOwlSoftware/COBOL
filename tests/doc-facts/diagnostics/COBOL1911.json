@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1911",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "directive-malformed-operand",
+      "severity": "error",
+      "title": "A compiler directive's operand is not one the directive's own general format admits. ISO §2023:7.3.3 syntax rule 6: \"Compiler-instruction is composed of compiler-directive words, system-names, and user-defined words as specified in the syntax of each directive.\" The message names the directive, what was written, and the admissible set — which is read from the directive's the construct catalogue row, so every directive whose operand is a closed word set is checked by construction rather than by remembering.",
+      "rule": "ISO §2023:7.3.3 SR6 / each directive's general format",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

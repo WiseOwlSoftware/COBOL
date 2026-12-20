@@ -234,6 +234,17 @@ def case_14_a_test_of_the_older_rule_a_row_continues_credits_the_row_where_it_ac
     expect.equal("a row that continues nothing is not credited", got["2002-GR-3"].witness, "no-test")
 
 
+def case_15_the_1985_edition_is_read_in_the_suites_spelling_whichever_way_it_is_asked_for(expect):
+    """A header accepts the 1985 standard as `85`: `--edition 1985` once classified every row against `1985`, which no test
+    accepts, and refused the first ruled implementor-only row as unpinned."""
+    expect.equal("1985 and 85 are both the suite's 85", (T.suite_edition("1985"), T.suite_edition("85")), ("85", "85"))
+    expect.equal("a later edition is its year", [T.suite_edition(e) for e in ("2002", "2014", "2023")], ["2002", "2014", "2023"])
+    got = T.classify([_row("R-io")], [Case("t-pin", ("R-io",), ("85",))], diagnostics={}, determined=lambda r: False,
+                     derived=lambda r: False, test_refs=lambda r: [], edition=T.suite_edition("1985"),
+                     implementor_only=lambda r: True)
+    expect.equal("a ruling pinned at 85 is implementor-only for 1985 asked for as 1985", got[0].witness, "implementor-only")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

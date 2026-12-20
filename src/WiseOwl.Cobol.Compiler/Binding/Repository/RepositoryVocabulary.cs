@@ -59,6 +59,7 @@ internal static class RepositoryVocabulary
     {
         Usage.Display => RepositoryUsage.Display,
         Usage.Binary => RepositoryUsage.Binary,
+        Usage.Computational => RepositoryUsage.Computational,
         Usage.Packed => RepositoryUsage.Packed,
         Usage.Comp5 => RepositoryUsage.Comp5,
         Usage.Float => RepositoryUsage.Float,
@@ -90,6 +91,7 @@ internal static class RepositoryVocabulary
     {
         RepositoryUsage.Display => Usage.Display,
         RepositoryUsage.Binary => Usage.Binary,
+        RepositoryUsage.Computational => Usage.Computational,
         RepositoryUsage.Packed => Usage.Packed,
         RepositoryUsage.Comp5 => Usage.Comp5,
         RepositoryUsage.Float => Usage.Float,

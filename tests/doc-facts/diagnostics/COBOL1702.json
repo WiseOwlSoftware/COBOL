@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1702",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "group-value-subordinate",
+      "severity": "error",
+      "title": "ISO §2023:13.18.63.3 syntax rule 14: \"If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause, and all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY.\"; syntax rule 13, sentence 2: \"The VALUE clause shall not be specified at subordinate levels within this group.\" (Syntax rule 16 applies both to the format 2 (table) VALUE.)",
+      "rule": "ISO §2023:13.18.63.3 SR13/SR14",
+      "rule1985": "§1985:VI.5.15.6 GR3 / §1985:VI.5.15.6 GR4"
+    }
+  ]
+}

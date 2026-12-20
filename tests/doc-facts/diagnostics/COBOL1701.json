@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1701",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "redefines-target-occurs",
+      "severity": "error",
+      "title": "ISO §2023:13.18.44.3 syntax rule 5, sentence 1: \"The data description entry for data-name-2 shall not contain an OCCURS clause.\" (Sentence 2 permits data-name-2 to be SUBORDINATE to such an item; that is a different shape and is not screened here. Sentence 4's occurs-depending prohibition is COBOL0855's, and owns the entries where data-name-2 IS an occurs-depending table.)",
+      "rule": "ISO §2023:13.18.44.3 SR5",
+      "rule1985": "§1985:VI.5.10.3 SR5"
+    }
+  ]
+}

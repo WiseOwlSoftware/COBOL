@@ -189,8 +189,9 @@ internal sealed class OdoResolvePass : IBindPass
             if (admission.Admitted) spec.Depending = dep;
 
             // SR17: data-name-1 shall describe an integer — §2023:5.5 SR2b.2), so a trailing-P PIC 99P is one (an index
-            // item is NOT an integer data item).
-            if (notInteger && !DeclarationFact(dep))
+            // item is NOT an integer data item). A data-name-1 whose own description was refused describes no category, so the
+            // refusal at its entry is the one diagnostic (the link is still not recorded; kb/Work PB7383).
+            if (notInteger && !DeclarationFact(dep) && dep.Pic is not { IsRecovery: true })
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': data-name-1 "
                     + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17")})" + via);
 
@@ -244,6 +245,7 @@ internal sealed class OdoResolvePass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableInRedefinesArea, $"occurs-depending table '{subject}' lies within a REDEFINES "
                         + "area: neither the original nor a redefinition may include an OCCURS DEPENDING ON "
                         + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})" + via);
+                    binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5; kb/Work PB7440)
                     break;
                 }
 

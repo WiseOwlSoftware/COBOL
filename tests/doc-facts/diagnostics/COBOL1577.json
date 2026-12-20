@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1577",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "method-redefines-scope",
+      "severity": "error",
+      "title": "A method data item's REDEFINES target shall be a preceding item in the SAME method scope — a method item may not redefine object or program data (ISO §2023:13.18.44.3).",
+      "rule": "ISO §2023:13.18.44.3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

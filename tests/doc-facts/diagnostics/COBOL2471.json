@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2471",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "function-bit-alignment",
+      "severity": "error",
+      "title": "A bit data item passed as the argument of a function-identifier whose corresponding formal parameter is BY REFERENCE shall be aligned on a byte boundary, and its subscripts and reference-modification leftmost position shall consist of only numeric literals or all-literal arithmetic expressions without exponentiation (ISO §2023:8.4.3.2.3 syntax rule 14).",
+      "rule": "ISO §2023:8.4.3.2.3 SR14",
+      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    }
+  ]
+}

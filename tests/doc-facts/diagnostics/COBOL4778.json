@@ -1,0 +1,13 @@
+{
+  "code": "COBOL4778",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "validate-operand-class",
+      "severity": "error",
+      "title": "A VALIDATE operand references a data item of class index, message-tag, object or pointer. §2023:14.9.50.3 SR2: \"Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer.\"",
+      "rule": "ISO §2023:14.9.50.3 SR2",
+      "no1985Rule": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

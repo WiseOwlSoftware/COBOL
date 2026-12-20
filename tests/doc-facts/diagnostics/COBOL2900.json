@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2900",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "super-position",
+      "severity": "error",
+      "title": "SUPER selects WHERE a method search starts; it is not an object of its own. It may be specified only as the object used to invoke a method (the INVOKE statement or an inline invocation) or as the object in an object-property identifier. Write SELF to name the object the method is executing on.",
+      "rule": "ISO §2023:8.4.3.8.3 SR3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

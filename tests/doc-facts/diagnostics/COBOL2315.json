@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2315",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "special-names-for-phrase-misplaced",
+      "severity": "error",
+      "title": "A FOR ALPHANUMERIC / FOR NATIONAL phrase of the SPECIAL-NAMES paragraph is written after the clause's definition. ISO §2023:12.3.7.2 prints it in one position only — immediately after the name the clause declares (ALPHABET alphabet-name-1 [FOR ALPHANUMERIC] IS …, ALPHABET alphabet-name-2 FOR NATIONAL IS …, CLASS class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS …) or, for SYMBOLIC CHARACTERS, before the first symbolic-character-1. No edition and no dialect admits the trailing spelling; move the phrase.",
+      "rule": "ISO §2023:12.3.7.2",
+      "no1985Rule": "The FOR ALPHANUMERIC / FOR NATIONAL phrase is not in ANSI X3.23-1985, whose ALPHABET, CLASS and SYMBOLIC CHARACTERS clauses (§1985:VI.4.5.2) have no FOR phrase, so no 1985 rule places it."
+    }
+  ]
+}

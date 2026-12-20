@@ -1,0 +1,3 @@
+---
+cells: ["`comment-line-before-identification-header`", "a comment line written before the IDENTIFICATION DIVISION header, at `--std 85` only: COBOL-85 lets a comment line \"appear as any line in a source program after the Identification Division header and as any line in library text\" (§1985:IV.7.2.4 p1), and COBOL-2002 and later allow it \"as any line of a compilation group\" (§2002:6.2.6.1 p1), where it is standard and never flagged. One warning names each run of such lines, at its first line (kb/Work PB7318)", "IBM Enterprise COBOL, Micro Focus and GnuCOBOL", "flagged (COBOL-85)", "write the comment line after the IDENTIFICATION DIVISION header"]
+---
