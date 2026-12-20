@@ -767,6 +767,40 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
+  **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
+  nothing usable), and a group that contains one has no declared size either. `DataItem.HasRefusedDescription` is the one
+  walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
+  `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`IntrinsicBinder.KnownWidth`), a group VALUE's
+  size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
+  category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
+  the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
+  **A description its edition gate refuses is a refused description** (kb/Work PB7384, PB7430). Below the edition that
+  introduced a national or boolean PICTURE, the floating-point edited PICTURE or a 2002/2014 usage, the entry is no
+  description of the targeted edition, so its introduction gate (COBOL0900) is its one report.
+  `DataDescriptionGates` holds the one mapping from a description to its construct (read by
+  `VersionConformancePass.GateDataItem` to report the gate, and by the binder to stand down). `PictureAnalyzer.Analyze`
+  and the picture-less usage synthesis bind such a description as `PicInfo.RefusedByGate`: the analysed profile marked
+  `IsRecovery`, naming the gate (`RefusingGate`, which `PicInfo.ConstructId` answers), so every screen above treats it as
+  having no category and no size, while statements that dispatch on its kind (a pointer, an object reference) still bind
+  it. The rules written about the construct are not asked: the §2023:13.16.3 SR8/SR10 usage screens
+  (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
+  DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
+  `EditionContext.GateRefuses`.
+
+  **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
+  literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
+  (`LiteralScreen.GateFormat`, COBOL0900) is its one report. The mechanism is the description's, one level out.
+  - **Bound operands.** A bound literal built from a written one carries `IsRefused`
+    (`BoundStringLiteral.IsRefused`, `BoundAllLiteral.IsRefused`), set by its one constructor (`ConcatFolder.StringLiteral`,
+    `ConcatFolder.AllLiteral`) from `LiteralScreen.EditionHasClass`. The operand classifiers answer "not statically
+    decidable" for it, as they do for a recovery profile: `IntrinsicResultType.OperandCategory` null,
+    `IntrinsicArgumentRules.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
+    serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
+    INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
+    program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.
+  - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `CheckValueLiteralClassesPass`)
+    and the SPECIAL-NAMES operands (CLASS, ALPHABET, literal-9, CURRENCY) ask `LiteralScreen.EditionHasFormat`, which
+    looks through `ALL`, and stand down.
 - ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration the binder
   refuses is reported once, where it is written, and nothing that depends on it reports again; a dependent that goes quiet
   must still be answered for, so the statement funnel's internal-error net (COBOL2362) fires on any refusal no rule reported.

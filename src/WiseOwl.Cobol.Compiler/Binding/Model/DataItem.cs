@@ -1641,6 +1641,21 @@ public sealed class DataItem
         return false;
     }
 
+    /// <summary>⛔ THE ONE "was a description in this item refused?" walk: <paramref name="item"/> or an entry subordinate to it
+    /// (at any depth) is bound as the recovery profile a refused PICTURE or USAGE leaves (<see cref="PicInfo.IsRecovery"/>).
+    /// Such an item has no size the program declared — the profile's length is a storage placeholder, one position when the
+    /// PICTURE gave nothing usable (<c>PIC X(0)</c>, a PICTURE past the implementor's limit) — and a group that contains one
+    /// has none either, so every rule that measures a size (a reference modification's range, a VALUE literal against its
+    /// group, a REDEFINES storage area, a STRING pointer's capacity, the sizes of an external record) stands down for it: the
+    /// refusal at the entry is the one diagnostic (kb/Work PB7383).</summary>
+    internal static bool HasRefusedDescription(DataItem item)
+    {
+        if (item.Pic is { IsRecovery: true }) return true;
+        foreach (var c in item.Children)
+            if (HasRefusedDescription(c)) return true;
+        return false;
+    }
+
     /// <summary>An OCCURS DEPENDING clause on <paramref name="c"/> itself or any subordinate — the shape the
     /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens
     /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a

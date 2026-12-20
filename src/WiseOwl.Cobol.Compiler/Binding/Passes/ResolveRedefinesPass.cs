@@ -325,9 +325,11 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // BITS ("the number of bits required by the data item referenced by the subject of the entry"), so a bit item
         // is measured in bits and everything else in bytes of eight (a national position is two
         // bytes). An EXTERNAL level-1 target is NOT exempt: its area is the run-unit's one shared area, and a larger
-        // redefiner would run past it.
+        // redefiner would run past it. A side whose description (or a subordinate's) was refused has no storage area the program
+        // declared, so the comparison is not made (DataItem.HasRefusedDescription; kb/Work PB7383).
         bool exempt = target.Level == 1 && !target.HasExternalClause;
-        if (!exempt && StorageBitsOf(item) is var itemBits && StorageBitsOf(target) is var targetBits && itemBits > targetBits)
+        if (!exempt && !DataItem.HasRefusedDescription(item) && !DataItem.HasRefusedDescription(target)
+            && StorageBitsOf(item) is var itemBits && StorageBitsOf(target) is var targetBits && itemBits > targetBits)
             binder.Edition.Error(DiagnosticCatalog.RedefinesStorageLargerThanTarget, $"'{name}' REDEFINES '{tname}': the redefining storage area "
                 + $"({itemBits} bits) is larger than the redefined ({targetBits}) — permitted only when the redefined "
                 + "item is level 1 and not EXTERNAL ("

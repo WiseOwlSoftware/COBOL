@@ -2774,6 +2774,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // cannot state. Until this arm the clause was silently INERT everywhere but object/factory storage — the OO
         // pass never looked anywhere else. The clause stays recorded (the compile has failed), so the elementary
         // rule still names a group subject too.
+        // Below COBOL-2002 the PROPERTY clause is its gate's alone (kb/Work PB7430): no rule of it is asked, and no accessor is made.
+        if (property is not null && Edition.GateRefuses(Constructs.PropertyClause2002)) property = null;
         if (property is not null
             && !(Oo.IsClassUnit && Oo.BindingMethodScope is null && section is EntrySection.WorkingStorage))
             Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
@@ -2787,6 +2789,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
         // skeleton usages error, ISO §2023:13.18.60), and a re-parse would duplicate their diagnostics.
         Usage entryUsage = PictureAnalyzer.ParseUsage(usageText, Edition, entryWhere);
+        // A usage the edition in force lacks (a 2002 usage at COBOL-85, a 2014 one at 2002): its introduction gate is the
+        // entry's one report, so the rules written about the usage — §2023:13.16.3 SR8 and SR10, the TO phrases of
+        // §2023:13.18.60.2 — are not asked of it, and the entry binds as a refused description (kb/Work PB7430).
+        bool usageRefused = DataDescriptionGates.UsageRefused(entryUsage, Edition);
 
         // THE GLUED-MULTI-LITERAL REJECT (ISO §2023:13.18.63.2): a Format-1 (data-item) VALUE takes exactly one literal;
         // a list needs Format 2's FROM (subscript) phrase. The greedy operand loop silently glued a bare list into
@@ -2835,8 +2841,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // carried, and the message names the family the programmer actually wrote.
         if (pictureText is not null && UsageFamilies.IsPictureless(entryUsage))
         {
-            (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
-            Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
+            if (!usageRefused)
+            {
+                (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
+                Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
+            }
             pictureText = null;
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
@@ -2877,7 +2886,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.16.3 SR10 is a rule about the SUBJECT — "shall not be specified" — so it keys on the clause having been
         // WRITTEN, not on a value having been read: an operand the literal-position screen refused (`VALUE NULL`,
         // COBOL2576) leaves no value, and the subject's own violation is reported as well.
-        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten)
+        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten && !usageRefused)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
                 + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
@@ -2908,7 +2917,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             fpu?.cobolWord()?.GetText() ?? ppu?.cobolWord()?.GetText();
 
         // (1) FUNCTION-POINTER's TO phrase is REQUIRED — the general format prints it unbracketed.
-        if (isFunctionPointer && restrictedPrototypeName is null)
+        if (isFunctionPointer && restrictedPrototypeName is null && !usageRefused)
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE FUNCTION-POINTER "
                 + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
                 + "format (ISO §2023:13.18.60.2), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
@@ -3053,6 +3062,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (pictureText is not null && pic is not null
             && ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})"))
             pic = PicInfo.Recovery(pic.Length);
+        // A picture-less usage the edition lacks binds as a refused description, as Analyze binds a PICTURE the edition lacks.
+        if (pic is not null)
+            pic = DataDescriptionGates.RefuseIfGated(pic, usageText is not null ? entryUsage : null, Edition);
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case is its numeric-edited arm.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
@@ -3233,6 +3245,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // under an already-failed compile (the IsBased discipline). The SR2/SR3/SR4 PLACEMENT rules (linkage-only,
         // elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
         // sweep: ProcedureHeaderBinder.SweepAnyLength, called by Linkage.CallBindLinkage (program/function/object paths) and Oo.BindMethodData (methods).
+        // Below COBOL-2002 the clause is no clause of the edition: its gate (ParseArm) is the one report, none of its rules
+        // is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).
+        if (isAnyLength && Edition.GateRefuses(Constructs.AnyLengthClause2002)) isAnyLength = false;
         if (isAnyLength)
         {
             // §2023:13.18.2.3 SR1: a PICTURE clause shall be specified, and its character-string shall be ONE
@@ -3279,6 +3294,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014). Violations clear the
         // flag so the item binds as ordinary storage under an already-failed compile (the ANY LENGTH / IsBased
         // discipline). The COBOL-2014 introduction gate is VersionConformancePass ParseArm.VisitDynamicLengthClause.
+        // Below COBOL-2014 the clause is its gate's alone, as ANY LENGTH's is above (kb/Work PB7430).
+        if (isDynamicLength && Edition.GateRefuses(Constructs.DynamicLengthItem2014)) isDynamicLength = false;
         if (isDynamicLength)
         {
             // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly ONE
@@ -3380,7 +3397,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// structure it will be enforced from.</para>
     /// <para>⚠ NO EDITION GATE HERE, AND NOW NONE IS OWED. MESSAGE-TAG is an Annex E.2 item-25 COBOL-2023
     /// addition, so below 2023 the entry also draws the COBOL0900 introduction gate (usage-message-tag-2023,
-    /// <c>VersionConformancePass.UsageConstructId</c>). This rule is a SYNTAX rule of the usage clause and, like FUNCTION-POINTER's COBOL1958, is
+    /// <c>DataDescriptionGates.Of</c>). This rule is a SYNTAX rule of the usage clause and, like FUNCTION-POINTER's COBOL1958, is
     /// reported beside the introduction gate rather than instead of it, so the clause list that breaks it is
     /// named at every edition; the negative golden sweeps all four.</para></summary>
     private void CheckMessageTagExclusivity(

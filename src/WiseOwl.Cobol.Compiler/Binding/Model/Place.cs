@@ -1366,7 +1366,9 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// length is a run-time value (§2023:13.18.2.4 GR1b; §2023:8.5.1.10.4); a reader that needs a bound for those asks
     /// <see cref="MaximumInnerPositions"/>. ⛔ A GROUP'S length is static too: reading it through
     /// <see cref="DataItem.OperandPic"/>, which an alphanumeric group lacks, measured <c>G(3:)</c> as a run-time slice
-    /// and every slice of a group as zero positions.</summary>
+    /// and every slice of a group as zero positions. An identifier-1 whose description (or a subordinate's) was refused has no
+    /// length the program declared (<see cref="DataItem.HasRefusedDescription"/>; kb/Work PB7383).</summary>
     public int? StaticInnerPositions =>
-        Inner.Item is { IsAnyLength: false, IsDynamicLength: false } ? PositionCount(Inner.Item) : null;
+        Inner.Item is { IsAnyLength: false, IsDynamicLength: false } && !DataItem.HasRefusedDescription(Inner.Item)
+            ? PositionCount(Inner.Item) : null;
 }

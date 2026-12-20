@@ -85,6 +85,9 @@ public sealed partial class SpecialNamesBinder
         // gives literal-4 as well). SR10: CobolLiteral.ClassOf answers from the PREFIX, so a plain literal admits both
         // quoting forms and both hexadecimal spellings (X"…" is one FORM of an alphanumeric literal, §2023:8.3.3.2) and
         // refuses a boolean one; a NUMERIC literal is not a quoted literal and lands here too.
+        // A literal whose format the edition lacks is refused once, by its format gate, and has no class SR10 may judge
+        // (kb/Work PB7431).
+        if (!LiteralScreen.EditionHasFormat(lit.GetText(), Edition.Edition)) return false;
         var literalClass = OperandLiteralClass(lit);
         if (literalClass is not (LiteralClass.Alphanumeric or LiteralClass.National))
         {
@@ -230,6 +233,9 @@ public sealed partial class SpecialNamesBinder
                     return Ordinal(digits, signed, text);
                 if (OperandLiteralClass(lit) == r.LiteralClass)
                     return Of(LiteralCharsOf(lit, sr11: true));
+                // A literal whose format the edition lacks is refused once, by its format gate, and has no class the rule
+                // may judge (kb/Work PB7431): its characters, unreported.
+                if (!LiteralScreen.EditionHasFormat(text, Edition.Edition)) return Of(CobolLiteral.Decode(text));
                 // The class rule. A noninteger literal of the wrong class: name the rule, then RECOVER with the
                 // literal's characters when it is a string at all, so one bad operand does not cascade.
                 ClassRule(text);

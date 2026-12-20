@@ -460,51 +460,8 @@ internal sealed class VersionConformancePass
     private void GateDataItem(DataItem item, string where)
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
-        string? id = item.Pic?.ConstructId() ?? UsageConstructId(item);
+        string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
         if (id is { } gate) Check(gate, where);
-    }
-
-    /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
-    /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
-    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DescriptionInheritance.UsageInheritanceWalk</c>), leaving only the
-    /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>Carrier</c>) carries the identity for the
-    /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> Carrier with COMP-2.</summary>
-    private static string? UsageConstructId(DataItem item)
-    {
-        var cat = item.Pic?.Category;
-        var pu = item.Pic?.Usage;
-        var ou = item.OwnUsage;
-        return
-            // ⛔ The RESOLVED usage is read beside the written keyword, exactly as every arm below does: a
-            // national-form numeric / numeric-edited / boolean item (§2023:13.18.60.3 SR12)
-            // is category-neutral, so only Pic.Usage names it — and the §2023:13.18.60.4 GR1 INHERITED
-            // spelling (`01 G USAGE NATIONAL. 05 L PIC 9(3).`) leaves the leaf no OwnUsage at all.
-            cat is PicCategory.National || pu is Usage.National || ou is Usage.National ? Constructs.NationalData2002
-            : cat is PicCategory.Boolean || ou is Usage.Bit ? Constructs.BooleanData2002
-            : pu is Usage.Pointer || ou is Usage.Pointer ? Constructs.UsagePointer2002
-            : cat is PicCategory.ProgramPointer || pu is Usage.ProgramPointer || ou is Usage.ProgramPointer
-                ? Constructs.UsageProgramPointer2002
-            : cat is PicCategory.FunctionPointer || pu is Usage.FunctionPointer || ou is Usage.FunctionPointer
-                ? Constructs.UsageFunctionPointer2014   // LIVE — the 0900 introduction gate below 2014, the ProgramPointer2002 shape
-            : cat is PicCategory.ObjectReference || pu is Usage.ObjectReference || ou is Usage.ObjectReference
-                ? Constructs.UsageObjectReference2002
-            // USAGE MESSAGE-TAG — a 2023 introduction (§2023:8.9; Annex E.2 item 25): below 2023 the word is a user-defined
-            // word and THIS gate is the whole edition answer. The WRITTEN keyword is read beside the
-            // category, as every arm above does.
-            : cat is PicCategory.MessageTag || pu is Usage.MessageTag || ou is Usage.MessageTag ? Constructs.UsageMessageTag2023
-            : pu is { } fixedPu && UsageFamilies.IsFixedWidthBinary(fixedPu)
-              || ou is { } fixedOu && UsageFamilies.IsFixedWidthBinary(fixedOu)
-                ? Constructs.UsageBinaryCharFamily2002
-            : pu is Usage.FloatShort || ou is Usage.FloatShort ? Constructs.UsageFloatShort2002
-            : pu is Usage.FloatLong || ou is Usage.FloatLong ? Constructs.UsageFloatLong2002
-            : pu is Usage.FloatExtended || ou is Usage.FloatExtended ? Constructs.UsageFloatExtended2002
-            // The 2014 IEEE interchange floats binary32/64 (LIVE) — the 0900 introduction gate below 2014. The
-            // FLOAT-BINARY-128 / FLOAT-DECIMAL-16/34 non-support forms have no construct row: their operative
-            // diagnostic is COBOL1564 (processor-dependent non-support, Annex A.3), fired by ParseUsage at every
-            // edition, so a redundant 0900 introduction gate below 2014 would only add noise.
-            : pu is Usage.FloatBinary32 || ou is Usage.FloatBinary32 ? Constructs.UsageFloatBinary322014
-            : pu is Usage.FloatBinary64 || ou is Usage.FloatBinary64 ? Constructs.UsageFloatBinary642014
-            : null;
     }
 
     /// <summary>

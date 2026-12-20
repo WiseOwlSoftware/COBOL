@@ -92,16 +92,30 @@ internal static class ConcatFolder
     /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
     /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
     /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type.</summary>
-    public static BoundAllLiteral AllLiteral(string rawLiteral) =>
-        new(CobolLiteral.Decode(rawLiteral))
-        {
-            Category = CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
-        };
+    public static BoundAllLiteral AllLiteral(string rawLiteral, EditionContext edition) =>
+        AllLiteral(new Folded(CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
+            CobolLiteral.Decode(rawLiteral)), edition);
 
     /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
     /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
     /// operand's prefix).</summary>
-    public static BoundAllLiteral AllLiteral(Folded literal1) => new(literal1.Value) { Category = literal1.Category };
+    public static BoundAllLiteral AllLiteral(Folded literal1, EditionContext edition) =>
+        new(literal1.Value) { Category = literal1.Category, IsRefused = RefusedAt(literal1.Category, edition) };
+
+    /// <summary>⛔ THE ONE CONSTRUCTOR OF A BOUND LITERAL FROM A WRITTEN ONE (a quoted literal, a folded concatenation, a
+    /// constant-name's value, a VALUE literal re-produced): its value and category, and whether its edition gate refuses it
+    /// (<see cref="BoundStringLiteral.IsRefused"/>, kb/Work PB7431).</summary>
+    public static BoundStringLiteral StringLiteral(Folded literal, EditionContext edition) =>
+        new(literal.Value) { Category = literal.Category, IsRefused = RefusedAt(literal.Category, edition) };
+
+    /// <summary>Whether the edition lacks literals of <paramref name="category"/> — LiteralScreen's own reading of the
+    /// literal's format gate (<see cref="LiteralScreen.EditionHasClass"/>), so the bound literal and the gate's report agree.</summary>
+    private static bool RefusedAt(PicCategory category, EditionContext edition) => category switch
+    {
+        PicCategory.National => !LiteralScreen.EditionHasClass(LiteralClass.National, edition.Edition),
+        PicCategory.Boolean => !LiteralScreen.EditionHasClass(LiteralClass.Boolean, edition.Edition),
+        _ => false,
+    };
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator

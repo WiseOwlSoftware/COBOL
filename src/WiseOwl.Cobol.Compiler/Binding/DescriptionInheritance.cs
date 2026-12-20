@@ -319,6 +319,15 @@ internal sealed class DescriptionInheritance(DataBinder data)
             // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
             // spelling that writes the clause on this entry (BindEntry's SR8 screen) — the ONE thing GR1 forbids
             // is that the two spellings differ.
+            // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and the leaf binds as a
+            // refused description (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430).
+            if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.OfUsage(effective) is { } gate
+                && data.Edition.GateRefuses(gate))
+            {
+                item.Pic = PicInfo.RefusedByGate(fromGroup.Pictureless ?? PicInfo.Recovery(), gate);
+                item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
+                return;
+            }
             if (UsageFamilies.IsPictureless(effective))
             {
                 (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
@@ -397,11 +406,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
             return;
         }
         if (screened != pic.Usage)
-            item.Pic = pic with
+            item.Pic = DataDescriptionGates.RefuseIfGated(pic with
             {
                 Usage = screened,
                 SignKind = PicInfo.SignKindFor(screened, pic.Signed, item.OwnSign),
-            };
+            }, null, data.Edition);
     }
 
     /// <summary>Apply an elementary item's EFFECTIVE SIGN clause to its analyzed PICTURE — the SIGN twin of
