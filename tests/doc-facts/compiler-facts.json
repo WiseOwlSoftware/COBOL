@@ -1340,7 +1340,15 @@
     "COBOL9446",
     "COBOL9467",
     "COBOL9468",
-    "COBOL9469"
+    "COBOL9469",
+    "COBOL9500",
+    "COBOL9501",
+    "COBOL9502",
+    "COBOL9503",
+    "COBOL9504",
+    "COBOL9505",
+    "COBOL9506",
+    "COBOL9507"
   ],
   "cliOptions": [
     "--backend",
