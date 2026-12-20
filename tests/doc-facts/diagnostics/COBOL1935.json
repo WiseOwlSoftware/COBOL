@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "A Format-1 PICTURE character-string is not an ALLOWABLE COMBINATION of picture symbols: ISO §2023:13.18.40.3 SR2 requires one, and §2023:13.18.40.6's Table 10 (Format 1 picture symbol order of precedence) specifies which combinations are allowable. An 'x' at an intersection means the column's symbol may precede — not necessarily immediately — the row's symbol in character-string-1, so a BLANK cell is a prohibition that binds every ordered pair, adjacent or not. Eight symbols occupy two rows and columns apiece because their precedence depends on where they stand: the fixed currency symbol (first/second versus last/penultimate), the non-floating '+'/'-' (first versus last), and 'P', the floating currency symbol, 'Z'/'*' and the floating '+'/'-' (left versus right of the decimal point position). This is also how SR25 and SR26 bind — the leading-sign row is empty, so nothing may precede a leading sign; the trailing-sign and 'CR'/'DB' columns are empty, so nothing may follow one. Under DECIMAL-POINT IS COMMA the precedence rules for comma and period are interchanged.",
       "rule": "ISO §2023:13.18.40.3 SR2 / §2023:13.18.40.6 Table 10",
-      "rule1985": "§1985:VI.5.9.5 GR6 / §1985:VI.5.9.6"
+      "rule1985": "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.5 GR6 / §1985:VI.5.9.6"
     }
   ]
 }

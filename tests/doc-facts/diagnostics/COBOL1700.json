@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "ISO §2023:13.18.60.3 syntax rule 10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE statement.\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5).",
       "rule": "ISO §2023:13.18.60.3 SR10 / §2023:8.4.5",
-      "no1985Rule": "COBOL-85's CONTROL clause syntax rules (§1985:XIII.3.7.3) state no restriction on an index data item and §1985:XIII.3.7.4 GR3b provides the control-break test for one, so the arm is skipped at 85 (indexAdmitted, EditionInfo.ControlOperandMayBeIndexDataItem)."
+      "no1985Rule": "COBOL-85's CONTROL clause syntax rules (§1985:XIII.3.7.3) state no restriction on an index data item and §1985:XIII.3.7.4 GR3b provides the control-break test for one, so a COBOL-85 CONTROL clause may name an index data item and this rule is not applied."
     }
   ]
 }

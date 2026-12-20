@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9506",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-generate-needs-control",
+      "severity": "error",
+      "title": "GENERATE report-name requires a CONTROL clause in the report description.",
+      "rule": "ISO §2023:14.9.16.3 SR2",
+      "rule1985": "§1985:XIII.4.3.3 SR2"
+    }
+  ]
+}

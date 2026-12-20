@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "raise-operand-rule",
       "severity": "error",
-      "title": "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" (§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002 (kb/Work PB6332).",
+      "title": "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" (§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002.",
       "rule": "ISO §2023:14.9.29.3 SR2",
       "no1985Rule": "Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct."
     }

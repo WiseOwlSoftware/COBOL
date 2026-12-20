@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "currency-sign-literal-rule",
       "severity": "error",
-      "title": "The literal of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3: SR19 a hexadecimal literal needs the PICTURE SYMBOL phrase; SR22 without it the literal is one character that is not a digit, a picture letter or one of the excluded punctuation characters; SR23 \"Literal-7 may have any length\" but shall contain at least one non-space character and none of the digits 0 through 9 or the characters + - , . *.",
+      "title": "The literal-7 of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3 about its form: a hexadecimal literal-7 requires the PICTURE SYMBOL phrase (SR19); without that phrase literal-7 shall consist of a single character (SR22); with it, literal-7 \"may have any length\" but shall contain at least one non-space character and none of the digits 0 through 9 or the characters + - , . * (SR23). A single character that is excluded as a currency symbol is COBOL0891.",
       "rule": "ISO §2023:12.3.7.3 SR19, SR22, SR23",
       "rule1985": "§1985:VI.4.5.4 GR11"
     }

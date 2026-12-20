@@ -1,6 +1,6 @@
 ---
 title: "COBOL0100"
-description: "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2)."
+description: "{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1})."
 sidebar:
   order: 5
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the parser descriptor `COBOL0100`
 
-ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO [§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2)).
+{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1}).
 <!-- /generated:summary -->
 
 ## Cause and fix

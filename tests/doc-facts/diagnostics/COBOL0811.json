@@ -6,7 +6,7 @@
       "id": "bare-goto-removed-2002",
       "severity": "error",
       "title": "GO TO without a procedure-name (the ALTER-dependent form)",
-      "rule": "ISO §2023:14.9.17 (procedure-name-1 required); obsolete ’85 form (§1985:VI.6.15.3 SR3, REMOVED) deleted by ISO 2002; obsolete element (§1985:p.XVII-85 (obsolete list item 14))",
+      "rule": "ISO §2023:14.9.17 (procedure-name-1 required); an obsolete form of COBOL-85 (§1985:VI.6.15.3 SR3) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-85 (obsolete list item 14))",
       "introducedIn": 85,
       "removedIn": 2002,
       "obsoleteIn": 85

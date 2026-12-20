@@ -6,7 +6,7 @@
       "id": "debugging-procedure-referenced",
       "severity": "error",
       "title": "A procedure-name defined within a debugging section is referenced by a statement outside the set of debugging sections, or names a subject of a USE FOR DEBUGGING statement. §1985:XV.3.2.3 SR3: \"Statements appearing outside of the set of debugging sections must not reference procedure-names defined within the set of debugging sections.\" (with no PERFORM exception), and SR5: \"Procedure-names defined within debugging sections must not appear within USE FOR DEBUGGING statements.\" A debugging section is entered only by the debugging facility (general rule 3), so nothing else may name its procedures.",
-      "rule": "§1985:XV.3.2.3 SR3 / SR5 (VCR Table 7 row 7.17)"
+      "rule": "§1985:XV.3.2.3 SR3 / SR5"
     }
   ]
 }

@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "user-function-argument-rule",
       "severity": "error",
-      "title": "The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted (§2023:14.8.2.1). A refused argument is reported by its own rule only (kb/Work PB3227).",
+      "title": "The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted (§2023:14.8.2.1). A refused argument is reported by its own rule only.",
       "rule": "ISO §2023:14.8.2.1",
       "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
     }

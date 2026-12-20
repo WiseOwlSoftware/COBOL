@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "data-item-beyond-size-limit",
       "severity": "error",
-      "title": "⚠ IMPLEMENTOR-DEFINED LIMIT. A data item's size exceeds this implementation's limit for one data item, elementary or group: 134,217,728 character positions of its image (the limit COBOL2148 holds a PICTURE to), 134,217,728 bytes of storage with the items that redefine within it, and 134,217,728 elementary items. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in docs/CONFORMANCE.md §3 D-ITEM-SIZE.",
+      "title": "IMPLEMENTOR-DEFINED LIMIT. A data item's size exceeds this implementation's limit for one data item, elementary or group: 134,217,728 character positions of its image (the limit COBOL2148 holds a PICTURE to), 134,217,728 bytes of storage with the items that redefine within it, and 134,217,728 elementary items. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-ITEM-SIZE.",
       "rule": "ISO §2023:4.5",
       "rule1985": "§1985:I.1.7"
     }

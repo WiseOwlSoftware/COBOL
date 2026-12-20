@@ -6301,15 +6301,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol2364_1",
-      "page": "docs/manual/reference/diagnostics/cobol2364.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GOODCONST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(12).\n       01  NAME-SIZE       CONSTANT AS LENGTH OF NAME-FIELD.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY NAME-SIZE\n           STOP RUN.\n",
-      "expected": "12\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol2365_1",
       "page": "docs/manual/reference/diagnostics/cobol2365.md",
       "edition": 85,
@@ -15950,23 +15941,6 @@
       "diagnostics": [
         {
           "code": "COBOL2363",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol2364_0",
-      "page": "docs/manual/reference/diagnostics/cobol2364.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BADCONST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-SIZE       CONSTANT AS LENGTH OF NO-SUCH-ITEM.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY NAME-SIZE\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1547",
-          "severity": "error"
-        },
-        {
-          "code": "COBOL2364",
           "severity": "error"
         }
       ]

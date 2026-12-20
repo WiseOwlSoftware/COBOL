@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "close-phrase-organization",
       "severity": "error",
-      "title": "A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: \"The NO REWIND, REEL, and UNIT phrases may be used only with files that are of sequential organization.\" The WITH LOCK phrase is not organization-restricted. The old acceptance degraded at run time to a stale FILE STATUS value with no defined meaning. Its OPEN twin — the identically worded ISO §2023:14.9.27.3 SR5 — is open-norewind-organization.",
+      "title": "A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: \"The NO REWIND, REEL, and UNIT phrases may be used only with files that are of sequential organization.\" The WITH LOCK phrase is not organization-restricted. Its OPEN twin, the identically worded ISO §2023:14.9.27.3 SR5, is COBOL1802.",
       "rule": "ISO §2023:14.9.6.3",
       "rule1985": "§1985:VIII.4.2.2 / §1985:IX.4.2.2"
     }

@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "file-collating-national-unsupported",
       "severity": "error",
-      "title": "a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record key of an indexed file (ISO §2023:12.4.5.7.4 GR3/GR6), is a processor-dependent capability (§2023:4.2.6; Annex A.3 item 41) that this implementation does not provide. The clause is REFUSED rather than accepted inert, because an inert compile would order the key and judge its uniqueness by the native national sequence instead of the one written. A NATIVE or UCS-4 national alphabet, and every alphanumeric alphabet on an alphanumeric key, is supported. See docs/CONFORMANCE.md §2 rows 41-42.",
+      "title": "a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record key of an indexed file (ISO §2023:12.4.5.7.4 GR3/GR6), is a processor-dependent capability (§2023:4.2.6; Annex A.3 item 41) that this implementation does not provide. The clause is REFUSED rather than accepted inert, because an inert compile would order the key and judge its uniqueness by the native national sequence instead of the one written. A NATIVE or UCS-4 national alphabet, and every alphanumeric alphabet on an alphanumeric key, is supported. See the conformance statement, section 2 rows 41-42.",
       "rule": "ISO §2023:4.2.6 ¶3 / Annex A.3 item 41 / §2023:12.4.5.7.4",
       "no1985Rule": "National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.",
       "suppressKey": "recognized-not-implemented"

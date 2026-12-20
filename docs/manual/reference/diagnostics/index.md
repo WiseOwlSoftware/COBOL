@@ -14,17 +14,13 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [CBL3621](cbl3621/) | error | Circular COPY: copybook '{0}' is already being included |
 | [CBL3622](cbl3622/) | error | COPY nesting too deep (limit {0}); possible recursive include |
 | [COBOL0001](cobol0001/) | error | A syntax error the parser reports. |
-| [COBOL0100](cobol0100/) | error | ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO… |
-| [COBOL0200](cobol0200/) | error | STATUS is a reserved word here. |
-| [COBOL0201](cobol0201/) | error | PROGRAM is a reserved word. |
-| [COBOL0300](cobol0300/) | error | THROUGH/THRU is not recognized in this context. |
-| [COBOL0303](cobol0303/) | error | In a MOVE statement, did you forget TO before the target? |
+| [COBOL0100](cobol0100/) | error | {0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase… |
 | [COBOL0305](cobol0305/) | error | Unexpected token in SPECIAL-NAMES. |
 | [COBOL0306](cobol0306/) | error | {0} appears without a matching {1} statement. |
 | [COBOL0307](cobol0307/) | error | A period may be missing at the end of the previous sentence. |
-| [COBOL0310](cobol0310/) | error | Missing BY keyword. |
+| [COBOL0310](cobol0310/) | error | The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}). |
 | [COBOL0312](cobol0312/) | error | Unexpected token in FILE-CONTROL paragraph. |
-| [COBOL0313](cobol0313/) | error | A syntax error the parser reports. |
+| [COBOL0313](cobol0313/) | error | A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a… |
 | [COBOL0710](cobol0710/) | error | The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. |
 | [COBOL0711](cobol0711/) | error | A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic… |
 | [COBOL0712](cobol0712/) | error | A RESUME statement is neither in a declarative nor in an imperative statement of a WHEN phrase of an exception-checking… |
@@ -109,7 +105,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0874](cobol0874/) | error | A SORT or MERGE key can reach past the minimum record size of a file with variable-length records. |
 | [COBOL0876](cobol0876/) | error | the RAISE statement |
 | [COBOL0877](cobol0877/) | error | USE AFTER EXCEPTION CONDITION |
-| [COBOL0878](cobol0878/) | error | An exception-name belongs to a family introduced by a later edition than the targeted one (the 2023-only families… |
+| [COBOL0878](cobol0878/) | error | An exception-name that a later edition introduced is written at an edition that does not list it: a name the COBOL 2014… |
 | [COBOL0879](cobol0879/) | error | SET LAST EXCEPTION TO OFF |
 | [COBOL0880](cobol0880/) | error | the GOBACK statement |
 | [COBOL0881](cobol0881/) | error | A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO… |
@@ -119,15 +115,15 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0886](cobol0886/) | error | A PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE. |
 | [COBOL0887](cobol0887/) | error | The COMMON clause is specified for a program that is not contained within another program. |
 | [COBOL0888](cobol0888/) | error | A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. |
-| [COBOL0890](cobol0890/) | error | The literal of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3: SR19 a hexadecimal literal needs the PICTURE… |
-| [COBOL0891](cobol0891/) | error | A currency symbol is invalid or is bound twice. |
-| [COBOL0892](cobol0892/) | error | The CURRENCY SIGN clause is malformed: the PICTURE SYMBOL phrase is misspelled, or its literal is not a single… |
+| [COBOL0890](cobol0890/) | error | The literal-7 of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3 about its form: a hexadecimal literal-7… |
+| [COBOL0891](cobol0891/) | error | A currency symbol is a character that is excluded as a currency symbol, or is bound twice. |
+| [COBOL0892](cobol0892/) | error | The CURRENCY SIGN clause is malformed: an operand is not the kind of literal the clause takes, the PICTURE SYMBOL… |
 | [COBOL0893](cobol0893/) | error | CURRENCY SIGN WITH PICTURE SYMBOL |
 | [COBOL0894](cobol0894/) | error | The DECIMAL-POINT clause names something other than COMMA. |
 | [COBOL0895](cobol0895/) | error | A numeric literal's decimal separator does not match the DECIMAL-POINT mode: under DECIMAL-POINT IS COMMA the decimal… |
 | [COBOL0897](cobol0897/) | error | A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 "A USE statement, when present, shall… |
 | [COBOL0898](cobol0898/) | error | The VALUE of a national or national-edited item is not a national literal, the literal exceeds the item's size, or a… |
-| [COBOL0899](cobol0899/) | error | This CALL argument belongs to a different CALL format. |
+| [COBOL0899](cobol0899/) | error | An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares… |
 | [COBOL0900](cobol0900/) | error | A construct is used below the edition that introduced it (requires a newer --std). |
 | [COBOL0901](cobol0901/) | error | A word reserved in the targeted edition is used as a user-defined word. |
 | [COBOL0902](cobol0902/) | error | A construct removed by the targeted edition is used (error strict / warning permissive). |
@@ -138,7 +134,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1504](cobol1504/) | error | The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or… |
 | [COBOL1505](cobol1505/) | error | A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID… |
 | [COBOL1506](cobol1506/) | error | The number of arguments of a user-defined function activation differs from the number of its formal parameters, other… |
-| [COBOL1507](cobol1507/) | error | A function definition or prototype specifies no RETURNING phrase in its procedure division header. |
+| [COBOL1507](cobol1507/) | error | A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 SR3… |
 | [COBOL1508](cobol1508/) | error | Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a… |
 | [COBOL1511](cobol1511/) | error | A boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, §2023:14.9.8 Format 2 or… |
 | [COBOL1512](cobol1512/) | error | The LOCK MODE clause specifies the MULTIPLE phrase for a file with sequential organization or sequential access. |
@@ -179,7 +175,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1556](cobol1556/) | error | A SAME AS reference violates a data-name-1 rule: the target shall resolve to exactly one elementary item or level-1… |
 | [COBOL1557](cobol1557/) | error | A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject may directly or… |
 | [COBOL1558](cobol1558/) | error | An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1… |
-| [COBOL1559](cobol1559/) | error | A report group description entry violates a PRESENT WHEN / VARYING syntax rule: a PRESENT WHEN condition shall not… |
+| [COBOL1559](cobol1559/) | error | A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall… |
 | [COBOL1560](cobol1560/) | error | A SCREEN SECTION construct (the section header §2023:13.9, a screen description entry §2023:13.17, one of its clauses… |
 | [COBOL1561](cobol1561/) | error | The subject of a DYNAMIC LENGTH clause has no PICTURE clause, or its PICTURE is not one instance of N or X. |
 | [COBOL1563](cobol1563/) | error | An entry with a DYNAMIC LENGTH clause specifies a clause the combination does not allow. |
@@ -189,11 +185,10 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1567](cobol1567/) | error | A COBOL word exceeds the edition's length ceiling: 63 characters at COBOL-2023 (Annex E.3.3 item 11 — a relaxation, so… |
 | [COBOL1568](cobol1568/) | error | The data-name-3 of a SET SIZE OF statement is not a dynamic-length elementary item. |
 | [COBOL1570](cobol1570/) | error | An alphanumeric edited-image literal in the VALUE clause of a numeric-edited item is checked against the PICTURE size… |
-| [COBOL1571](cobol1571/) | error | The X3.23-1985 USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES, data-name (incl. |
 | [COBOL1572](cobol1572/) | error | At COBOL-2023 a MERGE statement is prohibited in the output procedure of another MERGE, or the input or output… |
 | [COBOL1573](cobol1573/) | error | At COBOL-2023, for an external file all corresponding file control entries in the run unit shall specify the FILE… |
 | [COBOL1574](cobol1574/) | error | The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of a file connector specified in an FD… |
-| [COBOL1575](cobol1575/) | error | At COBOL-2023, for an external relative file all corresponding file control entries in the run unit shall specify the… |
+| [COBOL1575](cobol1575/) | error | For an external relative file all corresponding file control entries in the run unit shall specify the RELATIVE KEY… |
 | [COBOL1577](cobol1577/) | error | A method data item's REDEFINES target shall be a preceding item in the SAME method scope — a method item may not… |
 | [COBOL1581](cobol1581/) | error | A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure. |
 | [COBOL1582](cobol1582/) | error | A file-control COLLATING SEQUENCE clause is malformed: at most one file-level clause is allowed (§2023:12.4.5.7.3 SR3)… |
@@ -250,7 +245,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1639](cobol1639/) | error | A statement or clause references a name that no declaration in the source element defines, or that the written… |
 | [COBOL1640](cobol1640/) | error | A COPY statement with the REPLACING phrase names library text that itself contains a COPY statement. |
 | [COBOL1641](cobol1641/) | error | A REPLACE statement operand is not pseudo-text. |
-| [COBOL1642](cobol1642/) | error | An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1: argument-1 "shall be a usage display or national data… |
+| [COBOL1642](cobol1642/) | error | An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2: argument-1 "shall be a usage display or national… |
 | [COBOL1643](cobol1643/) | error | A CONFIGURATION SECTION is specified in a program that is contained within another program. |
 | [COBOL1644](cobol1644/) | error | FUNCTION NUMVAL-C or TEST-NUMVAL-C is written without argument-2 (and without LOCALE) in a compilation unit whose… |
 | [COBOL1645](cobol1645/) | error | A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument. |
@@ -281,7 +276,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1673](cobol1673/) | error | A format 2 (LOCALE) PICTURE clause violates one of ISO §2023:13.18.40.3's syntax rules — the message names which: SR32… |
 | [COBOL1674](cobol1674/) | error | A SIGN clause is specified for a data item whose PICTURE clause carries the LOCALE phrase (format 2). |
 | [COBOL1675](cobol1675/) | error | An arithmetic statement's resultant identifier is not of a category its syntax rule admits. |
-| [COBOL1676](cobol1676/) | error | CALL … AS NESTED names its program by literal-1. |
+| [COBOL1676](cobol1676/) | error | A CALL … AS NESTED statement does not name, by literal-1, a common program or a program directly contained in the… |
 | [COBOL1677](cobol1677/) | error | A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section… |
 | [COBOL1678](cobol1678/) | error | ISO §2023:14.9.4.3 syntax rule 3: "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be… |
 | [COBOL1679](cobol1679/) | error | ISO §2023:14.9.4.3 syntax rule 10 (Format 1): "If the BY REFERENCE phrase is specified or implied for an identifier-2… |
@@ -300,7 +295,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1692](cobol1692/) | error | An input-output statement names a sort-merge (SD) file. |
 | [COBOL1693](cobol1693/) | error | A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND… |
 | [COBOL1694](cobol1694/) | error | A statement operand is of a class its syntax rules exclude. |
-| [COBOL1695](cobol1695/) | error | A BASED record has a subordinate item the shared storage area cannot carry. ⛔ NO SUCH SHAPE EXISTS TODAY: this is the… |
+| [COBOL1695](cobol1695/) | error | A BASED record has a subordinate item of a data category that has no layout in the storage area the record is based on. |
 | [COBOL1696](cobol1696/) | error | ISO §2023:14.9.5.3 syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's… |
 | [COBOL1697](cobol1697/) | error | ISO §2023:13.18.44.3 syntax rule 12: "The REDEFINES clause shall not be specified for a data item of class object… |
 | [COBOL1698](cobol1698/) | error | ISO §2023:13.18.44.3 syntax rule 17: "Neither data-name-2 nor the subject of the entry shall be a variable-length group… |
@@ -324,7 +319,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1740](cobol1740/) | error | ISO §2023:13.18.63.3 syntax rule 4: "Alphanumeric literals in the VALUE clause of an elementary item shall not exceed… |
 | [COBOL1746](cobol1746/) | error | ISO §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item within the… |
 | [COBOL1747](cobol1747/) | error | ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else… |
-| [COBOL1756](cobol1756/) | warning | A statement this compiler has not implemented was accepted and staged to a loud run-time refusal (DESIGN §1.4): the… |
+| [COBOL1756](cobol1756/) | warning | A statement this compiler has not implemented was accepted and compiled to a run-time refusal: the compilation succeeds… |
 | [COBOL1757](cobol1757/) | error | A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no… |
 | [COBOL1760](cobol1760/) | error | A program-prototype-name shall be declared by a program-specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2… |
 | [COBOL1761](cobol1761/) | error | A REPOSITORY specifier's declaration rules (ISO §2023:12.3.8.3, ALL SPECIFIERS) — asked of the class, interface… |
@@ -434,7 +429,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2145](cobol2145/) | error | A reference to a sum counter does not identify exactly one counter. |
 | [COBOL2146](cobol2146/) | error | ISO §2023:13.18.40.3 syntax rule 4: "The maximum number of characters allowed in character-string-1 is 63." The count… |
 | [COBOL2147](cobol2147/) | error | ISO §2023:13.18.40.3 syntax rule 6: "An unsigned nonzero integer that is enclosed in parentheses indicates the number… |
-| [COBOL2148](cobol2148/) | error | ⚠ IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL2148](cobol2148/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL2149](cobol2149/) | error | The PICTURE clause's Format 1 general format is `EDITING character-1 { IS literal-1 \| FOR { NEGATIVE IS literal-2 \|… |
 | [COBOL2150](cobol2150/) | error | A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION… |
 | [COBOL2155](cobol2155/) | error | A numeric literal is written with its sign separated from its digits (by a space or a line break), or with more than… |
@@ -496,7 +491,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2353](cobol2353/) | error | A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase does not identify the entry containing the OCCURS… |
 | [COBOL2362](cobol2362/) | error | WiseOwl COBOL internal error: the binder refused a statement or an operand without reporting the rule it breaks. |
 | [COBOL2363](cobol2363/) | error | Something that is not a subscript is written in a subscript or reference-modifier position. |
-| [COBOL2364](cobol2364/) | error | A statement references a name whose declaration the compiler refused — a REDEFINES entry its syntax rules reject (Tier… |
 | [COBOL2365](cobol2365/) | error | The ADVANCING phrase of a WRITE statement counts lines with an operand its syntax rules do not admit. |
 | [COBOL2371](cobol2371/) | error | An OPEN statement opens a REPORT FILE (an FD carrying a REPORT clause) in the INPUT or I-O mode: "The OPEN statement… |
 | [COBOL2372](cobol2372/) | error | An OPEN statement's EXTEND phrase names a file whose access mode is not sequential, or whose file description entry… |
@@ -729,13 +723,11 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5987](cobol5987/) | error | An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal. |
 | [COBOL5988](cobol5988/) | error | An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal. |
 | [COBOL5989](cobol5989/) | error | The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE… |
-| [COBOL5990](cobol5990/) | error | The ORDER TABLE clause is specified more than once in a SPECIAL-NAMES paragraph. |
 | [COBOL5991](cobol5991/) | error | A strongly-typed item is redefined, explicitly or implicitly (a record-area SAME clause, or the multiple level 1… |
 | [COBOL5992](cobol5992/) | error | A strongly-typed item is renamed in whole or in part. |
 | [COBOL5993](cobol5993/) | error | A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose locking is automatic. |
 | [COBOL5994](cobol5994/) | error | An OPEN statement shares a file with all others although the file has no LOCK MODE clause. |
 | [COBOL5995](cobol5995/) | error | A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with… |
-| [COBOL5996](cobol5996/) | error | The argument of FUNCTION CHAR is not an integer. |
 | [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more… |
 | [COBOL5998](cobol5998/) | error | A WHEN phrase of an exception-checking PERFORM names a file the program does not define. |
 | [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58). |
@@ -784,7 +776,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL6947](cobol6947/) | error | The ALL PROCEDURES phrase of a USE FOR DEBUGGING statement is written a second time in the program, or a USE FOR… |
 | [COBOL6948](cobol6948/) | error | A debugging section (a section that contains a USE FOR DEBUGGING statement, §1985:III.2) follows a declarative section… |
 | [COBOL6979](cobol6979/) | error | §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation… |
-| [COBOL7006](cobol7006/) | error | The word COPY, the compiler directive indicator or the floating debug indicator is written as word-1 or word-2 of a… |
+| [COBOL7006](cobol7006/) | error | A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase. |
 | [COBOL7039](cobol7039/) | error | A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the literal… |
 | [COBOL7060](cobol7060/) | error | A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER paragraph, or in a program that has none… |
 | [COBOL7061](cobol7061/) | error | The program is syntactically correct with its debugging lines taken one way but not the other, as source lines or as… |
@@ -816,7 +808,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7609](cobol7609/) | warning | A relation condition references no variable. |
 | [COBOL7610](cobol7610/) | warning | The arithmetic expression of a sign condition references no variable. |
 | [COBOL7624](cobol7624/) | error | A computer-name is spelled as one of this implementation's implementor-names. |
-| [COBOL7641](cobol7641/) | error | ⚠ IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL7641](cobol7641/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL7654](cobol7654/) | error | A literal or a number is written where the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph stands. |
 | [COBOL7672](cobol7672/) | error | A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition… |
 | [COBOL7735](cobol7735/) | error | Two source elements of the compilation group describe the same external data record, and the descriptions differ in… |
@@ -832,3 +824,12 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9446](cobol9446/) | error | A CLASS clause or a content-validation entry breaks a rule of its own: §2002:13.16.11.2 SR1 — the subject of the entry… |
 | [COBOL9467](cobol9467/) | error | A class that inherits from more than one class derives from one class of its lineage and carries every other class of… |
 | [COBOL9468](cobol9468/) | error | A class imported from the external repository is copied into a subclass of several superclasses from the definition its… |
+| [COBOL9469](cobol9469/) | error | A debugging line stands before the end of the SOURCE-COMPUTER paragraph, or in a source unit that has none before its… |
+| [COBOL9500](cobol9500/) | error | This CALL argument belongs to the program-prototype CALL format. |
+| [COBOL9501](cobol9501/) | error | A PAGE HEADING/FOOTING group, or a control heading with the OR PAGE phrase, requires a PAGE clause defining the page… |
+| [COBOL9502](cobol9502/) | error | A CONTROL operand does not resolve to a data item. |
+| [COBOL9503](cobol9503/) | error | A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference modification is not… |
+| [COBOL9504](cobol9504/) | error | A SUM addend does not resolve to a data item outside the report section. |
+| [COBOL9505](cobol9505/) | error | A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not written with integer… |
+| [COBOL9506](cobol9506/) | error | GENERATE report-name requires a CONTROL clause in the report description. |
+| [COBOL9507](cobol9507/) | error | GENERATE names a report group that is not a DETAIL group. |
