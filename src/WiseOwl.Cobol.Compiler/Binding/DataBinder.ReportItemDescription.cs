@@ -167,7 +167,7 @@ public sealed partial class DataBinder
             // description all the repetitions share, and taking the first would silently truncate every longer one
             // (DETERMINATION).
             : d.ValueRaws is [{ } value] && Sr9ImpliedFor(value, itemUsage) is { } implied
-                ? ImpliedReportPicture(implied, itemUsage, d.UsageText, d.OwnSign, itemWhere)
+                ? ImpliedReportPicture(implied, itemUsage, d.UsageText is not null, d.OwnSign, itemWhere)
                 : null;
         // §2023:13.18.52.4 GR1/GR3 — an enclosing entry's SIGN clause reaches the item when the item wrote none, through the
         // ONE rule every inherited SIGN clause takes (WithInheritedSign, shared with the data division's walk).

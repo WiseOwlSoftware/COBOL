@@ -40,6 +40,26 @@ public static class DirectiveExpressionFragment
     public static CobolParserCore.DisplayDirectiveFragmentContext? ParseDisplay(string text, EditionInfo edition) =>
         Parse(text, edition, static p => p.displayDirectiveFragment());
 
+    /// <summary>True when the three directive fragment grammars spell <paramref name="word"/> as one of their own keywords
+    /// (UPON, IS, DEFINED, NOT, AND, PARAMETER, …): a token edge of a rule they reach that is no name slot
+    /// (<see cref="ParserGrammarFacts.IsNameSlot"/>). Read off the generated parser, so a keyword the grammar adds is counted;
+    /// such a word in a fragment that does not parse is the fragment's keyword misplaced, never a compilation-variable-name.</summary>
+    public static bool SpellsKeyword(string word) => FragmentKeywords.Value.Contains(word);
+
+    private static readonly System.Lazy<System.Collections.Generic.HashSet<string>> FragmentKeywords = new(static () =>
+    {
+        var words = new System.Collections.Generic.HashSet<string>(WiseOwl.Cobol.Runtime.CobolNames.Comparer);
+        int[] fragments = [CobolParserCore.RULE_compileTimeOperandFragment, CobolParserCore.RULE_constantConditionalExpressionFragment,
+            CobolParserCore.RULE_displayDirectiveFragment];
+        foreach (int rule in fragments.SelectMany(f => ParserGrammarFacts.RulesReachedFrom(f, static _ => true)).Distinct())
+            foreach (var edge in ParserGrammarFacts.StatesOf(rule).SelectMany(ParserGrammarFacts.TokenEdges))
+                if (!ParserGrammarFacts.IsNameSlot(edge))
+                    foreach (int type in edge.Label.ToArray())
+                        if (CobolLexer.DefaultVocabulary.GetSymbolicName(type) is { Length: > 0 } name && type != CobolLexer.IDENTIFIER)
+                            words.Add(name.TrimEnd('_').Replace('_', '-'));
+        return words;
+    });
+
     /// <summary>⛔ A COMPILATION-VARIABLE-NAME IS A USER-DEFINED WORD OF THE COMPILE EDITION (§2023:8.3.2.2), so a word that
     /// edition's §2023:8.9 leaves free is a name here even where the lexer has a keyword for it — DEBUGGING, reserved to
     /// COBOL-2002 and free from 2014, is a compilation variable in <c>&gt;&gt;IF DEBUGGING = 1</c> (kb/Work PB7387: it was

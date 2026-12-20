@@ -90,7 +90,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.ValueImpliedPicture2002, where);
 
         // ⛔ THE SAME CALL BindEntry MAKES FOR A WRITTEN PICTURE, argument for argument — the entry's OWN
-        // usage and its own SIGN clause, `usageWritten` = the USAGE word this entry wrote (null for none). A usage the
+        // usage and its own SIGN clause, `explicitUsage` = "this entry wrote a USAGE clause". A usage the
         // entry acquires from a GROUP is applied ONCE, by UsageInheritancePass's ApplyEffectiveUsage, exactly
         // as it is for a written PICTURE; passing the inherited usage here as well would screen it twice and
         // report the §2023:13.18.60.3 SR3/SR5/SR12/SR20 violation twice.
@@ -98,7 +98,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         item.PicIsValueImplied = true;   // an IMPLICIT clause: no SR4/SR5/SR10 size bound (see the property)
         item.Pic = PictureAnalyzer.Analyze(implied.Text, item.OwnUsage ?? Usage.Display, binder.Edition, where,
             item.OwnSign, currencies: binder.State.Configuration.CurrencySigns, blankWhenZero: item.BlankWhenZero,
-            usageWritten: item.OwnUsage is { } own ? UsageFamilies.UsageWord(own) : null, decimalPointIsComma: binder.State.Configuration.DecimalPointIsComma);
+            explicitUsage: item.OwnUsage is not null, decimalPointIsComma: binder.State.Configuration.DecimalPointIsComma);
         // The entry is not picture-less any more, so the deferred §2023:13.18.60.3 SR5/SR12 adjudication a
         // PICTURE-less USAGE NATIONAL / BIT entry carries is answered by the picture SR9 supplies. The
         // screen above is the one that judges it (`01 A USAGE NATIONAL VALUE "AB".` is SR12's alphanumeric

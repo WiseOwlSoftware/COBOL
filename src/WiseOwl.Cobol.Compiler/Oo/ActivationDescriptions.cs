@@ -126,7 +126,8 @@ public static class ActivationDescriptions
             // §2023:8.5.2.1 Table 2's category name (match rule 3 c)'s coarse half; the PICTURE identity in
             // ElementaryClauses separates every finer distinction), in the compiler's ONE spelling.
             Category = ItemCategory.CategoryName(p),
-            Usage = p.Usage.ToString(),
+            // The clause identity compares representations: COMP and BINARY are one usage here (UsageFamilies.Representation).
+            Usage = UsageFamilies.Representation(p.Usage).ToString(),
             Clauses = clauses,
             ClausePhrases = phrases,
             ContentRestriction = ContentRestrictionOf(item, p, clauses),
@@ -162,7 +163,7 @@ public static class ActivationDescriptions
     {
         Shape = ActivationShape.Elementary,
         Category = ItemCategory.CategoryName(r)!,
-        Usage = r.Inner.Item.OperandPic?.Usage.ToString() ?? "",
+        Usage = r.Inner.Item.OperandPic is { } inner ? UsageFamilies.Representation(inner.Usage).ToString() : "",
         Positions = r.StaticLength(r.StaticInnerPositions) ?? MaximumExtent(r),
         // GR6's category, with the alphabetic rider the ONE ref-mod Table-16 reader keeps (kb/Work PB73).
         Table16 = Table16Operand.Of(r).Heading,
@@ -404,7 +405,7 @@ public static class ActivationDescriptions
         string dynamic = item.IsDynamicLength
             ? string.Create(CultureInfo.InvariantCulture, $"|DYNAMIC LENGTH {item.DynMaxSize} {DynamicLengthStructure.KeyOf(item.DynStructure)}") : "";
         return string.Create(CultureInfo.InvariantCulture,
-            $"USAGE {p.Usage}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
+            $"USAGE {UsageFamilies.Representation(p.Usage)}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
             + $"|{(item.BlankWhenZero ? "BLANK WHEN ZERO" : "-")}|{(item.Justified ? "JUSTIFIED" : "-")}"
             + $"|{(item.IsAligned ? "ALIGNED" : "-")}{dynamic}|PICTURE {picture}{locale}");
     }
