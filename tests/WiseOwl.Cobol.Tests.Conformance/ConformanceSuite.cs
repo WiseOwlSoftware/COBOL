@@ -6,13 +6,6 @@ using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>What WiseOwl COBOL's profile (<c>conformance-suite/profiles/wiseowl.json</c>) claims: the editions, the
-/// Annex A.4 modules and A.3 elements, its value of each Annex A.1 item the standard enumerates, and the words it
-/// reserves beyond the standard's, per edition.</summary>
-internal sealed record SuiteProfile(
-    IReadOnlySet<string> Editions, IReadOnlySet<string> Claims, IReadOnlyDictionary<int, string> ImplementorDefined,
-    IReadOnlyDictionary<string, IReadOnlySet<string>> ExtraReservedWords);
-
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE AS WISEOWL COBOL'S OWN PIPELINE READS IT (DESIGN-conformance-suite.md §5 "In WiseOwl's own
 /// pipeline", §13 S1c): the generator's <c>wiseowl</c> manifest, the WiseOwl adapter's diagnostic
@@ -66,21 +59,7 @@ internal static class ConformanceSuite
                 $"adapters/{Compiler}.json's diagnostic uses a Python back-reference (?P=…), which this reader does not translate");
         var diagnostic = new Regex(pattern.Replace("(?P<", "(?<", StringComparison.Ordinal), RegexOptions.CultureInvariant);
 
-        using var profile = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "profiles", profileName + ".json")));
-        JsonElement p = profile.RootElement;
-        var claims = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string key in new[] { "modules", "elements", "constructs" })
-            if (p.TryGetProperty(key, out JsonElement claimed))
-                claims.UnionWith(claimed.EnumerateObject().Select(c => c.Name));
-        var a1 = p.TryGetProperty("implementor-defined", out JsonElement values)
-            ? values.EnumerateObject().ToDictionary(v => int.Parse(v.Name), v => v.Value.GetString()!)
-            : [];
-        var extra = p.TryGetProperty("extra-reserved-words", out JsonElement words)
-            ? words.EnumerateObject().ToDictionary(
-                e => e.Name, e => (IReadOnlySet<string>)e.Value.EnumerateArray().Select(w => w.GetString()!).ToHashSet(StringComparer.Ordinal))
-            : [];
-        var editions = p.GetProperty("editions").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
-        return (new SuiteProfile(editions, claims, a1, extra), diagnostic, computerName);
+        return (SuiteProfile.Read(profileName), diagnostic, computerName);
     }
 }
 

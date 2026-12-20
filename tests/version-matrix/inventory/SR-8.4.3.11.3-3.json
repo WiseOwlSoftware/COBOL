@@ -3,7 +3,7 @@
  "rule-digest": "5c4d267f7df5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit",
- "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-constant-record",
+ "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-constant-record; conformance:cases/8.4.3.11-Data-address-identifier/SR-8_4_3_11_3-3",
  "editions": "2014,2023",
  "notes": "kb/Work PB1407. A CONSTANT RECORD item and an item subordinate to one (DataBinder.IsConstantRecordItem) are refused COBOL2785 in every ADDRESS OF surface; an ordinary record is addressed in the same statements.",
  "restricts": "yes",

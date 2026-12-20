@@ -215,7 +215,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
 | `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `generate.py`'s `RUNNER_ENVIRONMENT` names the variables of `ProgramPins`. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
-| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
+| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands. A cleared test whose expectation one edition's text leaves to the implementor, where the other editions' texts fix it, carries `*> NOT PORTABLE AT <edition>[, <edition>]...: <reason>` instead: it stays cleared, and those editions' suites omit it (`Case.withdrawn_at`, as a WiseOwl failure record withdraws a test at its edition); the generator refuses the line on an unverified test and an edition the test is not accepted at |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
@@ -1090,7 +1090,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   crash exit codes; the edition map; the computer-name its compiler accepts (`computer-name`, required: the word the
   harness writes over a test's `SUITE-COMPUTER`, §3.3; WiseOwl and GnuCOBOL both declare `SUITE-COMPUTER` itself); how
   its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
-  2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
+  2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
+  nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
+  most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
   on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
   returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
@@ -1157,10 +1159,10 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
-  that accepts the edition and whose header names a row of that edition's own text (at 2002, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  that accepts the edition and whose header names a row of that edition's own text (at 2002 and 2023, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
@@ -1186,7 +1188,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   rewrote a test re-measures it with a run of that test alone.
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
   holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
-  WiseOwl fails, and no file for a test it passes; there is no `record.json`. WiseOwl is judged against EACH TEST'S OWN
+  WiseOwl fails, and no file for a test it passes; there is no `record.json`. Its editions are every held edition, the newest included
+  (`measurements.failure_editions`), as the second compiler's measured populations are (`measurements.populations`). WiseOwl is judged against EACH TEST'S OWN
   expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
   edition) fails as `refused-legal: <first diagnostic>` (WiseOwl refused or could not parse legal source), `output-differs: <clause
   folder>` (it printed other output), `abend:` or `hang:` (it crashed or hung, also a `NO VERDICT`) or `runaway:`; a negative test
@@ -1899,7 +1902,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
-   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet, or does not yet measure the edition (its `measures(edition)` says so: `coverage.py` for an edition with no general-format catalog, such as 2023), prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
    inputs. The line's figures at a tree are what `python conformance-suite/harness/suite_status.py --edition 85` prints there; this document keeps none.
    THE LINE IS EDITION-GENERAL: `--edition 2002` measures every term at 2002 from the 2002 text and 2002 catalog.
@@ -1933,7 +1936,9 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    clear it with no agent. A test the recorded GnuCOBOL failure of which has the cause `non-portable-test` does not clear:
    `generate.py --check` refuses a cleared test with that cause at an edition it is cleared at (`measurements.cleared_non_portable`),
    so the test is withdrawn (`portable: unverified` and a `*> NOT PORTABLE: <reason>` line citing the clause that leaves the
-   dependence to the implementor) or its cause is corrected to what the run shows, never both left standing. The residue is bucketed by cause, one fix per bucket; within a bucket each row is ruled
+   dependence to the implementor; `NOT PORTABLE AT <edition>:` for a test cleared at other editions, which stays in their
+   suites) or its cause is corrected to what the run shows, never both left standing. Recording an edition's measurement drops
+   from its baseline a test its suite no longer holds. The residue is bucketed by cause, one fix per bucket; within a bucket each row is ruled
    on its own: a portable test of a consequence no implementor choice changes, or implementor-only (§6.1), whose ruling an
    independent refuter attacks before it is written. Two harness tools do the
    mechanical part: `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
@@ -1953,7 +1958,10 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    the algebraic value for a scaled item, §1985:VI.5.9.4 GR8; a float usage has no PICTURE and stays); a name qualified by
    the groups that hold it (`NI OF G2`) is judged and routed by the entry those groups name, a reference-modified item is
    alphanumeric and stays as written (§2023:8.4.3.3.4 GR2), and a nearest container's non-numeric GLOBAL hides an outer
-   numeric one (§1985:X.1.3.8.2). Adjacent operands with no separator are proved by a second run that fills the edited
+   numeric one (§1985:X.1.3.8.2). The result of a function whose returned value is a nonnegative integer (a length, an
+   ordinal position, a date or day integer, a TEST- function's position) goes through a nine-position zero-suppression
+   item, its arguments kept as written; a value wider than nine digits changes the output, and the run then proves
+   nothing. Adjacent operands with no separator are proved by a second run that fills the edited
    field with `*` (`field_suppressed`), so each field's own digits are compared; a per-edition `.<edition>.out` is proved
    at its first edition; a test that declares stdin is run with `run_probe.py --stdin`. A test whose point is the
    item's own representation (a blank against zero, the sign position, a debug line, a float, a value read from bytes
@@ -2053,7 +2061,6 @@ The catalog holds these facts:
 
 - The suite's license and product name (kb/Work PB3159).
 - The IBM and Rocket adapters are unverified: no access to either compiler.
-- GnuCOBOL has no 2023 dialect; its 2023 suite is NOT APPLICABLE until it has one.
 
 ## 12. Why the 85 suite is ordered this way (kb/Work PB6046)
 

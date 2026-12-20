@@ -2723,7 +2723,7 @@ editions that have it, rejected-with-the-right-diagnostic below its intro editio
 - §2023:13.18.45 RENAMES (level 66) — alternative grouping over a contiguous run
 - §2023:13.18.55 SYNCHRONIZED — natural-boundary alignment (a byte-layout concern; no-op for typed in-memory data)
 - §2023:13.18.32 JUSTIFIED — right-justification for alphanumeric/alphabetic receivers only
-- §2023:13.18.8 BLANK WHEN ZERO — all spaces when THE STORED value is zero (GR1), and an all-spaces image reads back as zero (GR3)
+- §2023:13.18.8 BLANK WHEN ZERO — all spaces when THE STORED value is zero (GR1), and an all-spaces image de-edits to zero when it is sent to a numeric or numeric-edited receiver (GR3; a relation condition still compares its characters, §2023:8.8.4.2.1 NOTE)
 - §2023:13.18.63 / §2023:14.9.4 VALUE clause and initial state — default initial values; table initialization; figurative constants
 - §2023:13.18.60.3 USAGE syntax rules — the DECLARATION-PLACEMENT family (D22): SR14 (the five pointer/object phrases only at level 1/77 or under a STRONG type declaration), SR15 (no USAGE OBJECT REFERENCE in the file section), SR4 (those five PLUS INDEX barred in or under a CONSTANT RECORD). ⛔ SR14 omits INDEX where SR4 includes it — two lists, deliberately
 - §2023:13.18.60.4 GR1 — a group-level USAGE "applies only to each elementary item in the group", which is how a group entry's pointer phrase becomes an SR14 violation at each subordinate's own level

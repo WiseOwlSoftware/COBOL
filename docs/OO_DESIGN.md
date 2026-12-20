@@ -1163,6 +1163,17 @@ definitions"):
   override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
   (`OoSignatureNodes.ReturnProjection`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
   common superclass's method (`pb6804_second_arm_overrides_new`).
+- **One name, two roots: the class-interface adapters.** Where a method-name is inherited from two superclasses whose
+  prototypes differ, the class declares its own method of that name (§2002:11.2.2 SR7 and its NOTE: B's M returns X,
+  C's returns Y, A's returns a Z that inherits both). C# gives each emitted type one slot named M, rooted in the method
+  the derivation reaches first. A class interface the type lists whose member returns the other root's type then has
+  no implicit implementation: Roslyn refuses the type (CS0738), and a CIL writer emits a type the runtime will not load
+  (kb/Work PB7266). Each emitted type of the derivation (the class's own type and each copy, both halves) therefore
+  implements every such member explicitly (`OoEmitter.ClassInterfaceAdapters`): when its return type is not the
+  return type at the root of the type's C# slot (`SlotRoot`), the adapter calls the method a call on `this` names
+  there (`OoClassSymbol.SelfCallReach`), so dispatch runs the object's override, and casts the result to the member's
+  type. §2002:11.6.2 SR9 (§2023:11.7.3 SR9) makes that cast an upcast, and `ValidateMultipleInheritance` asks it
+  (`pb7483_sr7_override_through_each_superclass`, `pb7483_inherited_prototypes_override_2023`).
 - **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several

@@ -356,24 +356,13 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // EVALUATE-THRU surfaces make. Reading the class off ONE operand is wrong.
         var (leftCat, rightCat) = RelationCategories(r.Left, r.Right);
         CollatingClass cmp = CollatingSelection.ForComparison(leftCat, rightCat);
-        // ⛔ BLANK WHEN ZERO IS A COMPARISON RULE TOO (ISO §2023:13.18.8.4 GR3): "If the subject of the entry is a
-        // sending data item, the object of an operation is a numeric or numeric-edited data item, and the content
-        // of the sending data item is all spaces, the value of the sending data item is considered to be zero."
-        // GR1, one rule earlier in the same subclause, says "receiving operand" where GR3 says "the object of an
-        // OPERATION", and §2023:8.8.4.2.1 calls the two operands of a relation its subject and its object — so the rule
-        // reaches every operation in which the item is a SENDER, and a relation condition is the only one besides
-        // the de-editing MOVE that may take a numeric-edited sender at all (§2023:14.9.25.4 GR6d) 1 legislates that
-        // MOVE, and §2023:8.8.1.1 admits only "an identifier referencing a numeric data item" into an arithmetic
-        // expression, which an edited item is not). It has to name numeric-edited objects for a reason, and the
-        // only reason available is that THE COMPARISON IS BY VALUE there: giving the blanked item "the value
-        // zero" changes nothing in a character comparison.
-        // The test is on the CONTENT, so it is a run-time one: GR3 speaks only of an all-spaces image, and a
-        // BLANK WHEN ZERO item holding digits compares by the ordinary §2023:8.8.4.2.5/.7 rules like any other
-        // numeric-edited item. The false arm is therefore the WHOLE ordinary dispatch, not a copy of one of its
-        // arms, and the true arm is the ordinary NUMERIC comparison — whose de-edit of an all-spaces image is
-        // already GR3's zero, every digit position of it contributing zero.
-        if (BlankWhenZeroSenderTest(r) is { } blanked)
-            return K.B.Conditional(blanked, NumericRelationalNode(r), RelationalCore(r, cmp, leftCat, rightCat));
+        // ⛔ A BLANK WHEN ZERO ITEM COMPARES BY ITS CHARACTERS, blanked or not. It is numeric-edited (§2023:8.5.2.13),
+        // and "All comparisons involving numeric-edited data items are alphanumeric or national comparisons"
+        // (§2023:8.8.4.2.1, NOTE): opposite a numeric integer, §2023:8.8.4.2.5 moves the integer to characters. Its
+        // §2023:13.18.8.4 GR3 zero ("the object of an operation is a numeric or numeric-edited data item") is the
+        // de-editing MOVE's: the object is the receiving item, as in the CURRENCY SIGN clause's own wording, "a
+        // sending item that has a numeric or numeric-edited receiving item" (§2023:12.3.7.4 GR13). A relation's
+        // object is no receiver, so GR3 changes nothing here (kb/Work PB7480).
         return RelationalCore(r, cmp, leftCat, rightCat);
     }
 
@@ -401,34 +390,6 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         var (leftCat, rightCat) = RelationCategories(r.Left, r.Right);
         EmitExpr? collation = WeightsFor(leftCat, rightCat).Collation;
         return K.Against0(r.Op, K.VarGroupCompare(lc, ctx.Atoms.RefNode(K.B, ls), rc, ctx.Atoms.RefNode(K.B, rs), collation));
-    }
-
-    /// <summary>GR3's content test for whichever operand is the subject of a BLANK WHEN ZERO entry and has a
-    /// numeric or numeric-edited DATA ITEM opposite it (a literal is neither — §2023:13.18.8.4 GR3 says "data item",
-    /// and §2023:8.8.4.2.5 governs the literal case unchanged). With the clause on BOTH operands each is the other's
-    /// object, so either being all spaces selects the value comparison. Null when neither operand is.</summary>
-    private EmitExpr? BlankWhenZeroSenderTest(BoundRelational r)
-    {
-        // ⛔ GR3 IS COBOL-2023's: §2002:13.16.8.3 and §2014:13.18.8.3 have two general rules and §1985:VI.5.4.4
-        // two, none of which makes an all-spaces item zero; there the item is numeric edited (§1985:VI.5.4.4 GR2: "the category of
-        // the item is considered to be numeric edited"), a nonnumeric operand, and the ordinary dispatch compares its characters.
-        if (ctx.Data.DialectLevel < 2023) return null;
-        // ⛔ NEITHER PREDICATE MAY READ THROUGH A REFERENCE MODIFICATION. §2023:8.4.3.3.4 GR5 makes the slice "a
-        // unique data item", and GR6 c) gives it a category of its own — "the categories numeric and
-        // numeric-edited are considered class and category national if the usage is national; otherwise they are
-        // considered class and category alphanumeric" — so `WS-BWZ(1:2)` is NOT the subject of the BLANK WHEN
-        // ZERO entry and `WS-NUM(1:2)` is NOT the numeric data item GR3's object has to be. Reading the BASE
-        // item's clause or category through the decorator is wrong, one layer down.
-        static BoundFieldOperand? Plain(BoundOperand o) =>
-            o is BoundFieldOperand f && f.Place is not (RefModPlace or TableAllPlace) ? f : null;
-        static bool Bwz(BoundOperand o) => Plain(o) is { } f && f.Place.Item.BlankWhenZero;
-        // "a numeric or numeric-edited data item" — asked of the ONE category reader (DataItem.OperandPic), as
-        // every category question in this file is.
-        static bool Object(BoundOperand o) =>
-            Plain(o) is { } f && f.Place.Item.OperandPic?.Category is PicCategory.Numeric or PicCategory.NumericEdited;
-        EmitExpr? left = Bwz(r.Left) && Object(r.Right) ? K.IsBlanked(new OperandCharacters(num).AsString(r.Left)) : null;
-        EmitExpr? right = Bwz(r.Right) && Object(r.Left) ? K.IsBlanked(new OperandCharacters(num).AsString(r.Right)) : null;
-        return left is null ? right : right is null ? left : K.B.Logical(LogicalOp.OrElse, left, right);
     }
 
     /// <summary>The §2023:8.8.4.2 comparison rules for a relation whose operands are neither references, boolean
