@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// written in any future verb binder inherits COBOL1756 by construction; nobody has to remember it, which
 /// is exactly what the per-site habit failed at (two of START's five refusals carried a diagnostic and three
 /// did not).</para>
-/// <para>⛔ WHY THIS IS A GATE AND NOT A GREEN TICK. Three of the four facts here are the ones that would go
+/// <para>⛔ WHY THIS IS A GATE AND NOT A GREEN TICK. The facts here are the ones that would go
 /// wrong: the announce must NOT fail the compile (a deferral is WiseOwl COBOL's gap, not the source's error, so a
 /// program whose unimplemented statement is never reached still has a defined meaning and still runs); it must
 /// NOT fire on programs it has no business touching; and a violated SYNTAX RULE must draw an ERROR naming the
@@ -31,19 +31,20 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class StatementDeferralAnnounceDriftTests
 {
-    /// <summary>INSPECT … FOR ALL LINAGE-COUNTER OF file is a pure job-1 deferral: LINAGE-COUNTER (§2023:8.4.3.14) is
-    /// runtime-sourced and the resolver routes it only where a statement binder reads it
-    /// (<c>DeferredShape.UnroutedSpecialRegister</c>), and INSPECT's search operand is not one of them. The source is
-    /// the standard's own: §2023:8.4.3.14.4 GR1 makes LINAGE-COUNTER "a temporary unsigned integer data item of class and
-    /// category numeric" and leaves its usage to the implementor, and §2023:14.9.22.3 SR2 admits an elementary item of
-    /// usage display. It sits behind a GO TO so the RUN never reaches it — otherwise the staged loud
-    /// is unobservable at EVERY stage.
+    /// <summary>INSPECT … FOR ALL LINAGE-COUNTER OF file WAS this class's job-1 exemplar: the INSPECT binder resolved the
+    /// register through the reference resolver, which defers a special register (<c>DeferredShape.UnroutedSpecialRegister</c>),
+    /// and lowering the reached statement crashed the compiler (kb/Work PB7370). The register is now bound by the one
+    /// bare-reference classifier, as every other verb binds it, so the program compiles clean and runs (§2023:14.9.22.3 SR2
+    /// admits an elementary item of usage display; §2023:8.4.3.14.4 GR1 makes LINAGE-COUNTER "a temporary unsigned integer data item"
+    /// whose usage is implicitly display, §2023:13.18.60.3 SR13).
     /// <para>⚠ THE EXEMPLAR IS WHATEVER LEGAL SOURCE THE COMPILER STILL DEFERS, AND IT CHANGES: ENTRY (a PIN OF THE WRONG KIND —
     /// ISO/IEC 1989 defines no ENTRY statement, now refused COBOL2269), a table SORT over a REDEFINES view or keyed on
-    /// one, and a SEARCH ALL of an OCCURS DYNAMIC table nested under another table each stopped being deferred
-    /// once built. When this one is built, replace it with the next (<c>DeferredShape</c>'s census and the open
-    /// notes naming COBOL1756 are the places to look), never with an extension.</para></summary>
-    private const string DeferralProgram = """
+    /// one, a SEARCH ALL of an OCCURS DYNAMIC table nested under another table, START FIRST on a sequential file and this
+    /// INSPECT each stopped being deferred once built. The PB7370 sweep found no legal source that still reaches a
+    /// deferral (every LINAGE-COUNTER position, and each <c>BoundUnsupported</c> site and <c>DeferredShape</c> producer, was
+    /// probed); when one appears, write it here with the two facts this class held for the last one — the warning is
+    /// drawn at the statement's position and the compile succeeds — never an extension.</para></summary>
+    private const string FormerDeferralProgram = """
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB236ANNOUNCE.
 ENVIRONMENT DIVISION.
@@ -59,9 +60,7 @@ WORKING-STORAGE SECTION.
 01 N PIC 9(4).
 PROCEDURE DIVISION.
 MAIN.
-    GO TO SKIPPER.
     INSPECT S TALLYING N FOR ALL LINAGE-COUNTER OF LF1.
-SKIPPER.
     DISPLAY "DONE".
     STOP RUN.
 """;
@@ -82,25 +81,14 @@ MAIN.
     STOP RUN.
 """;
 
+    /// <summary>The former exemplar, reached: it compiles clean with no deferral warning (its run is
+    /// conformance:cases/14.9.22-INSPECT/inspect_linage_counter_operands).</summary>
     [Fact]
-    public void Deferral_IsAnnounced_AsAWarning_AndTheProgramStillCompiles()
+    public void FormerDeferral_LinageCounterInspectOperand_CompilesWithNoDeferral()
     {
-        var (ok, errors, warnings) = Compile(DeferralProgram);
-        // The compile SUCCEEDS: a gap in WiseOwl COBOL may not reject a program the standard gives a meaning to.
+        var (ok, errors, warnings) = Compile(FormerDeferralProgram);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
-    }
-
-    /// <summary>The announce carries the STATEMENT's own source position — it rides the ONE diagnostic cursor,
-    /// so a deferral is as locatable as any error. A bare "not implemented" with no location was the other
-    /// cost of the run-time-only posture.</summary>
-    [Fact]
-    public void Deferral_Warning_CarriesTheStatementPosition()
-    {
-        var (_, _, warnings) = Compile(DeferralProgram);
-        string w = warnings.Single(x => x.Contains("COBOL1756", StringComparison.Ordinal));
-        Assert.Contains("pb236.cob(17,", w, StringComparison.Ordinal);   // the INSPECT line, not the program
-        Assert.Contains("LINAGE-COUNTER", w, StringComparison.Ordinal);
+        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
     [Fact]

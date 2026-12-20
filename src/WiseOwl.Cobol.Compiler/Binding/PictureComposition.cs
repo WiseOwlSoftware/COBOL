@@ -386,7 +386,7 @@ internal static class PictureComposition
         // to ONE - but SR12 a) names "at least two occurrences of one of the symbols from the set character-1 ..."
         // as a way to BE a valid character-string, and SR24's own second sentence, "For extended editing sign
         // control symbols, either one or two extended editing sign control symbols may be used in
-        // character-string-1", sanctions two. Counting character-1 here would reject `PIC LL EDITING "L" IS ":"`
+        // character-string-1", sanctions two. Counting character-1 here would reject `PIC LL EDITING L IS ":"`
         // and `PIC L999F`. Its placement is SR8-SR12 / SR25 / SR26, in PictureAnalyzer.ValidateEditing.
         int fixedCurrency = 0, fixedSign = 0;
         for (int r = 0; r < runs; r++)
@@ -819,24 +819,32 @@ internal static class PictureComposition
         // closing sentence), which is not obvious from the picture, so the message says it.
         int firstRun = RunOf(syms, worst.First), secondRun = RunOf(syms, worst.Second);
         bool esInPair = IsFixedExtended(syms[firstRun], firstRun) || IsFixedExtended(syms[secondRun], secondRun);
+        // Each edition's own rule and words (kb/Work PB7377): the COBOL-85 chart is the 2023 table cell for cell save its one
+        // non-floating cs row and column, the leading ones, so the 85 message names its own clause and that difference.
+        var edition = EditionInfo.Of(dialectLevel);
         fail(DiagnosticCatalog.PicturePrecedence,
             $"the symbol '{syms[secondRun].Text}' at symbol position {worst.Second + 1} may not follow the symbol "
-            + $"'{syms[firstRun].Text}' at symbol position {worst.First + 1}. Character-string-1 shall consist of "
-            + "an allowable COMBINATION of characters used as picture symbols (ISO §2023:13.18.40.3 SR2), and the "
-            + "allowable combinations are §2023:13.18.40.6, Table 10 — Format 1 picture symbol order of precedence, "
-            + "whose blank cell here is a prohibition"
+            + $"'{syms[firstRun].Text}' at symbol position {worst.First + 1}. "
+            + edition.Cite(
+                "\"A character-string consists of certain allowable combinations of characters in the COBOL character set used as "
+                + "symbols\" (§1985:VI.5.9.3 SR2), and the chart of §1985:VI.5.9.6 \"shows the order of precedence when using "
+                + "characters as symbols in a character-string\", whose blank intersection here is a prohibition; its fixed "
+                + "currency symbol is leftmost, preceded at most by '+' or '-' (§1985:VI.5.9.5 GR6)",
+                "Character-string-1 shall consist of an allowable COMBINATION of characters used as picture symbols (ISO "
+                + "§2023:13.18.40.3 SR2), and the allowable combinations are §2023:13.18.40.6, Table 10 — Format 1 picture symbol "
+                + "order of precedence, whose blank cell here is a prohibition",
+                y2002: "Character-string-1 shall consist of an allowable combination of characters from the COBOL character "
+                + "repertoire used as symbols (ISO §2002:13.16.38.2 SR2), and the allowable combinations are §2002:13.16.38.5, "
+                + "Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
+                y2014: "Character-string-1 shall consist of an allowable combination of characters used as picture symbols (ISO "
+                + "§2014:13.18.40.2 SR2), and the allowable combinations are §2014:13.18.40.5, Table 11 — Format 1 picture symbol "
+                + "order of precedence, whose blank cell here is a prohibition")
             + (esInPair
                 ? ". A non-floating extended editing sign control symbol (a character-1 written with the FOR phrase) "
                   + "\"has the same precedence as the 'cs' symbol in the column and row of non-floating insertion "
                   + "symbols\" (§2023:13.18.40.6), so it may stand only where a fixed currency symbol may: first or "
                   + "second, or last or penultimate"
-                : "")
-            // The COBOL-85 chart is that table cell for cell save its one non-floating cs row and column, the leading
-            // ones, so the 85 message names its own clause too.
-            + (EditionInfo.Of(dialectLevel).Cite(
-                " (at COBOL-85 the chart of §1985:VI.5.9.6, whose fixed currency symbol is leftmost, preceded at most by "
-                  + "'+' or '-', §1985:VI.5.9.5 GR6)",
-                "")));
+                : ""));
         return false;
 
         bool IsFixedExtended(Sym s, int at) => char1Extended.Contains(s.Kind) && !isFloating(at);

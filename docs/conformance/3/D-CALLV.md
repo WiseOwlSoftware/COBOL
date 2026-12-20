@@ -1,7 +1,7 @@
 - **D-CALLV — the `--permissive` vendor spellings of a Format 1 CALL's USING phrase** (owner decision). §2023:14.9.4.2 Format 1 prints `[ BY REFERENCE ] { identifier-2 } …` and
   `BY CONTENT { identifier-2 } …` and nothing else (`cite.py --check 14.9.4.2 "Format 1 (Program)"` → OK); BY VALUE,
-  a literal or expression argument and OMITTED belong to Format 2, which the AS phrase selects. **Strict** refuses each
-  with COBOL0899, the standard's verdict. **`--permissive`** reports the same code as a warning, names the spelling, and
+  a literal or expression argument and OMITTED belong to Format 2, which a CALL selects by writing NESTED or a program-prototype-name. **Strict** refuses each
+  with COBOL9500, the standard's verdict. **`--permissive`** reports the same code as a warning, names the spelling, and
   binds it with the Format-2 meaning it spells, for exactly the spellings the CLAUDE.md rule-1 survey finds the
   vendors accept on a CALL naming no prototype: BY VALUE (the Value mode), a BY CONTENT literal or expression and a
   bare literal or expression (a detached BY CONTENT value) — GnuCOBOL accepts all five, IBM Enterprise COBOL and

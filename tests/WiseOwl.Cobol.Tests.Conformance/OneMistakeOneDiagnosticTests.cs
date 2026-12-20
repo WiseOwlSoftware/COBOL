@@ -1,0 +1,485 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Conformance;
+
+/// <summary>
+/// ONE MISTAKE, ONE DIAGNOSTIC — THE ONE ITS RULE NAMES. Each program below breaks exactly one rule, and the compile reports exactly
+/// one error, under the code of that rule, saying what the program wrote. The programs are the repros of the diagnostics-reference
+/// notes kb/Work PB7361-PB7369 and PB7460-PB7463; the expected code and rule are read from the clause each test cites.
+/// </summary>
+public sealed class OneMistakeOneDiagnosticTests
+{
+    /// <summary>The single error of <paramref name="source"/> at <paramref name="edition"/>: it carries <paramref name="code"/>.</summary>
+    private static string SingleError(string source, int edition, string code)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+        Assert.False(ok);
+        string error = Assert.Single(errors);
+        Assert.Contains(code, error, StringComparison.Ordinal);
+        return error;
+    }
+
+    // ── kb/Work PB7362: a refused declaration draws no second error at each later use ──────────────────────────
+
+    /// <summary>§2023:11.6.2.2 SR6 refuses a REPOSITORY function-prototype entry that names no function the compilation group or
+    /// the external repository defines (COBOL5962); the invocation of that function is its cascade, not a second mistake.</summary>
+    [Fact]
+    public void UndefinedRepositoryFunction_IsReportedOnce()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINPROG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       FUNCTION DOUBLE-IT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  AMOUNT          PIC 9(3) VALUE 21.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       DISPLAY FUNCTION DOUBLE-IT(AMOUNT)
+                       STOP RUN.
+                   END PROGRAM MAINPROG.
+            """;
+        SingleError(source, 2023, "COBOL5962");
+    }
+
+    /// <summary>A class whose REPOSITORY interface entry is refused (§2023:11.6.2.2 SR9) reports it once; its IMPLEMENTS clause
+    /// naming that interface is the cascade.</summary>
+    [Fact]
+    public void RefusedRepositoryInterface_IsNotReportedAgainAtImplements()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   INTERFACE-ID. SHAPE.
+                   PROCEDURE DIVISION.
+                   END INTERFACE SHAPE.
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. SQUARE INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                       IMPLEMENTS SHAPE.
+                   PROCEDURE DIVISION.
+                   END OBJECT.
+                   END CLASS SQUARE.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
+        Assert.False(ok);
+        Assert.Single(errors);
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL0826", StringComparison.Ordinal));
+    }
+
+    /// <summary>USE AFTER EXCEPTION OBJECT naming a class the REPOSITORY refused (§2023:11.6.2.2 SR6) draws the refusal alone.</summary>
+    [Fact]
+    public void RefusedRepositoryClass_IsNotReportedAgainAtUseExceptionObject()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINPROG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS ORDER-ERROR.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   ERR-SECTION SECTION.
+                       USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+                   ERR-PARAGRAPH.
+                       DISPLAY "ERROR".
+                   END DECLARATIVES.
+                   MAIN-SECTION SECTION.
+                   MAIN-PARAGRAPH.
+                       STOP RUN.
+                   END PROGRAM MAINPROG.
+            """;
+        SingleError(source, 2023, "COBOL5962");
+    }
+
+    /// <summary>§2023:13.10.3 SR3 refuses a figurative constant other than ZERO as literal-1 of a constant entry (COBOL1547); the
+    /// VALUE clause naming the constant is its cascade.</summary>
+    [Fact]
+    public void RefusedConstantEntry_IsNotReportedAgainAtItsReference()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. CONSTX.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  FILL-CHAR CONSTANT AS SPACE.
+                   01  TITLE-LINE PIC X(5) VALUE FILL-CHAR.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       DISPLAY TITLE-LINE
+                       STOP RUN.
+            """;
+        SingleError(source, 2023, "COBOL1547");
+    }
+
+    /// <summary>§2023:13.18.49.3 SR7 refuses a SAME AS naming a subordinate group (COBOL1556); the subject then declares none of
+    /// the subordinates the clause would have copied, so `CITY OF SHIP-ADDRESS` is the cascade, not an undefined reference.</summary>
+    [Fact]
+    public void RefusedSameAs_IsNotReportedAgainAtAQualifiedReference()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SAMEX.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  BILL-ADDRESS.
+                       05  CITY-BLOCK.
+                           10  CITY PIC X(10).
+                   01  SHIP-ADDRESS SAME AS CITY-BLOCK OF BILL-ADDRESS.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       MOVE "X" TO CITY OF SHIP-ADDRESS
+                       STOP RUN.
+            """;
+        SingleError(source, 2023, "COBOL1556");
+    }
+
+    // ── kb/Work PB7363: the exception-name window is asked only where the EC model exists ───────────────────────
+
+    /// <summary>COBOL-85 has no exception condition model: USE AFTER EXCEPTION CONDITION is the construct the edition lacks
+    /// (COBOL0877 through its row), and its exception-name is not also "introduced in a later edition" (COBOL0878).</summary>
+    [Fact]
+    public void UseAfterExceptionCondition_At85_IsTheConstructGateAlone()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. USECOND.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  QUANTITY        PIC 9 VALUE 9.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   SIZE-HANDLER SECTION.
+                       USE AFTER EXCEPTION CONDITION EC-SIZE-OVERFLOW.
+                   SIZE-PARAGRAPH.
+                       DISPLAY "SIZE ERROR HANDLED".
+                   END DECLARATIVES.
+                   MAIN-SECTION SECTION.
+                   MAIN-PARAGRAPH.
+                       ADD 1 TO QUANTITY
+                       STOP RUN.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
+        Assert.False(ok);
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL0878", StringComparison.Ordinal));
+    }
+
+    // ── kb/Work PB7364: a function definition with no RETURNING ────────────────────────────────────────────────
+
+    /// <summary>§2023:14.2.2 SR3: "The RETURNING phrase shall be specified for a function definition." Reported once, at the
+    /// FUNCTION-ID (COBOL1507); the invocation of the function is not also the internal-error net COBOL2362.</summary>
+    [Fact]
+    public void FunctionWithoutReturning_IsReportedOnceAtItsDefinition()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   FUNCTION-ID. SHOW-IT.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01  N-IN            PIC 9(3).
+                   PROCEDURE DIVISION USING N-IN.
+                   MAIN-PARAGRAPH.
+                       DISPLAY N-IN
+                       GOBACK.
+                   END FUNCTION SHOW-IT.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINPROG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       FUNCTION SHOW-IT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  AMOUNT          PIC 9(3) VALUE 21.
+                   01  RESULT          PIC 9(3).
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       MOVE FUNCTION SHOW-IT(AMOUNT) TO RESULT
+                       STOP RUN.
+                   END PROGRAM MAINPROG.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Contains(edition == 2002 ? "§2002:14.1.2 SR3" : edition == 2014 ? "§2014:14.2.2 SR3" : "§2023:14.2.2 SR3",
+                SingleError(source, edition, "COBOL1507"), StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7361: the parser's own hint codes ────────────────────────────────────────────────────────────
+
+    /// <summary>Every OCCURS format that has both prints the KEY phrases before INDEXED BY (§1985:VI.5.8.2, §2023:13.18.38.2):
+    /// a KEY phrase after INDEXED BY is reported as that, under COBOL0100, at every edition.</summary>
+    [Theory]
+    [InlineData(85, "§1985:VI.5.8.2")]
+    [InlineData(2002, "§2002:13.16.36.1")]
+    [InlineData(2014, "§2014:13.18.38.1")]
+    [InlineData(2023, "§2023:13.18.38.2")]
+    public void OccursKeyAfterIndexedBy_IsCobol0100(int edition, string rule)
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. KEYPOS.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  PRICE-TABLE.
+                       05  PRICE-ENTRY OCCURS 3 TIMES
+                               INDEXED BY PX
+                               ASCENDING KEY IS PRICE-CODE.
+                           10  PRICE-CODE  PIC 9(3).
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       STOP RUN.
+            """;
+        string error = SingleError(source, edition, "COBOL0100");
+        Assert.Contains("ASCENDING KEY is out of place", error, StringComparison.Ordinal);
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("is not a clause of the data description entry", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>BY is an optional word of `[ INDEXED BY { index-name-1 } … ]` (§1985:VI.5.8.2, §2023:13.18.38.2): `INDEXED PX` is
+    /// legal, and what `INDEXED.` and `INDEXED BY.` lack is index-name-1.</summary>
+    [Theory]
+    [InlineData("INDEXED.")]
+    [InlineData("INDEXED BY.")]
+    public void IndexedWithNoIndexName_NamesTheIndexName(string phrase)
+    {
+        string source = $$"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. NOINDEX.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  T.
+                       05  E PIC X OCCURS 3 {{phrase}}
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       STOP RUN.
+            """;
+        string error = SingleError(source, 85, "COBOL0310");
+        Assert.Contains("at least one index-name", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("Missing BY", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>The spelling `INDEXED PX` (BY omitted) is the phrase itself, so the program compiles.</summary>
+    [Fact]
+    public void IndexedWithoutBy_IsAccepted()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. NOBY.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  T.
+                       05  E PIC X OCCURS 3 INDEXED PX.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       SET PX TO 1
+                       STOP RUN.
+            """;
+        Assert.True(EditionHarness.Compile(source, 85).Ok);
+    }
+
+    /// <summary>A missing TO in MOVE is named by what the parse admits there: "expected TO" (COBOL5506), never a bare COBOL0001.</summary>
+    [Fact]
+    public void MoveWithoutTo_NamesTo()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. NOTO.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  GREETING PIC X(5).
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       MOVE "HELLO" GREETING
+                       STOP RUN.
+            """;
+        Assert.Contains("expected TO", SingleError(source, 85, "COBOL5506"), StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7366: a broken CALL or report-writer rule is no "not implemented" ─────────────────────────────
+
+    /// <summary>§2023:14.9.4.2: a literal BY CONTENT argument is a program-prototype-format operand (Format 2; Format 3 of
+    /// §2002:14.8.4.1), and a CALL selects that format by NESTED or a program-prototype-name — never the AS phrase alone.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:14.8.4.1 Format 3")]
+    [InlineData(2014, "§2014:14.9.4.1 Format 3")]
+    [InlineData(2023, "§2023:14.9.4.2 Format 2")]
+    public void CallByContentLiteral_WithNoPrototype_IsItsOwnRule(int edition, string rule)
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINPROG.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       CALL "SHOWNUM" USING BY CONTENT 5
+                       STOP RUN.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SHOWNUM.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01  NUM-IN          PIC 9.
+                   PROCEDURE DIVISION USING NUM-IN.
+                   SHOW-PARAGRAPH.
+                       DISPLAY NUM-IN
+                       GOBACK.
+                   END PROGRAM SHOWNUM.
+                   END PROGRAM MAINPROG.
+            """;
+        string error = SingleError(source, edition, "COBOL9500");
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.Contains("NESTED or a program-prototype-name", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("COBOL0899", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>§1985:XIII.4.3.3 SR1 (§2023:14.9.16.3 SR1): GENERATE data-name-1 names a DETAIL report group. A REPORT HEADING
+    /// group there is that rule's violation, COBOL9507.</summary>
+    [Theory]
+    [InlineData(85, "§1985:XIII.4.3.3 SR1")]
+    [InlineData(2023, "§2023:14.9.16.3 SR1")]
+    public void GenerateOfAHeadingGroup_IsItsOwnRule(int edition, string rule)
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. RW.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT PRINT-FILE ASSIGN TO "RW.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  PRINT-FILE REPORT IS SALES-REPORT.
+                   REPORT SECTION.
+                   RD  SALES-REPORT.
+                   01  REPORT-TITLE TYPE IS REPORT HEADING.
+                       05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "TITLE".
+                   01  DETAIL-LINE TYPE IS DETAIL.
+                       05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "LINE ".
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       OPEN OUTPUT PRINT-FILE
+                       INITIATE SALES-REPORT
+                       GENERATE REPORT-TITLE
+                       TERMINATE SALES-REPORT
+                       CLOSE PRINT-FILE
+                       STOP RUN.
+            """;
+        Assert.Contains(rule, SingleError(source, edition, "COBOL9507"), StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7367: USE FOR DEBUGGING ON the DEBUG-ITEM register ───────────────────────────────────────────
+
+    /// <summary>DEBUG-ITEM is identifier-1 of §1985:XV.3.2.2 (§1985:XV.3.2.4 GR10 describes it), so the operand is legal; it is
+    /// never a trigger (§1985:XV.3.2.3 SR11 confines its references to a debugging section, and GR1 says no statement in a debugging
+    /// section causes one). The program compiles and runs without entering the debugging section.</summary>
+    [Theory]
+    [InlineData("DEBUG-ITEM")]
+    [InlineData("DEBUG-NAME")]
+    public void UseForDebuggingOnTheDebugRegister_IsLegalAndNeverATrigger(string register)
+    {
+        string source = $$"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. DBGREG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   DEBUG-SECTION SECTION.
+                       USE FOR DEBUGGING ON {{register}}.
+                   DEBUG-PARAGRAPH.
+                       DISPLAY DEBUG-NAME.
+                   END DECLARATIVES.
+                   MAIN-SECTION SECTION.
+                   MAIN-PARAGRAPH.
+                       DISPLAY "X"
+                       STOP RUN.
+            """;
+        var (ok, stdout, detail) = EditionHarness.CompileAndRun(source, 85);
+        Assert.True(ok, detail);
+        Assert.Equal("X", stdout.Trim());
+    }
+
+    // ── kb/Work PB7368: a numeric literal as a concatenation operand ───────────────────────────────────────────
+
+    /// <summary>§2023:8.8.3.2 SR1: "Both operands shall be of the same class, either alphanumeric, boolean, or national". A numeric
+    /// literal operand is that rule's violation (COBOL1540), not a stray token.</summary>
+    [Fact]
+    public void NumericConcatenationOperand_IsConcatClassMismatch()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. CATNUM.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  LABEL-TEXT      PIC X(8) VALUE "ITEM " & 12.
+                   PROCEDURE DIVISION.
+                   MAIN-PARAGRAPH.
+                       DISPLAY LABEL-TEXT
+                       STOP RUN.
+            """;
+        string error = SingleError(source, 2023, "COBOL1540");
+        Assert.Contains("numeric literal 12", error, StringComparison.Ordinal);
+        Assert.Contains("§2023:8.8.3.2 SR1", error, StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7369: GLOBAL in the exception-name and exception-object formats of USE ───────────────────────
+
+    /// <summary>§2023:14.9.49.2 prints [GLOBAL] in Format 1 (file-exception) and Format 2 (reporting) only. GLOBAL before the
+    /// exception-name format is the fault, and the error stands at GLOBAL, not at CONDITION.</summary>
+    [Fact]
+    public void UseGlobalAfterExceptionCondition_RefusesGlobal()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. USEGLB.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  QUANTITY        PIC 9 VALUE 9.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   SIZE-HANDLER SECTION.
+                       USE GLOBAL AFTER EXCEPTION CONDITION EC-SIZE-OVERFLOW.
+                   SIZE-PARAGRAPH.
+                       DISPLAY "SIZE ERROR HANDLED".
+                   END DECLARATIVES.
+                   MAIN-SECTION SECTION.
+                   MAIN-PARAGRAPH.
+                       ADD 1 TO QUANTITY
+                       STOP RUN.
+            """;
+        string error = SingleError(source, 2023, "COBOL2269");
+        Assert.Contains("(9,16)", error, StringComparison.Ordinal);
+        Assert.Contains("GLOBAL phrase", error, StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7460, PB7421: the message names the usage the program declared ────────────────────────────────
+
+    /// <summary>§2023:13.18.60.3 SR3: BINARY, COMPUTATIONAL and PACKED-DECIMAL take a numeric PICTURE only. The message names the
+    /// usage the entry declares: COMPUTATIONAL for COMPUTATIONAL and for its abbreviation COMP (SR6), never its BINARY
+    /// representation.</summary>
+    [Theory]
+    [InlineData("COMPUTATIONAL", "COMPUTATIONAL")]
+    [InlineData("COMP", "COMPUTATIONAL")]
+    [InlineData("BINARY", "BINARY")]
+    public void UsageNumericOnAlphanumericPicture_NamesTheDeclaredUsage(string usage, string named)
+    {
+        string source = $$"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. U1.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  A PIC XX {{usage}}.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        Assert.Contains($"USAGE {named} requires a PICTURE", SingleError(source, 2023, "COBOL0881"), StringComparison.Ordinal);
+    }
+}

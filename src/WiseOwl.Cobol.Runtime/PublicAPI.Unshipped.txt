@@ -1267,6 +1267,7 @@ WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.Binary = 1 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.BinaryChar = 22 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.BinaryDouble = 25 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
+WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.Computational = 26 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.BinaryLong = 24 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.BinaryShort = 23 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.Bit = 9 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
@@ -1347,7 +1348,7 @@ const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" ->
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 5 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 6 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
@@ -1946,3 +1947,4 @@ WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode(bool agree, bool byReference) ->
 static WiseOwl.Cobol.Runtime.CobolVarGroup.Join(WiseOwl.Cobol.Runtime.VarComponent[]![]! runs) -> WiseOwl.Cobol.Runtime.VarComponent[]!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.BaseConvertDigitViolation(string! value, long fromBase) -> string?
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! source) -> string?
+const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int

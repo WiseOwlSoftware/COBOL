@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N',
 /// literal-1, literal-2, and literal-3 shall be national literals. Otherwise, literal1, literal-2, and literal-3
 /// shall be alphanumeric literals." The decoded TEXT alone would leave neither half of that
-/// sentence askable, so both would go unenforced — `PIC NNTNN EDITING "T" IS ":"` and
-/// `PIC XXTXX EDITING "T" IS N":"` would both bind silently.</para>
+/// sentence askable, so both would go unenforced — `PIC NNTNN EDITING T IS ":"` and
+/// `PIC XXTXX EDITING T IS N":"` would both bind silently.</para>
 /// <para>A literal position admits more than a written literal: a constant-name (§2023:13.10.3 SR2)
 /// and a symbolic-character arrive here AS the literal they stand for, and a keyword figurative constant
 /// (§2023:8.3.3.6.3 SR1) arrives as <see cref="EditLiteralClass.Figurative"/> — ONE character (§2023:8.3.3.6.4 GR3b)
@@ -296,7 +296,7 @@ public static class PictureAnalyzer
         // row — "'N' may be combined only with the insertion symbols B 0 /" — which the 24×24 matrix already
         // answers (row N admits only the 'B 0 /' and 'N' columns; row '1' only the '1' column; and only those
         // same rows admit their columns). A copy would spell a SET as a literal list and leave out the declared
-        // EDITING character-1, so GR10's character-1 leg — `PIC NNTNN EDITING "T" IS N":"` — would be refused as an
+        // EDITING character-1, so GR10's character-1 leg — `PIC NNTNN EDITING T IS N":"` — would be refused as an
         // invalid PICTURE. The matrix is transparent to character-1 by design (its own note says why), so routing
         // the question here is what makes the legal shape legal. N-with-1 is the blank cell at (row N, column 1)
         // and the walk names the offending pair better than a hand-written message would; a guard on it would also
@@ -376,7 +376,7 @@ public static class PictureAnalyzer
                     Length: CharacterPositions(runs), Digits: 0, Scale: 0, Signed: false);
             }
             // REACHABLE, and the citation is the one that governs: §2023:13.18.40.4 GR8 admits ONLY the symbol '1',
-            // while Table 10 is transparent to a declared EDITING character-1 — so `PIC 11T EDITING "T" IS ":"`
+            // while Table 10 is transparent to a declared EDITING character-1 — so `PIC 11T EDITING T IS ":"`
             // passes the matrix and still defines no category. There is no boolean-edited category (Table 7 gives
             // category boolean "None").
             edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR8: to define "
@@ -675,7 +675,7 @@ public static class PictureAnalyzer
         // image). Without the screen a `PIC XX COMP` bound as category Alphanumeric with the
         // numeric usage DROPPED. The picture-LESS BINARY-CHAR/-SHORT/-LONG/-DOUBLE usages take no PICTURE at all
         // — that is §2023:13.16.3 SR8, screened in DataBinder against UsageFamilies.IsPictureless.
-        if (usage is Usage.Binary or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
+        if (usage is Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
         {
             // ⛔ UsageFamilies.UsageWord is THE spelling table (it has the drift test) — a three-member copy here would render
             // the C# enum name in its default arm.
@@ -756,7 +756,7 @@ public static class PictureAnalyzer
     /// <para>Annex D.24 states the arithmetic for the floating case outright: <c>PIC LLLL9,88 EDITING "L" FOR
     /// NEGATIVE IS "DEBIT "</c> "would result in an item size of 13 characters: 6 for the first 'L', 3 for the
     /// next three, and 4 for the numbers". A bare occurrence count would give
-    /// <c>PIC NNTNN EDITING "T" IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
+    /// <c>PIC NNTNN EDITING T IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
     private static int EditingPositions(string expanded, IReadOnlyList<CobolEdit.EditRule>? rules)
     {
         // Every rule here is ONE kind: a letter holding both a floating string and a fixed occurrence has been
@@ -1121,8 +1121,8 @@ public static class PictureAnalyzer
             // same walk, because they are one rule: a national subject (USAGE IS NATIONAL, or an 'N' in
             // character-string-1) takes NATIONAL literals and every other subject takes ALPHANUMERIC ones. Both
             // halves were unenforced while national-edited could not be defined at all: the
-            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING "T"
-            // IS ":"` and `PIC XXTXX EDITING "T" IS N":"` each bound silently.
+            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING T
+            // IS ":"` and `PIC XXTXX EDITING T IS N":"` each bound silently.
             // A figurative operand takes the subject's class here (§2023:8.3.3.6.4 GR1), before either sentence is asked.
             EditLiteral? simpleLit = ph.Simple?.InContext(nationalSubject);
             EditLiteral? negLitSpec = ph.Neg?.InContext(nationalSubject);
@@ -1268,7 +1268,9 @@ public static class PictureAnalyzer
         switch (keyword?.ToUpperInvariant().Replace("COMPUTATIONAL", "COMP"))
         {
             case null or "DISPLAY": return Usage.Display;
-            case "COMP" or "COMP-4" or "BINARY": return Usage.Binary;
+            // COMPUTATIONAL (COMP, §2023:13.18.60.3 SR6) is its own usage; BINARY and the vendor COMP-4 are BINARY.
+            case "COMP": return Usage.Computational;
+            case "COMP-4" or "BINARY": return Usage.Binary;
             case "COMP-3" or "PACKED-DECIMAL": return Usage.Packed;
             case "COMP-5": return Usage.Comp5;
             case "COMP-1": return Usage.Float;
