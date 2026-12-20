@@ -47,7 +47,9 @@
       *>        N(3) is an alphanumeric GROUP (13.18.29.4 GR3, no GROUP-USAGE) so r3 -> 6 6; an elementary
       *>        national type -> r2's 3 national positions and 6 bytes; a boolean USAGE BIT type -> r1's 5 boolean
       *>        positions and ceil(5/8) = 1 byte; X(7) -> 7 7. r4a: a type declaration with an ODO subordinate
-      *>        takes "the rules of the OCCURS clause for a receiving data item" (GR8b - the maximum): 2 + 5x3 = 17.
+      *>        takes "the rules of the OCCURS clause for a receiving data item" (13.18.38.4 GR8). TODO's
+      *>        data-name-1, NN, is OUTSIDE the declaration, so GR8a applies: the current extent for a receiving
+      *>        item too, NN = 3 -> 2 + 3x3 = 11 (kb/Work PB7277; GR8b's maximum is only for data-name-1 inside).
       *> BIT:   15.50.4 r1 - an elementary boolean item's length is in BOOLEAN positions: PIC 1(12) USAGE BIT
       *>        -> 12 (BYTE-LENGTH 2), a DISPLAY boolean PIC 1(4) -> 4 4, the boolean literal B"10110" -> 5.
       *> PHYS:  15.14.2's optional PHYSICAL keyword (FMT-15.14.2) is accepted on BYTE-LENGTH as on LENGTH; under
