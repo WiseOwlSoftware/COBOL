@@ -197,7 +197,7 @@ Each entry below restates one of the standard's definitions in plain words and n
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **43** (Annex A.3, processor-dependent): Claimed — on BOTH organizations the item names, from COBOL-2002 on
 - **D-85-ADVANCING-ZERO** (determination): the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85

@@ -41,7 +41,7 @@ count in the size of the logical record ([§1985:XIII.3.6.4 GR2](../../../../sta
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 

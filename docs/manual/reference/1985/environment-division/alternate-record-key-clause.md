@@ -65,7 +65,7 @@ same DUPLICATES phrase ([§1985:IX.2.5.4 GR5](../../../../standard/1985/section-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
 - **DRV-1985-GR-III.2-p8** (signed derivation): definitional

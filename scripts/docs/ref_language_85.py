@@ -669,7 +669,7 @@ def specifics_text(page: Page, root: Path) -> str:
     direct = [e for e in entries if e[3]]
     later = [e for e in entries if not e[3]]
     if direct:
-        out += ["The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for "
+        out += ["The conformance statement records these entries for "
                 "this entry's COBOL-85 rules:", "", *listed(direct), ""]
     if later:
         out += ["These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` "

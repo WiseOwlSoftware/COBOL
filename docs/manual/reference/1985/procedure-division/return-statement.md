@@ -80,7 +80,7 @@ and just before the move. The record is then available both in the record area a
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-SORT-RELEASE-RETURN-RANGE-85** (determination): where a RELEASE or RETURN may stand at COBOL-85
 

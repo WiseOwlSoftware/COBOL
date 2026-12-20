@@ -60,7 +60,7 @@ data description for data-name-1, at the same position within the record ([§198
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
 - **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described

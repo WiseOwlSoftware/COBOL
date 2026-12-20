@@ -116,7 +116,7 @@ large enough for what the rules put in it ([§1985:XV.3.2.4 GR15](../../../../st
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-DEBUG-COMMENT** (determination): a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs

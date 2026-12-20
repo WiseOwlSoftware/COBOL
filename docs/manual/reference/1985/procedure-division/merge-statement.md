@@ -136,7 +136,7 @@ segment, the independent segment must be the one that holds the MERGE statement 
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-DEBUG-COMMENT** (determination): a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one
 - **D-SKE** (determination): a SORT/MERGE key whose length varies, at every edition ([§2023:14.9.40.3 SR6d](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr6), [§2023:14.9.24.3 SR4d](../../../../standard/2023/clause-14-9-24/#14-9-24-3-sr4))

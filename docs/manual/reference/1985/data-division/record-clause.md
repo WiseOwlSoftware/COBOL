@@ -110,7 +110,7 @@ must be the same length ([§1985:VII.3.8.4 GR2](../../../../standard/1985/sectio
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **43** (Annex A.3, processor-dependent): Claimed — on BOTH organizations the item names, from COBOL-2002 on
 - **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described

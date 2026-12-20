@@ -62,7 +62,7 @@ Sequential I-O module, and it is an obsolete element ([§1985:XI.3.2.4 GR1](../.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-147** (Annex A.1, implementor-defined): RECORD clause — the implicit RECORD clause when no RECORD clause is specified
 <!-- /generated:specifics -->

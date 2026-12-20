@@ -93,7 +93,7 @@ MOVE aligns it.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
 - **DOC-A.1-5** (Annex A.1, implementor-defined): ACCEPT statement — size of data transfer

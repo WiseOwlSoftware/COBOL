@@ -22,7 +22,7 @@ restrictions and mechanisms for each supported language product. This page is th
   and the RETURNING item. Each run unit's EXTERNAL items are its own, and COBOL storage is invisible to the host.
 
 These are the determinations for Annex A.1 items 13, 15, 141 and 167 in the conformance statement
-(`docs/CONFORMANCE.md`, section 7).
+(section 7).
 
 ## Calling a WiseOwl COBOL program from .NET
 

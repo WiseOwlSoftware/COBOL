@@ -74,7 +74,7 @@ does not apply, the operating system ignores the vertical positioning, whether s
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-VI.6.10.4-10** (signed derivation): unpopulatable-antecedent
 

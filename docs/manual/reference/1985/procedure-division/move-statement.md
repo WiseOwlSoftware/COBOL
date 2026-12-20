@@ -122,7 +122,7 @@ which items are selected. The result is the same as one MOVE statement for each 
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-SPACE-CLASS** (determination): the class of the figurative constant SPACE outside MOVE at COBOL-85
 - **D-CORR85** (determination): when a CORRESPONDING statement's group-operand subscripts are evaluated

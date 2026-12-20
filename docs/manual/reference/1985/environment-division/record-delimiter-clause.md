@@ -62,7 +62,7 @@ same specification ([§1985:VII.2.8.4 GR6](../../../../standard/1985/section-vii
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **26** (Annex A.3, processor-dependent): Not claimed — the STANDARD-1 phrase only; the clause's other arm is provided (§7, item 150)
 - **D-REVERSED-LINE-DELIMITED-85** (determination): COBOL-85 OPEN ... REVERSED of a sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10))

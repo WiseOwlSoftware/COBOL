@@ -8,7 +8,7 @@ sidebar:
 ISO/IEC 1989:2023 section 8.13 defines the external repository: the information a compilation needs to activate
 programs, functions and methods compiled elsewhere and to check that a call conforms to them. Section 12.3.8 lets a
 REPOSITORY paragraph name such a unit. This page describes how WiseOwl COBOL keeps that information and finds it
-(Annex A.1 item 66, docs/CONFORMANCE.md DOC-A.1-66).
+(Annex A.1 item 66, the conformance statement's DOC-A.1-66).
 
 ## The repository is the compiled assembly
 
@@ -91,4 +91,4 @@ ahead of every other unit, or compile it apart.
 A REPOSITORY `FUNCTION F` entry is satisfied, in order, by the function externalized `F` in the group, then in the
 repository, then by the function whose user-function-name is `F` (a definition `FUNCTION-ID. F AS "G"`), in the group
 and then in the repository. When the externalized name selects one function and a different function carries the
-word, the externalized name is used and COBOL2969 names both (docs/CONFORMANCE.md D-R3).
+word, the externalized name is used and COBOL2969 names both (the conformance statement's D-R3).
