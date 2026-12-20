@@ -180,7 +180,7 @@ COPIED: SHARED AREA
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): This CALL argument belongs to a different CALL format.
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 <!-- /generated:diagnostics -->
 

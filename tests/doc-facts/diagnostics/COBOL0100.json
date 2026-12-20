@@ -5,7 +5,7 @@
       "source": "parser",
       "id": "COBOL0100",
       "severity": "error",
-      "title": "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2)."
+      "title": "{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1})."
     }
   ]
 }

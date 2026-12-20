@@ -268,9 +268,10 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.34-LINAGE/pb524_linage_operand_shapes`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-SR-VII_3_7_3-2`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf10_07`

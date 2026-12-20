@@ -258,7 +258,6 @@ SECOND
 
 <!-- generated:diagnostics -->
 - [COBOL0851](../../../../reference/diagnostics/cobol0851/) (error): The data-name-1 of an OCCURS DEPENDING ON phrase names no data item that the reference uniquely identifies: it is not…
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): This CALL argument belongs to a different CALL format.
 - [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
@@ -266,7 +265,6 @@ SECOND
 - [COBOL2127](../../../../reference/diagnostics/cobol2127/) (error): The OF/IN qualifiers written on a reference to a dynamic-capacity table's CAPACITY register do not name its context.
 - [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
-- [COBOL2364](../../../../reference/diagnostics/cobol2364/) (error): A statement references a name whose declaration the compiler refused — a REDEFINES entry its syntax rules reject (Tier…
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
 - [COBOL3317](../../../../reference/diagnostics/cobol3317/) (error): A condition-name is written with a reference modifier.
@@ -274,6 +272,7 @@ SECOND
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more…
 - [COBOL6862](../../../../reference/diagnostics/cobol6862/) (error): A data-name that an entry's GLOBAL clause makes a global name is also the name of another data item described in the…
 - [COBOL7282](../../../../reference/diagnostics/cobol7282/) (error): A data-name is the name of an external record and also the name of another external data item.
+- [COBOL9502](../../../../reference/diagnostics/cobol9502/) (error): A CONTROL operand does not resolve to a data item.
 <!-- /generated:diagnostics -->
 
 ## Proven by

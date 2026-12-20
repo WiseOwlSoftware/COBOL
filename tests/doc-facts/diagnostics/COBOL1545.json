@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "concat-result-too-long",
       "severity": "error",
-      "title": "The value resulting from concatenation shall be at most 8,191 character positions (alphanumeric, boolean, or national); 160 below COBOL-2014, the bound a literal itself has there (kb/Work PB1615).",
+      "title": "The value resulting from concatenation shall be at most 8,191 character positions (alphanumeric, boolean, or national); 160 below COBOL-2014, the bound a literal itself has there.",
       "rule": "ISO §2023:8.8.3.2 SR2–SR4",
       "no1985Rule": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
     }

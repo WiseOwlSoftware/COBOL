@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "ISO §2023:13.18.63.3 syntax rule 23: \"If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO phrase is specified in the same entry or in any superordinate entry, the values of subscript-1 and subscript-2 corresponding to all levels higher than that of the OCCURS clause, if applicable, shall be equal\"",
       "rule": "ISO §2023:13.18.63.3 SR23",
-      "no1985Rule": "The OCCURS DYNAMIC clause and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002, kb/Work PB4950)."
+      "no1985Rule": "The OCCURS DYNAMIC clause and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002)."
     }
   ]
 }

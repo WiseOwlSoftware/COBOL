@@ -141,7 +141,7 @@ SECOND NOTE
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/1985-FMT-VII_3_3_2`
@@ -150,4 +150,5 @@ SECOND NOTE
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f17_03`
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01`
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/pb5300-external-block-contains-differ`
+- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/pb7375-block-contains-inverted-85`
 <!-- /generated:proven-by -->

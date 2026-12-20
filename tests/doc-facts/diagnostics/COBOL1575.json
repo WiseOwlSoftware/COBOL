@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "external-relative-key-consistency",
       "severity": "error",
-      "title": "At COBOL-2023, for an external relative file all corresponding file control entries in the run unit shall specify the RELATIVE KEY clause naming the same corresponding external data item (ISO §2023:12.4.5.3 GR1(h); §2023:14.8.4.2; Annex E.2 item 24) — a corresponding SELECT omitting RELATIVE KEY, or naming a non-external / different external item, is rejected. Below 2023 the requirement did not exist.",
-      "rule": "ISO §2023:12.4.5.3 GR1(h) / §2023:14.8.4.2 / Annex E.2 item 24 (VCR row 31)",
+      "title": "For an external relative file all corresponding file control entries in the run unit shall specify the RELATIVE KEY clause naming the same corresponding external data item (ISO §2023:12.4.5.3 GR1(h); §2023:14.8.4.2; Annex E.2 item 24) — a corresponding SELECT omitting RELATIVE KEY, or naming a non-external / different external item, is rejected. Every edition states the rule: §1985:VIII.2.4.4 GR8, §2002:12.3.4.3 GR1i and §2014:12.4.4.3 GR1h.",
+      "rule": "ISO §2023:12.4.5.3 GR1(h) / §2023:14.8.4.2 / Annex E.2 item 24",
       "rule1985": "§1985:VIII.2.4.4 GR8"
     }
   ]

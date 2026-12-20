@@ -244,7 +244,7 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-FMT-VII_3_8_2`
@@ -277,6 +277,7 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7031_record_varying_sizes_85`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7375-record-contains-inverted-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/w85_l1c23_record_format3_variable`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`

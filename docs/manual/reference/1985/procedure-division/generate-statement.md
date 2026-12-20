@@ -196,8 +196,9 @@ GRAND  750
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): This CALL argument belongs to a different CALL format.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
+- [COBOL9506](../../../../reference/diagnostics/cobol9506/) (error): GENERATE report-name requires a CONTROL clause in the report description.
+- [COBOL9507](../../../../reference/diagnostics/cobol9507/) (error): GENERATE names a report group that is not a DETAIL group.
 <!-- /generated:diagnostics -->
 
 ## Proven by

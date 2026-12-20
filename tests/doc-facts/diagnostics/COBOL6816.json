@@ -6,7 +6,7 @@
       "id": "open-multiple-file-reel-not-sequential",
       "severity": "error",
       "title": "An OPEN statement references a file on a multiple file reel, and a file of that reel is not a sequential file. X3.23-1985 OPEN general rule 20: \"Whenever a set of files resides on a multiple file reel, and one of this set of files is referenced in an OPEN statement, the following rules apply: ... d. Each of the files must be a sequential file.\" The set is what the MULTIPLE FILE TAPE clause names; a relative or indexed file in it breaks the rule at every OPEN of any file of the set.",
-      "rule": "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20; VCR Table 7 row 7.6)"
+      "rule": "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20)"
     }
   ]
 }

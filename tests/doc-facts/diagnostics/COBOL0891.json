@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "currency-symbol-rule",
       "severity": "error",
-      "title": "A currency symbol is invalid or is bound twice. §2023:12.3.7.3 SR21: \"No two CURRENCY SIGN clauses within a single source unit shall specify equivalent currency symbols unless they specify identical currency strings.\"; SR27 limits literal-8 to characters other than the digits, the picture letters, the space and the excluded punctuation.",
-      "rule": "ISO §2023:12.3.7.3 SR21, SR27",
+      "title": "A currency symbol is a character that is excluded as a currency symbol, or is bound twice. The currency symbol, literal-7 without the PICTURE SYMBOL phrase (§2023:12.3.7.3 SR22) or literal-8 with it (SR27), shall not be a digit, one of the letters A, B, C, D, E, N, P, R, S, V, X, Z (or its lowercase form), the space, or one of the characters + - , . * / ; ( ) \" =. SR21: \"No two CURRENCY SIGN clauses within a single source unit shall specify equivalent currency symbols unless they specify identical currency strings.\" At COBOL-2002 no two clauses may give the same literal-8 (§2002:12.2.6.2 SR22).",
+      "rule": "ISO §2023:12.3.7.3 SR21, SR22, SR27",
       "rule1985": "§1985:VI.4.5.4 GR11"
     }
   ]

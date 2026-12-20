@@ -379,7 +379,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
+82 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
@@ -408,6 +408,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.4@1985-PROCEDURE-DIVISION-IN-THE-INDEXED-I/1985-SR-IX_4_1-p1`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_1-p1`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_4-p1`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-3`

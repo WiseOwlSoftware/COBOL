@@ -108,6 +108,7 @@ followed by a separator period ([§1985:IV.7.5 p1](../../../../standard/1985/sec
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
+- **comment-line-before-identification-header** (nonstandard extension): a comment line written before the IDENTIFICATION DIVISION header, at --std 85 only: COBOL-85 lets a comment line "appear as any line in a source program after the Identification Division header and…
 - **DOC-A.1-117** (Annex A.1, implementor-defined): Listings — whether and when produced by the compiler, and the effect of logical conversion
 - **DRV-1985-GR-IV.7.4-p5** (signed derivation): definitional
 <!-- /generated:specifics -->
@@ -181,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
@@ -237,4 +238,5 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_area_a_and_area_b_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_level_indicators_area_a_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/w85_pb7024_reference_format`
+- `conformance-suite/wiseowl/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb7318-comment-line-before-identification-header`
 <!-- /generated:proven-by -->

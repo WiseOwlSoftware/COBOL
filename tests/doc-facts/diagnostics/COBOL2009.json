@@ -5,9 +5,9 @@
       "source": "catalog",
       "id": "file-clause-size-range",
       "severity": "error",
-      "title": "A file description clause states an ordered integer pair whose upper bound is not greater than its lower. ISO §2023:13.18.43.3 syntax rule 5 requires \"Integer-3 shall be greater than integer-2\" of the Format 2 (RECORD IS VARYING IN SIZE FROM integer-2 TO integer-3) clause, and syntax rule 9 requires \"Integer-5 shall be greater than integer-4\" of the Format 3 (RECORD CONTAINS integer-4 TO integer-5) clause; §2023:13.18.10.3 SR1 requires of BLOCK CONTAINS [integer-1 TO] integer-2 that \"If integer-1 is specified, integer-2 shall be greater than integer-1\" (kb/Work PB1217). Equal bounds break the rule as surely as inverted ones — the standard says GREATER, not \"greater than or equal\", and a fixed-size file is written in Format 1. Until kb/Work PB721 an inverted RECORD range compiled clean and the program learned about it only as an I-O status '44' from §2023:13.18.43.4 GR14 a) at run time, on the first WRITE.",
+      "title": "A file description clause states an ordered integer pair whose upper bound is not greater than its lower. ISO §2023:13.18.43.3 syntax rule 5 requires \"Integer-3 shall be greater than integer-2\" of the Format 2 (RECORD IS VARYING IN SIZE FROM integer-2 TO integer-3) clause, and syntax rule 9 requires \"Integer-5 shall be greater than integer-4\" of the Format 3 (RECORD CONTAINS integer-4 TO integer-5) clause; §2023:13.18.10.3 SR1 requires of BLOCK CONTAINS [integer-1 TO] integer-2 that \"If integer-1 is specified, integer-2 shall be greater than integer-1\". Equal bounds break the rule as surely as inverted ones — the standard says GREATER, not \"greater than or equal\", and a fixed-size file is written in Format 1. At --std 85 only the RECORD IS VARYING pair is ordered by a syntax rule (§1985:VII.3.8.3 SR3); the BLOCK CONTAINS pair and the format 3 RECORD CONTAINS pair are the minimum and the maximum by their general rules (§1985:VII.3.3.3 GR4, §1985:VII.3.8.4 GR14), so there an equal pair is legal and an inverted one is refused.",
       "rule": "ISO §2023:13.18.43.3 SR5 / SR9; §2023:13.18.10.3 SR1",
-      "rule1985": "§1985:VII.3.3.1 / §1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3"
+      "rule1985": "§1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3 / §1985:VII.3.8.4 GR14"
     }
   ]
 }

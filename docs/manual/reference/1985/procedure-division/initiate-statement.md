@@ -127,7 +127,6 @@ INITIATE AGAIN:  0000000001 0000000000
 
 <!-- generated:diagnostics -->
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
-- [COBOL2392](../../../../reference/diagnostics/cobol2392/) (error): A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a containing program, and…
 <!-- /generated:diagnostics -->
 
 ## Proven by

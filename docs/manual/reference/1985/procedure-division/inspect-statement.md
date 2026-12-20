@@ -367,7 +367,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
@@ -395,6 +395,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-9`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_f13_03`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-function-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-refmod-no-length-85`

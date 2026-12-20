@@ -6,7 +6,7 @@
       "id": "call-on-overflow-removed-2023",
       "severity": "error",
       "title": "CALL ON OVERFLOW",
-      "rule": "ISO 2023 Annex E.2 item 1c (removed 2023; use ON EXCEPTION); §1985:X.5.2.2 (CHANGED); §1985:X.5.2.4 GR3",
+      "rule": "ISO 2023 Annex E.2 item 1c (removed 2023; use ON EXCEPTION); §1985:X.5.2.2; §1985:X.5.2.4 GR3; archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 4; §2014:F.1 item 4)",
       "introducedIn": 85,
       "removedIn": 2023
     }

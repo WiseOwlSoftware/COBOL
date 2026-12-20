@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "ISO §2023:14.8.2.1: \"The number of arguments in the activating element shall be equal to the number of formal parameters in the activated element, with the exception of trailing formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the activated element and omitted from the list of arguments of the activating element.\" With AS NESTED the callee's header is known at compile time, so the mismatch is a diagnostic here rather than a run-time EC-PROGRAM-ARG-MISMATCH.",
       "rule": "ISO §2023:14.8.2.1",
-      "no1985Rule": "The site runs only when the callee's formals are known at bind time (AS NESTED, or a program-prototype through the REPOSITORY paragraph), both 2002 constructs gated at --std 85 (call-as-phrase-2002; program-prototype-names do not exist below 2002); 1985 states the count rule only as a general rule of execution, §1985:X.5.2.4 GR9 (\"the number of operands in each USING phrase must be identical\"), which this compile-time check does not enforce at 85."
+      "no1985Rule": "The check is made only when the callee's formal parameters are known at compile time (AS NESTED, or a program-prototype through the REPOSITORY paragraph), both 2002 constructs refused at --std 85 (call-as-phrase-2002; program-prototype-names do not exist below 2002); 1985 states the count rule only as a general rule of execution, §1985:X.5.2.4 GR9 (\"the number of operands in each USING phrase must be identical\"), which this compile-time check does not enforce at 85."
     }
   ]
 }
