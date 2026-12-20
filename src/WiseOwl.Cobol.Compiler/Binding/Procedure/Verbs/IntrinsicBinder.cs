@@ -985,13 +985,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool collateNat = ctx.Data.State.Configuration.NationalCollating is not null
             && (sig.Name is "CHAR-NATIONAL" || ((sig.Name is "ORD" || comparesStrings) && nationalArg));
 
-        // CHAR takes an INTEGER argument (§2023:15.15.3 AR1) — a national operand is a category violation; the
-        // national ordinal→character direction is FUNCTION CHAR-NATIONAL (§2023:15.16, implemented — the P10
-        // Step-11 EC-N wave). Rejected BY NAME at bind — never a wrong ordinal through the numeric channel.
-        if (sig.Name is "CHAR" && nationalArg)
-            ctx.Edition.Error(DiagnosticCatalog.CharFunctionArgumentNotInteger, "FUNCTION CHAR takes an integer operand (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.15.3 AR1") + ") — "
-                + "FUNCTION CHAR-NATIONAL (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.16") + ") is the national program-collating-sequence form");
-
         // DISPLAY-OF / NATIONAL-OF (§2023:15.26.3 / §2023:15.66.3) — the argument class/category rules of the sanctioned
         // national↔alphanumeric repertoire pair.
         if (sig.Name is "DISPLAY-OF" or "NATIONAL-OF") CheckRepertoireArgs(sig, args);

@@ -244,6 +244,7 @@ internal sealed class OdoResolvePass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableInRedefinesArea, $"occurs-depending table '{subject}' lies within a REDEFINES "
                         + "area: neither the original nor a redefinition may include an OCCURS DEPENDING ON "
                         + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})" + via);
+                    binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5; kb/Work PB7440)
                     break;
                 }
 

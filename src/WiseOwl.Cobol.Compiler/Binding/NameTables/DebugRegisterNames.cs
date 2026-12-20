@@ -35,6 +35,24 @@ internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegiste
         }
     }
 
+    /// <summary>The words of the DEBUG-ITEM family (§1985:XV.3.2.4 GR10's implicit description; §1985:XV.1.3.2 reserves
+    /// them), whether or not this element activated the family.</summary>
+    private static readonly HashSet<string> RegisterWords = new(StringComparer.Ordinal)
+        { "DEBUG-ITEM", "DEBUG-LINE", "DEBUG-NAME", "DEBUG-SUB-1", "DEBUG-SUB-2", "DEBUG-SUB-3", "DEBUG-CONTENTS" };
+
+    /// <summary>Whether the upper-folded <paramref name="word"/> names the DEBUG-ITEM register or one of its members at
+    /// <paramref name="year"/>: an edition that reserves the family (COBOL-85; the debug module is gone from COBOL-2002,
+    /// where the spelling is a user-defined word like any other).</summary>
+    internal static bool IsRegisterWord(string word, int year) =>
+        RegisterWords.Contains(word) && Editions.ReservedWordSet.Default.RejectsAt(word, year);
+
+    /// <summary>The ONE wording of COBOL6442 (§1985:XV.3.2.3 SR11), for both sites that report it: the statement funnel,
+    /// over a statement whose reference resolved to an activated register, and the name resolver, over a reference to the
+    /// family in an element that activated none (no debugging section, or no WITH DEBUGGING MODE).</summary>
+    internal const string OutsideDebuggingSectionMessage =
+        "the statement references the DEBUG-ITEM special register or one of its members outside a debugging section; "
+        + "X3.23-1985 USE FOR DEBUGGING syntax rule 11 restricts references to DEBUG-ITEM to references from within a debugging section";
+
     /// <summary>The DEBUG-ITEM register or member one word names, as the <see cref="DebugRegisterPlace"/> a reference reads, or
     /// null.</summary>
     internal (DebugRegisterPlace? Symbol, SymbolId Id) Named(CobolName key) =>

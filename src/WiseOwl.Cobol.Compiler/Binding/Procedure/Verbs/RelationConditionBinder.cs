@@ -26,7 +26,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         bool not = cmp.NOT() is not null;
 
         if (cmp.classConditionName() is { } cls)
-            return cond.Class.BindClassConditionOn(cls, not, () => ComparisonOperand(operands[0]), carry);
+            return cond.Class.BindClassConditionOn(cls, not,
+                () => cond.Class.SubjectWrittenAsExpression(operands[0].valueOperand()) ?? ComparisonOperand(operands[0]), carry);
 
         if (cmp.OMITTED() is not null)
         {

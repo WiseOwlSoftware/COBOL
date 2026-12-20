@@ -122,90 +122,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.ConformanceForest())
-        {
-            using var _ = binder.Edition.At(item);
-            string name = item.DisplayName;
-
-            // ── §2023:13.18.60.3 SR4 ──────────────────────────────────────────────────────────────────────────
-            // SIX usage phrases, INDEX among them, barred from a CONSTANT RECORD entry "or in any item
-            // subordinate to" one — DataItem.IsWithinConstantRecord is precisely that subtree walk (the flag lives on
-            // the level-01 root). Checked before SR14 so the narrower rule names the entry's real defect: a
-            // pointer member of a CONSTANT RECORD group violates both, and SR4 is the one that also governs
-            // the level-1 spelling.
-            if (ScreenConstantRecordUsage(binder, item, name)) continue;
-
-            // ── §2023:13.18.60.3 SR15 ─────────────────────────────────────────────────────────────────────────
-            // The DIRECT declaration arm. Its SAME AS twin (§2023:13.18.49.3 SR6) has been enforced since the SAME
-            // AS landing while this one had no screen at all — the two-arm dispatch, with the arm that needs
-            // no indirection missing. DataItem.IsInFileSectionRecord is the twin's own root test, shared rather than
-            // re-written. Reported independently of SR14: an FD record may legally be a level-1 elementary
-            // item, so `01 R USAGE OBJECT REFERENCE C.` under an FD passes SR14 and violates only SR15.
-            if (item.Pic is { Category: PicCategory.ObjectReference } && item.IsInFileSectionRecord)
-            {
-                binder.Edition.Error(DiagnosticCatalog.UsageObjectReferenceFileSection, $"data item '{name}' is "
-                    + "described with USAGE OBJECT REFERENCE and belongs to a file section record — the USAGE "
-                    + "OBJECT REFERENCE clause shall not be specified in the file section "
-                    + "(ISO §2023:13.18.60.3 SR15)");
-                continue;
-            }
-
-            // ── §2023:13.18.22.3 SR4 ──────────────────────────────────────────────────────────────────────────
-            // "The EXTERNAL clause shall not be specified for a data item of class object or pointer."
-            // ⛔ WHY IT IS HERE. `01 P USAGE POINTER EXTERNAL.` is barred by this rule, not by the byte-window
-            // RESIDUE diagnostic (COBOL1695 / the EXTERNAL twin): that one says "recognized but not yet
-            // implemented", a different verdict about a different thing, and a pointer-class leaf passes the
-            // byte-window gate. Without this screen the NONCONFORMING shape would compile clean. It is the ITEM's
-            // own class the rule names — a strongly-typed EXTERNAL group holding a pointer MEMBER is of class its type-name
-            // (§2023:8.5.2.1), not pointer, and stays legal (SR5 only requires its type declaration to be external too).
-            if (ScreenExternalClassItem(binder, item, name)) continue;
-
-            // ── §2023:13.18.5.3 SR1 ───────────────────────────────────────────────────────────────────────────
-            // "The subject of the entry shall not be of class object." The EXTERNAL twin's other half, and the
-            // asymmetry is the rule's own: the BASED rule names ONLY class object, so `01 P USAGE POINTER
-            // BASED.` — class POINTER — is legal source and is a shape the
-            // pointer-class storage supports. Same reason for the placement as SR4 above: the byte-window gate
-            // admits pointer-class leaves, so this one is rejected here.
-            if (ScreenBasedClassObjectItem(binder, item, name)) continue;
-
-            // ── §2023:13.18.5.3 SR2 ───────────────────────────────────────────────────────────────────────────
-            // "The subject of the entry shall not be a dynamic-length elementary item or a variable-length
-            // group." Asked of the SHAPE, through the one screen of that pair — never of the
-            // BASED cell's carriage gate (ByteWindowResidueOf) or its component walk (Place.CellComponents), which answer what
-            // the shared cell can HOLD and are shared with EXTERNAL and ADDRESS OF, where a variable-length group
-            // is legal. Without this arm, a BASED group with a DYNAMIC LENGTH leaf would compile and run because the
-            // cell can carry one, and the dynamic-capacity-table spelling would be refused only as "not yet
-            // implemented". An entry that carries a TYPE clause (`01 A TYPE VT BASED.`, VT a variable-length group
-            // type: a variable-length group by §2023:13.18.57.4 GR1) is pruned from this forest, so the composed-entry
-            // loop below asks it the same screen. (The elementary spelling is also §2023:13.16.3 SR18's — DYNAMIC
-            // LENGTH admits no BASED clause beside it — which clears IsDynamicLength, so it is reported once, there.)
-            if (ScreenBasedSubjectShape(binder, item, name)) continue;
-
-            // ── §2023:13.18.60.3 SR14 ─────────────────────────────────────────────────────────────────────────
-            // ARM A — a GROUP entry that WROTE one of the five phrases. §2023:13.18.60.4 GR1: the clause "applies
-            // only to each elementary item in the group", and every such item is subordinate to this group, so
-            // each acquires the usage at a level greater than 1 and SR14 is violated for each. The verdict is
-            // reported ONCE, at the entry carrying the clause the programmer must change — not once per leaf.
-            // (Screened before arm B so the group's own header, which sheds its synthesized profile in
-            // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
-            if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA)
-            {
-                binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
-                    + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
-                    + "group (ISO §2023:13.18.60.4 GR1), and each of those is subordinate to this group rather than "
-                    + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList} phrase may be "
-                    + "specified only for an elementary data item at level 1 or an elementary data item "
-                    + "subordinate to a type declaration that includes the STRONG phrase "
-                    + "(ISO §2023:13.18.60.3 SR14)");
-                continue;
-            }
-
-            // ARM B — an ELEMENTARY item that carries one of SR14's usage phrases, however it acquired it. ⛔ BOTH ARMS
-            // READ THE SAME SOURCE OF TRUTH, the phrase (Sr14PhraseOf: the written clause, else the resolved profile's
-            // usage), never the resolved CATEGORY: a usage the compiler refuses by name — MESSAGE-TAG,
-            // declined non-support — binds a recovery profile with no class, so a class-keyed arm B never saw
-            // `05 A USAGE MESSAGE-TAG.` inside an ordinary group while arm A reported its group spelling.
-            ScreenSr14ElementaryPlacement(binder, item, name);
-        }
+            ScreenNoting(binder, item, ScreenWrittenEntry);
 
         // ── THE COMPOSED-ENTRY HALF OF §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 ──────────────────
         // Both rules are about an entry whose CLASS comes from one place and whose clause from another: `01 A TYPE PT
@@ -236,16 +153,116 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // (§2023:13.18.57.3 SR8, COBOL2960), and SR14 arm A's subject is a group that WROTE its usage, which a TYPE entry
         // never does.
         foreach (var item in binder.CompositionForest().Where(i => i.TypeName is not null))
+            ScreenNoting(binder, item, ScreenComposedEntry);
+    }
+
+    /// <summary>The first loop of <see cref="Run"/> for one WRITTEN entry: every screen it asks, in order, the first that reports ending it.</summary>
+    private static void ScreenWrittenEntry(DataBinder binder, DataItem item)
+    {
+        using var _ = binder.Edition.At(item);
+        string name = item.DisplayName;
+
+        // ── §2023:13.18.60.3 SR4 ──────────────────────────────────────────────────────────────────────────
+        // SIX usage phrases, INDEX among them, barred from a CONSTANT RECORD entry "or in any item
+        // subordinate to" one — DataItem.IsWithinConstantRecord is precisely that subtree walk (the flag lives on
+        // the level-01 root). Checked before SR14 so the narrower rule names the entry's real defect: a
+        // pointer member of a CONSTANT RECORD group violates both, and SR4 is the one that also governs
+        // the level-1 spelling.
+        if (ScreenConstantRecordUsage(binder, item, name)) return;
+
+        // ── §2023:13.18.60.3 SR15 ─────────────────────────────────────────────────────────────────────────
+        // The DIRECT declaration arm. Its SAME AS twin (§2023:13.18.49.3 SR6) has been enforced since the SAME
+        // AS landing while this one had no screen at all — the two-arm dispatch, with the arm that needs
+        // no indirection missing. DataItem.IsInFileSectionRecord is the twin's own root test, shared rather than
+        // re-written. Reported independently of SR14: an FD record may legally be a level-1 elementary
+        // item, so `01 R USAGE OBJECT REFERENCE C.` under an FD passes SR14 and violates only SR15.
+        if (item.Pic is { Category: PicCategory.ObjectReference } && item.IsInFileSectionRecord)
         {
-            using var _ = binder.Edition.At(item);
-            string name = item.DisplayName;
-            bool written = item.Parent is null || DataBinder.IsWrittenEntry(item.Parent);
-            if (written && ScreenConstantRecordUsage(binder, item, name)) continue;
-            if (ScreenExternalClassItem(binder, item, name)) continue;
-            if (ScreenBasedClassObjectItem(binder, item, name)) continue;
-            if (ScreenBasedSubjectShape(binder, item, name)) continue;
-            if (written) ScreenSr14ElementaryPlacement(binder, item, name);
+            binder.Edition.Error(DiagnosticCatalog.UsageObjectReferenceFileSection, $"data item '{name}' is "
+                + "described with USAGE OBJECT REFERENCE and belongs to a file section record — the USAGE "
+                + "OBJECT REFERENCE clause shall not be specified in the file section "
+                + "(ISO §2023:13.18.60.3 SR15)");
+            return;
         }
+
+        // ── §2023:13.18.22.3 SR4 ──────────────────────────────────────────────────────────────────────────
+        // "The EXTERNAL clause shall not be specified for a data item of class object or pointer."
+        // ⛔ WHY IT IS HERE. `01 P USAGE POINTER EXTERNAL.` is barred by this rule, not by the byte-window
+        // RESIDUE diagnostic (COBOL1695 / the EXTERNAL twin): that one says "recognized but not yet
+        // implemented", a different verdict about a different thing, and a pointer-class leaf passes the
+        // byte-window gate. Without this screen the NONCONFORMING shape would compile clean. It is the ITEM's
+        // own class the rule names — a strongly-typed EXTERNAL group holding a pointer MEMBER is of class its type-name
+        // (§2023:8.5.2.1), not pointer, and stays legal (SR5 only requires its type declaration to be external too).
+        if (ScreenExternalClassItem(binder, item, name)) return;
+
+        // ── §2023:13.18.5.3 SR1 ───────────────────────────────────────────────────────────────────────────
+        // "The subject of the entry shall not be of class object." The EXTERNAL twin's other half, and the
+        // asymmetry is the rule's own: the BASED rule names ONLY class object, so `01 P USAGE POINTER
+        // BASED.` — class POINTER — is legal source and is a shape the
+        // pointer-class storage supports. Same reason for the placement as SR4 above: the byte-window gate
+        // admits pointer-class leaves, so this one is rejected here.
+        if (ScreenBasedClassObjectItem(binder, item, name)) return;
+
+        // ── §2023:13.18.5.3 SR2 ───────────────────────────────────────────────────────────────────────────
+        // "The subject of the entry shall not be a dynamic-length elementary item or a variable-length
+        // group." Asked of the SHAPE, through the one screen of that pair — never of the
+        // BASED cell's carriage gate (ByteWindowResidueOf) or its component walk (Place.CellComponents), which answer what
+        // the shared cell can HOLD and are shared with EXTERNAL and ADDRESS OF, where a variable-length group
+        // is legal. Without this arm, a BASED group with a DYNAMIC LENGTH leaf would compile and run because the
+        // cell can carry one, and the dynamic-capacity-table spelling would be refused only as "not yet
+        // implemented". An entry that carries a TYPE clause (`01 A TYPE VT BASED.`, VT a variable-length group
+        // type: a variable-length group by §2023:13.18.57.4 GR1) is pruned from this forest, so the composed-entry
+        // loop below asks it the same screen. (The elementary spelling is also §2023:13.16.3 SR18's — DYNAMIC
+        // LENGTH admits no BASED clause beside it — which clears IsDynamicLength, so it is reported once, there.)
+        if (ScreenBasedSubjectShape(binder, item, name)) return;
+
+        // ── §2023:13.18.60.3 SR14 ─────────────────────────────────────────────────────────────────────────
+        // ARM A — a GROUP entry that WROTE one of the five phrases. §2023:13.18.60.4 GR1: the clause "applies
+        // only to each elementary item in the group", and every such item is subordinate to this group, so
+        // each acquires the usage at a level greater than 1 and SR14 is violated for each. The verdict is
+        // reported ONCE, at the entry carrying the clause the programmer must change — not once per leaf.
+        // (Screened before arm B so the group's own header, which sheds its synthesized profile in
+        // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
+        if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA)
+        {
+            binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
+                + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
+                + "group (ISO §2023:13.18.60.4 GR1), and each of those is subordinate to this group rather than "
+                + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList} phrase may be "
+                + "specified only for an elementary data item at level 1 or an elementary data item "
+                + "subordinate to a type declaration that includes the STRONG phrase "
+                + "(ISO §2023:13.18.60.3 SR14)");
+            return;
+        }
+
+        // ARM B — an ELEMENTARY item that carries one of SR14's usage phrases, however it acquired it. ⛔ BOTH ARMS
+        // READ THE SAME SOURCE OF TRUTH, the phrase (Sr14PhraseOf: the written clause, else the resolved profile's
+        // usage), never the resolved CATEGORY: a usage the compiler refuses by name — MESSAGE-TAG,
+        // declined non-support — binds a recovery profile with no class, so a class-keyed arm B never saw
+        // `05 A USAGE MESSAGE-TAG.` inside an ordinary group while arm A reported its group spelling.
+        ScreenSr14ElementaryPlacement(binder, item, name);
+    }
+
+    /// <summary>The second loop of <see cref="Run"/> for one entry that DIRECTLY carries a TYPE clause.</summary>
+    private static void ScreenComposedEntry(DataBinder binder, DataItem item)
+    {
+        using var _ = binder.Edition.At(item);
+        string name = item.DisplayName;
+        bool written = item.Parent is null || DataBinder.IsWrittenEntry(item.Parent);
+        if (written && ScreenConstantRecordUsage(binder, item, name)) return;
+        if (ScreenExternalClassItem(binder, item, name)) return;
+        if (ScreenBasedClassObjectItem(binder, item, name)) return;
+        if (ScreenBasedSubjectShape(binder, item, name)) return;
+        if (written) ScreenSr14ElementaryPlacement(binder, item, name);
+    }    /// <summary>Run <paramref name="screen"/> over <paramref name="item"/> and, when it reported, put the entry on the refusal ledger
+    /// (<see cref="EditionContext.NoteEntryRefusalReported"/>): a REDEFINES view whose class this refusal leaves unlaid
+    /// (ClassifyRedefinesClassesPass, a pointer-class leaf the byte-window area cannot carry) is then the one report's
+    /// consequence at every reference (kb/Work PB7440).</summary>
+    private static void ScreenNoting(DataBinder binder, DataItem item, Action<DataBinder, DataItem> screen)
+    {
+        int recorded = binder.Edition.ErrorsRecorded;
+        screen(binder, item);
+        if (binder.Edition.ErrorsRecorded != recorded) binder.Edition.NoteEntryRefusalReported(item);
     }
 
     /// <summary>§2023:13.18.60.3 SR4 — "The INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and

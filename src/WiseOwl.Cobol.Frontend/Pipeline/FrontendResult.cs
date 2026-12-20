@@ -39,6 +39,12 @@ public sealed record FrontendResult(
     IReadOnlyList<CopyNameUse> CopyNames,
     ListedPass Listed)
 {
+    /// <summary>The other readings of the program's debugging lines that parsed clean (COBOL-85 only; §1985:VI.7.3, "a syntactically correct
+    /// program is formed with or without the debugging lines being considered as comment lines"): the compiler binds each check-only, so
+    /// the binder's syntax rules judge it as the grammar did (docs/rearchitecture/DESIGN-frontend-grammar.md, "The other reading of the debugging lines goes to the binder too").
+    /// Empty for a program with no debugging line whose reading changes, and at every later edition.</summary>
+    public IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings { get; init; } = [];
+
     /// <summary>The result of a source whose text was never read: no tree and every fact at its empty value.</summary>
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
         ListedPass.None);
@@ -66,3 +72,9 @@ public sealed record ListedPass(
     /// <summary>The listed pass of a source that was never read.</summary>
     public static ListedPass None { get; } = new(TextStageTrace.None, new Dictionary<string, ReferenceFormatMap>(), null, "", null);
 }
+
+/// <summary>The OTHER reading of a program's debugging lines (§1985:VI.7.3), whose parse was clean: the debugging lines of a unit in
+/// WITH DEBUGGING MODE read as comment lines, or those of a unit without the mode read as source. <paramref name="Tree"/> is the
+/// whole group parsed under that reading; <paramref name="Lines"/> are the debugging lines it reads differently, each the first
+/// token of its line (the place a COBOL7061 names).</summary>
+public sealed record OtherDebuggingReading(CobolParserCore.CompilationUnitContext Tree, IReadOnlyList<Antlr4.Runtime.IToken> Lines);
