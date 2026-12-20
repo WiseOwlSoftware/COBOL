@@ -144,7 +144,7 @@ public static class RepositoryLocator
         if (NamedFile(directory, name) is { } namedPath && !SameFile(namedPath, excluding) && FactsOf(namedPath) is { } named)
         {
             if (Carrying(named, f => RowOf(f, kind, name)) is { } found) return found;
-            (reason, failure) = WhyNot(named, $"the {KindWord(kind)} {name}");
+            (reason, failure) = WhyNot(named, $"the {kind.Words()} {name}");
         }
         // The named file did not answer: the directory index, the one read of every file of the directory.
         return Answer(directory, f => RowOf(f, kind, name), reason, failure, excluding);
@@ -177,7 +177,7 @@ public static class RepositoryLocator
     {
         string name = ExternalizedNames.Form(externalizedName);
         return name.Length == 0 ? RepositoryFind.Miss(null)
-            : InFile(path, f => RowOf(f, kind, name), $"the {KindWord(kind)} {name}", replacedBuild);
+            : InFile(path, f => RowOf(f, kind, name), $"the {kind.Words()} {name}", replacedBuild);
     }
 
     /// <summary><see cref="FunctionByWord"/> over ONE named assembly file (the compiler's <c>--reference</c>).</summary>
@@ -300,15 +300,6 @@ public static class RepositoryLocator
     /// <param name="assemblyName">The referenced assembly's simple name.</param>
     public static bool ReferencesIn(string path, string assemblyName) =>
         FactsOf(path) is { IsEntry: true } facts && facts.AssemblyReferences.Any(r => string.Equals(r, assemblyName, StringComparison.OrdinalIgnoreCase));   // not a COBOL word: an assembly simple name, which the CLR compares ignoring case
-
-    private static string KindWord(RepositoryUnitKind kind) => kind switch
-    {
-        RepositoryUnitKind.Function => "function",
-        RepositoryUnitKind.Program => "program",
-        RepositoryUnitKind.FunctionPrototype => "function prototype",
-        RepositoryUnitKind.ProgramPrototype => "program prototype",
-        _ => kind.ToString(),
-    };
 
     /// <summary>The path of the file <paramref name="name"/> names, or null when the name cannot be a file's (an AS literal
     /// holding a separator or a character no file name has: the directory index finds such a unit by its row).</summary>

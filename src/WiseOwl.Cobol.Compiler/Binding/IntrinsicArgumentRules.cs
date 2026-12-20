@@ -197,7 +197,7 @@ internal enum ArgPredicateKind
     /// so each violation is reported once.</summary>
     IntegerDataItemOrLiteralOnly,
     /// <summary>"shall be a data item" with no literal alternative (§2023:15.48.3 AR3: INTEGER-OF-FORMATTED-DATE's
-    /// argument-2). The ONE question is <see cref="IntrinsicArgumentRules.IsDataItem"/>: a literal, a figurative
+    /// argument-2; §2023:15.96.3 AR1: TRIM's argument-1). The ONE question is <see cref="IntrinsicArgumentRules.IsDataItem"/>: a literal, a figurative
     /// constant, a boolean expression or an arithmetic expression is not one; a data reference, a counter register
     /// and a function-identifier (§2023:8.4.3.2.4 GR1: "a temporary data item") are.</summary>
     DataItemOnly,
@@ -1177,7 +1177,8 @@ internal static partial class IntrinsicArgumentRules
         // §2023:15.3's integer TYPE is still real — it is just not a distinction about numeric-edited.
         ArgClass.Integer => Tables.ClassNumeric,
         // The CLASS-worded string rows (a split of the old union): "class alphabetic,
-        // alphanumeric, or national" — UPPER-CASE §2023:15.97.3 AR1, LOWER-CASE §2023:15.57.3 AR1, TRIM §2023:15.96.3 AR1,
+        // alphanumeric, or national" — UPPER-CASE §2023:15.97.3 AR1, LOWER-CASE §2023:15.57.3 AR1, TRIM §2023:15.96.3 AR1 (whose
+        // "data item" half is its DataItemOnly predicate),
         // SUBSTITUTE §2023:15.87.3 AR1, ORD §2023:15.70.3 AR1, REVERSE §2023:15.78.3 AR1, FIND-STRING §2023:15.37.3, STANDARD-COMPARE
         // §2023:15.85.3, LOCALE-COMPARE §2023:15.51.3 — Table 21's cells all print Alph1. Table 2 makes numeric-edited
         // (display) class ALPHANUMERIC, so a class rule admits it as such — and it is ByClass that says so now,
@@ -2244,6 +2245,10 @@ internal static partial class IntrinsicArgumentRules
                 // kind, the same ExactWidth(1) and (through MatchedPositions' tail arm) the same cross rule.
                 [new("TRIM")] = Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
+                    // AR1's "shall be a DATA ITEM" (§2014:15.89.2 AR1 too) is narrower than its class-worded siblings, which
+                    // admit any argument of the class: a literal or figurative constant is refused; a nested function-identifier
+                    // is a temporary data item (§2023:8.4.3.2.4 GR1) and is admitted.
+                    .WithPredicate(0, ArgPredicate.DataItemOnly("§2023:15.96.3 AR1"))
                     .WithPredicate(1, ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2"))
                     .WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2")),
                 // §2023:15.87.3 AR1 — argument-1 class alphabetic/alphanumeric/national or a string literal; r2 — every
