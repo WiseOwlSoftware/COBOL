@@ -46,7 +46,7 @@ characters, such as the slack bytes that the SYNCHRONIZED clause can add ([§198
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1989-RV-A.2.19.4-3** (signed derivation): unpopulatable-antecedent
 

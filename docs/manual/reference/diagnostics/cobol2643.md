@@ -25,7 +25,7 @@ An AS phrase's literal consists of spaces only. Externalized names are formed wi
 
 <!-- hand:cause -->
 The AS phrase of a definition gives the externalized name in a literal of spaces only. WiseOwl COBOL forms an
-externalized name without its leading and trailing spaces (docs/CONFORMANCE.md DOC-A.1-68, under the latitude of
+externalized name without its leading and trailing spaces (the conformance statement, DOC-A.1-68, under the latitude of
 [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)), so `AS "   "` forms a name of no characters, which no
 CALL, CANCEL or INVOKE can name. The clauses that refuse a zero-length literal, such as the PROGRAM-ID paragraph's
 [§2023:11.10.3 SR1](../../../standard/2023/clause-11/#11-10-3-sr1), therefore refuse this literal too. A CLASS-ID

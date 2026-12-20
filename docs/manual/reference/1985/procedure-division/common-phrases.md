@@ -144,7 +144,7 @@ not match the class its PICTURE clause or function definition gives it, the resu
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CORR66** (determination): which data items are "in" a level-66 THROUGH alias for the CORRESPONDING phrase, and how they are qualified ([§2023:14.7.6 GR1](../../../../standard/2023/clause-14-7/#14-7-6-gr1) over [§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2))
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs

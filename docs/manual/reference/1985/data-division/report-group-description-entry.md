@@ -198,7 +198,7 @@ own ([§1985:XIII.3.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-9-4-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent

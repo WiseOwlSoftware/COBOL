@@ -50,7 +50,7 @@ what the listing shows.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
 - **DOC-A.1-117** (Annex A.1, implementor-defined): Listings — whether and when produced by the compiler, and the effect of logical conversion

@@ -39,6 +39,13 @@ def pages(root: Path) -> dict[str, str]:
             if p.endswith(".md") and not p[len(prefix):].startswith("reference/")}
 
 
+def reference_pages(root: Path) -> dict[str, str]:
+    """The generated reference (`reference/`), keyed as `pages` keys its pages: a hand-written page may link it."""
+    prefix = MANUAL + "/"
+    return {p[len(prefix):]: common.text(root, p) for p in common.tracked(root, MANUAL + "/reference")
+            if p.endswith(".md")}
+
+
 def url_of(page: str) -> str:
     slug = page[:-len(".md")]
     if slug == "index":
@@ -84,8 +91,11 @@ def frontmatter_findings(page_texts: dict[str, str]) -> list[str]:
     return out
 
 
-def link_findings(page_texts: dict[str, str]) -> list[str]:
-    by_url = {url_of(p): p for p in page_texts}
+def link_findings(page_texts: dict[str, str], reference: dict[str, str] | None = None) -> list[str]:
+    """Every link of a hand-written page reaches a hand-written page or a reference page (`reference`, the generated
+    language and diagnostics reference), and its fragment a heading of that page."""
+    targets = {**(reference or {}), **page_texts}
+    by_url = {url_of(p): p for p in targets}
     out = []
     for page, body in page_texts.items():
         for m in MARKDOWN_LINK.finditer(body):
@@ -100,9 +110,10 @@ def link_findings(page_texts: dict[str, str]) -> list[str]:
             if destination not in by_url:
                 out.append(f"{page}: {target}: no page at '{destination}'")
                 continue
-            if fragment and not any(slug_of(h.group("title")) == fragment for h in HEADING.finditer(page_texts[by_url[destination]])):
+            if fragment and not any(slug_of(h.group("title")) == fragment for h in HEADING.finditer(targets[by_url[destination]])):
                 out.append(f"{page}: {target}: '{by_url[destination]}' has no heading '{fragment}'")
-    return [f"a manual link must reach a hand-written page, written relative with a trailing slash: {o}" for o in out]
+    return [f"a manual link must reach a hand-written or reference page, written relative with a trailing slash: {o}"
+            for o in out]
 
 
 def diagnostic_code_findings(page_texts: dict[str, str], allocated: set[str]) -> list[str]:
@@ -198,7 +209,7 @@ def _page_checks(fn):
 
 CHECKS = (
     Check("MANUAL FRONTMATTER on every page", _page_checks(frontmatter_findings)),
-    Check("MANUAL LINKS reach a page and a heading", _page_checks(link_findings)),
+    Check("MANUAL LINKS reach a page and a heading", lambda r: link_findings(pages(r), reference_pages(r))),
     Check("MANUAL DIAGNOSTIC CODES are allocated",
           lambda r: diagnostic_code_findings(pages(r), set(common.facts(r)["allocatedDiagnosticCodes"]))),
     Check("MANUAL COMMAND-LINE PAGE names every option and exit status",
@@ -224,6 +235,10 @@ def self_test() -> list[str]:
         ("a link without a trailing slash is a finding", len(link_findings({**good, "z.md": "[x](user-guide)"})), 1),
         ("a link to a missing heading is a finding", len(link_findings({**good, "z.md": "[x](user-guide/#nope)"})), 1),
         ("a link to a missing page is a finding", len(link_findings({**good, "z.md": "[x](gone/)"})), 1),
+        ("a link to a reference page and its heading is clean",
+         link_findings({**good, "z.md": "[x](../reference/1985/#rules)"}, {"reference/1985/index.md": "## Rules\n"}), []),
+        ("a link to a reference page's missing heading is a finding",
+         len(link_findings({**good, "z.md": "[x](../reference/1985/#nope)"}, {"reference/1985/index.md": "## Rules\n"})), 1),
         ("an external link is not judged", link_findings({**good, "z.md": "[x](https://e.com/a)"}), []),
         ("an allocated code is clean", diagnostic_code_findings({"a.md": "COBOL0001"}, {f"COBOL{n:04d}" for n in range(1, 600)}), []),
         ("an unallocated code is a finding", len(diagnostic_code_findings({"a.md": "COBOL9999"}, {f"COBOL{n:04d}" for n in range(1, 600)})), 1),

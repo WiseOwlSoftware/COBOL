@@ -154,7 +154,7 @@ undefined ([§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-VI.6.27.4-21** (signed derivation): undefined-in-rule
 

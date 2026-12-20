@@ -88,7 +88,7 @@ does at execution or compilation, and how elements relate
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
 - **D-F2-85** (determination): the ISO/IEC 1989:2002 Annex F.2 relaxations decide the COBOL-85 edge (VCR row 7.47)

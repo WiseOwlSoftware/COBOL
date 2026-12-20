@@ -89,7 +89,7 @@ Between those calls a program keeps its state: a second call finds its data as t
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 

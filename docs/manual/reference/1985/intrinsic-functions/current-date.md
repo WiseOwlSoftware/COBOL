@@ -56,7 +56,7 @@ positions 17 through 21 ([§1989:A.2.11.3 RV3](../../../../standard/1985/amendme
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
 - **DRV-1989-RV-A.2.11.3-2** (signed derivation): unpopulatable-antecedent

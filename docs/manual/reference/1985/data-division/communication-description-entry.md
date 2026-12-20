@@ -315,7 +315,7 @@ Format 2 can hold after each statement, in the same form
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-XIV.2.2.4-18** (signed derivation): [§1985:XIV.2.2.4 GR18](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr18)
 - **DRV-1985-GR-XIV.2.2.4-29** (signed derivation): [§1985:XIV.2.2.4 GR29](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr29)

@@ -237,7 +237,7 @@ An OPEN that names several files has the same effect as a separate OPEN for each
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
 - **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
