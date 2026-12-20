@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "value-literal-class",
       "severity": "error",
-      "title": "A VALUE clause literal's class does not match the subject's category: a numeric item takes numeric literals (or figurative ZERO) only (ISO §2023:13.18.63.3 SR2); an alphabetic, alphanumeric or alphanumeric-edited item takes alphanumeric literals only (SR4). Under --permissive a representable value is stored with this warning; a value no numeric item can hold is an error on both axes. So is a numeric literal on a GROUP subject (SR13 sentence 1): the leniency promises the literal's digits are stored as MOVE would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric literal has none of — the measured result was a group seeded with SPACES.",
-      "rule": "ISO §2023:13.18.63.3 SR2 / SR4 / SR13",
+      "title": "A VALUE clause literal's class does not match the subject's category: a numeric item takes numeric literals (or figurative ZERO) only (ISO §2023:13.18.63.3 SR2); an alphabetic, alphanumeric or alphanumeric-edited item takes alphanumeric literals only (SR4); a condition-name over a numeric-edited item takes its edited image, an alphanumeric or national literal, since SR6 admits a numeric literal only in formats 1, 2 and 4. Under --permissive a representable value is stored with this warning; a value no numeric item can hold is an error on both axes. So is a numeric literal on a GROUP subject (SR13 sentence 1): the leniency promises the literal's digits are stored as MOVE would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric literal has none of — the measured result was a group seeded with SPACES.",
+      "rule": "ISO §2023:13.18.63.3 SR2 / SR4 / SR6 / SR13",
       "rule1985": "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3"
     }
   ]
