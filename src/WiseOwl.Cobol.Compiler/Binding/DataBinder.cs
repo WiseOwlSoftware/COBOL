@@ -2099,7 +2099,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// of literal-3.</i>". LESS THAN, so an equal pair is refused as well as a reversed one, and
     /// every pair of a list is asked (<c>VALUE 1 THRU 3, 9 THRU 7</c>).
     /// <para>a) is §2023:14.7.8 GR1's algebraic order and always applies: a numeric conditional variable's pair, or
-    /// a pair of numeric literals on a numeric-edited one (their class is numeric whatever the subject's). b) is
+    /// a pair of numeric literals on a subject that is neither numeric nor numeric-edited (their class is numeric
+    /// whatever the subject's). A numeric-edited subject takes no numeric literal in format 3 (§2023:13.18.63.3 SR6;
+    /// refused by ValueLiteralScreen, kb/Work PB7278), so its pairs are character values and take b). b) is
     /// §2023:14.7.8 GR2's collating sequence — the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
     /// else the native order — read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
     /// "known" is the one determination both rules share (docs/CONFORMANCE.md §3, D-RANGE-KNOWN): every sequence
@@ -2117,7 +2119,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (hi is null) continue;
             int? order;
-            if (parent.OperandPic is { Category: PicCategory.Numeric } || (IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
+            // A numeric literal over a NUMERIC-EDITED conditional variable is refused (§2023:13.18.63.3 SR6 admits none in
+            // format 3; ValueLiteralScreen) and names no value here, so it takes b)'s reader, which weighs nothing.
+            if (parent.OperandPic is { Category: PicCategory.Numeric }
+                || (parent.OperandPic is not { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
                 order = NumericLiteralValue(lo) is { } a && NumericLiteralValue(hi) is { } b ? a.CompareTo(b) : null;   // a)
             else
             {
@@ -2175,9 +2180,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ THE SUB-RULES KEY ON LITERAL-2's VALUE, WHICH IS WHAT "the value of" MEANS ON THIS SUBJECT.
             // SR27 a) opens "when literal-2 is of a class other than alphanumeric or national" and b) "when
             // literal-2 is of class alphanumeric or national", per occurrence — so the arm is chosen from the
-            // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject the two arms
-            // COINCIDE, because SR6/SR7 give BOTH operands a character value (see ConditionValueOf), and that
-            // cross-class pair is the hole a subject-category screen would fall through.
+            // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject every legal operand
+            // is a character value (SR7's edited image, or a figurative constant's image; SR6 admits no numeric
+            // literal in format 3, so ConditionValueOf weighs none and the literal's own refusal is the one report).
             switch (CompareConditionValues(ord, v4, vlo))
             {
                 case 0: Report(lo, null); continue;                       // sentence 1
@@ -2208,22 +2213,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// neither when the operand names no value this compiler can weigh. §2023:13.18.63.3 SR27 is written in terms
     /// of it, and so is SR26's b) arm (<see cref="CheckRangesAscending"/>), which is why it is ONE
     /// reader and not a decoder per screen.
-    /// <para>⛔ ON A NUMERIC-EDITED SUBJECT BOTH SPELLINGS DENOTE THE SAME KIND OF VALUE, and missing that was a
-    /// measured WRONG ANSWER: <c>01 X PIC ZZ9.99. 88 X-TEN VALUE " 10.00" WHEN SET TO FALSE IS 10.</c> compiled
-    /// clean and <c>SET X-TEN TO FALSE</c> left the condition TRUE, because a screen that compared only same-kind
-    /// pairs could not see that the two literals name one value. SR6 converts a numeric literal "<i>to their
-    /// numeric-edited forms according to the rules for the MOVE statement</i>"; SR7 takes an alphanumeric or
-    /// national literal as the edited form the programmer wrote. §2023:8.8.4.2.1's NOTE states the consequence this
-    /// screen must predict — "<i>All comparisons involving numeric-edited data items are alphanumeric or
-    /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
-    /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
-    /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>).
-    /// A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
-    /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
+    /// <para>⛔ ON A NUMERIC-EDITED SUBJECT EVERY VALUE IS A CHARACTER VALUE. §2023:13.18.63.3 SR6 admits a numeric
+    /// literal only in formats 1, 2 and 4, so a format-3 numeric literal there is refused (ValueLiteralScreen, COBOL1657,
+    /// kb/Work PB7278) and names NO value here: weighing it would report the same mistake a second time. SR7 takes an
+    /// alphanumeric or national literal as the edited form the programmer wrote, and the figurative ZERO's value is
+    /// its edited image, composed by the ONE composer the VALUE initializer and the membership test share
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>); §2023:8.8.4.2.1's NOTE makes every comparison of a
+    /// numeric-edited item an alphanumeric or national one. A null from the composer — a PICTURE format-2 (LOCALE)
+    /// subject, whose image exists only at run time, or a figurative ZERO below 2023 — falls back to the literal's own
+    /// value rather than guessing.</para>
     /// </summary>
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
+        if (parent.OperandPic is { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(raw))
+            return (null, null);
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
             && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)

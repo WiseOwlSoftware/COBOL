@@ -455,10 +455,11 @@ public sealed record BoundPositionRead(Position Value) : BoundExpr;
 public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccurs, int FixedWidth, int ElemWidth,
     int TrailingWidth, int PositionsPerCharacter = 1) : BoundExpr
 {
-    /// <summary>The BASED entry's data-address field (<c>__addr_X</c>) when the group is a BASED record:
-    /// §2023:15.50.4 RV4a / §2023:15.14.4 RV2a — "if argument-1 is a based entry not associated with actual data … the length
-    /// of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", i.e.
-    /// GR8b's MAXIMUM; only an ASSOCIATED entry reads data-name-1 (r4b). The renderer tests the pointer for null
+    /// <summary>The BASED entry's data-address field (<c>__addr_X</c>) when the group is a BASED record whose data-name-1 is
+    /// INSIDE it: §2023:15.50.4 RV4a / §2023:15.14.4 RV2a — "if argument-1 is a based entry not associated with actual data … the
+    /// length of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", which for
+    /// data-name-1 inside the group is §2023:13.18.38.4 GR8b's MAXIMUM; only an ASSOCIATED entry reads data-name-1 (r4b). A
+    /// data-name-1 outside the group reads its value either way (GR8a), so it carries none. The renderer tests the pointer for null
     /// BEFORE anything under the entry is dereferenced (a null data address traps in <c>CobolPtr.Deref</c>).</summary>
     public string? BasedAddress { get; init; }
 }

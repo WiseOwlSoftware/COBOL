@@ -1652,14 +1652,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             {
                 if (src == 1 && u is not Usage.Display)
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: an ANUM source-format reads argument-1 as "
-                        + $"a string of characters from the alphanumeric coded character set, which usage {u} does "
+                        + $"a string of characters from the alphanumeric coded character set, which usage {UsageFamilies.UsageWord(u)} does "
                         + "not hold (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR5") + ")");
                 if (src == 3 && u is not Usage.National)
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a NAT source-format reads argument-1 as a "
-                        + $"string of national characters, which usage {u} does not hold (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR6") + ")");
+                        + $"string of national characters, which usage {UsageFamilies.UsageWord(u)} does not hold (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR6") + ")");
                 if (src == 2 && u is not (Usage.Display or Usage.National))
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: a HEX source-format takes argument-1 of "
-                        + $"display or national usage, not {u} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + ")");
+                        + $"display or national usage, not {UsageFamilies.UsageWord(u)} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + ")");
                 // r7 — ANY takes any usage EXCEPT the address-holding ones; "it is not necessary for the contents
                 // to be valid according to the usage", so this exclusion is the ONLY screen on an ANY source.
                 // ClassOfCategory cannot express it (the pointer/program-pointer collapse), which is why the
@@ -1832,7 +1832,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             usageRefused = true;
             ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-1 shall be a usage display or "
-                + $"national data item or literal, not usage {u} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+                + $"national data item or literal, not usage {UsageFamilies.UsageWord(u)} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
         }
 
         var s2 = StaticIntLiteral(args, 1);
@@ -2153,10 +2153,18 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // an item is required), which no --permissive coercion relaxes: it stays an error
             // (§2023:15.48.3 AR3); IntrinsicArgumentRules.IsCoercible says which predicates are.
             // A predicate is asked only at an edition whose rule states it (ArgPredicate.Since).
+            // An operand that is not the DATA ITEM its position requires (a literal, a figurative, an expression) is one
+            // mistake, whatever its class: the shape diagnostic is its one report, and the class is not asked of it
+            // (`FUNCTION TRIM(5)` is refused once, by §2023:15.96.3 AR1's "data item", not again for class numeric).
+            bool notADataItem = false;
             foreach (var p in rule.Predicates)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
+                {
                     Emit($"FUNCTION {sig.Name} argument-{i + 1} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
+                    notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
+                }
+            if (notADataItem) continue;
             if (IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name) is not { } why) continue;
             ReportClass($"FUNCTION {sig.Name} argument-{i + 1} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
@@ -2569,7 +2577,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             // A type-name argument (§2023:15.50.3 AR1 / §2023:15.14.3 AR1): the length of the type
             // declaration — for a subordinate OCCURS DEPENDING, "the rules of the OCCURS clause for a receiving
-            // data item" (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a), i.e. the maximum, which is what the template's widths hold.
+            // data item" (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a): the maximum the template's widths hold when data-name-1 is
+            // inside the type (§2023:13.18.38.4 GR8b), data-name-1's value when it is outside (GR8a; TypeDeclarationLength).
             if (TypeNameArgument(a) is { } t) { typeArg = t; operands.Add(new BoundNumericLiteral("0")); continue; }   // a placeholder for the arity count
             operands.Add(BindArgOperand(a));
         }
@@ -2593,7 +2602,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + "does not admit as a type-declaration argument");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} type argument");
             }
-            return Folded(sig, operands, new BoundNumLiteral((isByte ? typeArg.ByteWidth : ItemLength.Positions(typeArg)).ToString()));
+            return Folded(sig, operands, DataItem.HasOdoBeneath(typeArg)
+                ? TypeDeclarationLength(sig, typeArg, isByte)
+                : new BoundNumLiteral((isByte ? typeArg.ByteWidth : ItemLength.Positions(typeArg)).ToString()));
         }
         // The §2023:15.3 screen, after this binder's own arity check as the generic path orders it. A fold
         // builds no call, so it is the one phrase arm that does not end in PhraseCall.
@@ -2669,15 +2680,25 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="BitLayout.TableBits"/>, <see cref="BoundOdoExtent.TrailingWidth"/>), so the answer is the one the same
     /// table fixed at that many occurrences has.</para>
     /// </remarks>
-    private BoundExpr VariableLengthGroupSum(IntrinsicSig sig, BoundFieldOperand op, bool bytes)
+    private BoundExpr VariableLengthGroupSum(IntrinsicSig sig, BoundFieldOperand op, bool bytes) =>
+        GroupLengthSum(sig, op.Place.Undecorated.Item, op, bytes);
+
+    /// <summary>The length of a type declaration that holds an OCCURS DEPENDING table (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a: "in
+    /// accordance with the rules of the OCCURS clause for a receiving data item"): <see cref="GroupLengthSum"/> over the type's
+    /// template, which has no data, so each table's extent is the one §2023:13.18.38.4 GR8 gives a receiving operand, by where
+    /// its data-name-1 lies.</summary>
+    private BoundExpr TypeDeclarationLength(IntrinsicSig sig, DataItem type, bool bytes) => GroupLengthSum(sig, type, null, bytes);
+
+    /// <summary>The length of <paramref name="group"/> as ONE expression: the operand <paramref name="op"/>'s
+    /// (<see cref="VariableLengthGroupSum"/>), or with no operand a type declaration's (<see cref="TypeDeclarationLength"/>).</summary>
+    private BoundExpr GroupLengthSum(IntrinsicSig sig, DataItem group, BoundFieldOperand? op, bool bytes)
     {
         string rules = bytes ? IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV2") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") : IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV4") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7");
-        OdoGroupPlace? odo = op.Place as OdoGroupPlace;
+        OdoGroupPlace? odo = op?.Place as OdoGroupPlace;
         // The STORAGE place, every decoration peeled — the switch two lines down is over
         // storage FORMS, and `odo?.Inner` peeled exactly one known layer, so any other (or nested) decoration
-        // fell into its `_ => null` and staged the whole intrinsic loud.
-        Place inner = op.Place.Undecorated;
-        DataItem group = inner.Item;
+        // fell into its `_ => null` and staged the whole intrinsic loud. A type declaration has none.
+        Place? inner = op?.Place.Undecorated;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
         BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayNameOrMember}': {what} ({EditionInfo.Designated(rules)})");
         // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS — an OCCURS DEPENDING or dynamic-capacity table
@@ -2687,7 +2708,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // DISPLAY uses (a bit-bearing group included); a group the composer cannot take, or a place
         // none of the composer's storage forms reaches, stays the named stage.
         BoundExpr ImageOrStage(string what) =>
-            group.CurrentExtentTransferImageCapable
+            op is not null && group.CurrentExtentTransferImageCapable
                 && inner is MemberPlace or DynTablePlace or RedefViewPlace { Coding: VarGroupWindow }
                 ? new BoundIntrinsicCall(sig, [op], PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic, OverCurrentImage = true }
                 : Stage(what);
@@ -2745,14 +2766,26 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // width (EC-BOUND-ODO outside integer-1..integer-2, §2023:13.18.38.4 GR7). ByteWidth counted the
                     // MAXIMUM. data-name-1's place is the one the resolver wrapped the operand with (SR22 makes
                     // the table the record's trailing part, so the operand IS the OdoGroupPlace).
+                    // ⛔ WHERE DATA-NAME-1 LIES decides the extent of a group with no data (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a:
+                    // "the rules of the OCCURS clause for a receiving data item"): inside the group, §2023:13.18.38.4 GR8b's
+                    // "maximum length of the group"; outside it, GR8a's "value of the data item referenced by data-name-1",
+                    // which GR8a gives a receiving operand and a sending one alike. An unresolved data-name-1 answers the maximum.
+                    // A type declaration's data-name-1 is read as the declaration is written (DataBinder.DeclarationDepending).
+                    DataItem? dataName1 = op is null ? ctx.Data.DeclarationDepending(c) : spec.Depending;
+                    bool dependsWithin = dataName1 is null || OdoModel.IsWithin(dataName1, group);
+                    // A type declaration's template has no data: inside, the maximum its widths already hold stands.
+                    if (op is null && dependsWithin) continue;
                     if (HasRuntimeLength(c))
                     { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has a runtime-length element — a per-occurrence sum"); return; }
-                    if (odo is null)   // the resolver wraps every ODO group operand — struct member or class-tier window; reaching here is a shape it could not resolve
+                    // The resolver wraps every ODO group operand — struct member or class-tier window — in data-name-1's place; a
+                    // type declaration's data-name-1, outside the type, is an item of its own.
+                    if ((op is null ? ctx.Refs.Places.ResolveOccurrence(dataName1!, spec.DependingSubscripts) : odo?.Depending) is not { } depending)
                     { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has no resolvable data-name-1 place"); return; }
                     int elem = c.ByteWidth, max = RecordLayout.Occurrences(c);
-                    // r4a / r2a — a BASED entry not associated with actual data answers the maximum (GR8b): the
-                    // entry's data-address field guards the ODO term.
-                    string? basedAddress = group.Class?.BasedPointerField;   // null for a non-BASED class
+                    // r4a / r2a — a BASED entry not associated with actual data whose data-name-1 is inside it answers the
+                    // maximum (GR8b): the entry's data-address field guards the ODO term. One whose data-name-1 is outside
+                    // reads data-name-1 whether or not the entry is associated (GR8a).
+                    string? basedAddress = dependsWithin ? group.Class?.BasedPointerField : null;   // null for a non-BASED class
                     if (group.HasBitDescendant)
                     {
                         // §2023:8.5.1.6.3 — in a bit-bearing group the table's occurrences may share bytes with each other
@@ -2778,7 +2811,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         // on byte boundaries): their runtime terms add the full capacity, so the prefix counts none.
                         fixedPart += bitPositions ? 0 : dynamicBytes;
                         fixedPart -= bitPositions ? endBits : BitLayout.Characters(endBits);
-                        Add(new BoundOdoExtent(odo.Depending, spec.Min, max,
+                        Add(new BoundOdoExtent(depending, spec.Min, max,
                                 prefixBits - (bitPositions ? 0 : RecordLayout.ItemSize(RecordLayout.Product(dynamicBytes, BitLayout.BitsPerCharacter))), strideBits,
                                 trailingBits, bitPositions ? 1 : BitLayout.BitsPerCharacter)
                             { BasedAddress = basedAddress });
@@ -2787,7 +2820,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     {
                         if (nationalPositions) elem = ItemLength.Positions(c);
                         fixedPart -= RecordLayout.Product(elem, max);
-                        Add(new BoundOdoExtent(odo.Depending, spec.Min, max, 0, elem, 0) { BasedAddress = basedAddress });
+                        Add(new BoundOdoExtent(depending, spec.Min, max, 0, elem, 0) { BasedAddress = basedAddress });
                     }
                 }
                 else if (c.Occurs is { } times)

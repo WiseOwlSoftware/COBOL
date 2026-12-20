@@ -306,7 +306,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             {
                 if (report)
                     _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                        $"the repository entry '{entry.Path}' lists {unit.Kind} \"{unit.ExternalizedName}\" in its index and carries no record of it (ISO §2023:8.13)");
+                        $"the repository entry '{entry.Path}' lists {unit.Kind.Words()} \"{unit.ExternalizedName}\" in its index and carries no record of it (ISO §2023:8.13)");
             }
             else
             {
@@ -380,7 +380,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                             case RepositoryReadFailure.NoSignatures:
                                 _edition.Error(DiagnosticCatalog.RepositoryEntryWithoutSignatures,
                                     $"the repository entry '{entry.Path}' was compiled with --repository-update off and carries no "
-                                    + $"signature for {entry.Unit.Kind} \"{entry.Unit.ExternalizedName}\"; recompile it with "
+                                    + $"signature for {entry.Unit.Kind.Words()} \"{entry.Unit.ExternalizedName}\"; recompile it with "
                                     + "--repository-update on (ISO §2023:8.13)");
                                 break;
                             case RepositoryReadFailure.OtherSchemaVersion:
