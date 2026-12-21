@@ -322,7 +322,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
                     + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
                     + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
-            else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(subject)) is { } test)
+            else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ViewPlace(subject, ClassViewOf(subject)))) is { } test)
                 ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
         }
         foreach (var condition in clauses.Invalid)
@@ -558,11 +558,30 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
-    /// written for (§2002:13.16.11.2 SR1) and so the classes this stage checks: the class lattice's own question, but a strongly-typed group's
-    /// class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name", §2023:8.5.2.1), where the
-    /// lattice answers alphanumeric for a function argument alone.</summary>
+    /// written for (§2002:13.16.11.2 SR1, §2014:13.18.11.2 SR1, §2023:13.18.11.3 SR1) and so the classes this stage checks: the class lattice's
+    /// answer read through its Table 2 class column (<see cref="IntrinsicArgumentRules.TableTwoClass"/>), so a numeric-edited item is of class
+    /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
+    /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
+    /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
+        && IntrinsicArgumentRules.ClassOfPlace(p) is { } cls
+        && IntrinsicArgumentRules.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+
+    /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
+    /// identifier-1, of class alphabetic, alphanumeric or national and not numeric-edited. A numeric-edited item is of class alphanumeric or
+    /// national (<see cref="IsCharacterClass"/>), but the class condition refuses ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, class-name-1
+    /// and BOOLEAN over category numeric-edited (§2002:8.8.4.1.3.2 SR4 and SR5, §2014:8.8.4.1.3.2 SR4 and SR5, §2023:8.8.4.4.3 SR4 and SR5),
+    /// while the CLASS clause checks "each character of the value of the data item" (§2002:13.16.11.3 GR3), so such an item is checked on its
+    /// characters, as NUMERIC already reads them for every category but numeric (§2002:8.8.4.1.3.3 GR2a2).</summary>
+    private static bool IsReadAsItself(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
         && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+
+    /// <summary>The view a CLASS test reads of an item of usage display or national (<see cref="IsReadAsItself"/>).</summary>
+    private static ClassView ClassViewOf(Place p) => IsReadAsItself(p) ? ClassView.Item : ClassView.Characters;
+
+    /// <summary>The place a CLASS test reads at <paramref name="at"/> through <paramref name="view"/>: the item, or a reference-modified view of its
+    /// whole storage, which is of class and category alphanumeric, or national when the usage is national (§2002:8.4.2.3.3 GR6).</summary>
+    private static Place ViewPlace(Place at, ClassView view) => view is ClassView.Characters ? new RefModPlace(at, new PositionConstant(1), null) : at;
 
     /// <summary>The class test the CLASS clause's operand names (§2002:13.16.11.3 GR3: each character is checked "as described in 8.8.4.1.3,
     /// Class condition"), over <paramref name="subject"/>: the class condition's own binder, so its operand rules (§2023:8.8.4.4.3) and the
@@ -1507,7 +1526,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var tests = new List<ClassCheck>();
         foreach (var test in classes)
             if (GroupClassCheck(test, place) is { } check) tests.Add(check);
-        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(new ClassCheck(own, ClassView.Item));
+        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(new ClassCheck(own, ClassViewOf(place)));
         var entries = new List<(Condition88 Values, BoundCondition? When)>();
         var activations = new List<BoundStatement>();
         foreach (var entry in declared?.ContentEntries ?? [])
@@ -1521,14 +1540,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:
     /// "General rules 2 and 3 are applied to each of its subordinate elementary items"; GR3 checks "each character of the value of the data item"
-    /// as the class condition does). An item of class alphabetic, alphanumeric or national is tested as it is. An item of another class whose usage
-    /// is display or national (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
+    /// as the class condition does). An item <see cref="IsReadAsItself"/> admits is tested as it is. Any other item whose usage is display or national
+    /// (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
     /// class condition admits it only for NUMERIC over a numeric item (§2023:8.8.4.4.3 SR3, SR8), whose test then reads the item itself
     /// (§2023:8.8.4.4.4 GR3n.1.b and c.), and every other test does not apply to it (D-VALIDATE-CLASS-NON-CHARACTER). Null when the test
     /// does not apply.</summary>
     private static ClassCheck? GroupClassCheck(BoundCondition test, Place place)
     {
-        if (IsCharacterClass(place)) return new ClassCheck(test, ClassView.Item);
+        if (IsReadAsItself(place)) return new ClassCheck(test, ClassView.Item);
         if (ItemCategory.IsDisplayOrNationalUsage(place.Item)) return new ClassCheck(test, ClassView.Characters);
         return test is BoundClassCondition { ClassKind: ClassConditionModel.Numeric } && ItemCategory.IsElementaryNumericReference(place)
             ? new ClassCheck(test, ClassView.Item) : null;
@@ -1620,7 +1639,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             if (IsEmpty) return null;
             var all = new List<BoundCondition>(Classes.Select(c =>
-                ClassTestOn(c.Test, c.View is ClassView.Characters ? new RefModPlace(at, new PositionConstant(1), null) : at)));
+                ClassTestOn(c.Test, ViewPlace(at, c.View))));
             if (Entries.Count > 0)
             {
                 var members = new List<BoundCondition>();
