@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.6.4-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.6.4 GR12 (OBJECT-COMPUTER paragraph). An output
       *> test: the program must translate and run at 2023 and DISPLAY

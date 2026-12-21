@@ -3,7 +3,6 @@
       *> rules: [GR-14.8.2.3.2-L2.1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.8.2.3.2 GRL2.1 (Elementary items). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.3.2-L2.5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.3.2 GRL2.5 (Initial and last-used states of data).
       *> An output test: the program must translate and run at 2023 and

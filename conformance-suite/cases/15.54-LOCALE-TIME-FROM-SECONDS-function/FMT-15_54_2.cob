@@ -3,7 +3,6 @@
       *> rules: [FMT-15.54.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.54.2 (LOCALE-TIME-FROM-SECONDS function). An output
       *> test: the program must translate and run at 2023 and DISPLAY

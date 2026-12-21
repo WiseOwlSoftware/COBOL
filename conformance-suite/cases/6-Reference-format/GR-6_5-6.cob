@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:6.5 GR6 (Reference format). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

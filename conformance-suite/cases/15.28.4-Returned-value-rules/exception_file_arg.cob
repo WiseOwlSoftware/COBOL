@@ -3,7 +3,6 @@
 *> rules: [RV-15.28.4-2, FMT-15.28.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> FUNCTION EXCEPTION-FILE(file-connector-name) — the COBOL-2023 file-connector
       *> argument form (ISO §2023:15.28.4 RV2; Annex E.3.3 item 25). It reports the NAMED

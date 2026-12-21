@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3228 - THE POSITIVE CONTROL for the three bit-group refusals (pb3228-string-bit-group-*). A
       *> refusal's failure mode is reaching source the rule ADMITS, so each group STRING admits is written here.

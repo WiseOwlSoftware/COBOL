@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.14.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.14.2 (COLUMN clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

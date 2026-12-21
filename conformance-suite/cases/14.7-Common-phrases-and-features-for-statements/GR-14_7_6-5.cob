@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.6-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.7.6 GR5 (Common phrases and features for statements).
       *> An output test: the program must translate and run at 2023 and

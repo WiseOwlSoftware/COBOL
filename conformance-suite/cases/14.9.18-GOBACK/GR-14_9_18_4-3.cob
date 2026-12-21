@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.18.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.18.4 GR3 (GOBACK statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

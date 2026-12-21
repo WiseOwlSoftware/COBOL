@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.16-p5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.1.16 (Files). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its

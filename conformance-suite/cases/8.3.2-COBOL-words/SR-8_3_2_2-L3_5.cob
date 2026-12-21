@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-L3.5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.2.2 SRL3.5 (COBOL words). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

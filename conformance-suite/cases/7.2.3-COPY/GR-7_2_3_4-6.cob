@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PSTMT.cpy, WSDATA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.3.4 GR6 (COPY statement). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

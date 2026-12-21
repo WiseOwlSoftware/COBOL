@@ -4,7 +4,6 @@
 *>    RV-15.65.4-9]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.65.4 r5 - "If the ACTIVATING keyword is specified and the function
       *> is in a COBOL main program, then the returned value shall be a single

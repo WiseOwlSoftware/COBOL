@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.16.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.16.4 GR1 (IF directive). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

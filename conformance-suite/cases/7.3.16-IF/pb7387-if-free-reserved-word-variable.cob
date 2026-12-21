@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.16.4-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7387 - DEBUGGING is reserved through COBOL-2002 and free
       *> from 2014 (it is in neither the 2014 nor the 2023 list of 8.9), so

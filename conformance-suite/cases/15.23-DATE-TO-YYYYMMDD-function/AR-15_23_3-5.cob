@@ -3,7 +3,6 @@
       *> rules: [AR-15.23.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.23.3 AR5 (DATE-TO-YYYYMMDD function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

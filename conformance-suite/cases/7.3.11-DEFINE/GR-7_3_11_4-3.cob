@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.11.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.11.4 GR3 (DEFINE directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

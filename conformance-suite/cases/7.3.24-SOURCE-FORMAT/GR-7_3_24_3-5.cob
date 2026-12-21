@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [LIBFREE.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.24.3 GR5 (SOURCE FORMAT directive). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

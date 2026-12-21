@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.3.6.4 GR10 (Figurative constant values). An output
       *> test: the program must translate and run at 2023 and DISPLAY

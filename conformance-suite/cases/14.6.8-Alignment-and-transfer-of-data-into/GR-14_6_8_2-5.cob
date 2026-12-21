@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.8.2-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.8.2 GR5 (Alignment and transfer of data into data
       *> items). An output test: the program must translate and run at

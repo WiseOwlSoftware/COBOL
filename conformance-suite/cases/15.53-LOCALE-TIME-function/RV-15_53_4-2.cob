@@ -3,7 +3,6 @@
       *> rules: [RV-15.53.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.53.4 RV2 (LOCALE-TIME function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

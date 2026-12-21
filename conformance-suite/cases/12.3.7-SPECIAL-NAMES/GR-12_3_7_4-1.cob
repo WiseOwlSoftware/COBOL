@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.7.4 GR1 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

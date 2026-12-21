@@ -3,7 +3,6 @@
       *> rules: [RV-15.80.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.80.3 RV1 (SECONDS-PAST-MIDNIGHT function). An output
       *> test: the program must translate and run at 2023 and DISPLAY

@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.8.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.8.4 GR2 (Simple omitted argument condition). An
       *> output test: the program must translate and run at 2023 and

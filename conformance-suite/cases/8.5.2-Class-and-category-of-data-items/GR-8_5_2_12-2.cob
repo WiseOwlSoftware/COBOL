@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR2 (Class and category of data items and
       *> literals). An output test: the program must translate and run

@@ -3,7 +3,6 @@
       *> rules: [GR-7.2.2.5-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.2.5 GR2 (Text manipulation elements). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

@@ -3,7 +3,6 @@
       *> rules: [SR-13.15.3-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.15.3 SR14 (Report group description entry). An output
       *> test: the program must translate and run at 2023 and DISPLAY

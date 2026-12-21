@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [LIBTXT.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.24.3 GR3 (SOURCE FORMAT directive). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

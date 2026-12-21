@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.10.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.10.4 GR1 (NULL address pointer and message tag
       *> content). An output test: the program must translate and run at

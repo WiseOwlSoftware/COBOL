@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.6.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.6.4 GR2 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2023 and DISPLAY
