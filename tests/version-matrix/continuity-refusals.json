@@ -1,0 +1,29 @@
+{
+ "_doc": "INV-1 class (c), a general format whose printed sequence changed (docs/VERSION_TEST_MATRIX_DESIGN.md section 3): a COBOL-85 program legal at 85 that a later edition's own general format refuses, because that edition prints the same elements in another binding order (section 5.2.1 of 2023, 5.2 of 2014, 5.1 of 2002). Each row names a green or divergent tests/nist/corpus.tsv program, the editions that refuse it, the one code every error of the refusal carries, and the rule with both editions' formats. VersionMatrixTests.Cobol85Program_StillCompilesAtLaterEdition asserts the refusal at those editions (permissive: that code and no other error; strict: every error that code or an edition-band code) and NistDifferentialTests.NistProgram_MatchesGolden asserts it when its golden run's edition is one of them; at every other edition the program compiles as INV-1 requires. NIST source is never edited.",
+ "refusals": [
+  {
+   "program": "NC108M",
+   "editions": [2014, 2023],
+   "code": "COBOL2987",
+   "rule": "The switch entry (XXXXX051 IS ABBREV-SWITCH) is written before ALPHABET and CURRENCY, the order of §1985:VI.4.5.2 and §2002:12.2.6.1, which print the switch entry first. §2014:12.3.6.1 and §2023:12.3.7.2 print the alphabet-name-clause and CURRENCY SIGN before the switch entry, and §2014:5.2 / §2023:5.2.1 bind the printed sequence."
+  },
+  {
+   "program": "NC174A",
+   "editions": [2014, 2023],
+   "code": "COBOL2987",
+   "rule": "Two switch entries (XXXXX051, XXXXX052) are written before seven CLASS clauses, the order of §1985:VI.4.5.2 and §2002:12.2.6.1, which print the switch entry first. §2014:12.3.6.1 and §2023:12.3.7.2 print CLASS before the switch entry, and §2014:5.2 / §2023:5.2.1 bind the printed sequence."
+  },
+  {
+   "program": "NC254A",
+   "editions": [2014, 2023],
+   "code": "COBOL2987",
+   "rule": "Two switch entries (XXXXX051, XXXXX052) are written before seven CLASS clauses, the order of §1985:VI.4.5.2 and §2002:12.2.6.1, which print the switch entry first. §2014:12.3.6.1 and §2023:12.3.7.2 print CLASS before the switch entry, and §2014:5.2 / §2023:5.2.1 bind the printed sequence."
+  },
+  {
+   "program": "NC401M",
+   "editions": [2014, 2023],
+   "code": "COBOL2987",
+   "rule": "The switch entry (XXXXX056 IS VDUNIT) is written before ALPHABET, the order of §1985:VI.4.5.2 and §2002:12.2.6.1, which print the switch entry first. §2014:12.3.6.1 and §2023:12.3.7.2 print the alphabet-name-clause before the switch entry, and §2014:5.2 / §2023:5.2.1 bind the printed sequence (SYMBOLIC CHARACTERS follows the switch entry in every edition's format)."
+  }
+ ]
+}
