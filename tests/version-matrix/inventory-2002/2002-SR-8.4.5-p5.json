@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5-p5",
+ "rule-digest": "29b45b216b48",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#ConfigurationNames",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p5-2",
+ "notes": "§2002:8.4.5 p5. The cited case 2002-SR-8_4_5-p5 shows the permission half (a class-name of the containing program used in the contained one) but not the restriction. The adjudicator also refused a symbolic-character used in a sibling (COBOL1639). A contained program cannot carry its own configuration section (COBOL1643, §2002:12.2.2 SR1), so the sibling form is the one that can be written."
+}
