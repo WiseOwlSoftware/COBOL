@@ -646,23 +646,45 @@ def moved_under_verdict(d: Drawn, figure: int, verdict: Verdict) -> str | None:
             f"(the verdict's drawn_lines {list(verdict.drawn)!r}, the block {list(d.rows)!r})")
 
 
-def identity_check(edition: int, lines: list[str]) -> int:
-    """`--identity` (a scanned edition): every verdict names the block of the transcription its page and
-    ordinal say, and no verdict names a missing figure. It reads the Markdown and the verdict files only, never the PDF,
-    so the gate runs it where the licensed scan is absent: `--check` (which measures the page) is the nightly's."""
-    every = drawn_figures(lines, page_furniture(edition))
+def identity_problems(every: list[Drawn], verdicts: dict[tuple[int, int], Verdict]) -> list[str]:
+    """Each verdict of `verdicts` that does not name the block of `every` (the transcription's drawn figures, in order)
+    its page and ordinal say: a verdict naming no figure, or one the transcription moved under (`moved_under_verdict`).
+    A change that adds or removes a `<pre>` block on a page shifts the ordinals of the blocks after it, and that page's
+    verdict files are re-keyed in the same change."""
     blocks = {(d.page, k): d for d, k in zip(every, figure_ordinals(every))}
     problems = []
-    for key, verdict in sorted(load_verdicts(verdicts_dir(edition)).items()):
+    for key, verdict in sorted(verdicts.items()):
         d = blocks.get(key)
         if d is None:
             problems.append(f"figure {key[1]} of page {key[0]}: the verdict names no drawn figure")
         elif (moved := moved_under_verdict(d, key[1], verdict)):
             problems.append(moved)
+    return problems
+
+
+def held_verdicts(edition: int, every: list[Drawn]) -> dict[tuple[int, int], Verdict]:
+    """`edition`'s verdicts keyed by (page, figure), each held to the block of `every` it names: THE loader of a reader
+    that applies a verdict to a block by its page and ordinal (`points.figures`, the optional-word audit). A verdict
+    that names another block is FATAL, never applied: the page's running head that left its `<pre>` left the verdict
+    on it naming the page's general format, which the catalog then read as `not-a-format` (kb/Work PB7497)."""
+    verdicts = load_verdicts(verdicts_dir(edition))
+    if (problems := identity_problems(every, verdicts)):
+        sys.exit(f"FATAL: {len(problems)} {edition} figure verdict(s) no longer name their block; re-key them to the "
+                 f"blocks they decide (sweep_figures.py --edition {edition} --identity lists them):\n  "
+                 + "\n  ".join(p[:300] for p in problems[:5]))
+    return verdicts
+
+
+def identity_check(edition: int, lines: list[str]) -> int:
+    """`--identity` (a scanned edition): every verdict names the block of the transcription its page and
+    ordinal say, and no verdict names a missing figure. It reads the Markdown and the verdict files only, never the PDF,
+    so the gate runs it where the licensed scan is absent: `--check` (which measures the page) is the nightly's."""
+    every = drawn_figures(lines, page_furniture(edition))
+    problems = identity_problems(every, load_verdicts(verdicts_dir(edition)))
     for p in problems:
         print(f"  {p}")
     state = "clean" if not problems else f"{len(problems)} verdict(s) no longer name their block"
-    print(f"IDENTITY: {state} - {len(blocks)} drawn figures, the {edition} edition's verdicts held to the transcription.")
+    print(f"IDENTITY: {state} - {len(every)} drawn figures, the {edition} edition's verdicts held to the transcription.")
     return 1 if problems else 0
 
 
@@ -872,10 +894,28 @@ def self_test() -> int:
             stale_rc = identity_check(1985, drawn_page)
             (root / "p200-0.json").write_text(json.dumps(dict(stale, drawn_lines=list(drawn_rows))), encoding="utf-8", newline="\n")
             current_rc = identity_check(1985, drawn_page)
+            # PB7497: the running head leaves its `<pre>` (a plain line, as the printed page sets it), so the general
+            # format becomes figure 0 of its page and the head's `not-a-format` verdict names it: a reader of verdicts
+            # refuses it, never applies it.
+            head = {"page": 368, "figure": 0, "drawn_lines": ["Nucleus - UNSTRING"], "decided": NOT_A_FORMAT,
+                    "reason": "running head"}
+            (root / "p200-0.json").unlink()
+            (root / "p368-0.json").write_text(json.dumps(head), encoding="utf-8", newline="\n")
+            boxed = ["## Page 368", "<pre>", "Nucleus - UNSTRING", "</pre>", "#### 6.27.2 General Format", "<pre>",
+                     "<u>UNSTRING</u> identifier-1", "</pre>"]
+            plain = ["## Page 368", "Nucleus - UNSTRING", "#### 6.27.2 General Format", "<pre>",
+                     "<u>UNSTRING</u> identifier-1", "</pre>"]
+            held = held_verdicts(1985, drawn_figures(boxed, furniture))
+            refused = exits(lambda: held_verdicts(1985, drawn_figures(plain, furniture))) or ""
         finally:
             spec_pdf.REPO = saved
     check("--identity refuses a verdict whose drawn_lines lack the transcription's markup, and passes the current one",
           (stale_rc, current_rc) == (1, 0), f"{stale_rc} {current_rc}")
+    check("held_verdicts gives a running head's verdict while the head is its block",
+          [v.decided for v in held.values()] == [NOT_A_FORMAT], str(held))
+    check("held_verdicts refuses the head's verdict once the head leaves its <pre> and the format takes its ordinal",
+          refused.startswith("FATAL: 1 1985 figure verdict(s) no longer name their block")
+          and "'<u>UNSTRING</u> identifier-1'" in refused, refused)
     example = got[3]
     check("an agreed example is never rewritten", decide(example, 0, ["01 TABLE-1."], [], none, None) == (None, "unclassified"))
     nf = Verdict(306, 0, tuple(example.rows), NOT_A_FORMAT, (), "a COBOL example of a table")
