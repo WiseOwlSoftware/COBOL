@@ -311,11 +311,16 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// rules.</item>
     /// </list>
     /// A function-identifier asks nothing: its result temporary IS a clone of the RETURNING item (§2023:8.4.3.2.4 GR1), so
-    /// the pair conforms by construction. Null when conformant.</summary>
+    /// the pair conforms by construction. Null when conformant, or when <see cref="ChecksConformance"/> is off.</summary>
     internal string? ReturningConformanceReason(DataItem activated, DataItem receiving,
-        ObjectRefDescriptor? invokedWith = null)
+        ObjectRefDescriptor? invokedWith = null) =>
+        ChecksConformance ? ReturningConformanceViolation(activated, receiving, invokedWith) : null;
+
+    /// <summary>The §2023:14.8.3 relation <see cref="ReturningConformanceReason"/> reports, asked whatever the §2023:4.2.2 suboption says:
+    /// what the activation's delivery depends on (an INVOKE whose returning items match under §2023:9.3.6 rule 7 but do not conform
+    /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
+    internal string? ReturningConformanceViolation(DataItem activated, DataItem receiving, ObjectRefDescriptor? invokedWith = null)
     {
-        if (!ChecksConformance) return null;
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
