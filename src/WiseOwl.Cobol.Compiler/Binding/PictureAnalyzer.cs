@@ -692,7 +692,7 @@ public static class PictureAnalyzer
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE {UsageFamilies.UsageWord(usage)} requires a PICTURE that describes a numeric "
                 + $"item — PICTURE {picture} is "
                 + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
-                + " (" + edition.Edition.CiteRuleByChain($"{edition.Edition.Cite("§2023:13.18.60.3 SR3", "§2023:13.18.60.3 SR3", y2002: "§2002:13.16.58.2 SR3", y2014: "§2014:13.18.60.2 SR3")}",
+                + " (" + edition.Edition.CiteRuleByChain("§2023:13.18.60.3 SR3",
                     y2002: "§2002:13.16.58.2 SR3",
                     y2014: "§2014:13.18.60.2 SR3") + ")");
             return null;

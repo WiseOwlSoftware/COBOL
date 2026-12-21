@@ -2259,7 +2259,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         void Report(string lo, string? hi) => Edition.Error(DiagnosticCatalog.FalseValueNotDistinct,
             $"{where}: the FALSE-phrase literal {raw} is {(hi is null ? $"equal to the VALUE literal {lo}"
                 : $"within the VALUE range {lo} THRU {hi}")}, so it is a value for which the condition-name is "
-            + "TRUE — literal-4 shall name a FALSE value (ISO §2023:13.18.63.3 SR27)");
+            + $"TRUE — literal-4 shall name a FALSE value ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR27", "§2023:13.18.63.3 SR27", y2002: "§2002:13.16.61.2 SR19", y2014: "§2014:13.18.63.2 SR22")})");
     }
 
     /// <summary>⛔ THE ONE "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE OPERAND, over its conditional variable
