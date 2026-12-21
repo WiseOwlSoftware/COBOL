@@ -53,7 +53,7 @@ they can, routine-name-1 is not used
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-IV.4.2.2.1.1-15** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-IV.4.2.2.1.2-3** (signed derivation): unpopulatable-antecedent

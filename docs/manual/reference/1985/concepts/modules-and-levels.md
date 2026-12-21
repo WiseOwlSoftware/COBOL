@@ -102,7 +102,7 @@ element, to be deleted from the next standard ([§1985:XV.1.1 p3](../../../../st
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-IV.1-p1** (signed derivation): informative
 <!-- /generated:specifics -->

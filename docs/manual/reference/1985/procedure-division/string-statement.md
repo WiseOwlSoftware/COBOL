@@ -97,7 +97,7 @@ item shares storage with the pointer, the result is undefined ([§1985:VI.6.25.4
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-VI.6.25.4-12** (signed derivation): undefined-in-rule
 

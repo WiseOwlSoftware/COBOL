@@ -84,7 +84,7 @@ OCCURS clause specifies ([§1985:IV.4.3.8.2.4 GR1](../../../../standard/1985/sec
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-INDEX-IN-ANOTHER-DIMENSION** (determination): an index-name of the table's hierarchy used in another dimension's subscript position at COBOL-85
 - **D-DEBUG-WHOLE-TABLE** (determination): a statement that names a whole table

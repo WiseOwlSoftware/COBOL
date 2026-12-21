@@ -99,7 +99,7 @@ data-name-4 ([§1985:VII.3.7.4 GR11](../../../../standard/1985/section-vii/#vii-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
 - **NOT-EOP-FOOTING-1985** (documented non-support): 1985: a WRITE carrying only NOT END-OF-PAGE that prints into the footing area does not transfer

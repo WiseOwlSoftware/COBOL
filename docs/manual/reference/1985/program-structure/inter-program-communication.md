@@ -145,7 +145,7 @@ data-name of its table. Index-names cannot be qualified ([§1985:X.1.3.8.3 p1](.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 

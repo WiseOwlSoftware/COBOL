@@ -106,7 +106,7 @@ followed by a separator period ([§1985:IV.7.5 p1](../../../../standard/1985/sec
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **comment-line-before-identification-header** (nonstandard extension): a comment line written before the IDENTIFICATION DIVISION header, at --std 85 only: COBOL-85 lets a comment line "appear as any line in a source program after the Identification Division header and…
 - **DOC-A.1-117** (Annex A.1, implementor-defined): Listings — whether and when produced by the compiler, and the effect of logical conversion

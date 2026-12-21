@@ -97,7 +97,7 @@ warning.
 
 Clause 4.2.10 requires the documentation to identify the nonstandard extensions the implementation supports and the
 reserved words they add, and requires a warning mechanism for them. The register is section 3.2 of the conformance
-statement (`docs/CONFORMANCE.md`). The warning mechanism is `--flag-extensions`:
+statement. The warning mechanism is `--flag-extensions`:
 
 ```bash
 cobol payroll.cob --flag-extensions
@@ -115,8 +115,7 @@ extensions; see [Migrating](../../migrating/).
 ## Where each edition's rules come from
 
 Every edition-dependent behavior is derived from the standards themselves. The conformance statement's section 3 records
-the choices the standard leaves to the implementor, edition by edition. The edition matrix, which states for each
-construct the edition that introduced it, the edition that removed or obsoleted it and the diagnostic code involved, is
-the repository file `tests/version-matrix/constructs/`, and `docs/VERSION_CHANGE_REFERENCE.md` lists each change
-between editions with the clause that makes it. A generated edition matrix is planned as a chapter of this manual and
-will replace the file as the place to look up a construct.
+the choices the standard leaves to the implementor, edition by edition. Each entry of the
+[COBOL-85 language reference](../../reference/1985/) shows, under *Editions*, how the 2002, 2014 and 2023 editions
+change its rules. An edition matrix, which states for each construct the edition that introduced it, the edition that
+removed or obsoleted it and the diagnostic code involved, is planned as a chapter of this manual.

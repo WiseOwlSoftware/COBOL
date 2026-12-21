@@ -61,7 +61,7 @@ phrase is the usual way to build each record in working storage and release it.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-SORT-RELEASE-RETURN-RANGE-85** (determination): where a RELEASE or RETURN may stand at COBOL-85
 

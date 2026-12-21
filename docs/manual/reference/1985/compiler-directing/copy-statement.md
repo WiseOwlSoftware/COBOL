@@ -123,7 +123,7 @@ onto an introduced line that is not a debugging line gets a hyphen in the indica
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-REPLACE-DEBUGGING-LINES** (determination): a debugging line written in REPLACE pseudo-text-2 stays a debugging line at COBOL-85
 - **D-CE2** (determination): which division a comment-entry stands in when the logical conversion cannot know

@@ -59,7 +59,7 @@ qualified ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-IV.4.2.2.1.3.3-1** (signed derivation): indistinguishable-consequent
 <!-- /generated:specifics -->

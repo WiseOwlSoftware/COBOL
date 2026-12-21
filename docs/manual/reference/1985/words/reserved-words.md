@@ -80,7 +80,7 @@ The special character words on the list are `+` `-` `*` `/` `**` `>` `<` `=` `>=
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW3** (determination): the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows
 - **DRV-1985-GR-IV.4.2.2.1.3.3-1** (signed derivation): indistinguishable-consequent
