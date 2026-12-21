@@ -160,7 +160,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBetweenLiteralParts.Code,
                     "a debugging line (indicator D or >>D) is source under WITH DEBUGGING MODE, and a source line shall not stand "
                     + "between the parts of a continued literal: only comment lines and blank lines may ("
-                    + Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.3.5 2)", y2002: "§2002:6.2.4 2)", y2014: "§2014:6.3.4 2)") + ")",
+                    + Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.3.5 2)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")",
                     At(origin.File, origin.Line, indicatorColumn), default);
     }
 
@@ -223,8 +223,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + Edition.Cite(
                 "both characters composing the separator '==' must be on the same line (§1985:IV.7.2.2)",
                 "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2023:6.3.5 2))",
-                y2002: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2002:6.2.4 2))",
-                y2014: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2014:6.3.4 2))"),
+                y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
             At(file, line, FixedFormLine.IndicatorColumn), default);
 
     /// <summary>§2023:6.2.3.2 SR6 / §2023:6.3.5 SR2 / §2023:6.4.2 — COBOL2684: the first nonblank character of a literal's

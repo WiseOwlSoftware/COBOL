@@ -34,6 +34,12 @@ public sealed class WrittenKindRefusalTests
         + "word of its statement name, which a literal is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
     private const string AStatementIsNoWord = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a user-defined word is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
+    // The same sentence at COBOL-2002 and COBOL-2014, each citing its own edition (kb/Work PB7495): a statement's scope "begins with
+    // the first word of the statement name" (§2002:14.4.2, §2014:14.5.2), and the statement names are each edition's Table 13.
+    private const string AStatementIsNoLiteral2002 = "a statement may begin at this position, and a statement begins with the first "
+        + "word of its statement name, which a literal is not (ISO §2002:14.4.2; the names are Table 13's, §2002:14.4).";
+    private const string AStatementIsNoLiteral2014 = "a statement may begin at this position, and a statement begins with the first "
+        + "word of its statement name, which a literal is not (ISO §2014:14.5.2; the names are Table 13's, §2014:14.5).";
     // The same sentences at COBOL-85, which cite the 1985 rule (kb/Work PB4950): "A statement is a syntactically valid combination of
     // words, literals, and separators beginning with a COBOL verb" (§1985:IV.6.4.1.2).
     private const string AStatementIsNoLiteral85 = "a statement may begin at this position, and a statement begins with the first "
@@ -165,13 +171,13 @@ public sealed class WrittenKindRefusalTests
     [InlineData("literal-after-when-85", 85, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("literal-after-when-2002", 2002, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-when-2014", 2014, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-condition-2002", 2002, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 5 CONTINUE END-IF.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-a-condition-2014", 2014, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 5 CONTINUE END-IF.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-relation", 85, Table + "       PROCEDURE DIVISION.\n           IF W-N = W-X 5 CONTINUE END-IF.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("user-word-after-then", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 THEN FOO END-IF.\n           STOP RUN.\n",
@@ -190,10 +196,10 @@ public sealed class WrittenKindRefusalTests
     // The figurative constant begins a sentence that goes on (`SPACES DISPLAY "A".`): written alone with its period,
     // `SPACES.` is a paragraph header naming a reserved word, COBOL0901.
     [InlineData("figurative-after-a-paragraph-header", 2014, Table + "       PROCEDURE DIVISION.\n       P1.\n           SPACES DISPLAY \"A\".\n           STOP RUN.\n",
-        "COBOL5506: unexpected 'SPACES'. The word SPACES is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected 'SPACES'. The word SPACES is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-section-header", 2002, Table + "       PROCEDURE DIVISION.\n       S1 SECTION.\n       P1.\n           DISPLAY \"A\".\n"
         + "       S2 SECTION.\n           \"B\".\n           STOP RUN.\n",
-        "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-the-division-header", 2023, Table + "       PROCEDURE DIVISION.\n           \"B\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
     public void AWrittenKindThePositionDoesNotExpect_IsNamedOnce(string name, int edition, string source, string expected)
