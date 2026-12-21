@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.8.4-15]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.4 GR15 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -35,13 +34,16 @@
        WORKING-STORAGE SECTION.
        01 Obj USAGE OBJECT REFERENCE PtCls.
        01 W PIC 9(3).
+       01  W-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PtCls "NEW" RETURNING Obj
            MOVE 42 TO PVal OF Obj
            MOVE PVal OF Obj TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE 7 TO PVal OF Obj
            MOVE PVal OF Obj TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            GOBACK.
        END PROGRAM PropMain.

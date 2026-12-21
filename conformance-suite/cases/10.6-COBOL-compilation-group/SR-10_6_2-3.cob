@@ -3,7 +3,6 @@
       *> rules: [SR-10.6.2-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:10.6.2 SR3 (COBOL compilation group). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -29,12 +28,15 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
        01 WS-R PIC 9(5).
+       01  WS-R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLE-IT(WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE 1234 TO WS-N
            MOVE FUNCTION DOUBLE-IT(WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

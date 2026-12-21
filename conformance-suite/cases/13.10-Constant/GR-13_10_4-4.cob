@@ -20,11 +20,17 @@
        01 W1 PIC 99.
        01 W2 PIC 99.
        01 W3 PIC 99.
+       01  W1-E PIC Z9.
+       01  W2-E PIC Z9.
+       01  W3-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE C1 TO W1
            MOVE C2 TO W2
            MOVE C3 TO W3
-           DISPLAY W1
-           DISPLAY W2
-           DISPLAY W3
+           MOVE W1 TO W1-E
+           DISPLAY W1-E
+           MOVE W2 TO W2-E
+           DISPLAY W2-E
+           MOVE W3 TO W3-E
+           DISPLAY W3-E
            STOP RUN.

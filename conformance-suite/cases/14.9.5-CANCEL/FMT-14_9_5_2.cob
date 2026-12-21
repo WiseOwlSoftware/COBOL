@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.5.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.5.2 (CANCEL statement). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -29,8 +28,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "COUNT " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT " CNT-E
            GOBACK.
        END PROGRAM SUBP.

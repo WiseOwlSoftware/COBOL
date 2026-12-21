@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.3.2-L2.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.3.2 GRL2.2 (Initial and last-used states of data).
       *> An output test: the program must translate and run at 2023 and
@@ -19,13 +18,17 @@
 000700 01 WS-GRP.
 000800    05 WS-A PIC X(2) VALUE "PQ".
 000900    05 WS-B PIC 9(2) VALUE 5.
+       01  WS-NUM-E PIC ZZ9.
+       01  LS-NUM-E PIC ZZZ9.
 001000 LOCAL-STORAGE SECTION.
 001100 01 LS-NUM PIC 9(4) VALUE 123.
 001200 01 LS-TXT PIC X(3) VALUE ALL "Z".
 001300 PROCEDURE DIVISION.
-001400     DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+001400     DISPLAY WS-NUM-E
 001500     DISPLAY "[" WS-TXT "]"
 001600     DISPLAY WS-GRP
-001700     DISPLAY LS-NUM
+           MOVE LS-NUM TO LS-NUM-E
+001700     DISPLAY LS-NUM-E
 001800     DISPLAY LS-TXT
 001900     STOP RUN.

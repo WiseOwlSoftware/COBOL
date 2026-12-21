@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.18.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.18.4 GR1 (GOBACK statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9 VALUE 0.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
            CALL "SUBPROG" USING WS-X
-           DISPLAY "BACK " WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "BACK " WS-X-E
            STOP RUN.
        END PROGRAM MAINPROG.
        >>TURN EC-SIZE CHECKING ON

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.3 SR6 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -40,9 +39,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE.
        01 NUM PIC 9(3) VALUE 41.
+       01  NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING OBJ
            INVOKE OBJ "Bump" USING NUM
-           DISPLAY NUM
+           MOVE NUM TO NUM-E
+           DISPLAY NUM-E
            STOP RUN.
        END PROGRAM MainProg.

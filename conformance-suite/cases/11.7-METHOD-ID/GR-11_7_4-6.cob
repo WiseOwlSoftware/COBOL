@@ -3,7 +3,6 @@
       *> rules: [GR-11.7.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.7.4 GR6 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -42,9 +41,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PropCls.
        01 WS-AMT PIC 9(3).
+       01  WS-AMT-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PropCls "NEW" RETURNING OBJ
            MOVE Amount OF OBJ TO WS-AMT
-           DISPLAY WS-AMT
+           MOVE WS-AMT TO WS-AMT-E
+           DISPLAY WS-AMT-E
            STOP RUN.
        END PROGRAM PropTest.

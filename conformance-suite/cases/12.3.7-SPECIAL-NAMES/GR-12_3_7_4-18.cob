@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-18]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.7.4 GR18 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -24,12 +23,15 @@
        01  WS-DYN-U    PIC X DYNAMIC LENGTH DLS-USP LIMIT 65535.
        01  WS-DYN-S    PIC X DYNAMIC LENGTH DLS-SSP LIMIT 32767.
        01  WS-LEN      PIC 9(5).
+       01  WS-LEN-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE WS-SRC TO WS-DYN-U
            MOVE FUNCTION LENGTH(WS-DYN-U) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            MOVE WS-SRC(1:32767) TO WS-DYN-S
            MOVE FUNCTION LENGTH(WS-DYN-S) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

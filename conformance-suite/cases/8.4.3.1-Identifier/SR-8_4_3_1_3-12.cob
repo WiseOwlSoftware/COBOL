@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.1.3-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.1.3 SR12 (Identifier). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,9 @@
        01  WS-P1  PIC 9.
        01  WS-P2  PIC 9.
        01  WS-L1  PIC 9.
+       01  WS-P1-E PIC X.
+       01  WS-P2-E PIC X.
+       01  WS-L1-E PIC X.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DETAIL LINE PLUS 1.
@@ -39,9 +41,12 @@
            MOVE PAGE-COUNTER OF R1 TO WS-P1
            MOVE PAGE-COUNTER OF R2 TO WS-P2
            MOVE LINE-COUNTER OF R1 TO WS-L1
-           DISPLAY "P1=" WS-P1
-           DISPLAY "P2=" WS-P2
-           DISPLAY "L1=" WS-L1
+           MOVE WS-P1 TO WS-P1-E
+           DISPLAY "P1=" WS-P1-E
+           MOVE WS-P2 TO WS-P2-E
+           DISPLAY "P2=" WS-P2-E
+           MOVE WS-L1 TO WS-L1-E
+           DISPLAY "L1=" WS-L1-E
            TERMINATE R1 R2
            CLOSE RPT-FILE
            STOP RUN.

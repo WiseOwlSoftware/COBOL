@@ -3,7 +3,6 @@
       *> rules: [AR-15.48.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.48.3 AR1 (INTEGER-OF-FORMATTED-DATE function). An
       *> output test: the program must translate and run at 2023 and
@@ -20,17 +19,22 @@
        01 WS-D2 PIC X(10) VALUE "1601-12-31".
        01 WS-D3 PIC X(7) VALUE "1602001".
        01 WS-D4 PIC X(8) VALUE "1601-032".
+       01  WS-N-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
                 ("YYYYMMDD", WS-D1) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
                 ("YYYY-MM-DD", WS-D2) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
                 ("YYYYDDD", WS-D3) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE
                 ("YYYY-DDD", WS-D4) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

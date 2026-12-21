@@ -3,7 +3,6 @@
       *> rules: [FMT-11.9.6.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.6.2 (DEFAULT ROUNDED clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,9 +18,13 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9.
        01 Y PIC 9.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X ROUNDED = 2.5
            COMPUTE Y ROUNDED = 3.5
-           DISPLAY X
-           DISPLAY Y
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.

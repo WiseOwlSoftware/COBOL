@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.9.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.3 SR4 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -31,12 +30,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(3).
+       01  W-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 42 TO PVAL OF PROPCLS
            MOVE PVAL OF PROPCLS TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE 7 TO PVAL OF PROPCLS
            MOVE PVAL OF PROPCLS TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINPROG.

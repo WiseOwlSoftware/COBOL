@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-17]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR17 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,6 +17,7 @@
        01 F1  PIC X(2).
        01 F2  PIC X(2).
        01 PTR PIC 9(2) VALUE 1.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING SRC DELIMITED BY ","
@@ -29,6 +29,7 @@
                    DISPLAY "NO OVERFLOW"
            END-UNSTRING
            DISPLAY F1 "/" F2
-           DISPLAY PTR
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            DISPLAY "END"
            STOP RUN.

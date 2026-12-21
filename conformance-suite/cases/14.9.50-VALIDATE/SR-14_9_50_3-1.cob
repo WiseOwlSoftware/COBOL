@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.50.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.50.3 SR1 (VALIDATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,10 +17,14 @@
           05 WS-NUM PIC 9(3) VALUE 123.
           05 WS-TXT PIC X(5) VALUE "HELLO".
        01 WS-ALONE PIC 9(2) VALUE 42.
+       01  WS-NUM-E PIC ZZ9.
+       01  WS-ALONE-E PIC Z9.
        PROCEDURE DIVISION.
            VALIDATE WS-REC
            VALIDATE WS-ALONE
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            DISPLAY WS-TXT
-           DISPLAY WS-ALONE
+           MOVE WS-ALONE TO WS-ALONE-E
+           DISPLAY WS-ALONE-E
            STOP RUN.

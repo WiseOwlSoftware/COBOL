@@ -3,7 +3,6 @@
       *> rules: [FMT-11.9.7.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.7.2 (ENTRY-CONVENTION clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,9 +17,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(3) VALUE 5.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 10 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY "DONE"
            STOP RUN.
        END PROGRAM ECMAIN.

@@ -3,7 +3,6 @@
       *> rules: [GR-11.9.6.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.6.3 GR1 (DEFAULT ROUNDED clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -19,11 +18,17 @@
        01 X PIC 9.
        01 Y PIC 9.
        01 Z PIC 9.
+       01  X-E PIC X.
+       01  Y-E PIC X.
+       01  Z-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X ROUNDED = 2.5
            COMPUTE Y ROUNDED = 3.5
            COMPUTE Z ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO = 2.5
-           DISPLAY X
-           DISPLAY Y
-           DISPLAY Z
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
+           MOVE Z TO Z-E
+           DISPLAY Z-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.6-L2.5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.6 GRL2.5 (Objects). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -17,10 +16,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  P-E PIC Z9.
        LINKAGE SECTION.
        01 P PIC 99.
        PROCEDURE DIVISION USING BY VALUE P.
-           DISPLAY "P=" P
+           MOVE P TO P-E
+           DISPLAY "P=" P-E
            GOBACK.
        END METHOD SHOW.
        END FACTORY.

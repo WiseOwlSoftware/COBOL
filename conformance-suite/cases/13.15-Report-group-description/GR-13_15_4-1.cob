@@ -3,7 +3,6 @@
       *> rules: [GR-13.15.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.15.4 GR1 (Report group description entry). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -22,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-NAME PIC X(5) VALUE "ALPHA".
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT.
        01  DET-GRP TYPE IS DETAIL.
@@ -34,10 +34,12 @@
            INITIATE RPT
            GENERATE DET-GRP
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            GENERATE DET-GRP
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

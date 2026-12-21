@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR9 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -33,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN     PIC 99.
        01  WS-EOF     PIC X VALUE "N".
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
@@ -55,7 +55,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY WS-LEN " " IN-REC (1:WS-LEN)
+                       MOVE WS-LEN TO WS-LEN-E
+                       DISPLAY WS-LEN-E " " IN-REC (1:WS-LEN)
                END-READ
            END-PERFORM
            CLOSE IN-FILE

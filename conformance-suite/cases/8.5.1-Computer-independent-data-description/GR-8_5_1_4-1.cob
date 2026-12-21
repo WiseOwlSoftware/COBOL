@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.4 GR1 (Computer independent data description). An
       *> output test: the program must translate and run at 2023 and
@@ -17,10 +16,12 @@
        01 WS-TWO PIC N(2).
        01 WS-ONE PIC N(1).
        01 WS-LEN PIC 9.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE N"é" TO WS-TWO
            MOVE FUNCTION LENGTH(N"é") TO WS-LEN
-           DISPLAY "LEN " WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN " WS-LEN-E
            IF WS-TWO(1:1) = N"e"
                DISPLAY "POS1 BASE"
            ELSE

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-17]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR17 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,12 +19,14 @@
           05 WS-ELEM PIC X(3) OCCURS DYNAMIC
              CAPACITY IN WS-CAP FROM 1 TO 3 INITIALIZED.
        01 WS-C PIC 99.
+       01  WS-C-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AAA" TO WS-ELEM (1)
            MOVE "BBB" TO WS-ELEM (2)
            MOVE "CCC" TO WS-ELEM (3)
            MOVE WS-CAP TO WS-C
-           DISPLAY "CAP " WS-C
+           MOVE WS-C TO WS-C-E
+           DISPLAY "CAP " WS-C-E
            IF FUNCTION EXCEPTION-STATUS = SPACES
                DISPLAY "WITHIN EXPECTED"
            ELSE
@@ -34,5 +35,6 @@
            MOVE "DDD" TO WS-ELEM (4)
            DISPLAY FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
            MOVE WS-CAP TO WS-C
-           DISPLAY "CAP " WS-C " " WS-ELEM (4)
+           MOVE WS-C TO WS-C-E
+           DISPLAY "CAP " WS-C-E " " WS-ELEM (4)
            STOP RUN.

@@ -19,6 +19,7 @@
           05 ELT TYPE NUM-T OCCURS 3 TIMES.
        01 V TYPE NUM-T VALUE 12.
        01 LEN PIC 99.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1 TO ELT (1)
            MOVE 7 TO ELT (2)
@@ -27,5 +28,6 @@
            DISPLAY TBL
            DISPLAY V
            MOVE FUNCTION LENGTH (TBL) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            STOP RUN.

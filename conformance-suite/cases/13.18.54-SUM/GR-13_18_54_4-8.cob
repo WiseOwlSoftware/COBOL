@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR8 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -25,6 +24,10 @@
        01  W-E1   PIC 9(4).
        01  W-E2   PIC 9(4).
        01  W-E3   PIC 9(4).
+       01  W-ALL-E PIC ZZZ9.
+       01  W-E1-E PIC ZZZ9.
+       01  W-E2-E PIC ZZZ9.
+       01  W-E3-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
        01  DET-LINE TYPE DETAIL LINE PLUS 1.
@@ -43,8 +46,12 @@
            MOVE TOT-EACH(1) TO W-E1
            MOVE TOT-EACH(2) TO W-E2
            MOVE TOT-EACH(3) TO W-E3
-           DISPLAY W-ALL
-           DISPLAY W-E1 " " W-E2 " " W-E3.
+           MOVE W-ALL TO W-ALL-E
+           DISPLAY W-ALL-E
+           MOVE W-E1 TO W-E1-E
+           MOVE W-E2 TO W-E2-E
+           MOVE W-E3 TO W-E3-E
+           DISPLAY W-E1-E " " W-E2-E " " W-E3-E.
        END DECLARATIVES.
        MAIN-LINE SECTION.
        MAIN-PARA.

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.5.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.3.5.3 SR3 (National literals). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,16 +16,19 @@
        01 WS-N PIC N(3) VALUE N'A"B'.
        01 WS-M PIC N(3) VALUE N"X'Y".
        01 WS-L PIC 9.
+       01  WS-L-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(N"A""B") TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            IF WS-N = N"A""B"
                DISPLAY "EQUAL"
            ELSE
                DISPLAY "NOT EQUAL"
            END-IF
            MOVE FUNCTION LENGTH(N'X''Y') TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            IF WS-M = N'X''Y'
                DISPLAY "EQUAL"
            ELSE

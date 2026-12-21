@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.2.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.4 GR6 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -32,8 +31,10 @@
        WORKING-STORAGE SECTION.
        01 A PIC 99 VALUE 3.
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ADDTWO(A + 1, A * 2)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINP.

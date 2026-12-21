@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.2.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.2.3 SR5 (ADD statement). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -21,9 +20,18 @@
            05  FX  PIC 99 VALUE 10.
            05  FY  PIC 99 VALUE 20.
            05  FZ  PIC 99 VALUE 30.
+       01  FX-E1 PIC Z9.
+       01  FY-E1 PIC Z9.
+       01  FZ-E1 PIC Z9.
        PROCEDURE DIVISION.
            ADD CORR GA TO GB
-           DISPLAY FX OF GB " " FY OF GB " " FZ OF GB
+           MOVE FX OF GB TO FX-E1
+           MOVE FY OF GB TO FY-E1
+           MOVE FZ OF GB TO FZ-E1
+           DISPLAY FX-E1 " " FY-E1 " " FZ-E1
            ADD CORRESPONDING GA TO GB
-           DISPLAY FX OF GB " " FY OF GB " " FZ OF GB
+           MOVE FX OF GB TO FX-E1
+           MOVE FY OF GB TO FY-E1
+           MOVE FZ OF GB TO FZ-E1
+           DISPLAY FX-E1 " " FY-E1 " " FZ-E1
            STOP RUN.

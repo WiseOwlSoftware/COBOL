@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR14 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,11 +19,13 @@
        01 F3 PIC X(2) VALUE SPACES.
        01 F4 PIC X(2) VALUE "ZZ".
        01 T PIC 99 VALUE 5.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING WS-SRC DELIMITED BY ","
                INTO F1 F2 F3 F4
                TALLYING IN T
            END-UNSTRING
-           DISPLAY T
+           MOVE T TO T-E
+           DISPLAY T-E
            DISPLAY F1 "/" F2 "/" F3 "/" F4
            STOP RUN.

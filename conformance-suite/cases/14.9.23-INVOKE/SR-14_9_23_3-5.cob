@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.3 SR5 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -46,16 +45,25 @@
        01 A PIC 9(4) VALUE 10.
        01 B PIC 9(4) VALUE 5.
        01 R PIC 9(4) VALUE 0.
+       01  R-E PIC ZZZ9.
+       01  A-E PIC ZZZ9.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE CALC "ADDUP" USING BY CONTENT A BY VALUE B
                RETURNING R
-           DISPLAY R
-           DISPLAY A
-           DISPLAY B
+           MOVE R TO R-E
+           DISPLAY R-E
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            INVOKE CALC "ADDUP" USING BY REFERENCE A BY VALUE B
                RETURNING R
-           DISPLAY R
-           DISPLAY A
-           DISPLAY B
+           MOVE R TO R-E
+           DISPLAY R-E
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.
        END PROGRAM MAINP.

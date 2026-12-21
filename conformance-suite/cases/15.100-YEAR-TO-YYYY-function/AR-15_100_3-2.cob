@@ -3,7 +3,6 @@
       *> rules: [AR-15.100.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.100.3 AR2 (YEAR-TO-YYYY function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,14 +15,19 @@
        WORKING-STORAGE SECTION.
        01  WS-WINDOW   PIC 9(2) VALUE 50.
        01  WS-RESULT   PIC 9(4).
+       01  WS-RESULT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-RESULT = FUNCTION YEAR-TO-YYYY(4, 50, 1995)
-           DISPLAY WS-RESULT
+           MOVE WS-RESULT TO WS-RESULT-E
+           DISPLAY WS-RESULT-E
            COMPUTE WS-RESULT =
                FUNCTION YEAR-TO-YYYY(98, WS-WINDOW, 1995)
-           DISPLAY WS-RESULT
+           MOVE WS-RESULT TO WS-RESULT-E
+           DISPLAY WS-RESULT-E
            COMPUTE WS-RESULT = FUNCTION YEAR-TO-YYYY(45, 50, 1995)
-           DISPLAY WS-RESULT
+           MOVE WS-RESULT TO WS-RESULT-E
+           DISPLAY WS-RESULT-E
            COMPUTE WS-RESULT = FUNCTION YEAR-TO-YYYY(46, 50, 1995)
-           DISPLAY WS-RESULT
+           MOVE WS-RESULT TO WS-RESULT-E
+           DISPLAY WS-RESULT-E
            STOP RUN.

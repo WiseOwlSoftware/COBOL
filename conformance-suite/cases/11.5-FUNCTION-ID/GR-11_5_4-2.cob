@@ -3,7 +3,6 @@
       *> rules: [GR-11.5.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.5.4 GR2 (FUNCTION-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -29,9 +28,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 D PIC 9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DBL-PROTO(N) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

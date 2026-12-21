@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.3 SR9 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -36,12 +35,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 10.
+       01  WS-N-E PIC ZZZ9.
+       01  LS-N-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 LS-N PIC 9(4) VALUE 20.
        PROCEDURE DIVISION.
            INVOKE CNTCLS "BUMP" USING BY REFERENCE WS-N
            INVOKE CNTCLS "BUMP" USING BY REFERENCE LS-N
-           DISPLAY WS-N
-           DISPLAY LS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
+           MOVE LS-N TO LS-N-E
+           DISPLAY LS-N-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.8.2.3 GR1 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2023 and
@@ -54,9 +53,13 @@
        WORKING-STORAGE SECTION.
        01 V PIC 9(4) VALUE 5.
        01 W PIC 9(4) VALUE 10.
+       01  W-E PIC ZZZ9.
+       01  V-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE CALC "ADDTO" USING BY VALUE V BY REFERENCE W
-           DISPLAY W
-           DISPLAY V
+           MOVE W TO W-E
+           DISPLAY W-E
+           MOVE V TO V-E
+           DISPLAY V-E
            STOP RUN.
        END PROGRAM MAINP.

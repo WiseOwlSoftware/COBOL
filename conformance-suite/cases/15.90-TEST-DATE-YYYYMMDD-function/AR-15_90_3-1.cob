@@ -3,7 +3,6 @@
       *> rules: [AR-15.90.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.90.3 AR1 (TEST-DATE-YYYYMMDD function). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -17,12 +16,16 @@
        WORKING-STORAGE SECTION.
        01 WS-DATE   PIC 9(8) VALUE 20240229.
        01 WS-RES    PIC 9.
+       01  WS-RES-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE WS-RES = FUNCTION TEST-DATE-YYYYMMDD(WS-DATE)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            COMPUTE WS-RES = FUNCTION TEST-DATE-YYYYMMDD(19991231)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            COMPUTE WS-RES =
                FUNCTION TEST-DATE-YYYYMMDD(WS-DATE - 1)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            STOP RUN.

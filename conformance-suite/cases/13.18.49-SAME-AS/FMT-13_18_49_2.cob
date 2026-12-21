@@ -19,6 +19,7 @@
           05 WS-N PIC 9(2).
        01 WS-B SAME AS WS-A.
        01 WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO WS-X OF WS-A
            MOVE 42 TO WS-N OF WS-A
@@ -27,5 +28,6 @@
            DISPLAY WS-A
            DISPLAY WS-B
            MOVE FUNCTION LENGTH(WS-B) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

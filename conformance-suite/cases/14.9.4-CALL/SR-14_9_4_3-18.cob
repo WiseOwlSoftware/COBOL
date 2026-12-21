@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.4.3-18]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.4.3 SR18 (CALL statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -30,14 +29,17 @@
        01 WS-V PIC 9(4) BINARY VALUE 7.
        01 WS-R PIC 9(4) BINARY VALUE 0.
        01 WS-D PIC 9(4).
+       01  WS-D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL SUBPROG-P USING BY VALUE WS-V
                 RETURNING WS-R
            END-CALL
            MOVE WS-V TO WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            MOVE WS-R TO WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

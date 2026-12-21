@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.8.2-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.8.2 GR3 (Alignment and transfer of data into data
       *> items). An output test: the program must translate and run at
@@ -17,11 +16,16 @@
        01  SRC   PIC 9(3)V99 VALUE 123.45.
        01  DST   PIC 9(5).
        01  DST2  PIC 99.
+       01  DST-E PIC ZZZZ9.
+       01  DST2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE SRC TO DST
-           DISPLAY DST
+           MOVE DST TO DST-E
+           DISPLAY DST-E
            MOVE SRC TO DST2
-           DISPLAY DST2
+           MOVE DST2 TO DST2-E
+           DISPLAY DST2-E
            MOVE 7.9 TO DST
-           DISPLAY DST
+           MOVE DST TO DST-E
+           DISPLAY DST-E
            STOP RUN.

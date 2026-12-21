@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.8.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.4 GR10 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -35,8 +34,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 10.
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL SUBP USING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            GOBACK.
        END PROGRAM MIDP.

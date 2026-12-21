@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.9.6-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.9.6 GR1 (Dynamic-capacity tables). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -19,10 +18,12 @@
            05  ELEM PIC X(3) OCCURS DYNAMIC CAPACITY IN ELEM-CAP
                     FROM 1 TO 10 INITIALIZED.
        01  SHOW-CAP PIC 99.
+       01  SHOW-CAP-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "XYZ" TO ELEM(12)
            MOVE ELEM-CAP TO SHOW-CAP
-           DISPLAY "CAP AFTER " SHOW-CAP
+           MOVE SHOW-CAP TO SHOW-CAP-E
+           DISPLAY "CAP AFTER " SHOW-CAP-E
            DISPLAY "ELEM12 " ELEM(12)
            STOP RUN.

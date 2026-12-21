@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR10 (RECORD clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -28,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99 VALUE 0.
        01  WS-FS  PIC XX.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT VFILE
@@ -41,11 +41,13 @@
            OPEN INPUT VFILE
            MOVE 0 TO WS-LEN
            READ VFILE
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY REC-B
            MOVE 0 TO WS-LEN
            READ VFILE
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY REC-A(1:5)
            CLOSE VFILE
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [RV-15.66.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.66.4 RV1 (NATIONAL-OF function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,11 +15,14 @@
 000400 WORKING-STORAGE SECTION.
 000500 01 WS-ALPHA PIC X(5) VALUE "HELLO".
 000600 01 WS-LEN   PIC 9(4).
+       01  WS-LEN-E PIC ZZZ9.
 000700 PROCEDURE DIVISION.
 000800     MOVE FUNCTION LENGTH(FUNCTION NATIONAL-OF(WS-ALPHA))
 000900       TO WS-LEN
-001000     DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+001000     DISPLAY WS-LEN-E
 001100     MOVE FUNCTION LENGTH(FUNCTION NATIONAL-OF("ABC"))
 001200       TO WS-LEN
-001300     DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+001300     DISPLAY WS-LEN-E
 001400     STOP RUN.

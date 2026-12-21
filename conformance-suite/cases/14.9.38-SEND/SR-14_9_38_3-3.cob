@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.38.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.38.3 SR3 (SEND statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        01 WS-TAG USAGE MESSAGE-TAG.
        01 DO-SEND PIC X VALUE "N".
        01 LEN-OUT PIC 99.
+       01  LEN-OUT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 3 TO MSG-COUNT
@@ -29,7 +29,8 @@
            MOVE "EFGH" TO MSG-ITEM (2)
            MOVE "IJKL" TO MSG-ITEM (3)
            MOVE FUNCTION LENGTH (MSG-REC) TO LEN-OUT
-           DISPLAY LEN-OUT
+           MOVE LEN-OUT TO LEN-OUT-E
+           DISPLAY LEN-OUT-E
            DISPLAY MSG-ITEM (3)
            IF DO-SEND = "Y"
               SEND TO "SERVER" FROM MSG-REC
