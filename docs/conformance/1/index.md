@@ -9,7 +9,7 @@ optional-element dispositions are §5 (only Claimed/Partial rows there are claim
 implementation need not implement processor-dependent elements for which support is not claimed; per §2023:4.2.7, an
 optional element is implemented only when support is claimed. The **documented non-support facilities**
 (§4; the asynchronous messaging facility is provided and is not one of them) are recognized at compile time with a NAMED diagnostic.
-The VALIDATE facility (A.4.14) is built and claimed *Partial*; §4 item 3 records the cases it still refuses by name (**COBOL7363**). **SCREEN handling is a REFUSAL** —
+The VALIDATE facility (A.4.14) is built and claimed; §4 item 3 documents it. **SCREEN handling is a REFUSAL** —
 **COBOL1560** (the data / environment surface) and **COBOL1707** (the procedure surface), both Errors,
 at every edition where the words are reserved — because Annex A.4.1 admits an optional element's syntax
 "only when support for that language element is claimed", which is a prohibition on ACCEPTING and not a

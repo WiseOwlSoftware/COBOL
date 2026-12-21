@@ -16,5 +16,5 @@ WHICH annex licenses the decline, and the distinction is normative, not stylisti
   handling, A.4.2, its exception-name EC-SCREEN included). All of them emit through the ONE declined-element seam,
   `EditionContext.Declined`, whose refuse rule (`EditionContext.Refuses`) chooses the channel from the descriptor's
   severity. `--permissive` moves none of them: an inert screen `ACCEPT` would be re-read as the device ACCEPT and
-  move the wrong data. The VALIDATE facility (A.4.14) is claimed *Partial*; item 3 records the cases it still refuses by name
-  (COBOL7363, an Error: validating part of an operand would call a record valid that the standard calls invalid).
+  move the wrong data. The VALIDATE facility (A.4.14) is claimed; item 3 documents it, with the guard COBOL7363 (an Error: validating part of
+  an operand would call a record valid that the standard calls invalid), which no known program draws.

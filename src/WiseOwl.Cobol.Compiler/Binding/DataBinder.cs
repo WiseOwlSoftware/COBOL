@@ -1296,15 +1296,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and the item it selects after resolution (ScreenOperandOccurrence).
         if (subscripted && subscriptedOperand?.At(edition.Edition) is { Admits: true } admission)
         {
-            if (sfx.Subscript.NonLiteral)
+            // Where the clause's item is identified when a statement references it, any subscript form is admitted and bound
+            // once the operand resolves (ResolveClauseOccurrence); elsewhere the occurrence is one integer literal per level.
+            bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.IdentifiedAtReference;
+            if (literalOnly)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal; the clause identifies one data "
-                    + "item, fixed when the program is compiled. The clause's data-name-n may be subscripted ("
+                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's data-name-n may be "
+                    + "subscripted ("
                     + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
-                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and WiseOwl COBOL "
-                    + "requires each subscript to be an integer literal (docs/conformance, D-CLAUSE-SUBSCRIPT)");
+                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
+                    + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition);
-            return !sfx.Subscript.NonLiteral && !refModified;
+            return !literalOnly && !refModified;
         }
         if (subscripted)
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
@@ -1387,6 +1390,36 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using var _ = Edition.At(at);
         return ScreenOperandOccurrence(item, subscripts, face, operand.Written + SubscriptText(subscripts),
             Edition);
+    }
+
+    /// <summary>⛔ THE OCCURRENCE A RESOLVED data-name-n CLAUSE OPERAND NAMES, its subscripts screened and bound: no subscript is the
+    /// item's own place (<see cref="ClauseOccurrence.None"/>), integer literals the occurrence they select, screened by
+    /// <see cref="ScreenClauseOperandOccurrence"/>. Where the operand's <paramref name="row"/> identifies its item when a statement
+    /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), a subscript of any other form (§2002:8.4.1.2.1:
+    /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
+    /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form that needs a run-time temporary,
+    /// which only a statement holds, is not yet built here, and is refused so (COBOL0899 reference-shape-not-implemented).
+    /// Null having reported: the clause then resolves to no item. <paramref name="written"/> is the operand as written.</summary>
+    internal ClauseOccurrence? ResolveClauseOccurrence(DataItem? item, SubscriptedClauseOperand row, Core.DataReferenceContext written,
+        string face, WrittenDataName operand, Editions.DiagnosticCursor at)
+    {
+        if (item is null || !row.AdmitsAt(Edition.Edition)) return ClauseOccurrence.None;
+        var suffixes = RefModBinder.ReadOperandSuffixes(written);
+        if (suffixes.Subscripts == 0 || !suffixes.Subscript.NonLiteral || !row.IdentifiedAtReference)
+            return ScreenClauseOperandOccurrence(item, row, suffixes.Subscript.Values, face, operand, at)
+                ? ClauseOccurrence.Of(suffixes.Subscript.Values) : null;
+        using var _ = Edition.At(at);
+        var refs = new ReferenceResolver(this, site: null);
+        var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
+        if (failure is null) return new ClauseOccurrence(positions);
+        if (failure.Outcome == RefOutcome.Deferred)
+            Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
+                $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
+                + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
+                + "18 digits) into a temporary that only a statement holds, and not yet on a clause's operand; the clause admits it ("
+                + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                + "). Compute the subscript into a data item and subscript the operand with it.");
+        return null;
     }
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
@@ -4265,7 +4298,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b), and the items its conditions read
-    /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d):
+    /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d), and the identifier-1 of its
+    /// VALIDATE-STATUS clauses, which that statement moves (GR6e):
     /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element; and the items its VARYING
     /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
     /// rule either (§2002:13.16.62.2).</item>
@@ -4298,8 +4332,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return roots;
     }
 
-    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions or
-    /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) names - an identifier itself, every data-name or index-name
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions,
+    /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) or VALIDATE-STATUS identifier-1 (which stage five moves,
+    /// §2023:13.18.62.4 GR4, with no global-name rule, §2023:13.18.62.3) names - an identifier itself, every data-name or index-name
     /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified in this element's own
     /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
     /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
@@ -4312,6 +4347,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (clauses.PresentWhen is { } present) references.Add(present);
         references.AddRange(clauses.Invalid);
         references.AddRange(clauses.ContentEntries.Select(e => e.When).OfType<Antlr4.Runtime.Tree.IParseTree>());
+        references.AddRange(clauses.Status.Select(s => s.refDataReference1).OfType<Antlr4.Runtime.Tree.IParseTree>());
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
@@ -4331,11 +4367,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
-    /// record it is) and the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>). A contained program's <c>PlaceTable</c> takes these from each container and no others (a table over every container item built places no contained program could ask for).</summary>
+    /// record it is), the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>) and the ones of a temporary the screen of
+    /// those clauses made (<see cref="ValidationClauseBindings.ScreenTemps"/>). A contained program's <c>PlaceTable</c> takes these from each container and no others (a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
         var operandRoots = GlobalOperandRoots();
-        return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
+        var screenTemps = State.ValidationBindings.ScreenTemps;
+        return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root) || (i.Root is { } root && screenTemps.Contains(root)));
     }
 
     /// <summary>The SUBORDINATE items of this forest's own TYPEDEF templates (<see cref="AllTypeDecls"/>, kept

@@ -10,15 +10,24 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal readonly record struct ClauseReceiver(Place Place, string Written);
 
 /// <summary>The operands of one entry's DEFAULT, DESTINATION and VALIDATE-STATUS clauses as bound in the scope of the source element that declares
-/// the entry: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
+/// the entry, each DESTINATION receiver identified at its store: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
 /// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written, <paramref name="StatusSenders"/> the literal-1 or
 /// identifier-1 of each VALIDATE-STATUS clause in the order written (§2002:13.16.60.3 GR4).</summary>
 internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<BoundOperand> StatusSenders)
 {
-    /// <summary>The steps that identify the DEFAULT identifier (a subscript or reference modifier lowered to a §2023:15.4 temporary), run where its
-    /// default is filled (<c>ValidateDefault.Reads</c>): a subscript that reads a VARYING counter is identified at each occurrence. Empty for a
-    /// container's operands, which its screen binds only where their identification evaluates nothing.</summary>
+    /// <summary>The steps that identify the DEFAULT identifier (a subscript or reference modifier lowered to a §2023:15.4 temporary, a function it
+    /// activates), run where its default is filled (<c>ValidateDefault.Reads</c>): a subscript that reads a VARYING counter is identified at each
+    /// occurrence.</summary>
     public IReadOnlyList<BoundStatement> DefaultIdentification { get; init; } = [];
+
+    /// <summary>What the operands' resolution staged for the statement that moves through them, carried with a container's operands for the
+    /// contained program's statement (<c>ValidateBinder.OperandsOf</c>): <see cref="Staged"/> the evaluation run ahead of it (a function a
+    /// VALIDATE-STATUS identifier's subscript activates), <see cref="ReceiverBrackets"/> the identification of each DESTINATION receiver at its
+    /// store (<c>ExpressionBinder.ResolveReceivingAtStore</c>). Empty for operands a statement resolves itself, whose staging is already its own.</summary>
+    public IReadOnlyList<BoundStatement> Staged { get; init; } = [];
+
+    /// <inheritdoc cref="Staged"/>
+    public IReadOnlyList<ReceiverBracket> ReceiverBrackets { get; init; } = [];
 }
 
 /// <summary>One VALIDATE-STATUS clause of an entry as its screen read it (§2002:13.16.60; §2023:13.18.62): <paramref name="Error"/> true for the
@@ -47,7 +56,9 @@ internal readonly record struct ValidateStatusOperandRule(DataItem Target, Editi
 /// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidateBinder.ScreenClauses</c>), and every
 /// contained program's VALIDATE moves through those bound operands and evaluates those bound conditions; it never resolves the clause's words
 /// again in its own scope. The roots those operands and conditions reach are bridged and placed in every contained program
-/// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are.
+/// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
+/// functions they activate and the identifications they evaluate (<see cref="ScreenTemps"/>): a function is activated at each evaluation
+/// (§2023:8.4.3.2.4 GR1), in whichever program's statement evaluates it, through the activation the screen bound.
 /// <para>One per source element (<see cref="DataBindState.ValidationBindings"/>); a contained program reads its containers', nearest first
 /// (<see cref="InheritedGlobals.ContainerValidationClauses"/>).</para>
 /// </summary>
@@ -58,28 +69,38 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote in this source element, or null.</summary>
     internal ValidationClauses? ClausesOf(DataItem item) => written.ValidationClausesOf(item);
 
-    /// <summary>Whether the declaring element's screen bound <paramref name="item"/>'s clauses, and to what: null operands when they evaluate
-    /// a function or a method at each use (a staged operand evaluation the screen cannot hand to another program). False when the screen
-    /// did not bind them (it refused them, under the failed compile).</summary>
-    internal bool TryBound(DataItem item, out ClauseOperands? operands) => _bound.TryGetValue(item, out operands);
+    /// <summary>Whether the declaring element's screen bound <paramref name="item"/>'s clauses, and to what. False when the screen did not bind them
+    /// (it refused them, under the failed compile).</summary>
+    internal bool TryBound(DataItem item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ClauseOperands? operands) =>
+        _bound.TryGetValue(item, out operands);
 
     /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidateBinder.ScreenClauses</c>
-    /// only); null when they evaluate per use.</summary>
-    internal void Record(DataItem item, ClauseOperands? operands) => _bound.Add(item, operands);
+    /// only).</summary>
+    internal void Record(DataItem item, ClauseOperands operands) => _bound.Add(item, operands);
 
-    private readonly Dictionary<Antlr4.Runtime.ParserRuleContext, BoundCondition?> _conditions = new(ReferenceEqualityComparer.Instance);
+    private readonly List<DataItem> _screenTemps = [];
+
+    /// <summary>The temporaries the declaring element's screen made while it bound its GLOBAL entries' operands, conditions and VARYING
+    /// expressions: a function result, an argument or a §2023:15.4 subscript temporary, which the operands and conditions a contained program
+    /// evaluates read and write (<c>InheritStep.BridgeScreenTemps</c>).</summary>
+    internal IReadOnlyList<DataItem> ScreenTemps => _screenTemps;
+
+    /// <summary>Record the temporaries the screen made (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordScreenTemps(IEnumerable<DataItem> temps) => _screenTemps.AddRange(temps);
+
+    private readonly Dictionary<Antlr4.Runtime.ParserRuleContext, BoundCondition> _conditions = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Whether the declaring element's screen bound <paramref name="condition"/>, the condition-2 of a GLOBAL entry's PRESENT WHEN clause
     /// (§2002:13.16.39), the condition-1 of its INVALID clause (§2002:13.16.29) or of the WHEN phrase of a content-validation entry that follows it
-    /// (§2002:13.16.61), and to what: null when it evaluates a function or a method at each use (a staged evaluation the screen cannot hand to
-    /// another program). A program the declaring one contains evaluates the condition as bound here, with the VARYING counters it establishes for
+    /// (§2002:13.16.61), and to what: a <see cref="BoundUdfEvaluated"/> when it activates a function or a method, whose activations run at each
+    /// evaluation. A program the declaring one contains evaluates the condition as bound here, with the VARYING counters it establishes for
     /// the entry (<see cref="CountersOf"/>) and the default values its statement holds (<c>ValidateBinder.BindWhen</c>). False when the screen did
     /// not bind it (it refused it, under the failed compile).</summary>
-    internal bool TryCondition(Antlr4.Runtime.ParserRuleContext condition, out BoundCondition? bound) => _conditions.TryGetValue(condition, out bound);
+    internal bool TryCondition(Antlr4.Runtime.ParserRuleContext condition, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BoundCondition? bound) =>
+        _conditions.TryGetValue(condition, out bound);
 
-    /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidateBinder.ScreenClauses</c> only); null when it
-    /// evaluates per use.</summary>
-    internal void RecordCondition(Antlr4.Runtime.ParserRuleContext condition, BoundCondition? bound) => _conditions.Add(condition, bound);
+    /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordCondition(Antlr4.Runtime.ParserRuleContext condition, BoundCondition bound) => _conditions.Add(condition, bound);
 
     private readonly Dictionary<DataItem, BoundCondition> _classTests = new(ReferenceEqualityComparer.Instance);
 

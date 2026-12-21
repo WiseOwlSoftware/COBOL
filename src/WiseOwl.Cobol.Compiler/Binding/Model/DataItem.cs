@@ -532,6 +532,14 @@ public sealed class DataItem
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
     }
 
+    /// <summary>The identity of this item at the occurrence a clause operand names (<see cref="ClauseOccurrence"/>): the literal
+    /// occurrence's, as <see cref="ExternalItemIdentity(IReadOnlyList{int})"/> gives it; for an occurrence a subscript selects at run
+    /// time, the external storage and width with no offset, since the character positions are known only when an input-output statement
+    /// evaluates the subscript. Null when the item is not an external data item.</summary>
+    public ExternalDataItemIdentity? ExternalItemIdentity(ClauseOccurrence occurrence) =>
+        occurrence.Constants is { } constants ? ExternalItemIdentity(constants)
+        : ExternalStorageRecord is { } storage ? new ExternalDataItemIdentity(storage.ExternalStorageName(), null, ByteWidth) : null;
+
     /// <summary>True when this level-01 entry carries a CONSTANT RECORD clause (ISO §2023:13.18.15) — a STRUCTURED
     /// CONSTANT: its content is that of an INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT (§2023:13.18.15.4 GR1),
     /// which is NOT the ordinary initial state — a VALUE-less numeric-edited item holds its edited zero, no OPTIONS
