@@ -62,6 +62,21 @@ public static class CobolLocale
         return c < 0 ? "<" : c > 0 ? ">" : "=";
     }
 
+    /// <summary>The LC_TIME locale of the saved locale <paramref name="held"/>: the locale a statement identified for a LOCALE-DATE, LOCALE-TIME or
+    /// LOCALE-TIME-FROM-SECONDS function-identifier written without locale-name-1 before that function's arguments were evaluated, since locale
+    /// identification is the first step of the identifier's item identification and function evaluation the second (§2002:14.5.4; §2023:14.6.4).
+    /// The compiler holds the locale only where an argument runs a function that can switch it (kb/Work PB7609).</summary>
+    [GeneratedCodeCallable]
+    public static string HeldTime(ManagedPointer? held) => Held(held)[LocaleCategory.Time];
+
+    /// <summary>The LC_COLLATE locale of the saved locale <paramref name="held"/>, for a LOCALE-COMPARE written without locale-name-1
+    /// (<see cref="HeldTime"/>).</summary>
+    [GeneratedCodeCallable]
+    public static string HeldCollate(ManagedPointer? held) => Held(held)[LocaleCategory.Collate];
+
+    private static LocaleValue Held(ManagedPointer? held) => held is SavedLocalePointer saved ? saved.Value
+        : throw new InvalidOperationException("a locale-dependent function's held locale is not a saved locale: the statement saves it before the function's arguments are evaluated");
+
     /// <summary>LOCALE-DATE (§2023:15.52): argument-1 — a date in CURRENT-DATE positions 1–8 form (YYYYMMDD, r1/r2; valid
     /// per §2023:15.21's definition: a Gregorian date of year 1601 through 9999) — formatted per the locale's
     /// <c>d_fmt</c> (r2; L10: the culture's short date pattern). An invalid argument is EC-ARGUMENT-FUNCTION, and

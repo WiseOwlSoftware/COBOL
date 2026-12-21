@@ -89,6 +89,7 @@ If no qualifying declarative is found, none is executed.
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning
+- **D-RESUME-BEFORE-REPORTING** (determination): a RESUME in a USE BEFORE REPORTING declarative ends the GENERATE or the implicit TERMINATE that performed it, at COBOL-2002, COBOL-2014 and COBOL-2023; nothing after the declarative is performed…
 - **D-RESUME-GLOBAL-DECLARATIVE** (determination): RESUME within the scope of execution of a global declarative is CONTINUE — "scope" is per program instance ([§2023:14.9.33.4 GR1](../../../../standard/2023/clause-14-9-33/#14-9-33-4-gr1), spec silent on what bounds the scope)
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)

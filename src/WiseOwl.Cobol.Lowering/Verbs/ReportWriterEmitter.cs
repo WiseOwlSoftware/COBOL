@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -76,14 +77,14 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
                 tail = b.Commented(b.Return(b.Call(SelectorMethod(outer, r), container, b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, true))),
                     "GR4 b) — the next directly containing source element");
             }
-            else tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "no qualifying declarative — the group is produced with none (GR4 b) exhausted)");
+            else tail = b.Commented(b.Return(b.Constant(SelectorResult, DispatchResult.NoHandler)), "no qualifying declarative — the group is produced with none (GR4 b) exhausted)");
             members.Add(b.Stamp(new FieldDecl(SelectorField(r), SelectorDelegate, Nullability.Nullable, false, false, Visibility.Private, [])) with
             {
                 BlankLinesBefore = 1,
                 Comments = [b.Stamp(new Comment($"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)", CommentPlacement.EndOfLine))],
             });
-            var body = SelectorBody(b, decls, r, i => [b.Do(dispatch.RunUseNode(b, self, i, decls[i].Range, ecState.Active)), b.Return(b.Constant(SelectorBool, true))], tail);
-            members.Add(b.Stamp(new MethodDecl(SelectorName(r), SelectorParameters(b), SelectorBool, Nullability.Oblivious, false, Visibility.Public, body, [])) with
+            var body = SelectorBody(b, decls, r, i => RunUse(b, self, decls, i), tail);
+            members.Add(b.Stamp(new MethodDecl(SelectorName(r), SelectorParameters(b), SelectorResult, Nullability.Oblivious, false, Visibility.Public, body, [])) with
             {
                 Comments = [b.Stamp(new Comment($"RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", CommentPlacement.OwnLine))],
             });
@@ -113,12 +114,24 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
             var slot = b.NewLocal(SelectorField(r), SelectorDelegate);
             functions.DeclareSlot(slot);
             statements.Add(b.Commented(b.LocalDecl(slot, b.Constant(SelectorDelegate, null)), $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
-            var tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "a method has no containing source element (GR4 b) exhausted)");
-            var body = SelectorBody(b, decls, r, i => [b.Do(dispatch.RunUseNode(b, tree.Self, i, decls[i].Range, ecState.Active)), b.Return(b.Constant(SelectorBool, true))], tail);
-            statements.Add(b.Commented(b.LocalFunctionDecl(functions.Declare(SelectorName(r), SelectorBool), SelectorParameters(b), body),
+            var tail = b.Commented(b.Return(b.Constant(SelectorResult, DispatchResult.NoHandler)), "a method has no containing source element (GR4 b) exhausted)");
+            var body = SelectorBody(b, decls, r, i => RunUse(b, tree.Self, decls, i), tail);
+            statements.Add(b.Commented(b.LocalFunctionDecl(functions.Declare(SelectorName(r), SelectorResult), SelectorParameters(b), body),
                 $"RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", CommentPlacement.OwnLine));
         }
         return statements.ToImmutable();
+    }
+
+    /// <summary>A selector case: run declarative <paramref name="i"/> and answer what <c>__RunUse</c> returns — the
+    /// <see cref="DispatchResult"/> action of its RESUME, if one was executed (§2002:14.8.31.3 GR2, GR3), which the engine
+    /// turns into the abandonment of the GENERATE or TERMINATE (<c>ReportGroupPresentation.RunBeforeReporting</c>). In a
+    /// compilation that uses no part of the EC model <c>__RunUse</c> returns nothing, and no RESUME exists to answer
+    /// (a RESUME statement is itself such a use, <c>EcFeatures.HasResume</c>), so the case answers
+    /// <see cref="DispatchResult.Normal"/>.</summary>
+    private ImmutableArray<EmitStmt> RunUse(EmitBuilder b, ModuleType self, IReadOnlyList<BoundDeclarative> decls, int i)
+    {
+        var call = dispatch.RunUseNode(b, self, i, decls[i].Range, ecState.Active);
+        return ecState.Active ? [b.Return(call)] : [b.Do(call), b.Return(b.Constant(SelectorResult, DispatchResult.Normal))];
     }
 
     /// <summary>The ONE selector body (programs: a member; methods: a local function): the switch over the groups of
@@ -144,7 +157,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     }
 
     /// <summary>The selector <see cref="SelectorName"/> of <paramref name="r"/> declared by the program class <paramref name="type"/>.</summary>
-    private static MethodRef SelectorMethod(ModuleType type, ReportModel r) => new(type, SelectorName(r), [SelectorInt, SelectorBool], SelectorBool, false, 0);
+    private static MethodRef SelectorMethod(ModuleType type, ReportModel r) => new(type, SelectorName(r), [SelectorInt, SelectorBool], SelectorResult, false, 0);
 
     /// <summary>A selector's parameters: the group's ordinal in its report and whether the walk arrived from a contained program.</summary>
     private static ImmutableArray<ParameterDecl> SelectorParameters(EmitBuilder b) =>
@@ -153,8 +166,12 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     private static readonly PrimitiveType SelectorInt = new(Primitive.Int32);
     private static readonly PrimitiveType SelectorBool = new(Primitive.Boolean);
 
-    /// <summary>The engine's selector delegate, <c>Func&lt;int, bool&gt;</c> (<see cref="SelectorField"/>).</summary>
-    private static readonly EmitType SelectorDelegate = new GenericInstance(RuntimeRefs.Types.Func_2, [SelectorInt, SelectorBool]);
+    /// <summary>What a selector answers: a <see cref="DispatchResult"/> value — <see cref="DispatchResult.NoHandler"/> when no
+    /// declarative qualified, else the action of the one that ran.</summary>
+    private static readonly PrimitiveType SelectorResult = new(Primitive.Int32);
+
+    /// <summary>The engine's selector delegate, <c>Func&lt;int, int&gt;</c> (<see cref="SelectorField"/>).</summary>
+    private static readonly EmitType SelectorDelegate = new GenericInstance(RuntimeRefs.Types.Func_2, [SelectorInt, SelectorResult]);
 
     /// <summary>The engine argument a GENERATE / TERMINATE passes: this unit's cached selector for
     /// <paramref name="r"/> (<c>__brSel_r ??= __gi => __BeforeReporting_r(__gi, false)</c>), or the null delegate when no declarative in its GR4 chain names a group of the report.</summary>

@@ -204,7 +204,27 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         var pic = d.Quotient.Place.Item.Pic;
         NumX QuotientAt(CobolRounding mode) => arith.FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, scope.TakenBy(ise)));
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        run.Add(arith.Snapshot(QuotientAt(CobolRounding.Truncation), out var truncated));
+        // ⛔ THE SUBSIDIARY QUOTIENT IS DERIVED FROM GR1's QUOTIENT, NOT FROM THE QUOTIENT AS ITS STORE ROUNDS IT. Under ARITHMETIC IS
+        // STANDARD the final transfer into identifier-3 without ROUNDED first rounds the 32-digit standard intermediate data item to 31
+        // digits (§2002:8.8.1.3.1.3 situation 3, NumericRenderer.Settle); that rounding belongs to the move into identifier-3, and GR6 c)
+        // truncates "the quotient" itself (§2002:14.8.11.3 GR6, GR7). `DIVIDE 3 INTO 2 GIVING Q REMAINDER R` with Q PIC V9(31) stores
+        // Q = .666...67 and R = 2 - (.666...6 x 3) = +.0...02, where the rounded quotient would give -.0...01. So the quotient is
+        // formed and held ONCE, before the transfer, and the stored quotient is that one settled. A quotient the transfer leaves as it
+        // is (every carrier but a standard intermediate data item) is held once and is both.
+        var into = ReceiverContext.Of(pic, CobolRounding.Truncation, d.Quotient.Rounded, scope.TakenBy(ise));
+        NumX formed = num.Combine(dividend, "/", divisor, into, outermost: true, keepWide: true);
+        NumX settled = num.Settle(formed, into, outermost: true);
+        NumX quotient, truncated;
+        if (formed.Dec && !ReferenceEquals(settled.Node, formed.Node))
+        {
+            run.Add(arith.Snapshot(formed, out quotient));
+            run.Add(arith.Snapshot(num.Settle(quotient, into, outermost: true), out truncated));
+        }
+        else
+        {
+            run.Add(arith.Snapshot(settled, out truncated));
+            quotient = truncated;
+        }
         // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (GR6 c) and GR7). The final
         // transfer's quotient is held to the SDIDI's 34 digits, so truncating THAT at identifier-3's scale would keep 34 digits of a quotient
         // that has more: `DIVIDE FUNCTION ABS (A * A * A + 7) BY 1000 GIVING R REMAINDER R2` (a 42-digit quotient, a size error at R with
@@ -218,9 +238,9 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         else
             run.AddRange(shape.Form switch
             {
-                SubsidiaryForm.FloatEdited => FloatEditedSubsidiary(truncated, shape.Pic!, out subsidiary),
-                SubsidiaryForm.BinaryFloat => BinaryFloatSubsidiary(truncated, shape.Pic!, out subsidiary),
-                _ => FixedPointSubsidiary(truncated, ise, shape, out subsidiary),
+                SubsidiaryForm.FloatEdited => FloatEditedSubsidiary(quotient, shape.Pic!, out subsidiary),
+                SubsidiaryForm.BinaryFloat => BinaryFloatSubsidiary(quotient, shape.Pic!, out subsidiary),
+                _ => FixedPointSubsidiary(quotient, ise, shape, out subsidiary),
             });
         // ⛔ THE BACK-MULTIPLY OF AN EXACT WIDE SENDER IS EXACT TOO (GR7): a floating-point numeric-edited identifier-3's
         // subsidiary quotient (an SDIDI) beside a sender on the exact wide form joins it as an exact value, so `subsidiary × divisor`
