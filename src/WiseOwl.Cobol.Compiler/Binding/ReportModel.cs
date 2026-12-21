@@ -303,6 +303,17 @@ public sealed class ReportControlModel
     /// for an operand that resolves to no place.</summary>
     public Place? Place { get; set; }
 
+    /// <summary>The occurrence the operand's subscripts name: COBOL-2002 admits a subscript of any form on data-name-1 ("Data-name-1 may be
+    /// qualified", §2002:13.16.15.2 SR3; a data-name-n is a user-defined word "including qualification and subscription if needed",
+    /// §2002:5.1.3), resolved with the item (<c>ReportResolver</c>); <see cref="ClauseOccurrence.None"/> when none is written.</summary>
+    public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
+
+    /// <summary>The subscripts of <see cref="Occurrence"/> that are read at run time, each with the variable <see cref="Place"/> reads it from
+    /// (<see cref="HeldControlPosition"/>): a GENERATE or TERMINATE identifies them once, as its first act, so its save, test, swap and restore
+    /// address one control data item (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3a/GR3d). Empty when every subscript is a literal.
+    /// Filled with <see cref="Place"/> (<c>PlaceTablePass</c>).</summary>
+    public IReadOnlyList<(HeldControlPosition Local, Position Value)> Held { get; set; } = [];
+
     /// <summary>The operand as written, for diagnostics and emitted comments (FINAL has no data reference).</summary>
     public string Display => IsFinal ? "FINAL" : Operand?.ToString() ?? "?";
 }
@@ -332,15 +343,17 @@ public sealed class ReportControlModel
 /// operand is not reference-modified.</param>
 /// <param name="RefModLength">Its length integer literal; null both when there is no ref-mod and for
 /// §2023:8.4.3.3.2's omitted, bracketed length (the slice then runs to the rightmost position, §2023:8.4.3.3.4 GR5c).</param>
-/// <param name="Subscripts">The integer-literal subscripts written on the operand, in written order (outermost table level
-/// first); empty when none. COBOL-2002 admits them (§2002:5.1.3, §2002:13.16.15.2 SR3 "may be qualified" with the operand's
-/// subscription), 2014 and later refuse them (§2014:13.18.16.2 SR3), so a non-empty list is a 2002 operand.</param>
-/// <param name="SubscriptRefused">A subscript was written and refused at capture (not an integer literal): the operand is
-/// recorded without it, and the post-build subscript screens stay silent so the refusal is the one verdict.</param>
+/// <param name="Subscript">The subscripts written on the operand, as the identity of the written reference: integer literals by value
+/// (<c>1, 2</c>), any other form by its words, upper-cased and separated by one space (§2023:8.2: COBOL words are case-insensitive;
+/// a comma is a separator, §2002:8.3.3.4); empty when none. COBOL-2002 admits them (§2002:5.1.3, §2002:13.16.15.2 SR3 "may be
+/// qualified" with the operand's subscription), 2014 and later refuse them (§2014:13.18.16.2 SR3), so a non-empty text is a 2002 operand.</param>
 public sealed record ReportControlRef(
-    WrittenDataName Operand, IReadOnlyList<int> Subscripts, int? RefModStart, int? RefModLength,
-    bool SubscriptRefused = false)
+    WrittenDataName Operand, string Subscript, int? RefModStart, int? RefModLength)
 {
+    /// <summary>The reference as written, whose subscripts the CONTROL clause's own operand resolves to the occurrence they name
+    /// (<c>ReportResolver</c>, <see cref="ReportControlModel.Occurrence"/>).</summary>
+    public Core.DataReferenceContext? Written { get; init; }
+
     /// <summary>The identity ISO §2023:13.18.57.3 SR10 requires — "the same as one of the operands of the CONTROL
     /// clause" — which §2023:13.18.54.3 SR8 asks of its own operand in its own words ("Data-name-3 or FINAL shall be
     /// an operand of the CONTROL clause of the current report description"). The record's synthesized equality
@@ -350,7 +363,7 @@ public sealed record ReportControlRef(
     {
         if (!CobolNames.Same(Operand.Name, other.Operand.Name)) return false;
         if (RefModStart != other.RefModStart || RefModLength != other.RefModLength) return false;
-        if (Operand.Qualifiers.Count != other.Operand.Qualifiers.Count || !Subscripts.SequenceEqual(other.Subscripts)) return false;
+        if (Operand.Qualifiers.Count != other.Operand.Qualifiers.Count || Subscript != other.Subscript) return false;
         for (int i = 0; i < Operand.Qualifiers.Count; i++)
             if (!CobolNames.Same(Operand.Qualifiers[i], other.Operand.Qualifiers[i])) return false;
         return true;
@@ -360,7 +373,7 @@ public sealed record ReportControlRef(
     public override string ToString()
     {
         var sb = new System.Text.StringBuilder(Operand.Written);
-        if (Subscripts.Count > 0) sb.Append('(').AppendJoin(", ", Subscripts).Append(')');
+        if (Subscript.Length > 0) sb.Append('(').Append(Subscript).Append(')');
         if (RefModStart is { } s) sb.Append('(').Append(s).Append(':').Append(RefModLength?.ToString() ?? "").Append(')');
         return sb.ToString();
     }

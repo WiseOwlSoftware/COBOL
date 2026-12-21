@@ -288,6 +288,10 @@ public sealed class CobolReport
     private readonly PageAdvance _page;
     private readonly SumCounters _sums;
     private readonly ReportControlBreaks _controls;
+
+    /// <summary>The identification of the control data items whose subscripts are read at run time (<see cref="SetControlIdentification"/>);
+    /// null when every control operand names one data item.</summary>
+    private Action? _identifyControls;
     private readonly ReportGroupPresentation _presentation;
 
     /// <summary>The report's LINE-COUNTER (ISO §2023:8.4.3.15) — <see cref="PageAdvance.LineCounter"/>.</summary>
@@ -392,6 +396,13 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public void AddControl(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal = null) =>
         _controls.Add(isFinal, get, set, equal);
+
+    /// <summary>Register the identification of the control data items a subscript read at run time selects (COBOL-2002 admits any subscript
+    /// on a CONTROL operand, §2002:13.16.15.2 SR3): <paramref name="identify"/> evaluates the subscripts into the variables the control's
+    /// get and set delegates read. Each GENERATE and TERMINATE that processes the report runs it as its first act, so its save, test, swap
+    /// and restore address one data item (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3a/GR3d).</summary>
+    [GeneratedCodeCallable]
+    public void SetControlIdentification(Action identify) => _identifyControls = identify;
 
     /// <summary>Register a SUM counter (ISO §2023:13.18.54.4 GR1 — one per ENTRY containing a SUM clause).
     /// <paramref name="resetLevel"/> is the RESET control level (GR2; −1 = reset at the end of the group it
@@ -625,6 +636,8 @@ public sealed class CobolReport
                 + "state (ISO §2023:14.9.16.4 GR7)");
             return;
         }
+        // §2002:13.16.15.3 GR3/GR4a: the save, the test, the swap and the restore address the control data items identified once, here.
+        _identifyControls?.Invoke();
         if (!_started)
         {
             _started = true;
@@ -738,6 +751,9 @@ public sealed class CobolReport
         }
         if (_started)           // GR2 — no GENERATE ⇒ no group processing of any kind
         {
+            // §2002:14.8.42.3 GR3a/GR3d: the prior values go into, and the values at the start of the statement come back to, the control
+            // data items identified once, here.
+            _identifyControls?.Invoke();
             // §2023:13.18.37.4 GR4a — an absolute NEXT GROUP whose integer-1 went into the save location "will have no
             // effect at all if a TERMINATE is next executed for the report": the save location is discarded and
             // LINE-COUNTER is what the group's own last line left it, so the control footings below neither take

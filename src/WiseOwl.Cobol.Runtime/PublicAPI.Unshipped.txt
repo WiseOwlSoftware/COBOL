@@ -1983,3 +1983,4 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Write(string! name, string! image, int length, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteAdvancing(string! name, string! image, int lines, bool before, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteAdvancing(string! name, string! image, int lines, bool before, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.SetControlIdentification(System.Action! identify) -> void

@@ -95,10 +95,13 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
 
     /// <summary>CONTROL data-name-1, and so the TYPE CONTROL HEADING / FOOTING and SUM RESET ON operands that repeat it:
     /// "Data-name-1 may be qualified." (§2002:13.16.15.2 SR3); "Data-name-1 shall not be subscripted." (§2014:13.18.16.2 SR3);
-    /// "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.16.3 SR3).</summary>
+    /// "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.16.3 SR3). The item is identified by each GENERATE and
+    /// TERMINATE that processes the report, as its first act: "Subsequent executions of any GENERATE statement for that report automatically
+    /// test the current value of each control data item" (§2002:13.16.15.3 GR3), and the save, swap and restore of GR4a and of TERMINATE
+    /// (§2002:14.8.42.3 GR3) address the same item (<c>ReportControlModel.Held</c>).</summary>
     public static readonly SubscriptedClauseOperand Control = new(
         new(true, "§2002:13.16.15.2 SR3"), new(false, "§2014:13.18.16.2 SR3"), new(false, "§2023:13.18.16.3 SR3"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>The READ and START KEY phrase's data-name-1, which names a record key of the file: "Data-name-1 or
     /// record-key-name-1 may be qualified." (§2002:14.8.29.2 SR11); from COBOL-2014 the key it names is refused a subscript by
