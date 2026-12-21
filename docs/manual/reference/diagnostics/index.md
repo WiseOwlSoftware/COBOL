@@ -128,8 +128,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0901](cobol0901/) | error | A word reserved in the targeted edition is used as a user-defined word. |
 | [COBOL0902](cobol0902/) | error | A construct removed by the targeted edition is used (error strict / warning permissive). |
 | [COBOL0903](cobol0903/) | warning | An obsolete/archaic element is used (still conforming; flagged). |
-| [COBOL1501](cobol1501/) | error | FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989. |
-| [COBOL1502](cobol1502/) | error | An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E). |
+| [COBOL1501](cobol1501/) | error | FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier… |
+| [COBOL1502](cobol1502/) | error | An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the… |
 | [COBOL1503](cobol1503/) | error | An intrinsic function is used at an edition that removed it (ISO §15; Annex E). |
 | [COBOL1504](cobol1504/) | error | The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or… |
 | [COBOL1505](cobol1505/) | error | A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID… |
@@ -691,7 +691,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5704](cobol5704/) | error | Internal: no rule of the lexer matches the source text here (a compiler defect: every lexer mode is total). |
 | [COBOL5716](cobol5716/) | error | A paragraph header or section header names its procedure with a qualifier (OF / IN). |
 | [COBOL5770](cobol5770/) | error | A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in column 7) also… |
-| [COBOL5776](cobol5776/) | error | A FUNCTION names an intrinsic function that a &gt;&gt;COBOL-WORDS directive of the compilation group withdrew. |
+| [COBOL5776](cobol5776/) | error | A FUNCTION reference, or a REPOSITORY FUNCTION … INTRINSIC specifier, names an intrinsic function that a &gt;&gt;COBOL-WORDS… |
 | [COBOL5788](cobol5788/) | warning | The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was… |
 | [COBOL5818](cobol5818/) | error | The source holds an embedded-language block, EXEC language-name through END-EXEC (EXEC SQL, EXEC CICS, EXEC DLI). |
 | [COBOL5842](cobol5842/) | error | An embedded-language block, EXEC language-name, has no END-EXEC before the separator period that ends its sentence. |
