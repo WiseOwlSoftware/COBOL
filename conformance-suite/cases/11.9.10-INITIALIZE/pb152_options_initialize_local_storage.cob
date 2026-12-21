@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb152_options_initialize_local_storage
-*> rules: [GR-11.9.10.4-1, GR-11.9.10.4-2, GR-14.6.2.3.2-1]
+*> rules: [GR-11.9.10.4-1, GR-11.9.10.4-2, GR-14.6.2.3.2-L2.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

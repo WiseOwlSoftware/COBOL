@@ -1,12 +1,12 @@
 *>--- conformance-case
 *> id: pb6259_options_initialize_index_in_redefined_group
-*> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
+*> rules: [GR-14.6.2.3.2-L2.1, GR-11.9.10.4-5]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB6259 - OPTIONS INITIALIZE reaches a USAGE INDEX item that is a member of a REDEFINES group exactly as it
-*> reaches a standalone one. ISO 1989:2023 14.6.2.3.2 GR1 (cite.py OK) - "the storage allocated for the implied or
+*> reaches a standalone one. ISO 1989:2023 14.6.2.3.2 GRL2.1 (cite.py OK) - "the storage allocated for the implied or
 *> associated sections is set to the specified-fill-character"; 11.9.10.4 GR5 - the character following 'TO' creates the
 *> specified-fill-character. A USAGE INDEX item occupies eight storage bytes, so each of the eight takes the fill
 *> character, and the byte after it (A) takes it too.

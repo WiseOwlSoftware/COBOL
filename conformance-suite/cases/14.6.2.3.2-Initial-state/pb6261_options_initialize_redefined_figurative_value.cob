@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6261_options_initialize_redefined_figurative_value
-*> rules: [GR-14.6.2.3.2-1, GR-14.6.2.3.2-2]
+*> rules: [GR-14.6.2.3.2-L2.1, GR-14.6.2.3.2-L2.2]
 *> accept: {from: 2023}
 *> requires: [A.3-23]
 *> source-format: free

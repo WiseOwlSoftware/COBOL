@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: pb3563_options_initialize_redefined_numeric_leaf
-*> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
+*> rules: [GR-14.6.2.3.2-L2.1, GR-11.9.10.4-5]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
-      *> kb/Work PB3563 (review round 2) - ISO 14.6.2.3.2 GR1 (cite.py OK: "the storage allocated for the implied or associated sections is set to the specified-fill-character")
+      *> kb/Work PB3563 (review round 2) - ISO 14.6.2.3.2 GRL2.1 (cite.py OK: "the storage allocated for the implied or associated sections is set to the specified-fill-character")
       *> reaches a numeric item that is the canonical member of a REDEFINES class exactly as it reaches any other numeric item (owner decision kb/Work R53).
       *> OPTIONS INITIALIZE WORKING-STORAGE TO X"5A".
       *>   RE-B   PIC 9(3), redefined by RE-B2 -> stores its three storage characters "ZZZ", so it is NOT NUMERIC (8.8.4.4.4 GR3 c: the content is not a valid representation)
