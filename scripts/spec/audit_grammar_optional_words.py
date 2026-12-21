@@ -1068,7 +1068,7 @@ def self_test() -> int:
                "<pre>", "[ <u>END-REWRITE</u> ]", "</pre>", "### 4.7 THE FILE DESCRIPTION ENTRY",
                "#### 4.7.2 General Format", "<pre>", "<u>FD</u> file-name-1", "</pre>", "### 4.8 EXAMPLES",
                "<pre>", "REWRITE REC-1.", "</pre>"]
-    drawn = drawn_formats(planted, 1985)
+    drawn = drawn_formats(planted, 1985, verdicts={})
     check("drawn_formats: a format's blocks across a page break are one format, titled and anchored by its construct",
           [(f.clause, f.title, f.keyword, f.page, f.line, len(b)) for f, b in drawn]
           == [("4.6.2", "THE REWRITE STATEMENT", "REWRITE", 9001, 4, 2),
@@ -1169,11 +1169,13 @@ DRAWN_ANCHOR: dict[int, re.Pattern] = {
 }
 
 
-def drawn_formats(lines: list[str], edition: int) -> list[tuple[Format, list[list[str]]]]:
+def drawn_formats(lines: list[str], edition: int, verdicts: dict | None = None) -> list[tuple[Format, list[list[str]]]]:
     """A scanned edition's general formats, as its transcription draws them, in document order: each `<pre>` block
     where a general format is printed (`sweep_figures.Drawn.general_format`) that no refuter found to be none
     (`sweep_figures.NOT_A_FORMAT`), under a leaf heading titled a general format (`GENERAL_FORMAT_TITLE`), grouped by that
-    heading, with the title of the construct it belongs to (the nearest heading numbered as its parent).
+    heading, with the title of the construct it belongs to (the nearest heading numbered as its parent). `verdicts` are
+    the refuters' (`sweep_figures.held_verdicts`, each held to the block of `lines` it names) unless given: planted
+    lines carry their own.
 
     The composite skeleton (1985 PDF pages 195-232) reprints the module formats under no such heading, so it is not
     read twice. A figure read here is held to the measured scan by `sweep_figures.py --check`."""
@@ -1184,7 +1186,8 @@ def drawn_formats(lines: list[str], edition: int) -> list[tuple[Format, list[lis
     heads = [(i, m.group(1), m.group(2).strip()) for i, line in enumerate(lines) if (m := S.CLAUSE_LINE.match(line))]
     starts = [i for i, _, _ in heads]
     every = S.drawn_figures(lines, S.page_furniture(edition))
-    verdicts = S.load_verdicts(S.verdicts_dir(edition))
+    if verdicts is None:
+        verdicts = S.held_verdicts(edition, every)
     out: dict[int, tuple[Format, list[list[str]]]] = {}
     for d, k in zip(every, S.figure_ordinals(every)):
         v = verdicts.get((d.page, k))

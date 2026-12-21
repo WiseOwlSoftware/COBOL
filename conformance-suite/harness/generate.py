@@ -5,7 +5,7 @@
     python conformance-suite/harness/generate.py --out DIR  # the manifests only, written to DIR instead of suites/
     python conformance-suite/harness/generate.py --out DIR --report   # ... and the completeness report beside them
     python conformance-suite/harness/generate.py --check    # the refusals only, writing nothing (a gate audit)
-    python conformance-suite/harness/generate.py --self-test
+    python conformance-suite/harness/generate.py --self-test     # its own cases, then every case file of selftests/
 
 A test is one COBOL program under `cases/<clause>/` (or `wiseowl/cases/<clause>/`, WiseOwl's own regression tests)
 whose metadata block opens the file (§3):
@@ -42,15 +42,19 @@ WiseOwl's own tests (a spec-derived test-ref, or a test of the wiseowl manifest)
 the rows a program can observe (all but documented non-support and derivations) witnessed by a suite test.
 
 `--check` reads only the tree, so a refused test is red in seconds, before any build; the Conformance tests generate
-the suite through the same reader, so a refused tree fails them too. `--self-test` runs its own cases.
+the suite through the same reader, so a refused tree fails them too. `--self-test` runs its own cases and then every
+case file of the harness (`selftests/`, `case_files`): it is the harness's one self-test, and the Unit assembly runs it
+(HarnessSelfTestDriftTests), so CI and build-local hold every harness module to its cases.
 """
 from __future__ import annotations
 
 import argparse
 import itertools
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field, replace
@@ -1888,17 +1892,52 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="the refusals only, writing nothing (the gate audit)")
-    ap.add_argument("--self-test", action="store_true", help="prove every refusal and the manifests on planted trees")
+    ap.add_argument("--self-test", action="store_true",
+                    help="prove every refusal and the manifests on planted trees, then run every case file of selftests/")
     ap.add_argument("--out", type=Path, metavar="DIR", help="write the manifests to DIR (default: suites/, with the report)")
     ap.add_argument("--report", action="store_true", help="with --out, also write and print the completeness report")
     args = ap.parse_args(argv)
     if args.self_test:
-        return self_test()
+        return self_test() | run_case_files()
     if args.check and args.out is not None:
         ap.error("--check writes nothing, so it takes no --out")
     inputs, problems = repository_inputs()
     rc, _ = generate(SUITE, inputs, problems, None if args.check else (args.out or OUT),
                      report=args.report or args.out is None)
+    return rc
+
+
+# ── the harness's case files ─────────────────────────────────────────────────────────────────────────────────────────
+
+def case_files() -> list[Path]:
+    """Every case file of the harness, in path order: `selftests/<path>/<name>/test_<x>.py` (scripts/selftest_layout.py)."""
+    return sorted((HARNESS / "selftests").rglob("test_*.py"))
+
+
+def run_case_files() -> int:
+    """Run each case file as it runs by hand (`PYTHONPATH=scripts python <file>`, scripts/selftest_cases.py), one at a
+    time, and print its closing line; a case file that fails prints its FAIL lines and the tail of its error stream.
+    Exit 1 when any fails, or when there is none to run (an empty tree is no pass). This is where they run in CI and
+    build-local: the Unit assembly's HarnessSelfTestDriftTests runs `--self-test` (kb/Work PB7497)."""
+    files = case_files()
+    env = dict(os.environ, PYTHONIOENCODING="utf-8",
+               PYTHONPATH=os.pathsep.join([str(REPO / "scripts"), *filter(None, [os.environ.get("PYTHONPATH")])]))
+    print(f"=== generate.py --self-test: the harness's {len(files)} case file(s) ===")
+    failed = []
+    for f in files:
+        r = subprocess.run([sys.executable, str(f)], cwd=REPO, env=env, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        lines = r.stdout.strip().splitlines()
+        if r.returncode == 0:
+            print(f"  ok: {lines[-1] if lines else f.relative_to(REPO).as_posix()}")
+            continue
+        failed.append(f.relative_to(REPO).as_posix())
+        print(f"  SELF-TEST FAILED: {f.relative_to(REPO).as_posix()} (exit {r.returncode})")
+        for line in [x for x in lines if x.startswith("FAIL")] + lines[-1:] + r.stderr.strip().splitlines()[-15:]:
+            print(f"    {line}")
+    rc = 1 if failed or not files else 0
+    print("=== generate.py --self-test, case files: " + ("ALL GREEN" if not rc else
+          f"FAILED ({', '.join(failed) or 'no case file'})") + " ===")
     return rc
 
 
