@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.24",
+ "rule-digest": "217d7884cb06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_24",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 24 (checked): EC-I-O is a defined level-2 exception-name; >>TURN accepts it. Case passes at 2002. a name outside Table 14 is refused at --std 2002 (probe bogus.cob, COBOL0711, exit 65), so acceptance of the name is the compiler meeting this row, not >>TURN being ignored. The level-2 name selecting its level-3 names (USE ... EC-I-O catching EC-I-O-AT-END etc.) is §2002:14.5.12.1.3 GR2, carried by those rows."
+}

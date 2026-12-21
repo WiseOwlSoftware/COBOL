@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7-p1",
+ "rule-digest": "3d0e3b277c30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p1; conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p1-legal",
+ "notes": "§2002:14.7 p1 (conformance rules apply at compile time when a syntax rule refers to them; NOTE 1 lists a reference to a user-defined function). The refusal case (sidecar refuse-at 2002, expect COBOL2470) compiled at --std 2002 is refused at compile time: FUNCTION DBL argument X(4) against formal 9(4), citing §2002:14.7.1.2.1 rule 2 via §2002:8.4.2.2.2 SR11. The legal control 2002-GR-14_7-p1-legal runs and prints 0042. Without the compile-time check the refused program would compile. The AS NESTED and program-prototype CALL arms are also refused at compile time (COBOL1684 and COBOL1688 observed on pb237, pb133 and my n8_to_group probe)."
+}

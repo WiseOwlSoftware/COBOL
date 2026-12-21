@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-2",
+ "rule-digest": "a39741ef1bf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ReturningSender; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-2; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-2-legal; conformance:cases/9.3.6-Method-invocation/pb1165_active_class_returning_subclass",
+ "notes": "§2002:14.7.2.2 SR2 a) to e): an ACTIVE-CLASS returning item conforms as a SET in the activating element whose sender is described by the invocation (a class-name with ONLY; b SELF/SUPER with ACTIVE-CLASS; d any other reference as written), with FACTORY as in the returning item (e). Run at --std 2002: 2002-SR-14_7_2_2-2 is refused COBOL0828 on its one violating line (INVOKE C \"MAKE\" RETURNING R-F: receiver FACTORY OF C, sender C ONLY without FACTORY, §2002:14.8.35.2 SR12a.3), which is rule e); 2002-SR-14_7_2_2-2-legal (same shape, receiver without FACTORY) passes EXPECT MATCH (42); pb1165_active_class_returning_subclass (accept 2002) passes EXPECT MATCH: an inherited ACTIVE-CLASS method invoked through the subclass name delivers into subclass-typed receivers, which holds only if the sender is described by the invoking class-name (a) or the invoking object reference (d), not by the declaring class. Sub-rule c (interface-name to universal) has no isolated case; OoConformance.ReturningSender implements it."
+}

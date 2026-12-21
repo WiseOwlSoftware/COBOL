@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.13",
+ "rule-digest": "00113985bf94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_13",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 13 (Imp): EC-DATA-IMP is a defined exception-name. Case T14_13 passes at 2002: name accepted in >>TURN. Raising is the implementor's statement (DOC-A.1-100)."
+}

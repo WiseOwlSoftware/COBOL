@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1-p2",
+ "rule-digest": "39c85c1aee42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ReferenceGroupViolation; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#CallArgumentViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
+ "test-ref": "conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "notes": "§2002:14.7.1 p2 (both elementary: the elementary rules; otherwise the group rules; NOTE a bit group or national group is treated as elementary). pb165 run at --std 2002 MATCH: N4 to X4 by reference is OK (elementary lane, length rule) while N8 to a group formal of the same 8 positions is EXC (the group lane demands an alphanumeric group or alphanumeric elementary opposite) and X8 to that group is OK; a compiler applying the elementary lane to the mixed pair would print OK for case 12. w61b (accept 2002) MATCH accepts national and bit groups against elementary national and bit items, which the group lane would refuse. The audit's WEAK verdict concerned the cited case, not these."
+}
