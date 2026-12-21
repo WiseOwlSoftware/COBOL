@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.4 GR25 + §2023:13.18.60.3 SR19 + §2023:14.9.39.3 SR22 — the RESTRICTED
       *> program-pointer, declared the one way the standard allows and assigned the one way SR22 allows.
@@ -82,9 +81,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT817.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-X-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "CALLED " L-X
+           MOVE L-X TO L-X-E
+           DISPLAY "CALLED " L-X-E
            GOBACK.
        END PROGRAM PBT817.

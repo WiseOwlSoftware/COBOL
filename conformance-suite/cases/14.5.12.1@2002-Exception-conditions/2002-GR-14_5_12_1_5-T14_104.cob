@@ -3,15 +3,12 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.104]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: No OPTIONS ARITHMETIC IS STANDARD is given, and
-      *> FLOAT-LONG operands force native arithmetic anyway (8.8.1.3).
-      *> Under native arithmetic the size error, and so EC-SIZE-
-      *> UNDERFLOW, arises from A * A only if the implementor checks the
-      *> intermediate range. So the expected UNDERFLOW depends on the
-      *> implementor; GnuCOBOL's NO UNDERFLOW does not break a 2002
-      *> rule.
+      *> ARITHMETIC IS STANDARD: by §2002:8.8.1.3.6 GR2d the
+      *> exponentiations step 10**-40, 10**-160, 10**-640, then
+      *> 10**-1280, below the standard intermediate's range, so
+      *> EC-SIZE-UNDERFLOW is set (§2002:8.8.1.3.1 GR2) and, checking on,
+      *> the declarative runs and STOP RUN ends the run unit.
       *> §2002:14.5.12.1.5 Table 14 row 104 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
@@ -20,9 +17,11 @@
        >>TURN EC-SIZE-UNDERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UFTEST.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A USAGE FLOAT-LONG VALUE 1.0E-10.
+       01 R PIC V9(5) VALUE 0.
        PROCEDURE DIVISION.
        DECLARATIVES.
        UF-SECTION SECTION.
@@ -33,8 +32,6 @@
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
-           PERFORM 20 TIMES
-               COMPUTE A = A * A
-           END-PERFORM
+           COMPUTE R = 0.0000000001 ** 4 ** 4 ** 4 ** 4
            DISPLAY "NO UNDERFLOW"
            STOP RUN.

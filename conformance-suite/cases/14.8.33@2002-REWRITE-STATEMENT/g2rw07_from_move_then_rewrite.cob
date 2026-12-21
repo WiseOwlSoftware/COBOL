@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.33.3-6, 2002-GR-14.8.33.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR6 - REWRITE record-name-1 FROM is "MOVE
       *>   identifier-1 TO record-name-1" or "MOVE literal-1 TO

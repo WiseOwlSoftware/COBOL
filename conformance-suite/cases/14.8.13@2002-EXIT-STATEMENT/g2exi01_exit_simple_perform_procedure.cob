@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.13.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.1 - the formats of the EXIT statement that need no
       *> activation: Format 1 "EXIT", Format 5 "EXIT PERFORM [ CYCLE ]",

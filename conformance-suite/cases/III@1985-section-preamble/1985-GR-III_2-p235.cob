@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p235
       *> rules: [1985-GR-III.2-p235, 1985-GR-III.2-p291, 1985-GR-III.2-p303, 1985-GR-III.2-p314, 1985-GR-III.2-p38, 1985-GR-III.2-p78]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> files: [mcs.json]
       *> source-format: fixed
       *> portable: unverified

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FORMAT, expecting EXTERNAL or GLOBAL", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.41.2 SR1"}

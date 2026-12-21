@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB465 - SET pointer UP/DOWN BY states TWO rules over one statement, and they are two rules
       *> with two exception conditions. 14.9.39.4 GR19 tests the AMOUNT's value: "If arithmetic-expression-3

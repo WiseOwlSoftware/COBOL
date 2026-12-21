@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.21.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.21.2 AR1 - "Argument-1 shall be of class national." Each
       *>   argument-1 below is of class national by §2002:8.5.2 Table 3 and
@@ -20,9 +19,10 @@
       *>           item 5).
       *> §2002:15.21.3 RV1 and RV4: each national character becomes its
       *>   alphanumeric correspondent, the returned value as long as the
-      *>   converted argument. The correspondence is WiseOwl's documented
-      *>   identity (docs/conformance/7/DOC-A.1-33.md), so N"ABC" gives
-      *>   "ABC", "X Y" stays "X Y", " 12.5" stays " 12.5"; LEN-NUM-ED is 5.
+      *>   converted argument. The correspondence is the implementor's, so
+      *>   each result is compared with the conversion of a national
+      *>   literal of the same content (and the national function's with
+      *>   the national function of the same characters), not shown.
       *> Not of class national, and refused beside this case (not the
       *>   closing witness): PIC 999 USAGE NATIONAL, class numeric in 2002
       *>   (§2002:8.5.2.9 GR1; kb/Work PB5625 reading B),
@@ -40,24 +40,41 @@
        01  NG              GROUP-USAGE NATIONAL.
            05  NG1         PIC N(2) VALUE N"GH".
            05  NG2         PIC N(1) VALUE N"I".
-       01  R               PIC X(8).
-       01  L               PIC 99.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE N"XY" TO NE
            MOVE 12.5 TO NNE
-           MOVE FUNCTION DISPLAY-OF(NN) TO R
-           DISPLAY "NAT=[" R "]"
-           MOVE FUNCTION DISPLAY-OF(NE) TO R
-           DISPLAY "NAT-ED=[" R "]"
-           MOVE FUNCTION DISPLAY-OF(NNE) TO R
-           DISPLAY "NUM-ED=[" R "]"
-           MOVE FUNCTION LENGTH(FUNCTION DISPLAY-OF(NNE)) TO L
-           DISPLAY "LEN-NUM-ED=" L
-           MOVE FUNCTION DISPLAY-OF(NG) TO R
-           DISPLAY "NAT-GRP=[" R "]"
-           MOVE FUNCTION DISPLAY-OF(N"LIT") TO R
-           DISPLAY "NAT-LIT=[" R "]"
-           MOVE FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("FN")) TO R
-           DISPLAY "NAT-FN=[" R "]"
+           IF FUNCTION DISPLAY-OF(NN) = FUNCTION DISPLAY-OF(N"ABC")
+               DISPLAY "NAT=OK"
+           ELSE
+               DISPLAY "NAT=BAD"
+           END-IF
+           IF FUNCTION DISPLAY-OF(NE) = FUNCTION DISPLAY-OF(N"X Y")
+               DISPLAY "NAT-ED=OK"
+           ELSE
+               DISPLAY "NAT-ED=BAD"
+           END-IF
+           IF FUNCTION DISPLAY-OF(NNE) = FUNCTION DISPLAY-OF(N" 12.5")
+               DISPLAY "NUM-ED=OK"
+           ELSE
+               DISPLAY "NUM-ED=BAD"
+           END-IF
+           IF FUNCTION DISPLAY-OF(NG) = FUNCTION DISPLAY-OF(N"GHI")
+               DISPLAY "NAT-GRP=OK"
+           ELSE
+               DISPLAY "NAT-GRP=BAD"
+           END-IF
+           IF FUNCTION DISPLAY-OF(N"LIT")
+                 = FUNCTION DISPLAY-OF(N"L" & N"IT")
+               DISPLAY "NAT-LIT=OK"
+           ELSE
+               DISPLAY "NAT-LIT=BAD"
+           END-IF
+           IF FUNCTION NATIONAL-OF(
+                 FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("FN")))
+                 = FUNCTION NATIONAL-OF("FN")
+               DISPLAY "NAT-FN=OK"
+           ELSE
+               DISPLAY "NAT-FN=BAD"
+           END-IF
            STOP RUN.

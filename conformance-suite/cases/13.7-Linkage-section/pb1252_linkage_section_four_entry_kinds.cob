@@ -19,11 +19,13 @@
        77 A PIC 9(3) VALUE 12.
        01 B.
           05 B-X PIC X(5) VALUE "HELLO".
+       01  A-E PIC ZZ9.
        LINKAGE SECTION.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL "W1020HPB1252SUB" USING A B.
-           DISPLAY "A=" A " B=" B.
+           MOVE A TO A-E
+           DISPLAY "A=" A-E " B=" B.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W1020HPB1252SUB.

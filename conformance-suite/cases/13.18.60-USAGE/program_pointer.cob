@@ -6,7 +6,6 @@
       *>    2002-GR-14.8.35.3-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> USAGE PROGRAM-POINTER (2002): a data item that may contain the
       *> address of a program (for a COBOL program, "the address is that
@@ -36,7 +35,7 @@
        WORKING-STORAGE SECTION.
        01 PP-1 USAGE PROGRAM-POINTER.
        01 PP-2 USAGE PROGRAM-POINTER.
-       01 W-NAME PIC X(12) VALUE "PPSUBP10PT".
+       01 W-NAME PIC X(10) VALUE "PPSUBP10PT".
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-NF SECTION.

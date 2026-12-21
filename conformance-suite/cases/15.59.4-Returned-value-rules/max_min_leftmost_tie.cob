@@ -21,8 +21,8 @@
        WORKING-STORAGE SECTION.
        01 L   PIC 9.
        01 I2  PIC 99.
-01  L-E PIC X.
-01  I2-E PIC Z9.
+       01  L-E PIC X.
+       01  I2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION LENGTH(FUNCTION MAX("AB " "AB")) TO L

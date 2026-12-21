@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1460 - the positive half. ISO 8.4.6.3 2) (cite.py
       *> --check 8.4.6.3 -> OK 2)): the COMMON program and the programs
@@ -25,12 +24,16 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73P1R IS COMMON RECURSIVE PROGRAM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  D-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO D
            IF D < 2
                CALL "W73P1R1" AS NESTED
            END-IF
-           DISPLAY "R AT DEPTH " D
+           MOVE D TO D-E
+           DISPLAY "R AT DEPTH " D-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73P1R1.

@@ -2,8 +2,8 @@
       *> id: g2002_cd_record_pointer_level_1
       *> rules: [2002-SR-13.16.58.2-13]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR13 - "A USAGE clause with the OBJECT
       *> REFERENCE, POINTER, or PROGRAM-POINTER phrase may be specified
@@ -52,7 +52,7 @@
            SET ADDRESS OF BX TO NULL
            SET ADDRESS OF BX TO SP OF SV
            DISPLAY "SP BX=" BXC
-           SET CQ TO ENTRY "G2UA02S"
+           SET CQ TO ADDRESS OF PROGRAM "G2UA02S"
            CALL CQ
            SET CJ TO NULL
            IF CJ = NULL

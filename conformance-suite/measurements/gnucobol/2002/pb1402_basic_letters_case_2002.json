@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: END PROGRAM 'N' is different from PROGRAM-ID 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.1.2.1 GR3a"}

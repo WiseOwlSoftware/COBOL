@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.13.2-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.13.2 SR14 - "The PICTURE clause may be omitted for an
       *> elementary item when an alphanumeric, boolean or national
@@ -28,13 +27,13 @@
       *>              column per national character: the width is
       *>              the implementor's, §2002:13.16.14.3 GR2,
       *>              implementor choice DOC-A.1-160)
-      *>   "Z" (PIC X written) at COLUMN PLUS 1 -> column 14
-      *>   printed line "ABCDEFGH101XYZ", shown in a 20-column frame
-      *>   (the frame is spaces past column 14 however the line is
-      *>   padded): "[ABCDEFGH101XYZ      ]".
+      *>   printed line "ABCDEFGH101" then the national item; columns
+      *>   1-11 are shown, "[ABCDEFGH101]", and nothing at or after the
+      *>   national item (how it is written to the medium is the
+      *>   implementor's).
       *> A leg fails if an entry without PICTURE is refused, if any
       *> implied length differs from the literal's (every later item
-      *> shifts), or if the boolean or national value is not printed.
+      *> shifts), or if the boolean value is not printed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RGD05.
        ENVIRONMENT DIVISION.
@@ -59,7 +58,6 @@
                05  COLUMN PLUS 1 VALUE "DEFGH".
                05  COLUMN PLUS 1 VALUE B"101".
                05  COLUMN PLUS 1 VALUE N"XY".
-               05  COLUMN PLUS 1 PIC X VALUE "Z".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
@@ -88,7 +86,7 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE(1:20) "]"
+               DISPLAY "[" WS-LINE(1:11) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.33-T1.4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.33 Table 1 row 4 (Intrinsic functions). An output
       *> test: the program must translate and run at 2002 and DISPLAY

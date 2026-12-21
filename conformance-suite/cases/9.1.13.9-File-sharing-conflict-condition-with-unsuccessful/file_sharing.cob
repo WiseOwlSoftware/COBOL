@@ -3,8 +3,8 @@
 *> rules: [GR-9.1.13.9-1, GR-14.9.27.4-22, GR-14.9.47.4-1, FMT-14.9.47.2, 2002-GR-14.8.26.3-21,
 *>    2002-FMT-14.8.43.1]
 *> accept: [2002]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FILESHARE.

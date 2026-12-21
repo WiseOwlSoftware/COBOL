@@ -30,8 +30,12 @@
        01 G2 SIGN IS LEADING SEPARATE.
           05 C2 PIC S9(3) COMP VALUE -7.
           05 D2 PIC S9(3) VALUE -8.
+       01  D2-E PIC +999.
+       01  C2-E PIC +999.
        PROCEDURE DIVISION.
            DISPLAY "G1=" G1
-           DISPLAY "D2=" D2 " LEN-D2=" FUNCTION LENGTH(D2)
-           DISPLAY "C2=" C2 " BYTES-C2=" FUNCTION BYTE-LENGTH(C2)
+           MOVE D2 TO D2-E
+           DISPLAY "D2=" D2-E " LEN-D2=" FUNCTION LENGTH(D2)
+           MOVE C2 TO C2-E
+           DISPLAY "C2=" C2-E " BYTES-C2=" FUNCTION BYTE-LENGTH(C2)
            STOP RUN.

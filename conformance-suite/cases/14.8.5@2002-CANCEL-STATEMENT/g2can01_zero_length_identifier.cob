@@ -2,6 +2,7 @@
       *> id: g2can01_zero_length_identifier
       *> rules: [2002-GR-14.8.5.3-12]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

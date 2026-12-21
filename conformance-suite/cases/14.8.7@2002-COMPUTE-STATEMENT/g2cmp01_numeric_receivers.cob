@@ -2,6 +2,7 @@
       *> id: g2cmp01_numeric_receivers
       *> rules: [2002-SR-14.8.7.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

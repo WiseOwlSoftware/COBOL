@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.38.4-2, GR-14.9.39.4-2, GR-14.9.39.4-4, DOC-A.1-128]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB459 - the 2002 leg of SET ... UP BY past the table: in 2002 the SET amount guard is
       *> the subscript check, not the index range.
@@ -38,6 +37,7 @@
        01 T.
           05 E PIC 9(2) OCCURS 5 TIMES INDEXED BY IX.
        01 N PIC 9(2).
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HRANGE SECTION.
@@ -52,5 +52,6 @@
            SET IX UP BY 9223372036854775800.
            SET IX UP BY 100.
            SET N TO IX.
-           DISPLAY "AFTER=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER=" N-E.
            STOP RUN.

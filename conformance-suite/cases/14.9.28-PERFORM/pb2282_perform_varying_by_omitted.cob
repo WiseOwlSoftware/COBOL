@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2282 - a PERFORM VARYING phrase and an AFTER phrase with their BY phrases omitted, at the
       *> introducing edition COBOL-2002 (VCR row 7.42; constructs.json perform-varying-by-omitted-2002; below
@@ -26,15 +25,23 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9.
        01 M PIC 9.
+       01  N-E PIC X.
+       01  M-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING N FROM 1 UNTIL N > 3
-               DISPLAY "N=" N
+               MOVE N TO N-E
+               DISPLAY "N=" N-E
            END-PERFORM
-           DISPLAY "END1 N=" N
+           MOVE N TO N-E
+           DISPLAY "END1 N=" N-E
            PERFORM SHOW-PARA VARYING N FROM 1 BY 2 UNTIL N > 3
                AFTER M FROM 7 UNTIL M > 8
-           DISPLAY "END2 N=" N " M=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "END2 N=" N-E " M=" M-E
            STOP RUN.
        SHOW-PARA.
-           DISPLAY N " " M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY N-E " " M-E.

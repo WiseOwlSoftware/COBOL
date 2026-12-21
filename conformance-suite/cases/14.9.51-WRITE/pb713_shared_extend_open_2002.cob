@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-18]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB713E02.
@@ -132,6 +131,8 @@
        01 ST-R  PIC XX.
        01 ST-X  PIC XX.
        01 ST-P  PIC XX.
+       01  V-LEN-E PIC ZZZ9.
+       01  R-K-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ---- record sequential, fixed ----------------------------
@@ -166,9 +167,11 @@
            CLOSE FV
            OPEN INPUT FV
            READ FV AT END CONTINUE END-READ
-           DISPLAY "V-1=" V-LEN " " V-REC(1:V-LEN)
+           MOVE V-LEN TO V-LEN-E
+           DISPLAY "V-1=" V-LEN-E " " V-REC(1:V-LEN)
            READ FV AT END CONTINUE END-READ
-           DISPLAY "V-2=" V-LEN " " V-REC(1:V-LEN)
+           MOVE V-LEN TO V-LEN-E
+           DISPLAY "V-2=" V-LEN-E " " V-REC(1:V-LEN)
            CLOSE FV
       *> ---- LOCK MODE only --------------------------------------
            OPEN OUTPUT FK
@@ -213,13 +216,16 @@
            DISPLAY "R-EXT=" ST-R
            MOVE "BBBB" TO R-REC
            WRITE R-REC
-           DISPLAY "R-W=" ST-R " R-K=" R-K
+           MOVE R-K TO R-K-E
+           DISPLAY "R-W=" ST-R " R-K=" R-K-E
            CLOSE FR
            OPEN INPUT FR
            READ FR AT END CONTINUE END-READ
-           DISPLAY "R-1=" R-K " " R-REC
+           MOVE R-K TO R-K-E
+           DISPLAY "R-1=" R-K-E " " R-REC
            READ FR AT END CONTINUE END-READ
-           DISPLAY "R-2=" R-K " " R-REC
+           MOVE R-K TO R-K-E
+           DISPLAY "R-2=" R-K-E " " R-REC
            CLOSE FR
       *> ---- indexed ---------------------------------------------
            OPEN OUTPUT FX

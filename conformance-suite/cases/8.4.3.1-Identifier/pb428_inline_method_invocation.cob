@@ -51,6 +51,7 @@
        01 W  PIC X(8).
        01 W3 PIC X(3).
        01 N  PIC 9(4) VALUE 0.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB428ACC "NEW" RETURNING A1.
@@ -58,9 +59,11 @@
            MOVE A1 :: "GETNAME" TO W.
            DISPLAY "1=" W.
            MOVE A1 :: "ADDTO" (10) TO N.
-           DISPLAY "2=" N.
+           MOVE N TO N-E
+           DISPLAY "2=" N-E.
            COMPUTE N = A1 :: "ADDTO" (5) + 1.
-           DISPLAY "3=" N.
+           MOVE N TO N-E
+           DISPLAY "3=" N-E.
            DISPLAY "4=" A1 :: "GETNAME".
            MOVE A1 :: "GETNAME" (1:3) TO W3.
            DISPLAY "5=" W3.
@@ -76,7 +79,8 @@
            MOVE A1 :: "ECHO" (A1 :: "GETNAME") TO W.
            DISPLAY "9=" W.
            MOVE A1 :: "ADDTO" (5 + 1) TO N.
-           DISPLAY "10=" N.
+           MOVE N TO N-E
+           DISPLAY "10=" N-E.
            STOP RUN.
        END PROGRAM PB428IMI.
 

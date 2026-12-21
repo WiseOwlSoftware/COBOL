@@ -5,6 +5,7 @@
       *>    2002-FMT-13.16.38.1, 2002-FMT-13.16.42.1,
       *>    2002-FMT-13.16.43.1, 2002-FMT-13.16.47.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

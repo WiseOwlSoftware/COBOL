@@ -39,7 +39,7 @@
              10 V2 PIC X(3).
        01 R    PIC 9.
        01 BASE PIC 9(2) VALUE 03.
-01  R-E PIC X.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "01aaa" TO E1 (1).

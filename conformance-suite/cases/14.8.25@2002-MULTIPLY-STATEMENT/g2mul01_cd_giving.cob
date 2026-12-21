@@ -2,6 +2,7 @@
       *> id: g2mul01_cd_giving
       *> rules: [2002-SR-14.8.25.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

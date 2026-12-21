@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A DESTINATION clause's identifier-1 is a reference its entry's
       *> source element makes (kb/Work PB5577 review R1-1). In a method's
@@ -48,8 +47,12 @@
        END METHOD M1.
        IDENTIFICATION DIVISION.
        METHOD-ID. M2.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  OB-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "OBJECT OB " OB
+           MOVE OB TO OB-E
+           DISPLAY "OBJECT OB " OB-E
            GOBACK.
        END METHOD M2.
        END OBJECT.

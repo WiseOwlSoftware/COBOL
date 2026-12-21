@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> constructs: [format-clause-2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2002 13.16.22 FORMAT clause over a record description entry whose variable-occurrence table depends on a data item that is not in
 *> the record (13.16.36.2 SR18 lets it lie outside: it shall not occupy a byte position between the table and the end of the record
@@ -12,10 +11,11 @@
 *> to be formatted." The occurrences of the table are those 13.16.36.3 GR7 gives: "The value of the data item referenced by data-name-1
 *> represents the current number of occurrences of the subject of the entry", and GR9 makes the program set that item "to the number of
 *> occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement referencing that record description entry".
-*> A record read carries its occurrences on the medium, so each READ is made with the count item holding zero, and the record still comes back
-*> with the occurrences it was written with, in a record as long as its description says for them (the DEPENDING ON item of the RECORD clause
-*> receives the number of bytes of the record read). Why it can fail: the count item consulted by the READ, an occurrence left out or one the
-*> count does not reach restored anyway (the record is longer than its description), or a binary item restored with a lost sign.
+*> GR7 also governs the READ: the description used to format the record read, and the references after it, holds the occurrences the count item
+*> holds then (13.16.36.3 GR8a), so each READ is made with the count item set to the count the record was written with, and the record comes
+*> back with those occurrences, in a record as long as its description says for them (the DEPENDING ON item of the RECORD clause receives the
+*> number of bytes of the record read). Why it can fail: an occurrence left out, the record length wrong, or a binary item restored with a lost
+*> sign.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMTODO3.
 ENVIRONMENT DIVISION.
@@ -37,6 +37,7 @@ WORKING-STORAGE SECTION.
 01 WS-SIZE PIC 9(3) VALUE 0.
 01 I PIC 9.
 01 R PIC 9.
+01 RX REDEFINES R PIC X.
 01 WS-BAD PIC 9 VALUE 0.
 PROCEDURE DIVISION.
 MAIN.
@@ -55,7 +56,7 @@ MAIN.
     CLOSE F.
     OPEN INPUT F.
     PERFORM VARYING R FROM 1 BY 1 UNTIL R > 2
-        MOVE 0 TO WS-N
+        MOVE WS-COUNT-OF (R) TO WS-N
         INITIALIZE F-REC
         READ F AT END DISPLAY "UNEXPECTED END OF FILE" END-READ
         MOVE 0 TO WS-BAD
@@ -67,9 +68,9 @@ MAIN.
             IF F-ITEM (I) NOT = I * 11 - 20 MOVE 1 TO WS-BAD END-IF
         END-PERFORM
         IF WS-BAD = 0
-            DISPLAY "RECORD " R " RESTORED"
+            DISPLAY "RECORD " RX " RESTORED"
         ELSE
-            DISPLAY "RECORD " R " WRONG"
+            DISPLAY "RECORD " RX " WRONG"
         END-IF
     END-PERFORM.
     CLOSE F.

@@ -2,6 +2,7 @@
       *> id: g2-value-sr18-sr19-cd-legal
       *> rules: [2002-SR-13.16.61.2-18, 2002-SR-13.16.61.2-19]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

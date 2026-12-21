@@ -3,8 +3,8 @@
 *> rules: [SR-14.9.30.3-3, SR-14.9.30.3-10, SR-14.9.30.3-11, SR-14.9.30.3-12, FMT-14.9.30.2,
 *>    2002-SR-14.8.29.2-4, 2002-SR-14.8.29.2-9]
 *> accept: [2002]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB331LKB.

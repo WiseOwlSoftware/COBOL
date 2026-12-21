@@ -2,8 +2,8 @@
       *> id: g2goto01_cd_depending_integer
       *> rules: [2002-SR-14.8.16.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.16.2 SR1 - "Identifier-1 shall reference a numeric
       *> elementary data item that is an integer." Permitted operands

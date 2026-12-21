@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: separate currency symbol and currency string is not implemented [-Wpending]", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.3 GR13"}

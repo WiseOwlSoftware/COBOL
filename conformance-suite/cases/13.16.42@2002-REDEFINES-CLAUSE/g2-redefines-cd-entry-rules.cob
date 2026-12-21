@@ -2,6 +2,7 @@
       *> id: g2-redefines-cd-entry-rules
       *> rules: [2002-SR-13.16.42.2-1, 2002-SR-13.16.42.2-2, 2002-SR-13.16.42.2-5, 2002-SR-13.16.42.2-6, 2002-SR-13.16.42.2-7, 2002-SR-13.16.42.2-8]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

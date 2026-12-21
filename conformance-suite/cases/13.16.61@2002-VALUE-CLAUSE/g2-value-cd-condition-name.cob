@@ -2,8 +2,8 @@
       *> id: g2-value-cd-condition-name
       *> rules: [2002-GR-13.16.61.3-16]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.3 GR16 - "The characteristics of a
       *> condition-name are implicitly those of its conditional

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.1.3.1-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.1.3.1 GR2 (Standard arithmetic). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -17,10 +16,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 5.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = 10 ** -99999999
                ON SIZE ERROR DISPLAY "UNDERFLOW SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-COMPUTE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

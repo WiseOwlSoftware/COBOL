@@ -3,7 +3,6 @@
 *> rules: [GR-14.8.2.3.2-4, GR-14.8.2.3.3-2, SR-14.9.39.3-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4107 - two relations over restricted program-pointers, each where the standard asks it.
       *> 14.8.2.3.2: "If either is a restricted pointer, both shall be restricted and of the same type."

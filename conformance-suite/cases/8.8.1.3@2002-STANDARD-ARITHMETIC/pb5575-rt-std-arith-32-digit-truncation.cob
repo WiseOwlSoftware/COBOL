@@ -51,6 +51,8 @@ WORKING-STORAGE SECTION.
 01 EP2 PIC 9(3).9(28).
 01 EXB PIC .9(31).
 >>TURN EC-SIZE CHECKING ON
+01  A-E PIC ZZZZZZZ9.
+01  X-E PIC ZZZZ9.
 PROCEDURE DIVISION.
 DECLARATIVES.
 SEC1 SECTION.
@@ -63,7 +65,8 @@ MAIN-SEC SECTION.
 MAIN-PARA.
 *> the operations: each result truncated to 32 digits
     COMPUTE A = B * 100 + 9 - B * 100
-    DISPLAY "CANCEL=" A
+    MOVE A TO A-E
+    DISPLAY "CANCEL=" A-E
 *> GR3: a move to a resultant without ROUNDED rounds to 31 digits first; with ROUNDED the receiver rounds the 32 digits
     COMPUTE C = E2 / D3 * D3
     MOVE C TO EC31
@@ -86,9 +89,11 @@ MAIN-PARA.
     MOVE PS TO EP2
     DISPLAY "POW=" EP " MUL=" EP2
     IF PB ** 3 = (PB * PB) * PB DISPLAY "POWCMP=EQUAL" ELSE DISPLAY "POWCMP=NOT-EQUAL" END-IF
-*> the range: 10^1000 is outside it, the exception condition is the first that occurs (§2002:14.8.45.3 GR11)
-    COMPUTE X = 10 ** N / Z
-    DISPLAY "X=" X
+*> the range: ((B ** 4) ** 4) ** 4 is 10^1920 (each ** 4 taken as (op*op)*(op*op), §2002:8.8.1.3.6 GR2), outside
+*> it, and the exception condition is the first that occurs (§2002:14.8.45.3 GR11)
+    COMPUTE X = ((B ** 4) ** 4) ** 4 / Z
+    MOVE X TO X-E
+    DISPLAY "X=" X-E
 *> SEARCH: the WHEN condition is evaluated by the rules of conditional expressions
     MOVE 1 TO ENT (1) MOVE 2 TO ENT (2) MOVE 3 TO ENT (3)
     SET IX TO 1
@@ -98,7 +103,8 @@ MAIN-PARA.
     END-SEARCH
 *> argument expressions are standard arithmetic expressions
     COMPUTE A = FUNCTION ABS(B * 100 + 9 - B * 100)
-    DISPLAY "ABS=" A
+    MOVE A TO A-E
+    DISPLAY "ABS=" A-E
     COMPUTE R = FUNCTION MEDIAN(B * 100 + 9 - B * 100, 5, 7, 9)
     MOVE R TO ER
     DISPLAY "MEDIAN=" ER
@@ -112,7 +118,8 @@ MAIN-PARA.
     MOVE R TO ER
     DISPLAY "REM=" ER
     COMPUTE A = FUNCTION INTEGER(2 / 3 * 3)
-    DISPLAY "INTEGER=" A
+    MOVE A TO A-E
+    DISPLAY "INTEGER=" A-E
     COMPUTE R30 = FUNCTION ANNUITY(0, 3)
     MOVE R30 TO EC31
     DISPLAY "ANNUITY0=" EC31

@@ -2,8 +2,8 @@
       *> id: g2-allocate-nonpositive-null
       *> rules: [2002-GR-14.8.3.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.3.3 GR2 - "If arithmetic-expression-1 evaluates
       *> to 0 or a negative value, the data item referenced by

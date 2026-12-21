@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.14.3-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.14.3 GR12 - "A multiple COLUMN clause is functionally
       *> equivalent to a COLUMN clause with a single operand, together with
@@ -55,6 +54,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT IS 60 LINES.
        01  D1 TYPE DE.
@@ -102,6 +102,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:15) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:15) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

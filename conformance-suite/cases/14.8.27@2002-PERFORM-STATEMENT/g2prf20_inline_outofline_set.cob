@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.27.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.27.3 GR2 - "An inline PERFORM statement and an
       *>   out-of-line PERFORM statement function identically"; the

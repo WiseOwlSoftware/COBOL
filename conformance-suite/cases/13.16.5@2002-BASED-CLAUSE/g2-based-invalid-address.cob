@@ -2,6 +2,7 @@
       *> id: g2-based-invalid-address
       *> rules: [2002-GR-13.16.5.3-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

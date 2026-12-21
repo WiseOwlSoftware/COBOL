@@ -3,7 +3,13 @@
       *> rules: [2002-GR-9.1.12.5-2]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: ASSIGN TO literal-1 USING data-name-1 is a
+      *> combination whose acceptance is the implementor's
+      *> (§2002:12.3.4.2 SR6), and status 31 arises only from the
+      *> implementor's USING rules (§2002:B.1 item 54); no rewrite
+      *> witnesses the rule portably.
       *> §2002:9.1.12.5 GR2 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from

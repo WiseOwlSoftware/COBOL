@@ -2,6 +2,7 @@
       *> id: g2-char-integer-argument
       *> rules: [2002-AR-15.13.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

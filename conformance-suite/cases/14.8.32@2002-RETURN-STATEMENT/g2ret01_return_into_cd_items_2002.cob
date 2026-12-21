@@ -2,6 +2,7 @@
       *> id: g2ret01_return_into_cd_items_2002
       *> rules: [2002-SR-14.8.32.2-3, 2002-SR-14.8.32.2-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

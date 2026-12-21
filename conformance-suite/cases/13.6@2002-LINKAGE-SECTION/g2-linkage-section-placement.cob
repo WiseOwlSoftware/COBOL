@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.6.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.6.2 SR1 - "The linkage section may be specified in a
       *> program definition, function definition, method definition,

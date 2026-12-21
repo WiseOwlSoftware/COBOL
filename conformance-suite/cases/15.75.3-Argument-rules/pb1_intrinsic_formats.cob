@@ -28,7 +28,7 @@
        01 A    USAGE FLOAT-LONG.
        01 B    USAGE FLOAT-LONG.
        01 C    USAGE FLOAT-LONG.
-01  N-E PIC ZZ9.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION ORD-MAX(3 9 1)
            MOVE N TO N-E

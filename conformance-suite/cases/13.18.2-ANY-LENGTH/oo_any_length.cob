@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.2.3-3, 2002-SR-13.16.2.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:13.18.2 ANY LENGTH — a METHOD's LINKAGE formal whose length tracks each
       *> activation's argument (GR1): INVOKEd BY REFERENCE with an X(3) and an X(8) argument, the
@@ -40,12 +39,14 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X ANY LENGTH.
        PROCEDURE DIVISION USING L.
        MAIN.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
        END METHOD SHOW.
        END OBJECT.
        END CLASS ALCLSP9AL.

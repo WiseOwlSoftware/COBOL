@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.16.1.2-1, 2002-GR-13.16.1.3-2,
       *>    2002-FMT-13.16.1.1, 2002-GR-13.16.1.3-1, 2002-GR-13.16.1.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

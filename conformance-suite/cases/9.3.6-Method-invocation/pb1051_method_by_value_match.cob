@@ -4,7 +4,6 @@
 *>    GR-13.7.4-4, SR-14.9.23.3-16, 2002-GR-13.6.3-4, 2002-SR-14.8.22.2-16]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1051 -- BY VALUE method formals. A by-value argument conforms to a numeric formal by the
       *> COMPUTE rules (§2002:14.7.1.2.2 SRL2.2a: "If the formal parameter is numeric, the conformance rules are the
@@ -61,11 +60,13 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 E PIC 9(3).
+       01  E-E PIC ZZ9.
        LINKAGE SECTION.
        01 T PIC 9(3).
        PROCEDURE DIVISION USING BY VALUE T.
            MOVE T TO E.
-           DISPLAY "T=" E.
+           MOVE E TO E-E
+           DISPLAY "T=" E-E.
        END METHOD TR.
        END OBJECT.
        END CLASS CBM.

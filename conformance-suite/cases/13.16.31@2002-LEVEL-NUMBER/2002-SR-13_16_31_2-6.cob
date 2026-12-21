@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_31_2-6
       *> rules: [2002-SR-13.16.31.2-6]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.31.2 SR6 (Level-number). An output test: the

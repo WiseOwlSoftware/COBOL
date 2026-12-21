@@ -3,7 +3,15 @@
       *> rules: [2002-SR-8.3.1.2.4.2-4]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the number of hexadecimal digits per national
+      *> character is the implementor's (§2002:8.3.1.2.4.2 SR5), and so
+      *> is the result of a sequence with no corresponding character
+      *> (§2002:8.3.1.2.4.3 GR4); NX"00AB00CD00EF00FA" is 4 characters
+      *> at 4 digits, 2 unmapped values at 8 and invalid at a count
+      *> that does not divide 16, and no NX literal is valid and mapped
+      *> at every count.
       *> §2002:8.3.1.2.4.2 SR4 (National literals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

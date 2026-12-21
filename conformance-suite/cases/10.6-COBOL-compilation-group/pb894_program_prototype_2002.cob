@@ -5,7 +5,6 @@
 *>    2002-GR-12.2.7.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB894 -- ISO 11.10.2 Format 2, the program prototype
       *> definition, at its introducing edition (2002, with the
@@ -56,12 +55,16 @@
        01 W-N PIC 9(4) VALUE 12.
        01 W-R PIC 9(8) VALUE 0.
        01 W-M PIC 9(5) VALUE 12.
+       01  W-R-E PIC ZZZZZZZ9.
+       01  W-M-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL PGPQ USING W-N W-R
-           DISPLAY "R=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R=" W-R-E
            CALL PGPR USING W-M
-           DISPLAY "N=" W-M
+           MOVE W-M TO W-M-E
+           DISPLAY "N=" W-M-E
            STOP RUN.
        END PROGRAM PGPA.
        IDENTIFICATION DIVISION.

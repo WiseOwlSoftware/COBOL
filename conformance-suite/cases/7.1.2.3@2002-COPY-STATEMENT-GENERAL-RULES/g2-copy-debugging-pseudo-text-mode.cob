@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> files: [G2CRD1.cpy, G2CRD2.cpy, G2CRD3.cpy, G2CRD4.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Compiled WITH DEBUGGING MODE; its twin is the same program
       *> compiled the other way, and only the PAIR shows which lines the
@@ -48,8 +47,8 @@
        PROGRAM-ID. G2CPY18.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        P1.
            COPY G2CRD1 REPLACING =="P1"

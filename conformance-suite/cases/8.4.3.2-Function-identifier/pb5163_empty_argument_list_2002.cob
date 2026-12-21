@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5163: an empty argument list after the word FUNCTION
       *> and a function name is a COBOL-2002 form. ISO/IEC 1989:2002

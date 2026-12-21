@@ -2,6 +2,7 @@
       *> id: g2002u-pic-cd-case-length-currency
       *> rules: [2002-SR-13.16.38.2-2, 2002-SR-13.16.38.2-3, 2002-SR-13.16.38.2-4, 2002-SR-13.16.38.2-25]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: 1985-GR-X_2_4_1-1
       *> rules: [1985-GR-X.2.4.1-1]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:X.2.4.1 GR1 (INITIAL STATE OF A PROGRAM). An output test:

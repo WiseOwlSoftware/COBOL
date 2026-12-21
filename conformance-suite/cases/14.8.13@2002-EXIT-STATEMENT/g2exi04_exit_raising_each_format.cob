@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.13.2-3, 2002-FMT-14.8.13.1, 2002-GR-14.8.13.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR3 - "If the RAISING phrase is specified, an
       *> exception condition is raised in the activating runtime element
@@ -115,6 +114,8 @@
        01 K USAGE OBJECT REFERENCE G2EXI04K.
        01 W PIC 9(2) VALUE 0.
        01 V PIC 9 VALUE 0.
+       01  W-E PIC Z9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-PN SECTION.
@@ -184,13 +185,17 @@
            DISPLAY "AFTER-PU"
            INVOKE G2EXI04K "NEW" RETURNING K
            INVOKE K "MA" RETURNING W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            INVOKE K "ML" RETURNING W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            MOVE FUNCTION G2EXI04F TO V
-           DISPLAY "V=" V
+           MOVE V TO V-E
+           DISPLAY "V=" V-E
            MOVE FUNCTION G2EXI04G TO V
-           DISPLAY "V=" V
+           MOVE V TO V-E
+           DISPLAY "V=" V-E
            STOP RUN.
        END PROGRAM G2EXI04.
 

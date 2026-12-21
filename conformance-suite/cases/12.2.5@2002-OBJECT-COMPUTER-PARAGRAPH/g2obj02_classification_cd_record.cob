@@ -2,8 +2,8 @@
       *> id: g2obj02_classification_cd_record
       *> rules: [2002-GR-12.2.5.3-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.5.3 GR7 - "When the CHARACTER CLASSIFICATION clause
       *> is specified, the cultural convention specification LC_CTYPE
@@ -44,7 +44,7 @@
        PROGRAM-ID. G2OBJ02.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X CHARACTER CLASSIFICATION IS TR.
+       OBJECT-COMPUTER. SUITE-COMPUTER CHARACTER CLASSIFICATION IS TR.
        SPECIAL-NAMES.
            LOCALE TR IS "tr-TR".
        DATA DIVISION.

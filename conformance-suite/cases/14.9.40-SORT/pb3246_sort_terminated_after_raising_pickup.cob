@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-1, GR-14.9.40.4-17]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3246 - the order of two effects of ONE activation's return.
       *> ISO 14.9.18.4 GR1 b): "If the RAISING phrase is specified, an

@@ -6,9 +6,7 @@
       *> portable: unverified
       *>---
       *> §2002:13.16.25.2 SR1 - "The GLOBAL clause may be specified
-      *> only in the following entries": a) a constant entry (here
-      *> one written in the communication section after a CD, which
-      *> the §2002:A.1.1 format admits beside the record entries),
+      *> only in the following entries": a) a constant entry (KCONST),
       *> b) a level-1 entry of the file (CHK-REC), working-storage
       *> (WG), local-storage (LG) and linkage (LK-G) sections,
       *> d) a file description entry (GF, RF-F) and e) a
@@ -22,7 +20,7 @@
       *> Derivation (KCONST is "GLOBALK" wherever written,
       *> §2002:13.9.3 GR1):
       *>   OUTER GLOBALK LOCALK  - the outer program's own view.
-      *>   INNER GLOBALK         - the CD-section constant is global.
+      *>   INNER GLOBALK         - the constant is global.
       *>   INNER 88 TRUE         - WG-A is "AAA", its 88 is global.
       *>   INNER LG=LLL          - the local-storage level 1 item.
       *>   OUTER WG-A=BBB WG-B=2 - the inner MOVEs reached the one
@@ -31,13 +29,19 @@
       *>   OUTER GF-REC=FREC     - GF (FD IS GLOBAL) was written by the
       *>                           contained program (SR3 permits its
       *>                           I/O there) and is read back here.
-      *>   [RPT1]                - GRPT (RD IS GLOBAL) and its detail
+      *>   OUTER LC=1            - GRPT (RD IS GLOBAL) and its detail
       *>                           GDE were INITIATEd and GENERATEd in
-      *>                           the contained program (13.12.3 GR1).
+      *>                           the contained program (13.12.3 GR1):
+      *>                           with no PAGE clause GDE's LINE PLUS 1
+      *>                           prints at line 1 (13.16.33.3 GR5c,
+      *>                           GR6), which LINE-COUNTER then names.
+      *>                           The report file is not read back (its
+      *>                           record structure is the implementor's).
+      *>   CHK is never opened: its record CHK-REC is the file-section
+      *>   level-1 entry.
       *> Fails if any granted placement is refused, or if a name is
       *> not visible (compile error) or not shared in the contained
-      *> program. COBOL0903 (the communication facility is obsolete)
-      *> is a warning, not a refusal.
+      *> program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GLB01.
        ENVIRONMENT DIVISION.
@@ -45,7 +49,7 @@
        FILE-CONTROL.
            SELECT GF ASSIGN TO "g2glb01f.txt".
            SELECT RF-F ASSIGN TO "g2glb01r.txt".
-           SELECT CHK ASSIGN TO "g2glb01r.txt".
+           SELECT CHK ASSIGN TO "g2glb01c.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  GF IS GLOBAL.
@@ -58,22 +62,14 @@
            05 WG-A PIC X(3) VALUE "AAA".
               88 WG-IS-AAA VALUE "AAA".
            05 WG-B PIC 9 VALUE 1.
-       01  WS-EOF PIC X VALUE "N".
-       01  WS-I   PIC 99 VALUE 0.
-       01  WS-LINE PIC X(20) VALUE SPACES.
+           05 WG-BX REDEFINES WG-B PIC X.
+       01  WS-LC PIC Z IS GLOBAL.
+       01  KCONST CONSTANT IS GLOBAL AS "GLOBALK".
+       01  KLOCAL CONSTANT AS "LOCALK".
        LOCAL-STORAGE SECTION.
        01  LG PIC X(3) IS GLOBAL VALUE "LLL".
        LINKAGE SECTION.
        01  LK-G PIC X IS GLOBAL.
-       COMMUNICATION SECTION.
-       CD  CDOUT FOR OUTPUT
-           DESTINATION COUNT IS DC
-           TEXT LENGTH IS TL
-           STATUS KEY IS SK
-           ERROR KEY IS EK
-           SYMBOLIC DESTINATION IS SD1.
-       01  KCONST CONSTANT IS GLOBAL AS "GLOBALK".
-       01  KLOCAL CONSTANT AS "LOCALK".
        REPORT SECTION.
        RD  GRPT IS GLOBAL.
        01  GDE TYPE DE.
@@ -83,7 +79,7 @@
        MAIN-P.
            DISPLAY "OUTER " KCONST " " KLOCAL
            CALL "G2GLB01I"
-           DISPLAY "OUTER WG-A=" WG-A " WG-B=" WG-B
+           DISPLAY "OUTER WG-A=" WG-A " WG-B=" WG-BX
            IF WG-IS-AAA
                DISPLAY "OUTER 88 TRUE"
            ELSE
@@ -95,31 +91,8 @@
                NOT AT END DISPLAY "OUTER GF-REC=" GF-REC
            END-READ
            CLOSE GF
-           OPEN INPUT CHK
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM
-           CLOSE CHK
-           PERFORM SHOW-LINE
+           DISPLAY "OUTER LC=" WS-LC
            STOP RUN.
-       TAKE-BYTE.
-           IF CHK-REC = X"0A"
-               PERFORM SHOW-LINE
-           ELSE
-               IF CHK-REC NOT = X"0D" AND CHK-REC NOT = X"0C"
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE (WS-I:1)
-               END-IF
-           END-IF.
-       SHOW-LINE.
-           IF WS-I > 0
-               DISPLAY "[" WS-LINE (1:WS-I) "]"
-               MOVE SPACES TO WS-LINE
-               MOVE 0 TO WS-I
-           END-IF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GLB01I.
        PROCEDURE DIVISION.
@@ -140,6 +113,7 @@
            OPEN OUTPUT RF-F
            INITIATE GRPT
            GENERATE GDE
+           MOVE LINE-COUNTER OF GRPT TO WS-LC
            TERMINATE GRPT
            CLOSE RF-F
            EXIT PROGRAM.

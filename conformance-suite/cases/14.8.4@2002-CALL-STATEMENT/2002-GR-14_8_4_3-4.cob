@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.4.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.3 GR4 (CALL statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -15,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RESULT-VAL PIC 9(4) VALUE 0.
+       01  RESULT-VAL-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "SUBPROG" RETURNING RESULT-VAL
-           DISPLAY RESULT-VAL
+           MOVE RESULT-VAL TO RESULT-VAL-E
+           DISPLAY RESULT-VAL-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.

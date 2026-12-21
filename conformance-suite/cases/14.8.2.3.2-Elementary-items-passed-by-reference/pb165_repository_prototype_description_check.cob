@@ -3,7 +3,6 @@
       *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB165 - a CALL whose activated program the activating
       *> element holds no signature for checks every argument against

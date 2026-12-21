@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "FAIL", "bucket": "output: 12.3.4.11@2002-RECORD-DELIMITER-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:15.12.3 RV1"}

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.22.2-10, 2002-SR-14.8.22.2-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5610 - a factory method INVOKEs a factory method with
       *> a bare numeric factory working-storage item (FD1).

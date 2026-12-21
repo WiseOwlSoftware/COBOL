@@ -15,6 +15,8 @@
 *> through the entry of each program's own FROM operand: FMRLX2 writes its group B, then FMRLX1 writes its binary item A after FMRLX2 has run, and FMRLX1
 *> reads both back, each through the entry of its own INTO operand (GR11 restores them). Why it can fail: the operand entries of the program that ran last
 *> used for another program's statement (A formatted as B, a READ index past that program's list), or a crash.
+*> FORMAT BIT DATA: no item is of usage bit, so GR7 transfers each as it is and each value check is exact (the CHARACTER
+*> NUMERIC form's bytes are the implementor's).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMRLX1.
 ENVIRONMENT DIVISION.
@@ -25,7 +27,7 @@ FILE-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 FD F IS EXTERNAL RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
-    FORMAT CHARACTER NUMERIC DATA.
+    FORMAT BIT DATA.
 WORKING-STORAGE SECTION.
 01 FS PIC XX.
 01 A    PIC S9(4) COMP VALUE -1234.
@@ -69,7 +71,7 @@ FILE-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 FD F IS EXTERNAL RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
-    FORMAT CHARACTER NUMERIC DATA.
+    FORMAT BIT DATA.
 WORKING-STORAGE SECTION.
 01 FS2 PIC XX.
 01 B.

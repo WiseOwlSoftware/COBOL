@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-16, 2002-GR-14.8.47.3-17]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR16 - "The successor relationship of a
       *> sequential file is established by the order of execution of

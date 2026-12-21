@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [G2CPL.cpy, G2CPA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR1 - a COPY statement "may be specified anywhere
       *> in source text" a character-string may appear, a D line
@@ -24,8 +23,8 @@
        PROGRAM-ID. G2CPY02.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 AAA PIC X(3) VALUE "OLD".

@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.40.2-3, 2002-AR-15.40.2-4, 2002-RV-15.40.3-1, 2002-RV-15.40.3-2, 2002-RV-15.40.3-3, 2002-RV-15.40.3-4, 2002-RV-15.40.3-5, 2002-RV-15.40.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.40 LOCALE-COMPARE, judged on the 2002 text at --std 2002.
       *> §2002:15.40.2 AR4 - USA, DAN and XX are locale-names associated
@@ -64,6 +63,7 @@
        01  LV              PIC X VALUE X"01".
        01  C               PIC X VALUE "?".
        01  L               PIC 9.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -108,7 +108,8 @@
            MOVE FUNCTION LOCALE-COMPARE("aa" "z" USA) TO C
            DISPLAY "SET-US-aa-z=" C
            MOVE FUNCTION LENGTH(FUNCTION LOCALE-COMPARE(X6 X3)) TO L
-           DISPLAY "LEN=" L
+           MOVE L TO L-E
+           DISPLAY "LEN=" L-E
            DISPLAY "BEFORE-MISSING"
            MOVE FUNCTION LOCALE-COMPARE(X3 X3 XX) TO C
            DISPLAY "AFTER-MISSING"

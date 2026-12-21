@@ -2,6 +2,7 @@
       *> id: g2002-pic-cd-locale-symbols-and-locale
       *> rules: [2002-GR-13.16.38.3-17, 2002-GR-13.16.38.4-11]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

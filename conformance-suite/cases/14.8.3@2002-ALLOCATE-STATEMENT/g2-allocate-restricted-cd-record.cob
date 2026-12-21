@@ -2,6 +2,7 @@
       *> id: g2-allocate-restricted-cd-record
       *> rules: [2002-SR-14.8.3.2-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -33,6 +34,7 @@
           05 F PIC 9(4).
        01 PTR-T TYPEDEF USAGE POINTER TO TPT.
        01 V TYPE TPT BASED.
+       01  F-E1 PIC ZZZ9.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
        01 CP TYPE PTR-T.
@@ -40,5 +42,6 @@
        MAIN.
            ALLOCATE V INITIALIZED RETURNING CP
            IF CP = NULL DISPLAY "CP NULL" ELSE DISPLAY "CP SET" END-IF
-           DISPLAY "F=" F OF V
+           MOVE F OF V TO F-E1
+           DISPLAY "F=" F-E1
            STOP RUN.

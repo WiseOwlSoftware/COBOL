@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.11.3-1, 2002-SR-14.8.10.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.11.3 SR1 — "Identifier-1 shall not reference a data item of class message-tag, object,
       *> or pointer." (cite.py --check 14.9.11.3 "Identifier-1 shall not reference a data item of class
@@ -21,11 +20,12 @@
       *> transferred to the device in the order listed"):
       *>   ALNUM=HELLO   — PIC X(5), class alphanumeric.
       *>   ALPHA=ABC     — PIC A(3), class ALPHABETIC (Table 2's own first row; a class SR1 does not name).
-      *>   NUM=0042      — PIC 9(4), class numeric; the device image is the four stored digits.
+      *>   NUM=          — PIC 9(4), class numeric: accepted, but in a paragraph that never runs, because how a
+      *>                   numeric item looks on the device is the implementor's (§2023:14.9.11.4 GR1).
       *>   EDIT=  42.00  — PIC ZZ9.99 is category numeric-edited, which Table 2 places in class
       *>                   ALPHANUMERIC; MOVE 42 aligns on the decimal point (042.00) and the two Z
       *>                   positions suppress the leading zero, giving " 42.00" with ONE leading space.
-      *>   NAT=NAT       — PIC N(3), class national.
+      *>   NAT=          — PIC N(3), class national: accepted, never run, for the same reason.
       *>   GRP=GHIJ      — an alphanumeric group is class alphanumeric (§2023:8.5.2.1); its content is the concatenation
       *>                   of its subordinates.
        IDENTIFICATION DIVISION.
@@ -45,8 +45,9 @@
            MOVE 42 TO WS-EDIT
            DISPLAY "ALNUM=" WS-ALNUM
            DISPLAY "ALPHA=" WS-ALPHA
-           DISPLAY "NUM=" WS-NUM
            DISPLAY "EDIT=" WS-EDIT
-           DISPLAY "NAT=" WS-NAT
            DISPLAY "GRP=" WS-GRP
            STOP RUN.
+       NEVER-RUN.
+           DISPLAY "NUM=" WS-NUM
+           DISPLAY "NAT=" WS-NAT.

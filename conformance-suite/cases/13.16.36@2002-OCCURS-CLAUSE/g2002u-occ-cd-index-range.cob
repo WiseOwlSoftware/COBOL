@@ -2,6 +2,7 @@
       *> id: g2002u-occ-cd-index-range
       *> rules: [2002-GR-13.16.36.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -18,6 +18,13 @@ order: 4
    by 43 negative-corpus programs `a42-*` (`conformance-suite/wiseowl/cases/`) and by `ScreenFacilityConstructDriftTests`, which reads
    `CobolScreen.g4` and fails when a grammar alternative has no clause row — so a clause added to the grammar
    cannot ship un-named. At `--std 85` the posture is pinned by `negative/a42-screen-section-at-85`.
+   At `--std 2002` the facility is processor-dependent rather than optional (§2002:B.3 item 1) and is not claimed
+   either: §2002:3.1.5 leaves the claim to the implementor, asks that "The absence of processor-dependent elements
+   from an implementation shall be specified in the implementor's user documentation" (section 11, B.3 item 1, is
+   that statement) and requires a compile-time mechanism "to indicate use of syntactically-detectable
+   processor-dependent language elements not supported", which the same two codes are. Pinned by
+   the same witnesses as at 2023, each of which refuses at 2002 too (`a42-screen-section` and its siblings; kb/Work
+   PB5581).
    ⚠ Declining the module does **not** cost the user its WORDS. §2023:8.10 makes fifteen screen words
    context-sensitive and §2023:8.9 reserves none of them at any edition, so §2023:8.3.2.1 SR3 leaves each a legal
    user-defined word everywhere (`01 REVERSE-VIDEO PIC X.`); §2023:8.9 adds `COL`, `COLS`, `COLUMNS`, `CRT`,

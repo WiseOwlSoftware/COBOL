@@ -517,7 +517,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-FMT-XIV_2_2_2`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1`
@@ -546,6 +546,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-3`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-31`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-31-activation`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-31-changed-terminal`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-31-failing-first-statement`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-32`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-33`

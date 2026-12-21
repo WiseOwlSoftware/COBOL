@@ -5,8 +5,8 @@
 *>    GR-14.9.41.4-16, GR-14.9.41.4-17, FMT-12.4.5.6.2, FMT-12.4.5.12.2, FMT-14.9.41.2,
 *>    2002-GR-12.3.4.5.3-2]
 *> accept: [2002]
+*> requires: [A.3-40]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1099 Q1 - the SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses at its
       *> provisional introducing edition COBOL-2002 (VCR row 7.36; constructs.json record-key-source-2002;

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13, 2002-GR-14.8.27.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB440 - PERFORM of an EMPTY procedure range, at --std 2002. The full derivation and both
       *> measured arms are in conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_2023.cob; this is the 2002
@@ -37,6 +36,11 @@
        01 C PIC 9 VALUE 7.
        01 D PIC 9 VALUE 7.
        01 N PIC 9 VALUE 0.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  C-E PIC X.
+       01  D-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
@@ -47,14 +51,20 @@
                      AFTER D FROM 1 BY 1 UNTIL D > 3
                CONTINUE
            END-PERFORM
-           DISPLAY "OUTOFLINE A=" A " B=" B
-           DISPLAY "INLINE    C=" C " D=" D
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "OUTOFLINE A=" A-E " B=" B-E
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY "INLINE    C=" C-E " D=" D-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC
-           DISPLAY "THRUBASIC N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUBASIC N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC 3 TIMES
-           DISPLAY "THRUTIMES N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUTIMES N=" N-E
            STOP RUN.
        EMPTY-SEC SECTION.
        TAIL-SEC SECTION.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-3, 2002-SR-14.8.22.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOFAC1.
@@ -45,9 +44,13 @@
            ADD 1 TO FC.
        END METHOD BUMP.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  FC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "FC=" FC.
+           MOVE FC TO FC-E
+           DISPLAY "FC=" FC-E.
        END METHOD SHOW.
        METHOD-ID. MAKE.
        DATA DIVISION.

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.27.3-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.27.3 GR9 - the VARYING terms and "The sequence of
       *>   operation of the PERFORM statement". Each line is

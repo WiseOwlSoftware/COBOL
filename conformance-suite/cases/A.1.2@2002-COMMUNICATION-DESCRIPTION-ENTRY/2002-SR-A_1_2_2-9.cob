@@ -2,6 +2,7 @@
       *> id: 2002-SR-A_1_2_2-9
       *> rules: [2002-SR-A.1.2.2-9, 2002-SR-A.1.2.2-8]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

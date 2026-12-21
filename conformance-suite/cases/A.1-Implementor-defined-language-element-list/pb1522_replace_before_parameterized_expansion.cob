@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-201]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1522 -- the ORDER of the REPLACE statement and the expansion of a parameterized class.
       *> ISO 7.1: "The manner and time of expansion of parameterized classes and parameterized interfaces is
@@ -56,8 +55,12 @@
            MOVE NUM TO V.
        END METHOD SETV.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "BOX " V.
+           MOVE V TO V-E
+           DISPLAY "BOX " V-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB1522BOX.

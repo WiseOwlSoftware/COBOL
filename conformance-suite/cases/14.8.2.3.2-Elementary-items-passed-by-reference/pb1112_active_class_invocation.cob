@@ -4,7 +4,6 @@
 *>    GR-14.8.3.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1112 -- an ACTIVE-CLASS formal parameter or returning
       *> item conforms against HOW THE METHOD IS INVOKED.
@@ -72,11 +71,14 @@
        PROCEDURE DIVISION.
        METHOD-ID. M.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        LINKAGE SECTION.
        01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.
        PROCEDURE DIVISION USING LK.
            ADD 1 TO CNT
-           DISPLAY "M#" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "M#" CNT-E.
        END METHOD M.
        METHOD-ID. MR.
        DATA DIVISION.

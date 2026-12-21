@@ -3,7 +3,13 @@
       *> rules: [2002-GR-8.3.1.1.1.14-p1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether "C" is allowable content of literal-4 of
+      *> the LOCALE clause is the implementor's (§2002:12.2.6.3 GR5;
+      *> §2002:B.1 item 144, an optional item), so whether the program
+      *> translates is the implementor's; no LOCALE operand is
+      *> portable.
       *> §2002:8.3.1.1.1.14 p1 (User-defined words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

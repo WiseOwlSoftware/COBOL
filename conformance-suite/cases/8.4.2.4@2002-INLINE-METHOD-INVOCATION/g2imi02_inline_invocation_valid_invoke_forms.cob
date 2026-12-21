@@ -2,6 +2,7 @@
       *> id: g2imi02_inline_invocation_valid_invoke_forms
       *> rules: [2002-SR-8.4.2.4.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

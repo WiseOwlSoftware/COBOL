@@ -2,6 +2,7 @@
       *> id: g2-just-omitted-cd-record
       *> rules: [2002-GR-13.16.30.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.20.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.20.2 AR3 - "If argument-2 is omitted, the function
       *> shall be evaluated as though 50 were specified for argument-2."

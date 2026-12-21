@@ -2,6 +2,7 @@
       *> id: g2inv-sr20-cd-sending-operands
       *> rules: [2002-SR-14.8.22.2-20]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

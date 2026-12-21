@@ -2,6 +2,7 @@
       *> id: pb7033_cd_names_local_85
       *> rules: [1985-SR-X.1.3.8-1, 1985-SR-X.1.3.8-L3.1, 1985-SR-X.1.3.8-L3.2, 1985-SR-X.1.3.8-L3.3, 1985-SR-X.1.3.8-p4]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.8 p4: "The following types of user-defined words

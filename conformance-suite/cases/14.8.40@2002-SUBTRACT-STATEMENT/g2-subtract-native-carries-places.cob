@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.40.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.40.3 GR4 - native arithmetic carries enough places
       *> "When native arithmetic is in effect and none of the operands

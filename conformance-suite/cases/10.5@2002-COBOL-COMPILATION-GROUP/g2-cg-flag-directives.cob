@@ -3,7 +3,6 @@
       *> rules: [2002-SR-10.5.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:10.5.2 SR6 - "Compiler directives may appear in a structured
       *> compilation group as specified in 7.2, Compiler directives." The

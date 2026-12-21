@@ -3,7 +3,6 @@
 *> rules: [2002-SR-14.8.13.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5716 - §2002:14.8.13.2 SR5c: "If the data description entry of
 *> identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object

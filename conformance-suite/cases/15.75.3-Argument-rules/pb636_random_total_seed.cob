@@ -3,7 +3,6 @@
 *> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB636 — ISO §2023:15.75 RANDOM's SEED is a TOTAL argument, and this program pins the half
       *> that had no coverage: a seed past the 64-bit window, WITH EC-ARGUMENT-FUNCTION CHECKING ON.
@@ -58,6 +57,7 @@
        01 Z0    PIC 9V9(15).
        01 Z1    PIC 9V9(15).
        01 ES    PIC X(20).
+       01  GUARD-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -74,7 +74,8 @@
       *> directive were inert the declarative would not report and A0 would not be 9.
            MOVE 9 TO GUARD
            COMPUTE GUARD = FUNCTION RANDOM(NEG)
-           DISPLAY "A0=" GUARD
+           MOVE GUARD TO GUARD-E
+           DISPLAY "A0=" GUARD-E
       *> T1 — a 19-digit seed, above 9 223 372 036 854 775 807: §2023:15.75.4 RV1 owes a value in [0, 1).
            COMPUTE A1 = FUNCTION RANDOM(BIG19)
            IF A1 >= 0 AND A1 < 1

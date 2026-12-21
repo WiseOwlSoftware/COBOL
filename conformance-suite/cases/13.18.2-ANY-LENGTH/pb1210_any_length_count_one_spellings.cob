@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.2.3-1, 2002-SR-13.16.2.2-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.2.3 SR1: "The character-string specified in that PICTURE clause shall be one instance
       *> of the picture symbol 'N', 'X', or '1'." 13.18.40.3 SR6: the parenthesized integer "indicates the
@@ -29,12 +28,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X(01) ANY LENGTH.
        PROCEDURE DIVISION USING L.
        S1.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
            EXIT PROGRAM.
        END PROGRAM PB1210S1.
        IDENTIFICATION DIVISION.
@@ -42,12 +43,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X(001) ANY LENGTH.
        PROCEDURE DIVISION USING L.
        S2.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
            EXIT PROGRAM.
        END PROGRAM PB1210S2.
        END PROGRAM PB1210MAIN.

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.13.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.13.2 SR6 - "The NEXT GROUP clause may be specified
       *>  only in a level 1 entry." The granted form: NEXT GROUP written

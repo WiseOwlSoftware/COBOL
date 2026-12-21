@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.52.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.52.3 GR7 (SUM clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -23,6 +22,7 @@
        WORKING-STORAGE SECTION.
        01  W-X       PIC 9(3).
        01  W-OUT     PIC 9(3).
+       01  W-OUT-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -39,7 +39,8 @@
            MOVE 7 TO W-X.
            GENERATE DL.
            MOVE TOT TO W-OUT.
-           DISPLAY W-OUT.
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E.
            TERMINATE RPT.
            CLOSE REPORT-FILE.
            STOP RUN.

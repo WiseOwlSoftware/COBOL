@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.51.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.51.2 SR4 - "Identifier-1 specifies a data item
       *>   defined in any section of the data division ... This same
@@ -16,25 +15,16 @@
       *>   report lives in the contained program G2SRC04R, which has
       *>   all three sections. Each item appears once as identifier-1
       *>   (§2002:13.16.51.3 GR1, an implicit MOVE) and once inside an
-      *>   arithmetic expression (GR2, an implicit COMPUTE) that is
-      *>   evaluated at each print (GR3):
-      *>   DATA-F holds one record "FIL010", read before the GENERATEs;
-      *>   LS-NAME "LOC", LS-QTY 20; the caller passes "LNK040".
-      *>   GENERATE 1: FIL LOC LNK, DF-QTY + 1 = 0011,
-      *>               LS-QTY * 2 = 0040, LK-QTY - 1 = 0039
-      *>   then LS-QTY := 21 and LK-QTY := 41 (the caller's item)
-      *>   GENERATE 2: FIL LOC LNK, 0011, 0042, 0040
-      *>   The caller then shows its argument            => "A LNK041"
+      *>   arithmetic expression (GR2, an implicit COMPUTE). The report
+      *>   file's layout on its medium is the implementor's, so it is not
+      *>   read back: the program shows that it ran with every operand
+      *>   accepted, and that the contained program's change to its
+      *>   linkage item reaches the caller (LK-QTY := 41) => "A LNK041".
       *> Why it can fail: a SOURCE operand outside working-storage,
-      *> communication or the report counters refused or bound to the
-      *> wrong storage, or an expression evaluated once only.
+      *> communication or the report counters refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SRC06.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SYMBOLIC CHARACTERS SYM-X0A SYM-X0D
-               ARE 11 14.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-ARG.
@@ -53,7 +43,6 @@
            SELECT DATA-F ASSIGN TO "g2src04d.dat"
                ORGANIZATION IS SEQUENTIAL.
            SELECT PRT ASSIGN TO "g2src04.txt".
-           SELECT CHK ASSIGN TO "g2src04.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  DATA-F.
@@ -61,12 +50,6 @@
            05  DF-NAME PIC X(3).
            05  DF-QTY  PIC 9(3).
        FD  PRT REPORT IS R1.
-       FD  CHK.
-       01  CHK-REC PIC X.
-       WORKING-STORAGE SECTION.
-       01  WS-EOF  PIC X     VALUE "N".
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LINE PIC X(40) VALUE SPACES.
        LOCAL-STORAGE SECTION.
        01  LS-NAME PIC X(3).
        01  LS-QTY  PIC 9(3).
@@ -103,30 +86,6 @@
            TERMINATE R1
            CLOSE PRT
            CLOSE DATA-F
-           OPEN INPUT CHK
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM
-           CLOSE CHK
-           PERFORM SHOW-LINE
            GOBACK.
-       TAKE-BYTE.
-           IF CHK-REC = SYM-X0A
-               PERFORM SHOW-LINE
-           ELSE
-               IF CHK-REC NOT = SYM-X0D
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE(WS-I:1)
-               END-IF
-           END-IF.
-       SHOW-LINE.
-           IF WS-I > 0
-               DISPLAY "[" WS-LINE(1:WS-I) "]"
-               MOVE SPACES TO WS-LINE
-               MOVE 0 TO WS-I
-           END-IF.
        END PROGRAM G2SRC04R.
        END PROGRAM G2SRC06.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-5]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.4 GR5 - "The collating sequence that applies to the
       *> comparison of the nonnumeric key data items specified is
@@ -29,8 +28,8 @@
        PROGRAM-ID. G85BF0703.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X.
-       OBJECT-COMPUTER. X
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REVSEQ.
        SPECIAL-NAMES.
            ALPHABET REVSEQ IS "C" "B" "A" "2" "1"

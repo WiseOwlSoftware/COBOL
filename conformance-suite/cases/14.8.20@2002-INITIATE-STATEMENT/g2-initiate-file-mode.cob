@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.20.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.20.3 GR3 - "the INITIATE statement may be executed
       *> only if the corresponding file connector is open in the extend
@@ -54,6 +53,7 @@
        WORKING-STORAGE SECTION.
        01  WS-N  PIC 9 VALUE 4.
        01  WS-PC PIC 9.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  R-FM PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -78,14 +78,16 @@
            MOVE 7 TO PAGE-COUNTER OF R-FM.
            INITIATE R-FM.
            MOVE PAGE-COUNTER OF R-FM TO WS-PC.
-           DISPLAY "PC1=" WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC1=" WS-PC-E.
            TERMINATE R-FM.
        ARM-2.
            OPEN OUTPUT RPT.
            MOVE 7 TO PAGE-COUNTER OF R-FM.
            INITIATE R-FM.
            MOVE PAGE-COUNTER OF R-FM TO WS-PC.
-           DISPLAY "PC2=" WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC2=" WS-PC-E.
            GENERATE DET-FM.
            TERMINATE R-FM.
            CLOSE RPT.
@@ -95,7 +97,8 @@
            MOVE 5 TO WS-N.
            INITIATE R-FM.
            MOVE PAGE-COUNTER OF R-FM TO WS-PC.
-           DISPLAY "PC3=" WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC3=" WS-PC-E.
            GENERATE DET-FM.
            TERMINATE R-FM.
            CLOSE RPT.

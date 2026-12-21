@@ -23,7 +23,7 @@
        PROGRAM-ID. PB3ORDPCS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. XX PROGRAM COLLATING SEQUENCE AL.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE AL.
        SPECIAL-NAMES.
            ALPHABET AL IS "A" ALSO "B".
        DATA DIVISION.
@@ -33,19 +33,27 @@
        01 U   PIC X VALUE "Ā".
        01 U2  PIC X VALUE "ā".
        01 R   PIC 9(5).
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ORD("A")
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD("B")
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD("C")
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD(HI)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD(U)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD(U2)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ORD(HV)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

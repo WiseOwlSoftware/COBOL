@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.4.2.13.1, 2002-SR-8.4.2.13.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.13.1 - LINAGE-COUNTER [ {IN|OF} file-name-1 ]: the
       *> three forms (bare, IN, OF; printed page 100, the qualifier in

@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.4.3-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5623 - §2002:14.8.4.3 GR12: "If a parameter for which the omitted-argument condition is true is
       *> referenced in a called program, except as an argument or in the omitted-argument condition, the
@@ -43,12 +42,16 @@
        01 MG.
           05 MG1 PIC X(2) VALUE "ZZ".
           05 MG2 PIC 9(2) VALUE 0.
+       01  MRX-E PIC ZZZ9.
+       01  MG2-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY "OMITTED:"
            CALL "Q5623C" AS Q5623C USING OMITTED OMITTED OMITTED
            DISPLAY "SUPPLIED:"
            CALL "Q5623C" AS Q5623C USING MX MRX MG
-           DISPLAY "RX=" MRX " G2=" MG2
+           MOVE MRX TO MRX-E
+           MOVE MG2 TO MG2-E
+           DISPLAY "RX=" MRX-E " G2=" MG2-E
            STOP RUN.
        END PROGRAM Q5623M.
        IDENTIFICATION DIVISION.
@@ -56,6 +59,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(2) VALUE 0.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 X PIC X(4).
        01 RX PIC 9(4).
@@ -69,7 +73,8 @@
            USE AFTER EXCEPTION CONDITION EC-PROGRAM-ARG-OMITTED.
        H-P.
            ADD 1 TO N
-           DISPLAY "  CAUGHT " N "=" FUNCTION EXCEPTION-STATUS.
+           MOVE N TO N-E
+           DISPLAY "  CAUGHT " N-E "=" FUNCTION EXCEPTION-STATUS.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -78,7 +83,8 @@
            CALL "Q5623G" RETURNING RX
            CALL "Q5623H" RETURNING G2
            CALL "Q5623R" RETURNING GR66
-           DISPLAY "  N=" N
+           MOVE N TO N-E
+           DISPLAY "  N=" N-E
            GOBACK.
        END PROGRAM Q5623C.
        IDENTIFICATION DIVISION.

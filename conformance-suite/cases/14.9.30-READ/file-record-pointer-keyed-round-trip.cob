@@ -43,7 +43,7 @@
        01 X PIC X(4) VALUE "AAAA".
        01 Y PIC X(4) VALUE "BBBB".
        01 BX PIC X(4) BASED.
-01  TA-E1 PIC Z9.
+       01  TA-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT IX

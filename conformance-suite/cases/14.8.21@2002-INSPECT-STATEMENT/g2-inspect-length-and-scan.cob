@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.21.3-1, 2002-GR-14.8.21.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR1 - "For the purpose of determining its
       *> length, identifier-1 is treated as if it were a sending data

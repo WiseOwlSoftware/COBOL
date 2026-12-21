@@ -2,8 +2,14 @@
       *> id: 1985-GR-XIV_2_2_4-31-activation
       *> rules: [1985-GR-XIV.2.2.4-31]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:XIV.2.2.4 GR31: "After executing the first statement
       *> referencing cd-name-1, the content of the data item referenced by
       *> data-name-3 must not be changed by the program. If this content

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.15.2-4, 2002-GR-14.8.15.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.15.2 SR4 - "If report-name-1 is defined in a
       *>   containing program, the file description entry associated
@@ -17,6 +16,10 @@
       *>   since GENERATE R-1 is summary reporting. TERMINATE after
       *>   one GENERATE
       *>   prints the control footings (§2002:14.8.42.3 GR3b) [CFF].
+      *>   Each is shown by a USE GLOBAL BEFORE REPORTING procedure of
+      *>   the containing program (GLOBAL makes it apply to the GENERATE
+      *>   in the contained program); the report file is not read back
+      *>   (its record structure is the implementor's).
       *> CAN FAIL: a refused GENERATE fails the compile; a GENERATE that
       *>   did not run leaves TERMINATE printing nothing (§2002:14.8.42.3
       *>   GR2), so neither [CHF] nor [CFF]; a detail printed adds [DE].
@@ -27,58 +30,37 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT ASSIGN TO "G2GEN04.TXT".
-           SELECT CHK ASSIGN TO "G2GEN04.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT GLOBAL REPORT IS R-1.
-       FD  CHK.
-       01  CHK-REC PIC X.
-       WORKING-STORAGE SECTION.
-       01  WS-EOF  PIC X     VALUE "N".
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LINE PIC X(20) VALUE SPACES.
        REPORT SECTION.
        RD  R-1 IS GLOBAL CONTROL IS FINAL PAGE LIMIT IS 20 LINES.
-       01  TYPE CH FINAL LINE PLUS 1.
+       01  CHF-G TYPE CH FINAL LINE PLUS 1.
            02 COLUMN 1 PIC X(3) VALUE "CHF".
        01  DET-1 TYPE DE LINE PLUS 1.
            02 COLUMN 1 PIC X(2) VALUE "DE".
-       01  TYPE CF FINAL LINE PLUS 1.
+       01  CFF-G TYPE CF FINAL LINE PLUS 1.
            02 COLUMN 1 PIC X(3) VALUE "CFF".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-CHF SECTION.
+           USE GLOBAL BEFORE REPORTING CHF-G.
+       D-CHF-P.
+           DISPLAY "CHF".
+       D-CFF SECTION.
+           USE GLOBAL BEFORE REPORTING CFF-G.
+       D-CFF-P.
+           DISPLAY "CFF".
+       END DECLARATIVES.
+       A-SEC SECTION.
        A-MAIN.
            OPEN OUTPUT RPT.
            INITIATE R-1.
            CALL "G2GEN04B".
            TERMINATE R-1.
            CLOSE RPT.
-           OPEN INPUT CHK.
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM.
-           CLOSE CHK.
-           PERFORM SHOW-LINE.
            DISPLAY "DONE".
            STOP RUN.
-       TAKE-BYTE.
-           EVALUATE TRUE
-               WHEN CHK-REC = X"0A" OR CHK-REC = X"0C"
-                   PERFORM SHOW-LINE
-               WHEN CHK-REC = X"0D"
-                   CONTINUE
-               WHEN OTHER
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE(WS-I:1)
-           END-EVALUATE.
-       SHOW-LINE.
-           IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE(1:WS-I) "]"
-           END-IF.
-           MOVE SPACES TO WS-LINE.
-           MOVE 0 TO WS-I.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GEN04B.
        PROCEDURE DIVISION.

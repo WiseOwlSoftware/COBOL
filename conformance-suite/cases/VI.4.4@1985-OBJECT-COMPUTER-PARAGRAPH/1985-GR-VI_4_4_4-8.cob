@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-8]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR8 (THE OBJECT-COMPUTER PARAGRAPH). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -14,8 +13,8 @@
        PROGRAM-ID. COLSEQ.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X.
-       OBJECT-COMPUTER. X
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REVSEQ.
        SPECIAL-NAMES.
            ALPHABET REVSEQ IS "C" "B" "A".

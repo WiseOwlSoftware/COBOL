@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.42.3-1, 2002-GR-14.8.42.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.42.3 GR1 - TERMINATE of an inactive report
       *> "If the report is not in the active state, the
@@ -68,6 +67,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9.
        01  WS-PC PIC 9.
+       01  WS-LC-E PIC X.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  R-A.
        01  HA TYPE RH LINE PLUS 1.
@@ -113,7 +114,9 @@
            TERMINATE R-A.
            MOVE LINE-COUNTER OF R-A TO WS-LC.
            MOVE PAGE-COUNTER OF R-A TO WS-PC.
-           DISPLAY "T1 LC=" WS-LC " PC=" WS-PC.
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "T1 LC=" WS-LC-E " PC=" WS-PC-E.
            TERMINATE R-A.
            DISPLAY "T2".
            TERMINATE R-B.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.49.3-14, 2002-SR-14.8.45.2-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be
       *> specified in more than one USE statement within the same procedure division." The rule
@@ -61,6 +60,7 @@
        WORKING-STORAGE SECTION.
        01 ST1   PIC XX VALUE "??".
        01 WHICH PIC 9  VALUE 0.
+       01  WHICH-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        FIRST-SECT SECTION.
@@ -88,5 +88,6 @@
            READ F1
            DISPLAY "AFTER ST1=" ST1
            CLOSE F1
-           DISPLAY "WHICH=" WHICH
+           MOVE WHICH TO WHICH-E
+           DISPLAY "WHICH=" WHICH-E
            STOP RUN.

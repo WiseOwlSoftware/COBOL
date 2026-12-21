@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.4.1.1.7-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.7 p1 (Relation conditions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

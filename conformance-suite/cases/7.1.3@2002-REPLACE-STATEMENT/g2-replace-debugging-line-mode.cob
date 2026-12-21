@@ -4,7 +4,6 @@
       *>     2002-SR-7.1.3.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> WITH DEBUGGING MODE: §2002:12.2.4.3 GR4 "all debugging lines
       *> are compiled as if the debugging indicator was replaced by
@@ -32,8 +31,8 @@
        PROGRAM-ID. G2RPL02.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 EEE PIC X(4) VALUE "OLD3".

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.23.4-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.7/§2023:14.9.23 — INVOKE … USING … RETURNING: an OO instance method that takes a parameter,
       *> mutates per-instance OBJECT data, and returns a value. Two independent objects prove per-instance state:
@@ -20,19 +19,23 @@
        01 A2 USAGE OBJECT REFERENCE ACC.
        01 AMT PIC 9(4) VALUE 0.
        01 R   PIC 9(4) VALUE 0.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE ACC "NEW" RETURNING A1.
            INVOKE ACC "NEW" RETURNING A2.
            MOVE 10 TO AMT.
            INVOKE A1 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A1=" R.
+           MOVE R TO R-E
+           DISPLAY "A1=" R-E.
            MOVE 100 TO AMT.
            INVOKE A2 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A2=" R.
+           MOVE R TO R-E
+           DISPLAY "A2=" R-E.
            MOVE 5 TO AMT.
            INVOKE A1 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A1=" R.
+           MOVE R TO R-E
+           DISPLAY "A1=" R-E.
            STOP RUN.
        END PROGRAM OOARGS.
 

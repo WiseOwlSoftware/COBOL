@@ -3,7 +3,6 @@
       *> rules: [GR-14.2.3-9, GR-14.2.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2549 - a CALL whose activating element holds no
       *> signature of the activated program lands each BY CONTENT and

@@ -70,6 +70,8 @@
        01 Q USAGE POINTER.
        01 N1 PIC 9.
        01 N2 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
        PROCEDURE DIVISION.
            SET P TO ADDRESS OF B
            SET Q TO ADDRESS OF A
@@ -94,7 +96,9 @@
            END-EVALUATE
            MOVE FUNCTION BYTE-LENGTH(ADDRESS OF A) TO N1
            MOVE FUNCTION LENGTH(ADDRESS OF A) TO N2
-           DISPLAY "E " N1 " " N2
+           MOVE N1 TO N1-E
+           MOVE N2 TO N2-E
+           DISPLAY "E " N1-E " " N2-E
            DISPLAY "F " FUNCTION PB1060F(ADDRESS OF WX)
            STOP RUN.
        END PROGRAM PB1060M.

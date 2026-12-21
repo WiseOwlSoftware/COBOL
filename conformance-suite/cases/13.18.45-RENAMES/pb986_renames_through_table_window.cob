@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.45.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB986 - ISO 13.18.45.3 SR3: "Data-name-1, data-name-2 and data-name-3 shall not be subject to
       *>   any OCCURS clauses." The rule bars an OCCURS on the three NAMED operands only; a table that lies
@@ -43,6 +42,7 @@
           05 S3 PIC X(3) VALUE "ijk".
           66 SALIAS RENAMES SG THROUGH S3.
           66 TALIAS RENAMES S2 THROUGH SR.
+       01  S5-E1 PIC X.
        PROCEDURE DIVISION.
        M1.
            MOVE "x1" TO ST (1)
@@ -55,5 +55,6 @@
            DISPLAY "[" TALIAS "]"
            MOVE "Z98UVWa1b2ghi3jkl4mnopQRSTU" TO SALIAS
            DISPLAY SRC
-           DISPLAY S4 (2) S5 (2) GA (2 3) NL (2 1)
+           MOVE S5 (2) TO S5-E1
+           DISPLAY S4 (2) S5-E1 GA (2 3) NL (2 1)
            STOP RUN.

@@ -4,7 +4,6 @@
 *>    2002-GR-14.8.33.3-20, 2002-SR-14.8.37.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the RELATIVE KEY and FILE STATUS clauses take a subscripted data-name.
       *> §2002:12.3.4.13.2 SR1 ("Data-name-1 may be qualified.") and §2002:12.3.4.7.2 SR1 say only that the
@@ -51,6 +50,9 @@
           05 RK PIC 9(2) OCCURS 3.
        01 FST.
           05 FS PIC XX OCCURS 2.
+       01  RK-E1 PIC Z9.
+       01  RK-E2 PIC Z9.
+       01  RK-E3 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ZZ" TO FS(2)
            MOVE 0 TO RK(1) RK(3)
@@ -64,12 +66,21 @@
            CLOSE F1
            OPEN INPUT F1
            READ F1 NEXT
-           DISPLAY "FS=" FS(1) " FS2=" FS(2) " RK=" RK(1) RK(2) RK(3) " R=" R1
+           MOVE RK (1) TO RK-E1
+           MOVE RK (2) TO RK-E2
+           MOVE RK (3) TO RK-E3
+           DISPLAY "FS=" FS(1) " FS2=" FS(2) " RK=" RK-E1 RK-E2 RK-E3 " R=" R1
            READ F1 NEXT
-           DISPLAY "FS=" FS(1) " RK=" RK(1) RK(2) RK(3) " R=" R1
+           MOVE RK (1) TO RK-E1
+           MOVE RK (2) TO RK-E2
+           MOVE RK (3) TO RK-E3
+           DISPLAY "FS=" FS(1) " RK=" RK-E1 RK-E2 RK-E3 " R=" R1
            MOVE 7 TO RK(2)
            READ F1
-           DISPLAY "FS=" FS(1) " RK=" RK(1) RK(2) RK(3) " R=" R1
+           MOVE RK (1) TO RK-E1
+           MOVE RK (2) TO RK-E2
+           MOVE RK (3) TO RK-E3
+           DISPLAY "FS=" FS(1) " RK=" RK-E1 RK-E2 RK-E3 " R=" R1
            MOVE 8 TO RK(2)
            READ F1
            DISPLAY "FS=" FS(1) " FS2=" FS(2)
@@ -77,7 +88,10 @@
            START F1 KEY IS GREATER THAN RK(2)
            DISPLAY "S FS=" FS(1)
            READ F1 NEXT
-           DISPLAY "FS=" FS(1) " RK=" RK(1) RK(2) RK(3) " R=" R1
+           MOVE RK (1) TO RK-E1
+           MOVE RK (2) TO RK-E2
+           MOVE RK (3) TO RK-E3
+           DISPLAY "FS=" FS(1) " RK=" RK-E1 RK-E2 RK-E3 " R=" R1
            CLOSE F1
            OPEN I-O F1
            MOVE 9 TO RK(2)

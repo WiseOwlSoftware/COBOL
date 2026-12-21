@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.14.3-1, DOC-A.1-164]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB643, PB1587 - the RESERVE clause allocates integer-1
       *> input-output areas, and how many there are is NOT visible to a
@@ -102,6 +101,8 @@
        01 THE-REC.
           05 REC-NO PIC 9(3).
           05 FILLER PIC X(61) VALUE ALL "R".
+       01  SEEN-OPEN-E PIC ZZ9.
+       01  SEEN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM EMPTY-FILE
@@ -114,7 +115,9 @@
            MOVE SEEN TO SEEN-OPEN
            CLOSE W-DFLT
            PERFORM COUNT-VISIBLE
-           DISPLAY "NO CLAUSE        OPEN " SEEN-OPEN " CLOSED " SEEN
+           MOVE SEEN-OPEN TO SEEN-OPEN-E
+           MOVE SEEN TO SEEN-E
+           DISPLAY "NO CLAUSE        OPEN " SEEN-OPEN-E " CLOSED " SEEN-E
            PERFORM EMPTY-FILE
            OPEN EXTEND W-ONE
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 100
@@ -125,7 +128,9 @@
            MOVE SEEN TO SEEN-OPEN
            CLOSE W-ONE
            PERFORM COUNT-VISIBLE
-           DISPLAY "RESERVE 1 AREA   OPEN " SEEN-OPEN " CLOSED " SEEN
+           MOVE SEEN-OPEN TO SEEN-OPEN-E
+           MOVE SEEN TO SEEN-E
+           DISPLAY "RESERVE 1 AREA   OPEN " SEEN-OPEN-E " CLOSED " SEEN-E
            PERFORM EMPTY-FILE
            OPEN EXTEND W-TWO
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 100
@@ -136,7 +141,9 @@
            MOVE SEEN TO SEEN-OPEN
            CLOSE W-TWO
            PERFORM COUNT-VISIBLE
-           DISPLAY "RESERVE 2 AREAS  OPEN " SEEN-OPEN " CLOSED " SEEN
+           MOVE SEEN-OPEN TO SEEN-OPEN-E
+           MOVE SEEN TO SEEN-E
+           DISPLAY "RESERVE 2 AREAS  OPEN " SEEN-OPEN-E " CLOSED " SEEN-E
            PERFORM EMPTY-FILE
            OPEN EXTEND W-ALL
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 100
@@ -147,7 +154,9 @@
            MOVE SEEN TO SEEN-OPEN
            CLOSE W-ALL
            PERFORM COUNT-VISIBLE
-           DISPLAY "RESERVE 5 SHARED OPEN " SEEN-OPEN " CLOSED " SEEN
+           MOVE SEEN-OPEN TO SEEN-OPEN-E
+           MOVE SEEN TO SEEN-E
+           DISPLAY "RESERVE 5 SHARED OPEN " SEEN-OPEN-E " CLOSED " SEEN-E
            STOP RUN.
        EMPTY-FILE.
            OPEN OUTPUT W-DFLT

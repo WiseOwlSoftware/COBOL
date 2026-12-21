@@ -4,6 +4,7 @@
       *>    1985-SR-XIV.2.2.3-10, 1985-SR-XIV.2.2.3-12,
       *>    1985-GR-XIV.2.2.4-16]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7196): the phrases of format 2 of

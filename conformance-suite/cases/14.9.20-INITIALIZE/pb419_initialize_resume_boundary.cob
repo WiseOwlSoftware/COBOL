@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB419 - the PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY of a multi-operand INITIALIZE.
       *>
@@ -55,6 +54,9 @@
        01 A2   PIC 9(3) VALUE 333.
        01 BADX PIC 9(2) VALUE 9.
        01 D    PIC 9(2) VALUE 0.
+       01  D-E PIC Z9.
+       01  A1-E PIC ZZ9.
+       01  A2-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HBOUND SECTION.
@@ -66,18 +68,28 @@
        MAIN SECTION.
        MAIN-P.
            INITIALIZE EN (BADX) A1 A2.
-           DISPLAY "A=" D " " A1 " " A2.
+           MOVE D TO D-E
+           MOVE A1 TO A1-E
+           MOVE A2 TO A2-E
+           DISPLAY "A=" D-E " " A1-E " " A2-E.
            MOVE 0 TO D.
            MOVE 444 TO A1.
            MOVE 555 TO A2.
            INITIALIZE A1 EN (BADX) A2.
-           DISPLAY "B=" D " " A1 " " A2.
+           MOVE D TO D-E
+           MOVE A1 TO A1-E
+           MOVE A2 TO A2-E
+           DISPLAY "B=" D-E " " A1-E " " A2-E.
            MOVE 0 TO D.
            MOVE 666 TO A1.
            INITIALIZE A1 EN (BADX).
-           DISPLAY "C=" D " " A1.
+           MOVE D TO D-E
+           MOVE A1 TO A1-E
+           DISPLAY "C=" D-E " " A1-E.
            MOVE 0 TO D.
            MOVE 777 TO A1.
            INITIALIZE EN (BADX).
-           DISPLAY "D=" D " " A1.
+           MOVE D TO D-E
+           MOVE A1 TO A1-E
+           DISPLAY "D=" D-E " " A1-E.
            STOP RUN.

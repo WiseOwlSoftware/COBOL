@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.1.1.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The contained program P5788D has no LINAGE file of its own, and its
       *> containers P5788A and P5788B each declare a GLOBAL LINAGE file (AF, BF).

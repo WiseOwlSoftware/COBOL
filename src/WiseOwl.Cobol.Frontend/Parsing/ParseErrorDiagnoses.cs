@@ -473,7 +473,7 @@ internal static class ParseErrorDiagnoses
                 + CiteAt(recognizer,
                     "Clauses must be written in the sequence given in the general formats (§1985:IV.2.1).",
                     "The words, phrases, clauses, punctuation, and operands in each general format shall be written in the "
-                    + "compilation group in the sequence given in the general format (ISO §2023:5.2.1).")]));
+                    + $"compilation group in the sequence given in the general format ({EditionInfo.Designated(EditionOf(recognizer).FormatSequenceRule)}).")]));
     }
 
     // ⛔ 0i. THE KIND WRITTEN IS NOT A KIND THE POSITION EXPECTS. Read from the parse AT the
@@ -638,8 +638,8 @@ internal static class ParseErrorDiagnoses
     private static string EmptyBlockMessage(string stmtName, EditionInfo edition)
         => $"The {stmtName} statement's general format shows an imperative-statement here that is not "
            + "bracketed, so at least one statement shall be specified: brackets are what license an "
-           + $"omission ({edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2")}), and one alternative of a brace group shall be explicitly specified "
-           + $"({edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.3")}).";
+           + $"omission ({EditionInfo.Designated(edition.BracketRule)}), and one alternative of a brace group shall be explicitly specified "
+           + $"({EditionInfo.Designated(edition.BraceRule)}).";
 
     /// <summary>⛔ THE STATEMENT A SEPARATOR PERIOD ENDS: the innermost statement rule open around the parser, or, where the
     /// prediction that chooses among a verb's formats, or between a paragraph-name and a verb, failed before any statement rule was

@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1 (§2002:13.16.16.3 GR1): where stage
       *> one establishes a default value for an item, "any subsequent

@@ -2,8 +2,8 @@
       *> id: g2002-cd-index-data-item-contexts
       *> rules: [2002-SR-13.16.58.2-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> At 2002 the record description entries after a CD entry are
       *> ordinary data description entries (§2002:A.1.1.2), so IX, a

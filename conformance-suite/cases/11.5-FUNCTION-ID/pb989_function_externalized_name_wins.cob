@@ -3,7 +3,6 @@
 *> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR11 a), keyed by EXTERNALIZED name, with determination D-R3
       *> (docs/rearchitecture/DESIGN-external-repository.md 8.3): `FUNCTION PB989F` activates the function externalized
@@ -50,11 +49,14 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 1.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION PB989F(WS-N).
-           DISPLAY "F=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "F=" WS-R-E.
            COMPUTE WS-R = FUNCTION PB989H(WS-N).
-           DISPLAY "H=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "H=" WS-R-E.
            STOP RUN.
        END PROGRAM PB989M2.

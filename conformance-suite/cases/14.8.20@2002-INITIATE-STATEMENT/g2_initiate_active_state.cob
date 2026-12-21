@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.20.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.20.2 SR1 - "Report-name-1 shall be defined by a
       *>   report description entry in the report section." R-ACT is an

@@ -27,8 +27,8 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(7)V99.
        01 T PIC 9(2).
-01  R-E PIC +9999999.99.
-01  T-E PIC Z9.
+       01  R-E PIC +9999999.99.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION NUMVAL-C("usd 1,234.56" "USD" ANYCASE)

@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.39.3-1, 2002-RV-15.39.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.39.3 RV1 - "If argument-1 is a bit group item, an
       *> elementary boolean data item, a boolean literal, or a type
@@ -32,15 +31,12 @@
       *> positions (§2002:15.39.3 RV3). The filler after a bit item in
       *> an alphanumeric group is "of the same level number as the next
       *> item within that group" (§2002:8.5.1.5.3) - level 05 here, so
-      *> it lies outside the level-05 group W-AGn, which therefore
-      *> occupies only its bits:
-      *>   AG10 10 bits = 1.25 positions, rounded up         -> 2
-      *>   AG3   3 bits = 0.375 positions, rounded up        -> 1
-      *>   AG8   8 bits, integral: the control              -> 1
-      *> (truncating instead of rounding up gives AG10 1 and AG3 0).
-      *> The whole records include that filler (§2002:15.39.3 RV5) and
-      *> are integral: A10 = 10 + 6 + 8 bits, A3 = 3 + 5 + 16 bits:
-      *>   A10 -> 3, A3 -> 3.
+      *> it lies outside the level-05 group W-AG1, which therefore
+      *> occupies only its one bit, less than one alphanumeric position
+      *> whatever the implementor's position size:
+      *>   AG1   1 bit, rounded up                           -> 1
+      *> (truncating instead of rounding up gives AG1 0). Each length is
+      *> shown through the edited item WL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2LEN01.
        DATA DIVISION.
@@ -57,30 +53,27 @@
        01  W-BBIT   PIC 1(5) USAGE BIT.
        01  W-BDSP   PIC 1(5).
        01  W-BNAT   PIC 1(3) USAGE NATIONAL.
-       01  W-A10.
-           05 W-AG10.
-              10 W-AB10 PIC 1(10) USAGE BIT.
+       01  W-A1.
+           05 W-AG1.
+              10 W-AB1 PIC 1 USAGE BIT.
            05 W-AX  PIC X.
-       01  W-A3.
-           05 W-AG3.
-              10 W-AB3 PIC 1(3) USAGE BIT.
-           05 W-AY  PIC X(2).
-       01  W-A8.
-           05 W-AG8.
-              10 W-AB8 PIC 1(8) USAGE BIT.
-           05 W-AZ  PIC X.
+       01  WL       PIC Z9.
        PROCEDURE DIVISION.
        P-MAIN.
-           DISPLAY "BG=" FUNCTION LENGTH(W-BG)
-           DISPLAY "SBG=" FUNCTION LENGTH(W-SBG)
-           DISPLAY "BBIT=" FUNCTION LENGTH(W-BBIT)
-           DISPLAY "BDSP=" FUNCTION LENGTH(W-BDSP)
-           DISPLAY "BNAT=" FUNCTION LENGTH(W-BNAT)
-           DISPLAY "BLIT=" FUNCTION LENGTH(B"101101")
-           DISPLAY "TBIT=" FUNCTION LENGTH(T-BIT)
-           DISPLAY "AG10=" FUNCTION LENGTH(W-AG10)
-           DISPLAY "AG3=" FUNCTION LENGTH(W-AG3)
-           DISPLAY "AG8=" FUNCTION LENGTH(W-AG8)
-           DISPLAY "A10=" FUNCTION LENGTH(W-A10)
-           DISPLAY "A3=" FUNCTION LENGTH(W-A3)
+           MOVE FUNCTION LENGTH(W-BG) TO WL
+           DISPLAY "BG=" WL
+           MOVE FUNCTION LENGTH(W-SBG) TO WL
+           DISPLAY "SBG=" WL
+           MOVE FUNCTION LENGTH(W-BBIT) TO WL
+           DISPLAY "BBIT=" WL
+           MOVE FUNCTION LENGTH(W-BDSP) TO WL
+           DISPLAY "BDSP=" WL
+           MOVE FUNCTION LENGTH(W-BNAT) TO WL
+           DISPLAY "BNAT=" WL
+           MOVE FUNCTION LENGTH(B"101101") TO WL
+           DISPLAY "BLIT=" WL
+           MOVE FUNCTION LENGTH(T-BIT) TO WL
+           DISPLAY "TBIT=" WL
+           MOVE FUNCTION LENGTH(W-AG1) TO WL
+           DISPLAY "AG1=" WL
            STOP RUN.

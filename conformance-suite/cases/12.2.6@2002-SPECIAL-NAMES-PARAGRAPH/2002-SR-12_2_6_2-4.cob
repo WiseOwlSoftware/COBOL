@@ -2,6 +2,7 @@
       *> id: 2002-SR-12_2_6_2-4
       *> rules: [2002-SR-12.2.6.2-4]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.2 SR4 (SPECIAL-NAMES paragraph). An output test:

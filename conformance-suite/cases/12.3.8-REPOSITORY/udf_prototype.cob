@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-11, GR-13.7.4-4, 2002-GR-12.2.7.3-11, 2002-GR-13.6.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:11.5 Format 2 / §2023:10.6 / §2023:12.3.8 — a FUNCTION-ID … IS PROTOTYPE signature-only unit
       *> (LINKAGE-only data + a header-only PROCEDURE DIVISION, §2023:10.6.2 SR4) precedes the caller (SR1); the
@@ -28,10 +27,12 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 0007.
        01 WS-R PIC 9(6).
+       01  WS-R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION SQUARER(WS-N).
-           DISPLAY "P=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "P=" WS-R-E.
            STOP RUN.
        END PROGRAM UPROTO.
        IDENTIFICATION DIVISION.

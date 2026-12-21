@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB609 -- ISO 14.9.4.3 SR14, the CALL side of the restricted program-pointer.
       *> 13.18.60.4 GR25: "A restricted program-pointer shall contain only the predefined address NULL or the
@@ -58,18 +57,24 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT609A.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-X-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "A " L-X
+           MOVE L-X TO L-X-E
+           DISPLAY "A " L-X-E
            GOBACK.
        END PROGRAM PBT609A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT609B.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-Y-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-Y PIC 9(4).
        PROCEDURE DIVISION USING L-Y.
-           DISPLAY "B " L-Y
+           MOVE L-Y TO L-Y-E
+           DISPLAY "B " L-Y-E
            GOBACK.
        END PROGRAM PBT609B.

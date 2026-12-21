@@ -3,8 +3,8 @@
 *> rules: [SR-14.9.30.3-9, GR-14.9.30.4-19, GR-14.9.30.4-22, 2002-SR-14.8.29.2-8,
 *>    2002-GR-14.8.29.3-19]
 *> accept: [2002]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB340ADR.
@@ -110,6 +110,7 @@
        01 D-ST     PIC XX.
        01 E-ST     PIC XX.
        01 F-ST     PIC XX.
+       01  B-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> Seed RRN 1..3 through an ordinary (non-sharing) connector.
@@ -140,7 +141,8 @@
            DISPLAY "T3=" B-REC "|" B-ST.
       *> GR25 - "the execution of a READ statement moves the relative record
       *> number of the record made available to the relative key data item".
-           DISPLAY "T3KEY=" B-KEY.
+           MOVE B-KEY TO B-KEY-E
+           DISPLAY "T3KEY=" B-KEY-E.
       *> T4 - the PREVIOUS direction. GR21 b): after a successful START the first
       *> existing record selected is made available "regardless of whether NEXT or
       *> PREVIOUS is specified", so the first READ PREVIOUS delivers RRN 3 itself

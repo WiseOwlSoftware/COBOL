@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.39.4-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOUV3.
@@ -20,6 +19,8 @@
        01 N PIC 9(4) VALUE 5.
        01 R PIC 9(4).
        01 MNAME PIC X(10).
+       01  R-E PIC ZZZ9.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE CUV1A "NEW" RETURNING A.
@@ -32,7 +33,9 @@
            MOVE "BUMP" TO MNAME.
            SET U TO A.
            INVOKE U MNAME USING N RETURNING R.
-           DISPLAY "R=" R " N=" N.
+           MOVE R TO R-E
+           MOVE N TO N-E
+           DISPLAY "R=" R-E " N=" N-E.
            STOP RUN.
        END PROGRAM OOUV3.
 

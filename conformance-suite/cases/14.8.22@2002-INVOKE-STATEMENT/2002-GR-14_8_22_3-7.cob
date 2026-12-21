@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.22.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.3 GR7 (INVOKE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -16,10 +15,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC X.
        LINKAGE SECTION.
        01 N PIC 9.
        PROCEDURE DIVISION USING N.
-           DISPLAY "IN " N.
+           MOVE N TO N-E
+           DISPLAY "IN " N-E.
            ADD 1 TO N.
            GOBACK.
        END METHOD BUMP.

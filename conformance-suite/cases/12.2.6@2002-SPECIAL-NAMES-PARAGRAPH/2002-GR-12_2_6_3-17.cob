@@ -3,7 +3,14 @@
       *> rules: [2002-GR-12.2.6.3-17]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the allowable content of literal-9 is the
+      *> implementor's (§2002:12.2.6.3 GR17; §2002:B.1 item 105), so an
+      *> implementation that supports ISO/IEC 14651 may refuse
+      *> "ISO14651_2001_TABLE1"; no literal is portable (§2002:B.3 GR8
+      *> obliges acceptance of the syntax only where 14651 is not
+      *> supported).
       *> §2002:12.2.6.3 GR17 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed

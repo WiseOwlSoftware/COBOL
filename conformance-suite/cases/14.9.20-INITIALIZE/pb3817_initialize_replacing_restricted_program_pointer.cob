@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-14.9.20.4-6, GR-13.18.60.4-25, SR-14.9.39.3-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> INITIALIZE ... REPLACING PROGRAM-POINTER DATA BY identifier-2 stores identifier-2 into every
       *> program-pointer of identifier-1, and each store is "SET receiving-operand TO sending-operand"
@@ -71,9 +70,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT3817.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-X-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "CALLED " L-X
+           MOVE L-X TO L-X-E
+           DISPLAY "CALLED " L-X-E
            GOBACK.
        END PROGRAM PBT3817.

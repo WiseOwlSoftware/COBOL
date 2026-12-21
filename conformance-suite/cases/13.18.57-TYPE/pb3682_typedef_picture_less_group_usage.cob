@@ -21,7 +21,7 @@
           05 B.
        01 W TYPE TG.
        01 N PIC 9(2).
-01  N-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO A OF W
            MOVE 4 TO B OF W

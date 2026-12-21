@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_36_2-14
       *> rules: [2002-SR-13.16.36.2-14]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.2 SR14 (OCCURS clause). An output test: the

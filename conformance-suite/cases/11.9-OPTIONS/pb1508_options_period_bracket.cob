@@ -3,7 +3,6 @@
 *> rules: [SR-11.9.3-1, FMT-11.9.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 11.9.2 (kb/Work PB1508): the OPTIONS paragraph's general format prints `OPTIONS.`, seven
       *> separate clause brackets and then an INDEPENDENT `[.]` bracket. 5.2.6.2 lets a bracketed portion
@@ -38,9 +37,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9V9.
+       01  W-E PIC Z9.9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W = 1 / 4.
-           DISPLAY "R: W=" W.
+           MOVE W TO W-E
+           DISPLAY "R: W=" W-E.
            GOBACK.
        END PROGRAM PB1508R.

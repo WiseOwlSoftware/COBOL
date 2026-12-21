@@ -2,6 +2,7 @@
       *> id: g2002-pic-cd-record-legal-forms
       *> rules: [2002-SR-13.16.38.2-16, 2002-SR-13.16.38.2-17, 2002-SR-13.16.38.2-18, 2002-SR-13.16.38.2-26, 2002-SR-13.16.38.2-27, 2002-SR-13.16.38.2-28, 2002-SR-13.16.38.2-29, 2002-SR-13.16.38.2-30, 2002-SR-13.16.38.2-31]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

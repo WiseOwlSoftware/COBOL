@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.3.8.3 SR15 — a program-specifier naming its own or a
       *> containing program definition is ignored
@@ -60,12 +59,15 @@
            PROGRAM L1C24R AS "L1C24T"
            PROGRAM L1C24U AS "L1C24T".
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MY-DEPTH-E PIC X.
        LOCAL-STORAGE SECTION.
        01 MY-DEPTH PIC 9.
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "L1C24V" USING MY-DEPTH.
-           DISPLAY "SELF-R DEPTH=" MY-DEPTH.
+           MOVE MY-DEPTH TO MY-DEPTH-E
+           DISPLAY "SELF-R DEPTH=" MY-DEPTH-E.
            IF MY-DEPTH = 1
                CALL L1C24U
                CALL L1C24R

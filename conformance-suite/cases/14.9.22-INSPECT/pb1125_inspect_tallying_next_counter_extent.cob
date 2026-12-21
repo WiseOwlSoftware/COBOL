@@ -37,9 +37,9 @@
        01 J PIC 9 VALUE 1.
        01 T.
           05 CNT PIC 9 OCCURS 5 VALUE 0.
-01  N-E PIC X.
-01  M-E PIC X.
-01  I-E PIC X.
+       01  N-E PIC X.
+       01  M-E PIC X.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
            MOVE "AAB" TO S1
            INSPECT S1 TALLYING N FOR ALL "A" C(1) FOR ALL "B"

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-6, 2002-FMT-14.8.13.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR6 - "The execution of an EXIT PROGRAM statement
       *> causes the executing program to terminate, and control to return

@@ -3,7 +3,6 @@
 *> rules: [RV-15.60.4-1, GR-8.8.1.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ARITHMETIC IS STANDARD (§2002:8.8.1.3): every operation is evaluated in a standard intermediate data
       *> item, a decimal floating-point temporary "with a precision of 32 decimal digits" whose magnitude lies
@@ -42,6 +41,8 @@
        01 W4 PIC 9(5) VALUE 0.
        01 E1 PIC 9.9(5).
        01 E2 PIC 9.9(18).
+       01  W3-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  W4-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "ARSTOK".
@@ -52,11 +53,13 @@
            MOVE W2 TO E2.
            DISPLAY "W2=" E2.
            COMPUTE W3 = 9999999999 ** 3.
-           DISPLAY "W3=" W3.
+           MOVE W3 TO W3-E
+           DISPLAY "W3=" W3-E.
            COMPUTE W4 = ((((100 ** 4) ** 4) ** 4) ** 4) ** 4
                ON SIZE ERROR DISPLAY "RANGE-EC"
            END-COMPUTE.
-           DISPLAY "W4=" W4.
+           MOVE W4 TO W4-E
+           DISPLAY "W4=" W4-E.
            IF FUNCTION MEAN(1 1 2) = (1 + 1 + 2) / 3
                DISPLAY "MEAN-EAE-OK"
            ELSE

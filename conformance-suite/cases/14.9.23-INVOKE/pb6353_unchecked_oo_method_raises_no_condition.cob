@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.23.4-7, DOC-A.1-102]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6353 - an INVOKE of a method no class provides, whose EC-OO-METHOD checking is NOT
       *> enabled raises no exception condition, so the ACTIVATING element, which has checking

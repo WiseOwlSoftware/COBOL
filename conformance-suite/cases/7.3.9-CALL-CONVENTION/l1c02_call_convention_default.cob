@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.9.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.9.3 GR1 — with no CALL-CONVENTION directive the
       *> COBOL convention applies: a CALL/CANCEL literal program-name is

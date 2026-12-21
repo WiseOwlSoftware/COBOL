@@ -18,12 +18,16 @@
       *> 'rules specified by the implementor'. SEND is in the optional
       *> communication facility of Annex A; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The digits are listed: THRU takes the characters contiguous in
+      *> the native character set (§2002:12.2.6.3 GR12), whose order is
+      *> the implementor's, and the text does not make the digits
+      *> contiguous there.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDMN.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CLASS DIGITS-ONLY IS "0" THRU "9".
+           CLASS DIGITS-ONLY IS "0" "1" "2" "3" "4" "5" "6" "7" "8" "9".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-LINE PIC X(5) VALUE "12345".

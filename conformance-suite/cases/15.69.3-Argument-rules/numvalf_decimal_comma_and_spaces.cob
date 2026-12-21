@@ -19,7 +19,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R3  PIC 999.
-01  R3-E PIC ZZ9.
+       01  R3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION NUMVAL-F(" + 1.5E + 1 ") TO R3
@@ -40,7 +40,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R3  PIC 999.
-01  R3-E PIC ZZ9.
+       01  R3-E PIC ZZ9.
        PROCEDURE DIVISION.
        DP.
            MOVE FUNCTION NUMVAL-F("1,5E+1") TO R3

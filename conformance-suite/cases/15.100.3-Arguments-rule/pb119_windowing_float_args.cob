@@ -3,7 +3,6 @@
 *> rules: [AR-15.100.3-5, 2002-AR-15.81.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB119 — the date-windowing functions' FLOAT lane with argument-3 OMITTED (ISO 15.100.3 r3: "If
       *> argument-2 is omitted, the function shall be evaluated as though 50 were specified" and the omitted
@@ -21,18 +20,29 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION YEAR-TO-YYYY(50.0 60 3000)
-           IF R = 3050 DISPLAY "WRIT OK" ELSE DISPLAY "WRIT BAD " R END-IF
+           IF R = 3050 DISPLAY "WRIT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "WRIT BAD " R-E END-IF
            COMPUTE R = FUNCTION YEAR-TO-YYYY(99.0)
            IF R > 1900 AND R < 2200
-               DISPLAY "OMIT OK" ELSE DISPLAY "OMIT BAD " R END-IF
+               DISPLAY "OMIT OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "OMIT BAD " R-E END-IF
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(590401.0 20 1985)
-           IF R = 19590401 DISPLAY "DATE OK" ELSE DISPLAY "DATE BAD " R END-IF
+           IF R = 19590401 DISPLAY "DATE OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "DATE BAD " R-E END-IF
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(59100.0 20 1985)
-           IF R = 1959100 DISPLAY "DAY OK" ELSE DISPLAY "DAY BAD " R END-IF
+           IF R = 1959100 DISPLAY "DAY OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "DAY BAD " R-E END-IF
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(590401.0)
            IF R > 19000000 AND R < 22000000
-               DISPLAY "DOMIT OK" ELSE DISPLAY "DOMIT BAD " R END-IF
+               DISPLAY "DOMIT OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "DOMIT BAD " R-E END-IF
            STOP RUN.

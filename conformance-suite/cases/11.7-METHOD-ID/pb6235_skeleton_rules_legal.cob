@@ -3,7 +3,6 @@
       *> rules: [SR-11.7.3-3, SR-11.7.3-9, SR-11.8.3-2, SR-8.4.3.9.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6235, PB6236, PB6237 - the control of the refusals
       *> that follow from the parameterized definition's rules (11.7.3
@@ -70,10 +69,13 @@
        END METHOD SAY.
        METHOD-ID. PUT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZZ9.
        LINKAGE SECTION.
        01 V PIC 9(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
        END METHOD PUT.
        METHOD-ID. TAKE.
        DATA DIVISION.
@@ -108,10 +110,13 @@
        END METHOD SAY.
        METHOD-ID. PUT OVERRIDE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZZ9.
        LINKAGE SECTION.
        01 V PIC 9(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
        END METHOD PUT.
        METHOD-ID. TAKE OVERRIDE.
        DATA DIVISION.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA6 (CONFORMANCE-FIX-QUEUE): a data item of usage BINARY-CHAR/-SHORT/-LONG/-DOUBLE is EXCLUDED from the
       *> composite of operands (ISO 14.7.7 rule 2b) — the composite is then over the OTHER operands, still capped at
@@ -16,7 +15,9 @@
        WORKING-STORAGE SECTION.
        01 BL USAGE BINARY-DOUBLE UNSIGNED VALUE 5.
        01 F  PIC 9(11)V9(13) VALUE 3.
+       01  F-E PIC ZZZZZZZZZZ9.9999999999999.
        PROCEDURE DIVISION.
            ADD BL TO F.
-           DISPLAY F.
+           MOVE F TO F-E
+           DISPLAY F-E.
            STOP RUN.

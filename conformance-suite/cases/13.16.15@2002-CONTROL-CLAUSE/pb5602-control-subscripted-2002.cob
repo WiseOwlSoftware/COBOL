@@ -4,7 +4,6 @@
 *>    2002-SR-13.16.55.2-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 a CONTROL clause operand may be a subscripted data-name.
       *> §2002:13.16.15.2 SR3 says only "Data-name-1 may be qualified", and §2002:5.1.3 makes a
@@ -31,26 +30,25 @@
       *> The legs fail separately: T-C(1, 2) and T-C(2, 3) are different elements, so a compiler
       *> that dropped the subscripts (both bound to the whole table, as before kb/Work PB5602 it
       *> refused them) could not tell G1 -> G2 (minor only) from G2 -> G3 (major).
+      *> Each line is shown from a USE BEFORE REPORTING procedure for its report group, and each
+      *> footing's sum counter is read there (§2002:13.7.5.1.3 SR1); the report file is not read
+      *> back, its record structure being the implementor's (§2002:13.3.4.3 GR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5602A.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT ASSIGN TO "pb5602-control-subscripted-2002.rpt".
-           SELECT RBACK ASSIGN TO "pb5602-control-subscripted-2002.rpt".
        DATA DIVISION.
        FILE SECTION.
        FD RPT REPORT IS R-1.
-       FD RBACK.
-       01 RB-REC PIC X.
        WORKING-STORAGE SECTION.
        01 WS-T.
           05 T-ROW OCCURS 2.
              10 T-C PIC X OCCURS 3.
        01 WS-B   PIC 9 VALUE 0.
-       01 WS-EOF PIC 9 VALUE 0.
-       01 WS-N   PIC 99 VALUE 0.
-       01 WS-LINE PIC X(20) VALUE SPACES.
+       01 WS-BX REDEFINES WS-B PIC X.
+       01 WS-E   PIC Z.
        REPORT SECTION.
        RD R-1 CONTROLS ARE FINAL T-C(2, 3) T-C(1, 2).
        01 DL TYPE DETAIL LINE PLUS 1.
@@ -59,14 +57,36 @@
           05 COLUMN 5 PIC 9 SOURCE WS-B.
        01 CFA TYPE CONTROL FOOTING T-C(1, 2) LINE PLUS 1.
           05 COLUMN 1 PIC X(3) VALUE "MN=".
-          05 COLUMN 4 PIC 9 SUM WS-B.
+          05 MN-S COLUMN 4 PIC 9 SUM WS-B.
        01 CFB TYPE CONTROL FOOTING T-C(2, 3) LINE PLUS 1.
           05 COLUMN 1 PIC X(3) VALUE "MJ=".
-          05 COLUMN 4 PIC 9 SUM WS-B.
+          05 MJ-S COLUMN 4 PIC 9 SUM WS-B.
        01 CFF TYPE CONTROL FOOTING FINAL LINE PLUS 1.
           05 COLUMN 1 PIC X(3) VALUE "FN=".
-          05 COLUMN 4 PIC 9 SUM WS-B.
+          05 FN-S COLUMN 4 PIC 9 SUM WS-B.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       DL-S SECTION.
+           USE BEFORE REPORTING DL.
+       DL-P.
+           DISPLAY "L=" T-C(2, 3) " " T-C(1, 2) " " WS-BX.
+       CFA-S SECTION.
+           USE BEFORE REPORTING CFA.
+       CFA-P.
+           MOVE MN-S TO WS-E
+           DISPLAY "L=MN=" WS-E.
+       CFB-S SECTION.
+           USE BEFORE REPORTING CFB.
+       CFB-P.
+           MOVE MJ-S TO WS-E
+           DISPLAY "L=MJ=" WS-E.
+       CFF-S SECTION.
+           USE BEFORE REPORTING CFF.
+       CFF-P.
+           MOVE FN-S TO WS-E
+           DISPLAY "L=FN=" WS-E.
+       END DECLARATIVES.
+       MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT RPT
            INITIATE R-1
@@ -84,25 +104,4 @@
            GENERATE DL
            TERMINATE R-1
            CLOSE RPT
-           OPEN INPUT RBACK
-           PERFORM UNTIL WS-EOF = 1
-               READ RBACK
-                   AT END MOVE 1 TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM
-           CLOSE RBACK
-           IF WS-N > 0 PERFORM SHOW-LINE END-IF
            STOP RUN.
-       TAKE-BYTE.
-           EVALUATE RB-REC
-               WHEN X"0A" PERFORM SHOW-LINE
-               WHEN X"0D" CONTINUE
-               WHEN OTHER
-                   ADD 1 TO WS-N
-                   MOVE RB-REC TO WS-LINE(WS-N:1)
-           END-EVALUATE.
-       SHOW-LINE.
-           IF WS-LINE NOT = SPACES DISPLAY "L=" WS-LINE END-IF
-           MOVE SPACES TO WS-LINE
-           MOVE 0 TO WS-N.

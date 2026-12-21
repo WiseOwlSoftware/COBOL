@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.8.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.8.2 GR1 - "The default for the CALL-CONVENTION
       *>   directive is '>>CALL-CONVENTION COBOL'." No >>CALL-CONVENTION

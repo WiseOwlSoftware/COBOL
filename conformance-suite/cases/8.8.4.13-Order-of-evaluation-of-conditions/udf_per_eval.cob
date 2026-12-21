@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.13-1, GR-8.8.4.13-2, GR-14.9.13.4-4, GR-14.9.13.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2002:8.4.2.2.3 GR1 - "A function-identifier references a temporary data item whose value is
       *> determined when the function is referenced at runtime": two references in one statement are two
@@ -42,31 +41,40 @@
        01 WS-R PIC 9(8).
        01 TAB-P10UV VALUE "010203".
           05 ROWX PIC 9(2) OCCURS 3 TIMES INDEXED BY IX.
+       01  WS-R-E PIC ZZZZZZZ9.
+       01  CTR-P10UV-E PIC ZZZ9.
+       01  WS-A-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO CTR-P10UV.
       *>   two references in ONE statement = two activations, left to right (1 + 2)
            COMPUTE WS-R = FUNCTION SEQ-P10UV(0) + FUNCTION SEQ-P10UV(0).
-           DISPLAY "TWO=" WS-R.
-           DISPLAY "C1=" CTR-P10UV.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "TWO=" WS-R-E.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C1=" CTR-P10UV-E.
       *>   per-iteration activation in the UNTIL condition: activations 3,4 run the body; 5 exits
            MOVE 0 TO WS-A.
            PERFORM UNTIL FUNCTION SEQ-P10UV(0) >= 5
                ADD 1 TO WS-A
            END-PERFORM.
-           DISPLAY "LOOPS=" WS-A.
-           DISPLAY "C2=" CTR-P10UV.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "LOOPS=" WS-A-E.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C2=" CTR-P10UV-E.
       *>   §2002:8.8.4.3 GR1: the AND's right operand is skipped when the left is false
            MOVE 0 TO WS-A.
            IF WS-A = 1 AND FUNCTION SEQ-P10UV(0) = 999
                DISPLAY "NEVER-AND"
            END-IF.
-           DISPLAY "C3=" CTR-P10UV.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C3=" CTR-P10UV-E.
       *>   the OR's right operand is skipped when the left is true
            IF WS-A = 0 OR FUNCTION SEQ-P10UV(0) = 999
                DISPLAY "OR-TAKEN"
            END-IF.
-           DISPLAY "C4=" CTR-P10UV.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C4=" CTR-P10UV-E.
       *>   §2002:14.8.12.3 GR4: an object is evaluated only when its WHEN phrase is considered
            MOVE 77 TO WS-A.
            EVALUATE WS-A
@@ -74,14 +82,16 @@
                WHEN FUNCTION SEQ-P10UV(0) DISPLAY "NEVER-W2"
                WHEN OTHER DISPLAY "OTHER"
            END-EVALUATE.
-           DISPLAY "C5=" CTR-P10UV.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C5=" CTR-P10UV-E.
       *>   §2002:14.8.34.3 GR1/GR4: the WHEN re-evaluates each pass; never true -> AT END after 3 passes
            SET IX TO 1.
            SEARCH ROWX
                AT END DISPLAY "AT-END"
                WHEN ROWX(IX) = FUNCTION SEQ-P10UV(0) DISPLAY "FOUND"
            END-SEARCH.
-           DISPLAY "C6=" CTR-P10UV.
+           MOVE CTR-P10UV TO CTR-P10UV-E
+           DISPLAY "C6=" CTR-P10UV-E.
            STOP RUN.
        END PROGRAM UPEREVAL-P10UV.
 

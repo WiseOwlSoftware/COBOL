@@ -43,17 +43,20 @@
        01 H.
           05 HV USAGE FLOAT-LONG VALUE 3.25.
           05 HX USAGE FLOAT-EXTENDED.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 9.75 TO FS.
            MOVE 9.75 TO FL.
            MOVE 111 TO N.
            INITIALIZE G ALL TO VALUE.
-           DISPLAY "V1=[" FS "][" FL "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "V1=[" FS "][" FL "][" N-E "]".
            MOVE 9.75 TO HV.
            MOVE 6.5 TO HX.
            INITIALIZE H ALL TO VALUE.
            DISPLAY "V2=[" HV "][" HX "]".
            INITIALIZE G THEN TO DEFAULT.
-           DISPLAY "V3=[" FS "][" FL "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "V3=[" FS "][" FL "][" N-E "]".
            STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [G2CBDBG.cpy, G2CBDNEST.cpy, G2CBIN.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR7 - "If the REPLACING phrase is not specified,
       *> the library text is included in the resultant text unchanged":
@@ -20,8 +19,8 @@
        PROGRAM-ID. G2CPY12.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        P1.
            COPY G2CBDBG.

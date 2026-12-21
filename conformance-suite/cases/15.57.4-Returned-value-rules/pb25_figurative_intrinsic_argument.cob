@@ -39,7 +39,7 @@
        01 W-1  PIC X    VALUE "Z".
        01 W-4  PIC X(4) VALUE "ZZZZ".
        01 W-N  PIC 9(3) VALUE 0.
-01  W-N-E PIC ZZ9.
+       01  W-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> GR3b - a figurative other than ALL literal-1 is ONE character. SPACE has

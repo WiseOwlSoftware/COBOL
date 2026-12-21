@@ -26,9 +26,11 @@
        01 N PIC 9(3) VALUE 12.
        01 R.
           05 R1 PIC X(2) VALUE "RR".
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "PB1009C" USING A N R
-           DISPLAY "M A=" A " N=" N " R=" R
+           MOVE N TO N-E
+           DISPLAY "M A=" A " N=" N-E " R=" R
            STOP RUN.
        END PROGRAM PB1009M.
        IDENTIFICATION DIVISION.
@@ -40,6 +42,7 @@
        01 P USAGE POINTER GLOBAL.
        01 BB PIC X(4) BASED GLOBAL.
        01 K CONSTANT IS GLOBAL AS 42.
+       01  Y-E PIC ZZ9.
        LOCAL-STORAGE SECTION.
        01 LS PIC X(3) VALUE "LSV" GLOBAL.
        LINKAGE SECTION.
@@ -50,7 +53,8 @@
        PROCEDURE DIVISION USING X Y G.
            SET ADDRESS OF BB TO ADDRESS OF WB
            CALL "PB1009N" USING WB
-           DISPLAY "C X=" X " Y=" Y " G=" G " BB=" BB " LS=" LS
+           MOVE Y TO Y-E
+           DISPLAY "C X=" X " Y=" Y-E " G=" G " BB=" BB " LS=" LS
            DISPLAY "C GW=" GW
            GOBACK.
        IDENTIFICATION DIVISION.
@@ -59,12 +63,16 @@
        WORKING-STORAGE SECTION.
        01 Q USAGE POINTER.
        01 KT PIC 9(3) VALUE K.
+       01  Y-E PIC ZZ9.
+       01  KT-E PIC ZZ9.
        LINKAGE SECTION.
        01 Z PIC X(4).
        PROCEDURE DIVISION USING Z.
-           DISPLAY "N Z=" Z " X=" X " Y=" Y " G1=" G1 " BB=" BB
+           MOVE Y TO Y-E
+           DISPLAY "N Z=" Z " X=" X " Y=" Y-E " G1=" G1 " BB=" BB
                " LS=" LS
-           DISPLAY "N K=" K " KT=" KT
+           MOVE KT TO KT-E
+           DISPLAY "N K=" K " KT=" KT-E
            MOVE "XNEW" TO X
            ADD 1 TO Y
            MOVE "GG" TO G1

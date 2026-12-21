@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4 p1 (Configuration section). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -14,7 +13,7 @@
        PROGRAM-ID. SRCCOMP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. GENERIC-MACHINE.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
            DISPLAY "SOURCE-COMPUTER OK".
            STOP RUN.

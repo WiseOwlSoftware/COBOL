@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.3.12-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.3.12 p3 (Objects). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -32,8 +31,12 @@
            ADD 1 TO N.
        END METHOD BUMP.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
        END METHOD SHOW.
        END FACTORY.
        END CLASS CNT.

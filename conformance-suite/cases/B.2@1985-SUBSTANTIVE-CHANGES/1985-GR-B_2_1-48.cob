@@ -2,6 +2,7 @@
       *> id: 1985-GR-B_2_1-48
       *> rules: [1985-GR-B.2.1-48]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:B.2.1 GR48 (SUBSTANTIVE CHANGES). An output test: the

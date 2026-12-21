@@ -2,8 +2,8 @@
       *> id: g2src01_source_cd_compute_and_operands
       *> rules: [2002-GR-13.16.51.3-2, 2002-FMT-13.16.51.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.51.3 GR2 - the implicit COMPUTE of a SOURCE
       *>   arithmetic-expression-1, with and without ROUNDED, whose

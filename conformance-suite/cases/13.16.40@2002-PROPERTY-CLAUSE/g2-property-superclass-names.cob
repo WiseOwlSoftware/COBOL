@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.40.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.40.2 SR4 - "The data-name for the subject of the
       *> entry shall not be the same as a property-name defined in a

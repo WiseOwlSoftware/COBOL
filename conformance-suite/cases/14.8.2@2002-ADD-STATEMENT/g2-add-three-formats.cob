@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.2.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.2.1 - the three general formats of ADD, PDF page
       *> 437 rendered: format 1 ADD {id|lit}... TO {id [ROUNDED]}...;

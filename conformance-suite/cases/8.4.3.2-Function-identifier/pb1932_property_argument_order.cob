@@ -53,24 +53,30 @@
        01 CNT PIC 9(4) EXTERNAL.
        01 A   USAGE OBJECT REFERENCE P1932C.
        01 W   PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE P1932C "NEW" RETURNING A.
            MOVE 0 TO CNT.
            COMPUTE W = FUNCTION SUM(CNT, P OF A).
-           DISPLAY "1=" W.
+           MOVE W TO W-E
+           DISPLAY "1=" W-E.
            MOVE 0 TO CNT.
            COMPUTE W = FUNCTION SUM(CNT, FUNCTION MAX(P OF A, 0)).
-           DISPLAY "2=" W.
+           MOVE W TO W-E
+           DISPLAY "2=" W-E.
            MOVE 0 TO CNT.
            COMPUTE W = FUNCTION SUM(P OF A, CNT).
-           DISPLAY "3=" W.
+           MOVE W TO W-E
+           DISPLAY "3=" W-E.
            MOVE 0 TO CNT.
            COMPUTE W = FUNCTION P1932F(CNT + 0, P OF A).
-           DISPLAY "4=" W.
+           MOVE W TO W-E
+           DISPLAY "4=" W-E.
            MOVE 0 TO CNT.
            COMPUTE W = FUNCTION P1932F(CNT, P OF A).
-           DISPLAY "5=" W.
+           MOVE W TO W-E
+           DISPLAY "5=" W-E.
            STOP RUN.
        END PROGRAM PB1932AO.
 

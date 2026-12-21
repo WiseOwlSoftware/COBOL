@@ -31,7 +31,7 @@
        01 ZER PIC S9(4)V9 VALUE 0.
        01 N   PIC S9(4) SIGN IS LEADING SEPARATE.
        01 R   PIC 9V9(4).
-01  N-E PIC +9999.
+       01  N-E PIC +9999.
        PROCEDURE DIVISION.
       *> LENGTH - 15.50.3: the number of character positions in argument-1. A PIC X(5) is 5.
            COMPUTE N = LENGTH(A)

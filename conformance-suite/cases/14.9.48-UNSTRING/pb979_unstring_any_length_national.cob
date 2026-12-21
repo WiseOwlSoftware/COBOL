@@ -4,7 +4,6 @@
 *>    2002-GR-14.8.44.3-8, 2002-GR-14.8.44.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB979 + PB980 - UNSTRING into the receivers whose size exists only at run time, and the
       *> all-national rule's conforming shape. ISO 14.9.48.4 GR11 b): without DELIMITED BY "the number
@@ -17,7 +16,9 @@
       *>      SR3 names is national - the two numeric receivers are USAGE NATIONAL, which SR4 pairs with
       *>      the national operands (DETERMINATION D-UN3). NR1 "AB ", NN "12" -> 012, NN2 meets two
       *>      contiguous delimiters: GR8 zero-fills it -> 000, NR2 "XYZ ", and ND's delimiting condition
-      *>      is the end of the sender, so GR11 d) space-fills it.
+      *>      is the end of the sender, so GR11 d) space-fills it. The national items are compared, not
+      *>      shown (their device form is the implementor's); the numeric ones are shown through a
+      *>      display item.
       *> DLM  in the contained program L is a 6-character argument and L2 a 4-character one; S =
       *>      "PQ,RSTUVW" DELIMITED BY "," INTO L2 DELIMITER IN L COUNT IN C -> L2 "PQ  ", L ",     ",
       *>      C 02 (GR11 e counts the examined characters, excluding the delimiter).
@@ -35,10 +36,20 @@
        01 ND  PIC N(1) VALUE N"*".
        01 X6  PIC X(6) VALUE "ABCDEF".
        01 X4  PIC X(4) VALUE "WXYZ".
+       01 NND  PIC 999.
+       01 NNDX REDEFINES NND PIC XXX.
+       01 NND2 PIC 999.
+       01 NND2X REDEFINES NND2 PIC XXX.
        PROCEDURE DIVISION.
            UNSTRING NS DELIMITED BY N"," INTO NR1 NN NN2
                NR2 DELIMITER IN ND
-           DISPLAY "NAT  [" NR1 "] " NN " " NN2 " [" NR2 "] [" ND "]"
+           MOVE NN TO NND
+           MOVE NN2 TO NND2
+           IF NR1 = N"AB " AND NR2 = N"XYZ " AND ND = N" "
+               DISPLAY "NAT  TEXT OK " NNDX " " NND2X
+           ELSE
+               DISPLAY "NAT  TEXT BAD " NNDX " " NND2X
+           END-IF
            CALL "PB979ANYLENT" USING X6 X4
            DISPLAY "ARGS [" X6 "] [" X4 "]"
            STOP RUN.
@@ -48,13 +59,14 @@
        WORKING-STORAGE SECTION.
        01 S  PIC X(9) VALUE "PQ,RSTUVW".
        01 C  PIC 99.
+       01 CX REDEFINES C PIC XX.
        LINKAGE SECTION.
        01 L  PIC X ANY LENGTH.
        01 L2 PIC X ANY LENGTH.
        PROCEDURE DIVISION USING L L2.
            UNSTRING S DELIMITED BY "," INTO L2 DELIMITER IN L
                COUNT IN C
-           DISPLAY "DLM  [" L2 "] [" L "] " C
+           DISPLAY "DLM  [" L2 "] [" L "] " CX
            UNSTRING S INTO L2 L
            DISPLAY "SIZE [" L2 "] [" L "]"
            GOBACK.

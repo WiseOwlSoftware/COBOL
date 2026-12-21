@@ -4,7 +4,6 @@
 *>    GR-14.9.13.4-2, GR-14.9.13.4-4, DOC-A.1-203]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.13.2's range-expression `[ IN alphabet-name-1 ]` + 14.9.13.3 SR3 + 14.7.8 GR2, over BOTH
       *> clauses the phrase is printed in - EVALUATE's selection object and the VALUE clause's condition-name
@@ -46,7 +45,7 @@
        PROGRAM-ID. PB398INALPH.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. GENERIC-BOX PROGRAM COLLATING SEQUENCE AL.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE AL.
        SPECIAL-NAMES.
            ALPHABET AL IS "ZYXWVUTSRQPONMLKJIHGFEDCBA"
            ALPHABET NAT-A IS STANDARD-1

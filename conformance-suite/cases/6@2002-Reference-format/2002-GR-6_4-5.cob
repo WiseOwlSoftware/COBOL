@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.4-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.4 GR5 (Reference format). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -14,7 +13,7 @@
        PROGRAM-ID. DBGTEST.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XYZ WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
            DISPLAY "START".
       D    DISPLAY "DEBUG".

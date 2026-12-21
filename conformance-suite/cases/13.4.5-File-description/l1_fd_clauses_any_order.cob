@@ -74,7 +74,7 @@
            IS GLOBAL.
        WORKING-STORAGE SECTION.
        01 WS-LC PIC 9(4).
-01  WS-LC-E PIC ZZZ9.
+       01  WS-LC-E PIC ZZZ9.
        REPORT SECTION.
        RD L1FDO-RPT.
        01 L1FDO-D TYPE DETAIL.

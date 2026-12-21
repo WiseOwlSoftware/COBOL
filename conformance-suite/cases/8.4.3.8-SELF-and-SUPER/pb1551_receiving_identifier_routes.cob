@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.8.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1551 - every receiving position parses the identifier
       *> formats that are never a receiving operand (SELF, SUPER, NULL, an
@@ -45,6 +44,7 @@
        01 N  PIC 9(4) VALUE 0.
        01 M  PIC 9(4) VALUE 0.
        01 B  PIC X(4) BASED.
+       01  M-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE PB1551PC "NEW" RETURNING OB
@@ -59,7 +59,8 @@
            FREE P
            ADD 1 TO N GIVING M
            MULTIPLY 2 BY M
-           DISPLAY M
+           MOVE M TO M-E
+           DISPLAY M-E
            SET PP TO ADDRESS OF PROGRAM "PB1551PS"
            CALL PP
            SET U TO NULL

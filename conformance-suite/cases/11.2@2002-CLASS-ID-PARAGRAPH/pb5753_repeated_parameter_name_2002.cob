@@ -3,7 +3,6 @@
 *> rules: [2002-GR-11.2.3-5, 2002-GR-11.5.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5753 -- a parameter-name written twice in a USING clause, at COBOL-2002.
       *> §2002:11.2.2 (CLASS-ID) has nine syntax rules and §2002:11.5.2 (INTERFACE-ID) five; none forbids a
@@ -60,9 +59,13 @@
        01 CNT PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT.
-           DISPLAY "COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT " CNT-E.
        END METHOD BUMP.
        END FACTORY.
        OBJECT.

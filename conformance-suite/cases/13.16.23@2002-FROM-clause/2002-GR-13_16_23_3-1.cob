@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_23_3-1
       *> rules: [2002-GR-13.16.23.3-1]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.23.3 GR1 (FROM clause). An output test: the program

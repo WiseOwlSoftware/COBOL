@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.2.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1422 - the evaluation of a user-defined function's
       *> arguments precedes its activation, and an exception condition
@@ -45,6 +44,7 @@
        01 WA PIC S9(4) VALUE 5.
        01 WB PIC S9(4) VALUE 0.
        01 R  PIC 9(4) VALUE 7.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -56,8 +56,10 @@
        MAIN SECTION.
            DISPLAY "START"
            COMPUTE R = FUNCTION PB1422FACT(WA / WB)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            MOVE 3 TO WB
            COMPUTE R = FUNCTION PB1422FACT(WA / WB)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            STOP RUN.

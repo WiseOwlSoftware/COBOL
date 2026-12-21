@@ -2,6 +2,7 @@
       *> id: g2-same-as-cd-occurs-subordinate
       *> rules: [2002-SR-13.16.47.2-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

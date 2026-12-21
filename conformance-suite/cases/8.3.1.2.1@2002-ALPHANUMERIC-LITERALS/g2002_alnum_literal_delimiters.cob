@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.3.1.2.1.2-3, 2002-GR-8.3.1.2.1.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.1.2 SR3 - "Two contiguous quotation symbol
       *>   characters matching the quotation symbol used in the

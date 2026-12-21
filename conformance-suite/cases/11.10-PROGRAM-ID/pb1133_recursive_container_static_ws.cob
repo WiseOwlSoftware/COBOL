@@ -4,7 +4,6 @@
 *>    GR-14.6.2.3.2-L2.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS OWNS STATIC WORKING-STORAGE, AND ITS CONTAINEES
       *>   REACH ITS GLOBAL DATA THROUGH THAT STATIC COPY.
@@ -39,25 +38,37 @@
           05 TE PIC 9 OCCURS 3 INDEXED BY TI VALUE 0.
        01 GBASE PIC XX VALUE "AB" GLOBAL.
        01 GB REDEFINES GBASE PIC XX.
+       01  CTR-E PIC Z9.
+       01  GCTR-E PIC Z9.
+       01  TE-E1 PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CTR
            ADD 1 TO GCTR
-           DISPLAY "C CTR=" CTR " G=" GCTR " PRE=" TE (2) " " GB
+           MOVE CTR TO CTR-E
+           MOVE GCTR TO GCTR-E
+           MOVE TE (2) TO TE-E1
+           DISPLAY "C CTR=" CTR-E " G=" GCTR-E " PRE=" TE-E1 " " GB
            CALL "INNER1133"
-           DISPLAY "C POST G=" GCTR " TE=" TE (2) " " GB
+           MOVE GCTR TO GCTR-E
+           MOVE TE (2) TO TE-E1
+           DISPLAY "C POST G=" GCTR-E " TE=" TE-E1 " " GB
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER1133.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ICTR PIC 99 VALUE 0.
+       01  ICTR-E PIC Z9.
+       01  GCTR-E PIC Z9.
        PROCEDURE DIVISION.
            ADD 1 TO ICTR
            ADD 5 TO GCTR
            SET TI TO 2
            MOVE 7 TO TE (TI)
            MOVE "XY" TO GBASE
-           DISPLAY "I ICTR=" ICTR " G=" GCTR
+           MOVE ICTR TO ICTR-E
+           MOVE GCTR TO GCTR-E
+           DISPLAY "I ICTR=" ICTR-E " G=" GCTR-E
            GOBACK.
        END PROGRAM INNER1133.
        END PROGRAM CONT1133.

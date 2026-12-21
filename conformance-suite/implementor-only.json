@@ -914,6 +914,102 @@
       "quote": "If the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value.",
       "argument": "(a) is not portable: another native character can tie with 'A' at its position, and RV2 lets the implementor return that one. (b) holds only under the narrow reading of RV2, where the rule picks among characters tied at one position, and then the line belongs to §1989:A.2.9.1 p1 ('having the ordinal position equal to the value of argument-1'), which is true of every candidate RV2 could return. Under the wide reading, RV2 hands the whole value to the implementor and (b) is not guaranteed at all. (c) leaves RV2's case: the sequence is named by an ALPHABET clause, so the line witnesses A.2.9.1 p1 and the STANDARD-1 rule (VI.4.5.4 GR4a), and RV2 says nothing about what happens when its condition fails. (d) holds of any function value and shows nothing of RV2. So any line that depends on RV2 depends on the implementor's choice.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+    },
+    "2002-GR-9.1.12.5-2": {
+      "citation": "§2002:12.3.4.3 GR4",
+      "quote": "The consistency rules, if any, that apply between the content of the data item referenced by data-name-1 and either the specification of device-name-1 or the value of literal-1 are defined by the implementor",
+      "argument": "Status 31 arises when the content of the USING data item 'is not consistent with the specification of a filename'; what a file name is, and how the USING content maps to one, are the implementor's (B.1 item 54, from 12.3.4 GR4). No content is inconsistent on every implementation, so no program can portably provoke the status, and a program that does not provoke it shows nothing of the rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-9.1.14-3": {
+      "citation": "§2002:9.1.14 p4",
+      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
+      "argument": "The rule is the effect of sharing with all other: other file connectors may open the physical file concurrently. A second concurrent open succeeds only on a device the implementor says allows concurrent access (p4), and a file the suite's adapter maps an ASSIGN name to is on no device the text names; on a device without concurrent access the text fixes no status. Every program that shows the effect depends on that choice.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-8.3.1.1.1.14-p1": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "A locale-name is defined only by the SPECIAL-NAMES LOCALE clause, whose operand is an external-locale-name or a literal; the allowable ones are the implementor's (12.2.6.3 GR5, B.1 item 144, an optional item), so whether any program defining a locale-name translates is the implementor's, and a locale's cultural elements (what the name identifies) are the operating environment's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-C.2.1-T1.21": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists the Katakana as characters permitted in user-defined words. A Katakana character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-12.2.6.3-17": {
+      "citation": "§2002:12.2.6.3 GR17",
+      "quote": "The implementor specifies the allowable content of literal-9",
+      "argument": "ORDERING TABLE names an ISO/IEC 14651 table identified by literal-9, whose allowable content is the implementor's (GR17, B.1 item 105); an implementation that supports 14651 may refuse any literal, and one that does not sets EC-ORDER-NOT-SUPPORTED (B.3 item 8) rather than construct a table, so no program shows the table the rule describes on every implementation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.6-p1": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "An external-locale-name is a system-name naming a locale 'provided in the operating environment'; which names exist, and which the LOCALE clause allows, are the implementor's (12.2.6.3 GR5, B.1 item 144) and the environment's, so no external-locale-name is one every implementation accepts and identifies a locale with.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-SR-8.3.1.2.4.2-4": {
+      "citation": "§2002:8.3.1.2.4.2 SR5",
+      "quote": "Each hex-character-sequence-1 shall consist of the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character",
+      "argument": "The row owes an accepted test of the legal form NX\"...\" of hexadecimal digits. Whether a given NX literal is legal at all depends on the implementor's digit count (SR5): a sequence of 8 digits is legal at a count of 2, 4 or 8 and illegal at 3, 5, 6 or 7, and no length is a multiple of every count, so no NX literal is a legal form on every implementation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+    },
+    "2002-GR-A.1.2.3-4": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "The rule itself: the names in SYMBOLIC QUEUE and SUB-QUEUE-1..3 designate queues that shall have been defined to the MCS by means the 2002 text does not give. A program can show that a name is or is not defined only through the status of a statement against it (20 unknown, 00 known), and which names an MCS knows is the implementor's configuration: no program can name a queue every implementation knows, or one none knows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.1.2.3-5": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "RECEIVE returns the next message or portion from the queue the CD names, serially. Showing it needs a queue holding messages: one defined to the MCS (GR4) and filled by a SEND routed to it by the MCS's own definitions, or by a source outside the run unit. The routing from a destination to a queue is the MCS's definition, so no portable program can put a known message into a known queue and read it back.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.1.2.3-32": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "TEXT LENGTH is set by a RECEIVE to the positions filled and read by a SEND as the positions to send. Both show only in a message passed through the MCS: a RECEIVE needs a defined queue with a message, and what a SEND sent shows only when a RECEIVE (or the destination's device) returns it, through routing the MCS defines.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.1.3-1": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "ACCEPT MESSAGE COUNT sets the count of complete messages in the queue structure the CD names. A count other than an unchanged item needs a queue defined to the MCS (GR4); its value is what the MCS holds there, which depends on definitions and traffic the implementor's MCS supplies.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-1": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE disconnects sources or destinations; no action is taken for one already disconnected (status 15). Both outcomes need a source or destination the MCS knows (GR4): against an unknown name every DISABLE answers 20 or 21 (table A.1), so neither the disconnection nor the 'already disconnected' case shows in a program that cannot name a defined endpoint.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-3": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE INPUT deactivates the paths between the named queue structure and its enabled sources. A path exists only between a queue and sources defined to the MCS; its state shows only in later traffic or statuses against those defined names.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-4": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE INPUT TERMINAL deactivates the paths between the named source and its queues: a source and queues defined to the MCS, observable only through their later traffic or statuses.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-5": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE I-O TERMINAL deactivates the path between the named terminal and the program; it shows only in a later SEND or RECEIVE against that terminal (status 10, or no data), which needs a terminal the MCS knows: against an unknown one the statuses are 21 and 20 whether or not the DISABLE ran.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-A.2.2.3-6": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
     }
   }
 }

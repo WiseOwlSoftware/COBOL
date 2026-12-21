@@ -23,7 +23,8 @@
       *> FOUR instead of TWO. It compiled and printed a plausible number. Only
       *> comparing against the spec-derived answer caught it.
       *>
-      *> FUNCTION SQRT(4) = 2 throughout.
+      *> FUNCTION LENGTH(W-P) = 2 throughout: an integer function, where SQRT(4)
+      *> under native arithmetic is an approximation (§2023:15.84.4 RV4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB45SENDOPS.
        DATA DIVISION.
@@ -35,8 +36,8 @@
        01 W-V  PIC X(9) VALUE "ABABAB   ".
        01 W-P  PIC X(2) VALUE "ab".
        01 W-N  PIC 9(4) VALUE 0.
-01  W-R-E PIC ZZZ9.
-01  W-N-E PIC ZZZ9.
+       01  W-R-E PIC ZZZ9.
+       01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ADD - both formats (14.9.2.2 Format 1 and 2).

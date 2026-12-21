@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-12, 1985-SR-VI.4.5.3-6]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.3 SR12 — THROUGH and THRU are equivalent
       *>   "12) The words THROUGH and THRU are equivalent."
@@ -42,7 +41,7 @@
        PROGRAM-ID. L1C30C.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS AL.
        SPECIAL-NAMES.
            ALPHABET AL IS "D" THROUGH "B"
            CLASS CL IS "3" THROUGH "0".
@@ -73,7 +72,7 @@
        PROGRAM-ID. L1C30D.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS AL.
        SPECIAL-NAMES.
            ALPHABET AL IS "D" THRU "B"
            CLASS CL IS "3" THRU "0".

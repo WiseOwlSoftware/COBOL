@@ -2,8 +2,8 @@
       *> id: g2-dde-cd-condition-name-qualified
       *> rules: [2002-SR-13.14.2-21]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR21 - "Each condition-name is subordinate to the
       *> data-name with which it is associated." Two condition-names

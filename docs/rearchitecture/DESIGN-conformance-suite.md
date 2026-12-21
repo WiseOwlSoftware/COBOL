@@ -205,7 +205,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `rules` | The inventory rows witnessed. A rule of an older HELD edition is its own catalog's id (`1985-GR-VI.6.18.4-3`), its band that edition alone, filed in its own clause (§3.5); a rule 2023 lacks of an edition not yet held has a qualified id (`GR-A.2.5.3-4@2002`); a facility no held text describes is `construct:<id>` (§3.5). `[]` only in `_unassigned/`. Format points are read from the parse, never written here (§3.4) |
 | `accept` | Editions at which the test compiles and runs with its section equal to its expected section. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
 | `constructs` | The `constructs/` rows the test uses incidentally whose window is not every edition; each accepted edition lies inside each window. The constructs of its rules come from their facilities (§3.5) |
-| `requires` | Optional or processor-dependent elements needed, by stable `constructs/` module id (`module-report-writer`), never by A.4 number, which differs between editions. The module row records the element's status per edition; a profile not claiming it where it is optional or processor-dependent gets NOT APPLICABLE |
+| `requires` | Optional or processor-dependent elements needed. A name is one of two forms: a 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (read from the 2023 transcription, `generate.annex_names`; an element an older edition also has is named by its 2023 number, e.g. A.4.7 for 2002 file sharing and record locking), or the id of a `tests/version-matrix/constructs/` row whose `optionalIn` lists the editions where its element is optional, for an element the 2023 annexes do not name (`communication-facility-removed-2014`, `optionalIn` [85, 2002]: the 1985 Communication module and the 2002 communications facility, both optional). The generator refuses any other name, and a construct row named by a test accepted at an edition outside its `optionalIn`. A profile not claiming the name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
 | `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
@@ -325,9 +325,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
   edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
-  national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
-  CURRENT-DATE, WHEN-COMPILED and CHAR always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments,
-  §2023:15.97.1; WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming).
+  national operand (WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A function's type
+  is the Type column of its edition's table of functions (§1989:A.2.4 Table 1, §2002:15.5 Table 22, §2014:15.6 Table
+  22, §2023:15.6 Table 21), held in one table, `cobol_source.INTRINSIC_FUNCTIONS`, that a self-test holds to the four
+  transcriptions: every function of every edition is typed, and one of more than one type is settled by argument-1
+  (UPPER-CASE, TRIM, FORMATTED-DATE, CONCAT, ...), by all its arguments (MAX, MIN) or by its destination format
+  (CONVERT). An alphanumeric function whose characters the standard leaves to the implementor is refused with the rule
+  that does so: EXCEPTION-LOCATION (§2002:15.25.2 RV2b.3), DISPLAY-OF (§2002:15.21.3 RV1), the LOCALE- functions (a
+  locale, §2002:8.2 p5) and CONVERT (a coded character set, §2023:3.10). A user-defined function's result is refused:
+  its type is its RETURNING item's (kb/Work PB7273).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
   `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
   division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence
@@ -995,6 +1001,9 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (landed at S10, §3.5; S11 and S12 extend it), `formats.py`, `points.py` and
   `coverage.py` (the format-point catalog and its credit, S14 and S15; landed at Stage 0 for the 1985 catalog, §3.4),
   `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
+  A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
+  runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
+  build-local hold every sibling to its cases (kb/Work PB7497).
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
   row neither FMT- nor identified-as a syntax rule; a conformance flag outside 14.8.2, 14.8.3 and 9.3.8.2.3; a test
   accepted and flagged at one edition whose kind does not allow it; an `id` shared or equal to a file's name; a file of
@@ -1010,7 +1019,8 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
   in an 85 comment-entry is part of the comment-entry, §1985:XII.2.3 SR10, and is none) or file,
   an output section naming no test of the file or equal to the section it narrows, an unknown field, a block in the
-  other form; a `requires` name that is no module row; a lint violation in a suite test or a
+  other form; a `requires` name that is no annex name or optional construct row, or a construct row named outside its
+  `optionalIn`; a lint violation in a suite test or a
   driver; a `wiseowl/` line naming no test of its file, a code `DiagnosticCatalog` lacks, an accepted edition recorded
   without a warning severity, or a points entry naming an unknown point or edition; a file under the removed
   `tests/conformance/`.
@@ -1093,7 +1103,10 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
-  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile states
+  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile's
+  `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
+  communication facility (kb/Work PB4677); GnuCOBOL claims none, since cobc refuses a COMMUNICATION SECTION at
+  `-std=cobol85` ("not implemented") and at `-std=cobol2002`, so its tests are NOT APPLICABLE to it, not its failures. A profile states
   each enumerating A.1 item's value and its extra reserved words per edition (GnuCOBOL's: what `cobc --list-reserved`
   lists beyond `reserved-words.json`).
 - **Each program runs in its own fresh directory** with its tests' declared files and stdin closed, or fed the file the
@@ -1116,6 +1129,13 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
   test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
   The WiseOwl adapter's worker is `cobol serve`.
+- **No process of a test can fill a disk or the harness's memory.** Each compile, run or worker request gets a temporary
+  directory (`TMPDIR`, `TMP`, `TEMP`) inside the test's working directory, so its temporary files are the test's files. While it
+  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB) and the files under the working directory to `FILE_LIMIT`
+  (1 GiB); a process past either is ended (on POSIX with every process it started, since it leads its own session) and the test
+  is NO VERDICT, the reason naming the limit (`wrote more than 1024 MiB of files (a runaway)`). The working directory goes with
+  the test. The case is a GnuCOBOL preprocessor loop on a REPLACE test, which wrote about 100 GB of temporary file in the
+  600 s of the hang guard.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a

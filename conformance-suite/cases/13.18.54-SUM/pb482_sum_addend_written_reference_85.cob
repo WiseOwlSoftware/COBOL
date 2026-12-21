@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-5, SR-13.18.54.3-7, 2002-SR-13.16.52.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.54.3 SR1: "Each data-name-1, identifier-1 or arithmetic-expression-1 is an addend. The whole
       *> clause is referred to as a SUM clause even though the SUM keyword may appear more than once."

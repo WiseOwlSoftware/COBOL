@@ -3,7 +3,6 @@
 *> rules: [FMT-8.4.2.3.2, GR-8.4.2.3.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6292 - the LEGAL subscript shapes around an index-name, the control of its refusal
       *> (pb6292-index-name-compound-subscript). ISO 8.4.2.3.2 writes a subscript as ALL, arithmetic-expression-1,
@@ -31,12 +30,24 @@
        01 TB REDEFINES TB-IMAGE.
           05 T PIC 9 OCCURS 9 TIMES INDEXED BY IX.
        01 J PIC 9 VALUE 2.
+       01  T-E1 PIC X.
+       01  T-E2 PIC X.
+       01  T-E3 PIC X.
+       01  T-E4 PIC X.
+       01  T-E5 PIC X.
+       01  T-E6 PIC X.
        PROCEDURE DIVISION.
            SET IX TO 3.
-           DISPLAY "A=" T (IX).
-           DISPLAY "B=" T (IX + 1).
-           DISPLAY "C=" T (IX - 1).
-           DISPLAY "D=" T (J * 2).
-           DISPLAY "E=" T (J + 1).
-           DISPLAY "F=" T (J + 2 * 2).
+           MOVE T (IX) TO T-E1
+           DISPLAY "A=" T-E1.
+           MOVE T (IX + 1) TO T-E2
+           DISPLAY "B=" T-E2.
+           MOVE T (IX - 1) TO T-E3
+           DISPLAY "C=" T-E3.
+           MOVE T (J * 2) TO T-E4
+           DISPLAY "D=" T-E4.
+           MOVE T (J + 1) TO T-E5
+           DISPLAY "E=" T-E5.
+           MOVE T (J + 2 * 2) TO T-E6
+           DISPLAY "F=" T-E6.
            STOP RUN.

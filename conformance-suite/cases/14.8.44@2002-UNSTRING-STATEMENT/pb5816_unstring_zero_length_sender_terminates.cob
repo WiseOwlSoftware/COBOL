@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.44.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5816 - §2002:14.8.44.3 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution of the
       *> UNSTRING statement terminates immediately" (§2023:14.9.48.4 GR2 the same), ahead of GR15a's overflow test, so legs A and

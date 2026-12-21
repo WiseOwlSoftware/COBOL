@@ -2,8 +2,8 @@
       *> id: g2002_open_norewind_input_output
       *> rules: [2002-SR-14.8.26.2-4, 2002-SR-14.8.26.2-5]
       *> accept: [2002]
+      *> requires: [A.3-33]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.2 SR4 - "The NO REWIND phrase may be specified
       *> only for sequential files." and §2002:14.8.26.2 SR5 - "The NO

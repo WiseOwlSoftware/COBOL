@@ -17,6 +17,10 @@
       *> positioning is stored in a sequential file, so reading the
       *> report file back through a second FD yields implementor-chosen
       *> records; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> No RECORD clause: the report writer logical record structure
+      *> is the implementor's (§2002:13.3.4.3 GR4), so an explicit size
+      *> may not hold it; a report file needs no RECORD clause
+      *> (§2002:13.16.41.2 SR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODETST.
        ENVIRONMENT DIVISION.
@@ -26,7 +30,6 @@
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
-           RECORD CONTAINS 7 CHARACTERS
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-NAME PIC X(5) VALUE "HELLO".

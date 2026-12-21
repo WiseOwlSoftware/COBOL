@@ -4,7 +4,6 @@
 *>    2002-GR-14.8.36.3-17]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1175 — THE FORMAT-2 TABLE SORT OF A TABLE THAT HAS NO ARRAY OF ITS OWN: a table inside a REDEFINES
       *> view, a record area shared by several 01s, a BASED record.

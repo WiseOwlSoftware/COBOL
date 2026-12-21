@@ -28,8 +28,10 @@
        01 U TYPEDEF GLOBAL.
           05 UA PIC X(3) VALUE "OUT".
        01 OWN-T TYPE T.
+       01  B-E1 PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "O=" A OF OWN-T B OF OWN-T
+           MOVE B OF OWN-T TO B-E1
+           DISPLAY "O=" A OF OWN-T B-E1
            CALL "MID"
            CALL "SHADOW1303"
            STOP RUN.
@@ -40,8 +42,10 @@
        01 U TYPEDEF GLOBAL.
           05 UA PIC X(3) VALUE "MID".
        01 M TYPE T.
+       01  B-E1 PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "M=" A OF M B OF M
+           MOVE B OF M TO B-E1
+           DISPLAY "M=" A OF M B-E1
            IF B-SEVEN OF M
               DISPLAY "M88"
            END-IF

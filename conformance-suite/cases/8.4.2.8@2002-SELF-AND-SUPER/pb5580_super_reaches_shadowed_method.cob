@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5580 - a SUPER whose method a class of several
       *> superclasses shadows. Each expected line is derived from the
@@ -119,10 +118,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. M1.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  BN-E PIC X.
        LINKAGE SECTION.
        01 R PIC 9.
        PROCEDURE DIVISION RETURNING R.
-           DISPLAY "B-M1 " BN.
+           MOVE BN TO BN-E
+           DISPLAY "B-M1 " BN-E.
            INVOKE SELF "WHO".
            MOVE BN TO R.
        END METHOD M1.
@@ -160,13 +162,17 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 V PIC 9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
            INVOKE P58TA OF SUPER "M1" RETURNING V.
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            INVOKE P58TB OF SUPER "M1" RETURNING V.
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            INVOKE SELF "M1" RETURNING V.
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
        END METHOD RUNIT.
        END OBJECT.
        END CLASS P58TC.

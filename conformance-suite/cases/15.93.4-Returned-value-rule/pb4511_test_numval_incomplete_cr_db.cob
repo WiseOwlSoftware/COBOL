@@ -30,7 +30,7 @@
        01 A5 PIC X(4)  VALUE "12CR".
        01 A6 PIC X(4)  VALUE "-12C".
        01 R PIC S9(9).
-01  R-E PIC +999999999.
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL("4.5 D")

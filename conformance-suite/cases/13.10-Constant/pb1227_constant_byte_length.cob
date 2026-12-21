@@ -3,7 +3,6 @@
 *> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2, 2002-FMT-13.5.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1227 - CONSTANT AS BYTE-LENGTH OF data-name-1 (§2002:13.9).
       *> §2002:13.9.3 GR5: "the class and category of constant-name-1 is numeric. Constant-name-1 is an integer.

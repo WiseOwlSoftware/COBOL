@@ -2,6 +2,7 @@
       *> id: g2-divide-order-and-cd-operands
       *> rules: [2002-GR-14.8.11.3-4, 2002-GR-14.8.11.3-5, 2002-GR-14.8.11.3-6]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

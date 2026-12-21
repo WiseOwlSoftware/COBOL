@@ -3,7 +3,6 @@
 *> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB254 — ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD are TOTAL over the
       *> integers, and this program pins the half that had no coverage: r1a's UPPER bound, on every
@@ -42,6 +41,7 @@
            1234567890123456789012345678901.
        01 P18   PIC 9(18) VALUE 184467440737115466.
        01 ES    PIC X(20).
+       01  R2-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -59,42 +59,55 @@
       *> would not report and A0 would not be 99.
            MOVE 99 TO R2
            COMPUTE R2 = FUNCTION INTEGER-OF-DAY(BIG19)
-           DISPLAY "A0=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "A0=" R2-E
       *> ── §2023:15.90.4 RV1a, the UPPER half ──────────────────────────────────────────────
       *> T1: 100 000 000 is greater than 99 999 999 → 1.
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(100000000)
-           DISPLAY "T1=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T1=" R2-E
       *> T2: the boundary is EXCLUSIVE — 99 999 999 is NOT greater than 99 999 999, so r1a does not
       *> fire and the chain falls to r1b: MOD(99999999 10000) = 9999, greater than 1299 → 2.
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(99999999)
-           DISPLAY "T2=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T2=" R2-E
       *> T3: a 19-digit LITERAL, above 9 223 372 036 854 775 807 → r1a → 1.
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(9999999999999999999)
-           DISPLAY "T3=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T3=" R2-E
       *> T4/T5: the same value as a 19-digit and as a 31-digit DATA ITEM → 1.
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(BIG19)
-           DISPLAY "T4=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T4=" R2-E
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(B31)
-           DISPLAY "T5=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T5=" R2-E
       *> T6: the §2023:15.3 type-6 arithmetic-expression witness — 184467440737115466 * 100 + 62 is
       *> 18 446 744 073 711 546 662 = 2**64 + 1 995 046, PB22's own documented shape → 1.
            COMPUTE R2 = FUNCTION TEST-DATE-YYYYMMDD(P18 * 100 + 62)
-           DISPLAY "T6=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "T6=" R2-E
       *> ── §2023:15.91.4 RV1a, the UPPER half ──────────────────────────────────────────────
       *> U1: 10 000 000 is greater than 9 999 999 → 1.
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(10000000)
-           DISPLAY "U1=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U1=" R2-E
       *> U2: the boundary is EXCLUSIVE — 9 999 999 passes r1a, then r1b: MOD(9999999 1000) = 999 and
       *> year 9999 is not divisible by 4, so the year has 365 days and 999 exceeds it → 2.
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(9999999)
-           DISPLAY "U2=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U2=" R2-E
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(9999999999999999999)
-           DISPLAY "U3=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U3=" R2-E
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(BIG19)
-           DISPLAY "U4=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U4=" R2-E
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(B31)
-           DISPLAY "U5=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U5=" R2-E
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(P18 * 100 + 62)
-           DISPLAY "U6=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "U6=" R2-E
            STOP RUN.
        END PROGRAM PB254TOT.

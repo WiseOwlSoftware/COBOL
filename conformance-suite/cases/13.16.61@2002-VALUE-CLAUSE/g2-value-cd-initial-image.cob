@@ -2,6 +2,7 @@
       *> id: g2-value-cd-initial-image
       *> rules: [2002-GR-13.16.61.3-4, 2002-GR-13.16.61.3-6, 2002-GR-13.16.61.3-7, 2002-GR-13.16.61.3-8, 2002-GR-13.16.61.3-12, 2002-GR-13.16.61.3-13, 2002-GR-13.16.61.3-14, 2002-GR-13.16.61.3-17, 2002-SR-13.16.61.2-8]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

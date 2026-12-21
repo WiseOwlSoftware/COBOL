@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.1.3.3-9, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.3 GR9 "The text produced as a result of processing
       *> a REPLACE statement shall not contain a COPY statement, a
@@ -29,7 +28,7 @@
        PROGRAM-ID. G2RPL08.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        P1.
            REPLACE ==TAGA== BY =="COPY X. REPLACE OFF. *> NOT A NOTE"==

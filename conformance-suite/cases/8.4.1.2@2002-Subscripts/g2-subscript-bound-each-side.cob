@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.1.2.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.2.3 GR2 - "The value of a subscript shall be a
       *> positive integer. ... If the value of the subscript is not a

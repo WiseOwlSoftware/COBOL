@@ -2,8 +2,8 @@
       *> id: g2col01_one_file_level_clause
       *> rules: [2002-SR-12.3.4.6.2-3]
       *> accept: [2002]
+      *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.2 SR3 - "Only one file-level format COLLATING
       *> SEQUENCE clause may be specified in one file control entry."

@@ -2,8 +2,8 @@
       *> id: g2-pd-byref-same-storage
       *> rules: [2002-GR-14.1.3-8]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.3 GR8 - "If the argument is passed by reference,
       *>   the activated runtime element operates as if the formal

@@ -14,8 +14,8 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9.
        01 B PIC 9.
-01  A-E PIC X.
-01  B-E PIC X.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3

@@ -7,7 +7,6 @@
 *>    2002-RV-15.69.3-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.85 STANDARD-COMPARE + the SPECIAL-NAMES ORDER TABLE clause (12.3.7.2) — increment T7 of
       *> docs/rearchitecture/DESIGN-locale-facility.md 4.9 (kb/Work PB101; owner decision Q4, 2026-08-18).
@@ -44,6 +43,7 @@
        01 A-ACC  PIC X   VALUE "á".
        01 R-ACC  PIC X(6) VALUE "Résumé".
        01 LEN-R  PIC 9.
+       01  LEN-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
       *> Level 1 — base letters only (15.85.4 r5).
@@ -68,7 +68,8 @@
            DISPLAY "SPCS=" FUNCTION STANDARD-COMPARE("    " " " OT1).
       *> r7 — the returned value is one character position long.
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1)) TO LEN-R.
-           DISPLAY "LEN=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN=" LEN-R-E.
       *> The ordering-name is optional: the same comparison against the default table (15.85.3 r5).
            DISPLAY "DEF=" FUNCTION STANDARD-COMPARE("a" "A" 3).
            STOP RUN.

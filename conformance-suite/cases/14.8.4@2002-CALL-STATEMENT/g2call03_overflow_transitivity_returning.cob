@@ -2,6 +2,7 @@
       *> id: g2call03_overflow_transitivity_returning
       *> rules: [2002-GR-14.8.4.3-4, 2002-GR-14.8.4.3-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

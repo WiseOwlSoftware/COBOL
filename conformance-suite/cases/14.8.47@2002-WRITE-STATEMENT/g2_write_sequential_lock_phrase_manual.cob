@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.47.2-21]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.2 SR21 - "If automatic locking has been specified
       *> for the write file, neither the WITH LOCK phrase nor the WITH NO

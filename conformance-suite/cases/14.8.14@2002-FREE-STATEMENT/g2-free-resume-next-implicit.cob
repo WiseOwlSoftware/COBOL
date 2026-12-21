@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.14.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.14.3 GR2 - "If more than one data-name-1 is
       *>   specified in a FREE statement, the result of executing this

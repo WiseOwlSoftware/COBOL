@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.5-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.5 p1 (Execution). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -15,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RES PIC 9(3) VALUE 0.
+       01  RES-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" RETURNING RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

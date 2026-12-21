@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.9.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.9.2 SR1 - "Property-name-1 shall be an object
       *> property specified in the REPOSITORY paragraph." BAL is named by

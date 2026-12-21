@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIV_3_2_4-3-known-prefix-unknown-level
       *> rules: [1985-GR-XIV.3.2.4-3, 1985-GR-XIV.3.3.4-2, 1985-GR-XIV.2.2.4-34]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

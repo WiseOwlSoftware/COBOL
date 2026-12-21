@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.2.3-2, FMT-8.4.3.2.2, 2002-FMT-8.4.2.2.1, 2002-SR-8.4.2.2.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.3.2.2 prints the function-identifier as
       *>     [ FUNCTION ] { function-pointer-name-1 | function-prototype-name-1 | intrinsic-function-name-1 }
@@ -46,17 +45,23 @@
        01 R PIC 9(9).
        01 N PIC 9.
        01 C PIC XX.
+       01  R-E PIC ZZZZZZZZ9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE R = W51P969Z()
-           DISPLAY "Z1=" R
+           MOVE R TO R-E
+           DISPLAY "Z1=" R-E
            COMPUTE R = FUNCTION W51P969Z ()
-           DISPLAY "Z2=" R
+           MOVE R TO R-E
+           DISPLAY "Z2=" R-E
            COMPUTE R = W51P969Z
-           DISPLAY "Z3=" R
+           MOVE R TO R-E
+           DISPLAY "Z3=" R-E
            MOVE CURRENT-DATE()(1:2) TO C
            DISPLAY "C=" C
            COMPUTE N = MAX(RANDOM() 5 3)
-           DISPLAY "M=" N
+           MOVE N TO N-E
+           DISPLAY "M=" N-E
            STOP RUN.
        END PROGRAM W51P969.

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.2.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.2.3 GR1 - the ANY LENGTH subject "shall be: a) a
       *> zero-length item when the corresponding argument ... is a

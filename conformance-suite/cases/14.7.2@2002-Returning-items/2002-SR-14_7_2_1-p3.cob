@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.7.2.1-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.7.2.1 p3 (Returning items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -17,12 +16,14 @@
        01 X.
           05 XN PIC 9.
           05 XT PIC X OCCURS 1 TO 5 TIMES DEPENDING ON XN.
+       01  XN-E PIC X.
        PROCEDURE DIVISION.
            MOVE 5 TO XN
            MOVE SPACES TO X
            MOVE 5 TO XN
            CALL "SUBP" RETURNING X
-           DISPLAY XN
+           MOVE XN TO XN-E
+           DISPLAY XN-E
            MOVE 5 TO XN
            DISPLAY X
            STOP RUN.

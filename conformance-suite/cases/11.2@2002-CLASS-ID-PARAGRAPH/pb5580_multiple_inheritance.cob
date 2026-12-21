@@ -5,7 +5,6 @@
       *>     2002-SR-11.3.2-2, GR-11.3.4-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5580 - multiple class inheritance (mandatory at 2002:
       *> section 3.1 makes only the communication facility optional).

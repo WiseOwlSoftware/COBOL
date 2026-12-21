@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.4.4-1, FMT-14.9.29.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 (with PB1197) - an object-reference position takes every identifier format that
       *> can yield an object reference.
@@ -84,6 +83,8 @@
        01 W  PIC 9(4).
        01 SEVEN PIC 9(4) VALUE 7.
        01 RAISES PIC 9 VALUE 0.
+       01  W-E PIC ZZZ9.
+       01  RAISES-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        K-SEC SECTION.
@@ -91,28 +92,35 @@
        K-P.
            SET U TO EXCEPTION-OBJECT
            INVOKE U "WHO" RETURNING W
-           DISPLAY "CAUGHT-" W.
+           MOVE W TO W-E
+           DISPLAY "CAUGHT-" W-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
            INVOKE PB1425K "NEW" RETURNING A1
            INVOKE A1 "SETNM" USING SEVEN
            INVOKE A1 :: "ME" "WHO" RETURNING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            INVOKE FUNCTION PB1425MK (1) "WHO" RETURNING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            INVOKE PB1425MK (2) "SPEAK"
            INVOKE A1 :: "ME" :: " ME " "SPEAK"
            MOVE FUNCTION PB1425MK (3) :: "WHO" TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            RAISE A1 :: "ME"
            ADD 1 TO RAISES
-           DISPLAY "AFTER-" RAISES
+           MOVE RAISES TO RAISES-E
+           DISPLAY "AFTER-" RAISES-E
            RAISE FUNCTION PB1425MK (4)
            ADD 1 TO RAISES
-           DISPLAY "AFTER-" RAISES
+           MOVE RAISES TO RAISES-E
+           DISPLAY "AFTER-" RAISES-E
            INVOKE FUNCTION PB1425UF (5) "WHO" RETURNING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM PB1425P.
 
@@ -150,8 +158,12 @@
            SET LK-ME TO SELF.
        END METHOD ME.
        METHOD-ID. SPEAK.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  NM-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "SPOKEN-" NM.
+           MOVE NM TO NM-E
+           DISPLAY "SPOKEN-" NM-E.
        END METHOD SPEAK.
        END OBJECT.
        END CLASS PB1425K.

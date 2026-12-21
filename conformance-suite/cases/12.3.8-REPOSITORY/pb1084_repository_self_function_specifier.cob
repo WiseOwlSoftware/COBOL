@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-11, 2002-SR-12.2.7.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.8.3 SR11 - a function-specifier naming the function
       *> definition it is written in is ignored (kb/Work PB1084)

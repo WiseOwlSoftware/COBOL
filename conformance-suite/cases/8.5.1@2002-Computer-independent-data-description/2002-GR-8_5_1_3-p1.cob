@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.1.3-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.3 p1 (Computer independent data description). An
       *> output test: the program must translate and run at 2002 and
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01 WS-NAT PIC N(3) VALUE N"ABC".
        01 WS-CNT PIC 99 VALUE 0.
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-NAT TALLYING WS-CNT FOR CHARACTERS
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            IF WS-NAT(2:1) = N"B"
                DISPLAY "OK"
            ELSE

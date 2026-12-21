@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.44.3-2, 2002-GR-14.8.44.3-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5621 - an ANY LENGTH formal takes the length of its argument (§2002:13.16.2.3 GR1: "a zero-length item
       *> when the corresponding argument or returning item of the activating runtime element is a zero-length item",
@@ -47,23 +46,31 @@
        01 P  PIC 99.
        01 T  PIC 9.
        01 LN PIC 9.
+       01  LN-E PIC X.
+       01  P-E PIC Z9.
+       01  T-E PIC X.
        LINKAGE SECTION.
        01 L PIC X ANY LENGTH.
        PROCEDURE DIVISION USING L.
            MOVE FUNCTION LENGTH(L) TO LN
-           DISPLAY "  LEN=" LN
+           MOVE LN TO LN-E
+           DISPLAY "  LEN=" LN-E
            MOVE "****" TO A1 A2
            MOVE 1 TO P
            MOVE 0 TO T
            UNSTRING L DELIMITED BY ";" INTO A1 A2 WITH POINTER P TALLYING IN T
            END-UNSTRING
-           DISPLAY "  SENDER [" A1 "][" A2 "] P=" P " T=" T
+           MOVE P TO P-E
+           MOVE T TO T-E
+           DISPLAY "  SENDER [" A1 "][" A2 "] P=" P-E " T=" T-E
            MOVE "****" TO A1 A2
            MOVE 1 TO P
            MOVE 0 TO T
            UNSTRING S DELIMITED BY L OR ";" INTO A1 A2 WITH POINTER P TALLYING IN T
            END-UNSTRING
-           DISPLAY "  DELIM  [" A1 "][" A2 "] P=" P " T=" T
+           MOVE P TO P-E
+           MOVE T TO T-E
+           DISPLAY "  DELIM  [" A1 "][" A2 "] P=" P-E " T=" T-E
            GOBACK.
        END PROGRAM PB5621I.
        END PROGRAM PB5621U.

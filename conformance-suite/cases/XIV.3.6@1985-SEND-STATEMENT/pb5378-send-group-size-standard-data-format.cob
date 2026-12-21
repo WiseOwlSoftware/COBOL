@@ -2,6 +2,7 @@
       *> id: pb5378-send-group-size-standard-data-format
       *> rules: [1985-GR-XIV.3.6.4-3]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

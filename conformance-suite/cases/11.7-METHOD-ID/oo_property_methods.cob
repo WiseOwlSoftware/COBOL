@@ -3,7 +3,6 @@
 *> rules: [GR-11.7.4-1, FMT-11.7.2, DOC-A.1-121, 2002-FMT-11.6.1, 2002-GR-11.6.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOPR3.
@@ -50,9 +49,13 @@
            MOVE LK-V TO W-BAL.
        END METHOD.
        METHOD-ID. PING.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  W-BAL-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "ACCESSORS-OK " W-BAL.
+           MOVE W-BAL TO W-BAL-E
+           DISPLAY "ACCESSORS-OK " W-BAL-E.
        END METHOD PING.
        END OBJECT.
        END CLASS CACC3.

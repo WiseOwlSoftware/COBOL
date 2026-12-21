@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:13.18.2 ANY LENGTH — a FUNCTION's LINKAGE formal (SR4: a BY REFERENCE formal
       *> parameter): the user-defined function returns FUNCTION LENGTH of its ANY LENGTH argument, once
@@ -30,11 +29,14 @@
        01 A3 PIC XXX VALUE "PQR".
        01 A8 PIC X(8) VALUE "PQRSTUVW".
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ALFLENP9AL(A3).
-           DISPLAY "F3=" R.
+           MOVE R TO R-E
+           DISPLAY "F3=" R-E.
            COMPUTE R = FUNCTION ALFLENP9AL(A8).
-           DISPLAY "F8=" R.
+           MOVE R TO R-E
+           DISPLAY "F8=" R-E.
            STOP RUN.
        END PROGRAM ALFNMAINP9AL.

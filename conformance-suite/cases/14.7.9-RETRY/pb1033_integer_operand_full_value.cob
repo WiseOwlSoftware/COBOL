@@ -3,7 +3,6 @@
 *> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4, 2002-GR-14.8.16.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> AN INTEGER OPERAND IS CARRIED AT ITS FULL VALUE (kb/Work PB1033).
       *> An integer data item or literal holds up to 31 digits, and every
@@ -66,6 +65,10 @@
        01 SRC  PIC X(6)  VALUE "AB,CD,".
        01 R1   PIC X(3).
        01 NEVER PIC 9    VALUE 0.
+       01  N-E PIC X.
+       01  P-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+       01  Q-E PIC ZZZZZZZZZZZZZZZZZZZ9.
+       01  T-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RM-CHECK SECTION.
@@ -93,27 +96,33 @@
                ADD 1 TO N
                IF N = 3 EXIT PERFORM END-IF
            END-PERFORM.
-           DISPLAY "LITERAL-TIMES=" N.
+           MOVE N TO N-E
+           DISPLAY "LITERAL-TIMES=" N-E.
            MOVE 0 TO N.
            PERFORM C TIMES
                ADD 1 TO N
                IF N = 3 EXIT PERFORM END-IF
            END-PERFORM.
-           DISPLAY "ITEM-TIMES=" N.
+           MOVE N TO N-E
+           DISPLAY "ITEM-TIMES=" N-E.
            STRING "AB" DELIMITED BY SIZE INTO OUT1 WITH POINTER P
                ON OVERFLOW DISPLAY "STRING-OVERFLOW"
                NOT ON OVERFLOW DISPLAY "STRING-NO-OVERFLOW"
            END-STRING.
-           DISPLAY "OUT1=[" OUT1 "] P=" P.
+           MOVE P TO P-E
+           DISPLAY "OUT1=[" OUT1 "] P=" P-E.
            UNSTRING SRC DELIMITED BY "," INTO R1 WITH POINTER Q
                ON OVERFLOW DISPLAY "UNSTRING-OVERFLOW"
            END-UNSTRING.
-           DISPLAY "Q=" Q.
+           MOVE Q TO Q-E
+           DISPLAY "Q=" Q-E.
            MOVE 1 TO Q.
            UNSTRING SRC DELIMITED BY "," INTO R1 WITH POINTER Q
                TALLYING IN T
            END-UNSTRING.
-           DISPLAY "R1=[" R1 "] Q=" Q " T=" T.
+           MOVE Q TO Q-E
+           MOVE T TO T-E
+           DISPLAY "R1=[" R1 "] Q=" Q-E " T=" T-E.
            IF NEVER = 1
                OPEN INPUT RETRY 4294967297 TIMES F
                OPEN INPUT RETRY FOR 4294967297 SECONDS F

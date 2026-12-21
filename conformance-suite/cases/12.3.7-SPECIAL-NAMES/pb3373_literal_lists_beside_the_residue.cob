@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2, FMT-12.3.7.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is
       *> "The implementor-defined character set" (§1985:III.2 p179),
@@ -27,8 +26,8 @@
        PROGRAM-ID. P3373PS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. GENERIC-BOX.
-       OBJECT-COMPUTER. GENERIC-BOX
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS AL-REV.
        SPECIAL-NAMES.
            ALPHABET AL-REV IS "Z" "Y" "X" THRU "A"

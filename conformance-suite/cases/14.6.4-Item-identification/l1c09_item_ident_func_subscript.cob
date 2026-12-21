@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.4-2, GR-14.6.4-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.4 2) 4) — function evaluation and subscript
       *>            evaluation

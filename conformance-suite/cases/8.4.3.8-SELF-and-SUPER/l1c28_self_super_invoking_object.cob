@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.8.4-1, GR-8.4.3.8.4-3, 2002-GR-8.4.2.8.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.8.4 GR1/GR3 — SELF and SUPER reference the invoking
       *> object; SUPER resolution skips the containing class AND every
@@ -86,9 +85,13 @@
            DISPLAY "A.WHO".
        END METHOD WHO.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E.
        END METHOD BUMP.
        END OBJECT.
        END CLASS L1C28CA.

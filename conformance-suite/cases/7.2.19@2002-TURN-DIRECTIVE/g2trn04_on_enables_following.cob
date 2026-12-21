@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.19.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.19.3 GR4 - TURN ... CHECKING ON: enables checking for
       *>   the statements that follow; "if file-name-1 is specified,

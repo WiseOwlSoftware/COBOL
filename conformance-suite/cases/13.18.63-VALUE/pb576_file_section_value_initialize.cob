@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.63.4-1, GR-13.18.63.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB576 — ISO 13.18.63.4 GR2, "In the file section, VALUE clauses take effect only during the
       *> execution of an INITIALIZE statement. The initial value of the data items in the file section is
@@ -41,6 +40,7 @@
           05 R3 FLOAT-LONG VALUE 0.1.
        WORKING-STORAGE SECTION.
        01 WS-C FLOAT-LONG.
+       01  R2-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 0.1 TO WS-C
            OPEN OUTPUT OUTF
@@ -49,15 +49,19 @@
            MOVE 9.0 TO R3
            INITIALIZE R ALL TO VALUE
            IF R3 = WS-C
-               DISPLAY "L1 TOVAL R1=[" R1 "] R2=[" R2 "] R3=SAME"
+               MOVE R2 TO R2-E
+               DISPLAY "L1 TOVAL R1=[" R1 "] R2=[" R2-E "] R3=SAME"
            ELSE
-               DISPLAY "L1 TOVAL R1=[" R1 "] R2=[" R2 "] R3=NE"
+               MOVE R2 TO R2-E
+               DISPLAY "L1 TOVAL R1=[" R1 "] R2=[" R2-E "] R3=NE"
            END-IF
            INITIALIZE R
            IF R3 = WS-C
-               DISPLAY "L2 PLAIN R1=[" R1 "] R2=[" R2 "] R3=SAME"
+               MOVE R2 TO R2-E
+               DISPLAY "L2 PLAIN R1=[" R1 "] R2=[" R2-E "] R3=SAME"
            ELSE
-               DISPLAY "L2 PLAIN R1=[" R1 "] R2=[" R2 "] R3=NE"
+               MOVE R2 TO R2-E
+               DISPLAY "L2 PLAIN R1=[" R1 "] R2=[" R2-E "] R3=NE"
            END-IF
            CLOSE OUTF
            STOP RUN.

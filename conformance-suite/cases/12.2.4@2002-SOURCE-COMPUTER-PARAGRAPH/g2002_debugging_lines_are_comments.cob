@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4.3 GR5 - "If the DEBUGGING MODE clause is not
       *> specified in a source unit and the source unit is not contained
@@ -27,11 +26,12 @@
        PROGRAM-ID. G2DBG02.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  DBG-COUNT PIC 9 VALUE 0.
       D01  DBG-COUNT PIC 9 VALUE 7.
+       01  DBG-COUNT-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY "OUTER-1".
       D    DISPLAY "UPPER-D".
@@ -43,7 +43,8 @@
       D    MOVE 1 TO NO-SUCH-ITEM.
            CALL "G2DBG01I".
            DISPLAY "OUTER-2".
-           DISPLAY "DBG-COUNT=" DBG-COUNT.
+           MOVE DBG-COUNT TO DBG-COUNT-E
+           DISPLAY "DBG-COUNT=" DBG-COUNT-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2DBG01I.

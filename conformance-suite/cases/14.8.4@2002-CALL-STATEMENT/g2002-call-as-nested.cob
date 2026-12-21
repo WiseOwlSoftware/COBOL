@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR13 - "If the NESTED phrase is specified, literal-1
       *> shall be specified. Literal-1 shall be the same as the program-name

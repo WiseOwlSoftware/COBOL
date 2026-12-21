@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1116 -- a strongly-typed group whose subordinate is an
       *> object reference crosses an INVOKE. ISO 14.8.2.2: "If either the
@@ -38,10 +37,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKEG.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  TN-E1 PIC ZZ9.
        LINKAGE SECTION.
        01 LG TYPE T.
        PROCEDURE DIVISION USING LG.
-           DISPLAY "LX=" TX OF LG " N2=" TN OF LG (2)
+           MOVE TN OF LG (2) TO TN-E1
+           DISPLAY "LX=" TX OF LG " N2=" TN-E1
            IF TA OF LG = NULL
                DISPLAY "TA:NULL"
            ELSE
@@ -94,13 +96,15 @@
        01 G TYPE T.
        01 H TYPE T.
        01 O USAGE OBJECT REFERENCE P1116K.
+       01  TN-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE P1116K "NEW" RETURNING O
            MOVE "ABC" TO TX OF G
            MOVE 42 TO TN OF G (2)
            SET TA OF G TO O
            INVOKE O "TAKEG" USING G
-           DISPLAY "REF:" TX OF G " N1=" TN OF G (1)
+           MOVE TN OF G (1) TO TN-E1
+           DISPLAY "REF:" TX OF G " N1=" TN-E1
            MOVE "DEF" TO TX OF G
            INVOKE O "TAKEG" USING BY CONTENT G
            DISPLAY "CON:" TX OF G

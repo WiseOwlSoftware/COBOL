@@ -9,7 +9,10 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the confirmation pass's redraft (WRONG
       *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>TURN EC-SIZE CHECKING ON
+      *> WITH LOCATION: without it the value is fixed only when the
+      *> implementor does not save the location (§2002:15.25.2 RV1);
+      *> with it RV2 gives one space or the location string.
+       >>TURN EC-SIZE CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXLOC.
        DATA DIVISION.

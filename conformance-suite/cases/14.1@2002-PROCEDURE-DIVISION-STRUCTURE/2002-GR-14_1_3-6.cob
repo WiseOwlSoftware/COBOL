@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.1.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.3 GR6 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY
@@ -15,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

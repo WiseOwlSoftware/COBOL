@@ -25,7 +25,7 @@
        01 X5   PIC 9(5).
        01 D40  USAGE FLOAT-LONG VALUE 1.0E+40.
        01 DN   USAGE FLOAT-LONG VALUE -2.5E+40.
-01  X5-E PIC ZZZZ9.
+       01  X5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
       *> NUMVAL's 31-digit value moved to PIC 9(5): the low five digits are 78901
            MOVE FUNCTION NUMVAL("1234567890123456789012345678901") TO X5

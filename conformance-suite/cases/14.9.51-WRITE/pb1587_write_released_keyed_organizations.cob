@@ -2,8 +2,8 @@
 *> id: pb1587_write_released_keyed_organizations
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2, 2002-GR-14.8.47.3-11]
 *> accept: [2002]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1587 - the RELATIVE and INDEXED twin of
       *> pb1587_write_released_to_input_reader: a record a WRITE released

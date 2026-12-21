@@ -4,7 +4,6 @@
 *>    2002-FMT-15.76.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB64 T6 — the NUMVAL-C / TEST-NUMVAL-C LOCALE arm (ISO 15.68.3 r5, 15.68.4 r1-r3, 15.94.4; A.4.9 item
       *> 12). The CURRENT locale is the harness-pinned INVARIANT (currency U+00A4, decimal '.', grouping ',',
@@ -29,6 +28,8 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(7)V99.
        01 T PIC 9(2).
+       01  R-E PIC +9999999.99.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -40,19 +41,33 @@
        MAIN SECTION.
        MAIN-P.
            COMPUTE R = FUNCTION NUMVAL-C("1,234.56" LOCALE)
-           IF R = 1234.56 DISPLAY "CUR OK" ELSE DISPLAY "CUR BAD " R END-IF
+           IF R = 1234.56 DISPLAY "CUR OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "CUR BAD " R-E END-IF
            COMPUTE R = FUNCTION NUMVAL-C("(1,234.56)" LOCALE)
-           IF R = -1234.56 DISPLAY "PARENS OK" ELSE DISPLAY "PARENS BAD " R END-IF
+           IF R = -1234.56 DISPLAY "PARENS OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "PARENS BAD " R-E END-IF
            COMPUTE R = FUNCTION NUMVAL-C("USD 1,234.56" LOCALE US)
-           IF R = 1234.56 DISPLAY "INTCURR OK" ELSE DISPLAY "INTCURR BAD " R END-IF
+           IF R = 1234.56 DISPLAY "INTCURR OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "INTCURR BAD " R-E END-IF
            COMPUTE R = FUNCTION NUMVAL-C("usd1,234.56" LOCALE US ANYCASE)
-           IF R = 1234.56 DISPLAY "ANYCASE OK" ELSE DISPLAY "ANYCASE BAD " R END-IF
+           IF R = 1234.56 DISPLAY "ANYCASE OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "ANYCASE BAD " R-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("0 1" LOCALE) TO T
-           IF T = 3 DISPLAY "POS OK" ELSE DISPLAY "POS BAD " T END-IF
+           IF T = 3 DISPLAY "POS OK" ELSE
+           MOVE T TO T-E
+           DISPLAY "POS BAD " T-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("-1,234.56" LOCALE) TO T
-           IF T = 1 DISPLAY "NEG1 OK" ELSE DISPLAY "NEG1 BAD " T END-IF
+           IF T = 1 DISPLAY "NEG1 OK" ELSE
+           MOVE T TO T-E
+           DISPLAY "NEG1 BAD " T-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("usd1,234.56" LOCALE US) TO T
-           IF T = 1 DISPLAY "CASE OK" ELSE DISPLAY "CASE BAD " T END-IF
+           IF T = 1 DISPLAY "CASE OK" ELSE
+           MOVE T TO T-E
+           DISPLAY "CASE BAD " T-E END-IF
            COMPUTE R = FUNCTION NUMVAL-C("1.23" LOCALE XX)
            DISPLAY "MISSING DONE"
            STOP RUN.

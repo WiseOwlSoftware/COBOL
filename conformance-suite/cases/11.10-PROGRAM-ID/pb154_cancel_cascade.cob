@@ -39,7 +39,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 0.
-01  W-E PIC ZZZ9.
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO W
@@ -53,7 +53,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 0.
-01  A-E PIC ZZZ9.
+       01  A-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO A
@@ -67,7 +67,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC 9(4) VALUE 0.
-01  C-E PIC ZZZ9.
+       01  C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO C

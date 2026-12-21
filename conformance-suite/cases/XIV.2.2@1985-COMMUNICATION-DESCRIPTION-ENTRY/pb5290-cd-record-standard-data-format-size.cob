@@ -2,6 +2,7 @@
       *> id: pb5290-cd-record-standard-data-format-size
       *> rules: [1985-SR-XIV.2.2.3-5, 1985-SR-XIV.2.2.3-14]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5290. §1985:XIV.2.2.3 SR5: the record after an input CD

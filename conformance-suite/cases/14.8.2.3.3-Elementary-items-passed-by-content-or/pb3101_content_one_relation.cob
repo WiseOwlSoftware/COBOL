@@ -35,10 +35,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. MN.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 N PIC 9(4).
        PROCEDURE DIVISION USING BY REFERENCE N.
-           DISPLAY "C2 N=" N
+           MOVE N TO N-E
+           DISPLAY "C2 N=" N-E
            GOBACK.
        END METHOD MN.
        END FACTORY.
@@ -67,10 +70,13 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. N3101C.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 N PIC 9(4).
        PROCEDURE DIVISION USING N.
-           DISPLAY "C1 N=" N
+           MOVE N TO N-E
+           DISPLAY "C1 N=" N-E
            GOBACK.
        END PROGRAM N3101C.
 

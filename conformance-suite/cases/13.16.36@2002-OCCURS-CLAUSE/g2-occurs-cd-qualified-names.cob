@@ -2,6 +2,7 @@
       *> id: g2-occurs-cd-qualified-names
       *> rules: [2002-SR-13.16.36.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -69,11 +69,13 @@
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE PB988C.
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB988N".
            COMPUTE R = FUNCTION PB988F(7).
-           DISPLAY "F=" R.
+           MOVE R TO R-E
+           DISPLAY "F=" R-E.
            INVOKE PB988C "MAKE" RETURNING O.
            DISPLAY "V=" V OF O.
            CALL "PB988L".

@@ -2,6 +2,7 @@
       *> id: g2obj03_collating_relation_88_control
       *> rules: [2002-GR-12.2.5.3-11]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -46,7 +47,7 @@
        PROGRAM-ID. G2OBJ03.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE
                FOR ALPHANUMERIC IS AREV
                FOR NATIONAL IS NREV.

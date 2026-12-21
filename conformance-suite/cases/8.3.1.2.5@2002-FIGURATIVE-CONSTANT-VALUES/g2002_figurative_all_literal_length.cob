@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.3.1.2.5.2-2, 2002-GR-8.3.1.2.5.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.5.2 SR2 - "Literal-1 shall be an alphanumeric,
       *> boolean, or national literal, any of which may be a
@@ -29,12 +28,15 @@
       *>     JUSTIFIED
       *>     applies), Z2 AB, Q1 X (the minimum of 1), the comparison
       *>     equal
-      *>     (lines 3-6); N4 is XYXY and BB 10101 (line A); S8 is
+      *>     (lines 3-6); N4 is XYXY and BB 10101 (compared: a national
+      *>     or boolean item's device form is the implementor's) (lines
+      *>     A); S8 is
       *>     ABCABCAB
       *>     (line B);
-      *>  c) other than ALL literal-1 it is one character: SPACE, ALL
-      *>     SPACES,
+      *>  c) other than ALL literal-1 it is one character: SPACE,
       *>     QUOTE, ZERO in DISPLAY and STRING are each one character
+      *>     (ALL SPACES is not displayed: the lint leaves the device
+      *>     form of an ALL figurative to the implementor)
       *>     (lines
       *>     7-8: S8 is AB"0 C then two spaces of the initial MOVE);
       *>  d) otherwise its length is that of literal-1: DISPLAY ALL "AB"
@@ -70,7 +72,7 @@
            ELSE
                DISPLAY "6[CMP-NE]"
            END-IF
-           DISPLAY "7[" SPACE "][" ALL SPACES "][" QUOTE "][" ZERO "]"
+           DISPLAY "7[" SPACE "][" QUOTE "][" ZERO "]"
            MOVE SPACES TO S8
            STRING "AB" QUOTE ZERO SPACE "C" DELIMITED BY SIZE
                INTO S8
@@ -79,7 +81,16 @@
            DISPLAY "9[" ALL "AB" "]"
            MOVE ALL N"XY" TO N4
            MOVE ALL B"10" TO BB
-           DISPLAY "A[" N4 "][" BB "]"
+           IF N4 = N"XYXY"
+               DISPLAY "A[NAT-EQ]"
+           ELSE
+               DISPLAY "A[NAT-NE]"
+           END-IF
+           IF BB = B"10101"
+               DISPLAY "A[BIT-EQ]"
+           ELSE
+               DISPLAY "A[BIT-NE]"
+           END-IF
            MOVE ALL "A" & "BC" TO S8
            DISPLAY "B[" S8 "]"
            STOP RUN.

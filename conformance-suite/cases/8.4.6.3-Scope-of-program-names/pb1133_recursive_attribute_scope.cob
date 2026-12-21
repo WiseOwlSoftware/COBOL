@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.3-1, GR-11.10.4-4, GR-11.10.4-5, GR-13.5.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1133 - THE RECURSIVE ATTRIBUTE, INHERITED BY CONTAINED PROGRAMS THAT OWN WORKING-STORAGE AND
       *>   CONTAIN PROGRAMS, AND WHAT IT DOES AND DOES NOT MAKE VISIBLE.
@@ -39,9 +38,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO N
-           DISPLAY "XC " N
+           MOVE N TO N-E
+           DISPLAY "XC " N-E
            IF N < 3
                CALL "XC"
            ELSE

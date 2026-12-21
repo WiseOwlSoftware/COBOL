@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_3_2-2
       *> rules: [2002-GR-13.16.3.2-2]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.3.2 GR2 (AUTO clause). An output test: the program

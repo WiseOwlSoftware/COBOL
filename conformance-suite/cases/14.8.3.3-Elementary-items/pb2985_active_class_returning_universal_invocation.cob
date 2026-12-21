@@ -3,7 +3,6 @@
 *> rules: [GR-14.8.3.3-2, GR-14.9.23.4-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2985 - an ACTIVE-CLASS returning item delivered through a UNIVERSAL invocation (a method
       *> invoked through an object reference described with no class).

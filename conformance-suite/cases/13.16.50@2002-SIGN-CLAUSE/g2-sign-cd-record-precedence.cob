@@ -2,6 +2,7 @@
       *> id: g2-sign-cd-record-precedence
       *> rules: [2002-GR-13.16.50.3-1, 2002-GR-13.16.50.3-2, 2002-GR-13.16.50.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

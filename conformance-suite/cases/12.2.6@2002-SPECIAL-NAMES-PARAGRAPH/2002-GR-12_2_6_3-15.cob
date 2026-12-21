@@ -2,6 +2,7 @@
       *> id: 2002-GR-12_2_6_3-15
       *> rules: [2002-GR-12.2.6.3-15]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.3 GR15 (SPECIAL-NAMES paragraph). An output test:

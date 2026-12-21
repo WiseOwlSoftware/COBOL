@@ -22,8 +22,8 @@
        01 S PIC X(5) VALUE "abBcb".
        01 T PIC 9(4) VALUE 0.
        01 T2 PIC 9(4) VALUE 0.
-01  T-E PIC ZZZ9.
-01  T2-E PIC ZZZ9.
+       01  T-E PIC ZZZ9.
+       01  T2-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT FUNCTION UPPER-CASE(S) TALLYING T FOR ALL "B"

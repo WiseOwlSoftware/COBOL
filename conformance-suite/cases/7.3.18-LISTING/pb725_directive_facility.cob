@@ -4,7 +4,6 @@
 *>    2002-GR-7.2.15.2-1, 2002-FMT-7.2.16.1, 2002-GR-7.2.16.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB725P02.
@@ -31,6 +30,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-N PIC 9 VALUE 0.
+       01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
        >>IF PB725-N DEFINED
@@ -38,7 +38,8 @@
        >>ELSE
            MOVE 9 TO W-N
        >>END-IF
-           DISPLAY "N=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "N=" W-N-E
        >>EVALUATE PB725-N
        >>WHEN 3
            DISPLAY "THREE"

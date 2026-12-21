@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.2.2-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.2 p1 (State of a function, method, object, or
       *> program). An output test: the program must translate and run at
@@ -24,9 +23,13 @@
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
        END METHOD BUMP.
        END OBJECT.
        END CLASS COUNTER.

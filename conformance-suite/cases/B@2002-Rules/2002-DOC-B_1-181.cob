@@ -3,7 +3,6 @@
       *> rules: [2002-DOC-B.1-181, 2002-GR-14.8.45.3-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:B.1 item 181 (USE statement: the action taken after the
       *> USE procedure when the I-O status indicates a fatal exception

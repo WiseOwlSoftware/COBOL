@@ -3,7 +3,6 @@
 *> rules: [RV-15.4.1-1, DOC-A.1-123]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB125 — FACTORIAL's NATIVE lane past the Int128 intermediate. ISO 15.36.3 r1 admits every
       *> nonnegative integer, so 34 is a CONFORMING argument and the old EC-ARGUMENT-FUNCTION default 0 was a
@@ -18,13 +17,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION FACTORIAL(33) / FUNCTION FACTORIAL(31)
-           IF R = 1056 DISPLAY "EXACT OK" ELSE DISPLAY "EXACT BAD " R
+           IF R = 1056 DISPLAY "EXACT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "EXACT BAD " R-E
            END-IF
            COMPUTE R = FUNCTION FACTORIAL(34)
                ON SIZE ERROR DISPLAY "SIZE OK"
-               NOT ON SIZE ERROR DISPLAY "SIZE BAD " R
+               NOT ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "SIZE BAD " R-E
            END-COMPUTE
            STOP RUN.

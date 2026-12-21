@@ -27,9 +27,13 @@
        01  K2 CONSTANT AS 4.
        77  S PIC 9 VALUE K.
        77  L PIC 9.
+       01  L-E PIC X.
+       01  S-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION LENGTH(D) TO L.
-           DISPLAY L " " R " " E " " S " " K2.
+           MOVE L TO L-E
+           MOVE S TO S-E
+           DISPLAY L-E " " R " " E " " S-E " " K2.
            IF C-SET DISPLAY "SET" END-IF.
            STOP RUN.

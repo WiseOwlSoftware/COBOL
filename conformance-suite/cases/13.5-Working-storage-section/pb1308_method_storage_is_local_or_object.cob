@@ -3,7 +3,6 @@
 *> rules: [SR-13.5.3-1, 2002-SR-13.4.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1308, decision R62 - what a method DOES have, now that its WORKING-STORAGE is illegal at every edition.
       *> ISO §2023:13.5.3 SR1: the working-storage section "may be specified only in a factory definition or an instance
@@ -50,11 +49,15 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 LOC-CTR PIC 9(2) VALUE 0.
+       01  OBJ-CTR-E PIC Z9.
+       01  LOC-CTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO OBJ-CTR.
            ADD 1 TO LOC-CTR.
-           DISPLAY "OBJ=" OBJ-CTR " LOC=" LOC-CTR.
+           MOVE OBJ-CTR TO OBJ-CTR-E
+           MOVE LOC-CTR TO LOC-CTR-E
+           DISPLAY "OBJ=" OBJ-CTR-E " LOC=" LOC-CTR-E.
        END METHOD TICK.
        END OBJECT.
        END CLASS PB1308PC.

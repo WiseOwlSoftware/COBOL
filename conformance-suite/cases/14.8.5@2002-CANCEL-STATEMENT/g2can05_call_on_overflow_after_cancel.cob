@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.5.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.5.3 GR6 - "A logical relationship to a canceled
       *> program is established only by execution of a subsequent CALL

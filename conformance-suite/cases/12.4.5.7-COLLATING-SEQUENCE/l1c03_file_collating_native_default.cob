@@ -2,8 +2,8 @@
       *> id: l1c03_file_collating_native_default
       *> rules: [GR-12.4.5.7.4-4, 2002-GR-12.3.4.6.3-4]
       *> accept: [2002]
+      *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.7.4 GR4 - with no alphabet-name-1 in the file
       *> control entry, alphanumeric keys collate in the NATIVE sequence
@@ -52,7 +52,7 @@
        PROGRAM-ID. L1C03E.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. L1C03BOX
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REV.
        SPECIAL-NAMES.
            ALPHABET REV IS "ZYXWVUTSRQPONMLKJIHGFEDCBA".

@@ -2,6 +2,7 @@
       *> id: g2-pic38-cd-editing
       *> rules: [2002-GR-13.16.38.4-1, 2002-GR-13.16.38.4-2, 2002-GR-13.16.38.4-3, 2002-GR-13.16.38.4-4, 2002-GR-13.16.38.4-6, 2002-GR-13.16.38.4-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

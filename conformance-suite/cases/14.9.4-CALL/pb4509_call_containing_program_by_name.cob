@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.4.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4509 - CALL Format 2 with the bracket omitted:
       *> "CALL program-prototype-name-1", spelled like identifier-1.

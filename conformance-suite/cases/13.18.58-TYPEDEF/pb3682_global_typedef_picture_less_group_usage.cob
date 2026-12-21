@@ -18,7 +18,7 @@
           05 B.
        01 W TYPE TG.
        01 N PIC 9(2).
-01  N-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO A OF W
            MOVE 4 TO B OF W
@@ -33,7 +33,7 @@
            WORKING-STORAGE SECTION.
            01 X TYPE TG.
            01 M PIC 9(2).
-01  M-E PIC Z9.
+           01  M-E PIC Z9.
            PROCEDURE DIVISION.
                MOVE 5 TO A OF X
                MOVE 6 TO B OF X

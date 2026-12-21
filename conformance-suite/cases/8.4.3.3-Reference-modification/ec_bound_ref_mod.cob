@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.3.4-4, GR-8.4.3.3.4-5, 2002-GR-8.4.2.3.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-BOUND-REF-MOD (ISO §2023:8.4.3.3.4, spec :7089; Table 13 Fatal): a reference
       *> modification whose leftmost-position or length is out of range — here

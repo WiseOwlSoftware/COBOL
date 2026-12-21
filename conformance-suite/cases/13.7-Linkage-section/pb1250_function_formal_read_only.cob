@@ -3,7 +3,6 @@
 *> rules: [SR-13.7.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving
       *>   operand." (cite.py --check 13.7.3 "A formal parameter of a function shall not be
@@ -42,9 +41,13 @@
        01  N       PIC 9(4) VALUE 10.
        01  G       PIC XX VALUE "AB".
        01  R       PIC 9(5).
+       01  R-E PIC ZZZZ9.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE R = FUNCTION LKDB5 (N G).
-           DISPLAY R " " N " " G.
+           MOVE R TO R-E
+           MOVE N TO N-E
+           DISPLAY R-E " " N-E " " G.
            STOP RUN.
        END PROGRAM PB1250A.

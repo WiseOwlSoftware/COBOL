@@ -43,6 +43,9 @@
           88 SUM-FULL VALUE K-EXPR.
        01 W-I     PIC 9.
        01 W-FRAC  PIC 9V99.
+       01  W-SUM-E PIC ZZ9.
+       01  T-ENT-E1 PIC X.
+       01  W-FRAC-E PIC Z9.99.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "K-MAX=" K-MAX.
@@ -58,11 +61,14 @@
                MOVE W-I TO T-ENT(W-I)
                ADD T-ENT(W-I) TO W-SUM
            END-PERFORM.
-           DISPLAY "SUM=" W-SUM.
-           DISPLAY "LAST=" T-ENT(K-MAX).
+           MOVE W-SUM TO W-SUM-E
+           DISPLAY "SUM=" W-SUM-E.
+           MOVE T-ENT (K-MAX) TO T-ENT-E1
+           DISPLAY "LAST=" T-ENT-E1.
            MOVE K-EXPR TO W-SUM.
            IF SUM-FULL DISPLAY "88-HIT" END-IF.
            IF W-SUM > K-MAX DISPLAY "REL-GT" END-IF.
            COMPUTE W-FRAC = K-FRAC * 8.
-           DISPLAY "FCOMP=" W-FRAC.
+           MOVE W-FRAC TO W-FRAC-E
+           DISPLAY "FCOMP=" W-FRAC-E.
            STOP RUN.

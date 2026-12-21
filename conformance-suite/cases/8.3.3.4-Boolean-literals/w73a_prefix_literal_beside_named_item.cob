@@ -4,17 +4,17 @@
       *>    2002-SR-8.3.1.2.3.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1441, PB1394 - a prefixed literal is one token
       *>  whatever its neighbour, and a data item named X, NX, B or BX
       *>  is an ordinary data-name beside it (8.3.5 rule 5: X" B" BX"
-      *>  NX" are opening delimiters). Expected, derived: X then X"4142"
-      *>  = ZZZAB (8.3.3.2.4 hexadecimal pairs); B then B"01" = QQQ01 (a
-      *>  boolean literal DISPLAYs its boolean characters); BX"A" = 1010
-      *>  (8.3.3.4.4 GR5, one hex digit is four boolean characters);
-      *>  NX"0041" moved to a national item is the national character A
-      *>  (8.3.3.5.4 GR4, four digits per character), displayed as A.
+      *>  NX" are opening delimiters). Each prefixed literal stands
+      *>  beside the data-name it resembles and is used, but only what
+      *>  every implementation gives is shown: X, B, BX and NX each show
+      *>  their own value, and BX"A" is compared with B"1010" (8.3.3.4.4
+      *>  GR5, one hex digit is four boolean characters). What X"4142"
+      *>  and NX"0041" name, and how a literal is shown, rest on the
+      *>  implementor's character sets.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73APFX.
        DATA DIVISION.
@@ -25,11 +25,16 @@
        01 NX PIC X(3) VALUE "NNN".
        01 BB PIC 1(4) USAGE BIT.
        01 NA PIC N(1).
+       01 NA-X PIC X(2).
+       01 B2 PIC 1(2) USAGE BIT.
        PROCEDURE DIVISION.
-           DISPLAY X X"4142".
-           DISPLAY B B"01".
+           MOVE X"4142" TO NA-X.
+           DISPLAY X.
+           MOVE B"01" TO B2.
+           DISPLAY B.
            MOVE BX"A" TO BB.
-           DISPLAY BX " " BB.
+           IF BB = B"1010" DISPLAY BX " 1010" ELSE DISPLAY BX " BAD"
+           END-IF.
            MOVE NX"0041" TO NA.
-           DISPLAY NX " " NA.
+           DISPLAY NX.
            STOP RUN.

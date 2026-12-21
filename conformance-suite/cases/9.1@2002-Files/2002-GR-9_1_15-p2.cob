@@ -19,6 +19,9 @@
       *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
       *> 2002-DOC-B.3-28); by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> UNLOCK after the first READ: a file connector's maximum of
+      *> record locks is the implementor's and need be only one
+      *> (§2002:12.3.4.8.3 GR7), so the test never holds two at once.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCKMR.
        ENVIRONMENT DIVISION.
@@ -51,6 +54,7 @@
            OPEN I-O FA
            READ FA NEXT RECORD
            DISPLAY FA-REC
+           UNLOCK FA
            READ FA NEXT RECORD
            DISPLAY FA-REC
            UNLOCK FA

@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the
       *> binary64 range is ONE condition whether it is the whole
@@ -24,6 +23,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R   PIC S9(9) VALUE 7.
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SZ SECTION.
@@ -35,21 +35,31 @@
        MAIN SECTION.
        MAIN-P.
            COMPUTE R = FUNCTION EXP10 (400)
-               ON SIZE ERROR DISPLAY "ALONE OVF SIZE ERROR R=" R
+               ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "ALONE OVF SIZE ERROR R=" R-E
            END-COMPUTE
            COMPUTE R = 0 + FUNCTION EXP10 (400)
-               ON SIZE ERROR DISPLAY "BESIDE OVF SIZE ERROR R=" R
+               ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "BESIDE OVF SIZE ERROR R=" R-E
            END-COMPUTE
            COMPUTE R = FUNCTION EXP10 (-400)
-               ON SIZE ERROR DISPLAY "ALONE UNF SIZE ERROR R=" R
+               ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "ALONE UNF SIZE ERROR R=" R-E
            END-COMPUTE
            COMPUTE R = 0 + FUNCTION EXP10 (-400)
-               ON SIZE ERROR DISPLAY "BESIDE UNF SIZE ERROR R=" R
+               ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "BESIDE UNF SIZE ERROR R=" R-E
            END-COMPUTE
            DISPLAY "NO PHRASE ALONE"
            COMPUTE R = FUNCTION EXP10 (400)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            DISPLAY "NO PHRASE BESIDE"
            COMPUTE R = 0 + FUNCTION EXP10 (400)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            STOP RUN.

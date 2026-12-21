@@ -2,8 +2,8 @@
       *> id: g2002-cd-typedef-no-storage
       *> rules: [2002-GR-13.16.56.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.56.3 GR2 - "A type declaration has no storage
       *>   associated with it." The type declaration TC is written

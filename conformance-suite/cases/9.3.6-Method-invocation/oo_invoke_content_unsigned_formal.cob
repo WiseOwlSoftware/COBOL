@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.6-L2.3, GR-14.8.2.3.3-L2.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.8.2.3.3 rule 2a: "If the formal parameter is numeric, the conformance rules are the same as
       *> for a COMPUTE statement with the argument as the sending operand and the corresponding formal
@@ -50,6 +49,8 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-U-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LK-U PIC 9(4) COMP.
        PROCEDURE DIVISION USING LK-U.
@@ -57,7 +58,8 @@
            IF LK-U = 7
                DISPLAY "SEVEN"
            ELSE
-               DISPLAY "BAD=" LK-U
+               MOVE LK-U TO LK-U-E
+               DISPLAY "BAD=" LK-U-E
            END-IF.
        END METHOD TAKE.
        END OBJECT.

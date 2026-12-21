@@ -4,7 +4,6 @@
       *>     2002-SR-7.1.3.2-5, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> No WITH DEBUGGING MODE. §2002:6.2.3: the program-text area of
       *> a line whose indicator area holds a debugging indicator holds
@@ -34,8 +33,8 @@
        PROGRAM-ID. G2RPL01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 AAA PIC X(3) VALUE "OLD".

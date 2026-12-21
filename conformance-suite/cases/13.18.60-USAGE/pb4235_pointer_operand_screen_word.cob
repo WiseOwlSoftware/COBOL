@@ -3,7 +3,6 @@
 *> rules: [FMT-13.18.60.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 with §2023:8.10 and §2023:8.3.2.1 SR3 — a TO-less pointer operand spelled with a
       *> SCREEN attribute word is the operand in a data description entry. kb/Work PB4235.
@@ -95,9 +94,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BELL.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-X-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "CALLED " L-X
+           MOVE L-X TO L-X-E
+           DISPLAY "CALLED " L-X-E
            GOBACK.
        END PROGRAM BELL.

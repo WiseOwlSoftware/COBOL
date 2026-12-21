@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.6.3-p8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.6.3 p8 (Scope and life cycle of data). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
@@ -44,13 +43,16 @@
        01 A USAGE OBJECT REFERENCE CTR.
        01 B USAGE OBJECT REFERENCE CTR.
        01 V PIC 9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
            INVOKE CTR "New" RETURNING A
            INVOKE CTR "New" RETURNING B
            INVOKE A "BUMP" RETURNING V
            INVOKE A "BUMP" RETURNING V
-           DISPLAY V
+           MOVE V TO V-E
+           DISPLAY V-E
            INVOKE B "BUMP" RETURNING V
-           DISPLAY V
+           MOVE V TO V-E
+           DISPLAY V-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -26,8 +26,8 @@
        01 S2   PIC 9V9 VALUE 2.5.
        01 T    PIC 9(4).
        01 CNT  PIC 9 VALUE 0.
-01  T-E PIC ZZZ9.
-01  CNT-E PIC X.
+       01  T-E PIC ZZZ9.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(I2 + 1))

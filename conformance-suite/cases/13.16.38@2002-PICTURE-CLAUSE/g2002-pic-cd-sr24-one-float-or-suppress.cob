@@ -2,8 +2,8 @@
       *> id: g2002-pic-cd-sr24-one-float-or-suppress
       *> rules: [2002-SR-13.16.38.2-24]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.38.2 SR24 - no more than one of: a string of two
       *> or more '+', of two or more '-', of two or more currency

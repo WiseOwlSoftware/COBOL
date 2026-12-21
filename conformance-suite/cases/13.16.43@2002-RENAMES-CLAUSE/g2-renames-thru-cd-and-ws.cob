@@ -2,6 +2,7 @@
       *> id: g2-renames-thru-cd-and-ws
       *> rules: [2002-SR-13.16.43.2-1, 2002-SR-13.16.43.2-2, 2002-SR-13.16.43.2-4, 2002-SR-13.16.43.2-10, 2002-GR-13.16.43.3-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

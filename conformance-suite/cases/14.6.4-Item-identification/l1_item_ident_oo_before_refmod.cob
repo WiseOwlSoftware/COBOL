@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.4-3, GR-14.6.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.6.4 3) 5) — inline method invocation and object property evaluation precede reference modification (7)
       *> RULE (§2023:14.6.4, cite.py OK 3) and 5)): "The item identification
@@ -79,14 +78,17 @@
        WORKING-STORAGE SECTION.
        01 L1IID-K PIC 9 EXTERNAL.
        01 X PIC X(4).
+       01  L1IID-K-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO L1IID-K.
            MOVE L1IIDCLS :: "GETV" (FUNCTION L1IIDCTR : 1) TO X.
-           DISPLAY "METHOD X=" X "|K=" L1IID-K.
+           MOVE L1IID-K TO L1IID-K-E
+           DISPLAY "METHOD X=" X "|K=" L1IID-K-E.
            MOVE 0 TO L1IID-K.
            MOVE PV OF L1IIDCLS (FUNCTION L1IIDCTR : 1) TO X.
-           DISPLAY "PROPERTY X=" X "|K=" L1IID-K.
+           MOVE L1IID-K TO L1IID-K-E
+           DISPLAY "PROPERTY X=" X "|K=" L1IID-K-E.
            STOP RUN.
        END PROGRAM L1IIDMN.
        IDENTIFICATION DIVISION.

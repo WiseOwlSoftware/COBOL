@@ -2,9 +2,15 @@
       *> id: 2002-GR-A_1_2_3-31
       *> rules: [2002-GR-A.1.2.3-31]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals whose symbolic names "shall
+      *>   have been previously defined to the message control system
+      *>   (MCS)" (§2002:A.1.2.3 GR4), which the implementor defines, so
+      *>   its output depends on what the MCS holds.
       *> §2002:A.1.2.3 GR31 - for an input-output CD without INITIAL
       *> "the program shall specify the symbolic name of the source or
       *> destination in data-name-3 prior to the execution of the

@@ -53,6 +53,7 @@
        01 N4 PIC 9(4) VALUE 0.
        01 O USAGE OBJECT REFERENCE PB1137K.
        01 U USAGE OBJECT REFERENCE.
+       01  N4-E PIC ZZZ9.
        REPORT SECTION.
        RD RPT.
        01 DL TYPE DETAIL LINE PLUS 1.
@@ -79,7 +80,8 @@
            INITIATE RPT.
            INVOKE O "TAKEPC" USING PAGE-COUNTER.
            MOVE PAGE-COUNTER TO N4.
-           DISPLAY "PC=" N4.
+           MOVE N4 TO N4-E
+           DISPLAY "PC=" N4-E.
            TERMINATE RPT.
            CLOSE RPTF.
            STOP RUN.
@@ -107,22 +109,32 @@
        END METHOD ECHOP.
        METHOD-ID. TAKE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-E PIC ZZZZ9.
        LINKAGE SECTION.
        01 LK PIC 9(5).
        PROCEDURE DIVISION USING LK.
-           DISPLAY "PROP LK=" LK.
+           MOVE LK TO LK-E
+           DISPLAY "PROP LK=" LK-E.
            MOVE 7 TO LK.
        END METHOD TAKE.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  BAL-E PIC ZZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "PROP BAL=" BAL.
+           MOVE BAL TO BAL-E
+           DISPLAY "PROP BAL=" BAL-E.
        END METHOD SHOW.
        METHOD-ID. TAKEN.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LN-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LN PIC 9(4).
        PROCEDURE DIVISION USING LN.
-           DISPLAY "KONST LN=" LN.
+           MOVE LN TO LN-E
+           DISPLAY "KONST LN=" LN-E.
        END METHOD TAKEN.
        METHOD-ID. TAKEX.
        DATA DIVISION.
@@ -153,10 +165,13 @@
        END METHOD GOSELF.
        METHOD-ID. TAKEPC.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LPC-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LPC PIC 9(4).
        PROCEDURE DIVISION USING LPC.
-           DISPLAY "PC LPC=" LPC.
+           MOVE LPC TO LPC-E
+           DISPLAY "PC LPC=" LPC-E.
            MOVE 5 TO LPC.
        END METHOD TAKEPC.
        END OBJECT.

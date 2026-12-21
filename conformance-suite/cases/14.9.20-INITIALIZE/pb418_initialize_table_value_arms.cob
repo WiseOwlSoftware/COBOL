@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB418TV.
@@ -48,40 +47,65 @@
        01 G2.
            05 R2 OCCURS 2.
                10 M2 PIC 9 OCCURS 3 VALUES ARE 1 2 3 4 5 6 FROM (1 1) TO (2 3).
+       01  N1-E PIC Z9.
+       01  M2-E1 PIC X.
+       01  M2-E2 PIC X.
+       01  M2-E3 PIC X.
+       01  M2-E4 PIC X.
+       01  M2-E5 PIC X.
+       01  M2-E6 PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "0[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "0[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "]"
 
            PERFORM SCRAMBLE-1
            INITIALIZE G1 ALL TO VALUE
-           DISPLAY "1[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "|" C1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "1[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "|" C1 "]"
 
            PERFORM SCRAMBLE-1
            INITIALIZE G1 ALL TO VALUE THEN TO DEFAULT
-           DISPLAY "2[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "|" C1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "2[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "|" C1 "]"
 
            PERFORM SCRAMBLE-1
            INITIALIZE G1 REPLACING ALPHANUMERIC DATA BY "XY"
-           DISPLAY "3[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "|" C1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "3[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "|" C1 "]"
 
            PERFORM SCRAMBLE-1
            INITIALIZE G1 ALL TO VALUE REPLACING ALPHANUMERIC DATA BY "XY"
-           DISPLAY "4[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "|" C1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "4[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "|" C1 "]"
 
            PERFORM SCRAMBLE-1
            INITIALIZE G1 ALL TO VALUE REPLACING ALPHANUMERIC DATA BY "XY"
                THEN TO DEFAULT
-           DISPLAY "5[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1 "|" C1 "]"
+           MOVE N1 TO N1-E
+           DISPLAY "5[" T1(1) "|" T1(2) "|" T1(3) "|" T1(4) "|" N1-E "|" C1 "]"
 
            PERFORM SCRAMBLE-2
            INITIALIZE G2 ALL TO VALUE
-           DISPLAY "6[" M2(1 1) M2(1 2) M2(1 3) "|"
-                        M2(2 1) M2(2 2) M2(2 3) "]"
+           MOVE M2 (1 1) TO M2-E1
+           MOVE M2 (1 2) TO M2-E2
+           MOVE M2 (1 3) TO M2-E3
+           MOVE M2 (2 1) TO M2-E4
+           MOVE M2 (2 2) TO M2-E5
+           MOVE M2 (2 3) TO M2-E6
+           DISPLAY "6[" M2-E1 M2-E2 M2-E3 "|"
+                        M2-E4 M2-E5 M2-E6 "]"
 
            PERFORM SCRAMBLE-2
            INITIALIZE G2
-           DISPLAY "7[" M2(1 1) M2(1 2) M2(1 3) "|"
-                        M2(2 1) M2(2 2) M2(2 3) "]"
+           MOVE M2 (1 1) TO M2-E1
+           MOVE M2 (1 2) TO M2-E2
+           MOVE M2 (1 3) TO M2-E3
+           MOVE M2 (2 1) TO M2-E4
+           MOVE M2 (2 2) TO M2-E5
+           MOVE M2 (2 3) TO M2-E6
+           DISPLAY "7[" M2-E1 M2-E2 M2-E3 "|"
+                        M2-E4 M2-E5 M2-E6 "]"
            STOP RUN.
        SCRAMBLE-1.
            MOVE "ZZ" TO T1(1) T1(2) T1(3) T1(4)

@@ -3,7 +3,6 @@
 *> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB989 - a REPOSITORY function entry activates the function whose EXTERNALIZED name it carries, and a
       *> function DEFINITION that merely shares the entry's WORD (and follows the caller) is not that function.
@@ -49,12 +48,15 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 7.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION PB989W(WS-N).
-           DISPLAY "W=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "W=" WS-R-E.
            COMPUTE WS-R = FUNCTION PB989V(WS-N).
-           DISPLAY "V=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "V=" WS-R-E.
            STOP RUN.
        END PROGRAM PB989M1.
        IDENTIFICATION DIVISION.

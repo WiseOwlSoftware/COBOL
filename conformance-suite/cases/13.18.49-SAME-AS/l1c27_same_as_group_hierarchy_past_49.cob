@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.49.4-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.49.4 GR2 — SAME AS a group: names, hierarchy, levels
       *> > 49

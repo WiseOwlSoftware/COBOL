@@ -4,7 +4,6 @@
       *>    GR-14.6.13.1.3-6, 2002-GR-7.2.17.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1119 - >>PROPAGATE ON makes an unhandled FATAL
       *> exception condition propagate to the activating element.

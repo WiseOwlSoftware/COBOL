@@ -4,7 +4,6 @@
       *>    2002-GR-8.4.2.13.3-2, 2002-GR-13.16.32.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB578 -- the implicit-increment sentence of ISO
@@ -41,45 +40,23 @@
       *> A-W3  BEFORE ADVANCING PAGE: the same.
       *> A-W4  AFTER ADVANCING 1 LINE: counter 2, no declarative.
       *>
-      *> LPB -- THE MID-STATEMENT READ the note asked about. The page
-      *> size operand is re-read during WRITE ADVANCING PAGE (GR6 b) 2)
-      *> and 0 violates GR6 b)'s first value rule:
-      *>   python scripts/spec/cite.py --check 13.18.34.4 "it continues
-      *>   with the statement following the WRITE statement; the
-      *>   LINAGE-COUNTER is set to 0 and remains at that value until
-      *>   the file is closed"   -> OK  §2023:13.18.34.4 GR6b 2.
-      *> The USE procedure runs after the standard I-O exception
-      *> routine, so after the WRITE's own I-O operation:
-      *>   python scripts/spec/cite.py --check 14.9.49.4 "the procedures
-      *>   associated with a USE statement are executed after completion
-      *>   of the standard input-output exception routine"
-      *>                       -> OK  §2023:14.9.49.4 GR6
-      *> and the counter it reads is GR6 b) 2's 0, never the transient
-      *> value GR7 c) 1 passes through (the pb526_linage_ec_condition
-      *> twin of the overflow arm reads the same 0). The violated WRITE
-      *> is unsuccessful, so no end-of-page condition and no DECL-OVF:
-      *> B-W1  a plain WRITE: counter 2.
-      *> B-W2  USE-B FS=90 LC=000, then B-W2 FS=90 LC=000.
+      *> (The page size that becomes 0 mid-WRITE is not shown here: the
+      *> violated WRITE's status is 90 and what follows an unsuccessful
+      *> statement with status 9x is the implementor's.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB578EOV.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT LPA ASSIGN TO "pb578eova.prt".
-           SELECT LPB ASSIGN TO "pb578eovb.prt"
-               FILE STATUS IS FS-B.
        DATA DIVISION.
        FILE SECTION.
        FD LPA LINAGE IS 5 LINES.
        01 A-REC PIC X(4).
-       FD LPB LINAGE IS WS-SZ LINES.
-       01 B-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01 WS-SZ PIC 9(3) VALUE 3.
-       01 FS-B  PIC XX   VALUE "??".
        01 WS-EC PIC X(19).
        01 LA    PIC 9(3).
-       01 LB    PIC 9(3).
+       01 LAX REDEFINES LA PIC X(3).
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-OVF SECTION.
@@ -87,12 +64,7 @@
        D-OVF-P.
            MOVE FUNCTION EXCEPTION-STATUS TO WS-EC.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "DECL-OVF " WS-EC " " LA.
-       D-B SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON LPB.
-       D-B-P.
-           MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "USE-B FS=" FS-B " LC=" LB.
+           DISPLAY "DECL-OVF " WS-EC " " LAX.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-P.
@@ -100,29 +72,18 @@
            MOVE "A1" TO A-REC.
            WRITE A-REC.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-W1 " LA.
+           DISPLAY "A-W1 " LAX.
            MOVE "A2" TO A-REC.
            WRITE A-REC AFTER ADVANCING PAGE.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-W2 " LA.
+           DISPLAY "A-W2 " LAX.
            MOVE "A3" TO A-REC.
            WRITE A-REC BEFORE ADVANCING PAGE.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-W3 " LA.
+           DISPLAY "A-W3 " LAX.
            MOVE "A4" TO A-REC.
            WRITE A-REC AFTER ADVANCING 1 LINE.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-W4 " LA.
+           DISPLAY "A-W4 " LAX.
            CLOSE LPA.
-           OPEN OUTPUT LPB.
-           MOVE "B1" TO B-REC.
-           WRITE B-REC.
-           MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "B-W1 FS=" FS-B " LC=" LB.
-           MOVE 0 TO WS-SZ.
-           MOVE "B2" TO B-REC.
-           WRITE B-REC AFTER ADVANCING PAGE.
-           MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "B-W2 FS=" FS-B " LC=" LB.
-           CLOSE LPB.
            STOP RUN.

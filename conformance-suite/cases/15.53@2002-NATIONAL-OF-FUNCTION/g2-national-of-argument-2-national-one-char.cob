@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.53.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.53.2 AR2 - "Argument-2 shall be of category national and
       *> shall be one character in length." Each leg writes a LEGAL
@@ -17,6 +16,8 @@
       *> argument-2 equals the one-argument result (SAME=T, XY=T). Its
       *> length is one national position per character (§2002:15.53.3 RV4):
       *> "ABCDEFG" -> LEN=07. MOVE to PIC N(4) pads with a national space.
+      *> Each national result is compared, not shown: how a national item
+      *> appears on the device is the implementor's.
       *> A leg fails if a legal argument-2 is refused (COBOL1546 misfiring),
       *> if argument-2 replaces a character that has a correspondent, or if
       *> the returned length is not the character count.
@@ -30,17 +31,21 @@
        01  NN      PIC N(3) VALUE N"*#@".
        01  N4      PIC N(4).
        01  L       PIC 99.
+       01  LX REDEFINES L PIC XX.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION NATIONAL-OF(AN SUBC) TO N4
-           DISPLAY "ITEM=[" N4 "]"
+           IF N4 = N"xY1-" DISPLAY "ITEM=T" ELSE DISPLAY "ITEM=F"
+           END-IF
            MOVE FUNCTION NATIONAL-OF(AL N"#") TO N4
-           DISPLAY "LIT=[" N4 "]"
+           IF N4 = N"ABC " DISPLAY "LIT=T" ELSE DISPLAY "LIT=F"
+           END-IF
            MOVE FUNCTION NATIONAL-OF(AN NN(2:1)) TO N4
-           DISPLAY "REFMOD=[" N4 "]"
+           IF N4 = N"xY1-" DISPLAY "REFMOD=T" ELSE DISPLAY "REFMOD=F"
+           END-IF
            MOVE FUNCTION LENGTH(FUNCTION NATIONAL-OF("ABCDEFG" N"#"))
              TO L
-           DISPLAY "LEN=" L
+           DISPLAY "LEN=" LX
            IF FUNCTION NATIONAL-OF(AN SUBC) = FUNCTION NATIONAL-OF(AN)
                DISPLAY "SAME=T"
            ELSE

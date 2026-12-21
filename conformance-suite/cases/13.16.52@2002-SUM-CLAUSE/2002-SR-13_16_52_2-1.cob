@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.52.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.52.2 SR1 (SUM clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -24,6 +23,7 @@
        01  A-IN PIC 9(4) VALUE 0.
        01  B-IN PIC 9(4) VALUE 0.
        01  W-OUT PIC 9(4) VALUE 0.
+       01  W-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -38,7 +38,8 @@
            USE BEFORE REPORTING FOOT.
        SHOW-TOT-P.
            MOVE TOT TO W-OUT
-           DISPLAY W-OUT.
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-P.

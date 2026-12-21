@@ -20,6 +20,10 @@
       *> item 10) (WiseOwl COBOL's determination: docs/CONFORMANCE.md
       *> row 2002-DOC-B.3-10); by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> BYTE-LENGTH: a RECORD clause and its DEPENDING ON item count
+      *> bytes (§2002:13.16.41.3 GR3), and the bytes per character are
+      *> the implementor's (§2002:B.1 item 173), so the lengths are
+      *> taken in bytes and turned into characters for the DISPLAY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECDELIM.
        ENVIRONMENT DIVISION.
@@ -30,21 +34,22 @@
        DATA DIVISION.
        FILE SECTION.
        FD  F
-           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+           RECORD IS VARYING IN SIZE FROM 1 CHARACTERS
                DEPENDING ON WS-LEN.
        01  F-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
+       01  WS-CH  PIC 99.
        01  WS-LEN-E PIC Z9.
        01  WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F
            MOVE "ABC" TO F-REC
-           MOVE 3 TO WS-LEN
+           MOVE FUNCTION BYTE-LENGTH (F-REC (1:3)) TO WS-LEN
            WRITE F-REC
            MOVE "HELLOWORLD" TO F-REC
-           MOVE 10 TO WS-LEN
+           MOVE FUNCTION BYTE-LENGTH (F-REC (1:10)) TO WS-LEN
            WRITE F-REC
            CLOSE F
            OPEN INPUT F
@@ -53,8 +58,10 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       MOVE WS-LEN TO WS-LEN-E
-                       DISPLAY WS-LEN-E " " F-REC(1:WS-LEN)
+                       COMPUTE WS-CH =
+                           WS-LEN / FUNCTION BYTE-LENGTH (F-REC (1:1))
+                       MOVE WS-CH TO WS-LEN-E
+                       DISPLAY WS-LEN-E " " F-REC(1:WS-CH)
                END-READ
            END-PERFORM
            CLOSE F

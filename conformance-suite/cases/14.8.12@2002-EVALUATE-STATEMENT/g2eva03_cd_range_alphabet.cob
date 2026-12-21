@@ -2,8 +2,8 @@
       *> id: g2eva03_cd_range_alphabet
       *> rules: [2002-SR-14.8.12.2-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.12.2 SR3 - "Alphabet-name-1 may be specified only
       *> when the literals or identifiers specified in the THROUGH

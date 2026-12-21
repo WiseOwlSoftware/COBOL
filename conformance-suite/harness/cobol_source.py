@@ -183,11 +183,6 @@ def defined_names(tokens: list[Token]) -> set[str]:
 
 # ── run-time expectations ────────────────────────────────────────────────────────────────────────────────────────────
 
-#: The intrinsic functions that report the last exception status (ISO 15.28-15.33).
-EXCEPTION_FUNCTIONS = frozenset({"EXCEPTION-FILE", "EXCEPTION-FILE-N", "EXCEPTION-LOCATION", "EXCEPTION-LOCATION-N",
-                                 "EXCEPTION-STATEMENT", "EXCEPTION-STATUS"})
-
-
 def observes_exception(tokens: list[Token]) -> Token | None:
     """The first token at which the program observes an exception condition (a TURN directive, an exception-name or an
     exception function), or None. §3.2: run-time violations are judged only where a program can observe them, from
@@ -666,8 +661,12 @@ class _Tree:
         self.sign_position: list[str | None] = [None] * n
         self.is_global = [False] * n
         self.synchronized = [False] * n
+        self.typed_group = [False] * n
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
+            # A bit or national group, or a group within one (§2002:13.14.3 GR1, GR2 imply the GROUP-USAGE of its
+            # container), "is treated as though it were an elementary data item" (§2002:13.16.27.3 GR1b, GR2b).
+            self.typed_group[i] = bool(self.kids[i]) and (e.group_usage is not None or (p is not None and self.typed_group[p]))
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
             self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
@@ -1182,8 +1181,10 @@ class _StorageFlow:
         return out
 
     def is_group(self, op: _Operand) -> bool:
-        """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)?"""
-        return any(self.tree.is_group(i) or (self.tree.entries[i].level == 66 and len(self.tree.renamed_span(i) or []) > 1)
+        """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)? A bit
+        or national group is not one here: a statement treats it as an elementary item of its class (§2002:13.16.27.3
+        GR1b, GR2b), so a MOVE to or from it converts, and its items sit where the standard places them."""
+        return any((self.tree.is_group(i) and not self.tree.typed_group[i]) or (self.tree.entries[i].level == 66 and len(self.tree.renamed_span(i) or []) > 1)
                    for i in self._named(op))
 
     def value_read(self, op: _Operand) -> tuple[int, str] | None:
@@ -1807,9 +1808,9 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     (`_INVERSE`; the pair cancels, and what the inner one's argument reads is judged by itself); a comparing function of
     one argument (`_single_argument`), or of arguments whose values are equal (`_equal_values`: a tie returns the
     leftmost, §1989:A.2.32.4 RV3); and a comparing function whose arguments are all numeric, a numeric function's result
-    among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is a
-    literal of listed characters (ORD, and the comparing functions of literals only) or a literal integer place among
-    the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
+    among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is
+    known and of listed characters, each argument a literal or a data-name `_constant_values` holds (ORD, and the
+    comparing functions), or a literal integer place among the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
     (`_constant_values`), so any other reference to one is refused. Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
@@ -1841,7 +1842,7 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             if name == "CHAR":
                 if len(args) == 1 and args[0].kind == NUMBER and args[0].text.isdigit() and 1 <= int(args[0].text) <= places:
                     continue
-            elif args and all(a.kind == ALPHANUMERIC and set(a.text[1:-1]) <= fixed for a in args):
+            elif args and all((v := _fixed_operand(a, constants)) is not None and set(v) <= fixed for a in args):
                 continue
             issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}",
                                            "its result reads a place in the program collating sequence that the "
@@ -1870,7 +1871,7 @@ _NOT_COMPUTER_NAMES_85 = frozenset({"SOURCE-COMPUTER", "OBJECT-COMPUTER", "SPECI
                                     "I-O-CONTROL", "CONFIGURATION"})
 #: ... and in a program of a later edition only: the REPOSITORY paragraph and the clauses that need no computer-name from
 #: 2002.
-_NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
+NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
     "REPOSITORY", "WITH", "DEBUGGING", "MEMORY", "PROGRAM", "SEGMENT-LIMIT", "CHARACTER", "CLASSIFICATION", "SEQUENCE",
     "COLLATING"})
 #: The headers that end a SPECIAL-NAMES paragraph.
@@ -1912,7 +1913,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     def cite(item: int) -> str:
         return f"§1985:C.2 item {item}; {formation}" if at85 else formation
 
-    not_names = _NOT_COMPUTER_NAMES_85 if at85 else _NOT_COMPUTER_NAMES
+    not_names = _NOT_COMPUTER_NAMES_85 if at85 else NOT_COMPUTER_NAMES
     issues: list[PortabilityIssue] = []
     slots: set[int] = set()
     for env in _environment_divisions(tokens):
@@ -2868,6 +2869,16 @@ def _equal_values(args: list[Token], constants: dict[str, str]) -> bool:
     return len(values) > 1 and len({v.rstrip(" ") for v in values}) == 1
 
 
+def _fixed_operand(t: Token, constants: dict[str, str]) -> str | None:
+    """The characters an argument reads when the lint can know them: an alphanumeric literal's own (its quotes
+    removed), or the VALUE literal of a data-name `constants` holds (no statement changes it); else None."""
+    if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
+        return _literal_value(t)
+    if t.kind == WORD and t.upper in constants:
+        return constants[t.upper]
+    return None
+
+
 def _literal_value(t: Token) -> str:
     """The characters of an alphanumeric literal token, its quotes removed and a doubled quote read as one."""
     quote = t.text[0]
@@ -3303,35 +3314,166 @@ def symbolic_characters(environment: list[Token]) -> set[str]:
 _SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-POINT", "SYMBOLIC", "ON", "OFF"})
 
 
-#: The functions whose returned value is alphanumeric whatever their arguments, and whose value the standard fixes
-#: (§2023:15.21 CURRENT-DATE function, 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric";
-#: §2023:15.33 EXCEPTION-STATUS function, "The type of the function is alphanumeric", its value "A 31-character,
-#: left-justified, alphanumeric character string that is the exception-name ... If the last exception status indicates no
-#: exception, alphanumeric spaces are returned", 15.33.3 RV1). EXCEPTION-FILE, -LOCATION and -STATEMENT are alphanumeric
-#: too, but what they return without the LOCATION option is the implementor's (15.30.3, 15.32.3 RV1), so they stay refused.
-_ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED", "EXCEPTION-STATUS"})
-#: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
-#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function, 15.96 TRIM function: "The type of this
-#: function depends on the type of argument-1"; LOWER-CASE as they are).
-_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE", "TRIM"})
-#: The functions that choose one argument by comparing them: alphanumeric for alphanumeric arguments, numeric for
-#: numeric ones; which one they choose is `collating_issues`' to judge.
-_COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
+# ── Intrinsic functions: the type each edition's table of functions gives (kb/Work PB7273) ───────────────────────────
+
+#: What settles a function's type among the ones its Type column names: nothing (one type), argument-1 alone
+#: ("The type of this function depends on the type of argument-1", §2023:15.57.1 LOWER-CASE function; CONCAT's
+#: "If argument-1 is of class or usage national, the function will return a national value", §2023:15.18.4 RV2), every
+#: argument (MAX and MIN: "The type of this function depends upon the argument types", §2023:15.59.1), or the keywords
+#: of the destination format (CONVERT: "The type of this function depends upon the keywords in the destination format
+#: list", §2023:15.19.1).
+FIXED, ARGUMENT_1, ARGUMENTS, DESTINATION = "fixed", "argument-1", "arguments", "destination"
 
 
-#: The functions of class and category numeric whatever their arguments: the integer and numeric functions (§1989:A.2.3
-#: GR2, GR3) of the table of §1989:A.2.4 p1 and those of the later editions ("The type of the function is integer", or
-#: numeric, the General clause of each, BYTE-LENGTH's §2023:15.14.1 p2 the first), and ABS, RANGE, SUM and the -ALGEBRAIC functions, whose arguments are numeric. MAX
-#: and MIN are numeric when their arguments are (`_argument_classes`).
-_NUMERIC_FUNCTIONS = frozenset({
-    "ABS", "ACOS", "ANNUITY", "ASIN", "ATAN", "BYTE-LENGTH", "COMBINED-DATETIME", "COS", "DATE-OF-INTEGER",
-    "DATE-TO-YYYYMMDD", "DAY-OF-INTEGER", "DAY-TO-YYYYDDD", "E", "EXP", "EXP10", "FACTORIAL", "FIND-STRING",
-    "FRACTION-PART", "HIGHEST-ALGEBRAIC", "INTEGER", "INTEGER-OF-BOOLEAN", "INTEGER-OF-DATE", "INTEGER-OF-DAY",
-    "INTEGER-OF-FORMATTED-DATE", "INTEGER-PART", "LENGTH", "LOG", "LOG10", "LOWEST-ALGEBRAIC", "MEAN", "MEDIAN",
-    "MIDRANGE", "MOD", "NUMVAL", "NUMVAL-C", "NUMVAL-F", "ORD", "ORD-MAX", "ORD-MIN", "PI", "PRESENT-VALUE", "RANDOM",
-    "RANGE", "REM", "SECONDS-FROM-FORMATTED-TIME", "SECONDS-PAST-MIDNIGHT", "SIGN", "SIN", "SMALLEST-ALGEBRAIC", "SQRT",
-    "STANDARD-DEVIATION", "SUM", "TAN", "TEST-DATE-YYYYMMDD", "TEST-DAY-YYYYDDD", "TEST-FORMATTED-DATETIME",
-    "TEST-NUMVAL", "TEST-NUMVAL-C", "TEST-NUMVAL-F", "VARIANCE", "YEAR-TO-YYYY"})
+@dataclass(frozen=True)
+class IntrinsicFunction:
+    """One intrinsic function as the standards' tables of functions give it: its Type column in the 2023 table
+    (`Anum`, `Nat`, `Int`, `Num`, `Bool`, `Ind`, alternatives joined by ` or `), the first edition whose table lists it,
+    what settles its type when the column names more than one, and, when the standard leaves the characters of its
+    returned value to the implementor, why (a DISPLAY of it shows the implementor's text whatever its type)."""
+
+    type: str
+    since: str
+    follows: str = FIXED
+    content: str | None = None
+
+
+_EXCEPTION_LOCATION = ("its source-line identifier is the implementor's: \"An implementor-defined identifier of the "
+                       "source line that contains the beginning of the statement is then appended\" (§2002:{} RV2b.3)")
+_LOCALE = ("its value follows a locale, the run unit's current one (\"the current runtime locale is set to the user "
+           "default locale\", §2002:8.2 p5) or one an external-locale-name names (\"The implementor specifies the "
+           "allowable external-locale-names\", §2002:12.2.6.3 GR5)")
+
+#: Every intrinsic function of every edition and its type: the table of functions of §1989:A.2.4 (Table 1; 1985 with
+#: its 1989 amendment), §2002:15.5 (Table 22), §2014:15.6 (Table 22) and §2023:15.6 (Table 21). A function keeps its
+#: type from the edition that introduces it on: the 1985 table's `X` (alphanumeric) for UPPER-CASE, LOWER-CASE and
+#: REVERSE is the alphanumeric case of the later `Anum or Nat`, their only arguments there being alphabetic or
+#: alphanumeric ("A function that has only alphabetic arguments is type alphanumeric", §2002:15.5 Table 22 row 77), and
+#: the 2002 and 2014 tables' "Depends upon argument" is what the 2023 table spells out. A self-test of the lint reads
+#: the four tables from `specs/` and holds this one to them. A name no table lists is a user-defined function, whose
+#: type is its RETURNING item's.
+INTRINSIC_FUNCTIONS: dict[str, IntrinsicFunction] = {
+    # §1989:A.2.4 Table 1
+    "ACOS": IntrinsicFunction("Num", "85"),
+    "ANNUITY": IntrinsicFunction("Num", "85"),
+    "ASIN": IntrinsicFunction("Num", "85"),
+    "ATAN": IntrinsicFunction("Num", "85"),
+    "CHAR": IntrinsicFunction("Anum", "85"),
+    "COS": IntrinsicFunction("Num", "85"),
+    "CURRENT-DATE": IntrinsicFunction("Anum", "85"),
+    "DATE-OF-INTEGER": IntrinsicFunction("Int", "85"),
+    "DAY-OF-INTEGER": IntrinsicFunction("Int", "85"),
+    "FACTORIAL": IntrinsicFunction("Int", "85"),
+    "INTEGER": IntrinsicFunction("Int", "85"),
+    "INTEGER-OF-DATE": IntrinsicFunction("Int", "85"),
+    "INTEGER-OF-DAY": IntrinsicFunction("Int", "85"),
+    "INTEGER-PART": IntrinsicFunction("Int", "85"),
+    "LENGTH": IntrinsicFunction("Int", "85"),
+    "LOG": IntrinsicFunction("Num", "85"),
+    "LOG10": IntrinsicFunction("Num", "85"),
+    "LOWER-CASE": IntrinsicFunction("Anum or Nat", "85", ARGUMENT_1),
+    "MAX": IntrinsicFunction("Anum or Ind or Int or Num or Nat", "85", ARGUMENTS),
+    "MEAN": IntrinsicFunction("Num", "85"),
+    "MEDIAN": IntrinsicFunction("Num", "85"),
+    "MIDRANGE": IntrinsicFunction("Num", "85"),
+    "MIN": IntrinsicFunction("Anum or Ind or Int or Num or Nat", "85", ARGUMENTS),
+    "MOD": IntrinsicFunction("Int", "85"),
+    "NUMVAL": IntrinsicFunction("Num", "85"),
+    "NUMVAL-C": IntrinsicFunction("Num", "85"),
+    "ORD": IntrinsicFunction("Int", "85"),
+    "ORD-MAX": IntrinsicFunction("Int", "85"),
+    "ORD-MIN": IntrinsicFunction("Int", "85"),
+    "PRESENT-VALUE": IntrinsicFunction("Num", "85"),
+    "RANDOM": IntrinsicFunction("Num", "85"),
+    "RANGE": IntrinsicFunction("Int or Num", "85"),
+    "REM": IntrinsicFunction("Num", "85"),
+    "REVERSE": IntrinsicFunction("Anum or Nat", "85", ARGUMENT_1),
+    "SIN": IntrinsicFunction("Num", "85"),
+    "SQRT": IntrinsicFunction("Num", "85"),
+    "STANDARD-DEVIATION": IntrinsicFunction("Num", "85"),
+    "SUM": IntrinsicFunction("Int or Num", "85"),
+    "TAN": IntrinsicFunction("Num", "85"),
+    "UPPER-CASE": IntrinsicFunction("Anum or Nat", "85", ARGUMENT_1),
+    "VARIANCE": IntrinsicFunction("Num", "85"),
+    "WHEN-COMPILED": IntrinsicFunction("Anum", "85"),
+    # §2002:15.5 Table 22
+    "ABS": IntrinsicFunction("Int or Num", "2002"),
+    "BOOLEAN-OF-INTEGER": IntrinsicFunction("Bool", "2002"),
+    "BYTE-LENGTH": IntrinsicFunction("Int", "2002"),
+    "CHAR-NATIONAL": IntrinsicFunction("Nat", "2002"),
+    "DATE-TO-YYYYMMDD": IntrinsicFunction("Int", "2002"),
+    "DAY-TO-YYYYDDD": IntrinsicFunction("Int", "2002"),
+    "DISPLAY-OF": IntrinsicFunction("Anum", "2002", content=(
+        "the national-to-alphanumeric correspondence is the implementor's: \"The implementor shall define the "
+        "correspondence of characters between the alphanumeric character set and the national character set for "
+        "purposes of conversion with the DISPLAY-OF function\" (§2002:15.21.3 RV1)")),
+    "E": IntrinsicFunction("Num", "2002"),
+    "EXCEPTION-FILE": IntrinsicFunction("Anum", "2002"),
+    "EXCEPTION-FILE-N": IntrinsicFunction("Nat", "2002"),
+    "EXCEPTION-LOCATION": IntrinsicFunction("Anum", "2002", content=_EXCEPTION_LOCATION.format("15.25.2")),
+    "EXCEPTION-LOCATION-N": IntrinsicFunction("Nat", "2002", content=_EXCEPTION_LOCATION.format("15.26.2")),
+    "EXCEPTION-STATEMENT": IntrinsicFunction("Anum", "2002", content=(
+        "without the LOCATION option it returns spaces only when \"the implementor does not save the location "
+        "information\" (§2002:15.27.2 RV1), and whether it is saved is the implementor's: \"If the LOCATION phrase is "
+        "not specified, the implementor shall specify whether this information is made available or not\" "
+        "(§2002:7.2.19.3 GR5)")),
+    "EXCEPTION-STATUS": IntrinsicFunction("Anum", "2002"),
+    "EXP": IntrinsicFunction("Num", "2002"),
+    "EXP10": IntrinsicFunction("Num", "2002"),
+    "FRACTION-PART": IntrinsicFunction("Num", "2002"),
+    "HIGHEST-ALGEBRAIC": IntrinsicFunction("Int or Num", "2002"),
+    "INTEGER-OF-BOOLEAN": IntrinsicFunction("Int", "2002"),
+    "LOCALE-COMPARE": IntrinsicFunction("Anum", "2002", content=_LOCALE),
+    "LOCALE-DATE": IntrinsicFunction("Anum", "2002", content=_LOCALE),
+    "LOCALE-TIME": IntrinsicFunction("Anum", "2002", content=_LOCALE),
+    "LOWEST-ALGEBRAIC": IntrinsicFunction("Int or Num", "2002"),
+    "NATIONAL-OF": IntrinsicFunction("Nat", "2002", content=(
+        "the alphanumeric-to-national correspondence is the implementor's: \"The implementor defines the "
+        "correspondence of characters\" (§2002:15.53.3 RV1)")),
+    "NUMVAL-F": IntrinsicFunction("Num", "2002"),
+    "PI": IntrinsicFunction("Num", "2002"),
+    "SIGN": IntrinsicFunction("Int", "2002"),
+    "STANDARD-COMPARE": IntrinsicFunction("Anum", "2002"),
+    "TEST-DATE-YYYYMMDD": IntrinsicFunction("Int", "2002"),
+    "TEST-DAY-YYYYDDD": IntrinsicFunction("Int", "2002"),
+    "TEST-NUMVAL": IntrinsicFunction("Int", "2002"),
+    "TEST-NUMVAL-C": IntrinsicFunction("Int", "2002"),
+    "TEST-NUMVAL-F": IntrinsicFunction("Int", "2002"),
+    "YEAR-TO-YYYY": IntrinsicFunction("Int", "2002"),
+    # §2014:15.6 Table 22 (which prints LOCALE-TIME-FROM-SECONDS as LOCAL-TIME-FROM-SECONDS; its clause is §2014:15.50)
+    "COMBINED-DATETIME": IntrinsicFunction("Num", "2014"),
+    "FORMATTED-CURRENT-DATE": IntrinsicFunction("Anum or Nat", "2014", ARGUMENT_1),
+    "FORMATTED-DATE": IntrinsicFunction("Anum or Nat", "2014", ARGUMENT_1),
+    "FORMATTED-DATETIME": IntrinsicFunction("Anum or Nat", "2014", ARGUMENT_1),
+    "FORMATTED-TIME": IntrinsicFunction("Anum or Nat", "2014", ARGUMENT_1),
+    "INTEGER-OF-FORMATTED-DATE": IntrinsicFunction("Int", "2014"),
+    "LOCALE-TIME-FROM-SECONDS": IntrinsicFunction("Anum", "2014", content=_LOCALE),
+    "SECONDS-FROM-FORMATTED-TIME": IntrinsicFunction("Num", "2014"),
+    "SECONDS-PAST-MIDNIGHT": IntrinsicFunction("Num", "2014"),
+    "TEST-FORMATTED-DATETIME": IntrinsicFunction("Int", "2014"),
+    "TRIM": IntrinsicFunction("Anum or Nat", "2014", ARGUMENT_1),
+    # §2023:15.6 Table 21
+    "BASECONVERT": IntrinsicFunction("Anum or Nat", "2023", ARGUMENT_1),
+    "CONCAT": IntrinsicFunction("Anum or Nat", "2023", ARGUMENT_1),
+    "CONVERT": IntrinsicFunction("Anum or Nat", "2023", DESTINATION, content=(
+        "it returns the representation of argument-1 in a coded character set, the \"coded character set that the "
+        "implementor has designated for representation of data items of usage display\" (§2023:3.10)")),
+    "FIND-STRING": IntrinsicFunction("Int", "2023"),
+    "MODULE-NAME": IntrinsicFunction("Anum", "2023"),
+    "SMALLEST-ALGEBRAIC": IntrinsicFunction("Int or Num", "2023"),
+    "SUBSTITUTE": IntrinsicFunction("Anum or Nat", "2023", ARGUMENT_1),
+}
+#: The intrinsic functions that report the last exception status (§2002:15.23 to 15.28, EXCEPTION-FILE to
+#: EXCEPTION-STATUS), read from the one table.
+EXCEPTION_FUNCTIONS = frozenset(name for name in INTRINSIC_FUNCTIONS if name.startswith("EXCEPTION-"))
+#: The lint's class of each type the tables name: integer and numeric functions are both "of the class and category
+#: numeric" (§1989:A.2.3).
+_FUNCTION_TYPE_CLASSES = {"Anum": ALPHANUMERIC_CLASS, "Nat": NATIONAL_CLASS, "Int": NUMERIC_DISPLAY_CLASS,
+                          "Num": NUMERIC_DISPLAY_CLASS, "Bool": BOOLEAN_CLASS, "Ind": INDEX_CLASS}
+#: The words of CONVERT's source and destination formats, and those that make its destination national
+#: (§2023:15.19.1: "NATIONAL alone", "NATIONAL and HEX"; "NATIONAL and NAT are equivalent", §2023:15.19.3 AR2).
+_CONVERT_FORMATS = frozenset({"ANY", "ALPHANUMERIC", "ANUM", "HEX", "NAT", "NATIONAL", "BYTE"})
+_CONVERT_NATIONAL = frozenset({"NAT", "NATIONAL"})
 
 
 #: The fixed collating sequence of a unit: a STANDARD-1 or STANDARD-2 alphabet fixes every character's place.
@@ -3542,41 +3684,68 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
     return _Places(rank, frozenset(open_above), frozenset(unsure))
 
 
+def _reference_modified(classes: set[str]) -> set[str]:
+    """The classes of a reference-modified item of these classes: one of usage display, numeric or numeric-edited, is
+    alphanumeric ("the categories numeric and numeric-edited are considered class and category national if the usage is
+    national; otherwise they are considered class and category alphanumeric", §2023:8.4.3.3.4 GR6c); a national one
+    stays national, and an item whose display form is the implementor's (a sign not separate, computational storage)
+    keeps that description."""
+    return {ALPHANUMERIC_CLASS if c in (NUMERIC_DISPLAY_CLASS, NUMERIC_EDITED_CLASS) else c for c in classes}
+
+
+def _operand_classes(args: list[Token], i: int, lookup: Callable[..., set[str] | None]) -> tuple[set[str], int]:
+    """The classes of the one operand of a function's arguments that begins at `args[i]`, and the index past it: a
+    literal's, an identifier's (with its qualifiers, subscripts and reference modification), a nested function's
+    result; an operator or a parenthesis is part of an arithmetic expression, numeric."""
+    t = args[i]
+    literal = {ALPHANUMERIC: ALPHANUMERIC_CLASS, NUMBER: NUMERIC_DISPLAY_CLASS, NATIONAL: NATIONAL_CLASS,
+               BOOLEAN: BOOLEAN_CLASS}.get(t.kind)
+    if literal is not None:
+        return {literal}, i + 1
+    if t.kind == WORD and t.upper == "FUNCTION":
+        result, end = _function_result(args, i, lookup)
+        return {result}, end
+    if t.kind == WORD:
+        k = i + 1
+        qualifiers: list[str] = []
+        while k + 1 < len(args) and args[k].upper in ("OF", "IN") and args[k + 1].kind == WORD:
+            qualifiers.append(args[k + 1].upper)
+            k += 2
+        k, refmod = skip_parens(args, k)
+        found = lookup(t.upper, tuple(qualifiers)) or {UNKNOWN_CLASS}
+        return (_reference_modified(found) if refmod else found), k
+    return {NUMERIC_DISPLAY_CLASS}, i + 1
+
+
 def _argument_classes(args: list[Token], lookup: Callable[..., set[str] | None]) -> set[str]:
-    """The classes of the arguments of one function: a literal's, an identifier's (a reference-modified one is
-    alphanumeric), a nested function's result, an arithmetic expression's numeric."""
+    """The classes of every argument of one function (`_operand_classes`)."""
     classes: set[str] = set()
     i = 0
     while i < len(args):
-        t = args[i]
-        if t.kind == ALPHANUMERIC:
-            classes.add(ALPHANUMERIC_CLASS)
-        elif t.kind == NUMBER:
-            classes.add(NUMERIC_DISPLAY_CLASS)
-        elif t.kind in (NATIONAL, BOOLEAN):
-            classes.add(t.kind)
-        elif t.kind == WORD and t.upper == "FUNCTION":
-            name = args[i + 1].upper if i + 1 < len(args) else ""
-            result, end = _function_result(args, i, lookup)
-            if name in _NUMERIC_FUNCTIONS or (name in _COMPARING_FUNCTIONS and _argument_classes(
-                    _function_arguments(args, i), lookup) <= _NUMERIC_ARGUMENTS):
-                result = NUMERIC_DISPLAY_CLASS
-            classes.add(result)
-            i = end
-            continue
-        elif t.kind == WORD:
-            k = i + 1
-            while k + 1 < len(args) and args[k].upper in ("OF", "IN") and args[k + 1].kind == WORD:
-                k += 2
-            k, refmod = skip_parens(args, k)
-            found = lookup(t.upper) or {UNKNOWN_CLASS}
-            classes |= {ALPHANUMERIC_CLASS} if refmod else found
-            i = k
-            continue
-        else:
-            classes.add(NUMERIC_DISPLAY_CLASS)  # an operator or parenthesis: an arithmetic expression
-        i += 1
+        found, i = _operand_classes(args, i, lookup)
+        classes |= found
     return classes
+
+
+def _first_argument_classes(args: list[Token], lookup: Callable[..., set[str] | None]) -> set[str]:
+    """The classes of argument-1 of one function: its first operand's, numeric when an arithmetic operator follows it."""
+    if not args:
+        return set()
+    found, end = _operand_classes(args, 0, lookup)
+    if end < len(args) and args[end].kind == PUNCT and args[end].text in _ARITHMETIC:
+        return {NUMERIC_DISPLAY_CLASS}
+    return found
+
+
+def _one_character_class(classes: set[str]) -> str | None:
+    """The one character class of a function's arguments: alphanumeric when each is alphanumeric or numeric-edited
+    (class alphanumeric; the lint reads an alphabetic item as alphanumeric), national when each is national, else
+    None."""
+    if classes and classes <= {ALPHANUMERIC_CLASS, NUMERIC_EDITED_CLASS}:
+        return ALPHANUMERIC_CLASS
+    if classes == {NATIONAL_CLASS}:
+        return NATIONAL_CLASS
+    return None
 
 
 def _function_span(tokens: list[Token], j: int) -> tuple[int, bool, list[Token]]:
@@ -3600,22 +3769,61 @@ def _function_arguments(tokens: list[Token], j: int) -> list[Token]:
     return _function_span(tokens, j)[2]
 
 
-def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> tuple[str, int]:
-    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
-    reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
-    a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
-    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
-    end, refmod, args = _function_span(tokens, j)
-    if name == "CHAR" or name in _ALPHANUMERIC_FUNCTIONS:
-        result = ALPHANUMERIC_CLASS
-    elif name in _ARGUMENT_TYPED_FUNCTIONS or name in _COMPARING_FUNCTIONS:
-        if name == "TRIM" and args and args[-1].kind == WORD and args[-1].upper in ("LEADING", "TRAILING"):
-            args = args[:-1]   # TRIM's keyword argument-2 (§2023:15.96.2) is no operand: argument-1 types the result
+def function_class(name: str, args: list[Token], lookup: Callable[..., set[str] | None]) -> str:
+    """The class of what the function `name` returns for the argument tokens `args` (`INTRINSIC_FUNCTIONS`): the one
+    type its table entry names, or, of the types it names, the one its argument-1, its arguments or its destination
+    format settles. UNKNOWN_CLASS when the arguments settle none of them (an argument the lint cannot class, a mix of
+    classes) and for a user-defined function, whose type is its RETURNING item's."""
+    fn = INTRINSIC_FUNCTIONS.get(name)
+    if fn is None:
+        return UNKNOWN_CLASS
+    types = {_FUNCTION_TYPE_CLASSES[t] for t in fn.type.split(" or ")}
+    if len(types) == 1:
+        return next(iter(types))
+    found: str | None = None
+    if fn.follows == ARGUMENT_1:
+        found = _one_character_class(_first_argument_classes(args, lookup))
+    elif fn.follows == ARGUMENTS:
         classes = _argument_classes(args, lookup)
-        result = ALPHANUMERIC_CLASS if classes and classes <= {ALPHANUMERIC_CLASS} else UNKNOWN_CLASS
+        found = _one_character_class(classes) or (
+            NUMERIC_DISPLAY_CLASS if classes and classes <= _NUMERIC_ARGUMENTS else
+            INDEX_CLASS if classes == {INDEX_CLASS} else None)
+    elif fn.follows == DESTINATION:
+        k = len(args)
+        while k > 0 and args[k - 1].kind == WORD and args[k - 1].upper in _CONVERT_FORMATS:
+            k -= 1
+        destination = {t.upper for t in args[k + 1:]}  # the formats after the one source-format word
+        found = (NATIONAL_CLASS if destination & _CONVERT_NATIONAL else ALPHANUMERIC_CLASS) if destination else None
+    return found if found in types else UNKNOWN_CLASS
+
+
+def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> tuple[str, int]:
+    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns (`function_class`), and the index past
+    it and its reference modification, which leaves an alphanumeric or national result of its class."""
+    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
+    end, _, args = _function_span(tokens, j)
+    return function_class(name, args, lookup), end
+
+
+#: What leaves a function of more than one type untyped, as a refusal says it.
+_UNSETTLED = {ARGUMENT_1: "its argument-1 does", ARGUMENTS: "its arguments do", DESTINATION: "its destination format does"}
+
+
+def _function_issue(t: Token, name: str, result: str) -> PortabilityIssue | None:
+    """Why a DISPLAY of a function-identifier whose class is `result` is refused, or None: a result that is not
+    alphanumeric (a numeric, national or boolean one, one whose arguments settle no type, a user-defined function's),
+    or an alphanumeric one whose characters the standard leaves to the implementor."""
+    fn = INTRINSIC_FUNCTIONS.get(name.upper())
+    if result in PORTABLE_CLASSES:
+        return None if fn is None or fn.content is None else PortabilityIssue(
+            t.line, t.source, f"FUNCTION {name}", f"a function result whose content is the implementor's: {fn.content}")
+    if fn is None:
+        why = "the result of a user-defined function, whose type is its RETURNING item's"
+    elif result == UNKNOWN_CLASS:
+        why = f"a function result of type {fn.type}, which {_UNSETTLED[fn.follows]} not settle"
     else:
-        result = UNKNOWN_CLASS
-    return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
+        why = f"a function result: {result}"
+    return PortabilityIssue(t.line, t.source, f"FUNCTION {name}", why)
 
 
 def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None]) -> list[PortabilityIssue]:
@@ -3665,10 +3873,9 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
                 continue
             if w == "FUNCTION":
                 result, k = _function_result(tokens, j, lookup)
-                if result not in PORTABLE_CLASSES:
-                    name = tokens[j + 1].text if j + 1 < len(tokens) else ""
-                    issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}", "a function result" + (
-                        "" if result == UNKNOWN_CLASS else f": {result}")))
+                issue = _function_issue(t, tokens[j + 1].text if j + 1 < len(tokens) else "", result)
+                if issue is not None:
+                    issues.append(issue)
                 j = k
                 continue
             # An identifier: a data-name with its qualifiers, subscripts and reference modification.
@@ -3680,7 +3887,7 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
             k, refmod = skip_parens(tokens, k)
             found = lookup(w, tuple(qualifiers)) or {UNKNOWN_CLASS}
             if refmod:
-                found = {ALPHANUMERIC_CLASS if c in (NUMERIC_DISPLAY_CLASS, NUMERIC_EDITED_CLASS) else c for c in found}
+                found = _reference_modified(found)
             bad = sorted(c for c in found if c not in PORTABLE_CLASSES)
             if bad:
                 issues.append(PortabilityIssue(t.line, t.source, t.text, _why(bad)))

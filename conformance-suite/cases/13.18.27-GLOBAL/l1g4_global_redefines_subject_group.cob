@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.27.4-3, 2002-GR-13.16.25.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.27.4 GR3 — GLOBAL on a REDEFINES entry: its subject (a group) is global
       *> GR3: "If the GLOBAL clause is used in a data description entry
@@ -45,9 +44,13 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1G4GRB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-B2-E PIC Z9.
        PROCEDURE DIVISION.
        SUB-P.
-           DISPLAY "IN:" WS-B " " WS-B2.
+           MOVE WS-B2 TO WS-B2-E
+           DISPLAY "IN:" WS-B " " WS-B2-E.
            MOVE 99 TO WS-B1.
            GOBACK.
        END PROGRAM L1G4GRB.

@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-6, 1985-GR-IV.6.4.2.1.1.1-5,
       *>    1985-SR-IV.4.2.2.1.1-L2.2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: §1985:IV.6.4.2.1.1 GR6 (cite.py: OK): "A

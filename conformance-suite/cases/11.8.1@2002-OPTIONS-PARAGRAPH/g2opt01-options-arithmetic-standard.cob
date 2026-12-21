@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-11.8.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.8.1 - the general format "OPTIONS. [ arithmetic-clause ]
       *> [ entry-convention-clause ] ." with the 2002 arithmetic-clause of

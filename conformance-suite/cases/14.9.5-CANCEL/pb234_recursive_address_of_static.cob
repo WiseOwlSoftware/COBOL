@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.5.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB234 - ADDRESS OF a static WORKING-STORAGE item of a
       *> RECURSIVE program. Before PB234 the program was refused outright
@@ -40,6 +39,7 @@
        01 R PIC 9 VALUE 0.
        01 P USAGE POINTER.
        01 B PIC X(4) BASED.
+       01  D-E PIC X.
        LOCAL-STORAGE SECTION.
        01 Q USAGE POINTER.
        PROCEDURE DIVISION.
@@ -57,7 +57,8 @@
                GOBACK
            END-IF
            ADD 1 TO D
-           DISPLAY "ENTRY=" W " D=" D
+           MOVE D TO D-E
+           DISPLAY "ENTRY=" W " D=" D-E
            SET P TO ADDRESS OF W
            SET ADDRESS OF B TO P
            MOVE "WXYZ" TO B

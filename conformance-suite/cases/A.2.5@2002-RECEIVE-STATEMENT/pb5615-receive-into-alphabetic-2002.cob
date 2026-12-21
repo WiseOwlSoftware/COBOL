@@ -2,8 +2,8 @@
       *> id: pb5615-receive-into-alphabetic-2002
       *> rules: [2002-SR-A.2.5.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5615 - §2002:8.5.2.1: "An alphabetic data item may be
       *>   specified wherever an elementary alphanumeric data item is

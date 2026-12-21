@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.9.3-5, SR-8.4.3.9.3-7, GR-11.7.4-6, GR-11.7.4-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOPRF2.
@@ -16,12 +15,14 @@
        WORKING-STORAGE SECTION.
        01 A USAGE OBJECT REFERENCE CACC8.
        01 W PIC 9(5).
+       01  W-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE CACC8 "NEW" RETURNING A.
            MOVE 7 TO BAL OF A.
            MOVE BAL OF A TO W.
-           DISPLAY "W=" W.
+           MOVE W TO W-E
+           DISPLAY "W=" W-E.
            STOP RUN.
        END PROGRAM OOPRF2.
 

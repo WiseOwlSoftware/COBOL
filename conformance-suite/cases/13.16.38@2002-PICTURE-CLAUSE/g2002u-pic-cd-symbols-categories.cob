@@ -2,6 +2,7 @@
       *> id: g2002u-pic-cd-symbols-categories
       *> rules: [2002-SR-13.16.38.2-7, 2002-GR-13.16.38.3-7, 2002-GR-13.16.38.3-10, 2002-GR-13.16.38.3-11, 2002-GR-13.16.38.3-13, 2002-GR-13.16.38.4-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

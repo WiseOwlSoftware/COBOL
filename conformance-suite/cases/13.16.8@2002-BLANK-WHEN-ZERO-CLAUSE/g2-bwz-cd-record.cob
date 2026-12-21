@@ -3,8 +3,8 @@
       *> rules: [2002-SR-13.16.8.2-1, 2002-GR-13.16.8.3-1, 2002-GR-13.16.8.3-2,
       *>    2002-FMT-13.16.8.1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> BLANK WHEN ZERO in a record description entry following a CD
       *> entry: §2002:A.1.1.2 "A record description consists of a set

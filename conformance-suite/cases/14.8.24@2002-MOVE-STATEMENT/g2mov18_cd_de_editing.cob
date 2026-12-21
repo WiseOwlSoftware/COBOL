@@ -2,6 +2,7 @@
       *> id: g2mov18_cd_de_editing
       *> rules: [2002-GR-14.8.24.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

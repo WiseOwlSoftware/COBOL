@@ -2,6 +2,7 @@
       *> id: 1985-FMT-IV_4_3_8_5_2
       *> rules: [1985-FMT-IV.4.3.8.5.2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.5.2 (Identifier). An output test: the program

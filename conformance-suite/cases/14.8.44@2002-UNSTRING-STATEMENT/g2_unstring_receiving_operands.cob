@@ -2,6 +2,7 @@
       *> id: g2_unstring_receiving_operands
       *> rules: [2002-SR-14.8.44.2-7, 2002-SR-14.8.44.2-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

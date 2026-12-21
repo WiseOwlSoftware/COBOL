@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.15.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.15.3 GR4 (GENERATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -21,6 +20,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL
            PAGE LIMIT IS 20 LINES HEADING IS 1
@@ -51,7 +51,8 @@
        D-DL SECTION.
            USE BEFORE REPORTING DL.
        D-DL-P.
-           DISPLAY "DE" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "DE" WS-N-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

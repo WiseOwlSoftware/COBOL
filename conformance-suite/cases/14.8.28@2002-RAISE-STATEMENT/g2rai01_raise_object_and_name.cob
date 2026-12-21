@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.28.3-3, 2002-SR-14.8.28.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.28.2 SR2 - "Identifier-1 shall be an object
       *>   reference": OA, OA2, OB are object references of classes
@@ -79,6 +78,8 @@
        01 OB  USAGE OBJECT REFERENCE G2RXB.
        01 D   PIC 9 VALUE 0.
        01 H   PIC 9 VALUE 0.
+       01  D-E PIC X.
+       01  H-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DA SECTION.
@@ -127,7 +128,9 @@
            END-IF
            RAISE OB
            DISPLAY "R3"
-           DISPLAY "D=" D " H=" H
+           MOVE D TO D-E
+           MOVE H TO H-E
+           DISPLAY "D=" D-E " H=" H-E
            STOP RUN.
        END PROGRAM G2RAI01.
 

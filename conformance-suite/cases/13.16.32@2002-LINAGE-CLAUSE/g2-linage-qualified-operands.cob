@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.32.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.32.2 SR1 - "Data-name-1, data-name-2, data-name-3,
       *> data-name-4 may be qualified and shall reference elementary

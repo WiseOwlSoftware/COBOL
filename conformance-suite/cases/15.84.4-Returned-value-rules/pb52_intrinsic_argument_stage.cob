@@ -27,7 +27,7 @@
        01 N  PIC 9(6)V99.
        01 NI PIC 9(4)V99 VALUE 4.
        01 A  PIC X(5) VALUE "ABCDE".
-01  N-E PIC ZZZZZ9.99.
+       01  N-E PIC ZZZZZ9.99.
        PROCEDURE DIVISION.
        MAIN.
       *> 1-2 - the numeric family, whose class rule is now screened at bind.

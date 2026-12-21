@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.1.2.1-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.1.2.1 SR7 - "A floating debugging indicator may be
       *> preceded on a line only by zero or more space characters": the
@@ -22,7 +21,7 @@
        PROGRAM-ID. G2FDI01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "BEFORE".

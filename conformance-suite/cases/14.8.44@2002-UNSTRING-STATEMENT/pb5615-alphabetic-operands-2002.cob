@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-1, 2002-SR-14.8.44.2-2, 2002-AR-15.75.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5615 - §2002:8.5.2.1: "An alphabetic data item may be
       *>   specified wherever an elementary alphanumeric data item is

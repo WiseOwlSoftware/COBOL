@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-27]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB854 -- §2023:14.9.51.4 GR27a's two exception conditions
@@ -56,6 +55,7 @@
        01 PREC PIC X(8).
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -71,7 +71,8 @@
        M1.
            OPEN OUTPUT PRTF
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 4
-               DISPLAY "W" N
+               MOVE N TO N-E
+               DISPLAY "W" N-E
                WRITE PREC FROM "LINE"
            END-PERFORM
            DISPLAY "W5"

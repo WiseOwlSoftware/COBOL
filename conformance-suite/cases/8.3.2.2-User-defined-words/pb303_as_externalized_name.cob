@@ -5,7 +5,6 @@
 *>    GR-11.10.4-1, DOC-A.1-68]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        *> The identification-division AS externalized-name phrase.
        *> §2002:8.3.1.1.1 p8: "For any externalized user-defined words for which the AS
@@ -51,11 +50,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "PB303CBX".
            MOVE FUNCTION PB303FN TO WS-N.
-           DISPLAY "FN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "FN=" WS-N-E.
            STOP RUN.
        END PROGRAM PB303MN.
 

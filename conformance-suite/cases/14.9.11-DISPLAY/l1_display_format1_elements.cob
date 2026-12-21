@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.11.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.11.2 — the DISPLAY statement's GENERAL FORMATS. Format 1 (device) prints:
       *>     DISPLAY { identifier-1 | literal-1 } … [ UPON mnemonic-name-1 ] [ WITH NO ADVANCING ]
@@ -42,9 +41,11 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9(4) VALUE 42.
        01 WS-B PIC X(3) VALUE "abc".
+       01  WS-A-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "A=" WS-A "|" WS-B END-DISPLAY
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E "|" WS-B END-DISPLAY
            DISPLAY "S=[" SPACE "]"
            DISPLAY "F=" FUNCTION UPPER-CASE(WS-B)
            DISPLAY "N1" WITH NO ADVANCING

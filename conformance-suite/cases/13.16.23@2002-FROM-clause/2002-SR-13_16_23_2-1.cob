@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_23_2-1
       *> rules: [2002-SR-13.16.23.2-1]
       *> accept: [2002]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.23.2 SR1 (FROM clause). An output test: the program

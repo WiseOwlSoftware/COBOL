@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.76.2-1, 2002-AR-15.76.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5721 - COBOL-2002 states TEST-NUMVAL-C's own, narrower argument rules. §2002:15.76.2 AR1 (cite.py
       *> --check: OK): "Argument-1 shall be of class alphanumeric or national"; AR2: "Argument-2, if specified, shall be of

@@ -2,6 +2,7 @@
       *> id: g2call02_cd_single_identifier_argument
       *> rules: [2002-GR-14.8.4.3-8, 2002-GR-14.8.4.3-9]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.4-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.4 p1 (I-O, objects, and user-defined functions). An
       *> output test: the program must translate and run at 2002 and

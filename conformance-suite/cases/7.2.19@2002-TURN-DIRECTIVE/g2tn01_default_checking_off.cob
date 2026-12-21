@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.19.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.19.3 GR1 - "The default TURN directive is '>>TURN
       *>   EC-ALL CHECKING OFF'." §2002:14.5.12.1: "By default, checking

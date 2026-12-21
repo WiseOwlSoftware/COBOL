@@ -64,7 +64,7 @@
        PROGRAM-ID. L1C30F.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS LA
                                       FOR NATIONAL IS LN.
        SPECIAL-NAMES.
@@ -78,16 +78,21 @@
        01 W-M  PIC X VALUE "M".
        01 W-NL PIC N VALUE N"a".
        01 W-NU PIC N VALUE N"B".
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ORD("C")
-           DISPLAY "ORD-C=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-C=" R-E
            COMPUTE R = FUNCTION ORD("Q")
-           DISPLAY "ORD-Q=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-Q=" R-E
            COMPUTE R = FUNCTION ORD("M")
-           DISPLAY "ORD-M=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-M=" R-E
            COMPUTE R = FUNCTION ORD("#")
-           DISPLAY "ORD-H=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-H=" R-E
            IF W-Q < W-M
                DISPLAY "Q-LT-M=Y"
            ELSE
@@ -106,7 +111,7 @@
        PROGRAM-ID. L1C30G.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NN.
        SPECIAL-NAMES.
            ALPHABET NN FOR NATIONAL IS NATIVE.
@@ -115,6 +120,7 @@
        01 R    PIC 9(5).
        01 W-NL PIC N VALUE N"a".
        01 W-NU PIC N VALUE N"B".
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            IF W-NL < W-NU
@@ -123,6 +129,7 @@
                DISPLAY "NAT Na-LT-NB=N"
            END-IF
            COMPUTE R = FUNCTION ORD(N"A")
-           DISPLAY "NAT ORD-NA=" R
+           MOVE R TO R-E
+           DISPLAY "NAT ORD-NA=" R-E
            GOBACK.
        END PROGRAM L1C30G.

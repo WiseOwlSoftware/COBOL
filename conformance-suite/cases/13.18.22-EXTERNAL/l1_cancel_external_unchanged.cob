@@ -49,7 +49,7 @@
        01 L1X-SHARED IS EXTERNAL.
           05 L1X-SUB PIC X(5).
        01 L1X-CTR PIC 9 VALUE 0.
-01  L1X-CTR-E PIC X.
+       01  L1X-CTR-E PIC X.
        PROCEDURE DIVISION.
        SUB-P.
            ADD 1 TO L1X-CTR.

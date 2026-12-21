@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.2.4-3, GR-12.3.8.4-12, 2002-GR-8.4.2.2.3-3, 2002-GR-12.2.7.3-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.3.4 GR1 + §2023:12.3.8.4 GR10/GR12 - a CLASS definition's
       *> REPOSITORY reaches its methods (kb/Work PB1100)
@@ -54,15 +53,19 @@
        01 W-N PIC 9(4) VALUE 21.
        01 W-M PIC 9(4) VALUE 5.
        01 W-O USAGE OBJECT REFERENCE PB1100C.
+       01  W-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            INVOKE PB1100C "FTWICE" USING W-N RETURNING W-R
-           DISPLAY "F=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "F=" W-R-E
            INVOKE PB1100C "NEW" RETURNING W-O
            INVOKE W-O "OTWICE" USING W-M RETURNING W-R
-           DISPLAY "O=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "O=" W-R-E
            INVOKE PB1100C "FCALL" USING W-N RETURNING W-R
-           DISPLAY "C=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "C=" W-R-E
            STOP RUN.
        END PROGRAM PB1100P.
        IDENTIFICATION DIVISION.

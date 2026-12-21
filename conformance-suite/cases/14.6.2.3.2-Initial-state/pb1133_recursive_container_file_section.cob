@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.2.3.2-3, GR-14.6.2.3.2-L2.3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS MAY DECLARE A FILE SECTION.
       *>   8.6.4: "Data items and file connectors defined in the working-storage or file section of a source element
@@ -47,6 +46,7 @@
        WORKING-STORAGE SECTION.
        01 FS PIC XX GLOBAL.
        01 PASSNO PIC 99 VALUE 0 GLOBAL.
+       01  PASSNO-E PIC Z9.
        PROCEDURE DIVISION.
            ADD 1 TO PASSNO
            OPEN OUTPUT F
@@ -63,7 +63,8 @@
            ELSE
                DISPLAY "LEFT OPEN"
            END-IF
-           DISPLAY "PASS " PASSNO
+           MOVE PASSNO TO PASSNO-E
+           DISPLAY "PASS " PASSNO-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FW1133.

@@ -3,7 +3,6 @@
 *> rules: [AR-15.23.3-6, AR-15.25.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.23.3 AR6 / §2023:15.25.3 AR6 — the SUM WINDOW of the two composite windowing functions, with an
       *> EXPLICIT argument-3 chosen FAR FROM THE EXECUTION YEAR on both bounds (kb/Work PB311).
@@ -51,6 +50,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R    PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -65,45 +65,59 @@
            IF R = 16851003
                DISPLAY "DATE-LOW1700 OK"
            ELSE
-               DISPLAY "DATE-LOW1700 BAD " R
+               MOVE R TO R-E
+               DISPLAY "DATE-LOW1700 BAD " R-E
            END-IF
            DISPLAY "DATE-LOW1699"
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(851003 -401 2100)
            IF R = 16851003
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(851003 8299 1700)
            IF R = 99851003
                DISPLAY "DATE-HIGH9999 OK"
            ELSE
-               DISPLAY "DATE-HIGH9999 BAD " R
+               MOVE R TO R-E
+               DISPLAY "DATE-HIGH9999 BAD " R-E
            END-IF
            DISPLAY "DATE-HIGH10000"
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(851003 8300 1700)
            IF R = 99851003
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            DISPLAY "DATE-A3SUM"
            COMPUTE R = FUNCTION DATE-TO-YYYYMMDD(851003 7000 3000)
            IF R = 99851003
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(85365 -400 2100)
            IF R = 1685365
                DISPLAY "DAY-LOW1700 OK"
            ELSE
-               DISPLAY "DAY-LOW1700 BAD " R
+               MOVE R TO R-E
+               DISPLAY "DAY-LOW1700 BAD " R-E
            END-IF
            DISPLAY "DAY-LOW1699"
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(85365 -401 2100)
            IF R = 1685365
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(85365 8299 1700)
            IF R = 9985365
                DISPLAY "DAY-HIGH9999 OK"
            ELSE
-               DISPLAY "DAY-HIGH9999 BAD " R
+               MOVE R TO R-E
+               DISPLAY "DAY-HIGH9999 BAD " R-E
            END-IF
            DISPLAY "DAY-HIGH10000"
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(85365 8300 1700)
            IF R = 9985365
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            STOP RUN.
        END PROGRAM PB311R6.

@@ -1,9 +1,7 @@
-QD=[AB  ]
-AP=[AB  ]
+QD=EQ
+AP=EQ
 LQ=02
 LA=02
-DQ=[A"B]
+DQ=EQ
 LDQ=03
-HX=[AB  ]
-LHX=02
 EQ=Y

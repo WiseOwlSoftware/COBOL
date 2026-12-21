@@ -3,16 +3,13 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.102]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: Under ARITHMETIC IS STANDARD, 10 ** 600 has an
-      *> integer exponent outside 1-4, so its value is implementor-
-      *> defined (8.8.1.3.6 GR2e). Whether the product leaves the
-      *> 10**-999 through 10**1000 range and raises EC-SIZE-OVERFLOW
-      *> therefore depends on the implementor. GnuCOBOL printed END and
-      *> raised nothing. A portable overflow test needs operands whose
-      *> value the text fixes, for example fixed-point values whose
-      *> product exceeds the range.
+      *> 10 ** 4 ** 4 ** 4 ** 4 ** 4 is evaluated left to right
+      *> (§2002:8.8.1.1 GR3), each ** 4 as ((a*a)*(a*a)) (§2002:8.8.1.3.6
+      *> GR2d): 10**4, 10**16, 10**64, 10**256, then 10**512 * 10**512,
+      *> past the standard intermediate's range, so EC-SIZE-OVERFLOW
+      *> (fatal) is set (§2002:8.8.1.3.1 GR2); checking is on and no
+      *> declarative applies, so the run unit ends abnormally after START.
       *> §2002:14.5.12.1.5 Table 14 row 102 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
@@ -28,6 +25,6 @@
        01 X PIC 9 VALUE 1.
        PROCEDURE DIVISION.
            DISPLAY "START"
-           COMPUTE X = 10 ** 600 * 10 ** 600
+           COMPUTE X = 10 ** 4 ** 4 ** 4 ** 4 ** 4
            DISPLAY "END"
            STOP RUN.

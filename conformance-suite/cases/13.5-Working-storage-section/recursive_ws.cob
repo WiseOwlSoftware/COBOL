@@ -4,7 +4,6 @@
 *>    FMT-11.10.2, FMT-14.9.5.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.6.6 (:8819 a recursive program's internal data is initialized per 14.6.2; :8821
       *> functions are ALWAYS recursive) + 13.5.4 GR1 (the WS of a non-initial program or a function
@@ -41,6 +40,7 @@
        WORKING-STORAGE SECTION.
        01 WS-D PIC 9(1).
        01 WS-F PIC 9(4).
+       01  WS-F-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 3 TO WS-D.
@@ -49,11 +49,14 @@
            MOVE 1 TO WS-D.
            CALL "RWREC-P10RW" USING WS-D.
            COMPUTE WS-F = FUNCTION FCTR-P10RW(0).
-           DISPLAY "U1=" WS-F.
+           MOVE WS-F TO WS-F-E
+           DISPLAY "U1=" WS-F-E.
            COMPUTE WS-F = FUNCTION FCTR-P10RW(0).
-           DISPLAY "U2=" WS-F.
+           MOVE WS-F TO WS-F-E
+           DISPLAY "U2=" WS-F-E.
            COMPUTE WS-F = FUNCTION FCTR-P10RW(10).
-           DISPLAY "U3=" WS-F.
+           MOVE WS-F TO WS-F-E
+           DISPLAY "U3=" WS-F-E.
            STOP RUN.
        END PROGRAM RWMAIN-P10RW.
 
@@ -62,6 +65,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CTR PIC 9(2) VALUE 0.
+       01  L-D-E PIC X.
+       01  WS-CTR-E PIC Z9.
+       01  LS-V-E PIC Z9.
        LOCAL-STORAGE SECTION.
        01 LS-V PIC 9(2) VALUE 5.
        01 LS-N PIC 9(1).
@@ -71,12 +77,18 @@
        P.
            ADD 1 TO WS-CTR.
            ADD L-D TO LS-V.
-           DISPLAY "D" L-D " WS=" WS-CTR " LS=" LS-V.
+           MOVE L-D TO L-D-E
+           MOVE WS-CTR TO WS-CTR-E
+           MOVE LS-V TO LS-V-E
+           DISPLAY "D" L-D-E " WS=" WS-CTR-E " LS=" LS-V-E.
            IF L-D > 1
                COMPUTE LS-N = L-D - 1
                CALL "RWREC-P10RW" USING LS-N
            END-IF.
-           DISPLAY "R" L-D " WS=" WS-CTR " LS=" LS-V.
+           MOVE L-D TO L-D-E
+           MOVE WS-CTR TO WS-CTR-E
+           MOVE LS-V TO LS-V-E
+           DISPLAY "R" L-D-E " WS=" WS-CTR-E " LS=" LS-V-E.
            GOBACK.
        END PROGRAM RWREC-P10RW.
 

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.7.2-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.7.2 p3 (Conformance for parameters and returning
       *> items). An output test: the program must translate and run at

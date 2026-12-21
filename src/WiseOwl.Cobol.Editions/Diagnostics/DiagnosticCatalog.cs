@@ -11032,7 +11032,7 @@ public static class DiagnosticCatalog
     /// (§2002:12.2.7.3 GR13), so there the same source is the keyword-omitted function and compiles.</summary>
     public static readonly DiagnosticDescriptor ReportSumWithoutFunctionKeyword = new(
         "COBOL7933", "report-sum-without-function-keyword", DiagnosticSeverity.Error,
-        "A SUM not preceded by the word FUNCTION is written in a report description entry where an operand is owed. §2023:13.18.54.3 SR9: "
+        "A SUM not preceded by the word FUNCTION is written in a report description entry as a function call. §2023:13.18.54.3 SR9: "
         + "\"Within a report description entry, if the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM "
         + "intrinsic function. Otherwise, SUM refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as "
         + "an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph.\" Write FUNCTION SUM.",

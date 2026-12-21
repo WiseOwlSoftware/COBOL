@@ -3,7 +3,6 @@
       *> rules: [GR-11.9.5.2-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6744 - a SUM clause whose rolled addend is an entry of
       *> ANOTHER report description (§2023:13.18.54.3 SR4g) whose SOURCE

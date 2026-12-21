@@ -2,6 +2,7 @@
       *> id: g2rfm01_refmod_cd_numeric_display_and_national
       *> rules: [2002-GR-8.4.2.3.3-2, 2002-GR-8.4.2.3.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

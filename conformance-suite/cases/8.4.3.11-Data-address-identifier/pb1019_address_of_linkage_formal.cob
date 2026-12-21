@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.11.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1019 -- ADDRESS OF a program's own LINKAGE formal.
       *> ISO 8.4.3.11.3 SR1: identifier-1 "shall reference a data item
@@ -22,9 +21,13 @@
        01 A PIC X(4) VALUE "ABCD".
        01 N PIC 9(3) VALUE 12.
        01 V PIC 9(2) VALUE 7.
+       01  N-E PIC ZZ9.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "PB1019C" USING A N BY CONTENT V
-           DISPLAY "M A=" A " N=" N " V=" V
+           MOVE N TO N-E
+           MOVE V TO V-E
+           DISPLAY "M A=" A " N=" N-E " V=" V-E
            STOP RUN.
        END PROGRAM PB1019M.
        IDENTIFICATION DIVISION.
@@ -35,6 +38,8 @@
        01 AB PIC X(4) BASED.
        01 NB PIC 9(3) BASED.
        01 VB PIC 9(2) BASED.
+       01  LN-E PIC ZZ9.
+       01  LV-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X(4) GLOBAL.
        01 LN PIC 9(3).
@@ -47,7 +52,9 @@
            ADD 100 TO NB
            SET ADDRESS OF VB TO ADDRESS OF LV
            ADD 1 TO VB
-           DISPLAY "C LN=" LN " LV=" LV
+           MOVE LN TO LN-E
+           MOVE LV TO LV-E
+           DISPLAY "C LN=" LN-E " LV=" LV-E
            CALL "PB1019N"
            DISPLAY "C L=" L
            GOBACK.

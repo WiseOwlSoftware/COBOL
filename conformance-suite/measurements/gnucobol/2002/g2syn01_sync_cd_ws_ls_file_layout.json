@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: SYNCHRONIZED LEFT/RIGHT is not implemented [-Wpending]", "cause": "non-portable-test"}
+{"verdict": "NOT APPLICABLE"}

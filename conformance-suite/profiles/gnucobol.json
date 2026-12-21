@@ -11,7 +11,8 @@
     "(a 4-byte length prefix and the record: variable-length), and the turn-location-unspecified test printed",
     "LOCATION AVAILABLE at -std=cobol2002 and -std=cobol2014. The extra reserved words are, per edition, the",
     "words `cobc --list-reserved -std=<dialect>` lists that reserved-words.json does not reserve at that edition",
-    "(at 2023 the cobol2014 list against the 2023 reserved words)."
+    "(at 2023 the cobol2014 list against the 2023 reserved words).",
+    "It claims no construct row: cobc does not provide the communication facility, optional at 85 and 2002 (it refuses a COMMUNICATION SECTION at -std=cobol85 as \"not implemented\" and at -std=cobol2002 as not conforming), so a test that requires it is NOT APPLICABLE to GnuCOBOL."
   ],
   "compiler": "gnucobol",
   "editions": [

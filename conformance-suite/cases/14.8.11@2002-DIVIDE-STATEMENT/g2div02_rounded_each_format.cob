@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.11.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.11.1 - the five DIVIDE formats, each written with
       *> the bare ROUNDED word on a receiver ("DIVIDE INTO identifier-2

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.2.7-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2.7 p1 (Fixed-form reference format). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
@@ -14,7 +13,7 @@
 000200 PROGRAM-ID. DBGTEST.
 000300 ENVIRONMENT DIVISION.
 000400 CONFIGURATION SECTION.
-000500 SOURCE-COMPUTER. XYZ WITH DEBUGGING MODE.
+000500 SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
 000600 PROCEDURE DIVISION.
 000700     DISPLAY "START".
 000800D    DISPLAY "FIXED".

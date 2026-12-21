@@ -3,7 +3,6 @@
       *> rules: [2002-SR-10.5.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:10.5.2 SR3 - "If a compilation group contains both a
       *> function definition and a function prototype definition with

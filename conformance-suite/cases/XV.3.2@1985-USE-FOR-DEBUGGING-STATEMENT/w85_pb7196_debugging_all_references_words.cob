@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XV.3.2.2, 1985-GR-XV.3.2.4-5,
       *>    1985-GR-XV.3.2.4-6]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
       *> §2002:15.8.2 AR1 - "Argument-1 shall be of class numeric."
@@ -51,6 +50,7 @@
        01  W-K     PIC S9(3) VALUE 0.
        01  W-EC    PIC 9 VALUE 0.
        01  R       PIC +9.9(4).
+       01  W-EC-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-ARG SECTION.
@@ -83,5 +83,6 @@
            DISPLAY "C2"
            COMPUTE R ROUNDED = FUNCTION ANNUITY(0.1 W-K)
            DISPLAY "C2-AFTER"
-           DISPLAY "EC-COUNT=" W-EC
+           MOVE W-EC TO W-EC-E
+           DISPLAY "EC-COUNT=" W-EC-E
            STOP RUN.

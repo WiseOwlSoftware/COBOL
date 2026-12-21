@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.25.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.25.4 GR6d 1 — THE POSITIVE CONTROL FOR THE ALPHANUMERIC SENDER'S EXCEPTION CONDITION,
       *> at the earliest edition that has the checking model it needs (>>TURN is COBOL-2002, §2023:7.3.25 —
@@ -42,12 +41,16 @@
        01 N3  PIC 9(3).
        01 R9  PIC 9(9).
        01 NE  PIC ZZZ9.
+       01  N3-E PIC ZZ9.
+       01  R9-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "12" TO N3
-           DISPLAY "1-LIT-TO-3=" N3
+           MOVE N3 TO N3-E
+           DISPLAY "1-LIT-TO-3=" N3-E
            MOVE A40 TO R9
-           DISPLAY "2-A40-TO-9=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "2-A40-TO-9=" R9-E
            MOVE A40 TO NE
            DISPLAY "3-A40-TO-EDITED=" NE
            IF FUNCTION EXCEPTION-STATUS = SPACE

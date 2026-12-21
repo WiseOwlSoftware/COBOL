@@ -2,8 +2,8 @@
       *> id: pb5606-address-of-section-list
       *> rules: [2002-SR-8.4.2.11.2-1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5606. §2002:8.4.2.11.2 SR1: "Identifier-1 shall reference a
       *> data item defined in the file section, working-storage section,

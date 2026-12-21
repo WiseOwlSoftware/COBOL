@@ -36,10 +36,12 @@
        01  N               PIC 9(5).
        01  O               USAGE OBJECT REFERENCE PB111REV.
        01  W-A             PIC X VALUE "A".
+       01  N-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            INVOKE PB111CLS "UPM" RETURNING S
            MOVE FUNCTION ORD(S(1:1)) TO N
-           DISPLAY "CLS-UP=" N
+           MOVE N TO N-E
+           DISPLAY "CLS-UP=" N-E
            INVOKE PB111REV "NEW" RETURNING O
            INVOKE O "RELM" RETURNING S
            DISPLAY "CLS-REL=" S

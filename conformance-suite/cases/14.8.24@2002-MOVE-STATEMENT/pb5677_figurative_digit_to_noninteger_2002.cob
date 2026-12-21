@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.24.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5677 - MOVE LOW-VALUE to a noninteger numeric and a
       *> numeric-edited item, where the PROGRAM COLLATING SEQUENCE makes

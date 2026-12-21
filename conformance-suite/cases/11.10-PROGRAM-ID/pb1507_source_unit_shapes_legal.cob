@@ -3,7 +3,6 @@
 *> rules: [SR-11.10.3-5, FMT-10.6.1, 2002-SR-11.9.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1507 - THE LEGAL SPELLINGS NEXT TO THE 10.6.1 SHAPE RULES (negatives pb1507-*).
       *>   10.6.1: a function-definition is `FUNCTION-ID. ... [ procedure-division ] END FUNCTION name.` - the end marker
@@ -34,9 +33,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = FUNCTION F1507
-           DISPLAY "F=" X
+           MOVE X TO X-E
+           DISPLAY "F=" X-E
            CALL "MID1507"
            CALL "MID1507"
            STOP RUN.
@@ -45,9 +46,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 M PIC 9 VALUE 0.
+       01  M-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO M
-           DISPLAY "MID " M
+           MOVE M TO M-E
+           DISPLAY "MID " M-E
            CALL "LEAF1507"
            GOBACK.
        IDENTIFICATION DIVISION.
@@ -55,9 +58,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 L PIC 9 VALUE 0.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO L
-           DISPLAY "LEAF " L
+           MOVE L TO L-E
+           DISPLAY "LEAF " L-E
            GOBACK.
        END PROGRAM LEAF1507.
        END PROGRAM MID1507.

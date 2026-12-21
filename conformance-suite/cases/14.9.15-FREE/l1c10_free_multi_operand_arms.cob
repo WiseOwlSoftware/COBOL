@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.14.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.15 FREE — format, GR1 a) b) c) and GR2 order/resume
       *>
@@ -81,13 +80,15 @@
        01 T1 PIC X(8).
        01 T2 PIC X(8).
        01 T3 PIC X(8).
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HNA SECTION.
            USE AFTER EXCEPTION CONDITION EC-STORAGE-NOT-ALLOC.
        HNA-P.
            ADD 1 TO K.
-           DISPLAY "EC" K "=" FUNCTION EXCEPTION-STATUS.
+           MOVE K TO K-E
+           DISPLAY "EC" K-E "=" FUNCTION EXCEPTION-STATUS.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -124,5 +125,6 @@
            IF Q = QS MOVE "SAME" TO T1.
            IF P = NULL MOVE "NULL" TO T2.
            DISPLAY "S3 Q=" T1 " P=" T2.
-           DISPLAY "END K=" K.
+           MOVE K TO K-E
+           DISPLAY "END K=" K-E.
            STOP RUN.

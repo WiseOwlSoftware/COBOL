@@ -68,27 +68,42 @@
        01 B  PIC 9(3) VALUE 7.
        01 R  PIC 9(3) VALUE 0.
        01 BB PIC 1(4) VALUE B"1010".
+       01  A-E PIC ZZ9.
+       01  R-E PIC ZZ9.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE G2INV41C "NEW" RETURNING OB.
            SET OU TO OB.
            INVOKE OU MN USING BY REFERENCE A B R.
-           DISPLAY "1 A=" A " R=" R.
+           MOVE A TO A-E
+           MOVE R TO R-E
+           DISPLAY "1 A=" A-E " R=" R-E.
            INVOKE OB "ADDR" USING BY REFERENCE A BY CONTENT B + 1
                BY VALUE 3 RETURNING R.
-           DISPLAY "2 A=" A " B=" B " R=" R.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE R TO R-E
+           DISPLAY "2 A=" A-E " B=" B-E " R=" R-E.
            INVOKE OB "ADDR" USING A BY CONTENT 10 BY VALUE B * 2
                RETURNING R.
-           DISPLAY "3 A=" A " R=" R.
+           MOVE A TO A-E
+           MOVE R TO R-E
+           DISPLAY "3 A=" A-E " R=" R-E.
            INVOKE OB "ADDR" USING A BY CONTENT B BY VALUE B
                RETURNING R.
-           DISPLAY "4 A=" A " B=" B " R=" R.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE R TO R-E
+           DISPLAY "4 A=" A-E " B=" B-E " R=" R-E.
            INVOKE OB "OPT" USING OMITTED BY CONTENT BB.
            INVOKE OB "OPT" USING BY REFERENCE OMITTED
                BY CONTENT BB B-AND B"0110".
            INVOKE OB "OPT" USING BY REFERENCE A BY CONTENT B"0001".
            INVOKE OB "ADDR" USING A 10 B * 2 RETURNING R.
-           DISPLAY "5 A=" A " R=" R.
+           MOVE A TO A-E
+           MOVE R TO R-E
+           DISPLAY "5 A=" A-E " R=" R-E.
            INVOKE OB "OPT" USING A BB B-AND B"0110".
            STOP RUN.
        END PROGRAM G2INV41.
@@ -126,6 +141,8 @@
        END METHOD MULU.
        METHOD-ID. OPT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  X-E PIC ZZ9.
        LINKAGE SECTION.
        01 X PIC 9(3).
        01 Q PIC 1(4).
@@ -133,7 +150,8 @@
            IF X IS OMITTED
                DISPLAY "OPT OMITTED Q=" Q
            ELSE
-               DISPLAY "OPT X=" X " Q=" Q
+               MOVE X TO X-E
+               DISPLAY "OPT X=" X-E " Q=" Q
            END-IF.
        END METHOD OPT.
        END OBJECT.

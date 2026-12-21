@@ -3,7 +3,6 @@
 *> rules: [2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5744. §2002:7.2.12.3 GR2 enables flagging of "any operation that uses or has the potential to use native
 *> arithmetic" while standard arithmetic is in effect. Two operations of that kind are not statements: a numeric function
@@ -21,11 +20,13 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 B USAGE BINARY-LONG VALUE -3.
 01 R PIC 99 VALUE 0.
+01  R-E PIC Z9.
 PROCEDURE DIVISION.
 MAIN-PARA.
 >>FLAG-NATIVE-ARITHMETIC ON
     MOVE FUNCTION ABS(B) TO R
-    DISPLAY R
+    MOVE R TO R-E
+    DISPLAY R-E
     IF B = -3
         DISPLAY "EQ"
     END-IF

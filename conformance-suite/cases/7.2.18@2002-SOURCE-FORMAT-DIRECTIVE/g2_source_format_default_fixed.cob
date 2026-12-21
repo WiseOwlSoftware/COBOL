@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.18.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.18.2 GR2 - "The default reference format of a
       *>   compilation group is fixed form." No SOURCE FORMAT directive
@@ -29,7 +28,7 @@ ABCDEF IDENTIFICATION DIVISION.
 ABCDEF PROGRAM-ID. G2SFD1.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-KIND WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        MAIN-PARA.
 XYZ001*    DISPLAY "COMMENT-STAR"
@@ -44,7 +43,7 @@ A1B2C3     DISPLAY "SEQ-AREA-OK"
        PROGRAM-ID. G2SFD1N.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-KIND.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        MAIN-PARA.
       D    DISPLAY "N-DEBUG-UPPER"

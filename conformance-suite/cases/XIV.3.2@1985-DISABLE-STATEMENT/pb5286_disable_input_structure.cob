@@ -2,6 +2,7 @@
       *> id: pb5286_disable_input_structure
       *> rules: [1985-GR-XIV.3.2.4-3]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -7,7 +7,6 @@
 *>    2002-GR-12.2.7.3-3, 2002-GR-12.2.7.3-4, 2002-GR-12.2.7.3-5, 2002-GR-12.2.7.3-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB759 -- PARAMETERIZED classes and interfaces, and their EXPANSION.  ISO 11.3.2 and 11.6.2
       *> print `[ USING { parameter-name-1 } ... ]` on the CLASS-ID and INTERFACE-ID paragraphs, and 12.3.8.2
@@ -53,8 +52,12 @@
            MOVE NUM TO V.
        END METHOD SETV.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "BOX " V.
+           MOVE V TO V-E
+           DISPLAY "BOX " V-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB759BOX.
@@ -102,9 +105,13 @@
        01 CNT PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT.
-           DISPLAY "COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT " CNT-E.
        END METHOD BUMP.
        END FACTORY.
        OBJECT.

@@ -5,7 +5,7 @@
     python conformance-suite/harness/generate.py --out DIR  # the manifests only, written to DIR instead of suites/
     python conformance-suite/harness/generate.py --out DIR --report   # ... and the completeness report beside them
     python conformance-suite/harness/generate.py --check    # the refusals only, writing nothing (a gate audit)
-    python conformance-suite/harness/generate.py --self-test
+    python conformance-suite/harness/generate.py --self-test     # its own cases, then every case file of selftests/
 
 A test is one COBOL program under `cases/<clause>/` (or `wiseowl/cases/<clause>/`, WiseOwl's own regression tests)
 whose metadata block opens the file (§3):
@@ -42,15 +42,19 @@ WiseOwl's own tests (a spec-derived test-ref, or a test of the wiseowl manifest)
 the rows a program can observe (all but documented non-support and derivations) witnessed by a suite test.
 
 `--check` reads only the tree, so a refused test is red in seconds, before any build; the Conformance tests generate
-the suite through the same reader, so a refused tree fails them too. `--self-test` runs its own cases.
+the suite through the same reader, so a refused tree fails them too. `--self-test` runs its own cases and then every
+case file of the harness (`selftests/`, `case_files`): it is the harness's one self-test, and the Unit assembly runs it
+(HarnessSelfTestDriftTests), so CI and build-local hold every harness module to its cases.
 """
 from __future__ import annotations
 
 import argparse
 import itertools
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field, replace
@@ -64,6 +68,7 @@ sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
+import construct_store  # noqa: E402  (scripts/spec: the construct rows, one file each)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
 import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
@@ -278,8 +283,12 @@ class Inputs:
     rows: dict[str, dict[str, Any]]
     #: the windows of the facilities the inventory and the tests name (`construct:<id>`, `function:<NAME>`, `word:<WORD>`).
     facilities: facility.Registry
-    #: `A.4.<n>` for each optional module and `A.3-<n>` for each processor-dependent element the standard lists.
+    #: What a test's `requires` and a profile's claims may name (§3.1): `A.4.<n>` for each optional module and `A.3-<n>` for
+    #: each processor-dependent element the 2023 standard lists, and the id of each construct row that records the editions
+    #: where its element is optional (`optional`).
     requirable: frozenset[str]
+    #: construct id -> the editions where its element is optional (`optional_constructs`).
+    optional: dict[str, frozenset[str]]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
     implementor_defined: dict[int, tuple[str, ...]]
     #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "warn-at": [...], "expect": "..."}: the editions at
@@ -1173,11 +1182,16 @@ def check_cases(reader: Reader) -> None:
             _check_flag(reader, case, known, windows, by_id)
         elif case.control is not None:
             reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-        # Annexes.
+        # Annexes, and the construct rows of an element an edition makes optional.
         for name in case.requires:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
-                                      f"element `A.3-<n>` of the standard")
+                                      f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
+                                      f"records the editions where its element is optional")
+            elif name in inputs.optional and (outside := [e for e in case.accept if e not in inputs.optional[name]]):
+                reader.refuse(rel, 1, f"requires names {name!r}, an element optional at "
+                                      f"{', '.join(sorted(inputs.optional[name], key=int))} only, but the test is "
+                                      f"accepted at {', '.join(outside)}, where a compiler has no choice to decline it")
         _check_outputs(reader, case)
     for test_id in sorted(inputs.variant_baseline - baseline_used):
         reader.refuse(placement.BASELINE.relative_to(SUITE).as_posix(), 1,
@@ -1514,6 +1528,16 @@ def manifests(cases: list[Case], inputs: Inputs,
 
 # ── inputs from the repository ───────────────────────────────────────────────────────────────────────────────────────
 
+def optional_constructs(root: Path = REPO) -> dict[str, frozenset[str]]:
+    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional: the rows of the construct store
+    that carry `optionalIn`, the years where the edition's own text makes the element optional (the communication
+    facility: one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
+    A test that needs such an element names the row in `requires`, and a profile that claims it names it in
+    `constructs` (§3.1): a compiler that does not claim it gets NOT APPLICABLE there."""
+    return {str(row["id"]): frozenset(str(y) for y in row["optionalIn"])
+            for row in construct_store.read_rows(root) if row.get("optionalIn")}
+
+
 def annex_names(spec_text: str) -> frozenset[str]:
     """`A.4.<n>` for each optional module heading of Annex A.4 (A.4.1 is its General) and `A.3-<n>` for each numbered
     processor-dependent element of A.3, read from the standard's transcription."""
@@ -1769,8 +1793,10 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         by_year[int(edge.older) + 1900].values(), lineage.upheld_reads(int(edge.newer)), schema).items()
         if (kept := [x for x in xs if x not in altered])}
     spec = SPEC_PATH.read_text(encoding="utf-8")
+    optional = optional_constructs()
     inputs = Inputs(
-        schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions), requirable=annex_names(spec),
+        schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
+        requirable=annex_names(spec) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
@@ -1866,17 +1892,52 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="the refusals only, writing nothing (the gate audit)")
-    ap.add_argument("--self-test", action="store_true", help="prove every refusal and the manifests on planted trees")
+    ap.add_argument("--self-test", action="store_true",
+                    help="prove every refusal and the manifests on planted trees, then run every case file of selftests/")
     ap.add_argument("--out", type=Path, metavar="DIR", help="write the manifests to DIR (default: suites/, with the report)")
     ap.add_argument("--report", action="store_true", help="with --out, also write and print the completeness report")
     args = ap.parse_args(argv)
     if args.self_test:
-        return self_test()
+        return self_test() | run_case_files()
     if args.check and args.out is not None:
         ap.error("--check writes nothing, so it takes no --out")
     inputs, problems = repository_inputs()
     rc, _ = generate(SUITE, inputs, problems, None if args.check else (args.out or OUT),
                      report=args.report or args.out is None)
+    return rc
+
+
+# ── the harness's case files ─────────────────────────────────────────────────────────────────────────────────────────
+
+def case_files() -> list[Path]:
+    """Every case file of the harness, in path order: `selftests/<path>/<name>/test_<x>.py` (scripts/selftest_layout.py)."""
+    return sorted((HARNESS / "selftests").rglob("test_*.py"))
+
+
+def run_case_files() -> int:
+    """Run each case file as it runs by hand (`PYTHONPATH=scripts python <file>`, scripts/selftest_cases.py), one at a
+    time, and print its closing line; a case file that fails prints its FAIL lines and the tail of its error stream.
+    Exit 1 when any fails, or when there is none to run (an empty tree is no pass). This is where they run in CI and
+    build-local: the Unit assembly's HarnessSelfTestDriftTests runs `--self-test` (kb/Work PB7497)."""
+    files = case_files()
+    env = dict(os.environ, PYTHONIOENCODING="utf-8",
+               PYTHONPATH=os.pathsep.join([str(REPO / "scripts"), *filter(None, [os.environ.get("PYTHONPATH")])]))
+    print(f"=== generate.py --self-test: the harness's {len(files)} case file(s) ===")
+    failed = []
+    for f in files:
+        r = subprocess.run([sys.executable, str(f)], cwd=REPO, env=env, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        lines = r.stdout.strip().splitlines()
+        if r.returncode == 0:
+            print(f"  ok: {lines[-1] if lines else f.relative_to(REPO).as_posix()}")
+            continue
+        failed.append(f.relative_to(REPO).as_posix())
+        print(f"  SELF-TEST FAILED: {f.relative_to(REPO).as_posix()} (exit {r.returncode})")
+        for line in [x for x in lines if x.startswith("FAIL")] + lines[-1:] + r.stderr.strip().splitlines()[-15:]:
+            print(f"    {line}")
+    rc = 1 if failed or not files else 0
+    print("=== generate.py --self-test, case files: " + ("ALL GREEN" if not rc else
+          f"FAILED ({', '.join(failed) or 'no case file'})") + " ===")
     return rc
 
 
@@ -1915,7 +1976,8 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         schema=schema, rows=rows, facilities=facility.Registry({
             "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
             "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
-        requirable=frozenset({"A.4.11", "A.3-2"}), implementor_defined={9: ("one", "two")},
+        requirable=frozenset({"A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
+        implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
@@ -2419,6 +2481,10 @@ def self_test() -> int:
         "requires": ("cases/1.1.1-Rule/needs.cob",
                      _fixed(["id: needs", "rules: [GR-1.1.1-1]", "accept: [85]", "requires: [A.4.99]",
                              "source-format: fixed"], _PROGRAM), "not an Annex A.4 module"),
+        "requires an optional element where it is not optional": (
+            "cases/1.1.1-Rule/needs-row.cob",
+            _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
+                    "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),
@@ -2534,6 +2600,10 @@ def self_test() -> int:
             "profiles/vendor.json", json.dumps({"compiler": "vendor", "editions": ["85"], "modules": {"A.4.99": "x"},
                                                 "implementor-defined": {"9": "one"}}),
             "A.4.99 is not an Annex A.4 module of the standard"),
+        "a profile claiming a construct row no edition makes optional": (
+            "profiles/rowclaim.json", json.dumps({"compiler": "rowclaim", "editions": ["85"], "constructs": {"c-2002": "x"},
+                                                  "implementor-defined": {"9": "one"}}),
+            "c-2002 is no construct row that records the editions where its element is optional"),
         "a profile with no value of an enumerated A.1 item": (
             "profiles/silent.json", json.dumps({"compiler": "silent", "editions": ["85"]}),
             "states no value of Annex A.1 item 9"),

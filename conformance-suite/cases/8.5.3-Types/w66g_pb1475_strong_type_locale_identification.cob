@@ -55,9 +55,11 @@
            05  F           PIC +$9(5).99 LOCALE LA SIZE 16.
            05  G           PIC 9(3).
        01  A TYPE T1.
+       01  G-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            CALL W66GLS USING A.
-           DISPLAY "G=" G OF A.
+           MOVE G OF A TO G-E1
+           DISPLAY "G=" G-E1.
            STOP RUN.
        END PROGRAM W66GLC.
 

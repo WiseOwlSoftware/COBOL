@@ -2,6 +2,7 @@
       *> id: g2con01_cd_constant_entries
       *> rules: [2002-SR-13.9.2-1, 2002-SR-13.9.2-4, 2002-SR-13.9.2-5]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

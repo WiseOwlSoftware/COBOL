@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-7, 2002-FMT-14.8.13.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR7 - "The execution of an EXIT METHOD statement
       *> causes the executing method to terminate, and control to return
@@ -72,13 +71,16 @@
        WORKING-STORAGE SECTION.
        01 C USAGE OBJECT REFERENCE G2EXI03C.
        01 W PIC 9(2) VALUE 0.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2EXI03C "NEW" RETURNING C
            INVOKE C "GETV" RETURNING W
-           DISPLAY "M=" W
+           MOVE W TO W-E
+           DISPLAY "M=" W-E
            INVOKE C "GETW" RETURNING W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            INVOKE C "NORET"
            DISPLAY "NR-BACK"
            STOP RUN.

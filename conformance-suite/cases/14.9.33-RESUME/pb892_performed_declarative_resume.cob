@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.33.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB892 - RESUME in a declarative that a PERFORM in the
       *> NONDECLARATIVE portion executed (ISO 14.9.49.3 SR4 admits the
@@ -33,31 +32,38 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K PIC 9 VALUE 0.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HZ SECTION. USE AFTER EXCEPTION CONDITION EC-USER-RZ.
        HZ-P.
            ADD 1 TO K.
-           DISPLAY "DECL " K.
+           MOVE K TO K-E
+           DISPLAY "DECL " K-E.
            IF K = 4
                RESUME AT TAIL-P
            END-IF.
            RESUME AT NEXT STATEMENT.
            DISPLAY "NEVER".
        HZ-Q.
-           DISPLAY "HZ-Q " K.
+           MOVE K TO K-E
+           DISPLAY "HZ-Q " K-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
            PERFORM HZ-P 2 TIMES.
-           DISPLAY "AFTER-TIMES " K.
+           MOVE K TO K-E
+           DISPLAY "AFTER-TIMES " K-E.
            PERFORM HZ.
-           DISPLAY "AFTER-SECTION " K.
+           MOVE K TO K-E
+           DISPLAY "AFTER-SECTION " K-E.
            PERFORM HZ-P.
            DISPLAY "NOT-REACHED".
            STOP RUN.
        TAIL-P.
-           DISPLAY "TAIL " K.
+           MOVE K TO K-E
+           DISPLAY "TAIL " K-E.
            RAISE EXCEPTION EC-USER-RZ.
-           DISPLAY "AFTER-RAISE " K.
+           MOVE K TO K-E
+           DISPLAY "AFTER-RAISE " K-E.
            STOP RUN.

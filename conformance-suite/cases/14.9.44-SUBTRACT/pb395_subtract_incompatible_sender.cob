@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.44.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.44.4 GR6 (SUBTRACT) is a POINTER rule — "The following specifications apply: 14.7.4 ROUNDED
       *> phrase, 14.7.5 SIZE ERROR phrase and size error condition, 14.7.6 CORRESPONDING phrase, 14.7.7 Arithmetic
@@ -35,6 +34,7 @@
        01 R REDEFINES G.
           05 W-N PIC 9(2).
        01 T PIC 9(4) VALUE 100.
+       01  T-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -51,5 +51,6 @@
            MOVE 7 TO W-N.
            MOVE 100 TO T.
            SUBTRACT W-N FROM T.
-           DISPLAY "T=" T.
+           MOVE T TO T-E
+           DISPLAY "T=" T-E.
            STOP RUN.

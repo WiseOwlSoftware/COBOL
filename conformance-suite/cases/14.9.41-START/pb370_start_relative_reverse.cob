@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR9 (RELATIVE FILES) - the START comparison is
       *> NUMERIC ("Numeric comparison rules apply") and its DIRECTION

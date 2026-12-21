@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5160 - the apostrophe as the quotation symbol, at its
       *> introducing edition, COBOL-2002 (constructs

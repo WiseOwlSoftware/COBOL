@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.1.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.1.3 GR1 (ALIGNED clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -22,9 +21,13 @@
           05 B2 PIC 1(4) USAGE BIT ALIGNED.
        01 N1 PIC 9.
        01 N2 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION BYTE-LENGTH(G1) TO N1
            MOVE FUNCTION BYTE-LENGTH(G2) TO N2
-           DISPLAY N1
-           DISPLAY N2
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
            STOP RUN.

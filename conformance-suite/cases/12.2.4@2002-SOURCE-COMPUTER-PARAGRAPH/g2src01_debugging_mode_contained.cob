@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4.3 GR1 - "All clauses of the SOURCE-COMPUTER
       *> paragraph apply to the source unit in which they are
@@ -44,7 +43,7 @@
        PROGRAM-ID. G2SCP01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
            DISPLAY "OUTER".
       D    DISPLAY "OUTER-DEBUG".

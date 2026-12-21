@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.17.4-2, 1985-GR-VI.6.17.4-6, 1985-GR-IV.4.3.8.4.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.17.4 GR2 - INITIALIZE performs all operations as if a
       *> series of MOVE statements had been written, each with an

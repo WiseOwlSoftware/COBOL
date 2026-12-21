@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.9.4-1, 2002-GR-12.3.4.8.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.9.4 GR1 a) and b) 1. — LOCK MODE omitted: a
       *> SHARING clause, or an OPEN SHARING phrase, sets no record lock.
@@ -24,7 +23,7 @@
       *>   a clause-less connector observed by another connector, is
       *>   2002/gn1_lock_mode_omitted_implementor_default; this program
       *>   is the evidence for a) and b) 1., and the two close GR1.)
-      *> SHAPE. Three legs, each: connector X opens INPUT with the READ
+      *> SHAPE. Two legs, each: connector X opens INPUT with the READ
       *>   ONLY sharing mode, the OBSERVER FE opens INPUT, X reads
       *>   record 1 WITH LOCK, then FE reads record 1. The legs differ
       *>   ONLY in X's file control entry:
@@ -32,9 +31,10 @@
       *>          GR1 a).
       *>   LEG B  FB: no SHARING clause, no LOCK MODE; the READ ONLY
       *>          mode comes from the OPEN phrase: GR1 b) 1.
-      *>   LEG C  FC: FB plus LOCK MODE IS MANUAL, the CONTROL: it shows
-      *>          FE really does see a lock X sets, so A2/B2 = '00' is
-      *>          the absence of a lock and not a blind observer.
+      *>   (No control leg proves the observer sees a lock: FE's READ of
+      *>   a locked record is status 51, a critical status, and what
+      *>   follows one is the implementor's. A processor that wrongly
+      *>   set a lock through FA or FB still fails: A2 or B2 is 51.)
       *> The OBSERVER FE: SHARING WITH READ ONLY + LOCK MODE IS MANUAL.
       *>   Record locking is enabled for it (§2023:9.1.15 GR2: of the read
       *>   only mode "Record locks are in effect"; it has a LOCK MODE),
@@ -49,7 +49,7 @@
       *>   LOCK-MODE-less entry cannot use ALL OTHER. Table 19: an INPUT
       *>   open requesting READ ONLY against an existing read only /
       *>   input connector is a "Normal open", so every OPEN succeeds.
-      *>   WITH LOCK is legal on FA/FB/FC: none specifies automatic
+      *>   WITH LOCK is legal on FA/FB: neither specifies automatic
       *>   locking (§2023:14.9.30.3 SR4).
       *> DERIVATION of every output line (records R001, R002 seeded):
       *>   A1=00 R001  FA's READ finds record 1, which nobody locks.
@@ -58,12 +58,6 @@
       *>   B1=00 R001  as A1.
       *>   B2=00 R001  GR1 b) 1.: the OPEN had a SHARING phrase, so FB
       *>               set no lock — '00'.
-      *>   C1=00 R001  FC's READ WITH LOCK: manual mode, LOCK phrase
-      *>               written, locks in effect (read only mode) — the
-      *>               lock on record 1 IS set (§2023:12.4.5.9.4 GR5,
-      *>               §2023:14.9.30.4 GR11d).
-      *>   C2=51       FE's READ of record 1, locked by FC: GR9 conflict
-      *>               no RETRY — '51'; the record area is not shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1LKM01.
        ENVIRONMENT DIVISION.
@@ -84,12 +78,6 @@
                ACCESS MODE IS RANDOM
                RELATIVE KEY IS KB
                FILE STATUS IS STB.
-           SELECT FC ASSIGN TO "l1lkm01.dat"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS KC
-               FILE STATUS IS STC
-               LOCK MODE IS MANUAL.
            SELECT FE ASSIGN TO "l1lkm01.dat"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS RANDOM
@@ -105,19 +93,15 @@
        01 A-REC PIC X(4).
        FD FB.
        01 B-REC PIC X(4).
-       FD FC.
-       01 C-REC PIC X(4).
        FD FE.
        01 E-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 ST0 PIC XX.
        01 STA PIC XX.
        01 STB PIC XX.
-       01 STC PIC XX.
        01 STE PIC XX.
        01 KA  PIC 9(4).
        01 KB  PIC 9(4).
-       01 KC  PIC 9(4).
        01 KE  PIC 9(4).
        PROCEDURE DIVISION.
        MAIN.
@@ -150,16 +134,5 @@
            READ FE.
            DISPLAY "B2=" STE " " E-REC.
            CLOSE FB.
-           CLOSE FE.
-      *> LEG C - CONTROL: LEG B plus LOCK MODE IS MANUAL.
-           OPEN INPUT SHARING WITH READ ONLY FC.
-           OPEN INPUT FE.
-           MOVE 1 TO KC.
-           READ FC WITH LOCK.
-           DISPLAY "C1=" STC " " C-REC.
-           MOVE 1 TO KE.
-           READ FE.
-           DISPLAY "C2=" STE.
-           CLOSE FC.
            CLOSE FE.
            STOP RUN.

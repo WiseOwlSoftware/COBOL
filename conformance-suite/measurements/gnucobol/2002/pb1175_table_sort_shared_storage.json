@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.36.2 SR13"}

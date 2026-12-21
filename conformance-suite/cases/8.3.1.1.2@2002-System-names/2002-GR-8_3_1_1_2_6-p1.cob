@@ -3,7 +3,13 @@
       *> rules: [2002-GR-8.3.1.1.2.6-p1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: every expected line rests on translation of
+      *> LOCALE MY-LOCALE IS "C"; the allowable external-locale-names
+      *> and literal content are the implementor's (§2002:12.2.6.3 GR5;
+      *> §2002:B.1 item 144), so no LOCALE operand is portable, and the
+      *> external-locale-name under test is itself implementor-named.
       *> §2002:8.3.1.1.2.6 p1 (System-names). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. UNDECIDED:

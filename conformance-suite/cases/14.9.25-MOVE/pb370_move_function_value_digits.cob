@@ -111,6 +111,17 @@
        01 YSQ PIC SV9(28).
        01 V2 PIC V99.
        01 I  PIC 99 VALUE 2.
+       01  S1-E PIC Z9.999999999999.
+       01  S2-E PIC Z9.999999999999.
+       01  S3-E PIC Z9.99999.
+       01  B1-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  B2-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  B3-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  S-E1 PIC Z9.999999999999.
+       01  SL-E1 PIC +999.9999999999999999999999999999.
+       01  SL1-E PIC +999.9999999999999999999999999999.
+       01  XB-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  XS-E PIC +9999999999999999999999999999999.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION PI TO P12
@@ -118,21 +129,31 @@
            MOVE FUNCTION PI TO PE
            MOVE FUNCTION PI TO S1 S2 S3 E1
            IF S1 = P12 AND S2 = P12 DISPLAY "F S1 S2 EQUAL"
-                                ELSE DISPLAY "F S1 S2 DIFFER " S1 " " S2
+                                ELSE
+                                MOVE S1 TO S1-E
+                                MOVE S2 TO S2-E
+                                DISPLAY "F S1 S2 DIFFER " S1-E " " S2-E
            END-IF
            IF S3 = P5 DISPLAY "F S3 EQUAL"
-                      ELSE DISPLAY "F S3 DIFFER " S3
+                      ELSE
+                      MOVE S3 TO S3-E
+                      DISPLAY "F S3 DIFFER " S3-E
            END-IF
            IF E1 = PE DISPLAY "F E1 EQUAL"
                       ELSE DISPLAY "F E1 DIFFER " E1
            END-IF
            MOVE FUNCTION NUMVAL ("1234567890123456789012345") TO B1 B2
            MOVE FUNCTION NUMVAL ("1234567890123456789012345") TO B3
-           DISPLAY "I " B1 " " B2 " " B3
+           MOVE B1 TO B1-E
+           MOVE B2 TO B2-E
+           MOVE B3 TO B3-E
+           DISPLAY "I " B1-E " " B2-E " " B3-E
            >>TURN EC-BOUND CHECKING ON
            MOVE FUNCTION PI TO S (I) S (3)
            IF S (I) = P12 AND S (3) = P12 DISPLAY "O S (I) EQUAL"
-                       ELSE DISPLAY "O S (I) DIFFER " S (I)
+                       ELSE
+                       MOVE S (I) TO S-E1
+                       DISPLAY "O S (I) DIFFER " S-E1
            END-IF
            MOVE FUNCTION PI TO F (I) F (3)
            MOVE FUNCTION PI TO G
@@ -161,7 +182,9 @@
            END-IF
            MOVE FUNCTION PI TO F1 S1
            IF F1 = G AND S1 = P12 DISPLAY "X F1 S1 EQUAL"
-                               ELSE DISPLAY "X F1 S1 DIFFER " F1 " " S1
+                               ELSE
+                               MOVE S1 TO S1-E
+                               DISPLAY "X F1 S1 DIFFER " F1 " " S1-E
            END-IF
            MOVE FUNCTION EXP (100) TO D (I) D (3)
            MOVE FUNCTION EXP (100) TO DQ
@@ -196,7 +219,10 @@
            MOVE FUNCTION NUMVAL ("1.2345678901234567890123") TO SL1 SL2
            IF SL (I) = SLQ AND SL (3) = SLQ AND SL1 = SLQ AND SL2 = SLQ
                 DISPLAY "J SL (I) SL1 SL2 EQUAL"
-           ELSE DISPLAY "J SL (I) SL1 SL2 DIFFER " SL (I) " " SL1
+           ELSE
+           MOVE SL (I) TO SL-E1
+           MOVE SL1 TO SL1-E
+           DISPLAY "J SL (I) SL1 SL2 DIFFER " SL-E1 " " SL1-E
            END-IF
            MOVE 0.5 TO V1 V2
            MOVE FUNCTION INTEGER (I) TO V1 V2
@@ -209,8 +235,12 @@
              TO YBQ
            MOVE FUNCTION NUMVAL ("1234567890123456789012.123456789")
              TO XB YB
-           IF XB = XBQ AND YB = YBQ DISPLAY "B XB YB EQUAL " XB " " YB
-                        ELSE DISPLAY "B XB YB DIFFER " XB " " YB
+           IF XB = XBQ AND YB = YBQ
+           MOVE XB TO XB-E
+           DISPLAY "B XB YB EQUAL " XB-E " " YB
+                        ELSE
+                        MOVE XB TO XB-E
+                        DISPLAY "B XB YB DIFFER " XB-E " " YB
            END-IF
            MOVE FUNCTION NUMVAL ("-1234567890123456789012.123456789")
              TO XSQ
@@ -218,15 +248,23 @@
              TO YSQ
            MOVE FUNCTION NUMVAL ("-1234567890123456789012.123456789")
              TO XS YS
-           IF XS = XSQ AND YS = YSQ DISPLAY "B XS YS EQUAL " XS " " YS
-                        ELSE DISPLAY "B XS YS DIFFER " XS " " YS
+           IF XS = XSQ AND YS = YSQ
+           MOVE XS TO XS-E
+           DISPLAY "B XS YS EQUAL " XS-E " " YS
+                        ELSE
+                        MOVE XS TO XS-E
+                        DISPLAY "B XS YS DIFFER " XS-E " " YS
            END-IF
            MOVE FUNCTION INTEGER (1234567890123456789012345678901)
              TO XBQ
            MOVE 0.5 TO YB
            MOVE FUNCTION INTEGER (1234567890123456789012345678901)
              TO XB YB
-           IF XB = XBQ AND YB = 0 DISPLAY "B XB YB INTEGER EQUAL " XB
-                       ELSE DISPLAY "B XB YB INTEGER DIFFER " XB " " YB
+           IF XB = XBQ AND YB = 0
+           MOVE XB TO XB-E
+           DISPLAY "B XB YB INTEGER EQUAL " XB-E
+                       ELSE
+                       MOVE XB TO XB-E
+                       DISPLAY "B XB YB INTEGER DIFFER " XB-E " " YB
            END-IF
            STOP RUN.

@@ -22,7 +22,7 @@
        PROGRAM-ID. G2ORD01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS REV
                                       FOR NATIONAL IS NREV.
        SPECIAL-NAMES.
@@ -37,19 +37,27 @@
        01 G.
           05 GC PIC X VALUE "Y".
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ORD(AL)
-           DISPLAY "AL=" R
+           MOVE R TO R-E
+           DISPLAY "AL=" R-E
            COMPUTE R = FUNCTION ORD(AN)
-           DISPLAY "AN=" R
+           MOVE R TO R-E
+           DISPLAY "AN=" R-E
            COMPUTE R = FUNCTION ORD("X")
-           DISPLAY "LIT=" R
+           MOVE R TO R-E
+           DISPLAY "LIT=" R-E
            COMPUTE R = FUNCTION ORD(A3(2:1))
-           DISPLAY "REF=" R
+           MOVE R TO R-E
+           DISPLAY "REF=" R-E
            COMPUTE R = FUNCTION ORD(G)
-           DISPLAY "GRP=" R
+           MOVE R TO R-E
+           DISPLAY "GRP=" R-E
            COMPUTE R = FUNCTION ORD(NA)
-           DISPLAY "NA=" R
+           MOVE R TO R-E
+           DISPLAY "NA=" R-E
            COMPUTE R = FUNCTION ORD(N"Z")
-           DISPLAY "NLIT=" R
+           MOVE R TO R-E
+           DISPLAY "NLIT=" R-E
            STOP RUN.

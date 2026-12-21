@@ -2,8 +2,8 @@
       *> id: pb242_delete_lock_release_indexed
       *> rules: [GR-14.9.10.4-7, 2002-GR-14.8.9.3-7]
       *> accept: [2002]
+      *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7 on an INDEXED file, under
       *> LOCK MODE IS AUTOMATIC, through BOTH ways a DELETE identifies

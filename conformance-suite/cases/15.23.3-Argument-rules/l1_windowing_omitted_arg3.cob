@@ -3,7 +3,6 @@
 *> rules: [AR-15.23.3-5, AR-15.25.3-5, 2002-AR-15.18.2-5, 2002-AR-15.20.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.23.3 AR5 / §2023:15.25.3 AR5 — an OMITTED argument-3 evaluates as though
       *> "(FUNCTION NUMVAL (FUNCTION CURRENT-DATE (1:4)))" had been written there.
@@ -97,6 +96,18 @@
        01 NNN     PIC 9(3).
        01 CTL8    PIC 9(8).
        01 CTL7    PIC 9(7).
+       01  A-OM-0-E PIC ZZZZZZZ9.
+       01  A-EX-0-E PIC ZZZZZZZ9.
+       01  A-OM-M1-E PIC ZZZZZZZ9.
+       01  A-EX-M1-E PIC ZZZZZZZ9.
+       01  MMDD-E PIC ZZZ9.
+       01  CTL8-E PIC ZZZZZZZ9.
+       01  J-OM-0-E PIC ZZZZZZ9.
+       01  J-EX-0-E PIC ZZZZZZ9.
+       01  J-OM-M1-E PIC ZZZZZZ9.
+       01  J-EX-M1-E PIC ZZZZZZ9.
+       01  NNN-E PIC ZZ9.
+       01  CTL7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> r5's own expression, staged once into an integer item. A COMPUTE receiver
@@ -117,20 +128,28 @@
            IF A-OM-0 = A-EX-0 AND A-OM-M1 = A-EX-M1
                DISPLAY "DATE-R5=OK"
            ELSE
-               DISPLAY "DATE-R5=BAD " A-OM-0 " " A-EX-0 " "
-                   A-OM-M1 " " A-EX-M1
+               MOVE A-OM-0 TO A-OM-0-E
+               MOVE A-EX-0 TO A-EX-0-E
+               MOVE A-OM-M1 TO A-OM-M1-E
+               MOVE A-EX-M1 TO A-EX-M1-E
+               DISPLAY "DATE-R5=BAD " A-OM-0-E " " A-EX-0-E " "
+                   A-OM-M1-E " " A-EX-M1-E
            END-IF
            COMPUTE MMDD = FUNCTION MOD(A-OM-0, 10000)
-           DISPLAY "DATE-MMDD=" MMDD
+           MOVE MMDD TO MMDD-E
+           DISPLAY "DATE-MMDD=" MMDD-E
            IF A-OM-0 > 16000000
                DISPLAY "DATE-YEAR-IN-WINDOW=OK"
            ELSE
-               DISPLAY "DATE-YEAR-IN-WINDOW=BAD " A-OM-0
+               MOVE A-OM-0 TO A-OM-0-E
+               DISPLAY "DATE-YEAR-IN-WINDOW=BAD " A-OM-0-E
            END-IF
            COMPUTE CTL8 = FUNCTION DATE-TO-YYYYMMDD(851003 10 1900)
-           DISPLAY "DATE-A3-1900=" CTL8
+           MOVE CTL8 TO CTL8-E
+           DISPLAY "DATE-A3-1900=" CTL8-E
            COMPUTE CTL8 = FUNCTION DATE-TO-YYYYMMDD(851003 10 2000)
-           DISPLAY "DATE-A3-2000=" CTL8
+           MOVE CTL8 TO CTL8-E
+           DISPLAY "DATE-A3-2000=" CTL8-E
       *> ── §2023:15.25.3 AR5, DAY-TO-YYYYDDD ────────────────────────────────────────
            COMPUTE J-OM-0 = FUNCTION DAY-TO-YYYYDDD(B1, 0)
            COMPUTE J-EX-0 = FUNCTION DAY-TO-YYYYDDD(B1, 0, CY)
@@ -139,19 +158,27 @@
            IF J-OM-0 = J-EX-0 AND J-OM-M1 = J-EX-M1
                DISPLAY "DAY-R5=OK"
            ELSE
-               DISPLAY "DAY-R5=BAD " J-OM-0 " " J-EX-0 " "
-                   J-OM-M1 " " J-EX-M1
+               MOVE J-OM-0 TO J-OM-0-E
+               MOVE J-EX-0 TO J-EX-0-E
+               MOVE J-OM-M1 TO J-OM-M1-E
+               MOVE J-EX-M1 TO J-EX-M1-E
+               DISPLAY "DAY-R5=BAD " J-OM-0-E " " J-EX-0-E " "
+                   J-OM-M1-E " " J-EX-M1-E
            END-IF
            COMPUTE NNN = FUNCTION MOD(J-OM-0, 1000)
-           DISPLAY "DAY-NNN=" NNN
+           MOVE NNN TO NNN-E
+           DISPLAY "DAY-NNN=" NNN-E
            IF J-OM-0 > 1600000
                DISPLAY "DAY-YEAR-IN-WINDOW=OK"
            ELSE
-               DISPLAY "DAY-YEAR-IN-WINDOW=BAD " J-OM-0
+               MOVE J-OM-0 TO J-OM-0-E
+               DISPLAY "DAY-YEAR-IN-WINDOW=BAD " J-OM-0-E
            END-IF
            COMPUTE CTL7 = FUNCTION DAY-TO-YYYYDDD(85365 10 1900)
-           DISPLAY "DAY-A3-1900=" CTL7
+           MOVE CTL7 TO CTL7-E
+           DISPLAY "DAY-A3-1900=" CTL7-E
            COMPUTE CTL7 = FUNCTION DAY-TO-YYYYDDD(85365 10 2000)
-           DISPLAY "DAY-A3-2000=" CTL7
+           MOVE CTL7 TO CTL7-E
+           DISPLAY "DAY-A3-2000=" CTL7-E
            STOP RUN.
        END PROGRAM L1WIN01.

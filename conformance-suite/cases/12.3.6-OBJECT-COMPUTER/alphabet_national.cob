@@ -21,7 +21,7 @@
        PROGRAM-ID. ALPNATP10AN.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. GENERIC-BOX
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE
                FOR ALPHANUMERIC IS STD-SEQ
                FOR NATIONAL IS REV-NAT.
@@ -39,6 +39,7 @@
        01 N-FLAG  PIC N VALUE N"B".
           88 IS-BEE VALUE N"B".
        01 ORD-R   PIC 9(5).
+       01  ORD-R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> Under REV-NAT: C(position 0) < B(1) < A(2) - the native order is REVERSED.
@@ -51,10 +52,12 @@
            IF N-X = N"C" DISPLAY "CN1=C" ELSE DISPLAY "CN1=OTHER".
       *> ORD reads the national PCS for a national argument (15.70.4 r2): A is at position 2.
            MOVE FUNCTION ORD(N-A) TO ORD-R.
-           DISPLAY "ORD-A=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "ORD-A=" ORD-R-E.
       *> ORD of unspecified SPACE (U+0020): NextFree(3) + (32 - 0 specified below) = 35 -> 36.
            MOVE FUNCTION ORD(N" ") TO ORD-R.
-           DISPLAY "ORD-SP=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "ORD-SP=" ORD-R-E.
       *> National LOW-VALUE = the position-0 character "C" (12.3.7 GR9).
            MOVE LOW-VALUE TO N-X.
            IF N-X = N"C" DISPLAY "LOW=C" ELSE DISPLAY "LOW=OTHER".

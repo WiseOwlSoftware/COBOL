@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-26]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR26 - WRITE to a relative file opened EXTEND:
       *>   the first record gets the highest existing relative record

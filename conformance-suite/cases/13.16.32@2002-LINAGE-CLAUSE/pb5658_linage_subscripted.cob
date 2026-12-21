@@ -5,7 +5,6 @@
       *>    2002-FMT-13.3.4.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5658 - at COBOL-2002 the LINAGE clause's data-names
       *> take a subscript: "Data-name-1, data-name-2, data-name-3, data-

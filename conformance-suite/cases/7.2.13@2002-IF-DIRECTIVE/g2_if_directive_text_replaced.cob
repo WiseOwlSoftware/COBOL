@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [g2ifd1a.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.13.3 GR1 - "Text-1 and text-2 are not part of the IF
       *>   compiler directive line. Any text words in text-1 or text-2
@@ -36,7 +35,7 @@
        PROGRAM-ID. G2IFD1.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-KIND WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 MSG-A PIC X(8) VALUE "NO-WORD".

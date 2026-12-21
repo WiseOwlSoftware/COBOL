@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.20.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.20.3 GR4 - "A source element that describes an
       *> external record may contain a data description entry including

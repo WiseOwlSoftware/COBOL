@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_2_2_1_1-2
       *> rules: [1985-GR-IV.4.2.2.1.1-2]
       *> accept: [85]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1.1 GR2 (COBOL Words). An output test: the

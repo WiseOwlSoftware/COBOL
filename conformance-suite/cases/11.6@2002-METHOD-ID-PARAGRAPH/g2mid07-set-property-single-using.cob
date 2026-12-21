@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.6.2-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR7 - "If the SET phrase is specified, then the
       *> method shall have a single USING parameter specified in the

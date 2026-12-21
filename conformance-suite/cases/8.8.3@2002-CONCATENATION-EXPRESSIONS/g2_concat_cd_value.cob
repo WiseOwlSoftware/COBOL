@@ -2,8 +2,8 @@
       *> id: g2_concat_cd_value
       *> rules: [2002-GR-8.8.3.3-3]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.3.3 GR3 - "A concatenation expression shall be
       *> equivalent to a literal of the same class and value, and may

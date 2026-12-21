@@ -3,7 +3,6 @@
 *> rules: [RV-15.95.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB121 — TEST-NUMVAL-F's ISO 15.95.4 r1 b)/c) dispatch under NATIVE arithmetic. Leg b: "if one
       *> or more characters are in error, the position of the first character in error" — a scan that broke on
@@ -19,18 +18,31 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL-F("--1")
-           IF R = 2 DISPLAY "SIGN OK" ELSE DISPLAY "SIGN BAD " R END-IF
+           IF R = 2 DISPLAY "SIGN OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "SIGN BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("ABC")
-           IF R = 1 DISPLAY "ALPH OK" ELSE DISPLAY "ALPH BAD " R END-IF
+           IF R = 1 DISPLAY "ALPH OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "ALPH BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("+.A")
-           IF R = 3 DISPLAY "INCH OK" ELSE DISPLAY "INCH BAD " R END-IF
+           IF R = 3 DISPLAY "INCH OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "INCH BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(" +.")
-           IF R = 4 DISPLAY "INCO OK" ELSE DISPLAY "INCO BAD " R END-IF
+           IF R = 4 DISPLAY "INCO OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "INCO BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+999")
-           IF R = 0 DISPLAY "NCAP OK" ELSE DISPLAY "NCAP BAD " R END-IF
+           IF R = 0 DISPLAY "NCAP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NCAP BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1E+9999")
-           IF R = 7 DISPLAY "NEXP OK" ELSE DISPLAY "NEXP BAD " R END-IF
+           IF R = 7 DISPLAY "NEXP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NEXP BAD " R-E END-IF
            STOP RUN.

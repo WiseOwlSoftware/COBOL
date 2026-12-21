@@ -2,8 +2,8 @@
       *> id: 2002-SR-A_1_1_2-p1
       *> rules: [2002-SR-A.1.1.2-p1]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.1.2 p1 (Communication section). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -6,7 +6,6 @@
 *>    2002-SR-14.1.2-2, 2002-GR-14.1.3-4, 2002-SR-14.8.22.2-16]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> A METHOD formal declared BY VALUE: numeric (USAGE BINARY), pointer and object-reference formals.
       *> §2002:14.1.2 SR2: "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item

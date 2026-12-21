@@ -2,8 +2,8 @@
       *> id: g2call08_operand_sections
       *> rules: [2002-SR-14.8.4.2-3, 2002-SR-14.8.4.2-7]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR3 - "Identifier-2 shall reference an
       *> address-identifier or a data item defined in the file,

@@ -111,15 +111,16 @@ def split_formats(rows: list[str]) -> list[list[str]]:
 
 def figures(edition: str) -> tuple[list[Figure], list[str]]:
     """Every general-format figure of the transcription that belongs to an FMT row, in document order, and the rows no figure
-    reached. A figure a refuter decided is no format (`not-a-format`) is none; a figure under no FMT row's heading (the
-    composite skeleton's, pages 194-232, which repeat the module formats) is none."""
+    reached. A figure a refuter decided is no format (`not-a-format`, the verdict held to its block by
+    `sweep_figures.held_verdicts`) is none; a figure under no FMT row's heading (the composite skeleton's, pages 194-232,
+    which repeat the module formats) is none."""
     import inventory_view
     sf = _sweep()
     year = year_of(edition)
     lines = spec_pdf.markdown(year).read_text(encoding="utf-8").split("\n")
     drawn = sf.drawn_figures(lines, sf.page_furniture(year))
     ordinals = sf.figure_ordinals(drawn)
-    verdicts = sf.load_verdicts(sf.verdicts_dir(year))
+    verdicts = sf.held_verdicts(year, drawn)
     rows = {(r["section"].split(".", 1)[1] if year in PART_NUMERAL else r["section"], r["page"]): r["rule-id"]
             for r in inventory_view.inventory(year) if r["kind"] == "FMT"}
     # the page each clause heading stands on, in document order: a figure's row is the heading above it, on its page

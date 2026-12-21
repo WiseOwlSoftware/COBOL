@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-13]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.2.3 SR2 / §2023:12.3.8.4 GR13-GR14 — FUNCTION ALL INTRINSIC in the REPOSITORY lets the word
       *> FUNCTION be OMITTED when referencing an intrinsic (SR6: a '(' after an intrinsic-function-name is
@@ -20,13 +19,17 @@
        01 WS-A PIC 9(4) VALUE 0012.
        01 WS-B PIC 9(4) VALUE 0034.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = MAX(WS-A, WS-B).
-           DISPLAY "MAX=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MAX=" WS-R-E.
            COMPUTE WS-R = MIN(WS-A, WS-B).
-           DISPLAY "MIN=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MIN=" WS-R-E.
            MOVE MOD(WS-B, 10) TO WS-R.
-           DISPLAY "MOD=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MOD=" WS-R-E.
            STOP RUN.
        END PROGRAM UKOMIT.

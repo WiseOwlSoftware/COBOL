@@ -24,7 +24,7 @@
        01 C CONSTANT AS LENGTH OF X.
        01 V SAME AS X.
        01 N PIC 9(2).
-01  N-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO XA OF V
            MOVE 6 TO XB OF V

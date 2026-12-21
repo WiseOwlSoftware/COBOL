@@ -2,6 +2,7 @@
       *> id: g2min01-argument-same-class
       *> rules: [2002-AR-15.51.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,8 +2,8 @@
       *> id: g2-cn-cd-qualified
       *> rules: [2002-SR-8.4.3.2-2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.3.2 SR2 - "Qualified-condition-name-with-subscripts-1
       *> is defined by 8.4.1.1, Qualification". §2002:8.4.1.1.1 Format 2

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.6.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.6.2 SR5 - "A formal parameter of a function shall not
       *>   be used as a receiving operand." POSITIVE HALF for the two

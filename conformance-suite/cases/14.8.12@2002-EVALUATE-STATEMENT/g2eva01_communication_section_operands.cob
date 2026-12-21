@@ -3,8 +3,8 @@
       *> rules: [2002-SR-14.8.12.2-8, 2002-GR-14.8.12.3-3,
       *>    2002-GR-14.8.12.3-4]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> EVALUATE whose selection subjects and objects are items of the
       *> COMMUNICATION SECTION: implicit CD data-names TL (TEXT LENGTH,

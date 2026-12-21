@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.2.1.1-p4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.1.1 p4 (State of a function, method, or program).
       *> An output test: the program must translate and run at 2002 and

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.21.3-7, 2002-GR-14.8.21.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR7 - the forward comparison cycle of TALLYING
       *> and REPLACING: operands in the order written, left to right
