@@ -70,6 +70,7 @@ internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, Co
 public sealed class ClauseFacts
 {
     private readonly HashSet<DataItem> _signClauseWritten = [];
+    private readonly Dictionary<DataItem, CobolParserCore.DataReferenceContext> _sameAsWritten = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<DataItem> _valueClauseWritten = [];
     private readonly HashSet<string> _refusedClauseOperands = new(StringComparer.Ordinal);
     private readonly List<ConditionAssociation> _conditionAssociations = [];
@@ -97,6 +98,15 @@ public sealed class ClauseFacts
     internal IReadOnlyList<ConditionAssociation> ConditionAssociations => _conditionAssociations;
 
     internal void RecordSignClauseWritten(DataItem item) => _signClauseWritten.Add(item);
+
+    /// <summary>The SAME AS data-name-1 each entry wrote, as written: its COBOL-2002 subscripts, which any subscript form may write
+    /// (<see cref="SubscriptedClauseOperand.DescribesOnly"/>), are screened by <c>TypeExpansion.ExpandSameAs</c> once data-name-1
+    /// resolves. Filled at entry bind.</summary>
+    internal void RecordSameAsWritten(DataItem item, CobolParserCore.DataReferenceContext written) => _sameAsWritten[item] = written;
+
+    /// <summary>The SAME AS data-name-1 <paramref name="item"/> wrote (<see cref="RecordSameAsWritten"/>); null for an entry whose SAME AS
+    /// clause was not written in its own declaration.</summary>
+    internal CobolParserCore.DataReferenceContext? SameAsWritten(DataItem item) => _sameAsWritten.GetValueOrDefault(item);
     internal void RecordValueClauseWritten(DataItem item) => _valueClauseWritten.Add(item);
     internal void RecordRefusedClauseOperand(string written) => _refusedClauseOperands.Add(written);
     internal void RecordConditionAssociation(ConditionAssociation association) => _conditionAssociations.Add(association);

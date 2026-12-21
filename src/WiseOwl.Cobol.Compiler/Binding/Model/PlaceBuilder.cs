@@ -358,8 +358,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                     yield return kp;
                 break;
             case FileConnectorStore.Depending:
-                if (file is { Varying: { DependingOperand: not null } varying, VaryingDependingItem: { } d }
-                    && ResolveOccurrence(d, varying.DependingSubscripts) is { } dp)
+                if (file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d }
+                    && ResolveOccurrence(d, file.VaryingDependingOccurrence) is { } dp)
                     yield return dp;
                 break;
             default:

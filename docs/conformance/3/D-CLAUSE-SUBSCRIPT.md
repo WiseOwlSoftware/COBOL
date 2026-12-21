@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
-  COBOL-2002, COBOL-2014 and COBOL-2023; a FILE STATUS or RELATIVE KEY subscript is evaluated at each input-output statement,
-  a record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, PB6984, PB7510)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is evaluated at that statement, a
+  record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, PB6984, PB7510, PB7522)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
@@ -57,14 +57,29 @@
     are implicitly referenced as keys for all other record description entries of that file" (§2002:12.3.4.12.3 GR4), and a syntax
     rule compares the keys' leftmost byte positions (§2002:12.3.4.5.2 SR4), which only a location fixed when the program is
     compiled lets the compiler do.
-  - CONTROL and its TYPE and RESET twins, ASSIGN USING, RECORD VARYING DEPENDING ON, LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER
-    and SAME AS: the text fixes no occurrence when the program is compiled — each is read when a statement uses it (a GENERATE's
-    control break, an OPEN, a record transfer, a page advance, a reference to the table) or, for SAME AS, names a description every
-    occurrence shares. **WiseOwl COBOL does not yet evaluate a run-time subscript on these operands, and refuses one with COBOL7354**
-    — a known gap that refuses legal source, not a determination; an integer literal works.
+  - ASSIGN USING (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each OPEN, SORT or MERGE** (kb/Work PB7522). The
+    file connector "is associated with a physical file identified by the content of the data item referenced by data-name-1 in the
+    runtime element that executes the OPEN, SORT, or MERGE statement" (§2002:12.3.4.3 GR3b, §2014:12.4.4.3 GR3b, §2023:12.4.5.3 GR3b).
+  - RECORD VARYING DEPENDING ON (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each statement that reads or sets the
+    record length** (kb/Work PB7522): "During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the record
+    is determined ... by the content of the data item referenced by data-name-1", and "after the successful execution of a READ or
+    RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of bytes in the
+    record just read" (§2002:13.16.41.3 GR13a and GR15, §2014:13.18.43.3, §2023:13.18.43.4).
+  - PADDING CHARACTER (COBOL-2002): **any subscript form** (kb/Work PB7522): the item's value "at the time the OPEN statement that
+    creates the file is executed, is used as the value of the padding character" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL's devices
+    take no padding character (GR2, section 3.6), so the item is never read.
+  - SAME AS (COBOL-2002): **any subscript form, never evaluated** (kb/Work PB7522): the clause has the effect "as though the data
+    description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a
+    table element has the one description, so the subscript is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.
+  - LINAGE (COBOL-2002), CONTROL and its TYPE and RESET twins (COBOL-2002), and OCCURS DEPENDING ON (COBOL-2002): the text fixes no
+    occurrence when the program is compiled, and each is read when a statement uses it — a LINAGE operand "at the completion of an OPEN
+    statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
+    GR6b), a control data item at each GENERATE (§2002:13.16.15.3 GR3), an OCCURS DEPENDING ON object at each reference to the table.
+    **WiseOwl COBOL does not yet evaluate a run-time subscript on these operands, and refuses one with COBOL7354** — a known gap that
+    refuses legal source, not a determination (kb/Work PB7522); an integer literal works.
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
-  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (a FILE STATUS or RELATIVE KEY subscript's positions,
-  `ClauseOccurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
+  `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
@@ -77,8 +92,14 @@
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb7510-relative-key-subscript-bound-2002`,
   `conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb5602-indexed-keys-subscripted-2002`,
   `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`,
-  `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted` and
+  `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted`,
+  `conformance:cases/12.4.5-File-control/pb7522-assign-using-varying-subscript`,
+  `conformance:cases/12.4.5-File-control/pb7522-assign-using-subscript-bound`,
   `conformance:cases/13.18.43-RECORD/pb6993_record_depending_subscripted`,
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-varying-subscript`,
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-subscript-bound`,
+  `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb7522-padding-varying-subscript-2002`,
+  `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb7522-same-as-varying-subscript-2002`,
   `conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
   `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
@@ -87,4 +108,6 @@
   `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted` and the refusals
   `conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5658_sort_table_key_subscripted` and
   `conformance:cases/14.8.29@2002-READ-STATEMENT/pb5658_read_record_key_name_subscripted` and
-  `conformance:cases/14.8.37@2002-START-STATEMENT/pb7510-start-key-other-relative-subscript`.
+  `conformance:cases/14.8.37@2002-START-STATEMENT/pb7510-start-key-other-relative-subscript`,
+  `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb7522-same-as-varying-subscript-refused` (2014, 2023) and
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-subscript-refused-85` (85).
