@@ -209,7 +209,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 
 <!-- generated:diagnostics -->
 - [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other…
-- [COBOL1501](../../../../reference/diagnostics/cobol1501/) (error): FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989.
+- [COBOL1501](../../../../reference/diagnostics/cobol1501/) (error): FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier…
 - [COBOL1627](../../../../reference/diagnostics/cobol1627/) (error): An intrinsic-function argument is not of the class its argument rule requires.
 - [COBOL1645](../../../../reference/diagnostics/cobol1645/) (error): A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument.
 <!-- /generated:diagnostics -->
