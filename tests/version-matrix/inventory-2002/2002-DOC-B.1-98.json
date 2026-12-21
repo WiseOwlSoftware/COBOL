@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-98",
+ "rule-digest": "e38a9e26a8c8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-98; src/WiseOwl.Cobol.Runtime/Control/ProgramPointer.cs#Null; src/WiseOwl.Cobol.Runtime/Control/FunctionPointer.cs#FunctionPointer; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb557_pointer_class_initial_value_is_null",
+ "notes": "Own verdict from the read lineage-reads-2002/u-40.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-125, witnessed at 2002 by the cases test-ref names. The read: The 2002 item cites three rules (object reference, data address, program address); 2023 cites the same plus GR3 (function-pointer and message-tag content), a widening. The twin's function-pointer golden pb452 does not run at 2002 (SET ... TO function-pointer is 2014+), but every 2002 category is shown at 2002 by pb557 and the probe. Cited: §2002:B.1; §2002:8.4.2.7.3 GR1; §2002:8.4.2.10.3 GR1; §2002:8.4.2.10.3 GR2."
+}

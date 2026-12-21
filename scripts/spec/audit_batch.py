@@ -928,14 +928,23 @@ def change_records(ed: Edition, disp: dict[str, dict[str, Any]], source: str,
     lineage.next_errors), the run as its source, or a seeded decision's own
     (DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
     is a rule whose record in the store (`held`, by rule id) another source decided: a fleet adjudication outranks the
-    audit's detection, so re-running the batch never reverts one."""
+    audit's detection, so re-running the batch never reverts one. A held record with a verdict of its own (an own
+    verdict, the golden lane's or a fix's) is such a decision too: a change record beside it would make the row both
+    chained and adjudicated, which record_verdicts refuses (kb/Work PB5675). A held change record of the decision's
+    kind into the decision's targets is recorded already and left as it is, as own-verdict-batch leaves one: the batch
+    is the rows it decides anew, and the stored record's answers and witnesses (witness-batch's) are never rewritten."""
     held = held or {}
+
+    def open_for(rid: str, c: dict[str, Any], own: str) -> bool:
+        h = held.get(rid, {})
+        n = h.get("next") or {}
+        return (not h.get("verdict") and n.get("source", own) == own
+                and not (n.get("kind") == c["kind"] and sorted(n.get("to") or []) == sorted(c["to"])))
     return [{"rule-id": rid, "next": {"kind": c["kind"], "edition": ed.next_held, "to": c["to"], "bridge": ed.bridged,
                                       **({"reason": c["reason"]} if c.get("reason") else {}),
                                       **({"answers": c["answers"]} if c.get("answers") else {}), "source": own}}
             for rid, d in sorted(disp.items())
-            if (c := d.get("change")) and (own := c.get("source", source))
-            and (held.get(rid, {}).get("next") or {}).get("source", own) == own]
+            if (c := d.get("change")) and (own := c.get("source", source)) and open_for(rid, c, own)]
 
 
 def final_dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:

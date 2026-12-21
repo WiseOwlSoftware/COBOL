@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.8.16.3-1",
+ "rule-digest": "aada90d63f1b",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.9.17.4-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-08.json",
+  "digests": {
+   "GR-14.9.17.4-1": "aada90d63f1b"
+  }
+ }
+}

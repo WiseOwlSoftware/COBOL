@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.25.2-1",
+ "rule-digest": "437fa1876f91",
+ "test-ref": "conformance:cases/14.9.26-MULTIPLY/pb1142_arithmetic_identifier_operands",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.26.3-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-08.json",
+  "digests": {
+   "SR-14.9.26.3-1": "437fa1876f91"
+  }
+ }
+}

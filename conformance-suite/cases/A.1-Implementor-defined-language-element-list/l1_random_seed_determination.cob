@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_random_seed_determination
 *> rules: [DOC-A.1-144]
-*> accept: {from: 2023}
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> ISO §2023:15.75.3 AR4 — the RANDOM function's SEED VALUE when the FIRST reference in the run

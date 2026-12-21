@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-8.8.4.3-1",
+ "rule-digest": "7f69a7ca9913",
+ "test-ref": "conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb1432_operand_eval_resume",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-8.8.4.13-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-02.json",
+  "digests": {
+   "GR-8.8.4.13-1": "7f69a7ca9913"
+  }
+ }
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_98_3-1
       *> rules: [AR-15.98.3-1]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:15.98.3 AR1 (VARIANCE function). An output test: the

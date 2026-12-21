@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-12.3.6.2-4",
+ "rule-digest": "976c38be793e",
+ "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-12.4.6.4.3-4"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-04.json",
+  "digests": {
+   "SR-12.4.6.4.3-4": "976c38be793e"
+  }
+ }
+}

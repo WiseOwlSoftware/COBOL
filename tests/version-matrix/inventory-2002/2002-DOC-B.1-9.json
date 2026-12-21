@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-9",
+ "rule-digest": "b408eaff98fa",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-9; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393_hex_literal_positions",
+ "notes": "Own verdict from the read lineage-reads-2002/u-40.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-9, witnessed at 2002 by the cases test-ref names. The read: SR6 word-identical; the twin's witnesses all run at 2002. 2023 additionally admits a zero-length X\"\" (SR1 differs), which the digit count never reaches. Cited: §2002:B.1; §2002:8.3.1.2.1.2 SR6."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_24_4-1
       *> rules: [RV-15.24.4-1]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:15.24.4 RV1 (DAY-OF-INTEGER function). An output test:

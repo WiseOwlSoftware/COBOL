@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1474_report_subscripts_legal
       *> rules: [SR-8.4.2.3.3-8]
-      *> accept: {from: 2014}
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified

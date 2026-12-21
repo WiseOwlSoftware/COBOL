@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6.2-p3",
+ "rule-digest": "1a1e4f72a91d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_2-p3; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale",
+ "notes": "§2002:8.8.4.1.1.6.2 p3 'the collating sequence defined by category LC_COLLATE from the current locale' and 'Two zero-length operands are equal' (checked). The p3 case (two ODO groups at length 0 under ALPHABET ... IS LOCALE) MATCHes at 2002: ZERO EQUAL. pb64t1 answers the audit's open question (which locale is current). An unnamed IS LOCALE program collating sequence follows SET LOCALE LC_COLLATE TO ES (es-ES: 'nz' < 'ñu', so INNER=< and OUTER-2=<) and then the restored default (OUTER-3=>). pb64t1 MATCHes at --std 2002, run with --source-format free as its header says. g2obj04 shows the ordering of a named locale's LC_COLLATE. For the unnamed form, Resolve reads the run unit's current LC_COLLATE again at each use. Compare trims first, so two zero-length operands both become '', and then runs the collator."
+}

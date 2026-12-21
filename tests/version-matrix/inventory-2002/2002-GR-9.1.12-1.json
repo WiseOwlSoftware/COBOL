@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-1",
+ "rule-digest": "9db32b4b73d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative",
+ "notes": "Own verdict from the read lineage-reads-2002/x-25.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.2-1, witnessed at 2002 by the cases test-ref names. The read: Word for word in all three editions; the 1985 twins are KEPT to GR-9.1.13.2-1 (and the other 0x rows) and their tests match at --std 2002. Cited: §2002:9.1.12 GR1."
+}

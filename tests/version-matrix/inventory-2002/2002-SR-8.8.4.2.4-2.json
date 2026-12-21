@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.2.4-2",
+ "rule-digest": "954c041e6b9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindObjectOfRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/8.8.4.2@2002-Complex-conditions/2002-SR-8_8_4_2_4-2",
+ "notes": "§2002:8.8.4.2.4 SR2 'The omission of the subject and relational operator of the relation condition.' Case run at --std 2002: MATCH (IN SET / NO MATCH / RANGE OK / OUT; 'A = 1 OR 2 OR 3' and 'A = 1 OR 3' carry subject and '='). A bare object in a succeeding condition is a comparisonExpression with no operator, which the binder reads against the AbbrevCarry's subject and operator (§2002:8.8.4.2.4.3 GR1)."
+}

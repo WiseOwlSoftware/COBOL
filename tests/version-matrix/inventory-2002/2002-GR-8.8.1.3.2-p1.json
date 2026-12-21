@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.2-p1",
+ "rule-digest": "ff9a33620f6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#IntermediateRoundingOf; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_2-p1",
+ "notes": "§2002:8.8.1.3.2 p1 'The result shall be the exact sum truncated to 32 significant digits'. The case: 10 + 5E-31 is 33 significant digits; cut to 32 it is 10, so (A + B) - A shows .0000000000000000000000000000000 (an exact or rounded sum would not). Passes at --std 2002 on the pinned build. Code: under ARITHMETIC IS STANDARD DecBinary runs the engine operation at TRUNCATION (IntermediateRoundingOf) and cuts it with CobolDec.ToSidi, which truncates toward zero to 32 significant digits; truncation composes, so the result is the exact sum's 32-digit truncation."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_3_3_5_4-3
       *> rules: [GR-8.3.3.5.4-3]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.3.3.5.4 GR3 (National literals). An output test: the

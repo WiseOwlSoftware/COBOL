@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-11_7_4-5
       *> rules: [GR-11.7.4-5]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:11.7.4 GR5 (METHOD-ID paragraph). An output test: the

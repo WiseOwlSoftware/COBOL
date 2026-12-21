@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-1",
+ "rule-digest": "551024429315",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs#QualifiedNameClasses; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNameTable.cs#IndexNameTable",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb919_index_name_qualified; conformance:cases/8.4.2.2-Qualification/pb5301_constant_and_data_name_one_spelling",
+ "notes": "Own verdict from the read lineage-reads-2002/x-11.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.4.2.2.1-1, witnessed at 2002 by the cases test-ref names. The read: Same words as the pointer; the 1985 rule restated ('and hyphenation' is part of spelling). The list lead differs ('shall be uniquely referenced because either' in 2002, 'Qualification ... is required unless one of the following is true' in 2023) but item 1 has the same effect under both. The 1985 record is KEPT to SR-8.4.2.2.1-1. Cited: §2002:8.4.1.1 SR1."
+}

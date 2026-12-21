@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-146",
+ "rule-digest": "87ce4542fca7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-146; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#SingleByteCodePage; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#EbcdicCodePage; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#Ascii",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-183, witnessed at 2002 by the cases test-ref names. The read: GR7i word-identical (the diff of 12.2.6.3 against 12.3.7.4 shows no change in i). Table 7 (2002) and Table 6 (2023) give code-name-1 the same Y/Y. General format compared: the 2002 alphabet-name-clause (12.2.6.1) and the 2023 one (12.3.7.2) print the same operands (LOCALE, NATIVE, STANDARD-1, STANDARD-2, code-name-1, literal-phrase; LOCALE, NATIVE, UCS-4, UTF-8, UTF-16, code-name-2, literal-phrase); 2023 only reorders the paragraph's clauses and adds the dynamic-length-structure-clause, which no ALPHABET rule reaches. No communication-section entry or debugging line can carry a SPECIAL-NAMES clause. The B.1 preamble (required/optional/conditionally required/documentation) is word-identical to the A.1 preamble. Cited: §2002:B.1; §2002:12.2.6.3 GR7i."
+}

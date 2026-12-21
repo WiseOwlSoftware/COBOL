@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.1.1-7",
+ "rule-digest": "117f8bbe2f00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindCompute",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/l1-add-composite-over-31",
+ "notes": "Own verdict from the read lineage-reads-2002/x-17.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.1.2-7, witnessed at 2002 by the cases test-ref names. The read: The first sentence of the 1985 rule; its second sentence (implementor techniques), the reason the 1985 record is CHANGED to 2023, is 2002's 8.8.1.2 native arithmetic, not part of this rule. The composite limit the rule exempts from is 31 digits in 2002 and 2023 (18 in 1985), and the refusal test at --std 2002 cites the 2002 limit. Cited: §2002:8.8.1.1 SR7."
+}

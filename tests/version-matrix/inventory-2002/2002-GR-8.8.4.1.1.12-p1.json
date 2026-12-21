@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.12-p1",
+ "rule-digest": "8b299f655dd7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode; src/WiseOwl.Cobol.Runtime/Control/ManagedPointer.cs#SameTarget",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_12-p1",
+ "notes": "§2002:8.8.4.1.1.12 p1 (checked: 'The operands are equal if they reference the same address'). Case MATCH at --std 2002: P1 and P2 both SET to ADDRESS OF X, so P1 = P2 prints EQUAL. ManagedPointer.SameTarget compares (storage cell, offset) structurally, and two NULLs are equal. The case shows the equal side only, which is all the sentence states."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_51_4-6
       *> rules: [RV-15.51.4-6]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_48_3-7
       *> rules: [SR-14.9.48.3-7]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:14.9.48.3 SR7 (UNSTRING statement). An output test: the

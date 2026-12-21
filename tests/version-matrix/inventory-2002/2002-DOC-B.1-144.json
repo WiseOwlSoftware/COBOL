@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-144",
+ "rule-digest": "3cfeb1d2c959",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-144; src/WiseOwl.Cobol.Compiler/Binding/Model/LocaleSymbol.cs#LocaleSymbol; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/A.1-Implementor-defined-language-element-list/pb1537_figurative_literal_clauses",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-181, witnessed at 2002 by the cases test-ref names. The read: GR5 is word-identical and the LOCALE clause's format is the same in both editions (12.2.6.1 vs 12.3.7.2). General format compared: the 2002 alphabet-name-clause (12.2.6.1) and the 2023 one (12.3.7.2) print the same operands (LOCALE, NATIVE, STANDARD-1, STANDARD-2, code-name-1, literal-phrase; LOCALE, NATIVE, UCS-4, UTF-8, UTF-16, code-name-2, literal-phrase); 2023 only reorders the paragraph's clauses and adds the dynamic-length-structure-clause, which no ALPHABET rule reaches. No communication-section entry or debugging line can carry a SPECIAL-NAMES clause. The B.1 preamble (required/optional/conditionally required/documentation) is word-identical to the A.1 preamble. The determination states the set 'Provided (2002 and later)' and its witnesses run clean at 2002. Cited: §2002:B.1; §2002:12.2.6.3 GR5."
+}

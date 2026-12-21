@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.44.2-8",
+ "rule-digest": "552c5029dbfd",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/da4_function_sending_operand; conformance:cases/14.9.48-UNSTRING/pb1182_constant_name_literal_positions",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.48.3-8"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "SR-14.9.48.3-8": "552c5029dbfd"
+  }
+ }
+}

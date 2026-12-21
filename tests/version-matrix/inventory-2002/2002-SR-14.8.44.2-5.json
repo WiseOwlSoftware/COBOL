@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.44.2-5",
+ "rule-digest": "bc0a8c64f191",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-count-refmod; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-tallying-refmod",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.48.3-5"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "SR-14.9.48.3-5": "bc0a8c64f191"
+  }
+ }
+}
