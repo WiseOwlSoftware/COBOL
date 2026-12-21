@@ -654,6 +654,18 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     private Place? FreezeTableAll(TableAllPlace all, string tag)
     {
+        if (HoldTableAll(all, tag, copy: null) is not { } held) return null;
+        ctx.Data.Procedure.PendingPreOps.Add(held.Hold);
+        return held.Held;
+    }
+
+    /// <summary>The held form of <paramref name="all"/> (<see cref="MaterializeTableAll"/>) as its enumeration over the temporary table and the
+    /// <see cref="BoundHoldTableAll"/> that fills it, for the caller to place: the pending list (<see cref="FreezeTableAll"/>), or a VALIDATE
+    /// condition's evaluation steps, whose element store is <paramref name="copy"/> (given the held element's place; null for the identity
+    /// copy) and reads each element's default where one is established (§2023:13.18.17.4 GR1, <c>ValidateBinder.ReadOf</c>). Null as
+    /// <see cref="MaterializeTableAll"/> is.</summary>
+    internal (TableAllPlace Held, BoundHoldTableAll Hold)? HoldTableAll(TableAllPlace all, string tag, Func<Place, BoundStatement>? copy)
+    {
         long capacity = 1;
         bool dynamic = false;
         foreach (var level in all.Counts)
@@ -700,8 +712,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             (count, heldCount) = (numberPlace, new AllCount.Odo(numberPlace, 0, (int)capacity));
         }
         var heldAll = new TableAllPlace(heldElement, held, [heldCount]);
-        ctx.Data.Procedure.PendingPreOps.Add(new BoundHoldTableAll(all, heldAll, count, IdentityStore(element, model.Item, heldElement)));
-        return heldAll;
+        return (heldAll, new BoundHoldTableAll(all, heldAll, count, copy?.Invoke(heldElement) ?? IdentityStore(element, model.Item, heldElement)));
     }
 
     /// <summary>The intermediate result item's description: the cloned model plus, for a run-time-length
