@@ -71,15 +71,20 @@
   - SAME AS (COBOL-2002): **any subscript form, never evaluated** (kb/Work PB7522): the clause has the effect "as though the data
     description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a
     table element has the one description, so the subscript is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.
-  - LINAGE (COBOL-2002), CONTROL and its TYPE and RESET twins (COBOL-2002), and OCCURS DEPENDING ON (COBOL-2002): the text fixes no
-    occurrence when the program is compiled, and each is read when a statement uses it — a LINAGE operand "at the completion of an OPEN
-    statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
-    GR6b), a control data item at each GENERATE (§2002:13.16.15.3 GR3), an OCCURS DEPENDING ON object at each reference to the table.
-    **WiseOwl COBOL does not yet evaluate a run-time subscript on these operands, and refuses one with COBOL7354** — a known gap that
-    refuses legal source, not a determination (kb/Work PB7522); an integer literal works.
+  - LINAGE (COBOL-2002): **any subscript form, evaluated only where the operand is read** (kb/Work PB7522): "at the completion of an
+    OPEN statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
+    GR6b). The statement passes the runtime a delegate that reads the four operands, and the runtime calls it only at those three times
+    (`FileRegistrationEmitter.LinageArg`, `LinageControl`), so an OPEN INPUT or a WRITE that stays on the page identifies no element and
+    raises no EC-BOUND-SUBSCRIPT.
+  - CONTROL and its TYPE and RESET twins (COBOL-2002), and OCCURS DEPENDING ON (COBOL-2002): the text fixes no occurrence when the
+    program is compiled, and each is read when a statement uses it: a control data item at each GENERATE (§2002:13.16.15.3 GR3), an
+    OCCURS DEPENDING ON object at each reference to the table. **WiseOwl COBOL does not yet evaluate a run-time subscript on these
+    operands, and refuses one with COBOL7354**. That is a known gap that refuses legal source, not a determination (kb/Work PB7522);
+    an integer literal works.
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
-  `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
+  `LinageOperand.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
@@ -102,6 +107,8 @@
   `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb7522-same-as-varying-subscript-2002`,
   `conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-varying-subscript-2002`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-subscript-bound-2002`,
   `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,

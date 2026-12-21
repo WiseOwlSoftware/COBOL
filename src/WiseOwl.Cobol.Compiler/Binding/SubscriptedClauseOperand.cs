@@ -140,10 +140,12 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// <summary>LINAGE data-name-1 through data-name-4: "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and
     /// shall reference elementary unsigned numeric integer data items." (§2002:13.16.32.2 SR1); "Data-name-1, data-name-2,
     /// data-name-3, and data-name-4 shall not be subscripted." (§2014:13.18.34.2 SR1); "... shall not be subject to any OCCURS
-    /// clauses." (§2023:13.18.34.3 SR1).</summary>
+    /// clauses." (§2023:13.18.34.3 SR1). The item is identified only when a statement reads the operand: "at the following times when
+    /// the indicated statement references the associated file" (§2002:13.16.32.3 GR6b), the completion of an OPEN OUTPUT, a WRITE
+    /// ADVANCING PAGE and a WRITE that overflows the page.</summary>
     public static readonly SubscriptedClauseOperand Linage = new(
         new(true, "§2002:13.16.32.2 SR1"), new(false, "§2014:13.18.34.2 SR1"), new(false, "§2023:13.18.34.3 SR1"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>The OCCURS clause's DEPENDING ON data-name-1, in the data division's Format 2 and the report writer's Format 3:
     /// "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2); "Data-name-1 and data-name-2 shall not be

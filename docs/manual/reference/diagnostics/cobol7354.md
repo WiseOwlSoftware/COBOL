@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3); ISO [§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3); ISO [§2002:12.3.4.5.3 GR3](../../../standard/2002/clause-12/#12-3-4-5-3-gr3)
 - **At `--std 85`:** COBOL-85 admits no subscript on a clause's data-name-n at all ([§1985:III.2](../../../standard/1985/section-iii/#iii-2), Data-Name: "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.
 
-A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"). A record key names one place in the record: its location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), so each of its subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER and SAME AS take any subscript; the run-time subscripts of LINAGE, CONTROL and OCCURS DEPENDING ON are not yet built by WiseOwl COBOL. Write each subscript as an integer literal.
+A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"). A record key names one place in the record: its location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), so each of its subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER, LINAGE and SAME AS take any subscript; the run-time subscripts of CONTROL and OCCURS DEPENDING ON are not yet built by WiseOwl COBOL. Write each subscript as an integer literal.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -36,11 +36,11 @@ positions when the program is compiled
 key-level COLLATING SEQUENCE operands, and a READ or START KEY phrase that names a record key, take integer-literal
 subscripts.
 
-FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON and PADDING CHARACTER are different: the statement that uses
-the item (an input-output statement, the OPEN that associates or creates the file, the WRITE or READ that moves the record
-length) reads the element the subscript names when it runs, so they take any subscript and never draw this error. Neither
+FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER and LINAGE are different: the statement that
+uses the item (an input-output statement, the OPEN that associates or creates the file, the WRITE or READ that moves the record
+length, the OPEN OUTPUT or page-changing WRITE that reads the page size) reads the element the subscript names when it runs, so they take any subscript and never draw this error. Neither
 does SAME AS, which copies a description that every occurrence shares. WiseOwl COBOL does not yet evaluate a run-time
-subscript on the LINAGE, CONTROL and OCCURS DEPENDING ON operands, and reports this error for them too (D-CLAUSE-SUBSCRIPT in
+subscript on the CONTROL and OCCURS DEPENDING ON operands, and reports this error for them too (D-CLAUSE-SUBSCRIPT in
 the conformance notes).
 
 To fix it, write each subscript as an integer literal: `RECORD KEY IS KEY-ENTRY (2)`. A literal that selects no occurrence
