@@ -10,9 +10,9 @@
       *> owner decision 2026-10-31). CLASSİFİCATİON, written with U+0130,
       *> is no CLASSIFICATION clause of the OBJECT-COMPUTER paragraph.
       *> The lexer leaves the word an IDENTIFIER, so the parser's text
-      *> predicate (CobolWordsMap.Is) decides; it fails when that
-      *> predicate compares by the fold, which reads the word as the
-      *> clause and compiles the program.
+      *> predicate (CobolWordsMap.Is) decides; it compares on basic
+      *> letters, so the word is a user word and the clause is
+      *> refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240C.
        ENVIRONMENT DIVISION.

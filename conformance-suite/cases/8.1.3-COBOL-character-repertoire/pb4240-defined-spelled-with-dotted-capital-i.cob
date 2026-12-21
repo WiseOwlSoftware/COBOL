@@ -9,8 +9,7 @@
       *> Annex C fold of 4) governs user-defined words only, owner
       *> decision 2026-10-31). DEFİNED, written with U+0130, is not
       *> DEFINED, so the constant conditional expression after >>IF is
-      *> malformed (COBOL1619). It fails when DEFINED is compared by the
-      *> fold, which reads the condition as X IS DEFINED and compiles.
+      *> malformed (COBOL1619): DEFINED is compared on basic letters.
        >>DEFINE X 1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240D.
