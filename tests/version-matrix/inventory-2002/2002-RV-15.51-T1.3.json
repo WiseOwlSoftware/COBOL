@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.51-T1.3",
+ "rule-digest": "96fe741a5e3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_3-2",
+ "notes": "§2002:15.51 Table 1 row 3: MIN of index data items is an index function. The case stores MIN of two USAGE INDEX items in a third with SET and indexes the table with it (Y Y). The cited case exercises a user FUNCTION-ID, not MIN. Code: IntrinsicResultType.UniformArgumentType (index operands tested first)."
+}
