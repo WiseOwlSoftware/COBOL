@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.3-p2",
+ "rule-digest": "eb6e5ad5694a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p2-2",
+ "notes": "§2002:9.1.7.3 p2 with §2002:9.1.12.4 GR1. The existing case witnesses uniqueness only. Passes at --std 2002. Code: IndexedConnector.Rewrite returns the sequence-error status 21 when the prime key differs from the last READ."
+}

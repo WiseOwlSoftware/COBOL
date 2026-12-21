@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.42",
+ "rule-digest": "78d2a6f29d35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateStatusStage",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_42-2",
+ "notes": "§2002:8.10 (the context-sensitive words table row for RELATION: the VALIDATE-STATUS clause) with §2002:8.3.1.1 SR3. The case declares RELATION as a data-name and uses the keyword in VALIDATE-STATUS IS \"R\" WHEN ERROR ON RELATION FOR B: a compiler that reserved the word everywhere refuses the declaration, one that stopped admitting the keyword refuses the clause, and either would change the output. Passes at --std 2002 with the output shown. Code: cobolWord admits the token as a user word and the context-sensitive table row (introduced 2002) lets the clause grammar take it as the keyword."
+}

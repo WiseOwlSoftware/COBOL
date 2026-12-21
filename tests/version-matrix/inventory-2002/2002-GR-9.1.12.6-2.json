@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-2",
+ "rule-digest": "6ad5edf369fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeMachine.Transition",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-2-2",
+ "notes": "§2002:9.1.12.6 GR2, the UNLOCK limb (the existing case witnesses the CLOSE limb). Passes at --std 2002. Code: OpenModeMachine.Transition refuses a statement on a connector that is not open with status 42."
+}
