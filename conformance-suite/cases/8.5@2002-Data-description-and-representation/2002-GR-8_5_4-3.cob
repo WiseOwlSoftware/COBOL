@@ -13,6 +13,14 @@
       *> numeric PIC 9 item; it must go through a numeric-edited item.
       *> The zero-length argument rule (8.5.4 GR1, GR3) is otherwise
       *> witnessed; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> G is passed BY CONTENT: §2002:14.7.1.1 "For an argument or
+      *> formal parameter that is described as a variable-occurrence
+      *> data item passed by reference, the maximum length is used. For
+      *> a variable-occurrence data item passed by content, the length
+      *> of the argument is determined by the rules of the OCCURS
+      *> clause for a sending data item", so only the content form
+      *> passes the zero-length group of §2002:8.5.4 item 1 (kb/Work
+      *> PB7264, PB5621).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -22,10 +30,10 @@
           05 C PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
        PROCEDURE DIVISION.
            MOVE 0 TO N
-           CALL "SUBP" USING G
+           CALL "SUBP" USING BY CONTENT G
            MOVE 3 TO N
            MOVE "ABC" TO G
-           CALL "SUBP" USING G
+           CALL "SUBP" USING BY CONTENT G
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

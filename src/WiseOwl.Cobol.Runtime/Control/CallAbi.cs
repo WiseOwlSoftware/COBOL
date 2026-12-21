@@ -96,18 +96,6 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     /// <summary><see cref="Length"/> of an item with no fixed character length.</summary>
     public const int Unstated = -1;
 
-    /// <summary>⛔ THE LENGTH OF AN OCCURS-DEPENDING GROUP ARGUMENT AT ITS REFERENCE, in the positions of its carrier's
-    /// value channel: the part of the table area its data-name-1 names when the activation starts (§2023:13.18.38.4 GR8;
-    /// zero makes the group a zero-length item, §2002:8.5.4 item 1), stated by a BY REFERENCE argument whose
-    /// <see cref="Carrier"/> spans the MAXIMUM length §2023:14.8.2.2 gives it ("For an argument or formal parameter that is
-    /// described as an occurs-depending group item passed by reference, the maximum length is used"). An ANY LENGTH formal
-    /// is n repetitions of its picture symbol "where n is the length of the corresponding argument" and a zero-length item
-    /// when the argument is one (§2023:13.18.2.4 GR1), so it reads THIS length (<see cref="CobolArgAdapt.Text"/>); every
-    /// other formal keeps the maximum-length storage. <see cref="Unstated"/> for every other argument, whose carrier is
-    /// already its length at the reference (a BY CONTENT occurs-depending group sends its current extent).</summary>
-    [GeneratedCodeCallable]
-    public int CurrentLength { get; init; } = Unstated;
-
     /// <summary>The description facts of this item that a dynamic CALL can compare with the activated unit's own
     /// (<see cref="BoundaryItem"/>).</summary>
     public BoundaryItem Item => new(Num, Length, Description);
@@ -1113,11 +1101,7 @@ public static class CobolArgAdapt
                     () => VarGroupConversion.ToImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument, pair.Formal, width),
                     (v, received) => vp.Value = VarGroupConversion.OverlayImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument,
                         CobolString.Store(v, width), pair.Formal, received));
-            // ANY LENGTH (§2023:13.18.2.4 GR1): n is the length of the argument — an occurs-depending group's at its reference
-            // (CobolArg.CurrentLength), the n positions of its maximum-length storage; otherwise the full string
-            case ManagedPointer<string> sp when width < 0 && args[i].CurrentLength >= 0:
-                return TextViews.Window(sp, args[i].CurrentLength);
-            case ManagedPointer<string> sp when width < 0:
+            case ManagedPointer<string> sp when width < 0:   // ANY LENGTH (§2023:13.18.2.4 GR1) — the full-string view
                 return TextViews.AnyLength(sp);
             case ManagedPointer<string> sp:
                 return TextViews.Window(sp, width);

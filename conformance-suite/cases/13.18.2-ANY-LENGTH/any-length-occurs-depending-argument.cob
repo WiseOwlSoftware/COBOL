@@ -8,23 +8,25 @@
       *> formal is "a zero-length item when the corresponding argument
       *> ... is a zero-length item" and otherwise n repetitions of its
       *> picture symbol "where n is the length of the corresponding
-      *> argument". An occurs-depending group's length at a reference
-      *> is "only that part of the table area" its DEPENDING item names
-      *> (§2023:13.18.38.4 GR8), zero making a group that holds only the
-      *> table a zero-length item (§2002:8.5.4 item 1). §2023:14.8.2.2's
-      *> "maximum length" for a BY REFERENCE argument is its storage,
-      *> which the formal's stores still reach only n positions of.
-      *> Each leg fails if the formal takes the maximum length (5, 7):
-      *>   - BY REFERENCE with N = 0: LEN= 0, nothing between [ ];
-      *>   - with N = 3: LEN= 3 [ABC];
-      *>   - MOVE ALL "Z" to the formal with N = 3 stores 3 positions,
-      *>     so G read at N = 5 is ZZZDE;
-      *>   - a function's ANY LENGTH formal over a 2-position prefix and
-      *>     N = 2 occurrences: 4;
-      *>   - the DEPENDING item inside the group, WN = 2: LEN= 3 [2AB];
-      *>   - BY CONTENT with N = 3 (the record "of the same category,
-      *>     usage, and length as the argument", §2023:14.2.3 GR9):
-      *>     LEN= 3 [ZZZ].
+      *> argument". For an occurs-depending group that length is
+      *> §2023:14.8.2.2's: "For an argument or formal parameter that is
+      *> described as an occurs-depending group item passed by
+      *> reference, the maximum length is used. For an occurs-depending
+      *> group item passed by content, the length of the argument is
+      *> determined by the rules of the OCCURS clause for a sending data
+      *> item" - only the part of the table area its DEPENDING item
+      *> names (§2023:13.18.38.4 GR8), zero making a group that holds
+      *> only the table a zero-length item (§2002:8.5.4 item 1).
+      *>   - BY CONTENT, N = 0: LEN= 0, nothing between [ ];
+      *>   - BY CONTENT, N = 3: LEN= 3 [ABC];
+      *>   - BY REFERENCE, N = 3: the maximum, LEN= 5 [ABCDE];
+      *>   - MOVE ALL "Z" to the BY REFERENCE formal fills all five;
+      *>   - a function's (BY REFERENCE) formal over a 2-position
+      *>     prefix and a 5-occurrence maximum: 7;
+      *>   - the DEPENDING item inside the group, WN = 2: BY REFERENCE
+      *>     LEN= 6 [2AB   ], BY CONTENT LEN= 3 [2AB].
+      *> A BY CONTENT leg fails if the formal takes the maximum length,
+      *> a BY REFERENCE leg if it takes the current one.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. ALODOLEN.
        DATA DIVISION.
@@ -54,11 +56,12 @@
           05 WC PIC X OCCURS 0 TO 5 TIMES DEPENDING ON WN.
        01 E PIC Z9.
        PROCEDURE DIVISION.
-           CALL "ALODOSUB" USING G
+           CALL "ALODOSUB" USING BY CONTENT G
            MOVE 5 TO N
            MOVE "ABCDE" TO G
            MOVE 3 TO N
-           CALL "ALODOSUB" USING G
+           CALL "ALODOSUB" USING BY CONTENT G
+           CALL "ALODOSUB" USING BY REFERENCE G
            CALL "ALODOFIL" USING G
            MOVE 5 TO N
            DISPLAY "G=" G
@@ -66,9 +69,8 @@
            MOVE ALODOLEN(H) TO E
            DISPLAY "FN=" E
            MOVE "2AB" TO W
-           CALL "ALODOSUB" USING W
-           MOVE 3 TO N
-           CALL "ALODOSUB" USING BY CONTENT G
+           CALL "ALODOSUB" USING BY REFERENCE W
+           CALL "ALODOSUB" USING BY CONTENT W
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALODOSUB.
