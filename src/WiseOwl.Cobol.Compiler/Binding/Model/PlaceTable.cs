@@ -58,14 +58,20 @@ internal sealed class PlaceTable
     public Place? OccurrenceOf(DataItem item, IReadOnlyList<int> subscripts) =>
         subscripts.Count == 0 ? Of(item) : _builder.ResolveOccurrence(item, subscripts);
 
-    /// <summary>The place a file's FILE STATUS clause names — the item with the subscripts the clause wrote on it
-    /// (<see cref="OccurrenceOf"/>; COBOL-2002) — or null when the file has no resolved FILE STATUS item.</summary>
-    public Place? FileStatusOf(FileModel file) =>
-        file.FileStatusItem is { } item ? OccurrenceOf(item, file.FileStatusSubscripts) : null;
+    /// <summary>The place of <paramref name="item"/> at the occurrence a clause operand's subscripts name, literal or read at run time
+    /// (<see cref="ClauseOccurrence"/>); no subscript is the item's own place (<see cref="Of"/>).</summary>
+    public Place? OccurrenceOf(DataItem item, ClauseOccurrence occurrence) =>
+        occurrence.Positions.Count == 0 ? Of(item) : _builder.ResolveItemAt(item, occurrence.Positions);
 
-    /// <summary>The place a file's RELATIVE KEY clause names, as <see cref="FileStatusOf"/> reads FILE STATUS.</summary>
+    /// <summary>The place a file's FILE STATUS clause names — the item at the occurrence the clause's subscripts name
+    /// (<see cref="FileModel.FileStatusOccurrence"/>; COBOL-2002) — or null when the file has no resolved FILE STATUS item. A
+    /// subscript that is not a literal is read where the place is stored into, at each input-output statement (§2002:12.3.4.7.3 GR1).</summary>
+    public Place? FileStatusOf(FileModel file) =>
+        file.FileStatusItem is { } item ? OccurrenceOf(item, file.FileStatusOccurrence) : null;
+
+    /// <summary>The place a file's RELATIVE KEY clause names, as <see cref="FileStatusOf"/> reads FILE STATUS (§2002:12.3.4.13.3 GR2).</summary>
     public Place? RelativeKeyOf(FileModel file) =>
-        file.RelativeKeyItem is { } item ? OccurrenceOf(item, file.RelativeKeySubscripts) : null;
+        file.RelativeKeyItem is { } item ? OccurrenceOf(item, file.RelativeKeyOccurrence) : null;
 
     /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so the area is ONE

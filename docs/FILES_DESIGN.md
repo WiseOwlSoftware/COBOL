@@ -2201,10 +2201,14 @@ qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 S
 `SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984): these clauses admit it at 2002 alone, and
 ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
 (`FileModel.AssignUsingSubscripts`, `VaryingRecordInfo.DependingSubscripts`). Where the row admits it the
-capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals the clause needs (a key's location is
+capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
 fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
-against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). The file model carries them beside the qualifiers
-(`FileStatusSubscripts`, `RelativeKeySubscripts`, `RecordKey.Subscripts`, `AlternateKeyClause.Subscripts`, `CollatingKeyOperand.Subscripts`); a place
+against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS and RELATIVE KEY take any subscript form, because each
+input-output statement stores into or reads the element the subscript names when it executes (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2;
+kb/Work PB7510): `DataBinder.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
+`ClauseOccurrence` (`FileModel.FileStatusOccurrence`, `RelativeKeyOccurrence`), and the place built from them reads the subscript, and
+range-tests it (EC-BOUND-SUBSCRIPT), wherever an I-O statement stores the status or reads and sets the key. The file model carries the others
+beside the qualifiers (`RecordKey.Subscripts`, `AlternateKeyClause.Subscripts`, `CollatingKeyOperand.Subscripts`); a place
 is `PlaceTable.OccurrenceOf` / `FileStatusOf` / `RelativeKeyOf`; a key's location is `RecordLayout.OffsetOf(item, occurrence)` /
 `KeyWindowOf(root, key, bytes, occurrence)` (the first occurrence's walk plus `OccurrenceDisplacement`), and a READ/START KEY operand is a key
 by `RecordKey.Names(item, Place.ConstantOccurrence())`. The 2023 OCCURS bans of the three key clauses and of FILE STATUS are not in force at

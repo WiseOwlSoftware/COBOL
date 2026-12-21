@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
-  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4,
-  PB6984)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  COBOL-2002, COBOL-2014 and COBOL-2023; a FILE STATUS or RELATIVE KEY subscript is evaluated at each input-output statement,
+  a record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, PB6984, PB7510)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
@@ -34,23 +34,47 @@
     subject to any OCCURS clauses" (§2023:13.18.16.3 SR3, §2023:12.4.5.12.3 SR1) (COBOL2024, COBOL1699).
   - COBOL-85: no clause operand admits it; a data-name "must not be reference-modified, subscripted, or qualified unless
     specifically permitted by the rules of the format" (§1985:III.2 p69).
-  **The form of the subscript is WiseOwl COBOL's determination**: the standard leaves open whether it may be an expression whose
-  value is read at run time. The key, status and control clauses identify ONE data item whose place is fixed when the program is
-  compiled — a record key's "relative location within a record shall be the same as that used when the file was created"
-  (§2002:12.3.4.12.3 GR3), a control's prior control has "the same data description as the corresponding data item"
-  (§2002:13.16.15.3 GR3), and the clause's reference modifier already takes integer literals (§2002:13.16.15.2 SR4). ASSIGN USING
-  and RECORD DEPENDING ON name the item whose content the runtime reads at an OPEN or at each record transfer, and the binder
-  carries that item as one place the same way. **WiseOwl COBOL requires each subscript to be an integer literal** (COBOL7354 for
-  a data-name, an index-name, an arithmetic expression, ALL or the figurative ZERO). Rejected: a run-time subscript, which
-  would make the key's, the status's, the control's, the assignment's or the length register's location a run-time quantity the
-  connector registration and the prior-control save have no place for.
+  **The form of the subscript, clause by clause.** A subscript is "ALL", "arithmetic-expression-1" or "index-name-1 [{+|-}
+  integer-1]" (§2002:8.4.1.2.1), and "item identification is done for an identifier as the first step in the evaluation of that
+  identifier" (§2002:14.5.4 p2), so where the clause's own rules say when its item is referenced, a subscript of any form is
+  evaluated then. §2014:E.2 item 25 confirms that COBOL-2002 admitted such subscripts: "Sufficient rules were not introduced at
+  that time to prohibit subscripting, qualification, or both when this would lead to undesirable run time semantics."
+  - FILE STATUS and RELATIVE KEY (COBOL-2002): **any subscript form, evaluated at each input-output statement** (kb/Work PB7510).
+    "the data item referenced by data-name-1 is updated ... when the I-O status associated with that file connector is updated as a
+    result of an input-output statement" (§2002:12.3.4.7.3 GR1), and "The relative key data item associated with the execution of
+    an input-output statement is the data item referenced by data-name-1" (§2002:12.3.4.13.3 GR2). So each statement stores its
+    I-O status into, and reads and sets the relative key in, the element the subscript names when the statement executes, and a
+    subscript out of range sets EC-BOUND-SUBSCRIPT there (§2002:8.4.1.2.3 GR2). A START statement's data-name-1 on a relative file
+    "shall be the data item specified in the RELATIVE KEY clause" (§2002:14.8.37.2 SR5): written with the same subscripts, compared
+    structurally (`PlaceIdentity.Same`). Not yet built: a subscript the compiler evaluates through a temporary (one that activates a
+    function, divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed
+    18 digits) is refused with COBOL0899 (reference-shape-not-implemented), since only a statement holds such a temporary. A
+    variable subscript of an EXTERNAL file's status or key compares, between programs, by external record and width alone.
+  - RECORD KEY, ALTERNATE RECORD KEY, the key-level COLLATING SEQUENCE and a READ or START KEY phrase that names a record key
+    (COBOL-2002): **each subscript is an integer literal** (COBOL7354). A record key names one place in the record: its "relative
+    location within a record shall be the same as that used when the file was created" (§2002:12.3.4.12.3 GR3,
+    §2002:12.3.4.5.3 GR3), "The identical byte positions referenced by data-name-1 or data-name-2 in any one record description entry
+    are implicitly referenced as keys for all other record description entries of that file" (§2002:12.3.4.12.3 GR4), and a syntax
+    rule compares the keys' leftmost byte positions (§2002:12.3.4.5.2 SR4), which only a location fixed when the program is
+    compiled lets the compiler do.
+  - CONTROL and its TYPE and RESET twins, ASSIGN USING, RECORD VARYING DEPENDING ON, LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER
+    and SAME AS: the text fixes no occurrence when the program is compiled — each is read when a statement uses it (a GENERATE's
+    control break, an OPEN, a record transfer, a page advance, a reference to the table) or, for SAME AS, names a description every
+    occurrence shares. **WiseOwl COBOL does not yet evaluate a run-time subscript on these operands, and refuses one with COBOL7354**
+    — a known gap that refuses legal source, not a determination; an integer literal works.
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
-  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (a FILE STATUS or RELATIVE KEY subscript's positions,
+  `ClauseOccurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-varying-subscript-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-bound-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-global-2002`,
+  `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb7510-relative-key-varying-subscript-2002`,
+  `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb7510-relative-key-subscript-bound-2002`,
   `conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb5602-indexed-keys-subscripted-2002`,
   `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`,
   `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted` and
@@ -62,4 +86,5 @@
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,
   `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted` and the refusals
   `conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5658_sort_table_key_subscripted` and
-  `conformance:cases/14.8.29@2002-READ-STATEMENT/pb5658_read_record_key_name_subscripted`.
+  `conformance:cases/14.8.29@2002-READ-STATEMENT/pb5658_read_record_key_name_subscripted` and
+  `conformance:cases/14.8.37@2002-START-STATEMENT/pb7510-start-key-other-relative-subscript`.
