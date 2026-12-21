@@ -87,6 +87,12 @@ public sealed record BoundInvoke(
     /// <c>--conformance-checking off</c>, whose conformance check would otherwise refuse the source (kb/Work PB7520).</summary>
     public string? InvocationNoMatch { get; init; }
 
+    /// <summary>The temporary, of the method's returning item's own description, that receives the result when identifier-4 matches the method's
+    /// returning item under §2023:9.3.6 rule 7 but does not conform to it (§2023:14.8.3.3) — reachable only under <c>--conformance-checking off</c>.
+    /// The emitter delivers the result into it unchanged, then MOVEs it to <see cref="Returning"/>, which was identified at the start of the
+    /// statement (§2023:14.9.23.4 GR7a). Null for every conforming pair (kb/Work PB7521).</summary>
+    public Place? ReturningVia { get; init; }
+
     /// <summary>Why no method is located for this invocation when it runs (§2023:14.9.23.4 GR7b; §2023:9.3.6 6)), or null when the method the binder selected
     /// matches it: <see cref="InvocationNoMatch"/>, else the first argument's <see cref="BoundInvokeArg.NoMatch"/>. The statement compiles and raises
     /// EC-OO-METHOD in place of the activation (kb/Work PB7491, PB7520).</summary>

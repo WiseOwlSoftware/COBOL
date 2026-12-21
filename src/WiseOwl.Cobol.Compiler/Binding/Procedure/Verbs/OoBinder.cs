@@ -1099,6 +1099,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // BOTH mismatch directions are compile-time diagnostics) ──
         var retRef = site.ReturningRef;
         Place? retPlace = null;
+        Place? returningVia = null;
         // ⛔ THE INLINE FORM'S RETURNING ITEM IS THE §2023:8.4.3.4.4 GR1 b)/c) TEMPORARY, not a written
         // identifier: "temp-identifier has the same description, class, and category as the RETURNING
         // parameter in the specification of the method identified by literal-1", and it "is a temporary item
@@ -1157,19 +1158,30 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
             // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
             // everything else keeps the strict description check.
-            string? rerr = host.Params.ReturningConformanceReason(m.Binding!.Returning!, rp.Item, invokedWith);
-            if (rerr is not null)
+            string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp.Item, invokedWith);
+            if (rerr is not null && host.Params.ChecksConformance)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                     $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
                     + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
-            if (matches && ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith) is { } returningNoMatch)
+            string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
+            if (matches && returningNoMatch is not null)
                 Unmatched(returningNoMatch);
             retPlace = rp;
+            // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
+            // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
+            // between the two is §2023:9.3.6 rule 7's: the method's returning item "may be a sending item in a MOVE statement" with identifier-4 as
+            // the receiver, so the result is received into a temporary of the method's own description (§2023:8.4.3.4.4 GR1's inline temporary)
+            // and MOVEd to identifier-4 (docs/conformance/D-NONCONFORMING-ACTIVATION). COBOL-2002 binds by name and asks no match (§2002:9.3.5),
+            // so every nonconforming elementary pair is delivered that way.
+            if (rerr is not null && (returningNoMatch is null || !matches) && !m.Binding!.Returning!.IsGroup && !rp.Item.IsGroup
+                && m.Binding!.Returning!.Pic is not { Category: PicCategory.ObjectReference }
+                && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name)) is { } via)
+                returningVia = via;
         }
         return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
-            { InvocationNoMatch = invocationNoMatch });
+            { InvocationNoMatch = invocationNoMatch, ReturningVia = returningVia });
     }
 
     /// <summary>§2023:9.3.6 match rules 6 and 7 for a typed invocation: the method's returning item <paramref name="sending"/> "may be a
