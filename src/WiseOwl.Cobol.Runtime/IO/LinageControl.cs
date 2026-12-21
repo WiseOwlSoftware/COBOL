@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one moment the two disagree: at the start of a page the counter already reads 1 while the top margin has
 /// not yet reached the stream. <see cref="_topMarginPending"/> is that one bit, and materializing it is the
 /// ONE thing every presentation and every advance does first (<see cref="EmitTopMarginIfPending"/>).</para>
-/// <para>⛔ THE OPERAND VALUES ARRIVE WITH THE STATEMENT (a LinagePage?, null = the file has no LINAGE clause), and
+/// <para>⛔ THE OPERAND VALUES ARRIVE WITH THE STATEMENT (a Func&lt;LinagePage&gt;?, called only at the GR6 b) times; null = the file has no LINAGE clause), and
 /// ONE argument serves both operand forms — a literal operand renders a constant, a data-name operand renders
 /// the EXECUTING element's field read (§2023:13.18.34.4 GR6a/GR6b). What this type keeps is the page MODEL most
 /// recently determined, because GR6 says "the value applies to the next logical page"; it keeps no source, or
@@ -237,7 +237,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// </summary>
     /// <returns><see langword="false"/> when the travel crossed a page boundary whose re-evaluated LINAGE values
     /// violate §2023:13.18.34.4 GR6b — the caller shall then abandon the rest of the WRITE.</returns>
-    internal bool PositionOnLogicalPage(int lines, LinagePage page)
+    internal bool PositionOnLogicalPage(int lines, Func<LinagePage> page)
     {
         EndOfPageCondition = null;   // reset at the start of every counter-advancing write (the legacy entry reset)
         // The device is on the page body only once this page's top margin is behind it (GR4); every travel and
@@ -302,13 +302,13 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// the caller abandons the rest of the WRITE. Step 1 has already happened, and correctly so: GR6 b) 2/3 place
     /// the re-evaluation <i>"after all positioning on the current page"</i>, and that positioning belonged to the
     /// page whose values were still valid.</returns>
-    private bool BeginNextLogicalPage(LinagePage page)
+    private bool BeginNextLogicalPage(Func<LinagePage> page)
     {
         // 1. the rest of THIS page. The narrowing is total: LINAGE-COUNTER is a long only because
         // §2023:8.4.3.14 gives the register the widest numeric carrier, and the clamped difference cannot
         // exceed _pageBody, an int.
         device.AdvanceLines((int)Math.Max(0, _pageBody - LinageCounter) + _bottom);
-        if (!EvaluateLinage(page)) return false;                                     // 2. GR6 b) 2 / b) 3
+        if (!EvaluateLinage(page())) return false;                                   // 2. GR6 b) 2 / b) 3: the operands read now, and only now
         device.AdvanceLines(1);                                                // 3. onto the next page (GR8)
         LinageCounter = 1;
         _topMarginPending = true;

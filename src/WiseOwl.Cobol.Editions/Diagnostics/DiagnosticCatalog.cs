@@ -10861,11 +10861,12 @@ public static class DiagnosticCatalog
     /// COBOL-2002 reads a clause's data-name-n as "a user-defined word, including qualification and subscription if needed"
     /// (§2002:5.1.3), so <c>RECORD KEY IS K(2)</c> and <c>CONTROL IS T-C(1)</c> are legal there. Where the clause's item is identified
     /// each time a statement references it (FILE STATUS, §2002:12.3.4.7.3 GR1; RELATIVE KEY, §2002:12.3.4.13.3 GR2; ASSIGN USING,
-    /// §2002:12.3.4.3 GR3b; RECORD DEPENDING ON, §2002:13.16.41.3 GR13a and GR15; PADDING CHARACTER, §2002:12.3.4.10.3 GR3), or where it
+    /// §2002:12.3.4.3 GR3b; RECORD DEPENDING ON, §2002:13.16.41.3 GR13a and GR15; PADDING CHARACTER, §2002:12.3.4.10.3 GR3; LINAGE,
+    /// §2002:13.16.32.3 GR6b), or where it
     /// names only a description (SAME AS, §2002:13.16.47.3 GR1), any subscript form is admitted. A record key names one place in the
     /// record, fixed when the file was created (§2002:12.3.4.12.3 GR3, §2002:12.3.4.5.3 GR3) and compared with the other keys' byte
     /// positions when the program is compiled (§2002:12.3.4.5.2 SR4), so its subscripts are integer literals. The run-time subscripts of
-    /// LINAGE, CONTROL and OCCURS DEPENDING ON are not yet built, and draw this error too (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md,
+    /// CONTROL and OCCURS DEPENDING ON are not yet built, and draw this error too (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md,
     /// kb/Work PB7522). 2014 and later forbid the subscript outright on the file keys, FILE STATUS, LINAGE, CONTROL, OCCURS DEPENDING
     /// ON and SAME AS (§2014:12.4.4.11.2 SR1, §2014:13.18.16.2 SR3; COBOL2024).</summary>
     public static readonly DiagnosticDescriptor ClauseOperandSubscriptNotLiteral = new(
@@ -10873,8 +10874,8 @@ public static class DiagnosticCatalog
         "A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits "
         + "a subscripted data-name-n (§2002:5.1.3 \"including qualification and subscription if needed\"). A record key names one "
         + "place in the record: its location shall be the same as when the file was created (§2002:12.3.4.12.3 GR3), so each of its "
-        + "subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER and SAME AS "
-        + "take any subscript; the run-time subscripts of LINAGE, CONTROL and OCCURS DEPENDING ON are not yet built by WiseOwl COBOL. "
+        + "subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER, LINAGE, "
+        + "CONTROL, OCCURS DEPENDING ON and SAME AS take any subscript. "
         + "Write each subscript as an integer literal.",
         "ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:12.3.4.5.3 GR3",
         No1985Rule: "COBOL-85 admits no subscript on a clause's data-name-n at all (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.");

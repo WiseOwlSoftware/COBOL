@@ -27,12 +27,18 @@ public sealed partial class DataBinder
     /// use site resolves its own copy's; a type-name argument (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a) is the declaration
     /// itself, whose length §2023:13.18.38.4 GR8a reads from that item. Null when none is identified, several are, or the
     /// one identified is not admitted (each reported at the clause's own resolution when a placement copies it).</summary>
+    /// <summary><paramref name="dref"/> when it is written with a subscript that is not an integer literal and <paramref name="row"/> admits one in
+    /// the edition in force, so its positions are bound once the operand resolves (<see cref="ResolveClauseOccurrence"/>); null otherwise.</summary>
+    internal Core.DataReferenceContext? RunTimeSubscripted(Core.DataReferenceContext dref, SubscriptedClauseOperand row) =>
+        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && RefModBinder.ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
+            ? dref : null;
+
     internal DataItem? DeclarationDepending(DataItem table)
     {
         if (table.OccursSpec is not { DependingOperand: { } operand } spec) return null;
         if (spec.Depending is { } recorded) return recorded;
         return Symbols.IdentifyEntryClauseOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
-               && DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted
+               && DependingAdmission.Of(table, dep, spec.DependingOccurrence).Admitted
             ? dep : null;
     }
 
@@ -120,16 +126,21 @@ public sealed partial class DataBinder
         // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.
         WrittenDataName? dependingOperand = null;
         IReadOnlyList<int> dependingSubscripts = [];
+        Core.DataReferenceContext? dependingWritten = null;
         if (depending && occ.dataReference() is { } depRef)
+        {
             (dependingOperand, dependingSubscripts) = ClauseDataNameSubscripted(depRef, $"{where}: OCCURS DEPENDING ON",
                 SubscriptedClauseOperand.OccursDependingOn,
                 OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            dependingWritten = RunTimeSubscripted(depRef, SubscriptedClauseOperand.OccursDependingOn);
+        }
         var spec = new OccursSpec
         {
             Min = min,
             Max = max,
             DependingOperand = dependingOperand,
-            DependingSubscripts = dependingSubscripts,
+            DependingOccurrence = dependingWritten is null ? ClauseOccurrence.Of(dependingSubscripts) : ClauseOccurrence.None,
+            DependingWritten = dependingWritten,
         };
         spec.Keys.AddRange(keys);
         return spec;
@@ -258,17 +269,18 @@ public sealed partial class DataBinder
 /// of the link can cycle. Asked by the binder (<c>OdoResolvePass</c>, which also reports each fact) and by the
 /// repository decoder (<c>RepositoryCodec</c>), which refuses a record whose link the rules forbid.
 /// <para>COBOL-2002's SR2 says only "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2), so there data-name-1
-/// may be a table element its integer-literal subscripts select (<see cref="OccursSpec.DependingSubscripts"/>,
+/// may be a table element its subscripts select (<see cref="OccursSpec.DependingOccurrence"/>,
 /// <see cref="SubscriptedClauseOperand.OccursDependingOn"/>): one occurrence, an elementary integer like any other counter, and
-/// SR18's byte range is measured at that occurrence (§2002:13.16.36.2 SR18).</para></summary>
+/// SR18's byte range is measured at that occurrence (§2002:13.16.36.2 SR18): at the one literal subscripts select, and over the counter
+/// table's whole extent when a subscript is read at run time, since any occurrence may then be the one read.</para></summary>
 internal readonly record struct DependingAdmission(bool NotInteger, bool UnselectedTableElement, bool InTableRange)
 {
     /// <summary>The three facts of <paramref name="dep"/>, written with <paramref name="subscripts"/>, as the object of
     /// <paramref name="table"/>'s DEPENDING phrase. <see cref="UnselectedTableElement"/>: data-name-1 lies in a table and its
     /// subscripts do not select one occurrence of it (none written, or not one per OCCURS level).</summary>
-    public static DependingAdmission Of(DataItem table, DataItem dep, IReadOnlyList<int> subscripts) =>
-        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity != subscripts.Count,
-            DependingInsideTableRange(table, dep, subscripts));
+    public static DependingAdmission Of(DataItem table, DataItem dep, ClauseOccurrence occurrence) =>
+        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity != occurrence.Positions.Count,
+            DependingInsideTableRange(table, dep, occurrence));
 
     /// <summary>The link may be recorded.</summary>
     public bool Admitted => !NotInteger && !UnselectedTableElement && !InTableRange;
@@ -290,7 +302,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Unselec
     /// occurrence its subscripts select (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>); within one record
     /// every occurrence of a counter table lies at or after its first leaf and at or before its last, so the leaf test holds
     /// for each.</para></summary>
-    private static bool DependingInsideTableRange(DataItem table, DataItem dep, IReadOnlyList<int> subscripts)
+    private static bool DependingInsideTableRange(DataItem table, DataItem dep, ClauseOccurrence occurrence)
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
@@ -300,9 +312,13 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Unselec
             return tableStart >= 0 && depLast >= tableStart;
         }
         if (dep.Root.Class is not { } area || !ReferenceEquals(table.Root.Class, area)) return false;
-        if (RecordLayout.FirstOccurrenceOffsetOf(table) is not { } first || RecordLayout.OffsetOf(dep, subscripts) is not { } at)
-            return false;
+        if (RecordLayout.FirstOccurrenceOffsetOf(table) is not { } first) return false;
+        // A run-time occurrence may be any one: its window is the counter table's whole extent, from its first occurrence to its last.
+        var levels = dep.SubscriptLevels();
+        IReadOnlyList<int> lowest = occurrence.Constants ?? [.. levels.Select(_ => 1)];
+        IReadOnlyList<int> highest = occurrence.Constants ?? [.. levels.Select(l => l.Occurs ?? 1)];
+        if (RecordLayout.OffsetOf(dep, lowest) is not { } at || RecordLayout.OffsetOf(dep, highest) is not { } last) return false;
         int recordEnd = RecordLayout.PhysicalWidth(table.Root);
-        return at < recordEnd && at + RecordLayout.PhysicalOccurrenceWidth(dep) > first;
+        return at < recordEnd && last + RecordLayout.PhysicalOccurrenceWidth(dep) > first;
     }
 }

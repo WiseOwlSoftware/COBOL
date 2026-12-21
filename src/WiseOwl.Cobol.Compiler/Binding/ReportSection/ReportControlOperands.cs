@@ -34,27 +34,17 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
     {
         var operand = DataBinder.KeyReference(dref);
         var sfx = RefModBinder.ReadOperandSuffixes(dref);
-        IReadOnlyList<int> subscripts = [];
-        bool subscriptRefused = false;
+        string subscript = "";
         if (sfx.Subscripts > 0)
         {
             // ⛔ COBOL-2002 ADMITS THE SUBSCRIPT: §2002:13.16.15.2 SR3 says only "Data-name-1 may be
             // qualified", and §2002:5.1.3 makes a data-name-n operand a user-defined word "including qualification and
             // subscription if needed"; §2014:13.18.16.2 SR3 ("shall not be subscripted") and §2023:13.18.16.3 SR3 took it away.
             // The same written reference names the level in a TYPE CH/CF operand and a RESET ON operand (§2002:13.16.55.2 SR10),
-            // so all three admit it here, once. The prior control is one data item (GR3), so each subscript is an integer literal.
+            // so all three admit it here, once, in any form a subscript takes (§2002:8.4.1.2.1): each GENERATE and TERMINATE
+            // identifies the control data item as its first act (SubscriptedClauseOperand.Control, ReportControlModel.Held).
             if (SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition))
-            {
-                if (sfx.Subscript.NonLiteral)
-                {
-                    subscriptRefused = true;
-                    Edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                        $"{where} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The control operand "
-                        + "is one data item whose prior control is saved and compared at each GENERATE, so its occurrence is fixed "
-                        + "when the program is compiled (ISO §2002:13.16.15.3 GR3).");
-                }
-                else subscripts = sfx.Subscript.Values;
-            }
+                subscript = SubscriptIdentity(dref, sfx.Subscript);
             else
                 Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is subscripted. A control operand may not be subject "
                     + Edition.Edition.Cite(
@@ -83,6 +73,19 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
                 WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where,
                     $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
-        return new ReportControlRef(operand, subscripts, sfx.Start, sfx.Length, subscriptRefused);
+        return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
+    }
+
+    /// <summary>The written subscripts as the identity <see cref="ReportControlRef.Subscript"/> keeps: integer literals by value, any
+    /// other form by its words upper-cased (§2023:8.2) and separated by one space, a comma dropped as the separator it is (§2002:8.3.3.4).
+    /// Two operands that write the same subscripts in the same words name the same control (§2002:13.16.55.2 SR10).</summary>
+    private static string SubscriptIdentity(Core.DataReferenceContext dref, WrittenSubscripts written)
+    {
+        if (!written.NonLiteral) return string.Join(", ", written.Values);
+        var group = Binding.SubscriptBinder.SubscriptGroupOf(dref)!;
+        var words = ParseTreeWalk.Descendants(group).OfType<Antlr4.Runtime.Tree.ITerminalNode>()
+            .Select(t => t.GetText()).Where(t => t != ",").ToList();
+        if (words is ["(", .., ")"]) words = words[1..^1];
+        return string.Join(" ", words.Select(w => w.ToUpperInvariant()));
     }
 }
