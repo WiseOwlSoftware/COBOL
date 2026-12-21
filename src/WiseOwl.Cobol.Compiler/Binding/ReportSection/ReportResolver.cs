@@ -287,11 +287,10 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                                 + $"resolve to a data item ({EditionInfo.Designated(Edition.Edition.Citation())})");
                     }
                     // COBOL-2002 names an OCCURS item by its subscripted reference (§2002:8.4.1.2.2 SR5), so its SR3-equivalent
-                    // is the written subscripts' own rules; the later editions' "subject to an OCCURS clause" is
-                    // ControlOperandShapeViolation's first arm.
-                    else if (ctl.Item is { } occItem && SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition) && !op.SubscriptRefused
-                             && !DataBinder.ScreenOperandOccurrence(occItem, op.Subscripts, $"RD '{model.DisplayName}': CONTROL operand",
-                                 op.ToString(), Edition))
+                    // is the written subscripts' own rules, asked by the one clause-operand reader, which binds a subscript of any
+                    // form into the positions each GENERATE and TERMINATE identifies (ReportControlModel.Held); the later editions'
+                    // "subject to an OCCURS clause" is ControlOperandShapeViolation's first arm.
+                    else if (ctl.Item is { } occItem && !ResolveControlOccurrence(model, ctl, op, occItem))
                     { /* reported by the screen */ }
                     else if (ctl.Item is { } ctlItem
                              && ControlOperandShapeViolation(ctlItem, Edition.Edition, occursAdmitted: SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition),
@@ -553,6 +552,18 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// level. A reference that names no single item matches nothing here; the lookup reports
     /// nothing, because the clause's own refusal follows.</item>
     /// </list></summary>
+    /// <summary>The CONTROL operand's occurrence, its subscripts screened and bound by the one clause-operand reader
+    /// (<see cref="DataBinder.ResolveClauseOccurrence"/>) into <see cref="ReportControlModel.Occurrence"/>. False having reported.</summary>
+    private bool ResolveControlOccurrence(ReportModel model, ReportControlModel ctl, ReportControlRef op, DataItem item)
+    {
+        if (op.Written is not { } written) return true;
+        if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Control, written, $"RD '{model.DisplayName}': CONTROL operand",
+                op.Operand, WiseOwl.Cobol.Frontend.Common.ExpansionToken.CursorOf(written.Start)) is not { } occurrence)
+            return false;
+        ctl.Occurrence = occurrence;
+        return true;
+    }
+
     private int ControlLevelOf(ReportModel model, ReportControlRef operand)
     {
         for (int i = 0; i < model.Controls.Count; i++)
@@ -561,7 +572,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i] is { Item: { } item, Operand: { } c } && ReferenceEquals(item, named)
                 && c.RefModStart == operand.RefModStart && c.RefModLength == operand.RefModLength
-                && c.Subscripts.SequenceEqual(operand.Subscripts))
+                && c.Subscript == operand.Subscript)
                 return i;
         return -1;
     }

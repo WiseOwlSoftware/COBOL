@@ -181,7 +181,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <para>SR1 and the view read the PLACE's item, as <see cref="Resolve"/> does — a no-THROUGH level-66 alias is
     /// described by data-name-2 (§2023:13.18.45.4 GR1), never by its own entry.</para></summary>
     public Place? ResolveItemRefMod(DataItem item, IReadOnlyList<int> subscripts, int start, int? length, bool allowZeroLength = false) =>
-        refs.Places.ResolveOccurrence(item, subscripts) is { } inner
+        ResolveItemRefMod(item, ClauseOccurrence.Of(subscripts), start, length, allowZeroLength);
+
+    /// <summary>The slice of the occurrence a clause operand's subscripts name, literal or read at run time (<see cref="ClauseOccurrence"/>).</summary>
+    public Place? ResolveItemRefMod(DataItem item, ClauseOccurrence occurrence, int start, int? length, bool allowZeroLength = false) =>
+        refs.Places.ResolveOccurrence(item, occurrence) is { } inner
             && RefModExclusion(inner.Item, data.Edition.Edition) is null
             ? RefModView(inner.Item, inner, new RefModSpec(new PositionConstant(start), length is { } l ? new PositionConstant(l) : null, allowZeroLength))
             : null;

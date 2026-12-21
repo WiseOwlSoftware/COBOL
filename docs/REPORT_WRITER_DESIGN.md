@@ -334,9 +334,12 @@ off-by-one through every later counter check.
   in one place: SR2 (asked only after resolution fails — a name also in ordinary storage resolves there), SR3,
   SR4, SR5, SR6, SR7 and the subscript that SR3 + §2023:8.4.2.3.3 SR2 leave no legal spelling for — at COBOL-2002 alone the
   operand MAY be subscripted (§2002:5.1.3; §2002:13.16.15.2 SR3 says only "may be qualified", and §2014:13.18.16.2 SR3 added the ban),
-  so `ReportControlRef` carries the integer-literal subscripts (`SubscriptedClauseOperand.Control`; a run-time subscript, which the text
-  admits, is not yet built and draws COBOL7354, `DataBinder.ScreenOperandOccurrence` for the occurrence, docs/conformance/3/D-CLAUSE-SUBSCRIPT.md) and `PlaceTablePass`
-  builds the prior control's place of that occurrence (`PlaceTable.OccurrenceOf`); §2023:8.4.3.3.3 SR1 on a
+  so `ReportControlRef` carries the written subscripts as the control's identity (`ReportControlRef.Subscript`,
+  `SubscriptedClauseOperand.Control`), `ReportResolver` resolves them to the occurrence they name (`DataBinder.ResolveClauseOccurrence`,
+  any subscript form, docs/conformance/3/D-CLAUSE-SUBSCRIPT.md) and `PlaceTablePass` builds the prior control's place of that occurrence
+  (`PlaceTable.OccurrenceOf`). A subscript read at run time is HELD (`ReportControlModel.Held`): the place reads a field the engine's
+  identification assigns (`CobolReport.SetControlIdentification`) as the first act of each GENERATE and TERMINATE, so the save, the
+  test, the GR4a swap and the restore address one element (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3); §2023:8.4.3.3.3 SR1 on a
   ref-modded operand reuses `RefModExclusion`, the one SR1 reader, so `CX(1:3)` and `CX(4:3)` are two operands and
   each break is sensed on its own slice.
 - **A SUM clause OPERAND is a written reference too, and its VALUE is bound in the PROCEDURE phase**

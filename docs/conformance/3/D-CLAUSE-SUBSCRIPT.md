@@ -76,11 +76,20 @@
     GR6b). The statement passes the runtime a delegate that reads the four operands, and the runtime calls it only at those three times
     (`FileRegistrationEmitter.LinageArg`, `LinageControl`), so an OPEN INPUT or a WRITE that stays on the page identifies no element and
     raises no EC-BOUND-SUBSCRIPT.
-  - CONTROL and its TYPE and RESET twins (COBOL-2002), and OCCURS DEPENDING ON (COBOL-2002): the text fixes no occurrence when the
-    program is compiled, and each is read when a statement uses it: a control data item at each GENERATE (§2002:13.16.15.3 GR3), an
-    OCCURS DEPENDING ON object at each reference to the table. **WiseOwl COBOL does not yet evaluate a run-time subscript on these
-    operands, and refuses one with COBOL7354**. That is a known gap that refuses legal source, not a determination (kb/Work PB7522);
-    an integer literal works.
+  - CONTROL and its TYPE and RESET twins (COBOL-2002): **any subscript form, identified once by each GENERATE and TERMINATE, as its
+    first act** (kb/Work PB7522). "Subsequent executions of any GENERATE statement for that report automatically test the current value
+    of each control data item" (§2002:13.16.15.3 GR3), the GR4a swap restores "the control data items" after the footings, and TERMINATE
+    restores them to "the values they had at the start of execution of the TERMINATE statement" (§2002:14.8.42.3 GR3d): the save, the
+    test, the swap and the restore address one data item, so a declarative that changes the subscript between them does not move the
+    restore. The binder holds each subscript that is not a literal in a variable (`ReportControlModel.Held`, `HeldControlPosition`), the
+    construction registers an identification that assigns them (`CobolReport.SetControlIdentification`), and the engine runs it in
+    `GenerateCore` after the active check and in `TerminateCore` before GR3a. A TYPE CH/CF or RESET ON operand names the control by the
+    same written words (§2002:13.16.55.2 SR10; `ReportControlRef.Subscript`). Across GENERATEs with different subscript values the prior
+    control saved from one element is compared with another: that is GR3's literal reading, and no rule says otherwise.
+  - OCCURS DEPENDING ON (COBOL-2002): the text fixes no occurrence when the program is compiled, and the object is read at each
+    reference to the table (§2002:13.16.36.3 GR7). **WiseOwl COBOL does not yet evaluate a run-time subscript on this operand, and
+    refuses one with COBOL7354**. That is a known gap that refuses legal source, not a determination (kb/Work PB7522); an integer
+    literal works.
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
@@ -89,6 +98,9 @@
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-bound-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-footing-other-subscript`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-varying-subscript-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-bound-2002`,
