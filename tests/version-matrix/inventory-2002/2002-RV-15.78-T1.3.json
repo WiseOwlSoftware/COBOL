@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.78-T1.3",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_78-T1_3-2",
+ "notes": "§2002:15.78 Table 1 row 3: UPPER-CASE of a national argument is a national function. DISPLAY-OF accepts only a national argument-1 (§2002:15.21.2 AR1) and the case prints [ABC  ]; NATIONAL-OF of it is refused COBOL1546. The cited case never calls UPPER-CASE. Code: the catalog row."
+}

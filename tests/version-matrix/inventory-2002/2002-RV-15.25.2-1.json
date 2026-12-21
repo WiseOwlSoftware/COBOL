@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.25.2-1",
+ "rule-digest": "0f974aec1123",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-RV-15_25_2-1-2",
+ "notes": "§2002:15.25.2 RV1: with the TURN directive's LOCATION option not specified the implementor saves no location information (DOC-A.1-204), so EXCEPTION-LOCATION is one alphanumeric space: length 1 and equal to SPACE, read inside a USE AFTER EXCEPTION CONDITION EC-SIZE declarative for ADD overflow without a SIZE ERROR phrase. The existing case uses WITH LOCATION (RV2)."
+}

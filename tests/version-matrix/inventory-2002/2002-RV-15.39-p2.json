@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.39-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFold",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_39-p2-2",
+ "notes": "§2002:15.39 p2: LENGTH returns an integer function. The cited case uses LENGTH in MOVE, COMPUTE, reference modification and IF, none of which refuse a numeric function. The case runs PERFORM FUNCTION LENGTH(X) TIMES for X PIC X(4) (4 iterations), a position that needs an integer operand and refuses a numeric function (§2002:8.4.2.2.2 SR9). Code: LENGTH is folded with its FunctionType from IntrinsicResultType.Resolve (IntrinsicBinder.BindLengthFold)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.20-p2",
+ "rule-digest": "2cddacd77171",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_20-p2",
+ "notes": "§2002:15.20 p2 'The type of the function is integer.' It governs DAY-TO-YYYYDDD (the audit's UNDECIDED question); the observable is §2002:15.2 type 5: an integer function is acceptable where an integer argument is required. The case uses FUNCTION MOD(FUNCTION DAY-TO-YYYYDDD(85032 50 2000) 1000) and a subscript ELT(MOD(DAY-TO-YYYYDDD(...) 1000)); it MATCHes at 2002, and a numeric-typed function in that position is refused (COBOL1627, SQRT control), so the case would not compile if the type were wrong."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.72",
+ "rule-digest": "7f4153eb8a42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_72",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 72. A level-3 Imp name: §2002:7.2.19.2 SR2 requires a TURN exception-name to be one listed in Table 14, so acceptance is the observable obligation. The case runs at --std 2002 and passes only if the name is accepted (control: >>TURN EC-PROGRAM-BOGUS is refused, COBOL0711). The compiler raises no implementor-defined condition of its own, which the row permits."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.55-p1",
+ "rule-digest": "1ad56333878d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NumvalCLocaleDec",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_55-p1",
+ "notes": "§2002:15.55 p1 (checked). Case passes at 2002: NUMVAL-C(\"$1,234.56\") gives 1234.56 (currency and grouping ignored) and NUMVAL-C(\"EUR12.50\",\"EUR\") gives 12.50 (currency from argument-2). The LOCALE arm is witnessed under AR6 (pb64t6_numvalc_locale)."
+}

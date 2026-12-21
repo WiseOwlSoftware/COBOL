@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.47.2-2",
+ "rule-digest": "9a229b27c2c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.SameClass",
+ "test-ref": "conformance:cases/15.59.3-Argument-rules/pb31-max-mixed-argument-classes; conformance:cases/15.59.3-Argument-rules/pb5833-all-refmod-alphanumeric-max-min",
+ "notes": "§2002:15.47.2 AR2: one class, alphabetic and alphanumeric may mix. pb31 (MAX(1 \"A\")) is refused COBOL1627 at 2002 citing §2002:15.47.2 AR2. pb5833-all-refmod-alphanumeric-max-min (accepted from 2002) passes at 2002, and its MIN(... A-ITEM) mixes PIC A with alphanumeric elements, which would be refused if the mix were not allowed. My probe MAX(national alphanumeric) was refused COBOL1627 citing AR2. The code compares the candidate class sets across the list (AllSameClass), folding alphabetic into alphanumeric."
+}

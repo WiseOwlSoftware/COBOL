@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.1-1",
+ "rule-digest": "8b2a79a815ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ReferenceGroupViolation; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
+ "test-ref": "conformance:cases/14.7.1@2002-Parameters/2002-SR-14_7_1_1-1; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check",
+ "notes": "§2002:14.7.1.1 SR1 (by reference: the argument or the formal is an alphanumeric group or alphanumeric elementary item, and the formal has the same or fewer bytes). 2002-SR-14_7_1_1-1 run at --std 2002 MATCH: a 10-byte argument to a 5-byte formal is accepted and the callee changes the first 5 bytes. pb165 (accept 2002) MATCH: group G8 to a 10-byte group formal is EXC, G10 to an 8-byte formal OK, numeric N8 to a group formal EXC. The code reads 'that argument or the formal parameter' as the OTHER item (the one not already the alphanumeric group); the literal reading would be vacuous, so I take the code's reading as right, and my n8_to_group probe (CALL AS NESTED) was refused with COBOL1688."
+}

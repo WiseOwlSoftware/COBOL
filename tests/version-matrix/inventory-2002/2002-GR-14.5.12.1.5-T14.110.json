@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.110",
+ "rule-digest": "4ab0ea5cc2fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_110",
+ "notes": "Row 110 EC-SORT-MERGE-RELEASE Fatal; §2002:13.16.41.3 GR14b (RELEASE of a record outside the integer-2..integer-3 size sets it). Case: SD RECORD 5 TO 10, DEPENDING 3, RELEASE: prints BEFORE only (AFTER absent), exit 1 'EC-SORT-MERGE-RELEASE (fatal)'. §2002:14.5.12.1.2 GR2/GR4: fatal condition with checking on runs the applicable declarative then ends the run unit abnormally."
+}

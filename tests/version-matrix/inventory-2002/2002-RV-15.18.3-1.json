@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.18.3-1",
+ "rule-digest": "363205a35b1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "test-ref": "conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-RV-15_18_3-1-2",
+ "notes": "§2002:15.18.3 RV1 with §2002:15.3.1 (under ARITHMETIC IS STANDARD the value is the equivalent expression's): DATE-TO-YYYYMMDD(851003 10 2002) = 19851003, (981002 -10 1994) = 18981002, and equal to the written equivalent. The existing case runs in native arithmetic, where §2002:15.3.1 allows an approximation."
+}

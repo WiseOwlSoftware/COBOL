@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.20",
+ "rule-digest": "7608b57763d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_20-legal-2",
+ "notes": "§2002:15.25.2 RV2b (Table 22 row 20, EXCEPTION-LOCATION). EC-SIZE raised by DIVIDE by zero without a SIZE ERROR phrase under a USE AFTER EXCEPTION CONDITION EC-SIZE declarative (TURN ... WITH LOCATION); the declarative reads program-id, '; ', paragraph-name OF section-name, '; '. Only the two standard-defined parts are compared (part 3 is implementor-defined). EcFunctions.Location returns that text."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.27-p2",
+ "rule-digest": "9604cfcb1d6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_27-p2-2",
+ "notes": "§2002:15.27 p2 (EXCEPTION-STATEMENT is of type alphanumeric): used as an arithmetic operand in COMPUTE it is refused (COBOL0844, §2002:8.8.1 admits only numeric operands); the control MOVEs it to a PIC X item and is accepted. The earlier cases used EXCEPTION-STATUS."
+}

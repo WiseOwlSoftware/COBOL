@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.19.2-1",
+ "rule-digest": "b566b3c2f4e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger",
+ "test-ref": "conformance:cases/15.19@2002-DAY-OF-INTEGER-FUNCTION/2002-AR-15_19_2-1-2",
+ "notes": "§2002:15.19.2 AR1 with §2002:15.2 p3: argument shall be a positive integer not exceeding 3,067,671; 3067671 maps to 9999365 and 3067672, 0, -5 raise EC-ARGUMENT-FUNCTION. The existing case maps only valid values."
+}

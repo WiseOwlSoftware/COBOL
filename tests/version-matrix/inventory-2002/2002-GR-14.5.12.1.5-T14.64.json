@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.64",
+ "rule-digest": "8677053bea20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_64-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 64. Witness case: Compiler agrees (CallProgram raises EC-PROGRAM-NOT-FOUND, fatal; §2002:14.8.4.3 GR3 and §2002:14.5.12.1.2 GR2). Case T14_64 has no declarative and prints only BEFORE, which any abnormal end of a failed CALL would also give; the draft adds a USE AFTER EXCEPTION CONDITION EC-PROGRAM-NOT-FOUND declarative that runs and then the run unit ends (BEFORE / NOT-FOUND, no AFTER). Draft passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

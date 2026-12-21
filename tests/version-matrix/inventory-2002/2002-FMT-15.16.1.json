@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.16.1",
+ "rule-digest": "726a09ef98f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15.16@2002-CURRENT-DATE-function/2002-FMT-15_16_1-legal; conformance:cases/15.16@2002-CURRENT-DATE-function/2002-FMT-15_16_1",
+ "notes": "§2002:15.16.1 format FUNCTION CURRENT-DATE (no arguments). The legal case passes at 2002; the refusal case 2002-FMT-15_16_1 (CURRENT-DATE (\"X\")) is refused at 2002 with COBOL1504 (sidecar refuse-at 2002; re-run EXIT 65, 'takes 0 argument(s); 1 given'). Catalog arity Fixed 0..0."
+}

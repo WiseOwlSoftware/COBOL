@@ -69,7 +69,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             {
                 // The operand-evaluation steps a report's clauses drain are counted per report, outside every statement,
                 // so the GENERATE and TERMINATE statements that present its groups know they carry such steps
-                // (OperandStepsOf below; the BoundActivationSite they then take is StatementBinder's).
+                // (Presenting below gives each such statement its BoundActivationSite).
                 using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(0);
                 BindReportClauses(r, Bind);
                 // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (StatementBinder.BindClauseOccurrences)
@@ -513,7 +513,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // statement "as though a GENERATE data-name statement were being executed" for it, so the subtotalling designated
             // for that detail (SUM ... UPON) is performed though the detail is not printed.
             var detailGroups = summary.Groups.Where(g => g.Kind == ReportGroupKindModel.Detail).ToList();
-            return Presenting(new BoundGenerate(summary, null, detailGroups is [{ Name: not null } only] ? only : null));
+            return Presenting(new BoundGenerate(summary, null, detailGroups is [{ Name: not null } only] ? only : null), summary);
         }
         // SR1's data-name form, through the ONE funnel: it owns the qualified spelling ("It may be qualified by
         // a report-name") AND the §2023:8.4.2.2.3 SR1 ambiguity, which a loop over the written order would resolve wrongly.
@@ -530,7 +530,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // GLOBAL clause") holds by construction — a container's non-GLOBAL report is not visible here at all,
             // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
             if (RejectContainedReportFile(report!, where, ContainedReportRule.GenerateGroup) is { } notGlobal) return notGlobal;
-            return Presenting(new BoundGenerate(report!, group, null));
+            return Presenting(new BoundGenerate(report!, group, null), report!);
         }
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral.
@@ -552,21 +552,29 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// report-name inside a <see cref="BoundImplicitSeries"/>, GR4's "as though a separate TERMINATE statement had
     /// been executed for each report-name-1" and its per-implicit-statement resumption point.</summary>
     public BoundStatement BindTerminate(Core.TerminateStatementContext stmt) =>
-        BindReportNameSeries(ReportNameVerb.Terminate, stmt.reportName(), static (binder, r) => binder.Presenting(new BoundTerminate([r])));
+        BindReportNameSeries(ReportNameVerb.Terminate, stmt.reportName(), static (binder, r) => binder.Presenting(new BoundTerminate([r]), r));
 
-    /// <summary>A GENERATE or TERMINATE — the two statements that present report groups — is the statement a report
-    /// clause's operand-evaluation steps run inside (see <see cref="BindReportGroupClauses"/>), so it
-    /// counts as having evaluated such steps when ANY report it can reach carries them (a GENERATE of one report runs
-    /// the SUM UPON additions and the rolled totals of another, §2023:13.18.54.4 GR6/GR7). The count is what makes
-    /// <c>StatementBinder.BindStatement</c> give the statement its <see cref="BoundActivationSite"/>: ISO §2023:14.9.33.4 GR2
-    /// a) 1./2. makes the statement an activation or a §2023:15.4 subscript store was evaluated in the one a RESUME AT NEXT
-    /// STATEMENT lands after.</summary>
-    private T Presenting<T>(T statement) where T : BoundStatement
-    {
-        if (ctx.Data.State.Reports.Visible.Any(r => r.EvaluatesOperandSteps))
-            ctx.Data.Procedure.OperandEvaluations.Advance(ctx.Data.Procedure.OperandEvaluations.Current + 1);
-        return statement;
-    }
+    /// <summary>⛔ THE LANDING OF A PRESENTING STATEMENT — a GENERATE, or one implicit TERMINATE of a series — for a RESUME out of
+    /// something the report engine runs inside it. Two things can produce one, and either makes the statement a
+    /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcRaiseSites.EmitActivationSite</c>):
+    /// <list type="bullet">
+    /// <item>A report clause's operand-evaluation steps (see <see cref="BindReportGroupClauses"/>), counted when ANY report the
+    /// statement can reach carries them (a GENERATE of one report runs the SUM UPON additions and the rolled totals of another,
+    /// §2023:13.18.54.4 GR6/GR7): ISO §2023:14.9.33.4 GR2 a) 1./2. makes the statement an activation or a §2023:15.4 subscript store
+    /// was evaluated in the one a RESUME AT NEXT STATEMENT lands after.</item>
+    /// <item>A USE BEFORE REPORTING declarative of this element for a group of <paramref name="report"/>: the statement performs
+    /// it implicitly (§2002:14.8.45.3 GR9), so a RESUME it executes ends the statement (§2002:14.8.31.3 GR2, GR3;
+    /// <c>ReportGroupPresentation.RunBeforeReporting</c>). Only this element's declaratives count: a container's GLOBAL one cannot
+    /// RESUME (§2002:14.8.31.2 SR2, §2002:14.8.31.3 GR1).</item>
+    /// </list>
+    /// The site wraps THIS statement, not the statement the binder is building, because a TERMINATE of several reports is a
+    /// separate statement per report-name and a RESUME NEXT ends only the implicit one it interrupted: "processing resumes at the
+    /// next implicit TERMINATE statement, if any" (§2002:14.8.42.3 GR4).</summary>
+    private BoundStatement Presenting(BoundStatement statement, ReportModel report) =>
+        ctx.Data.State.Reports.Visible.Any(r => r.EvaluatesOperandSteps)
+        || ctx.Table.Declaratives.Any(d => d.ReportGroup is { } g && report.Groups.Contains(g))
+            ? new BoundActivationSite(statement)
+            : statement;
 
     /// <summary><c>SUPPRESS PRINTING</c> (ISO §2023:14.9.45): inhibit the current instance's printing of the report
     /// group named by the USE BEFORE REPORTING procedure in which this SUPPRESS lexically appears. §2023:14.9.45.4 GR1

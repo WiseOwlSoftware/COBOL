@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.59.2-1",
+ "rule-digest": "3263f200ef1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation",
+ "test-ref": "conformance:cases/15.59@2002-ORD-MIN-FUNCTION/2002-AR-15_59_2-1; conformance:cases/15.59@2002-ORD-MIN-FUNCTION/2002-AR-15_59_2-1-legal",
+ "notes": "§2002:15.59.2 AR1, same wording as 15.58.2 AR1. Refusal case 2002-AR-15_59_2-1 (sidecar refuse-at [2002], COBOL1627) is refused at --std 2002 on line 20 (PIC 1(4) boolean argument), citing §2002:15.59.2 AR1; legal control 2002-AR-15_59_2-1-legal passes (2,3,1). Same Violation Polymorphic arm as ORD-MAX."
+}

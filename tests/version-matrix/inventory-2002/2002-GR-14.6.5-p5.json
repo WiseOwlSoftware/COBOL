@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.5-p5",
+ "rule-digest": "40e215a6a7fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p5",
+ "notes": "§2002:14.6.5 p5 (cite.py OK). Case 2002-GR-14_6_5-p5 passes at 2002: ADD CORRESPONDING SRC TO DST with >>TURN EC-SIZE CHECKING ON and no SIZE ERROR phrase; B overflows (7+5), the EC-SIZE declarative then displays A=4 and C=6, so A and C (before and after the erring pair) were completed before the condition was set; raising at B would show C=4. The audit's WRONG (>>TURN in the indicator area) is stale: the placed line starts in column 8, the program-text area §2002:7.2.2 SR3 requires, and the case no longer displays B. Code: CorrespondingEmitter.Emit runs all pairs inside one EmitArith region, the latched EC name is the last erring pair's, and EmitSizeHandling follows the loop."
+}

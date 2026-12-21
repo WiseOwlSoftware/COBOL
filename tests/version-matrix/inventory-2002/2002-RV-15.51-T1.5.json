@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.51-T1.5",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_5-2",
+ "notes": "§2002:15.51 Table 1 row 5: MIN of national arguments is a national function. DISPLAY-OF accepts only a national argument-1 (§2002:15.21.2 AR1), and the case prints ADD. The cited case exercises UPPER-CASE. Code: IntrinsicResultType.UniformArgumentType (national arm)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.75",
+ "rule-digest": "aca8b4d31c9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_75-legal-2",
+ "notes": "§2002:15.80.2 RV1 (Table 22 row 75, WHEN-COMPILED). The value is 21 characters: sixteen digits of year, month, day, hour, minute, second and hundredths, a sign or 0 at position 17, four digits for the offset; month 01-12, day 01-31, hour below 24, minute below 60. The existing -legal case would pass for any 21-character value. Checked values do not depend on when it is compiled."
+}

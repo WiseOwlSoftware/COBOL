@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-L3.5",
+ "rule-digest": "da528fa49d06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_5",
+ "notes": "§2002:14.7.2.2 SRL3.5 (cite OK): an ANY LENGTH sender's length is considered to match the receiver. The case (INVOKE C1 \"GETIT\" RETURNING X; the method returns PIC X ANY LENGTH, legal by §2002:13.16.2.2 SR1/SR2b; an INVOKE on a class-name is checked at compile time, §2002:14.7 p1) passes at 2002 with LEN5 and [HELLO]. A compiler without the relaxation would refuse the pair or report another length. The audit's WRONG verdict concerned an earlier draft with an outermost SUBP. Code: CallReturningViolation rule-5 branch (other clauses still compared) agrees."
+}

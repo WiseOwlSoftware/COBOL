@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.34",
+ "rule-digest": "f0a00249413f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Length",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_34-2",
+ "notes": "§2002:15.39.3 RV1-RV2 (Table 22 row 34, LENGTH). PIC 1(12) USAGE BIT gives 12 (boolean positions) and PIC N(4) gives 4 (national positions); the existing case covers only alphanumeric and display items. Folded in IntrinsicBinder.BindLengthFamily."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.25-p2",
+ "rule-digest": "9604cfcb1d6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p2-legal",
+ "notes": "§2002:15.25 p2 (checked): type alphanumeric, so not an operand of an arithmetic expression (§2002:8.8.1). 2002-RV-15_25-p2 (sidecar refuse-at 2002) refuses COMPUTE N = FUNCTION EXCEPTION-LOCATION with COBOL0844 (observed at 2002); -legal passes at 2002 (MOVE to PIC X, compare with SPACES). Catalog row Alphanumeric."
+}

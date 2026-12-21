@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.5",
+ "rule-digest": "50b5f58bb725",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Level2Names",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_5",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 5 (EC-BOUND, level-2, no category) with §2002:14.5.12.1.2 GR2 (a USE naming a higher-level name of the hierarchy applies). T14_5 turns on EC-BOUND and reads ELT(4) of a 3-occurrence table: the EC-BOUND declarative runs (it is the level-3 EC-BOUND-SUBSCRIPT that is raised); NOT RAISED otherwise (MATCH at 2002)."
+}

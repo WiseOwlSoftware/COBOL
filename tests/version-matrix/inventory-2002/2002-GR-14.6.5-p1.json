@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.5-p1",
+ "rule-digest": "8a2e046606a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p1",
+ "notes": "§2002:14.6.5 p1 NOTE (cite.py OK): national and bit groups are processed as group items in CORRESPONDING. Case 2002-GR-14_6_5-p1 (national groups) passes at 2002: FLD-A pairs and FLD-X keeps QQ; processed as one elementary item the national group D1 would overwrite all of D2 and X-OK would read X-BAD. Code: CorrMatch descends a group x group namesake pair 'for a bit group and a national group too'. The bit-group leg is not in the case; my draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r3/waves/w1/drafts/w1s01/2002-GR-14.6.5-p1-bit.cob (+.out) passes at 2002 (B0 OF BT keeps 1111, B1 takes 1010; an elementary 8-bit move would make B0 1010); unplaced, offered for the suite. Strongly-typed and alphanumeric groups are the 'as usual' kinds and need nothing beyond the group walk."
+}

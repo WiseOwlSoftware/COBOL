@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-L3.2",
+ "rule-digest": "9059390add57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#AsIfElementaryPartners",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_2-2",
+ "notes": "§2002:14.7.2.2 SRL3.2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and probe, but the cited case (plain CALL, no compile-time conformance at 2002) would pass if the rule were ignored; the audit's WRONG note concerned an older draft. Drafts at --std 2002 with CALL AS NESTED RETURNING G: L3.2-control.cob (bit group of 2 x PIC 1(4) vs PIC 1(8) USAGE BIT) accepted, G1 OK / G2 OK; L3.2-refused.cob (group of 12 positions vs 8) refused COBOL1736 citing \"Additionally\" 2) / 3). Refuter: The draft is right by 'Additionally' 2). Re-ran L3.2-control at 2002: MATCH (G1 OK/G2 OK). Refused at 2002 as COBOL1736 at line 9; the control runs clean."
+}

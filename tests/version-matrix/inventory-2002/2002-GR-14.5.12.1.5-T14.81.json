@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.81",
+ "rule-digest": "409c5575fcf0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportActiveError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_81",
+ "notes": "§2002:14.8.20.3 GR2: INITIATE on an active report sets EC-REPORT-ACTIVE (Table 14 row 81 Fatal). Case: first INITIATE ok, second INITIATE runs the USE declarative where FUNCTION EXCEPTION-STATUS = EC-REPORT-ACTIVE, then STOP RUN; NOT REACHED never prints. Passes at 2002 (no TRIM in the placed text)."
+}

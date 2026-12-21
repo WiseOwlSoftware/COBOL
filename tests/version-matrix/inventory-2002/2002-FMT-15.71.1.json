@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.71.1",
+ "rule-digest": "1e39a42f2294",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "test-ref": "conformance:cases/15.71@2002-SUM-FUNCTION/2002-FMT-15_71_1; conformance:cases/15.71@2002-SUM-FUNCTION/g2-sum-class-numeric-shapes; conformance:cases/15.3@2002-Intrinsic-functions/2002-GR-15_3_1-p1",
+ "notes": "§2002:15.71.1 FUNCTION SUM ( {argument-1} ... ): one or more arguments. Zero arguments are refused COBOL1504 at --std 2002 and the control with two arguments runs; the existing cases cover one, two and several arguments. Code: IntrinsicCatalog.Build (Variadic arity 1..)."
+}

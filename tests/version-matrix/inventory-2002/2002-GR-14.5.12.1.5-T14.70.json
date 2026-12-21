@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.70",
+ "rule-digest": "57a6cee00577",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RaisingNotSpecified",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_70-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 70; §2002:14.8.13.3 GR3c1. Witness case: Compiler agrees. Case T14_70 passes through the non-raising arm only (EC-USER-DEMO is in the header RAISING phrase, so §2002:14.8.13.3 GR3c1 does not apply); it would pass if the compiler never raised EC-RAISING-NOT-SPECIFIED. Draft: a RAISE of an undeclared EC-USER name whose declarative does GOBACK RAISING LAST EXCEPTION, caller USE EC-RAISING-NOT-SPECIFIED: IN SUB / IN HANDLER / NOT-SPECIFIED, run ends. Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

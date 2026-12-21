@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.6.6-2",
+ "rule-digest": "adee6e1f3739",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-SR-14_6_6-2-legal",
+ "notes": "§2002:14.6.6 SR2 (the adjudicator checked the cite; the refuter upheld the verdict). Leg a) is witnessed by refusal cases that refuse at 2002 (sidecars refuse-at [2002], COBOL0805): suite02-composite-over-31-digits-flagged (36-digit MULTIPLY; its control, a 31-digit composite, runs at 2002) and 2002-SR-14_6_6-2 (ADD B TO A, 32 digits); I ran all three at 2002. Leg b) (binary-*/float/intrinsic operands left out of the composite) has no 2002-accepted witness: SR-14_7_7-2 is accept from 2023 and its BINARY-LONG operand (10 digits) fits inside the 16 integer digits of A, so it would pass without the exemption. Draft passes at 2002: A PIC 9(12)V9(19) with K BINARY-DOUBLE and FL FLOAT-LONG, ADD K TO A and ADD FL TO A accepted and run (000000000008); counting K's 20 digits would make 39. Refusal draft 2002-SR-14.6.6-2-refuse.cob (ADD K C20 TO A, composite of the non-binary operands 39) is refused COBOL0805 at 2002 (the message cites SR2a, SR2b is the governing leg). Refuter: Draft MATCH and refusal draft refused COBOL0805 at 2002 (rerun); reading of SR2a/b and 'native arithmetic' correct. Side note: the diagnostic cites SR2a where SR2b governs (diagnostic text only)."
+}

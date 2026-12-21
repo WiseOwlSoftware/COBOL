@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.9",
+ "rule-digest": "ed9351c54491",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_9-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_9",
+ "notes": "§2002:15.5 Table 22 row 9 + §2002:15.14.3 RV1 (checked). l1c01_native_ordinal_positions_wide (accept 2002, passes): CHAR-NATIONAL(66)=N'A', ORD(N'€')=8365; T22_9-legal passes (positions 1 and 2 distinct, ordered, repeatable); the T22_9 refusal case (sidecar refuse-at 2002, COBOL1627) refuses an alphanumeric argument (§2002:15.14.2 AR1 checked). Code: CobolIntrinsics.CharNational."
+}
