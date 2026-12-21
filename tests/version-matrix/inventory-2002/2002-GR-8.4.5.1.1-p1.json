@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1.1-p1",
+ "rule-digest": "9007b5944603",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeNames",
+ "test-ref": "conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_1-p1-2",
+ "notes": "§2002:8.4.5.1.1 p1. Closes the GLOBAL type-name arm that no suite case showed (the record, subordinate data-name, condition-name and constant-name arms are shown by 2002-GR-8_4_5_1_1-p1 and pb1047). The adjudicator ran the same use without GLOBAL and it was refused (COBOL5999). Screen-name and report-name globals remain without a witness; the code agrees on what was probed."
+}

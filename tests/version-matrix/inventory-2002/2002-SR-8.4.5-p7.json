@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5-p7",
+ "rule-digest": "7639ba6986ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ResolveCommunicationCd",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p7-2",
+ "notes": "§2002:8.4.5 p7. The cited case 2002-SR-8_4_5-p7 uses no cd-name at all. The communication facility is accepted at 2002 (obsolete warning COBOL0903 only), and the refusal is COBOL6170."
+}
