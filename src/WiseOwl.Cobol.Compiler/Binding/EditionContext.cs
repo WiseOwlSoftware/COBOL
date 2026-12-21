@@ -217,11 +217,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// its tokens are places in a text this compilation never read as a file. Its line is
     /// <see cref="Diagnostic.Render"/>'s. <paramref name="flag"/> is the edition flag the diagnostic is, when it is one
     /// (<see cref="Diagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
-    private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null) =>
-        Cursor.Region is { IsRepositoryText: true } region
+    private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null)
+    {
+        message = Edition.CitingInForce(message);   // its citations the edition in force's (PB7540)
+        return Cursor.Region is { IsRepositoryText: true } region
             ? new Diagnostic(code, severity, $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}",
                 LocationOf(region.ReportedAt.Line, region.ReportedAt.Column), default) { Flag = flag }
             : new Diagnostic(code, severity, message, Cursor.IsSet ? LocationOf(Cursor.Line, Cursor.Column) : null, default) { Flag = flag };
+    }
 
     /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
     /// a skeleton read from the repository: every diagnostic of it renders at the EXPANDS entry, so two distinct places of the text that raise
@@ -637,11 +640,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// descriptor's severity itself.</para></summary>
     public void Declined(DiagnosticDescriptor descriptor, string? seen = null)
     {
-        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950); a declined
-        // element's title states the implementation's posture, the same from 2002 on.
-        string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title, y2002: descriptor.Title,
-            y2014: descriptor.Title);
-        string message = seen is null ? title : $"{seen}: {title}";
+        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950), at 2002 and
+        // 2014 that edition's posture where it differs from 2023's (a facility 2002 requires and 2023 makes optional).
+        string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title,
+            y2002: descriptor.Title2002 ?? descriptor.Title, y2014: descriptor.Title2014 ?? descriptor.Title);
+        // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
+        // (which names that edition's annex) never keeps a 2023 citation of the phrase from reading as the edition's (PB7540).
+        string message = seen is null ? title : $"{Edition.CitingInForce(seen)}: {title}";
         if (Refuses(descriptor)) Error(descriptor, message);
         else Warning(descriptor, message);
     }

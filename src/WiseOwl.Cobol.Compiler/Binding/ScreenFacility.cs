@@ -96,6 +96,12 @@ internal static class ScreenFacility
     /// <summary>The rule names the drift test expects to find as <c>screenClause</c> alternatives.</summary>
     internal static IReadOnlyCollection<string> CoveredClauseRules => [.. ClauseFacts.Keys.Select(rule => Core.ruleNames[rule])];
 
+    /// <summary>Where the edition in force defines and lists a screen element: COBOL-2023 in Annex A.4.2, COBOL-2014 in Annex A.4.1,
+    /// and COBOL-2002, whose screen handling is no optional module, by its clause alone. At COBOL-85, which has no screen
+    /// handling, the 2023 text (the descriptor's <see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
+    private static string Listed(EditionContext edition, string y2023, string y2002, string y2014) =>
+        edition.Edition.Cite(y2023, y2023, y2002, y2014);
+
     // ── The data / environment division surface — COBOL1560 ────────────────────────────────────────────────
 
     /// <summary>Refuse a SCREEN SECTION (ISO §2023:13.9) and everything in it: the section header, each screen
@@ -112,8 +118,8 @@ internal static class ScreenFacility
     public static void ReportSection(EditionContext edition, Core.ScreenSectionContext scr, ICollection<string> screenNames)
     {
         using (edition.At(scr))
-            edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
-                "the SCREEN SECTION (ISO §2023:13.9; Annex A.4.2 items 8 and 22)");
+            edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported, "the SCREEN SECTION " + Listed(edition,
+                "(ISO §2023:13.9; Annex A.4.2 items 8 and 22)", "(ISO §2002:13.8)", "(ISO §2014:13.9; Annex A.4.1 items 8 and 22)"));
         // Every entry of the section is refused with it: on the refusal ledger, so a reference to a screen-name is this one
         // report's consequence (NameResolution; kb/Work PB7440).
         if (edition.Refuses(DiagnosticCatalog.ScreenFacilityUnsupported)) edition.NoteEntryRefusalReported(scr);
@@ -146,8 +152,8 @@ internal static class ScreenFacility
     {
         using var _ = edition.At(cur);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
-            "the SPECIAL-NAMES CURSOR clause (ISO §2023:12.3.7; Annex A.4.2 item 25) — the cursor position it names "
-            + "is set only by an ACCEPT screen statement");
+            "the SPECIAL-NAMES CURSOR clause " + Listed(edition, "(ISO §2023:12.3.7; Annex A.4.2 item 25)", "(ISO §2002:12.2.6)",
+                "(ISO §2014:12.3.6; Annex A.4.1 item 24)") + " — the cursor position it names is set only by an ACCEPT screen statement");
     }
 
     /// <summary>Refuse the OPTIONS paragraph's <c>INITIALIZE … SCREEN …</c> target (ISO §2023:11.9.10.4 GR3).
@@ -171,8 +177,9 @@ internal static class ScreenFacility
     {
         using var _ = edition.At(crt);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
-            "the SPECIAL-NAMES CRT STATUS clause (ISO §2023:12.3.7; Annex A.4.2 item 25) — the CRT status (§2023:9.2.3) "
-            + "is set only by an ACCEPT screen statement");
+            "the SPECIAL-NAMES CRT STATUS clause " + Listed(edition, "(ISO §2023:12.3.7; Annex A.4.2 item 25) — the CRT status (§2023:9.2.3)",
+                "(ISO §2002:12.2.6) — the CRT status (§2002:9.2.3)", "(ISO §2014:12.3.6; Annex A.4.1 item 24) — the CRT status (§2014:9.2.3)")
+            + " is set only by an ACCEPT screen statement");
     }
 
     // ── The procedure division surface — COBOL1707 ─────────────────────────────────────────────────────────
@@ -183,7 +190,8 @@ internal static class ScreenFacility
     /// format-1 device ACCEPT and is told apart ONLY by the operand being a screen-name.</summary>
     public static void ReportAcceptScreen(EditionContext edition, string why) =>
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
-            $"the ACCEPT statement's screen format 3 (ISO §2023:14.9.1; Annex A.4.2 item 1) — {why}; it is refused "
+            "the ACCEPT statement's screen format 3 " + Listed(edition, "(ISO §2023:14.9.1; Annex A.4.2 item 1)", "(ISO §2002:14.8.1)",
+                "(ISO §2014:14.9.1; Annex A.4.1 item 1)") + $" — {why}; it is refused "
             + "rather than re-read as the format-1 device ACCEPT, which would transfer device input into a "
             + "screen record");
 
@@ -193,7 +201,8 @@ internal static class ScreenFacility
     /// holds and only the number is wrong).</summary>
     public static void ReportDisplayScreen(EditionContext edition, string why) =>
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
-            $"the DISPLAY statement's screen format 2 (ISO §2023:14.9.11; Annex A.4.2 item 9) — {why}; it is refused "
+            "the DISPLAY statement's screen format 2 " + Listed(edition, "(ISO §2023:14.9.11; Annex A.4.2 item 9)", "(ISO §2002:14.8.10)",
+                "(ISO §2014:14.9.10; Annex A.4.1 item 9)") + $" — {why}; it is refused "
             + "rather than re-read as the format-1 device DISPLAY, which would print the screen record's "
             + "characters instead of painting a screen");
 
@@ -202,8 +211,8 @@ internal static class ScreenFacility
     /// <c>TO</c>; the attribute words are followed directly by ON or OFF.</summary>
     public static void ReportSetAttribute(EditionContext edition, string screenName) =>
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
-            $"the SET statement's screen attribute format 6 (ISO §2023:14.9.39; Annex A.4.2 item 24) applied to "
-            + $"'{screenName}'");
+            "the SET statement's screen attribute format 6 " + Listed(edition, "(ISO §2023:14.9.39; Annex A.4.2 item 24)",
+                "(ISO §2002:14.8.35)", "(ISO §2014:14.9.35; Annex A.4.1 item 23)") + $" applied to '{screenName}'");
 
     // ⛔ THE EC-SCREEN EXCEPTION-NAMES ARE NOT REFUSED HERE. Annex A.4.2 item 10's six written-name sites
     // — the RAISING phrases of EXIT (§2023:14.9.14), GOBACK (§2023:14.9.18) and the procedure division header

@@ -1,1 +1,1 @@
-{"refuse-at": ["2014", "2023"], "expect": "(ISO §2023:13.18.38.3 SR33)"}
+{"refuse-at": ["2014", "2023"], "expect": "COBOL1549: 'T': the dynamic-capacity-table format of the OCCURS clause shall not be specified in any data item described with the CONSTANT RECORD clause or any"}

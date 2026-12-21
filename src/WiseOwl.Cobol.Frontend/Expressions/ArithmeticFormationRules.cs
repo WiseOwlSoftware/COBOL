@@ -205,7 +205,7 @@ public static class ArithmeticFormationRules
         SignRuleQuote2023, y2002: SignRuleQuoteWords + " (ISO §2002:8.3.1.2.2.1 SR2)",
         y2014: SignRuleQuoteWords + " (ISO §2014:8.3.1.2.2.1 item 2)");
 
-    /// <summary>§2023:8.3.3.3.2 2)'s words, which §2002:8.3.1.2.2.1 SR2 and §2014:8.3.1.2.2.1 item 2 print the same.</summary>
+    /// <summary>§2023:8.3.3.3.2 SR2's words, which §2002:8.3.1.2.2.1 SR2 and §2014:8.3.1.2.2.1 item 2 print the same.</summary>
     private const string SignRuleQuoteWords = "\"A literal shall not contain more than one sign character. If a sign is "
         + "used, it shall appear as the leftmost character of the literal\"";
 

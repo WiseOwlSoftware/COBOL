@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:8.4.3.9.3 SR7)"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2727: class 'PB1450AC', property 'BAL' (get property method of 'PB1450AC', set property method of 'PB1450AC'): the RETURNING item of the get property"}

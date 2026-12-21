@@ -74,6 +74,11 @@ public enum DeclinedAnnex
 /// <c>EditionContext.Declined</c>), the message at <c>--std 85</c>, citing the 1985 ground where <see cref="Title"/> cites
 /// a later edition's (kb/Work PB4950). <see langword="null"/> when <see cref="Title"/> serves every edition.
 /// <c>EditionInfo.Cite</c> chooses between them, the one choice of a citation by edition.</param>
+/// <param name="Title2002">For a diagnostic whose <see cref="Title"/> IS its message, the message at <c>--std 2002</c> where that
+/// edition's ground differs from 2023's in more than its numbers (a facility 2023 makes optional that 2002 requires: P2.3a(d), the
+/// edition's own rule in its own words). <see langword="null"/> when <see cref="Title"/> serves COBOL-2002, its 2023 citations
+/// read there through <c>EditionInfo.CitingInForce</c>.</param>
+/// <param name="Title2014">The same, at <c>--std 2014</c>.</param>
 /// <param name="Rule1985">The 1985 rule this diagnostic enforces at <c>--std 85</c>, in the edition form (<c>§1985:VI.5.3.4 GR1</c>),
 /// where <see cref="IsoSection"/> names a later edition's. The message's site writes the same rule as the 1985
 /// arm of <c>EditionInfo.Cite</c>, and the conformance suite's <c>EditionCitationNet</c> holds the message to it.
@@ -89,7 +94,9 @@ public sealed record DiagnosticDescriptor(
     DeclinedAnnex Annex = DeclinedAnnex.None,
     string? No1985Rule = null,
     string? Title1985 = null,
-    string? Rule1985 = null)
+    string? Rule1985 = null,
+    string? Title2002 = null,
+    string? Title2014 = null)
 {
 
     /// <summary>The effective <c>--suppress</c> family key: <see cref="SuppressKey"/> when set, else
