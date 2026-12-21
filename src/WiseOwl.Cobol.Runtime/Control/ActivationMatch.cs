@@ -115,6 +115,28 @@ public static class ActivationMatch
         return value.GetType() == wanted;
     }
 
+    /// <summary>ISO §2023:9.3.6 match rules 4 c)/d) and 5 c)/d), for one parameter of the invocation passed BY CONTENT
+    /// (rule 4) or BY VALUE (rule 5): when <paramref name="formal"/> is "class index, object, or pointer" it "may be a
+    /// receiving data item in a SET statement with the parameter of the invocation as a sending data item", otherwise "may
+    /// be a receiving data item in a MOVE statement" with it as the sender. "May be" is the statement's validity, as for
+    /// <see cref="ReturningMatches"/>. A literal that would truncate still matches: resolution step 5 repeats the search
+    /// "ignoring the requirements ... that the SET and MOVE statements not cause truncation", and validity never asks it.
+    /// The a) phrase agreement and the b) OMITTED rule are syntax rules of a typed INVOKE (§2023:14.9.23.3 SR5a / SR5b and
+    /// SR18), asked before this. Null when <paramref name="argument"/> matches, else the reason.</summary>
+    public static string? ContentMatchViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        string rule = formal.ByValue ? "5" : "4";
+        if (ActivationClauses.SetClass(formal) is { } setClass)
+            return ActivationClauses.MaySet(setClass, formal, argument)
+                ? null
+                : $"the formal parameter ({formal}) may not be the receiving item of a SET statement with the argument "
+                  + $"({argument}) as the sending item (ISO §2023:9.3.6 match rule {rule} c))";
+        return ActivationClauses.MoveViolation(argument, formal, ConformanceClauses.Iso2023) is { } why
+            ? $"the formal parameter ({formal}) may not be the receiving item of a MOVE statement with the argument "
+              + $"({argument}) as the sending item (ISO §2023:9.3.6 match rule {rule} d)): {why}"
+            : null;
+    }
+
     /// <summary>ISO §2023:9.3.6 match rules 6 and 7, split on the INVOCATION's returning item <paramref name="receiving"/>:
     /// when it is "usage OBJECT REFERENCE, POINTER or INDEX" the method's returning item <paramref name="sending"/> "may
     /// be a sending item in a SET statement with the returning item as the receiving item" (rule 6,
