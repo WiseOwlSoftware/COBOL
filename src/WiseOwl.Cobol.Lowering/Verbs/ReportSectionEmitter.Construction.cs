@@ -41,7 +41,12 @@ internal sealed partial class ReportSectionEmitter
             if (r.Code is { } code) statements.Add(Code(r, code));
             foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
                 statements.AddRange(Group(r, group, gi));
-            foreach (var ctl in r.Controls) statements.Add(Control(r, ctl));
+            var identification = ImmutableArray.CreateBuilder<EmitStmt>();
+            foreach (var ctl in r.Controls) statements.Add(Control(r, ctl, identification));
+            if (identification.Count > 0)
+                statements.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetControlIdentification, Engine(r),
+                    b.Lambda(null, [], b.Block(identification.ToImmutable()), RuntimeRefs.Types.Action, isStatic: false))),
+                    "the control data items each GENERATE and TERMINATE identifies as its first act (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3)"));
             statements.AddRange(Sums(r));
         }
         statements.AddRange(CrossEngineAdditions(reports));
@@ -129,7 +134,49 @@ internal sealed partial class ReportSectionEmitter
 
     /// <summary>One CONTROL hierarchy level (§2023:13.18.16), major→minor: get/set image delegates over the typed storage — the activation boundary's one image pair
     /// (<c>CallEmitter.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
-    private EmitStmt Control(ReportModel r, ReportControlModel ctl)
+    private EmitStmt Control(ReportModel r, ReportControlModel ctl, ImmutableArray<EmitStmt>.Builder identification)
+    {
+        if (ctl.Held.Count == 0) return ControlDelegates(r, ctl);
+        // ⛔ A SUBSCRIPT READ AT RUN TIME IS HELD (ReportControlModel.Held): the engine's identification assigns each one to a field of the
+        // element, and the delegates read the field, so one GENERATE or TERMINATE saves, tests, swaps and restores one data item.
+        var b = B;
+        var self = Tree.Self;
+        var bindings = new List<IDisposable>();
+        try
+        {
+            foreach (var (local, value) in ctl.Held)
+            {
+                var position = Tree.Places.PositionOf(value);
+                var name = $"__heldControl_{local.Report}_{local.Level}_{local.Subscript}";
+                _heldControlFields.Add((name, position.Type));
+                var field = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, name, position.Type, false));
+                identification.Add(b.Do(b.Store(field, position)));
+                bindings.Add(Tree.Places.Bind(local, field));
+            }
+            return ControlDelegates(r, ctl);
+        }
+        finally
+        {
+            foreach (var binding in bindings) binding.Dispose();
+        }
+    }
+
+    /// <summary>The fields the held control subscripts live in (<see cref="Control"/>), by name and type.</summary>
+    private readonly List<(string Name, EmitType Type)> _heldControlFields = [];
+
+    /// <summary>The fields of the held control subscripts the report construction named (<see cref="Control"/>), taken once it is emitted.</summary>
+    internal ImmutableArray<EmitMember> TakeHeldControlFields(EmitBuilder b)
+    {
+        var fields = _heldControlFields.Select(f => (EmitMember)(b.Stamp(new FieldDecl(f.Name, f.Type, Nullability.Oblivious, false, false, Visibility.Private, [])) with
+        {
+            Comments = [b.Stamp(new Comment("a CONTROL operand's subscript, identified by each GENERATE and TERMINATE (ISO §2002:13.16.15.3 GR3)", CommentPlacement.EndOfLine))],
+        })).ToImmutableArray();
+        _heldControlFields.Clear();
+        return fields;
+    }
+
+    /// <summary>The registration of one control level's get, set and equality delegates (<see cref="Control"/>).</summary>
+    private EmitStmt ControlDelegates(ReportModel r, ReportControlModel ctl)
     {
         var b = B;
         var add = RuntimeRefs.CobolReport.AddControl;

@@ -248,6 +248,10 @@ internal sealed class ProgramClassEmitter
                 ? _owner.Current.Dispatch.EmitDispatcher(unit.Bound)
                 : [b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), []))];
             for (int i = 0; i < dispatcher.Count; i++) members.Add(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
+            // the cached LINAGE readers the statements named (FileRegistrationEmitter.LinageArg)
+            members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
+            // the held CONTROL subscripts the report construction named (ReportSectionEmitter.Control)
+            members.AddRange(_owner.Current.ReportSection.TakeHeldControlFields(b));
 
             // the contained programs, each beginning its own unit, so after this class's members are recorded
             foreach (var child in unit.Children) members.Add(EmitProgramClass(child));

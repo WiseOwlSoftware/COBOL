@@ -891,7 +891,8 @@ public sealed class FileModel
             if (FileStatusItem is { } status) yield return status;
             if (RelativeKeyItem is { } relative) yield return relative;
             foreach (var read in FileStatusOccurrence.ItemsRead.Concat(RelativeKeyOccurrence.ItemsRead)
-                         .Concat(AssignUsingOccurrence.ItemsRead).Concat(VaryingDependingOccurrence.ItemsRead))
+                         .Concat(AssignUsingOccurrence.ItemsRead).Concat(VaryingDependingOccurrence.ItemsRead)
+                         .Concat(Linage?.Operands.SelectMany(o => o.Occurrence.ItemsRead) ?? []))
                 yield return read;
             if (VaryingDependingItem is { } depending) yield return depending;
             foreach (var op in Linage?.Operands ?? [])
@@ -1335,16 +1336,21 @@ public sealed record ReportClauseName(string Name, WiseOwl.Cobol.Editions.Diagno
 /// <summary>One LINAGE clause operand (ISO §2023:13.18.34.4 GR6): a fixed literal value (GR6a) or a data-name whose
 /// content is read at the GR6b evaluation points (OPEN OUTPUT / WRITE ADVANCING PAGE / page overflow), resolved
 /// post-build to <see cref="Item"/> (SR1/SR2 — an elementary unsigned integer; at COBOL-2002 it may be a table element named by
-/// <see cref="Subscripts"/>).</summary>
+/// <see cref="Occurrence"/>).</summary>
 public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
 {
     /// <summary>The resolved data item for the <see cref="DataName"/> form (set post-build); null for a literal.</summary>
     public DataItem? Item { get; set; }
 
-    /// <summary>The integer-literal subscripts written on the data-name, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.Linage"/>); empty when none is written. The operand's value is
-    /// the occurrence they select.</summary>
-    public IReadOnlyList<int> Subscripts { get; init; } = [];
+    /// <summary>The data-name as written, its subscripts included, for the post-build resolution of <see cref="Occurrence"/>;
+    /// null for a literal.</summary>
+    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext? Written { get; init; }
+
+    /// <summary>The occurrence the subscripts written on the data-name select, outermost table level first: COBOL-2002 admits any
+    /// subscript form (<see cref="Binding.SubscriptedClauseOperand.Linage"/>), evaluated each time the runtime reads the operand,
+    /// which is only at the GR6b points (§2002:13.16.32.3 GR6b). <see cref="ClauseOccurrence.None"/> when none is written.
+    /// Set post-build by <c>FileControlBinder.ResolveLinage</c>.</summary>
+    public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The source position of this operand — where §2023:13.18.34.3's syntax rules and the operand's own
     /// resolution report (both run post-build, once the data forest is indexed).</summary>

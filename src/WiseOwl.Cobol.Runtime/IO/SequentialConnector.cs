@@ -600,7 +600,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <returns><see langword="false"/> when the travel crossed a page boundary whose re-evaluated LINAGE values
     /// violate §2023:13.18.34.4 GR6b — the caller shall then abandon the rest of the WRITE (GR6 b) 2: <i>"it
     /// continues with the statement following the WRITE statement"</i>).</returns>
-    private bool Position(int lines, LinagePage? page)
+    private bool Position(int lines, Func<LinagePage>? page)
     {
         if (page is { } pg && (Linage.HasLogicalPage || Linage.Broken)) return Linage.PositionOnLogicalPage(lines, pg);
         Advance(lines);
@@ -626,7 +626,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <see cref="RecordFraming"/> head DOC-A.1-151 (a) gives every variable-length record sequential file. The head is
     /// part of the record, so it follows the overprint return and counts as characters on the line (a record of no
     /// characters still has its head).</para></summary>
-    private void Present(string text, LinagePage? page, bool national, bool framed = false, RecordExtents? extents = null)
+    private void Present(string text, Func<LinagePage>? page, bool national, bool framed = false, RecordExtents? extents = null)
     {
         if (page is not null && Linage.HasLogicalPage) Linage.EmitTopMarginIfPending();
         // ⛔ BEFORE 2023 A LINE-FRAMED RECORD IS PRESENTED AS ITS OWN LINE, AND NOTHING ELSE: the delimiter
@@ -1174,7 +1174,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <param name="extents">The record's EXTENT TABLE when a variable-length group record is written
     /// (determination D-FRA (v)) — framed beside a RECORD VARYING record-sequential record, and
     /// carried by no other shape (a line has no frame).</param>
-    public string Write(string image, int length, LinagePage? page, RecordExtents? extents = null, bool nationalRecord = false)
+    public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
         catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30'
@@ -1190,7 +1190,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <see cref="ReleaseRecord"/>), so the refusal surfaces on the WRITE whose record fills the buffer: that
     /// WRITE is the one the boundary is reported on, and a CLOSE whose final flush is refused answers '30'
     /// through <see cref="FileConnector.Close"/>'s own catch.</summary>
-    private string WriteRecord(string image, int length, LinagePage? page, RecordExtents? extents, bool national)
+    private string WriteRecord(string image, int length, Func<LinagePage>? page, RecordExtents? extents, bool national)
     {
         // ⛔ A WRITE WITHOUT AN ADVANCING PHRASE ON A FILE THAT SUPPORTS VERTICAL POSITIONING IS AN EXPLICIT
         // `AFTER ADVANCING 1 LINE`, IN EVERY STATE OF THE DEVICE. §2023:14.9.51.4 GR25: "If the
@@ -1290,7 +1290,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// end (a line sequential record's delimiter, a record sequential file's raw block) — the shape GnuCOBOL
     /// writes by default and every ordinary text-file program relies on. It is one predicate so that a write
     /// arm cannot decide the question its own way.</summary>
-    private bool SupportsVerticalPositioning(LinagePage? page) => _printControl || AdvancingDeclared || page is not null;
+    private bool SupportsVerticalPositioning(Func<LinagePage>? page) => _printControl || AdvancingDeclared || page is not null;
 
     /// <summary>The program wrote an ADVANCING phrase on at least one WRITE of this file: known when the
     /// program is compiled and told at registration, so the file is a print file from its OPEN and a plain WRITE before
@@ -1330,7 +1330,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// stream; the LOGICAL-page geometry lives in <see cref="Position"/> and <see cref="Present"/>.
     /// <paramref name="length"/> is the record length exactly as <see cref="Write"/> takes it (the DEPENDING
     /// item's content, −1 = the record's own size — <see cref="WrittenLength"/>).</summary>
-    public string WriteAdvancing(string image, int lines, bool before, LinagePage? page, int length = -1, bool nationalRecord = false,
+    public string WriteAdvancing(string image, int lines, bool before, Func<LinagePage>? page, int length = -1, bool nationalRecord = false,
         RecordExtents? extents = null)
     {
         try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
@@ -1340,7 +1340,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch — and the one
     /// <see cref="WriteRecord"/> reroutes a print or LINAGE file's plain WRITE to, so the reroute stays inside the
     /// catch that WRITE already opened.</summary>
-    private string WriteAdvancingRecord(string image, int length, int lines, bool before, LinagePage? page, bool national,
+    private string WriteAdvancingRecord(string image, int length, int lines, bool before, Func<LinagePage>? page, bool national,
         RecordExtents? extents)
     {
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: lines < 0 && page is not null) is { } refused) return refused;

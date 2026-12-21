@@ -360,12 +360,15 @@ public sealed partial class FileControlBinder
             op.Item = _host.ResolveClauseOperand(operand, "LINAGE clause operand", op.At, out bool _);
             if (op.Item is not { } item) continue;   // unresolved — reported by the resolution, one verdict
             // Where the row admits a subscript (COBOL-2002, §2002:13.16.32.2 SR1), the operand is the occurrence its written
-            // subscripts select, and a table element written without one is §2002:8.4.1.2.2 SR5's unsubscripted reference.
-            if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.Linage, op.Subscripts, "LINAGE clause operand", operand, op.At))
+            // subscripts select, read at each GR6b point (§2002:13.16.32.3 GR6b), and a table element written without one is
+            // §2002:8.4.1.2.2 SR5's unsubscripted reference.
+            if (_host.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Linage, op.Written!, "LINAGE clause operand", operand, op.At)
+                    is not { } occurrence)
             {
                 op.Item = null;
                 continue;
             }
+            op.Occurrence = occurrence;
             using var _ = Edition.At(op.At);
             if (RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.Linage.AdmitsAt(Edition.Edition))
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
