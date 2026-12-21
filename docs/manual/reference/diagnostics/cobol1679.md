@@ -90,7 +90,7 @@ NULL:
        END PROGRAM PTRCALL.
 ```
 
-```text
+```text title="Output"
 NULL POINTER
 ```
 <!-- /hand:example -->

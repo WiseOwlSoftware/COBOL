@@ -21,7 +21,7 @@ and appears in an arithmetic expression; with alphabetic or alphanumeric argumen
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MAX</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -97,7 +97,7 @@ result is the content of the greatest one, `PLUM`, four characters long, the siz
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  12.5
 [PLUM]
 ```

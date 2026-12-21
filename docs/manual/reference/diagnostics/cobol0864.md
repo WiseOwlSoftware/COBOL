@@ -111,7 +111,7 @@ The corrected program writes two records, moves 2 to the RELATIVE KEY item and r
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RECORD 2: BAKER
 ```
 <!-- /hand:example -->

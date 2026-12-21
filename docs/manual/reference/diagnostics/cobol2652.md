@@ -68,7 +68,7 @@ The corrected program writes the directive before the compilation unit begins:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

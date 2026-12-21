@@ -80,7 +80,7 @@ occurrences, and DISPLAY shows the count, the total and both lines:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 200150PENSINKS
 ```
 <!-- /hand:example -->

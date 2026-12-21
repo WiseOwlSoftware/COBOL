@@ -22,7 +22,7 @@ statements, one per elementary item. FILLER items, index data items and redefini
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔<u>INITIALIZE</u> {identifier-1} …                                            ╗
 ║                                                                       ║
 ║  ┌           ╭ ╭ <u>ALPHABETIC</u>          ╮                          ╮   ┐ ║
@@ -144,7 +144,7 @@ not name, so it keeps its zeros.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [     000  0.00***]
 [XYZ  007  0.00***]
 ```

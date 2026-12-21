@@ -86,7 +86,7 @@ native character set, the asterisk, and `1F` is in the class `HEX-DIGIT`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 *1F*
 ```
 <!-- /hand:example -->

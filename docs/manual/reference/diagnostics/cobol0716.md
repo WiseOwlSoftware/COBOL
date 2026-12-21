@@ -99,7 +99,7 @@ once:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 END OF FILE
 DONE
 ```

@@ -74,7 +74,7 @@ item, which suppresses the leading zero:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1235
 ```
 <!-- /hand:example -->

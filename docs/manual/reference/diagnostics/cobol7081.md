@@ -96,7 +96,7 @@ statement orders them on the ascending key:
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 ADAMS
 CLARK
 ```

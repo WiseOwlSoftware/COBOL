@@ -96,7 +96,7 @@ INSPECT counts two zeros and STRING copies the digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 02
 ACCT 1200
 ```

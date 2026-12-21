@@ -88,7 +88,7 @@ The corrected program assigns the file to one name, writes a record and reads it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPENING
 ```
 <!-- /hand:example -->

@@ -32,7 +32,7 @@ public sealed class DiagnosticHelpTests
         Assert.Equal("", error);
         Assert.StartsWith("COBOL0809\n", output);
         Assert.Contains("A MOVE operand is of class index, message-tag, object or pointer.", output);
-        Assert.Contains("Online: https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0809/", output);
+        Assert.Contains("Online: https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0809/", output);
         // the page's machinery is not the reader's: no writer markers, no frontmatter, no link targets
         Assert.DoesNotContain("<!--", output);
         Assert.DoesNotContain("---\n", output);
@@ -86,8 +86,8 @@ public sealed class DiagnosticHelpTests
         using var error = new StringWriter { NewLine = "\n" };
         Program.Report(result, output, error);
         Assert.Equal(
-            "  warning COBOL0903: An obsolete element. (https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0903/)\n"
-            + "  hello.cob(7,12): error COBOL0809: A MOVE operand is of class index. (https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0809/)\n"
+            "  warning COBOL0903: An obsolete element. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0903/)\n"
+            + "  hello.cob(7,12): error COBOL0809: A MOVE operand is of class index. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0809/)\n"
             + "  error CS0103: The name 'x' does not exist.\n"
             + "  error: the source file could not be read\n",
             error.ToString());

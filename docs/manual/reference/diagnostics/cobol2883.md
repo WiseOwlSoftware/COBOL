@@ -78,7 +78,7 @@ The first corrected program defines the symbol with a national literal and keeps
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 L012.50
 ```
 
@@ -100,7 +100,7 @@ The second keeps the alphanumeric literal and describes the item with usage disp
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 L012.50
 ```
 <!-- /hand:example -->

@@ -21,7 +21,7 @@ Writer, never with a WRITE statement.
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
 ╭ <u>REPORT</u> IS   ╮
 ┤             ├ { report-name-1 } …
 ╰ <u>REPORTS</u> ARE ╯
@@ -145,7 +145,7 @@ INITIATE statement and one TERMINATE statement each name both reports
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 ORDER PENCIL
 RETURN ERASER
 ORDER RULER

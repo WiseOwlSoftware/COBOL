@@ -68,7 +68,7 @@ The corrected program gives the item two positions:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A7
 ```
 <!-- /hand:example -->

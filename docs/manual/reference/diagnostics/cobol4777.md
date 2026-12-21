@@ -90,7 +90,7 @@ group MOVE it holds `1X `, which fails format validation, so the ERROR phrase mo
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FLAG=V
 FLAG=E
 ```

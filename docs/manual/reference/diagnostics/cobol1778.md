@@ -112,7 +112,7 @@ The corrected program removes the clause. It writes a 7-character record and rea
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 07 STARTED
 ```
 <!-- /hand:example -->

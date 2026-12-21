@@ -83,7 +83,7 @@ condition is raised:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

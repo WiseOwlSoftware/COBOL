@@ -77,7 +77,7 @@ The same program compiles at `--std 2014`. It displays the last 11 characters of
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0123456789A
 ```
 
@@ -98,7 +98,7 @@ At COBOL-85 the literal stays within 160 characters:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0123456789
 ```
 <!-- /hand:example -->

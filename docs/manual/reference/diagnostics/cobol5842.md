@@ -87,7 +87,7 @@ form a precompiler's output takes; here a contained program stands in for the da
        END PROGRAM EXECSQL.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

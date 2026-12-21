@@ -117,7 +117,7 @@ The corrected program qualifies the reference by `REGION-FOOT`. Each GENERATE ad
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REGION TOTAL SO FAR:    7
 ```
 <!-- /hand:example -->

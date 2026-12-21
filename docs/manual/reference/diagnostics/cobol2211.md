@@ -86,7 +86,7 @@ The corrected program opens the file OUTPUT without REVERSED, writes a record, a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPENING
 ```
 <!-- /hand:example -->

@@ -70,7 +70,7 @@ The corrected program makes the item a level-01 group with its part under it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3
 ```
 <!-- /hand:example -->

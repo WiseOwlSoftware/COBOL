@@ -137,7 +137,7 @@ output procedure of the MERGE returns the records in ascending order:
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 FIG
 KIWI
 PEAR

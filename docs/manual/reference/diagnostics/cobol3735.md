@@ -65,7 +65,7 @@ The corrected program indents the statement into area B:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```
@@ -82,7 +82,7 @@ The original program compiles unchanged at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

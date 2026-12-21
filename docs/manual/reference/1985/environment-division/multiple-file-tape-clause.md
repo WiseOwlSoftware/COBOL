@@ -22,7 +22,7 @@ standard says it is to be deleted from the next revision.
 Checked against the printed page (page VII-16). The whole clause is a high-level specification: the standard prints it
 in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
-<pre style="line-height:1">
+<pre>
 ║ <u>MULTIPLE</u> <u>FILE</u> TAPE CONTAINS { file-name-1 [ <u>POSITION</u> integer-1 ] } … ║
 </pre>
 <!-- /hand:syntax -->
@@ -110,7 +110,7 @@ a time, as [§1985:VII.2.11.3 GR1](../../../../standard/1985/section-vii/#vii-2-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SECOND FILE
 ```
 <!-- /hand:examples -->

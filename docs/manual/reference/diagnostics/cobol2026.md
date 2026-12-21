@@ -95,7 +95,7 @@ to one and each of the two WRITE statements adds one
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINAGE-COUNTER: 03
 LINES WRITTEN: 02
 ```

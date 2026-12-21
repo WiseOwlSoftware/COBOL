@@ -74,7 +74,7 @@ literal:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 O
 C
 ```

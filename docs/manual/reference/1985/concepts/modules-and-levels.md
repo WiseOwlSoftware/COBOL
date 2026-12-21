@@ -149,7 +149,7 @@ five-character item by repeating the literal ([§1985:IV.4.2.2.2.3 GR6](../../..
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SEA PORT
 *-*-*
 ```

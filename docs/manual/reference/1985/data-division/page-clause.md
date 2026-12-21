@@ -21,7 +21,7 @@ clause is one page of any length.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>PAGE</u>  ┌LIMIT IS  ┐  integer-1  ┌LINE ┐  [<u>HEADING</u> integer-2]
       │          │             │     │
       └LIMITS ARE┘             └LINES┘
@@ -207,7 +207,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|SALES
 02|
 03|   10

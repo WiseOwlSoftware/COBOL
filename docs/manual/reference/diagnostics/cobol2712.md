@@ -103,7 +103,7 @@ The corrected program right-aligns the item on column 5, so it fills columns 1 t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES USED: 02
 ```
 <!-- /hand:example -->

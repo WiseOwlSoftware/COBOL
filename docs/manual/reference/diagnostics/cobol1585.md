@@ -75,7 +75,7 @@ following occurrences in turn (§2023:13.18.63.4 GR12):
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 20 30
 ```
 
@@ -94,7 +94,7 @@ At `--std 85` the group carries one literal, and each two-digit occurrence takes
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 20 30
 ```
 <!-- /hand:example -->

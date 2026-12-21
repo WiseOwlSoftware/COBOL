@@ -20,7 +20,7 @@ into values it can calculate with. NUMVAL is a numeric function, so it appears i
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>NUMVAL</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -35,7 +35,7 @@ takes one argument.
 **Argument.** Argument-1 must be a nonnumeric literal or an alphanumeric data item whose content has one of two formats
 ([§1989:A.2.29.3 AR1](../../../../standard/1985/amendment-1/#a-2-29-3-ar1)): a sign before the number,
 
-<pre style="line-height:1">
+<pre>
         ┌ + ┐         ╭ digit [ . [digit] ] ╮
 [space] │   │ [space] ┤                     ├ [space]
         └ - ┘         ╰ . digit             ╯
@@ -43,7 +43,7 @@ takes one argument.
 
 or a sign after it,
 
-<pre style="line-height:1">
+<pre>
         ╭ digit [ . [digit] ] ╮         ┌ +  ┐
 [space] ┤                     ├ [space] │ -  │ [space]
         ╰ . digit             ╯         │ <u>CR</u> │
@@ -112,7 +112,7 @@ places the sign just before the first digit.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
   42.00
  -12.50
   -7.25

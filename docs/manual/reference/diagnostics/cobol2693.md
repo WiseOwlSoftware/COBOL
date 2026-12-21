@@ -65,7 +65,7 @@ The corrected program gives the item a name with a letter:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 5
 ```
 <!-- /hand:example -->

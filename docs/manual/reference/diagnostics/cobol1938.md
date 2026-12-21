@@ -70,7 +70,7 @@ edited item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 999
 ```
 <!-- /hand:example -->

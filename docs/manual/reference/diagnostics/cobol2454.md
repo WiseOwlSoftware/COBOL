@@ -112,7 +112,7 @@ The corrected program passes a literal with characters. The method's parameter i
        END PROGRAM INVZERO.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

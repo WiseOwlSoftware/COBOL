@@ -84,7 +84,7 @@ program displays them:
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 125 004
 ```
 <!-- /hand:example -->

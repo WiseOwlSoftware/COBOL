@@ -20,7 +20,7 @@ discount future payments to today's value, for example to compare an investment'
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>PRESENT-VALUE</u> ( argument-1 { argument-2 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -86,7 +86,7 @@ receiving item's two decimal places ([§1985:VI.6.4.1 p1](../../../../standard/1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 200.00
 150.00
 ```

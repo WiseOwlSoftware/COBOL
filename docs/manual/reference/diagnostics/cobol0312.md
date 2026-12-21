@@ -83,7 +83,7 @@ The corrected program writes `ASSIGN TO`. It writes one record, reads it back an
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

@@ -24,7 +24,7 @@ the statement.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>CD</u>  cd-name-1
 
                           ┌                                              ┐
@@ -48,7 +48,7 @@ the statement.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>CD</u>  cd-name-1 FOR <u>OUTPUT</u>
 
      [<u>DESTINATION</u> <u>COUNT</u> IS data-name-1]
@@ -68,7 +68,7 @@ the statement.
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>CD</u>  cd-name-1
 
                            ┌                                              ┐
@@ -442,7 +442,7 @@ key `1` and the destination name.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00010005201NOWHERE
 ```
 
@@ -501,7 +501,7 @@ complete ([§1985:XIV.2.2.4 GR8](../../../../standard/1985/section-xiv/#xiv-2-2-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO FROM DESK1
 DATE 861231 TIME 23595900
 LENGTH 0005 END KEY 2 STATUS 00

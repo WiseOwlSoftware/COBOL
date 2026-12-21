@@ -71,7 +71,7 @@ The corrected program uses a shorter name, which FUNCTION EXCEPTION-STATUS retur
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ACCOUNT NOT FOUND
 EC-USER-NO-ACCOUNT
 ```

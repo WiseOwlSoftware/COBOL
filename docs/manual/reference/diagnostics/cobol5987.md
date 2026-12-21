@@ -76,7 +76,7 @@ STANDARD-COMPARE returns `<` ([§2023:15.85.4 RV6](../../../standard/2023/clause
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 <
 ```
 <!-- /hand:example -->

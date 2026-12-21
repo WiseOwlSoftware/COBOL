@@ -76,7 +76,7 @@ The same program compiles at `--std 2023`. No exception occurs, so the declarati
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 
@@ -98,7 +98,7 @@ At COBOL-2014 the program names a family that edition has, here `EC-DATA`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 <!-- /hand:example -->

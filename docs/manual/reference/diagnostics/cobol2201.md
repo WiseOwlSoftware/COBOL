@@ -70,7 +70,7 @@ The corrected program tests an alphanumeric item. Its content is all 0s and 1s, 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOOLEAN
 ```
 <!-- /hand:example -->

@@ -133,7 +133,7 @@ program invokes it on a `SAVINGS` object:
        END PROGRAM SHOWACCT.
 ```
 
-```text
+```text title="Output"
 AN ACCOUNT
 ```
 <!-- /hand:example -->

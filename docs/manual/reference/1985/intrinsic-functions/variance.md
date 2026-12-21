@@ -21,7 +21,7 @@ square root.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>VARIANCE</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -86,7 +86,7 @@ places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 4.00
 0.25
 0.00

@@ -90,7 +90,7 @@ The corrected program names element 2. The OPEN and CLOSE statements set the sta
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -- 00
 ```
 <!-- /hand:example -->

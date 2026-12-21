@@ -105,7 +105,7 @@ The corrected program spells the clause as the standard does. It writes one reco
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST LINE
 ```
 <!-- /hand:example -->

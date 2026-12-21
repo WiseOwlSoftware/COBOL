@@ -81,7 +81,7 @@ both operands have 1, which is the third position alone:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0010
 ```
 <!-- /hand:example -->

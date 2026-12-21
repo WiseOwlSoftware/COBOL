@@ -19,7 +19,7 @@ different layouts at different times.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
              ┌ data-name-1 ┐
 level-number │             │ <u>REDEFINES</u> data-name-2
              └ FILLER      ┘
@@ -114,7 +114,7 @@ not on the redefinition ([§1985:VI.5.10.3 SR9](../../../../standard/1985/sectio
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1985/12/31
 19850731
 ```
@@ -138,7 +138,7 @@ separate record, is untouched.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 123 123456 XYZ
 ```
 <!-- /hand:examples -->

@@ -67,7 +67,7 @@ The corrected program adds S. The sign takes a character of its own in front of 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -042
 ```
 <!-- /hand:example -->

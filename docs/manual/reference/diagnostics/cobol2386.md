@@ -72,7 +72,7 @@ The corrected program gives the table three occurrences and displays the third:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SIX
 ```
 <!-- /hand:example -->

@@ -121,7 +121,7 @@ passes 7:
        END PROGRAM OMITINV.
 ```
 
-```text
+```text title="Output"
 NO AMOUNT
 AMOUNT 007
 ```

@@ -28,7 +28,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 ### Sequential I-O module ([§1985:VII.4.4.2](../../../../standard/1985/section-vii/#vii-4-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
@@ -39,7 +39,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
@@ -48,7 +48,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>READ</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
 [ <u>INVALID</u> KEY imperative-statement-3 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-4 ]
@@ -59,7 +59,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
@@ -68,7 +68,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>READ</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
 ║ [ <u>KEY</u> IS data-name-1 ] ║
 [ <u>INVALID</u> KEY imperative-statement-3 ]
@@ -358,7 +358,7 @@ finds no next record: the status becomes 10, the AT END phrase runs and the NOT 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READ ALPHA STATUS 00
 READ BRAVO STATUS 00
 AT END, STATUS 10
@@ -422,7 +422,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00 100 ALPHA
 00 200 BRAVO
 10 AT END

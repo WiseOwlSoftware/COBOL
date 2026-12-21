@@ -103,7 +103,7 @@ The corrected program writes a data item and an alphanumeric literal, and reads 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 STOPPED
 ```

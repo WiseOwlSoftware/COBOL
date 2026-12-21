@@ -74,7 +74,7 @@ the MOVE edits 12.5 into it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [  0.00]
 [ 12.50]
 ```

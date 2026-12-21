@@ -72,7 +72,7 @@ reference to NULL and tests it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO OBJECT
 ```
 <!-- /hand:example -->

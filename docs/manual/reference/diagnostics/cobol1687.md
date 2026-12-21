@@ -89,7 +89,7 @@ The corrected program declares the parameter BY VALUE. The count displays as its
        END PROGRAM CALLMODE.
 ```
 
-```text
+```text title="Output"
 COUNT 0012
 ```
 <!-- /hand:example -->

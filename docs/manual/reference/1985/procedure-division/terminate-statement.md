@@ -20,7 +20,7 @@ report file back to the program, which then closes it with CLOSE.
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
 <u>TERMINATE</u> { report-name-1 } …
 </pre>
 <!-- /hand:syntax -->
@@ -162,7 +162,7 @@ had no GENERATE statement, so TERMINATE presents nothing for it, not even its re
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
   ENTRY
   ENTRY
 END DAY MON

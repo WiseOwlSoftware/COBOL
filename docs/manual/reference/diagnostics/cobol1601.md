@@ -93,7 +93,7 @@ execution continues after the READ:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 END OF FILE
 AFTER READ
 ```

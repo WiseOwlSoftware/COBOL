@@ -101,7 +101,7 @@ The corrected program takes both files out of the clause and drops it. `LOG-FILE
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ```
 <!-- /hand:example -->

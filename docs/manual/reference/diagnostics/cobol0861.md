@@ -90,7 +90,7 @@ The detail line is the second line of a 10-line page, so NOT END-OF-PAGE runs:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DETAIL WRITTEN
 ```
 <!-- /hand:example -->

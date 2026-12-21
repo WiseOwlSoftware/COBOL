@@ -76,7 +76,7 @@ is true:
        END PROGRAM OMITWS.
 ```
 
-```text
+```text title="Output"
 NO NAME
 ```
 <!-- /hand:example -->

@@ -82,7 +82,7 @@ four-digit result:
        END PROGRAM DOUBLER.
 ```
 
-```text
+```text title="Output"
 0250
 ```
 <!-- /hand:example -->

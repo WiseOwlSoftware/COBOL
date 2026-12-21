@@ -69,7 +69,7 @@ The corrected program moves the literal to the dynamic-length item, which takes 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [HELLO]
 ```
 <!-- /hand:example -->

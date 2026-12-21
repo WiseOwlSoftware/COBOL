@@ -64,7 +64,7 @@ The corrected program is not recursive:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 COMMITTED
 ```
 <!-- /hand:example -->

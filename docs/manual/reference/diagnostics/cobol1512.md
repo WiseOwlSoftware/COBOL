@@ -93,7 +93,7 @@ The corrected program locks one record at a time. It writes a record, then reads
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ```
 <!-- /hand:example -->

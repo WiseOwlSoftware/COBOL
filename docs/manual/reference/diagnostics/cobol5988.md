@@ -75,7 +75,7 @@ letters alphabetically before it considers case, so `apple` is less than `Banana
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 <
 ```
 <!-- /hand:example -->

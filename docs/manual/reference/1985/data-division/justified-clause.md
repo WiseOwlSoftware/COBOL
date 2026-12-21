@@ -22,7 +22,7 @@ excess characters of a longer value on the right. With the clause, both happen a
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╭ <u>JUSTIFIED</u> ╮
 ┤           ├ RIGHT
 ╰ <u>JUST</u>      ╯
@@ -99,7 +99,7 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [     ABC][ABC     ]
 [CDEFGHIJ]
 ```

@@ -69,7 +69,7 @@ even one:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2
 ```
 
@@ -88,7 +88,7 @@ At COBOL-2002 the bare ROUNDED phrase rounds 2.5 away from zero, so the result i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3
 ```
 <!-- /hand:example -->

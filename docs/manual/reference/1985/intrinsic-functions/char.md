@@ -20,7 +20,7 @@ it returns the ordinal position of a character.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>CHAR</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -111,7 +111,7 @@ round trip through the ordinal position of "q" returns "q", whatever that positi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ZYX
 Z
 q

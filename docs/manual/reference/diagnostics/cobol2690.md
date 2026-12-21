@@ -62,7 +62,7 @@ MAIN-PARAGRAPH.
     STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE WHOLE MESSAGE
 ```
 <!-- /hand:example -->

@@ -60,7 +60,7 @@ The corrected program writes four digits, two characters. Hexadecimal 41 and 42 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AB
 ```
 <!-- /hand:example -->

@@ -59,7 +59,7 @@ The corrected program writes the directive on its own line and tests the variabl
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE ON
 ```
 <!-- /hand:example -->

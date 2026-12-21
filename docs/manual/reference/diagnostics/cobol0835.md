@@ -75,7 +75,7 @@ keeps its value:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [            042]
 ```
 <!-- /hand:example -->

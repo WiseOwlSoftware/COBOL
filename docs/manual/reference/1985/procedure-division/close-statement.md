@@ -25,7 +25,7 @@ the standard: they belong to the high level of the module ([§1985:IV.1 p1](../.
 
 ### Sequential I-O module ([§1985:VII.4.2.2](../../../../standard/1985/section-vii/#vii-4-2-2))
 
-<pre style="line-height:1">
+<pre>
       ╭             ┌ ╭ <u>REEL</u> ╮                           ┐ ╮
       │             │ ┤      ├ ║ [ FOR <u>REMOVAL</u> ] ║       │ │
       │             │ ╰ <u>UNIT</u> ╯                           │ │
@@ -37,19 +37,19 @@ the standard: they belong to the high level of the module ([§1985:IV.1 p1](../.
 
 ### Relative I-O module ([§1985:VIII.4.2.2](../../../../standard/1985/section-viii/#viii-4-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>CLOSE</u> { file-name-1 ║ [ WITH <u>LOCK</u> ] ║ } …
 </pre>
 
 ### Indexed I-O module ([§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>CLOSE</u> { file-name-1 ║ [ WITH <u>LOCK</u> ] ║ } …
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2))
 
-<pre style="line-height:1">
+<pre>
       ╭             ┌ ╭ <u>REEL</u> ╮  [ FOR <u>REMOVAL</u> ] ┐ ╮
       │             │ ┤      ├                   │ │
       │             │ ╰ <u>UNIT</u> ╯                   │ │
@@ -235,7 +235,7 @@ to the next statement. CLOSE WITH NO REWIND on a file on a non-reel/unit medium 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CLOSE:       00
 CLOSE AGAIN: 42
 NO REWIND:   07

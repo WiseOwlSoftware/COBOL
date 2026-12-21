@@ -21,7 +21,7 @@ In the Report Section, see the [data-name clause](../data-name-clause/).
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ┌data-name-1┐
 └FILLER     ┘
 </pre>
@@ -96,7 +96,7 @@ a FILLER item that is a conditional variable, tested through its condition-name 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 (512) 5550*
 YES
 ```

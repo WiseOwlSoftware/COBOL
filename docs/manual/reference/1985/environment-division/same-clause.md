@@ -25,13 +25,13 @@ high-level specification: the standard prints it in a box ([§1985:IV.1 p1](../.
 
 ### Sequential I-O module ([§1985:VII.2.13.2](../../../../standard/1985/section-vii/#vii-2-13-2))
 
-<pre style="line-height:1">
+<pre>
 <u>SAME</u> ║ [ <u>RECORD</u> ] ║ AREA FOR file-name-1 { file-name-2 } …
 </pre>
 
 ### Sort-Merge module ([§1985:XI.2.5.2](../../../../standard/1985/section-xi/#xi-2-5-2))
 
-<pre style="line-height:1">
+<pre>
      ╭ <u>RECORD</u>     ╮
 <u>SAME</u> ┤ <u>SORT</u>       ├ AREA FOR file-name-1  {file-name-2} …
      ╰ <u>SORT-MERGE</u> ╯
@@ -171,7 +171,7 @@ writes the same record to OUT-FILE.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SHARED AREA
 COPIED: SHARED AREA
 ```

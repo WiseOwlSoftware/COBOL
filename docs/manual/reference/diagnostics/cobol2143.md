@@ -134,7 +134,7 @@ and displays each line in brackets:
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [  3]
 [  4]
 [   7]

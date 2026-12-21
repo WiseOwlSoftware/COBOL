@@ -95,7 +95,7 @@ The corrected program leaves the clause out. It writes the record, reads it back
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

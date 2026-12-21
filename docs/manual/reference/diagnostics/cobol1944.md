@@ -68,7 +68,7 @@ The corrected program makes `RATE` a table of three elements, so the values fill
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 20 30
 ```
 <!-- /hand:example -->

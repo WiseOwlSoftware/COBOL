@@ -78,7 +78,7 @@ and no padding, so the bar follows the name directly:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS|
 ```
 <!-- /hand:example -->

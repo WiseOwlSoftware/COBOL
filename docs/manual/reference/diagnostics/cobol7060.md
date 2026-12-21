@@ -66,7 +66,7 @@ The corrected program writes the paragraph as an ordinary line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

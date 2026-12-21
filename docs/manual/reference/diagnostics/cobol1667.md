@@ -67,7 +67,7 @@ The corrected program sets the user default from a declared locale:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

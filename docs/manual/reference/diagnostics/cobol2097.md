@@ -71,7 +71,7 @@ The corrected program writes the year, then the month:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 005
 ```
 <!-- /hand:example -->

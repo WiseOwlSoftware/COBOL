@@ -79,7 +79,7 @@ The corrected program tests it against STANDARD-1, whose characters include the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 IN SET
 ```
 <!-- /hand:example -->

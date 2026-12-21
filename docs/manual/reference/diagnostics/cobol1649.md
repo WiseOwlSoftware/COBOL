@@ -78,7 +78,7 @@ The corrected program renames the item, and calls MAX without the word FUNCTION:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 100 007
 ```
 <!-- /hand:example -->

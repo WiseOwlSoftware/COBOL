@@ -101,7 +101,7 @@ The corrected program passes one argument. The function returns twice 21 in its 
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

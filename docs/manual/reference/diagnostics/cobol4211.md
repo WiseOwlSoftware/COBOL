@@ -139,7 +139,7 @@ CALL statement:
        END CLASS BAD-DATA.
 ```
 
-```text
+```text title="Output"
 BAD DATA REPORTED
 AFTER CHECKER
 ```

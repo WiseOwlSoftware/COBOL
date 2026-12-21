@@ -103,7 +103,7 @@ The corrected program makes the relative key external too. It writes record 3 an
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RECORD 3: CARTER
 ```
 <!-- /hand:example -->

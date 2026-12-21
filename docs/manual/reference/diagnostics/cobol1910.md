@@ -86,7 +86,7 @@ The corrected program writes the title after a page break, and uses both words w
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

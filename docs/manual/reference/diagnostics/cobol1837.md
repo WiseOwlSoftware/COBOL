@@ -114,7 +114,7 @@ The corrected program writes a record description entry after the FD. It writes 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 <!-- /hand:example -->

@@ -106,7 +106,7 @@ item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 001250
 ```
 <!-- /hand:example -->

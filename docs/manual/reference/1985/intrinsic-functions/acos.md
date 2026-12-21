@@ -19,7 +19,7 @@ between zero and pi. The [COS function](../cos/) is its inverse.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ACOS</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -76,7 +76,7 @@ The arccosine of -1 is pi, 3.14159265…, and the arccosine of 0.5 is pi/3, 1.04
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  3.1416
  1.0472
 ```

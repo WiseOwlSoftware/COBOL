@@ -74,7 +74,7 @@ PERFORM handles it:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 NO DATA
 DONE
 ```

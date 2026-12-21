@@ -21,7 +21,7 @@ as source or as comments.
 <!-- hand:syntax -->
 Checked against the printed page (page VI-10).
 
-<pre style="line-height:1">
+<pre>
 <u>SOURCE-COMPUTER</u>. [ computer-name [ WITH <u>DEBUGGING</u> <u>MODE</u> ] . ]
 </pre>
 <!-- /hand:syntax -->
@@ -105,7 +105,7 @@ The program has no WITH DEBUGGING MODE clause, so its debugging line, marked `D`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ALWAYS SHOWN
 ```
 <!-- /hand:examples -->

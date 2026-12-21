@@ -69,7 +69,7 @@ The corrected program renames the range from `FIRST-NAME` through `LAST-NAME`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 GRACEHOPPER
 ```
 <!-- /hand:example -->

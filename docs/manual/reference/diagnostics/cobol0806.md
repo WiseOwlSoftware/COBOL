@@ -76,7 +76,7 @@ The corrected program selects standard-decimal arithmetic. 7 divided by 4 is exa
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.75
 ```
 <!-- /hand:example -->

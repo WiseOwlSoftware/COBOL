@@ -71,7 +71,7 @@ The corrected program renames the second paragraph. PERFORM executes the one par
            DISPLAY "SECOND".
 ```
 
-```text
+```text title="Output"
 FIRST
 ```
 <!-- /hand:example -->

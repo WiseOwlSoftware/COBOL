@@ -64,7 +64,7 @@ The corrected program declares the constant as the alphanumeric literal `"7"`, w
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 77777
 ```
 <!-- /hand:example -->

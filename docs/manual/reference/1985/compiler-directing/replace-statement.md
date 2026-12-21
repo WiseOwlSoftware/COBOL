@@ -20,15 +20,15 @@ part of the program, or to adjust text that COPY statements bring in. REPLACE OF
 ## Syntax
 
 <!-- hand:syntax -->
-║<u>Format 1:</u>║
+<u>Format 1</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ║ <u>REPLACE</u> { ==pseudo-text-1== <u>BY</u> ==pseudo-text-2== } … ║
 </pre>
 
-║<u>Format 2:</u>║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ║ <u>REPLACE</u> <u>OFF</u> ║
 </pre>
 
@@ -172,7 +172,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 6
 7
 ```

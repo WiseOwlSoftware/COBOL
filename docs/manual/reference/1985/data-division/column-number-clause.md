@@ -20,7 +20,7 @@ or SUM value is to appear in the report.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>COLUMN</u> NUMBER IS integer-1
 </pre>
 <!-- /hand:syntax -->
@@ -168,7 +168,7 @@ the first detail prints on line 1 and each later one on the next line.
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|PART: BOLT       25
 02|PART: WASHER  1,200
 ```

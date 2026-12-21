@@ -97,7 +97,7 @@ The corrected program asks for two areas. It writes one record and reads it back
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LOGGED
 ```
 <!-- /hand:example -->

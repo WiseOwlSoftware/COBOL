@@ -156,7 +156,7 @@ detail on line 1 ([§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xii
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AFTER INITIATE  0
 AFTER 1 DETAIL  1
 AFTER 4 DETAIL  4

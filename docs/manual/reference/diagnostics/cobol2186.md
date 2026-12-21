@@ -96,7 +96,7 @@ The corrected program performs a range of two nondeclarative paragraphs:
            DISPLAY "TOTALS".
 ```
 
-```text
+```text title="Output"
 HEADING
 TOTALS
 ```

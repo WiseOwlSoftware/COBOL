@@ -61,7 +61,7 @@ The corrected program pushes the directive's state first:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

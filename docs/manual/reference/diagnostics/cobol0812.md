@@ -74,7 +74,7 @@ condition finds it equal to NULL:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO OBJECT
 ```
 <!-- /hand:example -->

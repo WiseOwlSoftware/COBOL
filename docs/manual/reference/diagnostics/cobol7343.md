@@ -123,7 +123,7 @@ false ([§2023:13.18.51.4 GR3](../../../standard/2023/clause-13-18-51/#13-18-51-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SALE RECORD RESTORED
 NOTE RECORD RESTORED
 ```

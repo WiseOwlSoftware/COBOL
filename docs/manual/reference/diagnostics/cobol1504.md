@@ -71,7 +71,7 @@ The corrected program converts each item with its own reference to the function:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ALICE BROWN
 ```
 <!-- /hand:example -->

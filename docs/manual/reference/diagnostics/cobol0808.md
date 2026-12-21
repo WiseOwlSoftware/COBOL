@@ -73,7 +73,7 @@ The corrected program writes `XX9`, an alphanumeric item of three characters:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AB1
 ```
 <!-- /hand:example -->

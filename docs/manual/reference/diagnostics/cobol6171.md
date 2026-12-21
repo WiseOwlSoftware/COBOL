@@ -105,7 +105,7 @@ destination named `PRINTER`, so the SEND stores status key value 20 (one or more
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 20
 ```
 <!-- /hand:example -->

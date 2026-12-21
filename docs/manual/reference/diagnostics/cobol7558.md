@@ -69,7 +69,7 @@ The corrected program displays the message and ends with STOP RUN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 PAUSE
 ```

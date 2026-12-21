@@ -75,7 +75,7 @@ The corrected program writes the TYPE clause on a level-01 entry, which becomes 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0007
 ```
 <!-- /hand:example -->

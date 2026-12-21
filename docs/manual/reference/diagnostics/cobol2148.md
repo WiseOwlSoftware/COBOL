@@ -69,7 +69,7 @@ The corrected program describes a buffer of 1,000,000 positions, within the limi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 START
 ```
 <!-- /hand:example -->

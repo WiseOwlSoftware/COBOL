@@ -41,7 +41,7 @@ The facts exist; what is missing is a USER-facing presentation, versioned with t
 
 ## §3 Source layout and publication
 
-**What a reader sees:** ordinary web pages at `https://wiseowlsoftware.com/cobol/docs/` — browse, search and link
+**What a reader sees:** ordinary web pages at `https://www.wiseowlsoftware.com/cobol/docs/` — browse, search and link
 like any documentation site, nothing to download or install. The preview of `main` is public at
 `/cobol/docs/next/`, and every diagnostic links its page there. Once releases exist a version picker switches between
 them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbing that readers never see.
@@ -101,16 +101,25 @@ A page has eight sections:
 | Section | Owner | Content |
 |---|---|---|
 | Purpose | writer | what the element is for (seeded with a TODO) |
-| Syntax | writer | seeded with the transcription's general format, marked as not yet checked against the printed page |
+| Syntax | writer | seeded with the transcription's general format, marked as not yet checked against the printed page (its form: below) |
 | Rules | writer | seeded with every catalog rule of the page (its id, its linked citation and its text); the writer rewrites them as prose and keeps every rule's id or citation |
 | WiseOwl COBOL specifics | generated, then writer | the conformance statement's entries that cite the page's rules (and, separately, those that decide a point of the 2023 rules they became), and the rules documented as not supported |
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
-| Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text` block of what it displays |
+| Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
 | Proven by | generated | the conformance-suite tests whose header names a rule of the page |
 
 The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
 catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
+
+**What the pages print, for the site to style.** The pages carry no classes and no inline styles; the site's stylesheet
+owns the look. A general format is a bare `<pre>` block (the transcription's `style="line-height:1"` is dropped:
+`ref_standard.published`), with the standard's high-level boxes drawn in it with double bars (║). A line of running text
+the 1985 standard boxes whole, a format's label or a note, says it in words (`<u>Format 3</u> (high level):`,
+`ref_language_85.syntax_text`, §1985:IV.1 p1), since bars in running text read as stray characters. A program's output
+block is titled (`text title="Output"`), which Expressive Code prints over the block. An example's info string states
+its reference format (`format=fixed` or `format=free`), which a site's code-block plugin reads (Expressive Code keeps
+the info string's `key=value` pairs as the block's meta options) to draw the fixed-form column guide.
 
 ### §4.3 The standard appendices and their anchors
 
@@ -133,6 +142,13 @@ stable anchor, derived from its locator and designator: the text lowercased, eac
 anchors at its rule (`GR6d.2` at `#…-gr6`); a unit of unnumbered text keeps its unit (`p2`); a Format, Table or list
 item anchors at its clause; Amendment 1's `§1989:A.2.5` is `standard/1985/amendment-1/#a-2-5`. `ref_standard.url`
 is the one function that maps a citation to its address, and every generated link goes through it.
+
+**What rendering changes.** Besides the page markers and the links: a general format opens with a bare `<pre>`
+(`published`); a list the transcription writes one item per line with no blank line between (`1\)`, `a.`, `(1)`), which
+Markdown would run into one paragraph, is printed as an HTML ordered list of its numbering, each item's text a Markdown
+paragraph that keeps its anchors and links (`listed`); and the two pages that open an edition carry a sidebar label
+without the edition's name ("Preface and contents", "Front matter"), since the site lists them under a group that names
+it.
 
 ### §4.4 Conformance, editions and the runtime reference
 
@@ -159,7 +175,7 @@ descriptor's maintainer prose (a sentence that names a register note or a compil
 CLI assembly, embedded from `docs/manual/reference/diagnostics/` at build time, so the command prints the page of the
 build that reported the code, with no install path to probe and no network; a code with no page is a usage error,
 exit status 64. Every diagnostic line the command prints ends with its page's address,
-`https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/<code>/` (`DiagnosticHelp.BaseUrl`, the one base).
+`https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/<code>/` (`DiagnosticHelp.BaseUrl`, the one base).
 The address is presentation: the CLI appends it to a line that is a diagnostic record's rendering, and the `Diagnostic`
 record, the listing and every other reader of a diagnostic see the code and message alone.
 
@@ -206,9 +222,14 @@ Each generator writes its chapter from the source it names, so a generated regio
 - every link of a reference page reaches a page and an anchor, and so does every link of an appendix page (its
   contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
+- no published page opens a general format with a styled `<pre>`, no reference page prints a line of running text
+  between box bars, and no published page names a path of the source repository outside an HTML comment (§3; the
+  "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
+  (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
+  through a `record_verdicts.py` batch;
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
   (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in
-  the reference format its info string states, runs it, and requires the page's `text` block exactly. The writer
+  the reference format its info string states, runs it, and requires the page's Output block exactly. The writer
   derives that output from the standard, never from the compiler alone;
 - an example whose info string adds `expect=CODE[,CODE...]` is a program that draws diagnostics: it is extracted to the
   same file (`diagnostic_examples`, each code with the severity of its `tests/doc-facts/diagnostics/<CODE>.json`), and

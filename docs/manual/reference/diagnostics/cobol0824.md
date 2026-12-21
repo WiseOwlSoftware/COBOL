@@ -111,7 +111,7 @@ The corrected program invokes the method on the object reference that NEW return
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 BALANCE 100
 ```
 <!-- /hand:example -->

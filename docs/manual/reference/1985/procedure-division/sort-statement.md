@@ -24,7 +24,7 @@ on the way in or out.
 <!-- hand:syntax -->
 Checked against the printed pages (pages XI-16 and XI-17).
 
-<pre style="line-height:1">
+<pre>
                  ╭    ╭ <u>ASCENDING</u>  ╮                     ╮
 <u>SORT</u> file-name-1 ┤ ON ┤            ├ KEY {data-name-1} … ├ …
                  ╰    ╰ <u>DESCENDING</u> ╯                     ╯
@@ -297,7 +297,7 @@ statement ends ([§1985:XI.4.4.4 GR6](../../../../standard/1985/section-xi/#xi-4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EAST050A1
 EAST050E1
 EAST020C1

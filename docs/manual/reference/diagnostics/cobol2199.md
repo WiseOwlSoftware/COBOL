@@ -131,7 +131,7 @@ line below the last, and the program reads the report file back and displays eac
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [  3]
 [  3]
 ```

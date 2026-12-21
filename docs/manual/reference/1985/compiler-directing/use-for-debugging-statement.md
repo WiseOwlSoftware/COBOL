@@ -25,7 +25,7 @@ Debug module, an obsolete element of COBOL-85.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                      ╭ ╔ cd-name-1                          ╗ ╮
                      │ ║                                    ║ │
                      │ ║ [ <u>ALL</u> REFERENCES OF ] identifier-1 ║ │
@@ -153,7 +153,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [§1985:XV.3.2.3 SR7](../../../../standard/1985/section-xv/#xv-3-2-3-sr7): 1985: "The ALL PROCEDURES phrase can appear only once in a program."; 2023: "The 2023 USE statement rules cover file, exception, report and object declaratives only; no FOR DEBUGGING or ALL PROCEDURES phrase.". The 2023 USE statement rules cover file, exception, report and object declaratives, with no USE FOR DEBUGGING or ALL PROCEDURES. The Debug feature is absent, so the rule is dropped.
 - [§1985:XV.3.2.3 SR8](../../../../standard/1985/section-xv/#xv-3-2-3-sr8): 1985: "When the ALL PROCEDURES phrase is specified, procedure-name-1 must not be specified in any USE FOR DEBUGGING statement."; 2023: "No USE FOR DEBUGGING format among the 2023 USE statement rules; the Debug module's ALL PROCEDURES phrase is not carried.". The 2023 USE statement rules cover exceptions, reporting and objects but have no FOR DEBUGGING or ALL PROCEDURES. The Debug feature is dropped, so the restriction is gone.
 - [§1985:XV.3.2.3 SR9](../../../../standard/1985/section-xv/#xv-3-2-3-sr9): 1985: "Identifier-1 must not reference any data item defined in the Report Section except sum counters."; 2023: "No USE FOR DEBUGGING in 2023; the USE rules cover only exceptions, BEFORE REPORTING and objects, not debugging". No candidate comes from a clause holding the Debug feature. The 2023 USE rules have no FOR DEBUGGING format, and identifier-1 there is a report group for USE BEFORE REPORTING.
-- [§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10): X3.23a-1989 (its change for page XV-5, a typographical correction, errata C160) deleted 'or indexing'; the rule still restricts identifier-1 of a USE FOR DEBUGGING statement. [§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10): 'identifier-1 must be specified without the subscripting normally required'. The 2023 standard has no USE FOR DEBUGGING statement: [§2023:14.9.49.2](../../../../standard/2023/clause-14-9-49/#14-9-49-2) gives the USE statement four formats, 'Format 1 (file-exception)', 'Format 2 (reporting)', 'Format 3 (exception-name)' and 'Format 4 (exception-object)', none for debugging, and the words FOR DEBUGGING and DEBUG-ITEM occur nowhere in specs/ISO_COBOL_2023.md. The feature is dropped and no 2023 rule states this requirement.
+- [§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10): X3.23a-1989 (its change for page XV-5, a typographical correction, errata C160) deleted 'or indexing'; the rule still restricts identifier-1 of a USE FOR DEBUGGING statement. [§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10): 'identifier-1 must be specified without the subscripting normally required'. The 2023 standard has no USE FOR DEBUGGING statement: [§2023:14.9.49.2](../../../../standard/2023/clause-14-9-49/#14-9-49-2) gives the USE statement four formats, 'Format 1 (file-exception)', 'Format 2 (reporting)', 'Format 3 (exception-name)' and 'Format 4 (exception-object)', none for debugging, and the words FOR DEBUGGING and DEBUG-ITEM occur nowhere in the 2023 standard. The feature is dropped and no 2023 rule states this requirement.
 - [§1985:XV.3.2.3 SR11](../../../../standard/1985/section-xv/#xv-3-2-3-sr11): 1985: "References to the special register DEBUG-ITEM are restricted to references from within a debugging section."; 2023: "No clause holds the feature; the 2023 USE rules cover only EXCEPTION, EXCEPTION OBJECT/CONDITION and BEFORE REPORTING, not DEBUGGING.". No 2023 clause holds the Debug feature, and the 2023 USE rules never mention USE FOR DEBUGGING or DEBUG-ITEM. The debugging section and its register are dropped.
 - [§1985:XV.3.2.3 SR12](../../../../standard/1985/section-xv/#xv-3-2-3-sr12): 1985: "Identifier-1 must not be reference modified."; 2023: "No USE FOR DEBUGGING: the 2023 USE statement rules cover only exceptions, EC/EO and USE BEFORE REPORTING.". No 2023 clause holds the Debug feature. The 2023 USE rules have no FOR DEBUGGING form; SR-9's identifier-1 is a report group, another subject. The restriction goes with the feature.
 - [§1985:XV.3.2.4 GR1](../../../../standard/1985/section-xv/#xv-3-2-4-gr1): 1985: "Automatic execution of a debugging section is not caused by a statement appearing in a debugging section."; 2023: "No USE FOR DEBUGGING: the 2023 USE rules cover only exception, EC-I-O and BEFORE REPORTING declaratives". No 2023 clause holds the Debug feature. The USE candidates treat exception, I-O and report declaratives only, so debugging sections and this rule are gone.
@@ -222,7 +222,7 @@ COUNTER but does not change it, so no debugging section runs for it.
            ADD 1 TO COUNTER.
 ```
 
-```text
+```text title="Output"
 ENTER ADD-ONE BY PERFORM LOOP
 COUNTER IS NOW 001
 ENTER ADD-ONE BY PERFORM LOOP

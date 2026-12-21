@@ -227,7 +227,7 @@ LOCAL-NAME keeps its value. Both items are six characters long, so a shorter val
        END PROGRAM SCOPEDEMO.
 ```
 
-```text
+```text title="Output"
 FIRST-PGM SEES OUTER  FIRST
 HELPER SEES FIRST
 SCOPEDEMO SEES HELPER OUTER

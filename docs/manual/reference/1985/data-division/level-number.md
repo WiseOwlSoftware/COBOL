@@ -22,7 +22,7 @@ condition-name.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 level-number
 </pre>
 <!-- /hand:syntax -->
@@ -122,7 +122,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [ANNESMITHACC]
 [ANNESMITH]
 [SMITH]

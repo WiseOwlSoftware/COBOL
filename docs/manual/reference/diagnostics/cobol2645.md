@@ -87,7 +87,7 @@ The corrected program names the file in an alphanumeric literal. It writes one r
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN
 ```
 <!-- /hand:example -->

@@ -20,7 +20,7 @@ twice.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 "{character-1} … "
 </pre>
 <!-- /hand:syntax -->
@@ -99,7 +99,7 @@ it moves to the longer alphanumeric item as characters, padded on the right with
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAY "HELLO"
 [  A  ]
 [0042  ]

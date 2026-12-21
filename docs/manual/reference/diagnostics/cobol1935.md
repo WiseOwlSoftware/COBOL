@@ -69,7 +69,7 @@ The corrected program writes `ZZ9`, which suppresses the two leading zeros of 7:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [  7]
 ```
 <!-- /hand:example -->

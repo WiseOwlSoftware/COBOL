@@ -90,7 +90,7 @@ is letters only, and both balances are digits with a valid sign, so both conditi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LETTERS
 ```
 
@@ -110,7 +110,7 @@ LETTERS
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIGITS
 ```
 <!-- /hand:example -->

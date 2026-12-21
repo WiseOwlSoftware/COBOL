@@ -90,7 +90,7 @@ The corrected program has no record under the FD:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->
