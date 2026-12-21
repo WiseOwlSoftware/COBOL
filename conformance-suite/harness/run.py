@@ -607,7 +607,7 @@ class Run:
         expected = normalize((self.root / expected_path).read_bytes().decode("utf-8"))
         actual = normalize(ran.stdout.decode("utf-8", errors="replace"))
         if actual != expected:
-            return FAIL, difference(expected, actual, expected_path)
+            return FAIL, difference(expected, actual, expected_path) + how_it_ended(ran)
         if "output-file" in entry:
             return self.output_file(entry["output-file"], work)
         return PASS, ""
@@ -685,6 +685,18 @@ def fill(template: str, values: dict[str, str]) -> str:
 def first_lines(text: str, n: int = 3) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return " | ".join(lines[:n])[:400] or "no output"
+
+
+def how_it_ended(ran: Step) -> str:
+    """The program's exit status and the first lines of its standard error, appended to an output-differs FAIL when either
+    says something (a nonzero exit or any error text), so a run that ended before its output names its cause: the output
+    alone cannot tell a program that wrote the wrong line from one the run environment ended (kb/Work PB6583). Empty for
+    a run that exited 0 and wrote no error text."""
+    said = ran.stderr.decode("utf-8", errors="replace").strip()
+    if ran.returncode in (0, None) and not said:
+        return ""
+    status = f"exit {ran.returncode}" if ran.returncode is not None else "no exit status"
+    return f"; the program ended with {status}" + (f", its standard error: {first_lines(said)}" if said else "")
 
 
 def difference(expected: str, actual: str, expected_path: str, what: str = "the output") -> str:
@@ -991,6 +1003,8 @@ if op == "run":
         word, _, rest = line.partition(" ")
         if word == "out":
             out.append(rest)
+        elif word == "err":
+            sys.stderr.write(rest + chr(10))
         elif word == "out-crlf":
             sys.stdout.buffer.write((rest + "   " + chr(13) + chr(10)).encode("utf-8"))
         elif word == "stdin":
@@ -1237,6 +1251,7 @@ def _self_test(rc: int) -> int:
         # id: (STUB directives, expected .out text or None, manifest entry)
         "passes": (["run out-crlf HELLO", "run out WORLD  "], "HELLO\nWORLD\n", _entry("passes", c)),
         "differs": (["run out HELLO"], "GOODBYE\n", _entry("differs", c)),
+        "differs-ended": (["run err EC-SIZE-OVERFLOW ended the run", "run exit 7"], "GOODBYE\n", _entry("differs-ended", c)),
         "lower": (["run out hello"], "HELLO\n", _entry("lower", c)),
         "refused": (["refuse"], "x\n", _entry("refused", c)),
         "no-program": (["no-program"], "x\n", _entry("no-program", c)),
@@ -1302,7 +1317,7 @@ def _self_test(rc: int) -> int:
         "run-hangs-fed": (["run run-hang"], "x\n", _entry("run-hangs-fed", c, stdin="big.in")),
     }
     expected = {
-        "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
+        "passes": PASS, "differs": FAIL, "differs-ended": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
         "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
@@ -1378,6 +1393,11 @@ def _self_test(rc: int) -> int:
               {(t["edition"], t["id"]): t["verdict"] for t in doc2.get("tests", [])} == got and code2 == code, code2)
         check("arm: a FAIL names the line that differs", "at line 1: expected 'GOODBYE', got 'HELLO'"
               in reasons.get("differs", ""), reasons.get("differs"))
+        check("arm: a FAIL of a program that exited 0 with no error text says nothing of how it ended",
+              "the program ended" not in reasons.get("differs", ""), reasons.get("differs"))
+        check("arm: an output-differs FAIL names the program's exit status and its standard error (kb/Work PB6583)",
+              "the program ended with exit 7, its standard error: EC-SIZE-OVERFLOW ended the run"
+              in reasons.get("differs-ended", ""), reasons.get("differs-ended"))
         check("arm: a run that floods its output is ended at the limit, the reason naming it",
               "wrote more than 64 MiB (a runaway)" in reasons.get("run-floods", ""), reasons.get("run-floods"))
         check("arm: a compile that writes files without end is ended at the file limit, NO VERDICT naming it",
