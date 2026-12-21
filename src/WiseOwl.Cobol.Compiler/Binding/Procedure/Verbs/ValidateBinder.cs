@@ -815,7 +815,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (table.OccursSpec is not { } spec || !operand.State.HeldCounts.TryGetValue(spec, out var held)) return [];
         if (spec.Depending is not { } depending || ctx.Refs.Places.ResolveOccurrence(depending, spec.DependingSubscripts) is not { } read) return [];
-        var reference = ReadOf(read, operand, $"the DEPENDING phrase of the OCCURS clause of '{table.DisplayName}'");
+        var reference = ReadOf(read, operand);
         if (reference.Refused) return null;
         return reference.Read is { } selected ? [.. reference.Select!, CountMove(selected, held)] : [CountMove(read, held)];
     }
@@ -1295,7 +1295,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
                 // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
                 // read a condition makes (ReadOf), whose own default is held first.
-                var read = ReadOf(from, operand, $"the DEFAULT clause of '{name}'");
+                var read = ReadOf(from, operand);
                 if (read.Refused) return null;
                 if (read.Read is { } selected)
                 {
@@ -1322,17 +1322,26 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// INITIALIZE value of an item invalid on format, or of a national group (GR3). Every other reference reads the content: the default the
     /// implicit INITIALIZE gives an alphanumeric or national item, or a group of alphanumeric display items, that contains all spaces is all
     /// spaces, and an item that is no element of the operand (a group containing it, an item of class index or pointer, another record's
-    /// redefinition of it) has no default established. Refused, reported (COBOL7363), where this stage cannot read the default: the operand is a
-    /// table element, so a reference may name an occurrence outside it, or the reference views the item through another form.</summary>
-    private ReferenceRead ReadOf(Place reference, Operand operand, string phrase)
+    /// redefinition of it) has no default established. A reference through a view of the item (a reference modification, a national or bit
+    /// group's character string) reads the same view of the value, and a table(ALL) function argument reads each element it enumerates so
+    /// (<see cref="AllRead"/>). Refused (reported) when the default cannot be held (<see cref="TryHoldDefault"/>).</summary>
+    private ReferenceRead ReadOf(Place reference, Operand operand)
     {
         var operandItem = operand.Place.Item;
         if (!StorageExtent.SameStorageLine(reference, operandItem)) return ReferenceRead.Content;
-        var refMod = reference as RefModPlace;
+        // A table(ALL) function argument (§2023:15.3 AR14) is "as if each table element associated with that subscript position were specified":
+        // each element is a reference to its occurrence, read through the element place the enumeration addresses it by (reference-modified
+        // when the argument is, IntrinsicBinder).
+        var all = reference as TableAllPlace;
+        var element = all?.Element ?? reference;
+        var refMod = element as RefModPlace;
         // A reference modification views the item through the image its category is modified in (RefModBinder.RefModView), which the default's
         // own view rebuilds below.
         var read = refMod?.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner
-            : refMod?.Inner ?? reference;
+            : refMod?.Inner ?? element;
+        // Any other view of the item (a national or bit group's character string, §2023:13.18.29.4 GR1b, GR2b) is the same view of the value read.
+        var views = new List<PlaceDecorator>();
+        while (read is PlaceDecorator view and not OdoGroupPlace and not TableAllPlace and not RefModPlace) { views.Add(view); read = view.Inner; }
         if (read.DenotedItem is not { Renames: null } item || !IsWithin(item, operandItem)) return ReferenceRead.Content;
         if (!(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(read, ElementClasses))) return ReferenceRead.Content;
         var (declared, container) = ClausesOf(item);
@@ -1341,12 +1350,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var format = item.IsElementary ? FormatTest(read, item) : null;
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
         if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
-        string name = item.DisplayName;
-        if (read is PlaceDecorator and not OdoGroupPlace)
-        {
-            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
-            return ReferenceRead.Refusal;
-        }
         BoundCondition? inOperand = null;
         if (operandItem.SubscriptArity > 0)
         {
@@ -1364,15 +1367,43 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
         if (!TryHoldDefault(item, operands, operand, out var held) || HeldAt(held, read, operand) is not { } heldAt) return ReferenceRead.Refusal;
         if (inOperand is not null) established = new BoundLogical(LogicalOperator.And, [inOperand, established]);
-        if (SelectionOf(item, read, established, heldAt, operand) is not { } selected) return ReferenceRead.Refusal;
-        if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
-        // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
-        if (ctx.Refs.RefMods.RefModView(selected.Temp, selected.Place, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
+        // The value read through the reference's own view: a temporary of the item's description, viewed as the reference views the item, and the
+        // same reference modification of it, since a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
+        Place Viewed(Place value)
         {
-            Unbuilt(operand.Written, $"{phrase} reads a reference modification of '{name}', whose default value this stage cannot view that way");
-            return ReferenceRead.Refusal;
+            for (int i = views.Count - 1; i >= 0; i--) value = views[i] with { Inner = value };
+            return value;
         }
-        return ReferenceRead.Default(slice, selected.Select);
+        Place Modified(DataItem temp, Place value) => refMod is null ? value
+            : ctx.Refs.RefMods.RefModView(temp, value, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
+                ?? throw new InvalidOperationException($"the reference modification of '{item.DisplayName}' has no view over a temporary of its own "
+                    + "description, which RefModView built over the item");
+        if (all is not null)
+        {
+            // Each element is held whole, as the reference views the item, and the argument's reference modification views each held element.
+            var hold = AllRead(new TableAllPlace(Viewed(read), all.Indices, all.Counts), established, Viewed(heldAt));
+            var cell = hold.Held.Element;
+            return ReferenceRead.Default(refMod is null ? hold.Held : new TableAllPlace(Modified(cell.Item, cell), hold.Held.Indices, hold.Held.Counts),
+                host.Window.OperandSteps([hold.Hold]));
+        }
+        if (SelectionOf(item, read, established, heldAt, operand) is not { } selected) return ReferenceRead.Refusal;
+        return ReferenceRead.Default(Modified(selected.Temp, Viewed(selected.Place)), selected.Select);
+    }
+
+    /// <summary>The held form of a table(ALL) function argument <paramref name="all"/> (§2023:15.3 AR14) over an element whose default can differ
+    /// from its content (<see cref="SendingValueTemp.HoldTableAll"/>: a temporary table of the element's description, filled in enumeration order
+    /// each time the reference is read): each element it enumerates holds <paramref name="defaultValue"/>, the default value held for its
+    /// occurrence, where <paramref name="established"/> holds of it, and its content otherwise (§2023:13.18.17.4 GR1), the store
+    /// <see cref="SelectionOf"/> makes.</summary>
+    private (TableAllPlace Held, BoundHoldTableAll Hold) AllRead(TableAllPlace all, BoundCondition established, Place defaultValue)
+    {
+        var move = ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true };
+        if (host.SendingValue.HoldTableAll(all, "valsel", heldElement => new BoundIf(established,
+                [host.Move.BindMoveOf(new BoundFieldOperand(defaultValue), [heldElement], move)],
+                [host.Move.BindMoveOf(new BoundFieldOperand(all.Element), [heldElement], move)])) is not { } hold)
+            throw new InvalidOperationException($"the table(ALL) argument over '{all.Element.Item.DisplayName}' has no held form, which every element of "
+                + "the operand of a VALIDATE statement has (§2023:14.9.50.4 GR2 leaves out the classes a held table cannot describe)");
+        return hold;
     }
 
     /// <summary>True at run time when <paramref name="reference"/> names storage inside the occurrence the table element <paramref name="operand"/>
@@ -1545,7 +1576,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             taken = host.Window.DrainPerEvaluation(mark);
         }
         BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
-        if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand, phrase), out var unreached) is not { } read)
+        if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand), out var unreached) is not { } read)
         {
             if (unreached is not null)
                 Unbuilt(operand.Written, $"{phrase} reads the default value of '{unreached.Item.DisplayName}' where its temporary cannot stand in for it");
