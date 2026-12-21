@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "error COBOL0848: RAISE EC-SIZE-OVERFLOW: 'EC-SIZE-OVERFLOW' is an exception-name, which the keyword EXCEPTION introduces"}
