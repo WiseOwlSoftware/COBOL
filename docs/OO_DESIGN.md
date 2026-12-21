@@ -310,11 +310,21 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    method for EVERY INVOKE by §2023:9.3.6's match; conformance is asked of a typed receiver at compile time (§2023:14.9.23.3 SR5c,
    §2023:14.8.1) and of a universal one at run time (GR7 c)). The typed lane therefore asks the universal switch's two relations
    over the SAME descriptions `Oo/ActivationDescriptions` builds for the box (`OfPlace`, `OfFormal`), through ONE binder
-   entry, `OoBinder.ByReferenceArgumentReason`: `ActivationMatch.MatchViolation` (the match's description half —
+   entry, `OoBinder.ByReferenceArgumentVerdict`: `ActivationMatch.MatchViolation` (the match's description half —
    rules 3 a)-c), 3 d) 1.-3., 3 e), null or the reason; `Matches` is it plus the ACTIVE-CLASS value half, which the typed
    lane answers statically by §2023:14.8.2.3.2 rule 4 with `invokedWith`) and
    `ArgumentConformance.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
-   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). The relation's reasons cite the
+   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). The verdict has TWO
+   halves, because the two rules differ in kind: what the typed lane REFUSES is SR5c's conformance alone (a syntax rule), and
+   what it cannot RUN is the match (a general rule of execution). A pair that matches is refused when `ParameterViolation`
+   finds a residue; a pair that does not match is refused when `ArgumentConformance.NonMatchingParameterViolation` says so —
+   §2023:14.8.2.1 sends two elementary items to §2023:14.8.2.3.2, whose rules are the match's own identities (so the
+   non-match is the refusal), and a pair with a group on either side to §2023:14.8.2.2, whose rule 1 admits an alphanumeric
+   group opposite an elementary alphanumeric item of no fewer bytes, a pair 3 e) never matches. Such a pair is legal source
+   (kb/Work PB7491): it compiles with the advisory COBOL9508, and the statement raises EC-OO-METHOD in place of the
+   activation (`BoundInvoke.NoMatch`; `OoEmitter.EmitInstanceInvoke` asks GR5's null test, then
+   `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair; method names are unique per class (D9)
+   and an override has its method's signature, so no other method could match. The relation's reasons cite the
    chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
    reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
    universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,
@@ -326,8 +336,9 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
    (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
-   elementary one (3 e)) — the typed lane refuses `X(1:5)` into `PIC X(5)` and the group alike; a whole
-   `PIC X(n)` into a group formal is refused on both lanes (3 e)); a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
+   elementary one (3 e)) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
+   `PIC X(n)` into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
+   EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`); a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
    GR2 b)), so its description carries that picture's clauses: it matches an elementary bit / national item of its
    length (§2023:14.8.2.3.2 "Additionally" b) / c)) on both lanes, and no group of another length (EC-OO-METHOD, not
    EC-OO-UNIVERSAL); a slice whose length is a run-time value takes
@@ -343,7 +354,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    "Additionally" d)/e) on BOTH lanes (`ActivationDescription.AnyLengthClauses`: the argument compared as if it were
    described with ANY LENGTH — only the length is relaxed), so a `PIC X(4)` argument matches a `PIC X ANY LENGTH` formal
    and, through a universal receiver, is then refused by GR7 c) (EC-OO-UNIVERSAL), while a slice matches no ANY LENGTH
-   formal (EC-OO-METHOD; a compile-time refusal on the typed lane). The CALL lane's §2023:14.8.2.3.2 rule 2 d) and §2023:14.8.3.3
+   formal (EC-OO-METHOD; a compile-time refusal on the typed lane, §2023:14.8.2.3.2 rule 2). The CALL lane's §2023:14.8.2.3.2 rule 2 d) and §2023:14.8.3.3
    5) arms read the same any-length form (`SameClausesAtFormalLength`), so an ANY LENGTH formal or
    sending item relaxes the length and nothing else on every lane. Both lanes
    quote the relation's refusal, so a refusal spells each description as its entry does and never as its identity key:
@@ -354,9 +365,10 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    and names no `RefModPlace`, and no `if` of `OoBindInvocationArg` branches on one, so the binder's entry
    and the relation agree over every elementary, reference-modified and ANY LENGTH pair; PB3098's rows compile to their
    verdicts, and a refusal carries no identity key. Goldens:
-   `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes` and the negatives
-   `pb2077-refmod-into-elementary-by-reference`, `pb2077-refmod-shorter-than-group-formal`,
-   `pb2077-elementary-into-group-formal`.
+   `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`,
+   `conformance:cases/9.3.6-Method-invocation/pb7491_typed_group_argument_no_match` (and its COBOL-2002 twin
+   `14.8.22@2002-INVOKE-STATEMENT/pb7491_typed_group_argument_by_name`) and the negatives
+   `pb2077-refmod-into-elementary-by-reference`, `pb2077-refmod-shorter-than-group-formal`.
 
 7. **The relation family is the ONLY conformance comparator, at bind time as at run time (CALL, function, typed and universal INVOKE).** The standard writes the description identity once — §2023:9.3.5.3's eight clauses — and asks it from five
    places: the method match (§2023:9.3.6 3 e)), prototyped activations (§2023:14.8.2.3.2 rule 2, imported by §2023:14.9.4.3 SR25,

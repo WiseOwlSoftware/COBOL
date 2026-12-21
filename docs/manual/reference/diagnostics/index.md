@@ -833,3 +833,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9505](cobol9505/) | error | A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not written with integer… |
 | [COBOL9506](cobol9506/) | error | GENERATE report-name requires a CONTROL clause in the report description. |
 | [COBOL9507](cobol9507/) | error | GENERATE names a report group that is not a DETAIL group. |
+| [COBOL9508](cobol9508/) | warning | An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the… |
