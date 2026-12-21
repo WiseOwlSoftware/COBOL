@@ -335,7 +335,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.National when isPlainString || isBoolLit || isNumeric || isAllQuoted
                     || !(isNatLit || isNationalFigurative):
                 Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE of a national data item shall be a national "
-                    + "literal (N\"…\") or a figurative constant (ISO §2023:13.18.63.3 SR5)");
+                    + $"literal (N\"…\") or a figurative constant ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
                 break;
             // SR5 sentences 2 and 3 — ONE sentence pair, ONE arm: "National literals in the VALUE clause of an
             // elementary item shall not exceed the size indicated by an explicit PICTURE clause. National
@@ -346,7 +346,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.National when lit is LiteralClass.National
                     && subject.SizePositions is { } natLimit && CobolLiteral.Decode(raw).Length > natLimit:
                 Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE national literal exceeds the item's "
-                    + $"{natLimit} national positions (ISO §2023:13.18.63.3 SR5)");
+                    + $"{natLimit} national positions ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
                 break;
             // Boolean: a B"…" literal or figurative ZERO (incl. ALL ZEROS) — no boolean SPACE/QUOTE/HIGH/LOW
             // exists (§2023:14.9.25.3 SR7 posture).
@@ -375,7 +375,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
                 Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
-                    + "literal may seed only a data item of its own category (ISO §2023:13.18.63.3 SR5/SR10)");
+                    + $"literal may seed only a data item of its own category ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")}/SR10)");
                 break;
             // ── §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
             //    A digits-only alphanumeric literal (or a digits-only ALL "literal" repeated to the digit width) is
