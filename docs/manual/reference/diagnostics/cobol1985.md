@@ -75,7 +75,7 @@ The corrected program keeps the two at the ends and writes the decimal point as 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 (001.50)
  001.50
 ```

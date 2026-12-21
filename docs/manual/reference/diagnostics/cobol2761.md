@@ -143,7 +143,7 @@ them through the interface:
        END CLASS TILE.
 ```
 
-```text
+```text title="Output"
 SIDE 0004
 AREA 0016
 ```

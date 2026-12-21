@@ -86,7 +86,7 @@ The corrected program declares automatic locking, so the file may be shared with
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN: BOLTS
 ```
 <!-- /hand:example -->

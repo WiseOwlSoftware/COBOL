@@ -129,7 +129,7 @@ records, sorts them into ascending order and reads them back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 APPLE
 PEAR
 ```

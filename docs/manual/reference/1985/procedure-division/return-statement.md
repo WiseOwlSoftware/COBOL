@@ -22,7 +22,7 @@ until the AT END phrase reports that no record is left.
 <!-- hand:syntax -->
 Checked against the printed page (page XI-14).
 
-<pre style="line-height:1">
+<pre>
 <u>RETURN</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
     AT <u>END</u> imperative-statement-1
     [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
@@ -174,7 +174,7 @@ procedure then returns them one at a time, in that order, into WS-REC ([§1985:X
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 300 CHARLIE
 200 BRAVO
 100 ALPHA

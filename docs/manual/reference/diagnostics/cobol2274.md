@@ -84,7 +84,7 @@ The corrected definition ends with END FUNCTION, and a program activates it:
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

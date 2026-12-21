@@ -78,7 +78,7 @@ The same program compiles at `--std 2002`. The loop displays 1 and 2, and leaves
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 2
 ```
@@ -100,7 +100,7 @@ same:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 2
 ```

@@ -88,7 +88,7 @@ stores it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PRICE 2 CHANGED TO 125
 ```
 <!-- /hand:example -->

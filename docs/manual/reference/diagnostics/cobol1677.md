@@ -96,7 +96,7 @@ The corrected program passes a working-storage item that holds the paragraph nam
        END PROGRAM CALLDBG.
 ```
 
-```text
+```text title="Output"
 MAIN-PARAGRAPH
 ```
 <!-- /hand:example -->

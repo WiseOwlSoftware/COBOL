@@ -121,7 +121,7 @@ The corrected program sums upon the detail `SALE-LINE`, so each GENERATE of it a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL:  150
 ```
 <!-- /hand:example -->

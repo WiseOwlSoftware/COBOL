@@ -19,7 +19,7 @@ a later program can sort the lines apart. You write it in the [report descriptio
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>CODE</u> literal-1
 </pre>
 <!-- /hand:syntax -->
@@ -150,7 +150,7 @@ line follows the code ([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|P1BOLT
 02|P1NUT
 ```

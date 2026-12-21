@@ -94,7 +94,7 @@ between its words and two after the last one:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 07
 ```
 <!-- /hand:example -->

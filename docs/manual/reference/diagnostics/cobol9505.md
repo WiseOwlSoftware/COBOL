@@ -115,7 +115,7 @@ of the report at a higher level than `REGION`. It writes the report and displays
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -131,7 +131,7 @@ The corrected program qualifies the counter by its report. The report has no PAG
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SALES LINE  1
 ```
 <!-- /hand:example -->

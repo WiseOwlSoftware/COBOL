@@ -84,7 +84,7 @@ the inner loop adds 1 to `STEPS` until it equals `ROW-NO`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ROW 1 STEPS 1
 ROW 2 STEPS 2
 ```

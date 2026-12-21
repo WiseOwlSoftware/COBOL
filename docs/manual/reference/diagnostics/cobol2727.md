@@ -118,7 +118,7 @@ The corrected class describes both items as `PIC 9(5)`. The program sets the pro
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 00250
 ```
 <!-- /hand:example -->

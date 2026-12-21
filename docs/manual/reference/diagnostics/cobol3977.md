@@ -76,7 +76,7 @@ The corrected program sets the pointer to NULL, and the relation condition finds
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 POINTER CLEARED
 ```
 <!-- /hand:example -->

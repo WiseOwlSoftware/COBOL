@@ -71,7 +71,7 @@ The same program compiles at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 42
 ```
 
@@ -90,7 +90,7 @@ At COBOL-85 the program leaves the paragraph out:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 42
 ```
 <!-- /hand:example -->

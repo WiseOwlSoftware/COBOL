@@ -78,7 +78,7 @@ The corrected program writes it after the class-name. `3` and `F` are both in th
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HEX
 ```
 <!-- /hand:example -->

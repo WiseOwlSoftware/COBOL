@@ -25,13 +25,13 @@ printed standard: they belong to the high level of the module ([§1985:IV.1 p1](
 
 ### Sequential I-O module ([§1985:VII.2.4.2](../../../../standard/1985/section-vii/#vii-2-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>ACCESS</u> MODE IS <u>SEQUENTIAL</u>
 </pre>
 
 ### Relative I-O module ([§1985:VIII.2.4.2](../../../../standard/1985/section-viii/#viii-2-4-2))
 
-<pre style="line-height:1">
+<pre>
                ╭ <u>SEQUENTIAL</u> [ <u>RELATIVE</u> KEY IS data-name-1 ]  ╮
                │                                             │
 <u>ACCESS</u> MODE IS ┤ ╭ <u>RANDOM</u>      ╮                               ├
@@ -41,7 +41,7 @@ printed standard: they belong to the high level of the module ([§1985:IV.1 p1](
 
 ### Indexed I-O module ([§1985:IX.2.4.2](../../../../standard/1985/section-ix/#ix-2-4-2))
 
-<pre style="line-height:1">
+<pre>
                ╭ <u>SEQUENTIAL</u> ╮
 <u>ACCESS</u> MODE IS ┤ <u>RANDOM</u>     ├
                ╰ ║<u>DYNAMIC</u>║  ╯
@@ -192,7 +192,7 @@ record's number to the relative key ([§1985:VIII.4.5.4 GR14](../../../../standa
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RANDOM READ OF 5: FIFTH
 RANDOM READ OF 3: 23
 NEXT: 0002 SECOND

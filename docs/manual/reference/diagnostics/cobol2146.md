@@ -75,7 +75,7 @@ positions:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABABABABABABABABABABABABABABABAB
 ```
 <!-- /hand:example -->

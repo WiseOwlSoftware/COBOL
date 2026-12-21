@@ -105,7 +105,7 @@ a second record and reads both back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ENTRY 2
 ```

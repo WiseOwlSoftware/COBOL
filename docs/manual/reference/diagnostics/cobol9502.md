@@ -108,7 +108,7 @@ The corrected program uses the declared item `REGION` as its control. It writes 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

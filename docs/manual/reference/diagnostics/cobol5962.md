@@ -94,7 +94,7 @@ previously in the compilation group. The program then calls it:
        END PROGRAM USEFUNC.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

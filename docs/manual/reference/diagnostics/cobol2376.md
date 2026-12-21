@@ -97,7 +97,7 @@ The corrected program performs the procedure, which returns control to the main 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 99
 BACK IN MAIN
 ```

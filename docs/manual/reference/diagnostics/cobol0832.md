@@ -79,7 +79,7 @@ The same program compiles at `--std 2002`. The quantity becomes 99 and the note 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 99 [    ]
 ```
 
@@ -103,7 +103,7 @@ At COBOL-85 a plain INITIALIZE sets the defaults first, so the program displays 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 99 [    ]
 ```
 <!-- /hand:example -->

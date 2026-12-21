@@ -20,7 +20,7 @@ the function is an integer function; otherwise it is numeric. The [MAX function]
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>RANGE</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -90,7 +90,7 @@ is 33. The third has noninteger arguments, so the function is numeric ([§1989:A
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 09
 33
 2.75

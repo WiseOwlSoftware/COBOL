@@ -137,7 +137,7 @@ statement:
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 SAVINGS
 ```
 <!-- /hand:example -->

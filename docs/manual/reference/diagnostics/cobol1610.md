@@ -83,7 +83,7 @@ that follows the COMPUTE statement, and then after the END-PERFORM:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIVIDE BY ZERO
 AFTER COMPUTE
 DONE

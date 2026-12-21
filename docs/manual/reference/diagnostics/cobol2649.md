@@ -74,7 +74,7 @@ The corrected program has one `>>ELSE`. `TRACE-LEVEL` is 1, so the compiler keep
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE ON
 ```
 <!-- /hand:example -->

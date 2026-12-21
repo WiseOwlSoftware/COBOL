@@ -95,7 +95,7 @@ The corrected program defines the function and describes each flag as its own le
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 1
 ```
 <!-- /hand:example -->

@@ -72,7 +72,7 @@ the program with `COPY CUSTREC.` compiles as if it read:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CUSTOMER
 STARTED
 ```

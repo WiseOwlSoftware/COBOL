@@ -73,7 +73,7 @@ through a BASED item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

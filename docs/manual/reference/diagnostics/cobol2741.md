@@ -115,7 +115,7 @@ The corrected program passes a numeric item:
        END CLASS PRINTER.
 ```
 
-```text
+```text title="Output"
 COPIES: 002
 ```
 <!-- /hand:example -->

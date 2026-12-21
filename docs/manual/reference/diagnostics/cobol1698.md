@@ -68,7 +68,7 @@ come before the `|`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS|
 LOVELACE|
 ```

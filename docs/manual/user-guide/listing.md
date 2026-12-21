@@ -332,11 +332,9 @@ The document opens with the schema it follows:
 
 Property names are camelCase, enumerated values are their names (`"Source"`, `"PageEjectComment"`), and a property with
 no value is left out rather than written as `null`. The schema is JSON Schema (draft 2020-12), `listing-v1.schema.json`:
-it is embedded in the compiler's `WiseOwl.Cobol.Listing` assembly (`ListingJsonSchema.Committed()` returns it) and kept in
-the source repository at `src/WiseOwl.Cobol.Listing/Json/listing-v1.schema.json`; every property in it carries a
-description of its meaning. A
-.NET program can read a JSON listing into the same types the compiler builds by referencing `WiseOwl.Cobol.Listing` and
-calling `JsonListingWriter.Read`.
+it is embedded in the compiler's `WiseOwl.Cobol.Listing` assembly (`ListingJsonSchema.Committed()` returns it), and
+every property in it carries a description of its meaning. A .NET program can read a JSON listing into the same types
+the compiler builds by referencing `WiseOwl.Cobol.Listing` and calling `JsonListingWriter.Read`.
 
 **Versions.** `schemaVersion` is `major.minor`. The minor grows when a property or an enumerated value is added; the major
 changes only when one is removed, renamed or changes meaning, and the `$schema` identifier and the schema's file name

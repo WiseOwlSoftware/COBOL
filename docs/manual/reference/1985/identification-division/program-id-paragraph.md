@@ -29,13 +29,13 @@ IS and PROGRAM are optional words.
 
 ### Nucleus module ([§1985:VI.3.3.2](../../../../standard/1985/section-vi-3/#vi-3-3-2))
 
-<pre style="line-height:1">
+<pre>
 <u>PROGRAM-ID</u>. program-name.
 </pre>
 
 ### Inter-Program Communication module ([§1985:X.3.1.2](../../../../standard/1985/section-x/#x-3-1-2))
 
-<pre style="line-height:1">
+<pre>
 ╔                          ┌    ╭ │ <u>COMMON</u>  │ ╮         ┐   ╗
 ║ <u>PROGRAM-ID</u>. program-name │ IS ┤ │         │ ├ PROGRAM │ . ║
 ╚                          └    ╰ │ <u>INITIAL</u> │ ╯         ┘   ╝
@@ -139,7 +139,7 @@ example writes them.
        END PROGRAM INITDEMO.
 ```
 
-```text
+```text title="Output"
 KEEPS  1
 KEEPS  2
 STARTS 1

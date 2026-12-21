@@ -81,7 +81,7 @@ The corrected program names the second file `CUST-BACKUP`, gives it a file descr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WROTE ADAMS
 ```
 <!-- /hand:example -->

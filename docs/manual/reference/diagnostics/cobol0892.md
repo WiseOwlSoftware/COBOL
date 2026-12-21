@@ -93,7 +93,7 @@ with its leading zero suppressed:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EUR 19.99
 ```
 <!-- /hand:example -->

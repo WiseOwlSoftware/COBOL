@@ -25,7 +25,7 @@ result does not fit its receiving item.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
          ╭ identifier-1 ╮
 <u>SUBTRACT</u> ┤              ├ … <u>FROM</u> { identifier-2 [ <u>ROUNDED</u> ] } …
          ╰ literal-1    ╯
@@ -37,7 +37,7 @@ result does not fit its receiving item.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
          ╭ identifier-1 ╮        ╭ identifier-2 ╮
 <u>SUBTRACT</u> ┤              ├ … <u>FROM</u> ┤              ├
          ╰ literal-1    ╯        ╰ literal-2    ╯
@@ -48,9 +48,9 @@ result does not fit its receiving item.
 [ <u>END-SUBTRACT</u> ]
 </pre>
 
-║<u>Format 3</u>:║
+<u>Format 3</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔          ╭ <u>CORRESPONDING</u> ╮                                            ╗
 ║ <u>SUBTRACT</u> ┤               ├ identifier-1 <u>FROM</u> identifier-2 [ <u>ROUNDED</u> ] ║
 ║          ╰ <u>CORR</u>          ╯                                            ║
@@ -158,7 +158,7 @@ minus sign shows the sign.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NET= 85.25
 BALANCE=-50.00
 ```

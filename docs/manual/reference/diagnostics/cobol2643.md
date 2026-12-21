@@ -76,7 +76,7 @@ The corrected program writes the name in the literal, and the CALL finds the pro
        END PROGRAM SHOW-NAME.
 ```
 
-```text
+```text title="Output"
 CALLED SHOWNAME
 ```
 <!-- /hand:example -->

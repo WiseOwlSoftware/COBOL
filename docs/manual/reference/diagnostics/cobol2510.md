@@ -71,7 +71,7 @@ The corrected program gives the based type to a level 01 entry, then sets its ad
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

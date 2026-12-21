@@ -84,7 +84,7 @@ The corrected program writes `PIC X`. `TEXT-IN` takes the six characters of `CIT
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 BOSTON
 ```
 <!-- /hand:example -->

@@ -22,7 +22,7 @@ that produces no report omits the section.
 The standard prints the format of the section in the text that introduces it ([§1985:XIII.3.4 p1](../../../../standard/1985/section-xiii/#xiii-3-4)), not
 under a "General Format" heading. Checked against the printed page:
 
-<pre style="line-height:1">
+<pre>
 <u>REPORT</u> <u>SECTION</u>.
 [ report-description-entry
 { report-group-description-entry } … ] …
@@ -127,7 +127,7 @@ next line. The program reads the report file back after CLOSE and displays its l
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 NAME ALPHA
 NAME BETA
 ```

@@ -71,7 +71,7 @@ runs, execution continues with the statement after the RAISE (§2023:14.9.28.4 G
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BAD INPUT
 AFTER RAISE
 DONE

@@ -22,7 +22,7 @@ entry of the Working-Storage Section, or in a file description entry.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ║ IS <u>EXTERNAL</u> ║
 </pre>
 <!-- /hand:syntax -->
@@ -140,7 +140,7 @@ own.
        END PROGRAM EXTDEMO.
 ```
 
-```text
+```text title="Output"
 BOLTS 025
 [BOLTS025] INNER
 BACK 026

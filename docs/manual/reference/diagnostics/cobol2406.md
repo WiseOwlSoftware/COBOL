@@ -68,7 +68,7 @@ The corrected program initializes the redefined entry. Both entries describe the
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 241219
 ```
 <!-- /hand:example -->

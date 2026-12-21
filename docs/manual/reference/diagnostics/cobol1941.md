@@ -66,7 +66,7 @@ The corrected program writes a VALUE clause, spelled as the standard spells it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 005
 ```
 <!-- /hand:example -->

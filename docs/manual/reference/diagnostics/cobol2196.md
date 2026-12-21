@@ -72,7 +72,7 @@ EXCEPTION-OBJECT is null (GR1) and the copy is null too:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO EXCEPTION OBJECT
 ```
 <!-- /hand:example -->

@@ -74,7 +74,7 @@ The corrected program writes ALL as the rightmost subscript. Row 2 is sorted asc
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 312 123
 ```
 <!-- /hand:example -->

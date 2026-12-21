@@ -104,7 +104,7 @@ next record and takes the AT END path:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 NO MORE RECORDS
 ```

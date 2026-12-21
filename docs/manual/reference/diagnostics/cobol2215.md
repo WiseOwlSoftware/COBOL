@@ -73,7 +73,7 @@ The corrected program describes the rate as FLOAT-BINARY-64. The value 1.25 is f
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FINITE
 ```
 <!-- /hand:example -->

@@ -208,7 +208,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 012.34
 765.00
 [  3.14]

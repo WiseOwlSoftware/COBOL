@@ -92,7 +92,7 @@ exist fails with status 35, the procedure runs, and control returns after the OP
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN FAILED, STATUS 35
 ```
 <!-- /hand:example -->

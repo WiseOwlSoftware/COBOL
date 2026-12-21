@@ -150,7 +150,7 @@ The corrected program names the method SHOW-BALANCE, as its METHOD-ID spells it:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 BALANCE 100
 ```
 <!-- /hand:example -->

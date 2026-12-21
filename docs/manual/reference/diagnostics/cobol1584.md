@@ -120,7 +120,7 @@ letters:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12345 NUMBERS
 ABCDE LETTERS
 ```

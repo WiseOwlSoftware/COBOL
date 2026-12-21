@@ -103,7 +103,7 @@ OPEN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN FAILED, STATUS 35
 DONE
 ```

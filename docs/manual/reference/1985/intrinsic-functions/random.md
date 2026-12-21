@@ -21,7 +21,7 @@ exactly, for example to reproduce a simulation or a test.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>RANDOM</u> [ ( argument-1 ) ]
 </pre>
 <!-- /hand:syntax -->
@@ -109,7 +109,7 @@ facts.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAME SEED, SAME SEQUENCE
 EACH NUMBER IS LESS THAN ONE
 ```

@@ -134,7 +134,7 @@ The corrected program passes a working-storage item:
        END PROGRAM USECTR.
 ```
 
-```text
+```text title="Output"
 VALUE 007
 ```
 <!-- /hand:example -->

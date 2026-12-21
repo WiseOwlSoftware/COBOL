@@ -23,7 +23,7 @@ with its END-OF-PAGE phrase.
 <!-- hand:syntax -->
 Checked against the printed pages (pages VII-27 to VII-29).
 
-<pre style="line-height:1">
+<pre>
 ╔           ╭ data-name-1 ╮       ┌                 ╭ data-name-2 ╮ ┐  ╗
 ║ <u>LINAGE</u> IS ┤             ├ LINES │ WITH <u>FOOTING</u> AT ┤             ├ │  ║
 ║           ╰ integer-1   ╯       └                 ╰ integer-2   ╯ ┘  ║
@@ -206,7 +206,7 @@ the counter.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AFTER OPEN: 1
 AFTER WRITE 1: 2
 END OF PAGE
@@ -247,7 +247,7 @@ open and the WRITE fails with status `48`, the status for a WRITE to a file not 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN STATUS 90
 WRITE STATUS 48
 ```

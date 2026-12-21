@@ -66,7 +66,7 @@ then the text after the quotation mark:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE FIRST PART OF THE MESSAGE AND THE SECOND PART OF IT
 ```
 <!-- /hand:example -->

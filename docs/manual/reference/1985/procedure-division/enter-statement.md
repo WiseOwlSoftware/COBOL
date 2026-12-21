@@ -23,7 +23,7 @@ WiseOwl COBOL specifics below.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>ENTER</u> language-name-1 [ routine-name-1 ] .
 </pre>
 <!-- /hand:syntax -->

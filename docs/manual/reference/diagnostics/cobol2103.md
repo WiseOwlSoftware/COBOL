@@ -66,7 +66,7 @@ CONTINUE raises no exception, so the WHEN phrase does not run:
            GOBACK.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

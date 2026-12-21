@@ -78,7 +78,7 @@ The corrected program writes ANY for the second subject. `REGION` is 1, so the f
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REGION 1
 ```
 <!-- /hand:example -->

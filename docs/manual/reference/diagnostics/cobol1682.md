@@ -79,7 +79,7 @@ five digits of `RESULT`:
        END PROGRAM DOUBLER.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

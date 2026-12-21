@@ -85,7 +85,7 @@ the MOVE, takes the other:
            END-IF.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

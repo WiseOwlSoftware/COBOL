@@ -78,7 +78,7 @@ The corrected program writes the minus once, then not at all. With `AMOUNT` 7, t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 - 21
   21
 ```

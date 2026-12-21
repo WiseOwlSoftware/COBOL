@@ -95,7 +95,7 @@ back. The READ translates the record into the native character set, so the recor
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

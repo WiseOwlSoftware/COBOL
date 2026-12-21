@@ -26,7 +26,7 @@ ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program canno
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
      ╭ ║ identifier-1 ║ ╮ ┌       ╭ ║ [ BY <u>REFERENCE</u> ] ║ { identifier-2 } …   ╮   ┐
 <u>CALL</u> ┤                  ├ │ <u>USING</u> ┤                                           ├ … │
      ╰ literal-1        ╯ └       ╰ ║ BY <u>CONTENT</u> { identifier-2 } … ║         ╯   ┘
@@ -38,7 +38,7 @@ ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program canno
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
      ╭ ║ identifier-1 ║ ╮ ┌       ╭ ║ [ BY <u>REFERENCE</u> ] ║ { identifier-2 } …   ╮   ┐
 <u>CALL</u> ┤                  ├ │ <u>USING</u> ┤                                           ├ … │
      ╰ literal-1        ╯ └       ╰ ║ BY <u>CONTENT</u> { identifier-2 } … ║         ╯   ┘
@@ -244,7 +244,7 @@ NOSUCHPG, so the second CALL takes its ON EXCEPTION phrase
        END PROGRAM CALLDEMO.
 ```
 
-```text
+```text title="Output"
 XXXXX BBBBB
 NOSUCHPG IS NOT AVAILABLE
 ```

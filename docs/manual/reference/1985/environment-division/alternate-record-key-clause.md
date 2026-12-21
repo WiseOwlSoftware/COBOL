@@ -23,7 +23,7 @@ value.
 Checked against the printed page (page IX-11). The whole clause is boxed in the printed standard (shown between double
 bars): it belongs to the high level of the Indexed I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
-<pre style="line-height:1">
+<pre>
 ║ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-1 [ WITH <u>DUPLICATES</u> ] ║
 </pre>
 <!-- /hand:syntax -->
@@ -158,7 +158,7 @@ in the order the records were written ([§1985:IX.4.5.4 GR14](../../../../standa
                    DISPLAY "DUPLICATE " CUST-ID ": " CUST-STATUS.
 ```
 
-```text
+```text title="Output"
 DUPLICATE 002: 22
 BY NAME: 001 SMITH    02
 NEXT: 003 SMITH    00

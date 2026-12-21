@@ -67,7 +67,7 @@ modification:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTON
 BOS
 ```

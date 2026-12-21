@@ -20,7 +20,7 @@ disabled.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔        ╭ <u>INPUT</u> [ <u>TERMINAL</u> ] ╮                                         ╗
 ║        │                    │           ┌          ╭ identifier-1 ╮ ┐ ║
 ║ <u>ENABLE</u> ┤ <u>I-O</u> <u>TERMINAL</u>       ├ cd-name-1 │ WITH <u>KEY</u> ┤              ├ │ ║
@@ -173,7 +173,7 @@ obsolete (COBOL0903).
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENABLE  40
 ENABLE  00 0
 ENABLE  15 5

@@ -83,7 +83,7 @@ returns 150:
        END PROGRAM GETTOTAL.
 ```
 
-```text
+```text title="Output"
 00150
 ```
 
@@ -113,7 +113,7 @@ At COBOL-85 the caller passes the item BY REFERENCE in the USING phrase, and the
        END PROGRAM GETTOTAL.
 ```
 
-```text
+```text title="Output"
 00150
 ```
 <!-- /hand:example -->

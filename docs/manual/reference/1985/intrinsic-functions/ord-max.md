@@ -19,7 +19,7 @@ reach the other fields of that entry. ORD-MAX is an integer function, so it appe
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ORD-MAX</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -83,7 +83,7 @@ In the series 3, 9, 2, 9 the greatest value, 9, is in positions 2 and 4, and the
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2
 3
 ```

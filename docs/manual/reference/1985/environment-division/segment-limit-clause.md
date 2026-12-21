@@ -23,7 +23,7 @@ save memory while the program still treats them as always present.
 Checked against the printed page (page XVI-5). The whole clause is a high-level specification: the standard prints it
 in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
-<pre style="line-height:1">
+<pre>
 ║ <u>SEGMENT-LIMIT</u> IS segment-number ║
 </pre>
 <!-- /hand:syntax -->
@@ -100,7 +100,7 @@ it would perform any section, and the output does not depend on the clause.
            DISPLAY "SEGMENT 20 IS FIXED OVERLAYABLE".
 ```
 
-```text
+```text title="Output"
 SEGMENT 5 IS PERMANENT
 SEGMENT 20 IS FIXED OVERLAYABLE
 ```

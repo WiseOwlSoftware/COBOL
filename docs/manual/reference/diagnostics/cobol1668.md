@@ -69,7 +69,7 @@ The corrected program describes the item as a pointer:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

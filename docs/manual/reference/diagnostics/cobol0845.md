@@ -74,7 +74,7 @@ first slash:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 08
 ```
 
@@ -97,7 +97,7 @@ At COBOL-2014 the program reverses the path into a work item and inspects it for
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 08
 ```
 <!-- /hand:example -->

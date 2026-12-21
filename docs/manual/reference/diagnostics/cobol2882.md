@@ -71,7 +71,7 @@ inserts the colon between them:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12:30
 ```
 <!-- /hand:example -->

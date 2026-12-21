@@ -26,7 +26,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
 
 ### Sequential I-O module ([§1985:VII.4.3.2](../../../../standard/1985/section-vii/#vii-4-3-2))
 
-<pre style="line-height:1">
+<pre>
        ╭ <u>INPUT</u>  ╭           ║┌ <u>REVERSED</u>       ┐║╮     ╮
        │        ┤file-name-1║│                │║├ …   │
        │        ╰           ║└ WITH <u>NO</u> <u>REWIND</u> ┘║╯     │
@@ -37,7 +37,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
 
 ### Relative I-O module ([§1985:VIII.4.4.2](../../../../standard/1985/section-viii/#viii-4-4-2))
 
-<pre style="line-height:1">
+<pre>
      ╭ <u>INPUT</u> {file-name-1} …     ╮
 <u>OPEN</u> ┤ <u>OUTPUT</u> {file-name-2} …    ├ …
      │ <u>I-O</u> {file-name-3} …       │
@@ -46,7 +46,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
 
 ### Indexed I-O module ([§1985:IX.4.4.2](../../../../standard/1985/section-ix/#ix-4-4-2))
 
-<pre style="line-height:1">
+<pre>
      ╭ <u>INPUT</u> {file-name-1} …     ╮
 <u>OPEN</u> ┤ <u>OUTPUT</u> {file-name-2} …    ├ …
      │ <u>I-O</u> {file-name-3} …       │
@@ -55,7 +55,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
 
 ### Report Writer module ([§1985:XIII.4.5.2](../../../../standard/1985/section-xiii/#xiii-4-5-2))
 
-<pre style="line-height:1">
+<pre>
 <u>OPEN</u> ╭ <u>OUTPUT</u> {file-name-1  [WITH <u>NO</u> <u>REWIND</u>]} …   ╮ …
      ┤                                            ├
      ╰ <u>EXTEND</u> {file-name-2} …                     ╯
@@ -430,7 +430,7 @@ indicator to 1, and the READ statements deliver the three records in order ([§1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MISSING:  35
 OPTIONAL: 05
 READ:     10

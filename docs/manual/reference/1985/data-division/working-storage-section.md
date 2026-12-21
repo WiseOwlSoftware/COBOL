@@ -21,7 +21,7 @@ gives each item its starting value with the [VALUE clause](../value-clause/).
 <!-- hand:syntax -->
 The section's text gives its format ([§1985:VI.5.2](../../../../standard/1985/section-vi-5/#vi-5-2)):
 
-<pre style="line-height:1">
+<pre>
 <u>WORKING-STORAGE</u> <u>SECTION</u>.
 
 ┌77-level-description-entry ┐
@@ -103,7 +103,7 @@ record displays as its items one after another, and CUST-NAME is padded with a s
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 COUNTER 030
 [1234JONES NY]
 [JONES ]

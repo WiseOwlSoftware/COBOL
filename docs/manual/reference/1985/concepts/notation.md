@@ -28,9 +28,10 @@ This entry has no general format of its own.
 <!-- hand:rules -->
 **Scope of the language rules.** The rules of the standard's language concepts apply to the highest level of Standard
 COBOL; where a level of a module allows less, the description of the element says so. The standard encloses what is
-unique to the high level in boxes, and this reference marks the same text with a double bar (║). A restriction of one
-module can carry into others: qualification is not allowed in level 1 of the Nucleus, so no module combined with that
-level allows it either. The flowcharts of the standard show the logic of a statement; they do not dictate an
+unique to the high level in boxes. This reference draws the same boxes in a general format, with double bars (║), and
+labels a whole format or a line of text that the standard boxes "high level" in words: "Format 3 (high level)". A
+restriction of one module can carry into others: qualification is not allowed in level 1 of the Nucleus, so no module
+combined with that level allows it either. The flowcharts of the standard show the logic of a statement; they do not dictate an
 implementation ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 **General formats.** A general format is the arrangement of the elements of a clause or statement. Where more than one
@@ -139,7 +140,7 @@ items with a comma and ends with a semicolon, where a space would do the same
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LONG FORM
 SHORT FORM
 11

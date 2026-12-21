@@ -135,7 +135,7 @@ The corrected program creates an `ACCOUNT` object, holds it in an object referen
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 SAVINGS
 ```
 <!-- /hand:example -->

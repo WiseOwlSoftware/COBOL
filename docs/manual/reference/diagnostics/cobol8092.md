@@ -73,7 +73,7 @@ is 2, so the text between `>>IF` and `>>END-IF` is compiled:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE ON
 RUNNING
 ```

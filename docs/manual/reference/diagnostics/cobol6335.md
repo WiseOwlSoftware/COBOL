@@ -85,7 +85,7 @@ price:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PRICE CHANGED
 NEW PRICE 125
 ```

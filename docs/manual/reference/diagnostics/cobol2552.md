@@ -71,7 +71,7 @@ The corrected program writes the subject. Its second IF abbreviates `< 10` after
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 VALID
 OUT OF RANGE
 ```

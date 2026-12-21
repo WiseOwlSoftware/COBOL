@@ -71,7 +71,7 @@ The corrected program keeps the area in a numeric item. The square root of 144 i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12
 ```
 <!-- /hand:example -->

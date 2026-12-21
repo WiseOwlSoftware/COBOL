@@ -149,7 +149,7 @@ alphanumeric item is the character `0` repeated, and moved to a numeric item it 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABABA
 ABABA
 0000

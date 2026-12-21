@@ -98,7 +98,7 @@ clause moves it to `SAVED-QTY` ([§2002:13.16.17.3 GR2](../../../standard/2002/c
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 042
 ```
 
@@ -125,7 +125,7 @@ VALIDATE statement takes the default value from `STD-QTY`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 012
 ```
 <!-- /hand:example -->

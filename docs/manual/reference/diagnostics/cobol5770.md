@@ -65,7 +65,7 @@ always runs:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 START
 TRACE
 ```

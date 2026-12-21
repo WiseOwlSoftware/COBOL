@@ -69,7 +69,7 @@ The corrected program names the external item with an alphanumeric literal:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READY
 ```
 <!-- /hand:example -->

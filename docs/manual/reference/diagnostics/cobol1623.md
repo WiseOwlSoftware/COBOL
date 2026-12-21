@@ -62,7 +62,7 @@ The corrected program makes `SHOW`, which is not reserved, a synonym for DISPLAY
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

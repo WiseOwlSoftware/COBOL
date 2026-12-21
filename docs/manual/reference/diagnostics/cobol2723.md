@@ -77,7 +77,7 @@ The corrected program writes the second relation in full. `FLAG-A` equals `FLAG-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MATCH
 ```
 <!-- /hand:example -->

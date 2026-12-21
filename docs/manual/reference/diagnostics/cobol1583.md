@@ -115,7 +115,7 @@ The corrected program names an alphanumeric alphabet. It applies to every alphan
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABCDE LETTERS
 12345 NUMBERS
 ```

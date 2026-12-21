@@ -20,7 +20,7 @@ the program uses. A program with no files omits it.
 <!-- hand:syntax -->
 Checked against the printed page (page VII-7).
 
-<pre style="line-height:1">
+<pre>
 <u>FILE-CONTROL</u>. { file-control-entry } …
 </pre>
 <!-- /hand:syntax -->
@@ -105,7 +105,7 @@ copy back.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 COPY: RED
 COPY: BLUE
 ```

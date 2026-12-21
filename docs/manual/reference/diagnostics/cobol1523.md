@@ -76,7 +76,7 @@ occurrence 2 of the empty table raises its capacity to 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES: 02
 ```
 <!-- /hand:example -->

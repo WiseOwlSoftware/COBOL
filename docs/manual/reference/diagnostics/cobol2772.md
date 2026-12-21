@@ -108,7 +108,7 @@ The corrected program opens the group with a level-01 report heading entry:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

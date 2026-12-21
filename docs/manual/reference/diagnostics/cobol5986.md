@@ -89,7 +89,7 @@ ISO/IEC 646 order every uppercase letter comes before every lowercase letter, so
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 apple SORTS AFTER Banana
 ```
 <!-- /hand:example -->

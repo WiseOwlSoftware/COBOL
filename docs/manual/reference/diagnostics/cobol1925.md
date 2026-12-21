@@ -86,7 +86,7 @@ The corrected program writes the interface name alone. It sets the reference to 
        END PROGRAM IFACE.
 ```
 
-```text
+```text title="Output"
 NO DOCUMENT
 ```
 <!-- /hand:example -->

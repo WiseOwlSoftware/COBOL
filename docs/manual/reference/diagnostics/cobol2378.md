@@ -127,7 +127,7 @@ the count is 1:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HEADINGS 1
 ```
 <!-- /hand:example -->

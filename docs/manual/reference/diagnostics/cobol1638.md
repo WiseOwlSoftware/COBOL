@@ -65,7 +65,7 @@ The corrected program passes the data item. UPPER-CASE returns its value in uppe
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

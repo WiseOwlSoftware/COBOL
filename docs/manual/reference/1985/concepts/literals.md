@@ -102,7 +102,7 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -011.75
  003.00
 123456789012345678

@@ -167,7 +167,7 @@ and the program reads the report file back and displays the line in brackets:
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [  3   3]
 ```
 <!-- /hand:example -->

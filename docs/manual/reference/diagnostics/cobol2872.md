@@ -137,7 +137,7 @@ the method runs:
        END PROGRAM VIEWDEMO.
 ```
 
-```text
+```text title="Output"
 AN ACCOUNT
 ```
 <!-- /hand:example -->

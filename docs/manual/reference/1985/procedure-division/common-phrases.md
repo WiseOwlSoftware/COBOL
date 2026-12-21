@@ -233,7 +233,7 @@ additions ([§1985:VI.6.4.2 p2](../../../../standard/1985/section-vi-6/#vi-6-4-2
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2.35 2.34 -2.35
 SIZE ERROR
 95 25 07 [     ]

@@ -111,7 +111,7 @@ The corrected class gives the value through a method. The program adds to the ta
        END CLASS COUNTER.
 ```
 
-```text
+```text title="Output"
 00002
 ```
 <!-- /hand:example -->

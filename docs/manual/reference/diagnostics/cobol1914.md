@@ -100,7 +100,7 @@ alphanumeric function. It reads both records back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0010
 ADAMS
 ```

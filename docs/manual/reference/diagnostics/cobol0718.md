@@ -78,7 +78,7 @@ The corrected directive writes `CHECKING ON`. The ADD statement does not overflo
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

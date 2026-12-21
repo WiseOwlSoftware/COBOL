@@ -67,7 +67,7 @@ The corrected program writes the five asterisks out:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL*****
 ```
 <!-- /hand:example -->

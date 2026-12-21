@@ -23,7 +23,7 @@ the receiving item runs out of room.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔       ╭╭identifier-1╮                   ╭ identifier-2 ╮ ╮   ╗
 ║       │┤            ├                   │              │ │   ║
 ║<u>STRING</u> ┤╰literal-1   ╯ …    <u>DELIMITED</u> BY ┤ literal-2    ├ ├ … ║
@@ -172,7 +172,7 @@ which exceeds the four positions, so the overflow condition exists and ON OVERFL
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SMITH, JOHN*********
 12
 OVERFLOW

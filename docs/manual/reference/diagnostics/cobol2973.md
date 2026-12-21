@@ -104,7 +104,7 @@ the FROM phrase:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN AFTER 2 LINES
 ```
 <!-- /hand:example -->

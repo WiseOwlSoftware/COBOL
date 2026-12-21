@@ -114,7 +114,7 @@ number in column 1 and the amount in columns 3 to 6, then reads the line back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1 0125
 ```
 <!-- /hand:example -->

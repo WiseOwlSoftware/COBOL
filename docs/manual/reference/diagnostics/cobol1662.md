@@ -70,7 +70,7 @@ The corrected program names the default table and compares two words with it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 <
 ```
 <!-- /hand:example -->

@@ -70,7 +70,7 @@ The corrected program names one occurrence:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TWO
 ```
 <!-- /hand:example -->

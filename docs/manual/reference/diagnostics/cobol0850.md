@@ -77,7 +77,7 @@ The corrected program writes the minimum first. With `ITEM-COUNT` at 2 the table
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [PENSINK ]
 ```
 <!-- /hand:example -->

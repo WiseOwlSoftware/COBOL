@@ -68,7 +68,7 @@ The corrected program declares an ordinary object reference, sets it to NULL and
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO OBJECT
 ```
 <!-- /hand:example -->

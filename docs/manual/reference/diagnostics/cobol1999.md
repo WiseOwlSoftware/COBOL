@@ -86,7 +86,7 @@ The corrected program declares the alphabet `FOR NATIONAL`. `K` lies between `A`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST HALF
 ```
 <!-- /hand:example -->

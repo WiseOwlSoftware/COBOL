@@ -84,7 +84,7 @@ The corrected program keys the table on `ITEM-CODE`, an item of each occurrence.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 020
 ```
 <!-- /hand:example -->

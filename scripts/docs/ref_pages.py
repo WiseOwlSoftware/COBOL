@@ -77,12 +77,16 @@ class PageError(ValueError):
     """A page whose hand-written regions cannot be read, or that holds a region its template does not name."""
 
 
-def frontmatter(title: str, description: str, order: int, extra: Sequence[tuple[str, str]] = ()) -> str:
-    """Starlight frontmatter: `title`, `description` and `sidebar.order`, each string JSON-quoted (valid YAML)."""
+def frontmatter(title: str, description: str, order: int, extra: Sequence[tuple[str, str]] = (),
+                label: str | None = None) -> str:
+    """Starlight frontmatter: `title`, `description`, `sidebar.order` and, when the sidebar names the page otherwise
+    than its title, `sidebar.label`, each string JSON-quoted (valid YAML)."""
     lines = ["---", f"title: {json.dumps(title, ensure_ascii=False)}",
              f"description: {json.dumps(description, ensure_ascii=False)}"]
     lines += [f"{k}: {v}" for k, v in extra]
-    lines += ["sidebar:", f"  order: {order}", "---", ""]
+    lines += ["sidebar:", f"  order: {order}"]
+    lines += [f"  label: {json.dumps(label, ensure_ascii=False)}"] if label else []
+    lines += ["---", ""]
     return "\n".join(lines)
 
 

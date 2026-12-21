@@ -89,7 +89,7 @@ The corrected class declares ACCOUNT in its REPOSITORY paragraph:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->
