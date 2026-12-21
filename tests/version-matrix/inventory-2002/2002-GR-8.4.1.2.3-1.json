@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.1.2.3-1",
+ "rule-digest": "a4254cfe014f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.BindPosition; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum.HasFraction; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#CobolTable.Subscript",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-GR-8_4_1_2_3-1",
+ "notes": "§2002:8.4.1.2.3 GR1 (checked): a) ALL gives every occurrence, b) an arithmetic-expression subscript is the expression's value, a non-integer sets EC-BOUND-SUBSCRIPT, c) index-name +/- integer-1. The case passes at --std 2002 with its .out: SUM(T(ALL))=150, T(N*2-1), T(N+3), T(IX+2), T(IX-1), T(IX); a wrong evaluation of any form changes a line. The read's defect repro (substd.cob, ARITHMETIC IS STANDARD, E(10 + 1E-31)) re-run on the pinned build prints A=AB (10 + 1E-31 truncates to 32 digits = 10, an integer, so no exception, per §2002:8.8.1.3.2) and the control E(9 + 1E-30) raises EC-BOUND-SUBSCRIPT as GR1b requires: the earlier defect is fixed. The non-integer exception half is shown by that probe, not by a suite case."
+}

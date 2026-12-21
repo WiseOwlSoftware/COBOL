@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.3-p2",
+ "rule-digest": "b545404f549f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#SetConditionBinder.BindSetCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder.ConditionOf",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-GR-8_4_3-p2; conformance:cases/13.18.63-VALUE/pb560_condition_value_float_and_false_2002",
+ "notes": "§2002:8.4.3 p2: a level-88 condition-name tests the conditional variable equal to one of its values, and SET moves a value to make it 'true' or 'false'. 2002-GR-8_4_3-p2 passes at 2002 (range 1 THRU 3 true for 3, set 7 8 9, SET HIGH-CODE TO TRUE moves 7 and the two tests flip). The 'false' half is witnessed by pb560_condition_value_float_and_false_2002 (accept 2002, passes): SET G-ON TO FALSE places the WHEN SET TO FALSE literal and the condition then tests false. Code: BindSetCondition binds the SET TO TRUE/FALSE value placement; ConditionOf resolves the 88."
+}

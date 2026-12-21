@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-3",
+ "rule-digest": "5e8ef35c6e65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#ReportNames.VaryingCounterNamed",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1306_varying_scope; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-3",
+ "notes": "§2002:8.4.1.1 SR3: a name is unique within the context of a VARYING clause (§2002:13.16.62.2 SR2 lets another VARYING clause reuse it; §2002:13.16.62.3 GR3 gives the values). pb1306_varying_scope (accept 2002) passes and reads the report file back: counters reused across entries print [1 2 3], [11 12 21 22], [1 2 4] and so on, each resolved to its own counter. 2002-SR-8_4_1_1-3 passes with K defined by two VARYING clauses and read by SOURCE K in each; its report file reads '1 2 3    4 5'. A compiler that demanded qualification would refuse both. The audit's WEAK note was on the earlier PERFORM VARYING draft, not these cases."
+}

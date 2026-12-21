@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.3-p2",
+ "rule-digest": "02ce640a557c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.Build",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p2-legal",
+ "notes": "§2002:8.4.5.3 p2: class definitions in a compilation group have unique class-names. Refusal case refused at --std 2002 with COBOL0820 (two CLASS-ID ALPHA); legal control with CLSA and CLSB ran and matched. Code-location corrected after the refuter found the named member did not implement the rule."
+}

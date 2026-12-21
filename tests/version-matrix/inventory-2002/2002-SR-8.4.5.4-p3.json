@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.4-p3",
+ "rule-digest": "e11b8f53a2aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.AddPrototypes",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p3; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p3-legal",
+ "notes": "§2002:8.4.5.4 p3 checked. Refusal case (interface IFACE1 with two MTH1 prototypes) is refused at 2002 (COBOL0822, 'a second method prototype named MTH1'); the legal case (distinct names, interface implemented by a factory) passes at 2002. AddPrototypes refuses the duplicate. The permissive 'inheriting interface may reuse a name' arm is not separately probed."
+}

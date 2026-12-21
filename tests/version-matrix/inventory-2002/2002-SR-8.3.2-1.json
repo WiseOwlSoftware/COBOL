@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-1",
+ "rule-digest": "03988636df33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule.Violations",
+ "test-ref": "conformance:cases/8.3.5-Separators/l1c17_separator_spaces",
+ "notes": "§2002:8.3.2 SR1. Case (accept 85, 2002) run at --std 2002, MATCH: runs of spaces between words, a comma and a semicolon each followed by several spaces in MOVE lists, and a period followed by several spaces ending a sentence compile and give the derived output. No 2002 row cites it; it is the 2023-numbered twin accepted at 2002."
+}

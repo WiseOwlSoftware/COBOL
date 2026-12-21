@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.7.2-1",
+ "rule-digest": "97b322be96a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules; src/WiseOwl.Cobol.Compiler/Binding/PredefinedNullRule.cs#PredefinedNullRule.Report",
+ "test-ref": "conformance:cases/8.4.3.7-NULL-object-reference/l1m7-null-receiving-operand",
+ "notes": "§2002:8.4.2.7.2 SR1 'NULL shall not be specified as a receiving operand.' l1m7-null-receiving-operand (sidecar refuse-at 2002, 2014, 2023) is refused at --std 2002 with COBOL3977 citing §2002:8.4.2.7.2 SR1 on SET NULL TO OR1 (line 35), while the legal SET OR1 TO NULL before it passes. The row's own case 2002-SR-8_4_2_7_2-1 is a positive POINTER case and is not the witness. The refuter's RECEIVE ... INTO NULL reach goes through the same receiving-operand chokepoint (ReceivingOperandForms), and A.2.5.2 SR2 also forbids it, so nothing further is observable beyond the refusal."
+}

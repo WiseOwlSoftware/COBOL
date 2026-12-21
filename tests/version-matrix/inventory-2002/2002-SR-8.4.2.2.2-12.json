@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.2.2-12",
+ "rule-digest": "ba18089acebc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#BitAlignmentRule; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance.ScreenBitAlignment; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder.UdfActivate",
+ "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/pb5640-function-arg-bit-refmod-data-length; conformance:cases/8.4.3.2-Function-identifier/pb1418-function-arg-bit-unaligned; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-12",
+ "notes": "§2002:8.4.2.2.2 SR12 (checked). The read's defect (no COBOL2471 for B8(1:L), PB5640) is fixed on the pinned build: pb5640-function-arg-bit-refmod-data-length at --std 2002 now draws COBOL2471 'leftmost position and length shall consist of only fixed-point numeric literals (§2002:8.4.2.2.2 SR12)' (sidecar refuse-at [2002, 2014], expect COBOL2471); it also draws a COBOL2470 for the same argument, which is another rule's. pb1418-function-arg-bit-unaligned (b, aligned on a byte boundary) is refused COBOL2471 at 2002 naming SR12. 2002-SR-8_4_2_2_2-12 (literal-only subscript ELEM (1 + 1), byte-aligned) passes at 2002: the accept leg."
+}

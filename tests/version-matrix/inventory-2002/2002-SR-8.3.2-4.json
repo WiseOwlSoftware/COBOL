@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-4",
+ "rule-digest": "bdc4ae43ce1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#CobolErrorStrategy",
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-4-legal; conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-4",
+ "notes": "§2002:8.3.2 SR4. Legal case (accept 2002) run at --std 2002, MATCH: parentheses delimiting a subscript, a reference modifier, function arguments, an arithmetic expression and conditions. Refusal case (refuse-at 2002, COBOL5506) run: COMPUTE X = (1 + 2. is refused. No suite case witnesses boolean-expression parentheses or method argument lists."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.2-2",
+ "rule-digest": "1b724c120c39",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.NormalizeNumericLiteral",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-2-legal; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-2",
+ "notes": "§2002:8.3.1.2.2.2 item 2: significand may be signed, shall include a decimal point, 1 through 31 digits; a signed significand makes the literal signed, unsigned is positive. 2002-SR-8_3_1_2_2_2-2-legal passes at 2002 (1.5E2 -> +150, -2.5E+1 -> -025, +2.5E-1 -> +0.25; unsigned compares positive, signed negative); refusal case 2002-SR-8_3_1_2_2_2-2 (refuse-at 2002) is refused at 2002 (exit 65, COBOL1661, 32-digit significand). The decimal-point requirement is lexer shape (15E2 reads as a user word, refused as undefined in my probe) and is not separately witnessed."
+}

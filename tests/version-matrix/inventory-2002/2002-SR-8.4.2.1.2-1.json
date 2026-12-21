@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.1.2-1",
+ "rule-digest": "d54c75396dcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.ResolveSubscriptName",
+ "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-1",
+ "notes": "§2002:8.4.2.1.2 SR1 (checked): an identifier may be written wherever an identifier format allows one, including nesting. The case passes at 2002: E(2)(2:3)=GHI, E(K(1))(4:2)=NO, REVERSE(E(K(2))(1:3))=CBA, E(K(K(2)))(K(1):K(3))=MN; a subscript that is itself a subscripted item inside a reference-modified, function-wrapped identifier would fail to parse or pick the wrong occurrence if recursion were not honoured. Subscripts and reference modification bind through PositionBinder, which admits any identifier as a position."
+}

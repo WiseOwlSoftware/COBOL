@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1.3-p1",
+ "rule-digest": "4efcf50cc3a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileNames.VisibleFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileNames.RecordKeyNamesOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#KeyedIoBinder.RecordKeyNameOf",
+ "test-ref": "conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_3-p1",
+ "notes": "§2002:8.4.5.1.3 p1: a SOURCE-phrase record-key-name is global iff the FD has GLOBAL. Case ran at --std 2002 and matched (SECND): contained INNER names SKEY (ALTERNATE RECORD KEY SOURCE IS IPART1 IPART2) in READ KEY IS, which compiles only if SKEY is global. The local arm is not separately observable from a contained program since the file-name is itself local then; DataBinder.GlobalOperandRoots is keyed on the file's GLOBAL clause. Code-location corrected after the refuter found the named member did not implement the rule."
+}
