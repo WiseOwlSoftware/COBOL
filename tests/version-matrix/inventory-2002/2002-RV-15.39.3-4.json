@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.39.3-4",
+ "rule-digest": "0089c00301aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFold",
+ "test-ref": "conformance:cases/15.39@2002-LENGTH-FUNCTION/2002-RV-15_39_3-4; conformance:cases/13.18.38-OCCURS/pb7277_length_receiving_odo_outside",
+ "notes": "§2002:15.39.3 RV4 (cite checked). Branch b: 2002-RV-15_39_3-4 gives LENGTH(G)=6 with N=3 and 10 with N=5 (the current ODO value, a sending item); a maximum-length answer would be 20. Branch a: pb7277_length_receiving_odo_outside (accept from 2002) gives the receiving-item lengths for a never-associated BASED item and a type declaration (14 or 16 per its header). Both pass at 2002."
+}

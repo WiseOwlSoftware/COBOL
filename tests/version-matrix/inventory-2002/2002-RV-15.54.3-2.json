@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.54.3-2",
+ "rule-digest": "0bcea68b3ed0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/2002-RV-15_54_3-2",
+ "notes": "§2002:15.54.3 RV2 (checked): up to 31 digits. Case passes at 2002: a 31-digit argument returns 1234567890123456789012345678901 exactly into PIC 9(31). NumvalDec digitCap defaults to 31."
+}

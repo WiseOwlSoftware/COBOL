@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.55.2-4",
+ "rule-digest": "fcfb7e3b827d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-4",
+ "notes": "§2002:15.55.2 AR4 (checked). Refusal case 2002-AR-15_55_2-4 (sidecar refuse-at [2002], COBOL1644) run at --std 2002: refused with COBOL1644, two distinct currency strings and NUMVAL-C without argument-2. Control 2002-AR-15_55_2-4-legal (one string) passes at 2002 with 123.45 and 12.50-. Code: BindNumvalCFamily raises NumvalCAmbiguousCurrency at dialect >= 2002 when SoleCurrencyString is null."
+}
