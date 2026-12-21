@@ -19,6 +19,17 @@ public sealed class DiagnosticBag
     public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
     public bool HasErrors => _diagnostics.Exists(d => d.IsError);
 
+    /// <summary>The edition the compilation targets, whose citations every diagnostic recorded here states
+    /// (<see cref="Editions.EditionInfo.CitingInForce"/>, kb/Work PB7540), or null for a speculative pass's bag, whose diagnostics
+    /// reach the compilation's own bag through <see cref="Add"/> or <see cref="AddBeforeEffects"/> and are stated there.</summary>
+    public Editions.EditionInfo? Edition { get; init; }
+
+    /// <summary><paramref name="diagnostic"/> citing the edition in force.</summary>
+    private Diagnostic InForce(Diagnostic diagnostic) =>
+        Edition is { } edition && edition.CitingInForce(diagnostic.Message) is var message && !ReferenceEquals(message, diagnostic.Message)
+            ? diagnostic with { Message = message }
+            : diagnostic;
+
     private readonly List<CompileOutputLine> _compileOutput = [];
 
     /// <summary>What the compilation itself TRANSFERS to its operator, in order: the lines the DISPLAY directive writes at
@@ -60,7 +71,7 @@ public sealed class DiagnosticBag
     /// <summary>Record <paramref name="diagnostic"/>, unless it is a warning <see cref="Suppression"/> mutes.</summary>
     public void Add(Diagnostic diagnostic)
     {
-        if (!Suppression.Mutes(diagnostic)) _diagnostics.Add(diagnostic);
+        if (!Suppression.Mutes(diagnostic)) _diagnostics.Add(InForce(diagnostic));
     }
 
     /// <summary>
@@ -94,7 +105,7 @@ public sealed class DiagnosticBag
                     break;
                 }
             }
-            placed.Add((at, cause));
+            placed.Add((at, InForce(cause)));
         }
         if (placed.Count == 0) return;
 
