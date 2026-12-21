@@ -279,7 +279,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Unselec
     /// <paramref name="table"/>'s DEPENDING phrase. <see cref="UnselectedTableElement"/>: data-name-1 lies in a table and its
     /// subscripts do not select one occurrence of it (none written, or not one per OCCURS level).</summary>
     public static DependingAdmission Of(DataItem table, DataItem dep, ClauseOccurrence occurrence) =>
-        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity != occurrence.Positions.Count,
+        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity != occurrence.Arity,
             DependingInsideTableRange(table, dep, occurrence));
 
     /// <summary>The link may be recorded.</summary>

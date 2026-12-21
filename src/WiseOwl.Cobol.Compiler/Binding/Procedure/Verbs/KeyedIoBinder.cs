@@ -451,10 +451,14 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // unique data item that is a subset of the data item referenced by identifier-1" — not it — and
             // §2023:13.18.45.4 GR1 makes a non-THROUGH level-66 alias another data item over the same storage.
             // The occurrence is the clause's too (§2002:14.8.37.2 SR5, COBOL-2002): RK(2) is not RK(1), and where the clause's subscript
-            // is read at run time (RK(I)) the operand names the same element only when written with the same subscripts (PlaceIdentity).
+            // is read at run time (RK(I)) the operand names the same element only when written with the same subscripts (PlaceIdentity);
+            // where the clause evaluates its subscript through the §2023:15.4 temporary (RK(FUNCTION MOD(N, 2) + 1)), two evaluations of the
+            // expression are two temporaries, so the same subscripts are the same words (SubscriptBinder.WrittenIdentity).
             if (operand is not null && (!ReferenceEquals(operand.DenotedItem, file.RelativeKeyItem)
                     || !(file.RelativeKeyOccurrence.Constants is { } clauseOccurrence
                         ? operand.ConstantOccurrence() is { } writtenOccurrence && writtenOccurrence.SequenceEqual(clauseOccurrence)
+                        : file.RelativeKeyOccurrence.Evaluates
+                            ? kp?.dataReference() is { } keyWritten && SubscriptBinder.WrittenIdentity(keyWritten) == file.RelativeKeyOccurrence.WrittenSubscripts
                         : ctx.Refs.Places.ResolveOccurrence(file.RelativeKeyItem!, file.RelativeKeyOccurrence) is { } clausePlace
                             && PlaceIdentity.Same(operand.Undecorated, clausePlace.Undecorated))))
                 ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': data-name-1 shall be the RELATIVE KEY "

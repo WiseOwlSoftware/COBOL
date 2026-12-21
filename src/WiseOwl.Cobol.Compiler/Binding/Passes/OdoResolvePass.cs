@@ -189,7 +189,7 @@ internal sealed class OdoResolvePass : IBindPass
                 // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader into positions the table's
                 // count reads at each reference to the table (§2002:13.16.36.3 GR7).
                 if (binder.ResolveClauseOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, runTime, $"data item '{subject}': OCCURS DEPENDING ON",
-                        dependingOperand, binder.Edition.Cursor) is not { } occurrence)
+                        dependingOperand, binder.Edition.Cursor, table: item) is not { } occurrence)
                     continue;
                 spec.DependingOccurrence = occurrence;
             }

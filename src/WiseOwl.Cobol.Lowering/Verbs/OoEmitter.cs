@@ -787,6 +787,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 if (slot) classMembers.Add(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
             }
             foreach (var entry in SuperEntries(slots, self)) classMembers.Add(entry);
+            // the members that evaluate the clause operands' subscripts the half's code named (ClauseSubscriptMembers), once every method is emitted
+            using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
             foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
         }
@@ -1214,6 +1216,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // the method's cached LINAGE readers are its locals, declared before the local functions that capture them (CS0841)
                 int linageReadersAt = activation.Count;
                 U.SeqIo.Registration.EnterMethodLinageReaders();
+                U.ClauseSubscripts.EnterMethod();   // a clause operand's evaluated subscript is a local function of the method
                 // the selection machinery's local functions and __MDispatch, in order
                 activation.AddRange(U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls));
                 if (methodSelects)
@@ -1232,6 +1235,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                         m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
                     : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
                 activation.InsertRange(linageReadersAt, U.SeqIo.Registration.TakeMethodLinageReaders(b));
+                activation.AddRange(U.ClauseSubscripts.TakeMethodFunctions(b));   // after every local they read (CS0841)
                 // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves a call that states no direct return (__RunUse's)
                 activation.Add(b.LocalFunctionDecl(mdispatch,
                     [

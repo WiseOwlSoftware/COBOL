@@ -160,7 +160,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// the group.</summary>
     private Place? CountPlace(OccursSpec odo, DataItem dep, PlaceCursor root)
     {
-        if (odo.DependingOccurrence.Positions.Count > 0 || !OdoModel.IsWithin(dep, root.Item)) return ctx.Refs.Places.ResolveDepending(odo);
+        if (odo.DependingOccurrence.Arity > 0 || !OdoModel.IsWithin(dep, root.Item)) return ctx.Refs.Places.ResolveDepending(odo);
         var chain = new List<DataItem>();
         for (DataItem? n = dep; n is not null && !ReferenceEquals(n, root.Item); n = n.Parent) chain.Add(n);
         chain.Reverse();

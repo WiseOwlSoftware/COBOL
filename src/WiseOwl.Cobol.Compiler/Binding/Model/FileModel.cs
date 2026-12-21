@@ -874,6 +874,22 @@ public sealed class FileModel
     /// procedure is never applicable.</summary>
     public bool CanOpenExtend => ExtendRefusals == ExtendRefusal.None;
 
+    /// <summary>The occurrences this file's own clauses name (<see cref="ClauseOccurrence"/>): FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD
+    /// VARYING DEPENDING ON, each LINAGE operand and PADDING CHARACTER. Every input-output statement on the file identifies those it reads
+    /// (<c>StatementValidation.ScreenEvaluatedClauseOccurrences</c>).</summary>
+    public IEnumerable<ClauseOccurrence> ClauseOccurrences
+    {
+        get
+        {
+            yield return FileStatusOccurrence;
+            yield return RelativeKeyOccurrence;
+            yield return AssignUsingOccurrence;
+            yield return VaryingDependingOccurrence;
+            foreach (var op in Linage?.Operands ?? []) yield return op.Occurrence;
+            if (Padding is { } padding) yield return padding.Occurrence;
+        }
+    }
+
     /// <summary>⛔ THE ONE LIST OF THE DATA ITEMS THIS FILE'S OWN CLAUSES NAME OUTSIDE ITS RECORD AREA:
     /// the ASSIGN … USING item (ISO §2023:12.4.5.3), the FILE STATUS item (§2023:12.4.5.8), the RELATIVE KEY item (§2023:12.4.5.13), the
     /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43), the LINAGE operands' items (§2023:13.18.34), and the items a subscript of
