@@ -6,8 +6,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A SPECIAL-NAMES CLAUSE THAT REFERENCES A NAME ANOTHER CLAUSE DECLARES binds in DEPENDENCY order, never source
-/// order. Every pair here is written BOTH ways round and must compile BOTH ways, so a reference
-/// that is resolved during the source-order walk fails the first time its declaring clause comes second.
+/// order. Every pair here is written BOTH ways round: the format's order compiles, and the reverse order, which
+/// §2023:5.2.1 refuses (COBOL2987, kb/Work PB7482), draws that ONE diagnostic and no failed reference — so a reference
+/// resolved during the source-order walk is caught the first time its declaring clause comes second.
 /// <para>The pair that was broken is the one ISO/IEC 1989:2023 makes a forward reference in every conforming
 /// program: §2023:12.3.7.2 prints alphabet-name-clause BEFORE the LOCALE clause and §2023:5.2.1 requires "the sequence given
 /// in the general format", so <c>ALPHABET … IS LOCALE locale-name-2</c> (§2023:12.3.7.3 SR24 — "Locale-name-2 shall be a
@@ -41,13 +42,14 @@ public sealed class SpecialNamesClauseOrderTests
     // CLASS … IN → ALPHABET (§2023:12.3.7.3 SR17 b1) and SYMBOLIC CHARACTERS … IN → ALPHABET (SR16 e1).
     [InlineData("PB1558CI", "ALPHABET AL IS \"C\" \"B\" \"A\"", "CLASS CL IS 1 THRU 3 IN AL")]
     [InlineData("PB1558SI", "ALPHABET AL IS \"C\" \"B\" \"A\"", "SYMBOLIC CHARACTERS SC IS 1 IN AL")]
-    public void ForwardAndBackwardReferences_BothCompile(string pid, string clauseA, string clauseB)
+    public void ForwardAndBackwardReferences_BothResolve(string pid, string clauseA, string clauseB)
     {
-        foreach (var (suffix, first, second) in new[] { ("A", clauseA, clauseB), ("B", clauseB, clauseA) })
-        {
-            var (ok, errors, _) = EditionHarness.CompileFull(Prog(pid + suffix, first, second), 2023);
-            Assert.True(ok, $"[{pid}{suffix}] must COMPILE with '{first}' before '{second}': {string.Join("\n", errors)}");
-        }
+        var (ok, errors, _) = EditionHarness.CompileFull(Prog(pid + "A", clauseA, clauseB), 2023);
+        Assert.True(ok, $"[{pid}A] must COMPILE with '{clauseA}' before '{clauseB}': {string.Join("\n", errors)}");
+        var (reversedOk, reversedErrors, _) = EditionHarness.CompileFull(Prog(pid + "B", clauseB, clauseA), 2023);
+        Assert.False(reversedOk, $"[{pid}B] '{clauseA}' after '{clauseB}' is out of §2023:12.3.7.2's sequence");
+        string error = Assert.Single(reversedErrors);
+        Assert.Contains("COBOL2987", error, StringComparison.Ordinal);
     }
 
     /// <summary>The negative control: the lookup that now runs after the whole paragraph still REFUSES a name no

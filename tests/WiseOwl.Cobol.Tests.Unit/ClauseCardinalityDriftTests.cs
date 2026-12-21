@@ -194,11 +194,14 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
 
     /// <summary>⛔ THE SPECIAL-NAMES PARAGRAPH IS SCREENED AGAINST ITS EDITION'S FIGURE. Below 2002 the
     /// COBOL-85 figure (§1985:VI.4.5.2) ranks every clause in its printed sequence (§1985:IV.2.1), the switch entries,
-    /// ALPHABET, SYMBOLIC CHARACTERS and CLASS repeatable and CURRENCY SIGN and DECIMAL-POINT once; from 2002 the ISO
-    /// §2023:12.3.7.2 figure counts CRT STATUS, CURSOR, DECIMAL-POINT and ORDER TABLE once and leaves the order open;
-    /// pinned through <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>
+    /// ALPHABET, SYMBOLIC CHARACTERS and CLASS repeatable and CURRENCY SIGN and DECIMAL-POINT once. From 2002 CRT STATUS,
+    /// CURSOR, DECIMAL-POINT and ORDER TABLE are once-only, and each edition's figure fixes its OWN sequence
+    /// (§2002:5.1, §2014:5.2, §2023:5.2.1; kb/Work PB7482): §2002:12.2.6.1 prints the switch entry first and CLASS after
+    /// LOCALE and ORDER TABLE; §2014:12.3.6.1 and §2023:12.3.7.2 print ALPHABET, CLASS, CRT STATUS, CURRENCY SIGN, CURSOR,
+    /// DECIMAL-POINT, dynamic-length-structure, LOCALE, the switch entry, SYMBOLIC CHARACTERS, ORDER TABLE. Pinned through
+    /// <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>
     [Fact]
-    public void TheSpecialNamesRow_ScreensTheCobol85FigureBelow2002()
+    public void TheSpecialNamesRow_ScreensEachEditionsOwnFigure()
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.SpecialNameEntryContext), out var row));
         var cobol85 = row!.At(1985);
@@ -213,11 +216,28 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         Assert.False(cobol85.Repeats(typeof(Core.CurrencySignClauseContext)));
         Assert.False(cobol85.Repeats(typeof(Core.DecimalPointClauseContext)));
         Assert.True(cobol85.Repeats(typeof(Core.ClassDefinitionClauseContext)));
+        Type[] from2014 =
+        [
+            typeof(Core.AlphabetClauseContext), typeof(Core.ClassDefinitionClauseContext),
+            typeof(Core.CrtStatusClauseContext), typeof(Core.CurrencySignClauseContext),
+            typeof(Core.CursorClauseContext), typeof(Core.DecimalPointClauseContext),
+            typeof(Core.DynamicLengthStructureClauseContext), typeof(Core.LocaleClauseContext),
+            typeof(Core.ImplementorSwitchEntryContext), typeof(Core.SymbolicCharactersClauseContext),
+            typeof(Core.OrderTableClauseContext),
+        ];
+        Type[] cobol2002 =
+        [
+            typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
+            typeof(Core.SymbolicCharactersClauseContext), typeof(Core.LocaleClauseContext),
+            typeof(Core.OrderTableClauseContext), typeof(Core.ClassDefinitionClauseContext),
+            typeof(Core.CurrencySignClauseContext), typeof(Core.DecimalPointClauseContext),
+            typeof(Core.CursorClauseContext), typeof(Core.CrtStatusClauseContext),
+        ];
         foreach (int year in new[] { 2002, 2014, 2023 })
         {
             var figure = row.At(year);
-            Assert.Same(row.Figure, figure);
-            Assert.Null(figure.Sequence);   // no fixed sequence from 2002
+            Assert.Equal(year < 2014 ? cobol2002 : from2014, figure.Sequence!);
+            if (year >= 2014) Assert.Same(row.Figure, figure);
             var onceOnly = AlternativesOf(typeof(Core.SpecialNameEntryContext))
                 .Where(t => !figure.Repeatable.Contains(t) && !figure.NotInFigure.Contains(t)).ToHashSet();
             Assert.Equal(
