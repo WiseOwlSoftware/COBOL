@@ -1,5 +1,6 @@
-# build-local.ps1 - the local check before a push: build the solution, run the Unit and Conformance tests, and the two
-# checks CI's merge queue does not run (the document audits and the work register). CI's merge group is the full check.
+# build-local.ps1 - the local check before a push: build the solution, run the three test projects CI runs (Unit,
+# Characterization, Conformance), and the two checks CI's merge queue does not run (the document audits and the work
+# register). CI's merge group is the full check.
 #
 # Usage:  pwsh scripts/build-local.ps1 [-Priority BelowNormal|Idle] [-NoConformance]
 param(
@@ -23,6 +24,7 @@ function Invoke-Step([string]$Name, [scriptblock]$Body) {
 Invoke-Step 'build' { dotnet build WiseOwl.Cobol.sln --nologo -v quiet }
 if ($steps[-1].Ok) {
     Invoke-Step 'unit tests' { & $PY scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Unit --no-build --nologo }
+    Invoke-Step 'characterization tests' { & $PY scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Characterization --no-build --nologo }
     if (-not $NoConformance) {
         Invoke-Step 'conformance tests' { & $PY scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Conformance --no-build --nologo }
     }
