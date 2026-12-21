@@ -68,7 +68,7 @@ compiled:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MANY BRANCHES
 ```
 <!-- /hand:example -->

@@ -80,7 +80,7 @@ whose code is 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 150
 ```
 <!-- /hand:example -->

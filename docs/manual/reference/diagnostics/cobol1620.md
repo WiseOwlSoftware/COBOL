@@ -71,7 +71,7 @@ The corrected program moves the digits into the edited item, which inserts the s
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12/34
 ```
 <!-- /hand:example -->

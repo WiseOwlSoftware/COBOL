@@ -81,7 +81,7 @@ The corrected program declares the part type, then an assembly type made of two 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 100FRAME007WHEEL
 ```
 <!-- /hand:example -->

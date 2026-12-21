@@ -92,7 +92,7 @@ The corrected program renames the second one `HELPER-2` and calls both:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 FIRST HELPER
 SECOND HELPER
 ```

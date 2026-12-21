@@ -124,7 +124,7 @@ The corrected method names `ANIMAL`. The dog's SPEAK runs the animal's first:
        END CLASS DOG.
 ```
 
-```text
+```text title="Output"
 ...
 WOOF
 ```

@@ -98,7 +98,7 @@ back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

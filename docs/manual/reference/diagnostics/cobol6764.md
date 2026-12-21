@@ -108,7 +108,7 @@ counter holds 25 + 15. The program moves the counter to an edited item and displ
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL SO FAR:   40
 ```
 <!-- /hand:example -->

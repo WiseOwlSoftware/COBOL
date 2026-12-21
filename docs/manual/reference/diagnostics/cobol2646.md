@@ -82,7 +82,7 @@ The corrected program has seven dimensions. It sets the first and the last eleme
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AB
 ```
 <!-- /hand:example -->

@@ -67,7 +67,7 @@ The corrected program keeps the two-character code and gives the full name its o
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OH
 OHIO
 ```

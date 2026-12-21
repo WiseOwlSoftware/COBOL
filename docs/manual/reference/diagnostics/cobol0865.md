@@ -114,7 +114,7 @@ back. Reading the deleted record takes the INVALID KEY path:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RECORD 1 IS DELETED
 RECORD 2: BAKER
 ```

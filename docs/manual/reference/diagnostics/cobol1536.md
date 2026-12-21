@@ -77,7 +77,7 @@ level 77 for an item of an elementary type:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00250USD
 USD
 012

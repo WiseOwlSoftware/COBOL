@@ -18,7 +18,7 @@ program sends records to the file and receives them from it.
 
 The general format of the File Section is a sequence of such entries:
 
-<pre style="line-height:1">
+<pre>
 <u>FILE</u> <u>SECTION</u>.
 [ file-description-entry { record-description-entry } … ] …
 [ sort-merge-file-description-entry { record-description-entry } … ] …
@@ -122,7 +122,7 @@ the record the READ statement placed in the record area.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 JONES  OPEN
 BROWN  CLOSED
 ```

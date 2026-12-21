@@ -73,7 +73,7 @@ The corrected program removes the phrase. The value 1.25 is exact in binary floa
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.25
 ```
 <!-- /hand:example -->

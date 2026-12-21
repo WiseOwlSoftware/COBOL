@@ -75,7 +75,7 @@ The corrected program writes one range per row. Elements 1 to 3 of row 1 take 7 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 7 8
 ```
 <!-- /hand:example -->

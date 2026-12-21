@@ -64,7 +64,7 @@ The corrected program writes ON EXCEPTION. The program cannot be found, so the p
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PROGRAM NOT AVAILABLE
 ```
 
@@ -81,7 +81,7 @@ The original program compiles unchanged at `--std 85`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PROGRAM NOT AVAILABLE
 ```
 <!-- /hand:example -->

@@ -115,7 +115,7 @@ the counter to a one-digit item before it displays it, so the output does not de
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AFTER OPEN    1
 AFTER WRITE   2
 AFTER 2 LINES 4

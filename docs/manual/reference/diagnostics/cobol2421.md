@@ -101,7 +101,7 @@ The corrected program writes FINAL first:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -152,7 +152,7 @@ change SHOWN-DATE in the calling program.
        END PROGRAM PDHDEMO.
 ```
 
-```text
+```text title="Output"
 25/12/86
 ```
 <!-- /hand:examples -->

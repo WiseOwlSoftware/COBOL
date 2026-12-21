@@ -67,7 +67,7 @@ The corrected program declares `FRENCH-LOCALE` in its SPECIAL-NAMES paragraph:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

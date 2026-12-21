@@ -74,7 +74,7 @@ The corrected program compares the index data item with the index-name it was se
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 ```
 <!-- /hand:example -->

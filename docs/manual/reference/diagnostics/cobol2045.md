@@ -117,7 +117,7 @@ The corrected program sums `SALE-AMOUNT`. The name `TOTAL-SALES` on the SUM entr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL:  150
 ```
 <!-- /hand:example -->

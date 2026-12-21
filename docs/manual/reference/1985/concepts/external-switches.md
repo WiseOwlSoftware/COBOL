@@ -93,7 +93,7 @@ switch's initial status, which the implementor defines.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SWITCH IS ON
 SWITCH IS OFF
 ```

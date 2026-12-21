@@ -77,7 +77,7 @@ The corrected program names the computer with a word that is not an implementor-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 
@@ -95,7 +95,7 @@ The original program compiles unchanged at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

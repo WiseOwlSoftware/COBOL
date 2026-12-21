@@ -62,7 +62,7 @@ The corrected program declares `FIRST-NAME` as a constant, so the concatenation 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO JOHN
 ```
 <!-- /hand:example -->

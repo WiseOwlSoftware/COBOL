@@ -27,7 +27,7 @@ boxes the end-program-header, which is level 2 of that module.
 
 ### Section IV ([§1985:IV.5.3.1](../../../../standard/1985/section-iv/#iv-5-3-1))
 
-<pre style="line-height:1">
+<pre>
 identification-division
 [ environment-division ]
 [ data-division ]
@@ -37,7 +37,7 @@ identification-division
 
 ### Nucleus module ([§1985:VI.2.3.1](../../../../standard/1985/section-vi-2/#vi-2-3-1))
 
-<pre style="line-height:1">
+<pre>
 identification-division
   [ environment-division ]
   [ data-division ]
@@ -120,7 +120,7 @@ The program has all four divisions, in the order the general format requires
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FOUR DIVISIONS
 ```
 <!-- /hand:examples -->

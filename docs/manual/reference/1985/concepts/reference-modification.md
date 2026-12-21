@@ -24,7 +24,7 @@ characters.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╭ data-name-1                                    ╮
 ┤                                                ├ (leftmost-character-position:[length])
 ╰ <u>FUNCTION</u> function-name-1 [({argument-1} …   )] ╯
@@ -172,7 +172,7 @@ the whole item right-justifies it.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CDEF
 HIJ
 CD

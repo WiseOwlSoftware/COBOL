@@ -113,7 +113,7 @@ it does the work, and the program activates it:
        END FUNCTION DOUBLE-IT.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

@@ -81,7 +81,7 @@ is selected:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SMALL ORDER
 ```
 <!-- /hand:example -->

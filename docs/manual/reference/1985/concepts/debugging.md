@@ -115,7 +115,7 @@ correct if that line is a comment ([§1985:VI.7.3 p2](../../../../standard/1985/
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE: TOTAL IS 042
 DONE
 ```
@@ -139,7 +139,7 @@ Without the clause, the debugging line is a comment line and only the second DIS
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:examples -->

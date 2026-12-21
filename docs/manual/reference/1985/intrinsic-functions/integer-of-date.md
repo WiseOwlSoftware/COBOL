@@ -20,7 +20,7 @@ later date. The integer date form counts days: day 1 is January 1, 1601, the day
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>INTEGER-OF-DATE</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -87,7 +87,7 @@ The leap year 2000 holds 366 days, so the difference between December 31, 2000 a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
      1
 146097
    365

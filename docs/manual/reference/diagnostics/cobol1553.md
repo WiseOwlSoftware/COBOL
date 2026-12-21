@@ -88,7 +88,7 @@ displays it in the three digits of its picture:
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

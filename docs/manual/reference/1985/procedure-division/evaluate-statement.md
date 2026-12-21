@@ -20,7 +20,7 @@ statements, and the ALSO phrase lets it test several subjects at once, like a de
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔            ╭identifier-1╮ ┌      ╭identifier-2╮ ┐                                             ╗
 ║            │literal-1   │ │      │literal-2   │ │                                             ║
 ║<u>EVALUATE</u>    ┤expression-1├ │ <u>ALSO</u> ┤expression-2├ │  …                                          ║
@@ -207,7 +207,7 @@ WHEN phrase and takes WHEN OTHER.
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 095 A
 095 B
 075 B

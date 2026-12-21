@@ -76,7 +76,7 @@ The corrected program qualifies the name by its section:
            DISPLAY "MONTHLY".
 ```
 
-```text
+```text title="Output"
 MONTHLY
 ```
 <!-- /hand:example -->

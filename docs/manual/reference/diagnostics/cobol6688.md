@@ -75,7 +75,7 @@ The corrected program writes the literal within the program-text area, and moves
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 123
 ```
 <!-- /hand:example -->

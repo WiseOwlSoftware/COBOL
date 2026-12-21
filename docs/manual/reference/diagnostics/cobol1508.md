@@ -110,7 +110,7 @@ The corrected group names the functions `DOUBLE-IT` and `TRIPLE-IT`, and the pro
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 0042
 0063
 ```

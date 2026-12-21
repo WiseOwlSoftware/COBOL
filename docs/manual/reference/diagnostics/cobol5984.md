@@ -70,7 +70,7 @@ characters as written:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 012.50
 ```
 <!-- /hand:example -->

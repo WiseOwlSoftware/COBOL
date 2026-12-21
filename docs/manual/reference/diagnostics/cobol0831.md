@@ -76,7 +76,7 @@ and keeps 7:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 07
 ```
 
@@ -99,7 +99,7 @@ At COBOL-85 a MOVE restores the item that has an initial value, so the program d
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 07
 ```
 <!-- /hand:example -->

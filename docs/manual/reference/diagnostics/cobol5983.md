@@ -67,7 +67,7 @@ The corrected program lists the three values. `FLAGS` holds `B"10"`, one of them
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A FLAG IS SET
 ```
 <!-- /hand:example -->

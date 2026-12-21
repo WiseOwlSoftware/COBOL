@@ -68,7 +68,7 @@ The corrected program drops the SIGN clause and keeps the `+` position. The item
            DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
 ```
 
-```text
+```text title="Output"
 12
 ```
 <!-- /hand:example -->

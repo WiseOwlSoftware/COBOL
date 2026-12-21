@@ -99,7 +99,7 @@ declarative does not run:
        END PROGRAM USEOBJOK.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

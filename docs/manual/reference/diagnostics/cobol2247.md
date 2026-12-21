@@ -102,7 +102,7 @@ The corrected report writes TYPE only in the level 01 entry, and the program gen
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

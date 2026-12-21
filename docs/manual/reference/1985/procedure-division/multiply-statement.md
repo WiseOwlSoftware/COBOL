@@ -24,7 +24,7 @@ result does not fit its receiving item.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
          ╭ identifier-1 ╮
 <u>MULTIPLY</u> ┤              ├ <u>BY</u> { identifier-2 [ <u>ROUNDED</u> ] } …
          ╰ literal-1    ╯
@@ -36,7 +36,7 @@ result does not fit its receiving item.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
          ╭ identifier-1 ╮    ╭ identifier-2 ╮
 <u>MULTIPLY</u> ┤              ├ <u>BY</u> ┤              ├
          ╰ literal-1    ╯    ╰ literal-2    ╯
@@ -124,7 +124,7 @@ leaves COST unchanged ([§1985:VI.6.20.4 GR2](../../../../standard/1985/section-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 Q1=015 Q2=011
 TOTAL= 11.25
 ```

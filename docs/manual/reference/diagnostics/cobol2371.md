@@ -91,7 +91,7 @@ The corrected program opens the file OUTPUT and produces the report:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

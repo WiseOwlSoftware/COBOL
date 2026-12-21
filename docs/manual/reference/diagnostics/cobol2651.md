@@ -72,7 +72,7 @@ is then false, so the compiler keeps the `>>ELSE` branch:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE NOT DEFINED
 ```
 <!-- /hand:example -->

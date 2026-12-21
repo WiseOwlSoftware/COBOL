@@ -83,7 +83,7 @@ sets EC-MCS-NO-SERVER, is unsuccessful, and runs its ON EXCEPTION phrase
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SEND FAILED
 ```
 <!-- /hand:example -->

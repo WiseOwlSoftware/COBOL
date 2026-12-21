@@ -21,7 +21,7 @@ position in two programs.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ORD</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -101,7 +101,7 @@ displays only the comparison.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 2
 3

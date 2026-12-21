@@ -79,7 +79,7 @@ The corrected program writes the condition-name in the type declaration and qual
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ORDER IS OPEN
 ```
 <!-- /hand:example -->

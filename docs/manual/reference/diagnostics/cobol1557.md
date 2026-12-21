@@ -80,7 +80,7 @@ has its own `PART-NAME`, which the program qualifies by the copy's name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOLT
 NUTS
 ```

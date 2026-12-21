@@ -63,7 +63,7 @@ The corrected program compares at level 1, and then at the highest level of the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 <
 >
 ```

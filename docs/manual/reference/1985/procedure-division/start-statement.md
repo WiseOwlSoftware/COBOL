@@ -24,7 +24,7 @@ Checked against the printed pages (page VIII-33, Relative I-O module, and page I
 modules print the same general format. The standard prints the whole START statement in a box: it is a specification
 of the high level of the Relative I-O and Indexed I-O modules ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
-<pre style="line-height:1">
+<pre>
                   ┌     ╭ IS <u>EQUAL</u> TO                 ╮             ┐
                   │     │ IS =                        │             │
                   │     │ IS <u>GREATER</u> THAN             │             │
@@ -206,7 +206,7 @@ not exist, '23' ([§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 B200 BAKER
 B210 BROWN
 NO REGION D OR LATER, STATUS 23

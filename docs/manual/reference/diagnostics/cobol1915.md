@@ -95,7 +95,7 @@ The corrected program releases two literals with characters. The SORT orders the
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 APPLE
 PEAR
 ```

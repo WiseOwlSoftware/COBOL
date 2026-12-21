@@ -86,7 +86,7 @@ objects. `ITEM-COUNT` is 3:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NOT EMPTY
 FEW
 ```

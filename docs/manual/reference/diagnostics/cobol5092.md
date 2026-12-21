@@ -109,7 +109,7 @@ detail line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

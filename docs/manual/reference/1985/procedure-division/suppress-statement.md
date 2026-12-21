@@ -21,7 +21,7 @@ example a total line for a group with a single entry.
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
 <u>SUPPRESS</u> PRINTING
 </pre>
 <!-- /hand:syntax -->
@@ -148,7 +148,7 @@ out ([§1985:XIII.4.6.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-6-4-
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 REGION N
   100
   250

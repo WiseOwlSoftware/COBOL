@@ -66,7 +66,7 @@ The corrected program keeps the directive and writes the reserved word REPLACE. 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

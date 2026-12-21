@@ -55,7 +55,7 @@ The corrected program writes the comment indicator and its comment on one line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

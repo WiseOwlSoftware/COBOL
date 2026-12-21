@@ -80,7 +80,7 @@ character set, the asterisk:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 *1F*
 ```
 <!-- /hand:example -->

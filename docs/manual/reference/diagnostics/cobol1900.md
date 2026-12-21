@@ -135,7 +135,7 @@ The corrected program writes ASSIGN alone. The SORT orders the two names by thei
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 APPLE
 PEAR
 ```

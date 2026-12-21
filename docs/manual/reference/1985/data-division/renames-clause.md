@@ -21,13 +21,13 @@ The RENAMES clause is an element of level 2 of the Nucleus module.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔                                    ┌ ╭ <u>THROUGH</u> ╮             ┐   ╗
 ║ 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ . ║
 ╚                                    └ ╰ <u>THRU</u>    ╯             ┘   ╝
 </pre>
 
-║NOTE: Level-number 66 and data-name-1 are shown in the above format to improve clarity. Level-number and data-name-1 are not part of the RENAMES clause.║
+High level: NOTE: Level-number 66 and data-name-1 are shown in the above format to improve clarity. Level-number and data-name-1 are not part of the RENAMES clause.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -115,7 +115,7 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [AUSTINTX]
 78702
 ```

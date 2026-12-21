@@ -76,7 +76,7 @@ The corrected program declares the condition-name `FINISHED` for the value "Y" a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FINISHED
 ```
 <!-- /hand:example -->

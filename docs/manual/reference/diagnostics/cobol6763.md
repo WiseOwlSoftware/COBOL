@@ -116,7 +116,7 @@ counter just before the footing is presented, when it holds 125 + 250:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL 375
 ```
 <!-- /hand:example -->

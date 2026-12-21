@@ -68,7 +68,7 @@ The corrected program drops the redefinition and works with the pointer through 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NULL POINTER
 ```
 <!-- /hand:example -->

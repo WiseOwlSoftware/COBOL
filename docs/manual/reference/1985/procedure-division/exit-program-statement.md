@@ -22,7 +22,7 @@ execution goes on with the next statement. Use [STOP RUN](../stop-statement/) to
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>EXIT</u> <u>PROGRAM</u>
 </pre>
 <!-- /hand:syntax -->
@@ -134,7 +134,7 @@ TIMES-CALLED at zero again ([§1985:X.5.4.4 GR3](../../../../standard/1985/secti
        END PROGRAM EXITDEMO.
 ```
 
-```text
+```text title="Output"
 MAIN CONTINUES
 TALLY 1
 TALLY 1

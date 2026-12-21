@@ -22,7 +22,7 @@ It makes the flow of control depend on statements a reader cannot see at the GO 
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>ALTER</u> { procedure-name-1 <u>TO</u> [ <u>PROCEED</u> <u>TO</u> ] procedure-name-2 } ║ … ║
 </pre>
 
@@ -105,7 +105,7 @@ SECOND-PATH. The compiler reports warning COBOL0903 for the ALTER statement, and
            EXIT.
 ```
 
-```text
+```text title="Output"
 FIRST PATH
 SECOND PATH
 ```

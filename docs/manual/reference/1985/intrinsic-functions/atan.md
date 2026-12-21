@@ -19,7 +19,7 @@ the result lies strictly between -pi/2 and +pi/2. The [TAN function](../tan/) is
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ATAN</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -76,7 +76,7 @@ The arctangent of 1 is pi/4, 0.78539816…, and the arctangent of -1 is -pi/4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  0.7854
 -0.7854
 ```

@@ -95,7 +95,7 @@ value to `SAVED-ROW` ([§2002:13.16.17.3 GR3](../../../standard/2002/clause-13-1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 001
 ```
 
@@ -117,7 +117,7 @@ moves it to `SAVED-QTY` ([§2002:13.16.17.3 GR2](../../../standard/2002/clause-1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

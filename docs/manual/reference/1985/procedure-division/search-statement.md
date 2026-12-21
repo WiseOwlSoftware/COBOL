@@ -20,9 +20,9 @@ the table. AT END says what to do when no element satisfies the condition.
 ## Syntax
 
 <!-- hand:syntax -->
-║<u>Format 1</u>:║
+<u>Format 1</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔<u>SEARCH</u> identifier-1 ┌<u>VARYING</u> ╭identifier-2╮┐        ╗
 ║                    │        ┤            ├│        ║
 ║                    └        ╰index-name-1╯┘        ║
@@ -36,9 +36,9 @@ the table. AT END says what to do when no element satisfies the condition.
 ╚    [<u>END-SEARCH</u>]                                    ╝
 </pre>
 
-║<u>Format 2</u>:║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔<u>SEARCH</u> <u>ALL</u> identifier-1  [AT <u>END</u> imperative-statement-1]                ╗
 ║                                                                        ║
 ║          ╭data-name-1 ╭IS <u>EQUAL</u> TO╮ ╭identifier-3           ╮╮         ║
@@ -252,7 +252,7 @@ finds the element whose key is 30 in a table in ascending key order
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BLU AT 3
 RED NOT FOUND FROM 4
 30 IS CC

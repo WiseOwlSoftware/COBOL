@@ -85,7 +85,7 @@ The corrected program moves between two groups. MOVE CORRESPONDING copies each i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTON    ADAMS
 ```
 <!-- /hand:example -->

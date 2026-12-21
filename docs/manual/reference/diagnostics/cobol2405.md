@@ -87,7 +87,7 @@ is edited as the picture says:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [   ]
 [  7]
 ```

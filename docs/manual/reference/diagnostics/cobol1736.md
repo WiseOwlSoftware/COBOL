@@ -117,7 +117,7 @@ In the corrected program both items are `PIC 9(4)`. The called program returns 2
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 0250
 ```
 <!-- /hand:example -->

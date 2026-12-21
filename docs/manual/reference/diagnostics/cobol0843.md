@@ -152,7 +152,7 @@ and reads it back:
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 00250
 ```
 <!-- /hand:example -->

@@ -73,7 +73,7 @@ The corrected program names the target of the GO TO:
            EXIT.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

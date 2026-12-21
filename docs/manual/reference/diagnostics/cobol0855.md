@@ -73,7 +73,7 @@ The corrected program redefines the text as a fixed table of six characters. The
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 C
 ```
 <!-- /hand:example -->

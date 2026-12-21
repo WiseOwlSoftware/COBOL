@@ -135,7 +135,7 @@ printed line back and displays it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NORTH SOUTH
 ```
 <!-- /hand:example -->

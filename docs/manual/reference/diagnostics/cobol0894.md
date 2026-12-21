@@ -72,7 +72,7 @@ literal, and the period is the insertion character:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.234,50
 ```
 <!-- /hand:example -->

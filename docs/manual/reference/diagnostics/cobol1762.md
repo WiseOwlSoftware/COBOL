@@ -90,7 +90,7 @@ its sign and four digits:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 +0012
 ```
 <!-- /hand:example -->

@@ -25,7 +25,7 @@ special input-output techniques.
 <!-- hand:syntax -->
 Checked against the printed page (page IV-32).
 
-<pre style="line-height:1">
+<pre>
  <u>ENVIRONMENT</u> <u>DIVISION</u>.
 
 [<u>CONFIGURATION</u> <u>SECTION</u>.
@@ -145,7 +145,7 @@ writes one record and reads it back.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN AND READ
  12,50
 ```

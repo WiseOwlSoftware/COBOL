@@ -113,7 +113,7 @@ so the receiver becomes NULL:
        END PROGRAM PTRSIG.
 ```
 
-```text
+```text title="Output"
 NO FUNCTION
 ```
 <!-- /hand:example -->

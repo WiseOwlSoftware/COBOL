@@ -81,7 +81,7 @@ handles it and resumes after the RAISE statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIVISOR IS ZERO
 CONTINUED
 DONE

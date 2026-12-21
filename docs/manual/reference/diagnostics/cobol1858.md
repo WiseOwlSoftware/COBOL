@@ -89,7 +89,7 @@ The corrected program uses sequential access. It writes one record and reads it 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WIDGET
 ```
 <!-- /hand:example -->

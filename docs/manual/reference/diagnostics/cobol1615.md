@@ -128,7 +128,7 @@ ascending order of the key:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 BAKER
 DAVIS

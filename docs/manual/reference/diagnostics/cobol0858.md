@@ -62,7 +62,7 @@ The corrected program lists a level-3 EC-USER exception-name:
            GOBACK.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

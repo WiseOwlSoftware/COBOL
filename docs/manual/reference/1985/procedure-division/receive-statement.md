@@ -20,7 +20,7 @@ waiting.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                   ╭   <u>MESSAGE</u>   ╮
 <u>RECEIVE</u> cd-name-1 ┤             ├ <u>INTO</u> identifier-1
                   ╰ ║ <u>SEGMENT</u> ║ ╯
@@ -184,7 +184,7 @@ so control passes to the NO DATA phrase ([§1985:XIV.3.5.4 GR5](../../../../stan
                WITH DATA DISPLAY PART " " IN-LENGTH " " IN-END.
 ```
 
-```text
+```text title="Output"
 ABCD 0004 0
 EFGH 0004 0
 IJ.. 0002 2

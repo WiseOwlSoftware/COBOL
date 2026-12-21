@@ -74,7 +74,7 @@ The corrected program writes two numeric ranges. `SCORE` is 85, inside the secon
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASS
 ```
 <!-- /hand:example -->

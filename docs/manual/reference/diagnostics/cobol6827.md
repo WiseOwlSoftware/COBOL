@@ -100,7 +100,7 @@ The corrected program reads into a Working-Storage item, which receives a copy o
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ```
 <!-- /hand:example -->

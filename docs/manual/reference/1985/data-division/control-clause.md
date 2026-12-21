@@ -22,7 +22,7 @@ FINAL for totals and headings that cover the whole report.
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
 ╭ <u>CONTROL</u> IS   ╮ ╭ { data-name-1 } …       ╮
 ┤              ├ ┤                         ├
 ╰ <u>CONTROLS</u> ARE ╯ ╰ <u>FINAL</u> [ data-name-1 ] … ╯
@@ -160,7 +160,7 @@ controls, N and B ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-x
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 REGION N
   STORE A
     SALE

@@ -70,7 +70,7 @@ The corrected program subscripts the element:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

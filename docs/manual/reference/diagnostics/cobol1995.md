@@ -113,7 +113,7 @@ type as the receiving item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0042 ADAMS
 ```
 <!-- /hand:example -->

@@ -111,7 +111,7 @@ through its set method and reads it back through its get method:
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 00250
 ```
 <!-- /hand:example -->

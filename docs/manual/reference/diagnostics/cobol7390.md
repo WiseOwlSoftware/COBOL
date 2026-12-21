@@ -78,7 +78,7 @@ The corrected program keeps the NUMVAL call, which reads the text as 1234.50, an
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234.50
 ```
 <!-- /hand:example -->

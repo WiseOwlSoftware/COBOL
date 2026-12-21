@@ -10841,8 +10841,7 @@ public static class DiagnosticCatalog
         + "data-name-n (§2002:5.1.3 \"including qualification and subscription if needed\"), and the clause then identifies one "
         + "data item whose location is fixed when the program is compiled — a record key's location shall be the same as when the "
         + "file was created (§2002:12.3.4.12.3 GR3), a control's prior control has the same data description as its data item "
-        + "(§2002:13.16.15.3 GR3). Write each subscript as an integer literal. This is an implementor choice, recorded in "
-        + "docs/conformance/3/D-CLAUSE-SUBSCRIPT.md.",
+        + "(§2002:13.16.15.3 GR3). Write each subscript as an integer literal. This is an implementor choice.",
         "ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:13.16.15.3 GR3",
         No1985Rule: "COBOL-85 admits no subscript on a clause's data-name-n at all (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.");
 
@@ -11004,7 +11003,7 @@ public static class DiagnosticCatalog
         "COBOL7363", "validate-operand-unbuilt", DiagnosticSeverity.Error,
         "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences "
         + "cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility "
-        + "is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is "
+        + "is built in stages: validating only the part of the operand that is "
         + "built would report as valid a record the standard calls invalid, so the statement is refused.",
         "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
         No1985Rule: No1985Validate);

@@ -69,7 +69,7 @@ The corrected program writes the key word ZERO. The zero value shows as spaces:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [   ]
 ```
 <!-- /hand:example -->

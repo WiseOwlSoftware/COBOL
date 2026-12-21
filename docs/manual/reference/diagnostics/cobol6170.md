@@ -96,7 +96,7 @@ the CD area, and control passes on as if data had been made available
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 20
 ```
 <!-- /hand:example -->

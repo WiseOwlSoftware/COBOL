@@ -87,7 +87,7 @@ The corrected program compares the item for equality with a boolean literal. The
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FLAGS SET
 ```
 <!-- /hand:example -->

@@ -99,7 +99,7 @@ back as the same 8 bits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 01000001
 ```
 <!-- /hand:example -->

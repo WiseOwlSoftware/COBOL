@@ -70,7 +70,7 @@ The same program compiles at `--std 2002` and displays the 19 digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234567890123456789
 ```
 
@@ -89,7 +89,7 @@ At COBOL-85 the item and the literal stay within 18 digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 123456789012345678
 ```
 <!-- /hand:example -->

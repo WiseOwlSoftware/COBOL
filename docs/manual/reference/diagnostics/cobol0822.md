@@ -152,7 +152,7 @@ balance is 200:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 BALANCE 00200
 ```
 <!-- /hand:example -->

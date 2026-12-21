@@ -71,7 +71,7 @@ The corrected program gives the second character its own name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 *+
 ```
 <!-- /hand:example -->

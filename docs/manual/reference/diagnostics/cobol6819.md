@@ -69,7 +69,7 @@ The corrected program leaves the segment-number out:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SEGMENT
 ```
 <!-- /hand:example -->

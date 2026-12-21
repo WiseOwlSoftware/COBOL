@@ -21,7 +21,7 @@ records in its order unless the program chooses an alternate key. Every indexed 
 <!-- hand:syntax -->
 Checked against the printed page (page IX-14).
 
-<pre style="line-height:1">
+<pre>
 <u>RECORD</u> KEY IS data-name-1
 </pre>
 <!-- /hand:syntax -->
@@ -150,7 +150,7 @@ order ([§1985:IX.2.4.4 GR2](../../../../standard/1985/section-ix/#ix-2-4-4-gr2)
                    DISPLAY "DUPLICATE " PART-NO ": " PART-STATUS.
 ```
 
-```text
+```text title="Output"
 DUPLICATE P200: 22
 P100 NUT
 P200 WASHER

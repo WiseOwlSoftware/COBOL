@@ -25,7 +25,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 
 ### Sequential I-O module ([§1985:VII.2.10.2](../../../../standard/1985/section-vii/#vii-2-10-2))
 
-<pre style="line-height:1">
+<pre>
 <u>I-O-CONTROL</u>.
 
 ┌ ┌                                           ╭ ╭ [ <u>END</u> OF ] ╭ <u>REEL</u> ╮ ╮                ╮ ┐
@@ -42,7 +42,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 
 ### Relative I-O module ([§1985:VIII.2.6.2](../../../../standard/1985/section-viii/#viii-2-6-2))
 
-<pre style="line-height:1">
+<pre>
 <u>I-O-CONTROL</u>.
 
 ┌ ┌          ╭ file-name-1        ╮       ╭ integer-1 <u>RECORDS</u> OF file-name-2 ╮ ┐
@@ -54,7 +54,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 
 ### Indexed I-O module ([§1985:IX.2.8.2](../../../../standard/1985/section-ix/#ix-2-8-2))
 
-<pre style="line-height:1">
+<pre>
 <u>I-O-CONTROL</u>.
 
 ┌ ┌          ╭ file-name-1        ╮       ╭ integer-1 <u>RECORDS</u> OF file-name-2 ╮ ┐
@@ -66,7 +66,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 
 ### Sort-Merge module ([§1985:XI.2.4.2](../../../../standard/1985/section-xi/#xi-2-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>I-O-CONTROL</u>.
 
 ┌ ┌      ╭ <u>RECORD</u>     ╮                                        ┐     ┐
@@ -78,7 +78,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 
 ### Report Writer module ([§1985:XIII.2.4.2](../../../../standard/1985/section-xiii/#xiii-2-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>I-O-CONTROL</u>.
 [ [ <u>SAME</u> AREA FOR file-name-1 { file-name-2 } … ] …
 [ <u>MULTIPLE</u> <u>FILE</u> TAPE CONTAINS { file-name-3 [ <u>POSITION</u> integer-1 ] } … ] … . ]
@@ -206,7 +206,7 @@ once ([§1985:VII.2.13.4 GR1](../../../../standard/1985/section-vii/#vii-2-13-4-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST FILE
 SECOND FILE
 ```
