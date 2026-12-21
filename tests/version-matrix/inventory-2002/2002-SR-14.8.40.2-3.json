@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.40.2-3",
+ "rule-digest": "3509352ffb92",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal1-nonnumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal2-nonnumeric",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.44.3-3"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "SR-14.9.44.3-3": "3509352ffb92"
+  }
+ }
+}

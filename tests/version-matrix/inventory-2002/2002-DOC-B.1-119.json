@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-119",
+ "rule-digest": "ad35d810a09b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-119; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "Own verdict from the read lineage-reads-2002/u-34.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-151, witnessed at 2002 by the cases test-ref names. The read: Identical; the determination's line-sequential arm is 2023-only. Witness runs at 2002. Cited: §2002:B.1; §2002:12.3.4.11.3 GR5."
+}

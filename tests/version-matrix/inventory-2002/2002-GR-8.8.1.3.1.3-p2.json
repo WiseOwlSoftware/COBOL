@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.1.3-p2",
+ "rule-digest": "999e5789e4df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#SidiAtTransfer; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidiRounded",
+ "test-ref": "conformance:cases/8.8.1.3.1@2002-Standard-intermediate-data-item/2002-GR-8_8_1_3_1_3-p2",
+ "notes": "§2002:8.8.1.3.1.3 p2: with ROUNDED on the resultant 'the number of digits to which rounding occurs is as specified in 14.6.3, ROUNDED phrase', i.e. the resultant's places, increasing the absolute value when the first excess digit is >= 5 (§2002:14.6.3 p1). The citing case (MATCH): 2 / 8 ROUNDED into 9V9 = 0.3 (without ROUNDED 0.2), -5 / 2 ROUNDED into S9 = -3, 2 / 3 ROUNDED into 9V99 = 0.67. It does not separate one rounding from a 31-digit rounding followed by ROUNDED; draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s01/2002-GR-8.8.1.3.1.3-p2.cob does (0.25 - T / 2 = .24999999999999999999999999999995: ROUNDED into 9V9 gives 0.2, not the double-rounded 0.3; without ROUNDED into 9V99 gives 0.25 by GR3), MATCH; worth placing beside the case."
+}

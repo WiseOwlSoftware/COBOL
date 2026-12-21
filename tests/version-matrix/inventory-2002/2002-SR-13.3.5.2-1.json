@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-13.3.5.2-1",
+ "rule-digest": "0cda1e9f25c3",
+ "test-ref": "conformance:cases/13.4.5-File-description/w73b-pb1237-fd-sd-without-select",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-13.4.6.3-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-04.json",
+  "digests": {
+   "SR-13.4.6.3-1": "0cda1e9f25c3"
+  }
+ }
+}

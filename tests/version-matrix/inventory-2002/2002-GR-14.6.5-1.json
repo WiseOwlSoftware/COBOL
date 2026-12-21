@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.6.5-1",
+ "rule-digest": "b59e3515ee91",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb966_move_corresponding_through_alias; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.7.6-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-07.json",
+  "digests": {
+   "GR-14.7.6-1": "b59e3515ee91"
+  }
+ }
+}

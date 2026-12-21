@@ -1,0 +1,27 @@
+{
+ "rule-id": "2002-SR-11.8.5.2-1",
+ "rule-digest": "8c11562ca953",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/SR-11_9_7_3-1",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-11.9.7.3-1"
+  ],
+  "bridge": true,
+  "answers": {
+   "definition-changed": {
+    "flag": "class | of a data item; interface | of an object; program prototype definition",
+    "answer": "§2002:4 (4.34) defines class of a data item by PICTURE/USAGE, a predefined identifier or an intrinsic function, as 2023 3.33 does in its note; this rule's 'class' is the object-oriented class (4.33/4.36), not a data class, so the difference reaches nothing the rule governs. The rule's 'interface definition' is the language construct (§2002:4 4.111). §2002:4 (4.153) program prototype definition says 'a particular subprogram' where 2023 3.148 says 'called program': the same definitions; the list of definitions the rule permits is word for word the same."
+   },
+   "definition-dropped": {
+    "flag": "class definition | in object orientation (newer: undefined)",
+    "answer": "§2002:4 (4.36) 'A compilation unit that defines a class of objects' is word for word 2023 3.35 (the screen's 'newer: undefined' is a miss: 2023 still defines it), so the class definitions the rule reaches are the same."
+   }
+  },
+  "source": "lineage-reads-2002/q-07.json",
+  "digests": {
+   "SR-11.9.7.3-1": "8c11562ca953"
+  }
+ }
+}

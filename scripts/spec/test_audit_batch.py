@@ -382,6 +382,18 @@ def main() -> int:
             "a read")
         check("a decision's answers travel from the adjudication into the change record the writer writes",
               carried[0]["next"].get("answers") == {"deferral": said})
+        decided = {"2002-GR-1.1.3-1": {"change": A.change_of(
+            {"verdict": "KEPT", "rules_2023": ["GR-1.1.3-1"], "reason": "", "answers": {"deferral": said}})}}
+        ed02 = inventory_schema.edition(2002)
+        check("change-batch leaves a row the store already decided: an own verdict outranks the read's KEPT, and a "
+              "stored change record of the same kind into the same targets is recorded already; a stored record "
+              "into other targets, or no record, is written (kb/Work PB5675)",
+              A.change_records(ed02, decided, "a read", {"2002-GR-1.1.3-1": {"verdict": "CONFORMS"}}) == []
+              and A.change_records(ed02, decided, "a read", {"2002-GR-1.1.3-1": {"next": {
+                  "kind": "KEPT", "to": ["GR-1.1.3-1"], "source": "a read"}}}) == []
+              and len(A.change_records(ed02, decided, "a read", {"2002-GR-1.1.3-1": {"next": {
+                  "kind": "KEPT", "to": ["GR-9.9.9-1"], "source": "a read"}}})) == 1
+              and len(A.change_records(ed02, decided, "a read", {})) == 1)
 
         # THE IMPORT: a fleet's read and refute files become the tracked read records and a run whose
         # map and verify passes are the reads'; change-batch writes what may be KEPT and refuses each other record ALONE.
@@ -566,7 +578,8 @@ def main() -> int:
         A.witnesses_of = lambda newer: planted_w
         try:
             batch = root / "from-reads.json"
-            code, out = run(["change-batch", "--edition", "2002", "--state", str(imported), "--out", str(batch)], fake)
+            code, out = run(["change-batch", "--edition", "2002", "--state", str(imported), "--out", str(batch),
+                             "--repo", str(root / "no-store")], fake)  # planted pairs the real store may hold
         finally:
             A.witnesses_of = real_witnesses
         written = {r["rule-id"]: r for r in json.loads(batch.read_text(encoding="utf-8"))["records"]}

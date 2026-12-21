@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.2.1-p1",
+ "rule-digest": "750eb4d7c538",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
+ "notes": "Own verdict from the read lineage-reads-2002/x-21.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-8.8.4.10.2, witnessed at 2002 by the cases test-ref names. The read: The 1985 paragraph restated (its 'Thus ... if and only if' sentence becomes the NOTE); the 2023 paragraph is word for word, uncatalogued; pointer FMT-8.8.4.10.2. Cited: §2002:8.8.4.2.1 p1."
+}

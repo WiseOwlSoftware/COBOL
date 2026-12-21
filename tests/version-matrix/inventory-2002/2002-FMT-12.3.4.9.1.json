@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-12.3.4.9.1",
+ "rule-digest": "10c8b0e8c1bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/2002-FMT-12_3_4_9_1",
+ "notes": "§2002:12.3.4.9.1. No 2002-accepted case writes the bare forms. organizationClause takes the optional words and MapOrganization maps each. MATCH at --std 2002."
+}

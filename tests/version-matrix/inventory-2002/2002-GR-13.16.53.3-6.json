@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-13.16.53.3-6",
+ "rule-digest": "995ba4f93651",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_sign_position",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-13.18.55.4-7"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-06.json",
+  "digests": {
+   "GR-13.18.55.4-7": "995ba4f93651"
+  }
+ }
+}

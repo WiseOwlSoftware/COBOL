@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.13-p1",
+ "rule-digest": "f43e35ebcf5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Weight; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/12.3.7-SPECIAL-NAMES/ca26_char_unicode_pcs",
+ "notes": "Own verdict from the read lineage-reads-2002/x-50.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer RV-15.15.4-1, witnessed at 2002 by the cases test-ref names. The read: The 2002 paragraph is the 1985 description 1989-GR-A.2.9.1-p1 less its last sentence (the type, which 2002 puts in its own paragraph). 2002 writes 'alphanumeric program collating sequence' where 1989 writes 'program collating sequence': 2002 has a second, national, collating sequence and the word names the one 1985 had. The value it describes is stated by the 2023 rule(s) RV-15.15.4-1 (CONFORMS) and by the 1985 counterparts, and the probe shows it at --std 2002. Cited: §2002:15.13 p1."
+}

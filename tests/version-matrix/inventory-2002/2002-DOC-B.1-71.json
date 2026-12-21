@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-71",
+ "rule-digest": "8feb69872c26",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-71; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Display; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#SenderContext",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family",
+ "notes": "Own verdict from the read lineage-reads-2002/u-39.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-92, witnessed at 2002 by the cases test-ref names. The read: Native arm only (the standard arm is outside this item; PB5575 governs it). Three of the row's four witnesses run at 2002 and cover the native determination. Cited: §2002:B.1; §2002:15.3.1."
+}

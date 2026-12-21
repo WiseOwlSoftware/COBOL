@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-32",
+ "rule-digest": "994a8b148389",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-32; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
+ "notes": "Own verdict from the read lineage-reads-2002/u-38.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-36, witnessed at 2002 by the cases test-ref names. The read: Identical item and identical 8.1.1 sentence; determination is 'every edition from 2002'; witnesses pass at 2002. Cited: §2002:B.1; §2002:8.1.1."
+}

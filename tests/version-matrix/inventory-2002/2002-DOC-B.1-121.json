@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-121",
+ "rule-digest": "52b90316e49a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-121; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultShare; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb669_lock_visibility_plain_connector",
+ "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-153, witnessed at 2002 by the cases test-ref names. The read: LOCK MODE general format identical; GR1 a), b) 1. and 2. word-identical. 2023 adds only SR1 (no LOCK MODE under APPLY COMMIT), a restriction on a 2023-only construct. Determination (no record locking) holds at 2002; the witness runs clean at 2002. Cited: §2002:B.1; §2002:12.3.4.8.3 GR1b."
+}

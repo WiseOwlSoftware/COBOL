@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.1-2",
+ "rule-digest": "3649aad2760a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric",
+ "notes": "Own verdict from the read lineage-reads-2002/x-19.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.4.2.1-2, witnessed at 2002 by the cases test-ref names. The read: Alphabetic items are nonnumeric in 1985 and compare by the nonnumeric rules (1985 VI.6.3.1.1.2, whose equal-size rule is KEPT to GR-8.8.4.2.7-1); 2002 item 2 is the same permission. The 2023 twin is word-identical and its test runs and matches at --std 2002. Cited: §2002:8.8.4.1.1 SR2."
+}

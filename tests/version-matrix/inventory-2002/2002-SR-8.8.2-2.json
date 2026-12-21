@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.2-2",
+ "rule-digest": "5d3450a1d01f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolOperandValue",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-2; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-2-legal",
+ "notes": "§2002:8.8.2 SR2: 'A boolean expression shall end with one of the following': ')', a boolean identifier or a boolean literal. The legal case ends in an identifier, a literal and ')' and passes at 2002. The refusal case ends in N1, a numeric identifier, and is refused at --std 2002 with COBOL1511 at line 20. Two drafts are also refused (COBOL0001): E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s03/SR2-op.cob ('B1 B-AND') and E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s03/SR2-not.cob ('B1 B-AND B-NOT'). The grammar's booleanFactor requires an operand after every operator, so an expression can end only in a valueOperand or RPAREN. The drafts could be placed to cover the operator-ending arm."
+}

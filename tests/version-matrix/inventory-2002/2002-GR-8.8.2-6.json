@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.2-6",
+ "rule-digest": "5bda906089fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#Resolve; src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#BinaryPrec",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-6",
+ "notes": "§2002:8.8.2 GR6 b): 'The precedence of operations at the same level of inclusiveness' is B-NOT, B-AND, B-XOR, B-OR; GR6 a) evaluates parentheses first. Each line of the case distinguishes a misordering (1 B-OR 0 B-AND 0 = 1; 1 B-XOR 1 B-OR 1 = 1; B-NOT 0 B-AND 0 = 0; 1 B-XOR 1 B-AND 0 = 1; (1 B-OR 0) B-AND 0 = 0), and the case passes at --std 2002. Resolve folds B-NOT at the factor and precedence-climbs with PrecAnd 3 > PrecXor 2 > PrecOr 1, popping equal precedence first (left to right, GR6 c). The value cannot show left-to-right order at equal precedence, because B-AND, B-OR and B-XOR with right zero-extension are associative."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.2-T1.3",
+ "rule-digest": "d971ff93b50e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
+ "notes": "Own verdict from the read lineage-reads-2002/x-21.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-8.8.4.10.2, witnessed at 2002 by the cases test-ref names. The read: Word for word with the 1985 table's NOT row (§1985:VI.6.3.2 Table 1 row 3), which the 1985 catalog does not number; the 1985 rule that states the same requirement is 1985-GR-VI.6.3.2.1-p1 (negated conditions, CONFORMS). The 2023 row is word for word and uncatalogued; the pointer is the negated-condition format FMT-8.8.4.10.2, whose test matches at --std 2002. Cited: §2002:8.8.4.2 Table 1 row 3."
+}

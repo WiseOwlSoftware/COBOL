@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6.2-p2",
+ "rule-digest": "81430d117603",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale; conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_2-p2",
+ "notes": "§2002:8.8.4.1.1.6.2 p2 (checked): in a locale comparison, alphanumeric operands are mapped to national, and 'the correspondence between alphanumeric characters and national characters is defined by the implementor'. WiseOwl documents it as the total identity in docs/conformance/10/2002-DOC-B.1-30.md, shared with DOC-A.1-33: both repertoires are UTF-16, one code unit per position. So LocaleCollation.Compare runs the locale's (national) collator on the alphanumeric characters unchanged. g2obj04 (ALPHABET ESA IS LOCALE ES, es-ES; alphanumeric 'a' < 'B') MATCHes at 2002: LOC-REL=LOC, LOC-88=LOC, where the native order gives NAT. The p2 case (PIC A against PIC X under LOCALE) MATCHes: EQUAL."
+}

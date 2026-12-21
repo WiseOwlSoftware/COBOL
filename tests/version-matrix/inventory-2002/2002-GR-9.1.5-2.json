@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-9.1.5-2",
+ "rule-digest": "83dbd5f05dcc",
+ "test-ref": "conformance:cases/9.1.5-Sharing-file-connectors/l1c11_global_file_common_connector",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-9.1.5-2"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-02.json",
+  "digests": {
+   "GR-9.1.5-2": "83dbd5f05dcc"
+  }
+ }
+}

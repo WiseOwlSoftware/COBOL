@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.1-7",
+ "rule-digest": "11b8e5be1681",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-7",
+ "notes": "§2002:8.8.4.1.1 SR7 defines comparison of operands of different classes from {alphanumeric, alphabetic, national}. The case compares X/N, A/N and A/X (EQ1 EQ2 EQ3), MATCH at --std 2002. RelationComparability.Breach admits the character-class mixes; CollatingModel.ForComparison picks national when either side is national."
+}
