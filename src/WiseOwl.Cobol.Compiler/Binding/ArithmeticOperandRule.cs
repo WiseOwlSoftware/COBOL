@@ -21,11 +21,13 @@ internal static class ArithmeticOperandRule
     public static string Admits(this EditionInfo edition) =>
         edition.Cite(
             "admits only an identifier of a numeric elementary item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
-            "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant ZERO", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant ZERO",
+            y2002: "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)",
+            y2014: "admits only an identifier referencing a numeric data item, a numeric literal, or the figurative constant ZERO (ZEROS, ZEROES)");
 
     /// <summary>The citation of the rule that gives an item its class: the 1985 concept of classes of data, or 2023's Table 2.</summary>
     public static string ClassRule(this EditionInfo edition) =>
-        edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", y2002: "§2002:8.5.2 Table 3", y2014: "§2014:8.5.2 Table 3");
 
     /// <summary>The clause naming where an index data item may be referenced, in the edition's own words.</summary>
     public static string IndexDataItemRule(this EditionInfo edition) =>

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -103,6 +104,17 @@ internal static class PictureComposition
     /// analysis reports here while the Unit assembly runs in parallel.
     /// </summary>
     internal static readonly AsyncLocal<Action<long>?> WalkObserver = new();
+
+    /// <summary>Each §2023:13.18.40.3 syntax rule the composition screen cites, by its number in §2002:13.16.38.2 and
+    /// §2014:13.18.40.2: 2023's SR12 a/b (the content and only-once rules) are 2002's SR9 and SR10 and 2014's SR8 and SR9, and the
+    /// later rules shift by the editing-sign-control rules 2023 adds.</summary>
+    private static readonly FrozenDictionary<string, (string Y2002, string Y2014)> SyntaxRuleNumbers =
+        new Dictionary<string, (string, string)>
+        {
+            ["SR12"] = ("SR9", "SR8"), ["SR12 b"] = ("SR10", "SR9"), ["SR13"] = ("SR11", "SR10"), ["SR16"] = ("SR12", "SR13"),
+            ["SR17"] = ("SR13", "SR14"), ["SR18"] = ("SR14", "SR15"), ["SR19"] = ("SR15", "SR16"), ["SR20"] = ("SR16", "SR17"),
+            ["SR21"] = ("SR17", "SR18"), ["SR23"] = ("SR19", "SR20"), ["SR24"] = ("SR20", "SR21"), ["SR29"] = ("SR26", "SR27"),
+        }.ToFrozenDictionary();
 
     // ── ISO §2023:13.18.40.6, Table 10 — Format 1 picture symbol order of precedence ──────────────────────────────
     // One entry per SECOND symbol (the table's ROW, in printed order = the PicRole order); within an entry, one
@@ -236,12 +248,15 @@ internal static class PictureComposition
             return null;
         }
 
-        // ⛔ THE CITATION OF EACH COMPOSITION RULE BY EDITION (kb/Work PB4950): the 2002/2014/2023 text names §2023:13.18.40.3's
-        // syntax rule, the 1985 text the general or editing rule of §1985:VI.5.9.4 / VI.5.9.5 that says the same thing.
+        // ⛔ THE CITATION OF EACH COMPOSITION RULE BY EDITION (kb/Work PB4950, PB6488): §2023:13.18.40.3's syntax rule, the same
+        // rule under §2002:13.16.38.2's and §2014:13.18.40.2's numbers (SyntaxRuleNumbers), and the 1985 general or editing rule
+        // of §1985:VI.5.9.4 / VI.5.9.5 that says the same thing.
         string Rule(string sr, string rule1985) =>
-            edition.Edition.Cite(rule1985, $"§2023:13.18.40.3 {sr}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            edition.Edition.Cite(rule1985, $"§2023:13.18.40.3 {sr}", y2002: $"§2002:13.16.38.2 {SyntaxRuleNumbers[sr].Y2002}",
+                y2014: $"§2014:13.18.40.2 {SyntaxRuleNumbers[sr].Y2014}");
         // SR13's role swap: at COBOL-85 it is the period symbol's own rule (§1985:VI.5.9.4 GR8, "the rules for the period apply to the comma").
-        string Swap() => edition.Edition.Cite("§1985:VI.5.9.4 GR8", "SR13", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        string Swap() => edition.Edition.Cite("§1985:VI.5.9.4 GR8", "SR13", y2002: SyntaxRuleNumbers["SR13"].Y2002,
+            y2014: SyntaxRuleNumbers["SR13"].Y2014);
 
         int Count(string sym)
         {
@@ -488,7 +503,12 @@ internal static class PictureComposition
                     "least one of the symbols 'A', 'X', 'Z', '9', '*', or at least two occurrences of one "
                     + $"of '+', '-', '{cs}'",
                     "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
-                    + $"of character-1, 'X', '+', '-', '{cs}'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                    + $"of character-1, 'X', '+', '-', '{cs}'",
+                    // §2002:13.16.38.2 SR9 and §2014:13.18.40.2 SR8 have no character-1 (the editing sign control is 2023's).
+                    y2002: "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
+                    + $"of '+', '-', '{cs}'",
+                    y2014: "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
+                    + $"of '+', '-', '{cs}'")
                 + $" ({EditionInfo.Designated(Rule("SR12", "§1985:VI.5.9.6"))})");
 
         // The DECIMAL POINT POSITION — derived ONCE, here, because two rules count from it: SR29 just below and

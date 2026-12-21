@@ -42,11 +42,11 @@ internal static class IndexNameRule
     /// an index-name may take. From COBOL-2002 on the standard closes a list (<see cref="Contexts"/>: five
     /// contexts); the 1985 text gives none, so at 85 the clause says only what its formats show, and claims no count.</summary>
     public static string ReferenceModificationContext(this EditionInfo edition) =>
-        edition.Cite(
+        edition.Choose(
             "the formats of the 1985 standard show an index-name only as a subscript, in PERFORM/SEARCH VARYING, in SET "
                 + "and in a relation condition, and a reference-modification leftmost-position/length is none of these",
             $"a reference-modification leftmost-position/length is not one of {edition.Contexts()}'s five contexts (a "
-                + "subscript, PERFORM/SEARCH VARYING, SET, a relation condition)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+                + "subscript, PERFORM/SEARCH VARYING, SET, a relation condition)");
 
     /// <summary>Why an index-name is no operand of an arithmetic expression (without the "ISO " lead-in); the message follows it with <see cref="AdmitsIndexNameOnly"/>.</summary>
     public static string NotArithmetic(this EditionInfo edition) =>

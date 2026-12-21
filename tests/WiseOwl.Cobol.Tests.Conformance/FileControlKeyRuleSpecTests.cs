@@ -50,8 +50,14 @@ public sealed class FileControlKeyRuleSpecTests
         ["category alphanumeric or national"] = "the category alphanumeric (ANSI §1985:IX.2.5.3 SR2)",
     };
 
-    private static string CitationAt(string citation2023, int edition) =>
-        edition < 2002 && Citations85.TryGetValue(citation2023, out string? c85) ? c85 : citation2023;
+    private static string CitationAt(string citation2023, int edition) => edition switch
+    {
+        < 2002 when Citations85.TryGetValue(citation2023, out string? c85) => c85,
+        // The file control entry's general format is §2002:12.3.4.1 and §2014:12.4.4.1 (§2023:12.4.5.1).
+        < 2014 when citation2023.StartsWith("ISO §2023:12.4.5.1 ", StringComparison.Ordinal) => "ISO §2002:12.3.4.1 " + citation2023["ISO §2023:12.4.5.1 ".Length..],
+        < 2023 when citation2023.StartsWith("ISO §2023:12.4.5.1 ", StringComparison.Ordinal) => "ISO §2014:12.4.4.1 " + citation2023["ISO §2023:12.4.5.1 ".Length..],
+        _ => citation2023,
+    };
 
     /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014: the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
     /// §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
@@ -455,7 +461,8 @@ public sealed class FileControlKeyRuleSpecTests
                 Assert.Contains("file 'F' has no ASSIGN clause", hit, StringComparison.Ordinal);
                 // At COBOL-85 the general format of the entry's module: §1985:VII.2.3.2, VIII.2.3.2, IX.2.3.2 or XI.2.3.2.
                 if (edition < 2002) Assert.Matches(@"§1985:(VII|VIII|IX|XI)\.2\.3\.2", hit);
-                else Assert.Contains("ISO §2023:12.4.5.1", hit, StringComparison.Ordinal);
+                else Assert.Contains(edition switch { < 2014 => "ISO §2002:12.3.4.1", < 2023 => "ISO §2014:12.4.4.1", _ => "ISO §2023:12.4.5.1" },
+                    hit, StringComparison.Ordinal);
             });
         }
     }

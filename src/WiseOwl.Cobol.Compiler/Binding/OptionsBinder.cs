@@ -307,7 +307,7 @@ internal static class OptionsBinder
             {
                 using var _ = edition.At(occurrences.Length > 1 ? occurrences[1] : first);   // the repeat, as ClosedFormatPass reports
                 first = ChoiceIndicators.AtMostOnce(edition, occurrences, "the INITIALIZE clause of the OPTIONS paragraph",
-                    alternative.Key, "11.9.10.2", clause1985: null, ConstructRegistry.Row(Constructs.OptionsInitialize2023))!;
+                    alternative.Key, "11.9.10.2", clause2014: null, clause2002: null, clause1985: null, ConstructRegistry.Row(Constructs.OptionsInitialize2023))!;
             }
             sections |= SectionOf(first, edition);
         }

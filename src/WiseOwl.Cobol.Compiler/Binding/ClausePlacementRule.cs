@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -18,16 +17,23 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// number of such data description entries shall be 1 or 77").</summary>
 internal sealed record ClausePlacementRule(
     DataClauseKind Clauses, ClausePlacementKind Kind, string Rule, string Sentence, DiagnosticDescriptor Code,
+    string Rule2002, string Rule2014,
     DataClauseKind Excluded = DataClauseKind.None, EntrySections Sections = EntrySections.None,
     bool TypeDeclarationInAnySection = false, IReadOnlyList<int>? Levels = null,
-    IReadOnlyList<int>? ResidenceLevels = null, string? Rule1985 = null, string? Sentence1985 = null)
+    IReadOnlyList<int>? ResidenceLevels = null, string? Rule1985 = null, string? Sentence1985 = null,
+    string? Sentence2002 = null, string? Sentence2014 = null)
 {
-    /// <summary>⛔ The rule's citation in the edition in force (kb/Work PB4950): <see cref="Rule1985"/> at COBOL-85 where
-    /// ANSI X3.23-1985 states the rule, else <see cref="Rule"/>.</summary>
-    public string RuleIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Cite(Rule1985 ?? Rule, Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+    /// <summary>⛔ The rule's citation in the edition in force (kb/Work PB4950, PB6488): <see cref="Rule1985"/> at COBOL-85
+    /// where ANSI X3.23-1985 states the rule, <see cref="Rule2002"/> and <see cref="Rule2014"/> in those editions' numbering,
+    /// else <see cref="Rule"/>.</summary>
+    public string RuleIn(WiseOwl.Cobol.Editions.EditionInfo edition) =>
+        edition.Cite(Rule1985 ?? Rule, Rule, y2002: Rule2002, y2014: Rule2014);
 
-    /// <summary>The rule's own words in the edition in force: the 1985 sentence at COBOL-85 where the row carries one.</summary>
-    public string SentenceIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Cite(Sentence1985 ?? Sentence, Sentence, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+    /// <summary>The rule's own words in the edition in force: the 1985 sentence at COBOL-85 where the row carries one, and the
+    /// 2002 or 2014 sentence where that edition words the rule otherwise than 2023 (null: 2023's words, which a 2014 row with a
+    /// 2002 sentence of its own must then repeat).</summary>
+    public string SentenceIn(WiseOwl.Cobol.Editions.EditionInfo edition) =>
+        edition.Cite(Sentence1985 ?? Sentence, Sentence, y2002: Sentence2002 ?? Sentence, y2014: Sentence2014 ?? Sentence);
 
     /// <summary>Why an entry at <paramref name="level"/> in <paramref name="section"/> breaks this
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.

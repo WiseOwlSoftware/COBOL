@@ -637,7 +637,9 @@ public sealed partial class FileControlBinder
                         y2002: "§2002:12.3.6.2 SR2",
                         y2014: "§2014:12.4.6.2 SR2") + ": "
                     + Edition.Edition.Cite("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
-                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+                        y2002: "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+                        y2014: "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"")
                     + ")");
                 continue;
             }
@@ -650,7 +652,8 @@ public sealed partial class FileControlBinder
                         y2002: "§2002:12.3.6.2 SR3",
                         y2014: "§2014:12.4.6.2 SR3") + ": "
                     + Edition.Edition.Cite("\"File-name-1 and file-name-2 may not reference an external file connector.\"",
-                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", y2002: "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
+                        y2014: "\"File-name-1 and file-name-2 shall not reference an external file connector.\"") + ")");
                 continue;
             }
             if (!members.Contains(file)) members.Add(file);
@@ -666,7 +669,8 @@ public sealed partial class FileControlBinder
                     y2014: "§2014:12.4.6.1")
                 + ") and the clause is defined over \"two or more "
                 + "files referenced by file-name-1, file-name-2\" ("
-                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2",
+                    y2002: "§2002:12.3.6.3 GR1, GR2", y2014: "§2014:12.4.6.3 GR1, GR2") + ")");
         }
         return (members, complete);
     }

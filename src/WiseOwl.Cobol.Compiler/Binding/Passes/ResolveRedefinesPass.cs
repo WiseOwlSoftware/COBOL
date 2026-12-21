@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -325,7 +324,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
         if (item.Parent is null && item.Level == 1 && item.Section == EntrySection.Communication)
             binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
                 $"'{name}': the REDEFINES clause shall not be specified in a level-1 entry in the communication section "
-                + $"({binder.Edition.Edition.Cite("§1985:VI.5.10.3 SR4", "ISO/IEC 1989:2002 13.16.42 SR4", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
+                + $"({binder.Edition.Edition.Cite("§1985:VI.5.10.3 SR4", "ISO/IEC 1989:2002 13.16.42 SR4",
+                    // 2014 removed the communication section (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
+                    y2002: "ISO §2002:13.16.42.2 SR4", y2014: "ISO/IEC 1989:2002 13.16.42 SR4")})");
 
         // SR13 — a constant record cannot be redefined and then modified through the redefining name.
         if (target.IsConstantRecord)

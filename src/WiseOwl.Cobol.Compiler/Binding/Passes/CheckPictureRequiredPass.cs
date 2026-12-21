@@ -165,7 +165,14 @@ internal sealed class CheckPictureRequiredPass : IBindPass
                     + "binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
                     + "float-extended, index, message-tag, object reference, pointer, function-pointer or "
                     + "program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national "
-                    + "literal (SR9)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                    + "literal (SR9)",
+                    // §2002:13.14.2 SR8 has no message-tag or function-pointer usage; §2014:13.16.2 SR8 adds function-pointer.
+                    y2002: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
+                    + "float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an "
+                    + "alphanumeric, boolean or national literal (SR9)",
+                    y2014: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
+                    + "float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE "
+                    + "clause supplies an alphanumeric, boolean or national literal (SR9)"));
         }
 
         // The recovery shape, over the COMPOSED forest so a TYPE/SAME AS clone of a defective template cannot

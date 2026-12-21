@@ -49,11 +49,15 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         if (!admitted)
             Refuse($"data-name-1 '{written}' appears more than once in the USING phrase — "
                 + edition.Edition.Cite("\"A particular user-defined word may not appear more than once as data-name-1\"",
-                    "\"A particular user-defined word shall not appear more than once as data-name-1\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), "SR1", "§1985:X.5.1");
+                    "\"A particular user-defined word shall not appear more than once as data-name-1\"",
+                    y2002: "\"A particular user-defined word shall not appear more than once as data-name-1\"",
+                    y2014: "\"A particular user-defined word shall not appear more than once as data-name-1\""), "SR1", "§1985:X.5.1");
         if (item.RedefinesTargetName is not null)
             Refuse($"formal parameter '{written}' shall not contain a REDEFINES clause — "
                 + edition.Edition.Cite("\"The data description entry for data-name-1 must not contain a REDEFINES clause\"",
-                    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), "SR1", "§1985:X.5.1");
+                    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
+                    y2002: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
+                    y2014: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""), "SR1", "§1985:X.5.1");
         if (item.IsBased)
         {
             Refuse($"formal parameter '{written}' shall not contain a BASED clause — \"The data description entry for "
@@ -102,7 +106,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
             $"{where}: BY VALUE formal parameter '{written}' is of class {IntrinsicArgumentRules.ClassNameOf(item)}; it shall "
             // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
             + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
-                y2002: "be of class numeric, object, or pointer", y2014: EditionInfo.Unswept)
+                y2002: "be of class numeric, object, or pointer", y2014: "be of class numeric, object, or pointer")
             + $" ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2014: "§2014:14.2.2 SR2"))})");
     }
 

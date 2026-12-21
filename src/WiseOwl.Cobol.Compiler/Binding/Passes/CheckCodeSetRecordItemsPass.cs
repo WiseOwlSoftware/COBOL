@@ -142,13 +142,16 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         string subject = report ? "report item" : "record item";
         string name = it.DisplayName;
         string usage = wantNational ? "national" : "display";
+        // SR3 a (alphabet-name-1, display) and b (alphabet-name-2, national), lettered alike at 2002, 2014 and 2023.
+        string item = wantNational ? "b" : "a";
         string usageRule = report
             ? "all data in that file must be described as USAGE IS DISPLAY (§1985:VII.3.4.3 SR1)"
             : $"all elementary data items of all record description entries shall be described as usage {usage} "
-                + $"({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})";
+                + $"({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {item}", $"§2002:13.16.13.2 SR3 {item}", $"§2014:13.18.13.2 SR3 {item}")})";
         string signRule = report
             ? "must be described with the SIGN IS SEPARATE clause (§1985:VII.3.4.3 SR1)"
-            : $"shall be described with the SIGN IS SEPARATE clause ({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")}; §2023:13.18.52.3 SR3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})";
+            : $"shall be described with the SIGN IS SEPARATE clause ({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {item}; §2023:13.18.52.3 SR3",
+                $"§2002:13.16.13.2 SR3 {item}; §2002:13.16.50.2 SR3", $"§2014:13.18.13.2 SR3 {item}; §2014:13.18.52.2 SR3")})";
         bool right = !wantNational && pic.Usage is Usage.Display || wantNational && pic.Usage is Usage.National;
         if (!right)
             binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation,

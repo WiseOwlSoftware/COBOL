@@ -76,15 +76,19 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
     /// <param name="Also1985">What the 1985 text adds in <paramref name="Also"/>'s place (§1985:VI.5.14.3 SR7 states the index
     /// prohibition again).</param>
     internal readonly record struct Sr24Exclusion(char Letter, string Text, string Article,
-        Func<DataItem, bool> Applies, string Also = "", char? Letter1985 = null, string? Text1985 = null, string? Also1985 = null)
+        Func<DataItem, bool> Applies, string Also = "", char? Letter1985 = null, string? Text1985 = null, string? Also1985 = null,
+        string? Text2002 = null, string Also2002 = "", string Also2014 = "")
     {
         /// <summary>The rule and its exclusion as <paramref name="edition"/> words them: the citation, then the quoted
         /// lettered sentence and the rule that states it again, if any.</summary>
         public string Excludes(EditionInfo edition)
         {
             string later = $"§2023:13.16.3 SR24 excludes \"{Letter}) {Text}\"{Also}";
-            return edition.Cite(Letter1985 is { } l && Text1985 is { } t ? $"§1985:VI.5.3.4 GR2 excludes \"{l}. {t}\"{Also1985}" : later,
-                later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            // §2002:13.14.2 SR22 and §2014:13.16.2 SR24 letter a) to g) as 2023 does (h, the variable-length group, is 2023's).
+            string at2002 = $"§2002:13.14.2 SR22 excludes \"{Letter}) {Text2002 ?? Text}\"{Also2002}";
+            string at2014 = $"§2014:13.16.2 SR24 excludes \"{Letter}) {Text2002 ?? Text}\"{Also2014}";
+            return edition.Cite(Letter1985 is { } l && Text1985 is { } t ? $"§1985:VI.5.3.4 GR2 excludes \"{l}. {t}\"{Also1985}" : at2002,
+                later, y2002: at2002, y2014: at2014);
         }
     }
 
@@ -155,7 +159,13 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
                 + "message-tag, object, or pointer shall not be a conditional variable\"",
             Letter1985: 'd', Text1985: "An index data item.",
             Also1985: "; the same prohibition is §1985:VI.5.14.3 SR7, \"An elementary data item described with a USAGE IS INDEX "
-                + "clause must not be a conditional variable\""),
+                + "clause must not be a conditional variable\"",
+            // Class message-tag is COBOL-2023's; 2002 and 2014 name the other three classes.
+            Text2002: "A data item of the class index, object, or pointer.",
+            Also2002: "; the same prohibition is ISO §2002:13.16.58.2 SR10, \"An elementary data item of class index, "
+                + "object, or pointer shall not be a conditional variable\"",
+            Also2014: "; the same prohibition is ISO §2014:13.18.60.2 SR11, \"An elementary data item of class index, "
+                + "object, or pointer shall not be a conditional variable\""),
 
         // f) A data item described with the ANY LENGTH clause.
         new('f', "A data item described with the ANY LENGTH clause.",

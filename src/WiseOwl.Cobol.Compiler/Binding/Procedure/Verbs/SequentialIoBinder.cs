@@ -519,8 +519,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // dataReference too), so this arm does, with the one message the parse layer gives the other three.
             if (m.dataReferenceSuffix().Length > 0)
                 ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                    MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, "§1985:VII.4.7.2", "§2023:14.9.51.2 Format 1",
-                        (y1985, later) => ctx.Edition.Edition.Cite(y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)));
+                    MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, MnemonicNameSlot.SlotFormat.Write,
+                        (y1985, later, y2002, y2014) => ctx.Edition.Edition.Cite(y1985, later, y2002, y2014)));
             // ⛔ LINE / LINES BELONG TO THE COUNT ALTERNATIVE ONLY. §2023:14.9.51.2 Format 1 prints
             // `{ identifier-2 | integer-1 } [ LINE | LINES ]` and `{ mnemonic-name-1 | PAGE }` as the two operand
             // alternatives, so `mnemonic-name-1 LINES` is no WRITE statement. The grammar cannot tell a mnemonic

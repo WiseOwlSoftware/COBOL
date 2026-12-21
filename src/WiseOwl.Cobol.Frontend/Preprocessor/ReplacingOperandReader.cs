@@ -15,22 +15,36 @@ internal static class ReplacingOperandReader
 {
     /// <summary>The syntax rules on the CONTENT of REPLACING operands. They are written word for word twice — §2023:7.2.3.3
     /// (COPY) and §2023:7.2.4.3 (REPLACE), numbered differently — and checked by ONE screen,
-    /// <see cref="ScreenOperandPair"/>; a row holds one statement's rule numbers.</summary>
-    internal sealed record OperandRules(string Statement, string Clause, int PseudoText1, int PartialWord1,
-        int PartialWord2, int Literal, int Length, int DirectiveLines, ResultRule Result, string LengthQuote,
-        string Length2002, string LengthQuote2002, string PseudoText1Rule1985);
+    /// <see cref="ScreenOperandPair"/>; a row holds one statement's syntax-rule clause in each edition and its rule
+    /// numbers, which differ by edition too (kb/Work PB6488).</summary>
+    internal sealed record OperandRules(string Statement, string Clause, string Clause2002, string Clause2014,
+        RuleNumber PseudoText1, RuleNumber PartialWord1, RuleNumber PartialWord2, RuleNumber Literal, RuleNumber Length,
+        RuleNumber DirectiveLines, ResultRule Result, string LengthQuote, string LengthQuote2002, string PseudoText1Rule1985)
+    {
+        /// <summary>The citation of <paramref name="rule"/> at <paramref name="edition"/>, or <paramref name="rule1985"/>
+        /// at COBOL-85.</summary>
+        public string Cite(EditionInfo edition, RuleNumber rule, string rule1985) =>
+            edition.Cite(rule1985, $"{Clause} SR{rule.Y2023}", y2002: $"{Clause2002} SR{rule.Y2002}",
+                y2014: $"{Clause2014} SR{rule.Y2014}");
+    }
 
-    /// <summary>§2023:7.2.3.3 SR6, SR11, SR12, SR13, SR9, SR10; the length rule of 2002 is §2002:7.1.2.2 SR11.</summary>
-    internal static readonly OperandRules CopyOperandRules = new("COPY", "§2023:7.2.3.3", 6, 11, 12, 13, 9, 10, CopyResultRule,
+    /// <summary>One syntax rule's number in each edition that has it: the 2002 text numbers the COPY rules from
+    /// partial-word-1 on three higher than 2023 does, and the 2014 text two higher.</summary>
+    internal readonly record struct RuleNumber(int Y2023, int Y2002, int Y2014);
+
+    /// <summary>§2023:7.2.3.3 SR6, SR11, SR12, SR13, SR9, SR10; §2002:7.1.2.2 SR6, SR14, SR15, SR16, SR11, SR13; §2014:7.2.2.2
+    /// SR6, SR13, SR14, SR15, SR11, SR12.</summary>
+    internal static readonly OperandRules CopyOperandRules = new("COPY", "§2023:7.2.3.3", "§2002:7.1.2.2", "§2014:7.2.2.2",
+        new(6, 6, 6), new(11, 14, 13), new(12, 15, 14), new(13, 16, 15), new(9, 11, 11), new(10, 13, 12), CopyResultRule,
         "The length of a text-word within pseudo-text and within library text shall be from 1 through 65,535 character positions",
-        "§2002:7.1.2.2 SR11",
         "The length of a text-word within pseudo-text and within library text shall be from 1 through 322 character positions",
         "§1985:XII.2.3 SR3");
 
-    /// <summary>§2023:7.2.4.3 SR3, SR5, SR6, SR7, SR9, SR10; the length rule of 2002 is §2002:7.1.3.2 SR9.</summary>
-    internal static readonly OperandRules ReplaceOperandRules = new("REPLACE", "§2023:7.2.4.3", 3, 5, 6, 7, 9, 10, ReplaceResultRule,
+    /// <summary>§2023:7.2.4.3 SR3, SR5, SR6, SR7, SR9, SR10; §2002:7.1.3.2 SR3, SR5, SR6, SR7, SR9, SR11; §2014:7.2.3.2 SR3,
+    /// SR5, SR6, SR7, SR9, SR10.</summary>
+    internal static readonly OperandRules ReplaceOperandRules = new("REPLACE", "§2023:7.2.4.3", "§2002:7.1.3.2", "§2014:7.2.3.2",
+        new(3, 3, 3), new(5, 5, 5), new(6, 6, 6), new(7, 7, 7), new(9, 9, 9), new(10, 11, 10), ReplaceResultRule,
         "The length of a text-word within pseudo-text shall be from 1 through 65,535 characters",
-        "§2002:7.1.3.2 SR9",
         "The length of a text-word within pseudo-text shall be from 1 through 322 characters",
         "§1985:XII.3.3 SR3");
 
@@ -98,10 +112,11 @@ internal static class ReplacingOperandReader
                 mapped.LocateAt(word.Start), default);
         }
 
-        /// <summary>COBOL2572 — an operand whose content breaks one of <see cref="Rules"/>.</summary>
-        public void Content(int at, int rule, string quoted, string what, string? rule1985 = null, string? quoted1985 = null)
-            => Content(at, edition.Cite(rule1985 ?? $"{Rules.Clause} SR{rule}", $"{Rules.Clause} SR{rule}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
-                edition.Cite(quoted1985 ?? quoted, quoted, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), what);
+        /// <summary>COBOL2572 — an operand whose content breaks one of <see cref="Rules"/>. The rule's words are the same in
+        /// 2002, 2014 and 2023; <paramref name="quoted1985"/> is COBOL-85's where it states one.</summary>
+        public void Content(int at, RuleNumber rule, string quoted, string what, string? rule1985 = null, string? quoted1985 = null)
+            => Content(at, Rules.Cite(edition, rule, rule1985 ?? $"{Rules.Clause} SR{rule.Y2023}"),
+                edition.Choose(quoted1985 ?? quoted, quoted), what);
 
         private void Content(int at, string citation, string quoted, string what)
             => diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingOperandContent.Code,
@@ -115,9 +130,8 @@ internal static class ReplacingOperandReader
         /// <paramref name="place"/> names where the text-word is written.</summary>
         public void TextWordTooLong(int at, int length, string place)
         {
-            string later = $"{Rules.Clause} SR{Rules.Length}";
             bool copy = Rules.Statement == "COPY";
-            Content(at, edition.Cite(copy ? "§1985:XII.2.3 SR8" : "§1985:XII.3.3 SR6", later, y2002: Rules.Length2002, y2014: later),
+            Content(at, Rules.Cite(edition, Rules.Length, copy ? "§1985:XII.2.3 SR8" : "§1985:XII.3.3 SR6"),
                 edition.Cite(copy
                         ? "The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text and within library text"
                         : "The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text",
@@ -171,7 +185,10 @@ internal static class ReplacingOperandReader
                 if (!CobolCharacterRepertoire.IsOutsideRepertoire(codePoint, edition.Year)) continue;
                 Content(word.Start, edition.Cite("§1985:III.2", "§2023:7.2.2.5", y2002: "§2002:7.1.1.4", y2014: "§2014:7.2.1.4"),
                     edition.Cite("Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators",
-                        "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
+                        "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'",
+                        y2002: "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'",
+                        // Not reached from 2014 (TextWordsAreCobolCharacters), whose text-word is made of the compile-time set.
+                        y2014: "any other character or sequence of contiguous characters from the compile-time coded character set, bounded by separators"),
                     $"the text-word '{word.Value}' holds U+{codePoint:X4}, which is no character of the COBOL character repertoire");
                 return;
             }
@@ -197,10 +214,12 @@ internal static class ReplacingOperandReader
                 $"{Rules.Statement} statement: {what} — " + Edition.Cite(
                     "§1985:IV.4.2.1 SR6: \"An opening pseudo-text delimiter must be immediately preceded by a space; a closing "
                     + "pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period\"",
-                    PseudoTextDelimiterRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), mapped.LocateAt(at), default);
+                    "§2023:8.3.5 SR6: " + PseudoTextDelimiterWords, y2002: "§2002:8.3.2 SR6: " + PseudoTextDelimiterWords,
+                    y2014: "§2014:8.3.2 item 6: " + PseudoTextDelimiterWords), mapped.LocateAt(at), default);
 
-        private const string PseudoTextDelimiterRule2002 =
-            "§2023:8.3.5 SR6: \"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "
+        /// <summary>The separator rule's words, which §2002:8.3.2 SR6, §2014:8.3.2 item 6 and §2023:8.3.5 SR6 print the same.</summary>
+        private const string PseudoTextDelimiterWords =
+            "\"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "
             + "delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period\"";
     }
 

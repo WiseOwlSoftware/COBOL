@@ -86,7 +86,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
               + edition.CiteRule(
                   "§1985:IV.6.4.3: \"any optional conditional phrase encountered is considered to be the next phrase of the nearest "
                   + "preceding unterminated statement with which that phrase is permitted to be associated\".",
-                  AssociationRule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                  AssociationRule("§2023:14.5.3.3"), AssociationRule("§2002:14.4.2.2"), AssociationRule("§2014:14.5.2.2"))
             : "";
         using var _ = Sink.At(s);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ConditionalStatementAsImperative.Code,
@@ -97,19 +97,21 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                 $"§1985:IV.6.4.2.1.1 {ConditionalStatementRule1985(name)}: a {name} statement is one of the conditional statements; an "
                 + "imperative statement \"specifies an unconditional action to be taken by the object program or is a conditional "
                 + "statement that is delimited by its explicit scope terminator\" (§1985:IV.6.4.2.3.1)",
-                ConditionalOperandRule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                ConditionalOperandRule("§2023:14.5.1"), ConditionalOperandRule("§2002:14.4"), ConditionalOperandRule("§2014:14.5"))
             + $".{association} Write END-{name} to close it.",
             name, DiagnosticCatalog.ConditionalStatementAsImperative.IsoSection));
     }
 
-    /// <summary>§2023:14.5.3.3, quoted: whose phrase a conditional phrase is.</summary>
-    private const string AssociationRule2023 =
-        "§2023:14.5.3.3: \"Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with "
+    /// <summary>Whose phrase a conditional phrase is, quoted from <paramref name="clause"/>: §2023:14.5.3.3, §2014:14.5.2.2 or
+    /// §2002:14.4.2.2, which print the sentence alike.</summary>
+    private static string AssociationRule(string clause) =>
+        $"{clause}: \"Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with "
         + "which that phrase may be syntactically associated\".";
 
-    /// <summary>§2023:14.5.1, quoted, as the 2002 and later editions state the operand rule.</summary>
-    private const string ConditionalOperandRule2023 =
-        "§2023:14.5.1: \"Any statement with a conditional phrase that is not terminated by its explicit scope terminator "
+    /// <summary>The operand rule as the 2002 and later editions state it, quoted from <paramref name="clause"/>: §2023:14.5.1,
+    /// §2014:14.5 or §2002:14.4, which print the sentences alike.</summary>
+    private static string ConditionalOperandRule(string clause) =>
+        $"{clause}: \"Any statement with a conditional phrase that is not terminated by its explicit scope terminator "
         + "is a conditional statement\"; an imperative statement \"is a conditional statement that is delimited by its "
         + "explicit scope terminator\"";
 

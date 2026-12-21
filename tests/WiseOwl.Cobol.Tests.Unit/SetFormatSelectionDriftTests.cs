@@ -117,9 +117,10 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void ARowHas1985WordingExactlyWhenItIsIntroducedAt1985()
     {
-        foreach (var (format, introducedIn, hasWording1985) in SetFormatSelection.RowEditions)
-            Assert.True(hasWording1985 == (introducedIn <= 85),
-                $"{format}: introduced in {introducedIn} but {(hasWording1985 ? "has" : "lacks")} 1985 wording");
+        foreach (var (format, introducedIn, has1985, has2002, has2014) in SetFormatSelection.RowEditions)
+            foreach (var (edition, has) in new[] { (85, has1985), (2002, has2002), (2014, has2014) })
+                Assert.True(has == (introducedIn <= edition),
+                    $"{format}: introduced in {introducedIn} but {(has ? "has" : "lacks")} {edition} wording");
     }
 
     /// <summary>The introducing edition of every row that the construct registry also gates is the registry's, not a
@@ -201,10 +202,12 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
 
     /// <summary>COBOL2112's list of formats names only the formats the COMPILED edition prints.
     /// <c>SET WS-N UP BY 1</c> over an integer item is admitted by no UP/DOWN format at any edition; the message
-    /// lists Format 2 (all), Format 10 (from 2002) and Format 14 (from 2014) as the edition has them.</summary>
+    /// lists Format 2 (all), the data-pointer arithmetic format (from 2002: §2002:14.8.35.1 numbers it Format 9, §2014:14.9.35.1
+    /// and §2023:14.9.39.2 Format 10, after the function-pointer format 2014 adds) and Format 14 (from 2014), each under the
+    /// number the edition prints.</summary>
     [Theory]
-    [InlineData(85, new[] { "Format 2's" }, new[] { "Format 10's", "Format 14's" })]
-    [InlineData(2002, new[] { "Format 2's", "Format 10's" }, new[] { "Format 14's" })]
+    [InlineData(85, new[] { "Format 2's" }, new[] { "Format 9's", "Format 10's", "Format 14's" })]
+    [InlineData(2002, new[] { "Format 2's", "Format 9's" }, new[] { "Format 10's", "Format 14's" })]
     [InlineData(2014, new[] { "Format 2's", "Format 10's", "Format 14's" }, new string[0])]
     [InlineData(2023, new[] { "Format 2's", "Format 10's", "Format 14's" }, new string[0])]
     public void TheNoFormatListNamesOnlyTheFormatsTheEditionPrints(int dialect, string[] named, string[] absent)
