@@ -183,6 +183,33 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, 2023, "COBOL1556");
     }
 
+    /// <summary>kb/Work PB7617: a SAME AS operand refused at its capture draws that refusal alone. §2014:13.18.49.2 SR1 ("Data-name-1
+    /// shall not be subscripted") and §2023:13.18.49.3 SR1 ("Data-name-1 shall not be subject to any OCCURS clauses") refuse the
+    /// subscripted operand, and the NOTE of §2023:8.4.3.3.3 the reference-modified one (COBOL2024); the subject copies no description,
+    /// and the PICTURE-required rule (§2023:13.16.3 SR8, COBOL0881) is not that program's mistake.</summary>
+    [Theory]
+    [InlineData(2014, "TA (2)")]
+    [InlineData(2023, "TA (2)")]
+    [InlineData(2014, "TA (1:2)")]
+    [InlineData(2023, "TA (1:2)")]
+    public void RefusedSameAsOperand_DrawsNoPictureRequiredCascade(int edition, string operand)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SAMEY.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  TT.
+                       05  TE OCCURS 2.
+                           10  TA PIC X(3).
+                   01  C1 SAME AS {operand}.
+                   PROCEDURE DIVISION.
+                       DISPLAY C1
+                       STOP RUN.
+            """;
+        SingleError(source, edition, "COBOL2024");
+    }
+
     // ── kb/Work PB7363: the exception-name window is asked only where the EC model exists ───────────────────────
 
     /// <summary>COBOL-85 has no exception condition model: USE AFTER EXCEPTION CONDITION is the construct the edition lacks
