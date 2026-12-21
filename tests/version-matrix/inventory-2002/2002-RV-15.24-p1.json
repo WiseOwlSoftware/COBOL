@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.24-p1",
+ "rule-digest": "863818f43749",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p1",
+ "notes": "§2002:15.24 p1 (checked): the function returns the I-O status and file-name of the connector of the last exception. Case run at --std 2002 MATCH: OPEN of a missing file in a USE declarative gives WS-EXC(1:2)=N\"35\" and (3:6)=N\"INFILE\", the SELECT name; a compiler returning another status or name changes the output. Code renders status + SelectNameOf(file) through NationalOf."
+}

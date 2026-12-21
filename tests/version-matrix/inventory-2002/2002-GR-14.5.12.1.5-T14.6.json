@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.6",
+ "rule-digest": "5c7c526f4036",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_6",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 6 (checked with cite.py) defines the exception-name; the case's >>TURN (column 8) accepts it at --std 2002 and the program runs (run MATCH); a compiler lacking the name would refuse the directive. ExceptionCatalog lists it with the table's fatality. Imp: none raised; case uses CHECKING OFF."
+}

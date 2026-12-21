@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.82",
+ "rule-digest": "5b819ffc1af1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Place; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportColumnOverlapError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_82-2",
+ "notes": "§2002:13.16.14.3 GR4. Witness case: The placed case only DISPLAYs a string under >>TURN EC-REPORT-COLUMN-OVERLAP (name acceptance); it runs no report and cannot show the condition. §2002:13.16.14.3 GR4: a printed line using one column for more than one printable item sets the condition (Table 14 row 82 NF; results undefined). A statically overlapping line is refused at compile time (COBOL2745, §2002:13.16.14.2 SR8a), so the run-time arm needs two overlapping items each under a different PRESENT WHEN that are both true. Draft written: passes at 2002 (NO OVERLAP when one is absent, OVERLAP from the USE declarative when both present, DONE). Code: ReportWriter#Place checks line overlap and calls ReportColumnOverlapError. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

@@ -172,10 +172,12 @@ internal sealed partial class EcEmitter
     /// makes that statement the applicable one for a condition a function reference or an inline invocation propagates, GR2 a) 1. for one a §2023:15.4 subscript temporary store raises, and
     /// GR2 a) 3. makes it the LOWEST such statement, which is why every statement that drained a step carries its own landing: the nearest one catches. RESUME AT procedure-name transfers
     /// (GR3); RESUME AT NEXT STATEMENT falls out after the statement (GR2).
-    /// <para>Only a unit whose selection machinery can return a RESUME emits the landing, the same zero-scaffolding reasoning as the nonfatal-gate landing in <see cref="EmitGatesOrInner"/>.</para></summary>
+    /// <para>Only a unit whose selection machinery can return a RESUME emits the landing, the same zero-scaffolding reasoning as the nonfatal-gate landing in <see cref="EmitGatesOrInner"/>:
+    /// one with a Format-3 or Format-4 selector, or a presenting statement whose USE BEFORE REPORTING selector runs a declarative of a unit with a RESUME statement
+    /// (<see cref="PresentsResumableDeclarative"/>).</para></summary>
     public Lowered EmitActivationSite(BoundActivationSite site)
     {
-        if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4))
+        if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner)))
             return statements.EmitStatement(site.Inner);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
@@ -185,6 +187,18 @@ internal sealed partial class EcEmitter
         // otherwise transfers.
         return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
     }
+
+    /// <summary>Does <paramref name="inner"/> — a GENERATE or TERMINATE — hand the report engine a USE BEFORE REPORTING selector
+    /// (<see cref="DispatchState.BeforeReportingSelectors"/>) in a unit that has a RESUME statement? Then a RESUME in a declarative the
+    /// selector runs ends the statement (§2002:14.8.31.3 GR2, GR3; §2002:14.8.45.3 GR9), and the engine throws it to this landing
+    /// (<c>ReportGroupPresentation.RunBeforeReporting</c>).</summary>
+    private bool PresentsResumableDeclarative(BoundStatement inner) =>
+        ctx.Element.UnitHasResume && inner switch
+        {
+            BoundGenerate g => dispatch.BeforeReportingSelectors.Contains(g.Report),
+            BoundTerminate t => t.Reports.Any(dispatch.BeforeReportingSelectors.Contains),
+            _ => false,
+        };
 
     /// <summary><c>catch (RaiseResumeSignal name) { landing of name.TargetPc }</c>: a RESUME a runtime raise site or an operand activation propagated, landed where the statement it was
     /// specified in stands (§2023:14.9.33.4 GR2, GR3).</summary>

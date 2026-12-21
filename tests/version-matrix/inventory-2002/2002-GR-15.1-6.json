@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.1-6",
+ "rule-digest": "918b2664200e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IsArithmeticOperandClass",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-6-2",
+ "notes": "§2002:15.1 GR6. Witness case: CONFORMS by reading and by refusal probe: an index function (MAX over index items) is refused as an arithmetic operand (COBOL0844; 8.8.1 admits only an identifier referencing a numeric data item), so its class is index, not numeric. Citing case 2002-GR-15_1-6 passes (D, B) but would pass if the result were numeric (SET IX TO a numeric value works too). Refusal draft (expected.outcome refused; sidecar 2002-GR-15.1-6.json refuse-at 2002, expect COBOL0844): COMPUTE N = FUNCTION MAX(W1 W2) + 1 over USAGE INDEX items; the conforming control is the citing case. Draft refused at 2002 as required. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

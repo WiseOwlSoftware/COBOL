@@ -8,9 +8,11 @@
       *> source-format: fixed
       *>---
       *> kb/Work PB1221 - every keyword prefix the LINE, COLUMN and
-      *> SOURCE formats PRINT is accepted (the complement is refused: negatives
-      *> pb1221-column-are-singular, pb1221-line-prefix-not-printed
-      *> and ReportClauseKeywordPrefixTests).
+      *> SOURCE formats PRINT is accepted (the spellings their synonym
+      *> rules add are pb7608-report-synonym-spellings; the complement
+      *> is refused: negatives pb1221-column-are-singular,
+      *> pb1221-line-prefix-not-printed and
+      *> ReportClauseKeywordPrefixTests).
       *>
       *> LINE (13.18.35.2 Format 1, rendered): the prefix is the brace
       *> {LINE NUMBER IS | LINE NUMBERS ARE | LINES ARE}; NUMBER,

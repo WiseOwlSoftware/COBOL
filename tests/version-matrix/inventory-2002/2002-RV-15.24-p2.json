@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.24-p2",
+ "rule-digest": "8addd57813fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p2-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p2",
+ "notes": "§2002:15.24 p2 (checked): type national. -legal passes at 2002: DISPLAY-OF(EXCEPTION-FILE-N) is accepted, and DISPLAY-OF needs class national (§2002:15.21.2 AR1); my control DISPLAY-OF(EXCEPTION-FILE) is refused COBOL1546, so the type is what decides. 2002-RV-15_24-p2 (sidecar refuse-at 2002) refuses NATIONAL-OF(EXCEPTION-FILE-N) COBOL1546, argument-1 shall be alphabetic or alphanumeric (§2002:15.53.2 AR1). Catalog row: IntrinsicType.National."
+}

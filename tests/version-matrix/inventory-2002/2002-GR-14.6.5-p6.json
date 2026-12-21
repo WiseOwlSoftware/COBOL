@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.5-p6",
+ "rule-digest": "67c997dc2e93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Deferred; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#DeferralRegion",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p6",
+ "notes": "§2002:14.6.5 p6 (cite.py OK). Case 2002-GR-14_6_5-p6 passes at 2002: F2 of SRC holds 'A?C' (invalid numeric via REDEFINES), MOVE CORRESPONDING with >>TURN EC-DATA-INCOMPATIBLE CHECKING ON; the declarative shows DST F1=ABC and F3=XYZ, so the pairs before and after the bad one were moved and the condition set after all were done (a raise at F2 would leave F3 as ---). Code: Deferred wraps the implied statements in DeferralRegion, latching the first detail and raising once after the try, only when the condition is enabled."
+}

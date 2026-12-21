@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.70.1",
+ "rule-digest": "746f57722db4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "test-ref": "conformance:cases/15.70@2002-STANDARD-DEVIATION-FUNCTION/2002-FMT-15_70_1; conformance:cases/15.70@2002-STANDARD-DEVIATION-FUNCTION/g2-standard-deviation-class-numeric-shapes; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_70-p2",
+ "notes": "§2002:15.70.1 FUNCTION STANDARD-DEVIATION ( {argument-1} ... ): one or more arguments. Zero arguments are refused COBOL1504 at --std 2002 and the control with two arguments runs; the existing cases cover one and several arguments. Code: IntrinsicCatalog.Build (Variadic arity 1..)."
+}

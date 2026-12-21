@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7.1.1-p3",
+ "rule-digest": "ceaa909fed65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ReferenceGroupViolation",
+ "test-ref": "conformance:cases/14.7.1@2002-Parameters/2002-GR-14_7_1_1-p3-2",
+ "notes": "§2002:14.7.1.1 p3 (the adjudicator checked the cite; the refuter upheld the verdict). By reference the maximum length is used: witnessed by 2002-GR-14_7_1_1-p3 (MATCH; with N=3 the callee overwrites all 10 bytes and the caller sees them). By content the length is the current length (OCCURS sending rules): the cited case cannot tell, since its formal X(3) equals the current length and a 10-byte copy would also print ABC. Draft supplied: ODO 1 TO 5 with N=3, BY CONTENT to a formal X(5), prints [ABC  ] (run at --std 2002, MATCH); a copy of the stored maximum would print [ABCDE]. This also answers the audit's question: the argument is moved (CALL GR9 text 'That argument is moved to this allocated record', §2002:14.8.4.3), so positions beyond the current length are spaces; no owner question. Refuter: Draft MATCH at 2002 ([ABC  ]); by-content length per the OCCURS sending rules. Code-site CallAbi.cs#CallAbi names no member (the file declares CobolArg, BoundaryItem, CarrierLanding and others, no CallAbi type); fix the pointer."
+}

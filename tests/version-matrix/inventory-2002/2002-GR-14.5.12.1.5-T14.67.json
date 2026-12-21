@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.67",
+ "rule-digest": "7d64daf7d4e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#IsAvailable",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_67-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 67. Witness case: §2002:14.8.4.3 GR3c leaves the checked resources to the implementor, so the audit question is answered by the text (implementor-defined). The compiler raises it when the activation stack is exhausted (ProgramTable.CallProgram, ActivationStack.IsAvailable). Case T14_67 executes no failing CALL (its output is the same whatever the rule says); the draft is an unbounded CALL of a RECURSIVE program with an EC-PROGRAM-RESOURCES declarative: START / RESOURCES then abnormal end. Draft passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

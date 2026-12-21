@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.109",
+ "rule-digest": "cc682d327ccd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_109",
+ "notes": "Row 109 EC-SORT-MERGE-IMP, category Imp: the implementor defines action, fatality and when raised (§2002 Exception-names text); the observable obligation is the name being accepted in >>TURN. Case passes at 2002. A control (>>TURN EC-SORT-MERGE-BOGUS) is refused at --std 2002 with COBOL0711, so name acceptance discriminates."
+}

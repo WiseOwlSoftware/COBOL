@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.25-p1",
+ "rule-digest": "64c68520984d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p1-legal; conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-RV-15_25_2-2",
+ "notes": "§2002:15.25 p1 (checked): alphanumeric string, the implementor-defined location of the statement of the last exception. 2002-RV-15_25_2-2 passes at 2002 and shows 'EXLOC; P1 OF S1; ' for the raising ADD; -legal passes (STRING accepts it as alphanumeric). Code: EcFunctions.Location returns the location the raise site saved."
+}

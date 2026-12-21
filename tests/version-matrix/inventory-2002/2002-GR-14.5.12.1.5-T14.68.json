@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.68",
+ "rule-digest": "ec37b1f51833",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_68",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 68 defines the level-2 name EC-RAISING (no Cat); §2002:7.2.19.2 SR2 requires TURN names to be in Table 14. Case (directive now in column 8, so the earlier WRONG form is gone) runs at 2002 and matches; an unknown name is refused (control EC-PROGRAM-BOGUS, COBOL0711). Selecting its level-3 children by a level-2 USE is carried by §2002:14.5.12.1.2 GR2 (a higher-level name in the hierarchy)."
+}

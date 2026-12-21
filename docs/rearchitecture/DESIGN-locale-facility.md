@@ -810,6 +810,15 @@ Three consequences the design must carry:
    (`ExceptionState.ArgumentErrorSpaces`); `2014/pb470_locale_argument_substitute` and its 2002 twin are
    the witnesses, and they read the reference DIRECTLY because §2023:14.6.8.5 makes a MOVE unable to tell
    the two answers apart — which is how a wrong one can survive.
+5. **The current locale is the one identified before the arguments are evaluated.** Item identification of a
+   function-identifier runs "1) locale identification 2) function evaluation" (§2002:14.5.4; §2023:14.6.4), and the
+   arguments are evaluated within step 2, so a function written without locale-name-1 uses the locale current
+   before its arguments run, whatever an argument's function activation switches it to (§2002:14.5.6 items 3 and 9).
+   Where an argument activates a function, `IntrinsicBinder.HoldLocale` saves the locale into a data-pointer
+   temporary ahead of that activation (`BoundSaveLocale`) and the call reads its category from the save
+   (`BoundIntrinsicCall.HeldLocale`, `CobolLocale.HeldTime` / `HeldCollate`); otherwise the runtime reads the
+   current locale at the call, which is then the same locale. LOCALE-COMPARE (§4.8) takes the same hold.
+   Witness: `cases/14.6-Execution/pb7609-locale-identified-before-arguments` (kb/Work PB7609).
 
 **⚖ DETERMINATION L10 — `d_fmt` and `t_fmt`.** ISO 9945's `d_fmt` is the culture's short date and `t_fmt` its
 `%H:%M:%S` time. WiseOwl COBOL maps `d_fmt` → `CultureInfo.DateTimeFormat.ShortDatePattern` and `t_fmt` →

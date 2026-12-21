@@ -1,0 +1,55 @@
+      *>--- conformance-case
+      *> id: 2002-RV-15_23_2-1-2
+      *> rules: [2002-RV-15.23.2-1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:15.23.2 RV1 (EXCEPTION-FILE function). An output test:
+      *> the program must translate and run at 2002 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2002 w3 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-I-O CHECKING ON
+       >>TURN EC-SIZE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXF2.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT My-File ASSIGN TO "EXF2.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  My-File.
+       01  MY-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  SMALL PIC 9 VALUE 9.
+       01  LEN PIC 99.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON My-File.
+       IO-ERR-PARA.
+           DISPLAY "IO".
+       SZ-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE-TRUNCATION.
+       SZ-ERR-PARA.
+           DISPLAY "SZ"
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
+       MAIN-PARA.
+           OPEN OUTPUT My-File
+           CLOSE My-File
+           OPEN INPUT My-File
+           READ My-File
+           DISPLAY "[" FUNCTION EXCEPTION-FILE "]"
+           MOVE FUNCTION LENGTH(FUNCTION EXCEPTION-FILE) TO LEN
+           DISPLAY LEN
+           CLOSE My-File
+           ADD 1 TO SMALL
+           DISPLAY "[" FUNCTION EXCEPTION-FILE "]"
+           MOVE FUNCTION LENGTH(FUNCTION EXCEPTION-FILE) TO LEN
+           DISPLAY LEN
+           STOP RUN.

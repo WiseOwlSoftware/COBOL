@@ -242,8 +242,9 @@ public sealed class LocaleState
 /// 12 places into a data-pointer — an immutable per-category snapshot owned by one run unit's
 /// <see cref="LocaleState"/>, numbered monotonically (handles are never reused, so a stale or foreign one is
 /// detectable rather than aliasing). A data-pointer holding one is neither NULL nor an address: dereferencing it as
-/// a data address is EC-BOUND-PTR (<see cref="CobolPtr.Deref"/> — "does not address data storage"), and only SET
-/// format 11 reads it (GR21).
+/// a data address is EC-BOUND-PTR (<see cref="CobolPtr.Deref"/> — "does not address data storage"). SET format 11 reads
+/// it (GR21), and so does a LOCALE function whose statement held the locale before the function's arguments ran
+/// (<see cref="CobolLocale.HeldTime"/>, <see cref="CobolLocale.HeldCollate"/>; §2002:14.5.4).
 /// </summary>
 public sealed class SavedLocalePointer : ManagedPointer
 {

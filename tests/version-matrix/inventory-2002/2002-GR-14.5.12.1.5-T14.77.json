@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.77",
+ "rule-digest": "1ae218e53798",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpBy; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RangePtrError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_77-2",
+ "notes": "§2002:14.8.35.3 GR17. Witness case: The placed case does not witness the exception: it tests SET UP/DOWN arithmetic with in-range addresses and prints what any compiler prints; no declarative, no raise. §2002:14.8.35.3 GR17: a new address outside the implementor's data-pointer range sets EC-RANGE-PTR (Table 14 Fatal) and leaves the pointer unchanged. The range is implementor-defined (documented as DOC-A.1-216, signed 64-bit offset), so the draft is implementation-specific: SET P UP BY 9223372036854775807 twice; the second raises, the declarative runs, P is unchanged. Passes at 2002 (CAUGHT, UNCHANGED). A NULL operand is EC-DATA-PTR-NULL (GR15), not this row. Code agrees: CobolPtr#UpBy tests the Int128 sum, calls Unrepresentable then RangePtrError, returns the operand unchanged. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

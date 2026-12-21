@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.2-p3",
+ "rule-digest": "830995ef2c42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.ArgumentError; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_2-p3",
+ "notes": "§2002:15.2 p3: an incorrect argument value sets EC-ARGUMENT-FUNCTION; an exception raised earlier in item identification or expression evaluation is raised instead; with checking off the implementor defines the result. The case (accept 2002) passes at --std 2002: SQRT(-4) with checking on runs the declarative, which shows EC-ARGUMENT-FUNCTION (without the rule the declarative would not run and that line would be missing). My extra probe 2002-GR-15.2-p3-first (subscript out of range inside SQRT's argument, both ECs checked) also matched: the declarative shows EC-BOUND-SUBSCRIPT, not EC-ARGUMENT-FUNCTION. Code: ArgumentError raises when checking is enabled, else returns 0 (an implementor-defined result). The audit's WRONG was on the earlier TRIM draft, replaced by the placed redraft."
+}

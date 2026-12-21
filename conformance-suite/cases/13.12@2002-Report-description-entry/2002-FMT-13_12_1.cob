@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.12.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.12.1 (Report description entry). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

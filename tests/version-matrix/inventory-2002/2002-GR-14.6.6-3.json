@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.6-3",
+ "rule-digest": "e5998ced722e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreNodes",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_6-3-2",
+ "notes": "§2002:14.6.6 GR3 (the adjudicator checked the cite; the refuter upheld the verdict). The citing case 2002-GR-14_6_6-3 passes at 2002 but would pass if ROUNDED were applied to each intermediate result (0.004+0.004 gives 0.008 and 0.01 either way) or if standard arithmetic were ignored, so it does not reach 'ROUNDED applies only to this move'. Draft with ARITHMETIC IS STANDARD and A PIC 9V99 = 0.03: COMPUTE R (9V9) ROUNDED = A*2 + A*2 gives 0.1 (per-operation rounding would give 0.2), the same without ROUNDED gives 0.1, ROUNDED = A*5 + A*5 gives 0.3 (per-operation 0.4). Draft passes at 2002. The other citing case pb64t1_set_locale_categories is a locale case, not this rule. Refuter: Draft MATCHes at 2002 and is right by the text, but no line of it shows ROUNDED acting at all (0.12 and 0.30 give the same digit rounded or truncated). Suggest adding A=0.02: COMPUTE R ROUNDED = A*2 + A*2 gives 0.1, unrounded 0.0, per-operation rounding 0.0; rnd.cob shows WiseOwl prints 0.1 / 0.0 / "
+}

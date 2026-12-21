@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.44",
+ "rule-digest": "387eb1ef20d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_44-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 44. Witness case: CONFORMS by reading (level-2 name EC-OO in Level2Names). The cited T14_44 only prints NO OO EXCEPTION; no OO exception occurs, so it would pass if EC-OO were ignored beyond its name. Draft: >>TURN EC-OO CHECKING ON, USE EC-OO, INVOKE of a NULL reference raises level-3 EC-OO-NULL and the EC-OO declarative runs (14.5.12.1.2 GR2; 14.8.22.3 GR5): BEFORE, EC-OO DECLARATIVE (passes at 2002). Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

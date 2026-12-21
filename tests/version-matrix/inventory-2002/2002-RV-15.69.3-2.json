@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.69.3-2",
+ "rule-digest": "7adee4e3d8c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.StandardCompare",
+ "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-2",
+ "notes": "§2002:15.69.3 RV2: level 999 (argument-4 not defined in the table) sets EC-ORDER-NOT-SUPPORTED. Case passes at 2002 (FLAG=Y, NAME=EC-ORDER-NOT-SUPPORTED); a compiler ignoring RV2 would leave FLAG=N. >>TURN sits in column 8 (the audit's WRONG verdict misreads it) and §2002:7.2.19 defines the directive. Leg 'not supported on the processor': the build supports an ordering (default table and ISO14651_2002_TABLE1 both compare; the PB5720 repro now prints '<'), so the leg is not entered; §2002:B.3 GR8 leaves support to the implementor."
+}

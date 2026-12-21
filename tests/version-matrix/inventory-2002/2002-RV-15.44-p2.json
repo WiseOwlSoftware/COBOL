@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.44-p2",
+ "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_44-p2-2",
+ "notes": "§2002:15.44 p2: LOG10 returns a numeric function (not integer). The cited case passes with LOG10 in arithmetic and would pass if LOG10 were typed integer. FACTORIAL(LOG10(1)) is refused COBOL1627 citing §2002:8.4.2.2.2 SR9 although the value is 0; the INTEGER-wrapped control compiles. Code: the catalog row types LOG10 Numeric."
+}

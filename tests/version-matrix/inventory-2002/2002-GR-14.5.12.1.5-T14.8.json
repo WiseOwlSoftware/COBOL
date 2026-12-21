@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.8",
+ "rule-digest": "d5c88a5c30dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Deref; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#BoundPtrViolation",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_8",
+ "notes": "§2002:13.16.5.3 GR4: reference to a based item whose address is neither NULL nor a valid storage address sets EC-BOUND-PTR (Table 14 row 8 Fatal). Case FREEs the storage, copies the stale pointer Q, bases B-ITEM on it and displays: output BOUND-PTR from the declarative (STOP RUN in it) instead of a DISPLAY of B-ITEM. Passes at 2002. Deref tests the cell generation (freed storage) and bounds."
+}

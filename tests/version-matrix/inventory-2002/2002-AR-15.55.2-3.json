@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.55.2-3",
+ "rule-digest": "9d3d1d921b64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-3-2",
+ "notes": "§2002:15.55.2 AR3: without ANYCASE the currency string of NUMVAL-C is matched case-sensitively. With checking on, NUMVAL-C(\"usd123.45\" \"USD\" ANYCASE) gives 123.45 and NUMVAL-C(\"USD123.45\" \"USD\") gives 123.45, while NUMVAL-C(\"usd123.45\" \"USD\") raises EC-ARGUMENT-FUNCTION (RAISED). The existing case's non-ANYCASE call uses matching case. Code: CobolIntrinsics.NumvalCDec."
+}

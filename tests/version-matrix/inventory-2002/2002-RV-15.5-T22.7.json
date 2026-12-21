@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.7",
+ "rule-digest": "5e90d7125fce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_7; conformance:cases/13.16.1@2002-ALIGNED-CLAUSE/2002-GR-13_16_1_3-1",
+ "notes": "§2002:15.5 Table 22 row 7 + §2002:15.12.3 RV1 (checked): integer, length in bytes. T22_7 passes at 2002 (X(10) = 2*X(5), positive). 2002-GR-13_16_1_3-1 (accept 2002, passes) shows byte length of boolean groups (7 bits -> 1, ALIGNED -> 2), so bytes, not positions, are returned (§2002:15.12.3 RV4 rounding up). My scratch draft drafts/w3s04/2002-RV-15.5-T22.7.cob (group = sum of members + FILLER, national scale, literals, pointer, index, numeric) passes. Code: CobolIntrinsics.ByteLength."
+}

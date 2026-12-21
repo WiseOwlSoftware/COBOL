@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.5-4",
+ "rule-digest": "9654966697b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrEligible",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-4-2",
+ "notes": "§2002:14.6.5 GR4 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and by my draft; the placed case 2002-GR-14_6_5-4 (passes, AAADD) witnesses only the OCCURS leg. The REDEFINES (either operand), class index and class pointer legs have no 2002-accepted witness (pb391_corresponding_rule2_rule4_categories is accept from 2023 and its pointer is NULL on both sides, so a copy would also print NULL). Draft passes at 2002: Z1 OF GS (REDEFINES) leaves Z1 OF GR=zz, W2 OF GR (REDEFINES V2) leaves V2=vv, IX1 (index) keeps 5 not the sender's 2, a non-null pointer PT in a strongly-typed group leaves Q2's NULL, the P pair moves as control. RENAMES is structural (level 66 never joins a group's children); class object is not exercised. Refuter: Draft right by §2002:14.6.5 GR4 (REDEFINES on either side, index, pointer excluded); reran: MATCH at 2002."
+}

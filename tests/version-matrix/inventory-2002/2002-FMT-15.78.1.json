@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.78.1",
+ "rule-digest": "41cabc44780a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/2002-FMT-15_78_1; conformance:cases/15.97.2-General-format/pb4311-case-locale-phrase-below-2014",
+ "notes": "§2002:15.78.1 format is FUNCTION UPPER-CASE ( argument-1 ). 2002-FMT-15_78_1 runs at --std 2002 MATCH (identifier and literal arguments). The format has no LOCALE phrase: pb4311 (sidecar refuse-at 85, 2002) is refused at 2002 with COBOL0900; probe UPPER-CASE(S S) refused COBOL1504 (drafts/w4s10/2002-FMT-15.78.1-2args.cob). Catalog arity fixed 1..1."
+}

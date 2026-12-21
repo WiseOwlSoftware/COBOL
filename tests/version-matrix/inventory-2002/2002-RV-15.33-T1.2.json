@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.33-T1.2",
+ "rule-digest": "76f1f9f390a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_2-2",
+ "notes": "§2002:15.33 Table 1 row 2 (HIGHEST-ALGEBRAIC of an integer item is integer) with §2002:14.8.27.2 SR2 and §2002:8.4.2.2.2 SR9: PERFORM FUNCTION HIGHEST-ALGEBRAIC(S) TIMES is accepted for a PIC S9 item and runs 9 iterations. IntrinsicResultType.Resolve gives Integer for an integer argument. The existing MOD case is satisfied by a numeric type too."
+}

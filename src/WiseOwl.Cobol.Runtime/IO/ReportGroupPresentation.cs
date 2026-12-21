@@ -63,9 +63,11 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <summary>The executing statement's USE BEFORE REPORTING selector (ISO §2023:14.9.49.4 GR4/GR8): asked with a
     /// group's <see cref="ReportGroup.Index"/> just before that group is produced, it runs the qualifying
     /// declarative — the one in the source element containing the GENERATE / TERMINATE, else a GLOBAL one of a
-    /// container — and answers whether one ran. Set for the duration of one GENERATE or TERMINATE and cleared
-    /// after it; null when no declarative anywhere in the statement's scope names a group of this report.</summary>
-    private Func<int, bool>? _beforeReporting;
+    /// container — and answers its <see cref="DispatchResult"/>: <see cref="DispatchResult.NoHandler"/> when none
+    /// qualified, else the action of the one that ran (a RESUME's, <see cref="RunBeforeReporting"/>). Set for the
+    /// duration of one GENERATE or TERMINATE and cleared after it; null when no declarative anywhere in the
+    /// statement's scope names a group of this report.</summary>
+    private Func<int, int>? _beforeReporting;
 
     private ReportGroup? _reportHeading, _pageHeading, _pageFooting, _reportFooting;
     private readonly Dictionary<string, ReportGroup> _details = new(CobolNames.Comparer);
@@ -97,7 +99,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// answer the one in force, which the statement hands back to <see cref="EndStatement"/> from a <c>finally</c>: the
     /// selector is RESTORED, not cleared, so a nested statement refused by §2023:14.9.49.4 GR10 cannot clobber the
     /// enclosing one's.</summary>
-    internal Func<int, bool>? BeginStatement(Func<int, bool>? beforeReporting)
+    internal Func<int, int>? BeginStatement(Func<int, int>? beforeReporting)
     {
         var saved = _beforeReporting;
         _beforeReporting = beforeReporting;
@@ -105,7 +107,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     }
 
     /// <summary>Restore the selector <see cref="BeginStatement"/> answered.</summary>
-    internal void EndStatement(Func<int, bool>? saved) => _beforeReporting = saved;
+    internal void EndStatement(Func<int, int>? saved) => _beforeReporting = saved;
 
     /// <summary>The first GENERATE since INITIATE (§2023:14.9.16.4 GR4a/GR4b): the report heading, exactly once — an RH
     /// whose NEXT GROUP clause is NEXT PAGE is on a page by itself, and its page advance happens inside the presentation
@@ -185,7 +187,17 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// (§2023:14.9.45.4 GR1/GR2). The suppression state is scoped to the hook: cleared on entry (no earlier SUPPRESS
     /// carries into this instance) and restored on exit (a nested presentation's hook cannot leak into, or erase,
     /// an enclosing one). A true result tells the caller to skip the PRINTING half of this presentation (GR3 a–d);
-    /// the group's remaining PROCESSING — notably the end-of-group sum reset (§2023:13.18.54.4 GR2) — is NOT skipped.</summary>
+    /// the group's remaining PROCESSING — notably the end-of-group sum reset (§2023:13.18.54.4 GR2) — is NOT skipped.
+    /// <para>⛔ A RESUME IN THE DECLARATIVE ENDS THE STATEMENT. The declarative is "implicitly performed" by the
+    /// GENERATE or TERMINATE (§2002:14.8.45.3 GR9), so that is "the statement that was executing when control was
+    /// transferred to the declarative", and RESUME AT NEXT STATEMENT transfers control to the implicit CONTINUE after
+    /// it (§2002:14.8.31.3 GR2); RESUME AT procedure-name is "as if a GO TO procedure-name-1 were executed" (GR3). The
+    /// selector hands back the action, and this throws it as <see cref="RaiseResumeSignal"/>, the one landing a runtime
+    /// raise site's RESUME has: the statement's emitted catch (<c>EcRaiseSites.EmitActivationSite</c>) transfers or falls
+    /// through. Nothing after the declarative is performed: the group is not produced, and LINE-COUNTER does not move
+    /// for it (GR9 c), d)). What the statement did before the declarative stands; the control items the statement
+    /// swapped are put back by the brackets that swapped them (<c>CobolReport.GenerateCore</c>, <c>TerminateCore</c>).
+    /// The determination is docs/conformance/3/D-RESUME-BEFORE-REPORTING.md.</para></summary>
     private bool RunBeforeReporting(ReportGroup group)
     {
         if (_beforeReporting is not { } select) return false;   // no declarative ⇒ no SUPPRESS can name this instance
@@ -201,7 +213,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         flow.Enter();
         try
         {
-            select(group.Index);
+            int action = select(group.Index);
+            if (DispatchResult.SuppressesFatal(action)) throw new RaiseResumeSignal(action);   // §2002:14.8.31.3 GR2, GR3
             return _hookSuppressed;
         }
         finally
