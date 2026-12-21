@@ -156,7 +156,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility,
                 $"data item '{item.DisplayName}': a PICTURE clause shall be specified for an elementary "
-                + "item (" + binder.Edition.Edition.CiteRule("§1985:VI.5.3.3 SR3", $"{binder.Edition.Edition.Cite("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")}",
+                + "item (" + binder.Edition.Edition.CiteRule("§1985:VI.5.3.3 SR3", "§2023:13.16.3 SR8",
                     y2002: "§2002:13.14.2 SR8",
                     y2014: "§2014:13.16.2 SR8")
                 + ") — it may be omitted only for "
