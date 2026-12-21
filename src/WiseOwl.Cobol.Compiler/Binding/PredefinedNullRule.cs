@@ -40,7 +40,7 @@ internal static class PredefinedNullRule
         }
         edition.Error(DiagnosticCatalog.PredefinedNullContext,
             "NULL is the predefined address / object reference — an identifier (ISO §2023:8.4.3.1.2 Format 8; §2023:8.4.3.7), "
-            + "not a literal or a figurative constant — and ISO §2023:8.4.3.10.3 SR1 admits it only as a sending operand in "
+            + $"not a literal or a figurative constant — and {edition.Edition.CiteRule("§2023:8.4.3.10.3 SR1", "§2023:8.4.3.10.3 SR1", y2002: "§2002:8.4.2.10.2 SR1", y2014: "§2014:8.4.2.10.2 SR1")} admits it only as a sending operand in "
             + "an INITIALIZE or a SET statement, as an argument in a program-prototype CALL, a function-prototype "
             + "activation or a method invocation, or in a pointer-or-object-reference relation condition; "
             + position + " is none of these");

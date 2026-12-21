@@ -185,7 +185,7 @@ public sealed class OoClassTable
     /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
     /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
     /// any reader; the reporter refuses to run before it.</summary>
-    internal void ResolveInheritedPrototypes()
+    internal void ResolveInheritedPrototypes(Editions.EditionInfo edition)
     {
         List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> conflicts = [];
         foreach (var isym in InterfaceDefinitions)
@@ -202,7 +202,7 @@ public sealed class OoClassTable
             {
                 if (protos.Count < 2) continue;
                 var chosen = protos.FirstOrDefault(c => protos.All(o =>
-                    ReferenceEquals(o.Proto, c.Proto) || !OoConformance.InheritedPrototypeMismatches(this, isym, c, o).Any()));
+                    ReferenceEquals(o.Proto, c.Proto) || !OoConformance.InheritedPrototypeMismatches(this, edition, isym, c, o).Any()));
                 if (chosen.Proto is not null) Names.ChooseInheritedPrototype(isym, chosen.Proto);
                 else conflicts.Add((isym, protos));
             }

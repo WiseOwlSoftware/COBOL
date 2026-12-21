@@ -229,11 +229,11 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         {
             binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
                 + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
-                + "group (ISO §2023:13.18.60.4 GR1), and each of those is subordinate to this group rather than "
+                + $"group ({binder.Edition.Edition.CiteRule("§2023:13.18.60.4 GR1", "§2023:13.18.60.4 GR1", y2002: "§2002:13.16.58.3 GR1", y2014: "§2014:13.18.60.3 GR1")}), and each of those is subordinate to this group rather than "
                 + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList} phrase may be "
                 + "specified only for an elementary data item at level 1 or an elementary data item "
                 + "subordinate to a type declaration that includes the STRONG phrase "
-                + "(ISO §2023:13.18.60.3 SR14)");
+                + $"({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
             return;
         }
 
@@ -333,7 +333,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             + $"'{item.Parent?.DisplayName}', which is not a type declaration that includes the "
             + $"STRONG phrase — a USAGE clause with the {Sr14PhraseList} phrase may be specified only for "
             + "an elementary data item at level 1 or an elementary data item subordinate to a type "
-            + "declaration that includes the STRONG phrase (ISO §2023:13.18.60.3 SR14)");
+            + $"declaration that includes the STRONG phrase ({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
     }
 
     /// <summary>§2023:13.18.22.3 SR4 — "The EXTERNAL clause shall not be specified for a data item of class object or

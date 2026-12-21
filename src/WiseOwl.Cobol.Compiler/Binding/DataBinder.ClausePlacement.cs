@@ -85,7 +85,7 @@ public sealed partial class DataBinder
             Edition.Error(DiagnosticCatalog.TypeEntryRule, $"{entryWhere}: the TYPE clause shall not be "
                 + "specified in the same data description entry with any clauses except BASED, CLASS, CONSTANT "
                 + "RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, "
-                + "PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING (ISO §2023:13.16.3 SR14); "
+                + $"PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING ({Edition.Edition.CiteRule("§2023:13.16.3 SR14", "§2023:13.16.3 SR14", y2002: "§2002:13.14.2 SR13", y2014: "§2014:13.16.2 SR14")}); "
                 + $"this entry also specifies {DataClauseKinds.Name(typeBad)}");
             refused |= typeBad & ~DataClauseKind.SameAs;
         }

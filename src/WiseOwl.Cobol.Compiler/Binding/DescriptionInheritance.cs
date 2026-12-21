@@ -209,7 +209,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{c.DisplayName}': a group "
                         + $"subordinate to a GROUP-USAGE {gu} group shall itself be GROUP-USAGE {gu}, explicitly or "
                         + $"implicitly — not GROUP-USAGE {(c.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL")} "
-                        + $"(ISO §2023:13.18.29.3 {(item.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
+                        + $"({data.Edition.Edition.CiteRule("§2023:13.18.29.3", "§2023:13.18.29.3", y2002: "§2002:13.16.27.2", y2014: "§2014:13.18.29.2")} {(item.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
                 }
             }
         }
@@ -284,8 +284,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
                 data.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"data item '{name}': an elementary item "
                     + $"with USAGE {(pendingUsage is PicPending.BitUsage ? "BIT" : "NATIONAL")}"
                     + (inheritedMark ? $" inherited from its group '{fromGroup.FromName ?? "FILLER"}'" : "")
-                    + " requires a PICTURE clause (ISO §2023:13.18.60.4 — not a picture-less usage"
-                    + (inheritedMark ? "; §2023:13.18.60.4 GR1" : "") + ")");
+                    + $" requires a PICTURE clause ({data.Edition.Edition.CiteRule("§2023:13.18.60.4", "§2023:13.18.60.4", y2002: "§2002:13.16.58.3", y2014: "§2014:13.18.60.3")} — not a picture-less usage"
+                    + (inheritedMark ? $"; {data.Edition.Edition.Cite("§2023:13.18.60.4 GR1", "§2023:13.18.60.4 GR1", y2002: "§2002:13.16.58.3 GR1", y2014: "§2014:13.18.60.3 GR1")}" : "") + ")");
                 item.Pic = PicInfo.Recovery();
                 item.Pending = PicPending.None;
                 return;

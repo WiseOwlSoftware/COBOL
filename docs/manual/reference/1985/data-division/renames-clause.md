@@ -23,7 +23,7 @@ The RENAMES clause is an element of level 2 of the Nucleus module.
 <!-- hand:syntax -->
 <pre>
 ╔                                    ┌ ╭ <u>THROUGH</u> ╮             ┐   ╗
-║ 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ . ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ . <span class="l2b">║</span></span>
 ╚                                    └ ╰ <u>THRU</u>    ╯             ┘   ╝
 </pre>
 

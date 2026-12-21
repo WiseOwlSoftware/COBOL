@@ -148,10 +148,12 @@ public closed class CobolLexerBase : Lexer
     public void SetCobolWords(CobolWordsRewriter.Plan plan) => _cobolWords = plan;
 
     // ⛔ A WORD IS EMITTED IN ITS EDITION'S ANNEX C SPELLING. Every word comparison downstream folds
-    // through the ONE comparer, CobolNames, whose table is COBOL 2023's Annex C. Below 2023 the edition's Annex C
-    // differs observably in one place — E.2 item 14 deleted (0131,0069) and (03C2,03C3) — so a COBOL 2002/2014 word
-    // is written here with those letters already folded (CobolNames.EditionSpelling), and from then on the one
-    // comparer gives that edition's answer. Default 2023: the spelling is the source's, unchanged.
+    // through the ONE comparer, CobolNames, whose table is COBOL 2023's Annex C. Below 2023 the edition's case mapping
+    // differs from it: COBOL 2014 folds final sigma (03C2,03C3), which E.2 item 14 deleted at 2023, and COBOL 2002 has
+    // its own Annex D. A COBOL 2002/2014 word is therefore written here with each letter whose edition fold differs
+    // already respelled (CobolNames.EditionSpelling: final sigma as sigma; at 2002 a letter its Annex D does not fold as a
+    // stand-in), and from then on the one comparer gives that edition's answer. The dotless i (0131,0069) is applied at
+    // no edition (CobolNames.NotApplied), so it is left as written. Default 2023: the spelling is the source's, unchanged.
     private int _caseMappingEdition = 2023;
     public void SetCaseMappingEdition(int dialectLevel) => _caseMappingEdition = dialectLevel;
 

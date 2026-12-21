@@ -27,11 +27,11 @@ ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program canno
 <u>Format 1</u>:
 
 <pre>
-     ╭ ║ identifier-1 ║ ╮ ┌       ╭ ║ [ BY <u>REFERENCE</u> ] ║ { identifier-2 } …   ╮   ┐
+     ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> identifier-1 <span class="l2b">║</span></span> ╮ ┌       ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ BY <u>REFERENCE</u> ] <span class="l2b">║</span></span> { identifier-2 } …   ╮   ┐
 <u>CALL</u> ┤                  ├ │ <u>USING</u> ┤                                           ├ … │
-     ╰ literal-1        ╯ └       ╰ ║ BY <u>CONTENT</u> { identifier-2 } … ║         ╯   ┘
+     ╰ literal-1        ╯ └       ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> BY <u>CONTENT</u> { identifier-2 } … <span class="l2b">║</span></span>         ╯   ┘
 
-  ║ [ ON <u>OVERFLOW</u> imperative-statement-1 ] ║
+  <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ ON <u>OVERFLOW</u> imperative-statement-1 ] <span class="l2b">║</span></span>
 
   [ <u>END-CALL</u> ]
 </pre>
@@ -39,18 +39,18 @@ ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program canno
 <u>Format 2</u>:
 
 <pre>
-     ╭ ║ identifier-1 ║ ╮ ┌       ╭ ║ [ BY <u>REFERENCE</u> ] ║ { identifier-2 } …   ╮   ┐
+     ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> identifier-1 <span class="l2b">║</span></span> ╮ ┌       ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ BY <u>REFERENCE</u> ] <span class="l2b">║</span></span> { identifier-2 } …   ╮   ┐
 <u>CALL</u> ┤                  ├ │ <u>USING</u> ┤                                           ├ … │
-     ╰ literal-1        ╯ └       ╰ ║ BY <u>CONTENT</u> { identifier-2 } … ║         ╯   ┘
+     ╰ literal-1        ╯ └       ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> BY <u>CONTENT</u> { identifier-2 } … <span class="l2b">║</span></span>         ╯   ┘
 
   ╔ [ ON <u>EXCEPTION</u> imperative-statement-1 ]     ╗
-  ║                                             ║
+  <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                             <span class="l2b">║</span></span>
   ╚ [ <u>NOT</u> ON <u>EXCEPTION</u> imperative-statement-2 ] ╝
 
   [ <u>END-CALL</u> ]
 </pre>
 
-The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -187,7 +187,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 ### Changed in 2023
 
-- [§1985:X.5.2.2](../../../../standard/1985/section-x/#x-5-2-2): 1985: "║ [ ON OVERFLOW imperative-statement-1 ] ║ ... [ ON EXCEPTION imperative-statement-1 ] [ NOT ON EXCEPTION imperative-statement-2 ]"; 2023: "[ RETURNING identifier-3 ] ┌ │ ON EXCEPTION imperative-statement-1 │ ... │ NOT ON EXCEPTION imperative-statement-2 │ ┘ (choice indicators, any order)". The CALL format is kept, but ON OVERFLOW is gone, so such CALLs are now refused. ON EXCEPTION and NOT ON EXCEPTION may appear in any order, and RETURNING and a prototype format are added. Now [§2023:14.9.4.2](../../../../standard/2023/clause-14-9-4/#14-9-4-2).
+- [§1985:X.5.2.2](../../../../standard/1985/section-x/#x-5-2-2): 1985: "<span class="l2" title="Level 2 (high level)"> [ ON OVERFLOW imperative-statement-1 ] </span> ... [ ON EXCEPTION imperative-statement-1 ] [ NOT ON EXCEPTION imperative-statement-2 ]"; 2023: "[ RETURNING identifier-3 ] ┌ │ ON EXCEPTION imperative-statement-1 │ ... │ NOT ON EXCEPTION imperative-statement-2 │ ┘ (choice indicators, any order)". The CALL format is kept, but ON OVERFLOW is gone, so such CALLs are now refused. ON EXCEPTION and NOT ON EXCEPTION may appear in any order, and RETURNING and a prototype format are added. Now [§2023:14.9.4.2](../../../../standard/2023/clause-14-9-4/#14-9-4-2).
 - [§1985:X.5.2.3 SR1](../../../../standard/1985/section-x/#x-5-2-3-sr1): 1985: "Literal-1 must be a nonnumeric literal."; 2023: "Literal-1 shall be an alphanumeric or national literal and shall not be a zero-length literal.". 2023 also allows a national literal as the CALL literal-1, a case 1985 did not have. The zero-length exclusion adds no restriction, since 1985 had no zero-length literal. Now [§2023:14.9.4.3 SR2](../../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2).
 - [§1985:X.5.2.3 SR2](../../../../standard/1985/section-x/#x-5-2-3-sr2): 1985 requires identifier-1 to be 'an alphanumeric data item such that its value can be a program-name'. [§2023:14.9.4.3 SR1](../../../../standard/2023/clause-14-9-4/#14-9-4-3-sr1) allows 'an alphanumeric, national, or program-pointer data item', and [§2023:14.9.4.4 GR3](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) gives each its meaning (alphanumeric or national content 'is the program-name of the program being called'; a program-pointer holds its location). No 1985 rule admits another class (1985 X.5.2.4 GR1 only gives the content's meaning), so 2023 accepts programs 1985 refused; an alphanumeric identifier-1 means the same. Looser, no exception condition introduced for the 1985 case. Now [§2023:14.9.4.3 SR1](../../../../standard/2023/clause-14-9-4/#14-9-4-3-sr1), [§2023:14.9.4.4 GR3](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3).
 - [§1985:X.5.2.3 SR3](../../../../standard/1985/section-x/#x-5-2-3-sr3): 1985: "Communication Section, or Linkage Section, and must be a level 01 data item, a level 77 data item, or an elementary data item"; 2023: "Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section.". 2023 drops the level 01/77/elementary limit, so subordinate group items are allowed. Communication Section is gone; local-storage and address-identifiers are added. Now [§2023:14.9.4.3 SR3](../../../../standard/2023/clause-14-9-4/#14-9-4-3-sr3).

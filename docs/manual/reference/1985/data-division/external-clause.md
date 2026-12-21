@@ -23,7 +23,7 @@ entry of the Working-Storage Section, or in a file description entry.
 
 <!-- hand:syntax -->
 <pre>
-║ IS <u>EXTERNAL</u> ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> IS <u>EXTERNAL</u> <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

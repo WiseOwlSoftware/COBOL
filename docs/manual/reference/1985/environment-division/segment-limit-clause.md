@@ -21,10 +21,10 @@ save memory while the program still treats them as always present.
 
 <!-- hand:syntax -->
 Checked against the printed page (page XVI-5). The whole clause is a high-level specification: the standard prints it
-in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
+in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here highlighted.
 
 <pre>
-║ <u>SEGMENT-LIMIT</u> IS segment-number ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>SEGMENT-LIMIT</u> IS segment-number <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -43,7 +44,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // name the entry-level items only; a NESTED pointer leaf is §2023:13.18.60.3 SR14's territory — now
         // screened at its own declaration by CheckUsageDeclarations (COBOL1724), with
         // ComputeTier's backstop arm kept as the recovery-path guard behind it.
-        if (Sr12Sr14Violation(item, target) is { } srv)
+        if (Sr12Sr14Violation(item, target, binder.Edition.Edition) is { } srv)
             binder.Edition.Error(DiagnosticCatalog.RedefinesPointerObject, srv);
         // §2023:13.18.44.3 SR17, the SAME per-written-entry posture and for the same reason:
         // "Neither data-name-2 nor the subject of the entry shall be a variable-length group or a
@@ -214,7 +215,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // matches an entry-level pointer).
             foreach (var m in cls.Members)
                 if (!ReferenceEquals(m, cls.Canonical) && m.RedefinesKind is RedefinitionKind.Clause
-                    && m.RedefinesTarget is { } srTarget && Sr12Sr14Violation(m, srTarget) is { } srReason)
+                    && m.RedefinesTarget is { } srTarget && Sr12Sr14Violation(m, srTarget, binder.Edition.Edition) is { } srReason)
                 {
                     tier = RedefinesTier.Rejected;
                     reject = srReason;
@@ -349,26 +350,26 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// part"). SR4 is the rule that covers every such redefinition, the implicit ones included, so
     /// <c>CheckStrongTypeDeclarations</c> reports it once as COBOL5991 and the SR14 strong arms stand aside: one
     /// REDEFINES, one diagnostic (kb/Work PB7390).</para></summary>
-    private static string? Sr12Sr14Violation(DataItem subject, DataItem target)
+    private static string? Sr12Sr14Violation(DataItem subject, DataItem target, EditionInfo edition)
     {
         if (PointerObjectClass(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is of "
-                + "class object, message-tag, or pointer (ISO §2023:13.18.44.3 SR12)";
+                + $"class object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (StrongTypeModel.IsStrongGroup(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is a "
-                + "strongly-typed group item (ISO §2023:13.18.44.3 SR12)";
+                + $"strongly-typed group item ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (PointerObjectClass(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
-                + "object, message-tag, or pointer (ISO §2023:13.18.44.3 SR14)";
+                + $"object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
             return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is a strongly-typed "
-                + "group item (ISO §2023:13.18.44.3 SR14)";
+                + $"group item ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (StrongTypeModel.StrongRoot(target) is { } tRoot)
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is subordinate to "
                 + "the strongly-typed group item "
-                + $"'{tRoot.DisplayNameOrMember}' (ISO §2023:13.18.44.3 SR14)";
+                + $"'{tRoot.DisplayNameOrMember}' ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         return null;
     }
 

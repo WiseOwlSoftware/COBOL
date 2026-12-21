@@ -22,37 +22,37 @@ statements, and the ALSO phrase lets it test several subjects at once, like a de
 <!-- hand:syntax -->
 <pre>
 ╔            ╭identifier-1╮ ┌      ╭identifier-2╮ ┐                                             ╗
-║            │literal-1   │ │      │literal-2   │ │                                             ║
-║<u>EVALUATE</u>    ┤expression-1├ │ <u>ALSO</u> ┤expression-2├ │  …                                          ║
-║            │<u>TRUE</u>        │ │      │<u>TRUE</u>        │ │                                             ║
-║            ╰<u>FALSE</u>       ╯ └      ╰<u>FALSE</u>       ╯ ┘                                             ║
-║                                                                                               ║
-║  {{<u>WHEN</u>                                                                                       ║
-║                                                                                               ║
-║    ╭<u>ANY</u>                                                                         ╮             ║
-║    │condition-1                                                                 │             ║
-║    │<u>TRUE</u>                                                                        │             ║
-║    ┤<u>FALSE</u>                                                                       ├             ║
-║    │      ╭╭identifier-3           ╮ ┌╭<u>THROUGH</u>╮  ╭ identifier-4           ╮ ┐ ╮ │             ║
-║    │      ││                       │ │┤       ├  │                        │ │ │ │             ║
-║    │[<u>NOT</u>] ┤┤literal-3              ├ │╰<u>THRU</u>   ╯  ┤ literal-4              ├ │ ├ │             ║
-║    ╰      ╰╰arithmetic-expression-1╯ └           ╰ arithmetic-expression-2╯ ┘ ╯ ╯             ║
-║                                                                                               ║
-║   [<u>ALSO</u>                                                                                       ║
-║                                                                                               ║
-║     ╭<u>ANY</u>                                                                          ╮ ┐     ╮   ║
-║     │condition-2                                                                  │ │     │   ║
-║     │<u>TRUE</u>                                                                         │ │     │   ║
-║     ┤<u>FALSE</u>                                                                        ├ │     │   ║
-║     │      ╭╭identifier-5           ╮ ┌╭<u>THROUGH</u> ╮  ╭identifier-6            ╮ ┐ ╮ │ │     │   ║
-║     │      ││                       │ │┤        ├  │                        │ │ │ │ │     │   ║
-║     │[<u>NOT</u>] ┤┤literal-5              ├ │╰<u>THRU</u>    ╯  ┤literal-6               ├ │ ├ │ │ …   ├ … ║
-║     ╰      ╰╰arithmetic-expression-3╯ └            ╰arithmetic-expression-4 ╯ ┘ ╯ ╯ ┘     ╯   ║
-║                                                                                               ║
-║   imperative-statement-1} …                                                                   ║
-║                                                                                               ║
-║  [<u>WHEN</u> <u>OTHER</u> imperative-statement-2]                                                          ║
-║                                                                                               ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            │literal-1   │ │      │literal-2   │ │                                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>EVALUATE</u>    ┤expression-1├ │ <u>ALSO</u> ┤expression-2├ │  …                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            │<u>TRUE</u>        │ │      │<u>TRUE</u>        │ │                                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            ╰<u>FALSE</u>       ╯ └      ╰<u>FALSE</u>       ╯ ┘                                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  {{<u>WHEN</u>                                                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ╭<u>ANY</u>                                                                         ╮             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │condition-1                                                                 │             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │<u>TRUE</u>                                                                        │             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ┤<u>FALSE</u>                                                                       ├             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │      ╭╭identifier-3           ╮ ┌╭<u>THROUGH</u>╮  ╭ identifier-4           ╮ ┐ ╮ │             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │      ││                       │ │┤       ├  │                        │ │ │ │             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │[<u>NOT</u>] ┤┤literal-3              ├ │╰<u>THRU</u>   ╯  ┤ literal-4              ├ │ ├ │             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ╰      ╰╰arithmetic-expression-1╯ └           ╰ arithmetic-expression-2╯ ┘ ╯ ╯             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [<u>ALSO</u>                                                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     ╭<u>ANY</u>                                                                          ╮ ┐     ╮   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │condition-2                                                                  │ │     │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │<u>TRUE</u>                                                                         │ │     │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     ┤<u>FALSE</u>                                                                        ├ │     │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │      ╭╭identifier-5           ╮ ┌╭<u>THROUGH</u> ╮  ╭identifier-6            ╮ ┐ ╮ │ │     │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │      ││                       │ │┤        ├  │                        │ │ │ │ │     │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │[<u>NOT</u>] ┤┤literal-5              ├ │╰<u>THRU</u>    ╯  ┤literal-6               ├ │ ├ │ │ …   ├ … <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     ╰      ╰╰arithmetic-expression-3╯ └            ╰arithmetic-expression-4 ╯ ┘ ╯ ╯ ┘     ╯   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   imperative-statement-1} …                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  [<u>WHEN</u> <u>OTHER</u> imperative-statement-2]                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                               <span class="l2b">║</span></span>
 ╚  [<u>END-EVALUATE</u>]                                                                               ╝
 </pre>
 
