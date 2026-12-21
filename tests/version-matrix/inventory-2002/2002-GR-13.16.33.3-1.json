@@ -1,6 +1,7 @@
 {
  "rule-id": "2002-GR-13.16.33.3-1",
  "rule-digest": "8b6991986b24",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
  "notes": "retired-witness: conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
