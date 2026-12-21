@@ -8933,8 +8933,8 @@
       "page": "docs/manual/reference/diagnostics/cobol7354.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STATSUB.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"STATSUB.DAT\"\n               FILE STATUS IS STATUS-ENTRY (2).\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-RECORD      PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  STATUS-TABLE.\n           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"--\" TO STATUS-ENTRY (1)\n           OPEN OUTPUT LOG-FILE\n           CLOSE LOG-FILE\n           DISPLAY STATUS-ENTRY (1) \" \" STATUS-ENTRY (2)\n           STOP RUN.\n",
-      "expected": "-- 00\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. KEYSUB.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT KEY-FILE ASSIGN TO \"KEYSUB.DAT\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS KEY-ENTRY (2).\n       DATA DIVISION.\n       FILE SECTION.\n       FD  KEY-FILE.\n       01  KEY-RECORD.\n           05  KEY-PART OCCURS 2 TIMES.\n               10  KEY-ENTRY PIC X(3).\n               10  KEY-DATA  PIC X(2).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT KEY-FILE\n           MOVE \"AAA11BBB22\" TO KEY-RECORD\n           WRITE KEY-RECORD\n           MOVE \"CCC33DDD44\" TO KEY-RECORD\n           WRITE KEY-RECORD\n           CLOSE KEY-FILE\n           OPEN INPUT KEY-FILE\n           MOVE \"BBB\" TO KEY-ENTRY (2)\n           READ KEY-FILE\n           DISPLAY KEY-RECORD\n           CLOSE KEY-FILE\n           STOP RUN.\n",
+      "expected": "AAA11BBB22\n",
       "clean": true
     },
     {
@@ -20008,7 +20008,7 @@
       "page": "docs/manual/reference/diagnostics/cobol7354.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STATSUB.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"STATSUB.DAT\"\n               FILE STATUS IS STATUS-ENTRY (FILE-INDEX).\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-RECORD      PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  STATUS-TABLE.\n           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.\n       01  FILE-INDEX      PIC 9 VALUE 2.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT LOG-FILE\n           CLOSE LOG-FILE\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. KEYSUB.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT KEY-FILE ASSIGN TO \"KEYSUB.DAT\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS KEY-ENTRY (KEY-INDEX).\n       DATA DIVISION.\n       FILE SECTION.\n       FD  KEY-FILE.\n       01  KEY-RECORD.\n           05  KEY-PART OCCURS 2 TIMES.\n               10  KEY-ENTRY PIC X(3).\n               10  KEY-DATA  PIC X(2).\n       WORKING-STORAGE SECTION.\n       01  KEY-INDEX       PIC 9 VALUE 2.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT KEY-FILE\n           CLOSE KEY-FILE\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL7354",

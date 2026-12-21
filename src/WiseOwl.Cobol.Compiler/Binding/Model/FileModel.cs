@@ -413,10 +413,12 @@ public sealed class FileModel
     /// (as on the LINAGE clause).</summary>
     public WrittenDataName? FileStatusOperand { get; set; }
 
-    /// <summary>The integer-literal subscripts written on the FILE STATUS data-name, outermost table level first — COBOL-2002 only
-    /// (§2002:5.1.3: data-name-n "including qualification and subscription if needed"; §2002:12.3.4.7.2 SR1 says only "may be
-    /// qualified"); empty at every other edition, which refuses the subscript (<see cref="SubscriptedClauseOperand.FileStatus"/>).</summary>
-    public IReadOnlyList<int> FileStatusSubscripts { get; set; } = [];
+    /// <summary>The occurrence the FILE STATUS data-name's subscripts name, outermost table level first, set when the operand resolves
+    /// — COBOL-2002 only (§2002:5.1.3: data-name-n "including qualification and subscription if needed"; §2002:12.3.4.7.2 SR1 says only
+    /// "may be qualified"); <see cref="ClauseOccurrence.None"/> at every other edition, which refuses the subscript
+    /// (<c>SubscriptedClauseOperand.FileStatus</c>). A subscript that is not a literal is evaluated each time an input-output statement
+    /// stores the I-O status (§2002:12.3.4.7.3 GR1).</summary>
+    public ClauseOccurrence FileStatusOccurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The source position of the FILE STATUS clause's data-name — where its post-build resolution
     /// reports (the operand resolves only once the data forest is indexed).</summary>
@@ -661,9 +663,10 @@ public sealed class FileModel
     /// <para>Its qualifiers are kept for the reason <see cref="FileStatusOperand"/> gives.</para>
     public WrittenDataName? RelativeKeyOperand { get; set; }
 
-    /// <summary>The integer-literal subscripts written on the RELATIVE KEY data-name, outermost table level first — COBOL-2002
-    /// only (§2002:5.1.3; §2002:12.3.4.13.2 SR1 "may be qualified"); see <see cref="FileStatusSubscripts"/>.</summary>
-    public IReadOnlyList<int> RelativeKeySubscripts { get; set; } = [];
+    /// <summary>The occurrence the RELATIVE KEY data-name's subscripts name — COBOL-2002 only (§2002:5.1.3; §2002:12.3.4.13.2 SR1
+    /// "may be qualified"); see <see cref="FileStatusOccurrence"/>. A subscript that is not a literal is evaluated each time an
+    /// input-output statement reads or sets the relative key (§2002:12.3.4.13.3 GR2).</summary>
+    public ClauseOccurrence RelativeKeyOccurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The source position of the RELATIVE KEY clause's data-name-1 — where §2023:12.4.5.13.3's three syntax
     /// rules report (screened post-build, once the operand resolves).</summary>
@@ -861,7 +864,8 @@ public sealed class FileModel
 
     /// <summary>⛔ THE ONE LIST OF THE DATA ITEMS THIS FILE'S OWN CLAUSES NAME OUTSIDE ITS RECORD AREA:
     /// the ASSIGN … USING item (ISO §2023:12.4.5.3), the FILE STATUS item (§2023:12.4.5.8), the RELATIVE KEY item (§2023:12.4.5.13), the
-    /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43) and the LINAGE operands' items (§2023:13.18.34). Each is an operand
+    /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43), the LINAGE operands' items (§2023:13.18.34), and the items a COBOL-2002 FILE
+    /// STATUS or RELATIVE KEY subscript reads (<see cref="ClauseOccurrence.ItemsRead"/>, identified with the item). Each is an operand
     /// of the FILE, not a name a statement writes, so every input-output statement on the file reads it - including a
     /// statement of a program CONTAINED in the one that declares a GLOBAL file, which may not name the item
     /// (§2023:13.18.27.4 GR2: only a global name is referenced without being described again) and still reaches its storage
@@ -874,6 +878,7 @@ public sealed class FileModel
             if (AssignUsingItem is { } assign) yield return assign;
             if (FileStatusItem is { } status) yield return status;
             if (RelativeKeyItem is { } relative) yield return relative;
+            foreach (var read in FileStatusOccurrence.ItemsRead.Concat(RelativeKeyOccurrence.ItemsRead)) yield return read;
             if (VaryingDependingItem is { } depending) yield return depending;
             foreach (var op in Linage?.Operands ?? [])
                 if (op.Item is { } linage) yield return linage;
