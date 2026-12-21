@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.4-p2",
+ "rule-digest": "c7a70fe24a82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectDispatch",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-p2",
+ "notes": "§2002:14.5.12.1.4 p2 (cite checked). Case: RAISE of an object with a USE AFTER EXCEPTION OBJECT declarative prints BEFORE, DECLARATIVE, AFTER at 2002 (MATCH): the declarative ran and execution continued after the RAISE. No declarative run, or a fatal outcome, would change the output. Code: EmitRaiseObject dispatches, then continues after RAISE in every non-transfer case."
+}

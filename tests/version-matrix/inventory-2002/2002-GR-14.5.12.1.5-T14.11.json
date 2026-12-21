@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.11",
+ "rule-digest": "cd0e10fe906c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_11",
+ "notes": "Row 11 defines level-2 EC-DATA (no category). Case >>TURN EC-DATA CHECKING OFF is accepted and runs at 2002. A control (>>TURN EC-SORT-MERGE-BOGUS) is refused at --std 2002 with COBOL0711, so name acceptance discriminates."
+}
