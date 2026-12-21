@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7491 - an INVOKE through an object reference described with a class-name, whose BY REFERENCE
       *> argument CONFORMS to its formal parameter but does not MATCH it, is legal source; it raises EC-OO-METHOD.

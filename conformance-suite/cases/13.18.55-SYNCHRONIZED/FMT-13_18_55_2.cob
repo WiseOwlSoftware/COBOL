@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.55.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.55.2 (SYNCHRONIZED clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,9 @@
        01  OUT-B    PIC 9(5).
        01  OUT-C    PIC 9(9).
        01  OUT-D    PIC 9(3).
+       01  OUT-B-E PIC ZZZZ9.
+       01  OUT-C-E PIC ZZZZZZZZ9.
+       01  OUT-D-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO B
@@ -32,8 +34,11 @@
            MOVE C TO OUT-C
            MOVE D TO OUT-D
            DISPLAY A
-           DISPLAY OUT-B
-           DISPLAY OUT-C
-           DISPLAY OUT-D
+           MOVE OUT-B TO OUT-B-E
+           DISPLAY OUT-B-E
+           MOVE OUT-C TO OUT-C-E
+           DISPLAY OUT-C-E
+           MOVE OUT-D TO OUT-D-E
+           DISPLAY OUT-D-E
            DISPLAY E
            STOP RUN.

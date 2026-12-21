@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.6.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.6.3 SR1 (Scope of names). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -15,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9(2) VALUE 5.
+       01  WS-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "INNERP" USING WS-COUNT
-           DISPLAY "BACK IN OUTER " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "BACK IN OUTER " WS-COUNT-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.

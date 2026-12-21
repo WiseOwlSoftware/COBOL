@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected DYNAMIC", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected DYNAMIC", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.19.2 Format 1"}

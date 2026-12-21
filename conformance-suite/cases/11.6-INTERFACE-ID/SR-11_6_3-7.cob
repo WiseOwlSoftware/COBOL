@@ -3,7 +3,6 @@
       *> rules: [SR-11.6.3-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.6.3 SR7 (INTERFACE-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 2.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "PARAMETERS: " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "PARAMETERS: " WS-COUNT-E
            DISPLAY "IFACE OK"
            STOP RUN.
        END PROGRAM MAINPGM.

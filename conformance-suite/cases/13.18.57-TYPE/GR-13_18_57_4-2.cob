@@ -20,13 +20,17 @@
        01 REC.
           05 P1 TYPE POINT-T.
           05 P2 TYPE POINT-T.
+       01  PX-E1 PIC Z9.
+       01  PY-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 12 TO PX OF P1
            MOVE 34 TO PY OF P1
            MOVE 56 TO PX OF P2
            MOVE 78 TO PY OF P2
-           DISPLAY PX OF P1
-           DISPLAY PY OF P2
+           MOVE PX OF P1 TO PX-E1
+           DISPLAY PX-E1
+           MOVE PY OF P2 TO PY-E1
+           DISPLAY PY-E1
            DISPLAY P1
            DISPLAY P2
            DISPLAY REC

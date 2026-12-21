@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.1.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.1.3 SR8 (Identifier). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -35,12 +34,15 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Counter.
        01 WS PIC 9(3).
+       01  WS-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING OBJ
            MOVE CNT OF OBJ TO WS
-           DISPLAY WS
+           MOVE WS TO WS-E
+           DISPLAY WS-E
            MOVE 42 TO CNT OF OBJ
            MOVE CNT OF OBJ TO WS
-           DISPLAY WS
+           MOVE WS TO WS-E
+           DISPLAY WS-E
            STOP RUN.
        END PROGRAM MAINPROG.

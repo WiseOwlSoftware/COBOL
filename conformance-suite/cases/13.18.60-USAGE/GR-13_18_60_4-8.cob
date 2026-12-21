@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.60.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR8 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,10 +18,12 @@
        01 N3 PIC N(1).
        01 X1 PIC X(1).
        01 R PIC 9(2).
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION BYTE-LENGTH(N1)
                / FUNCTION BYTE-LENGTH(N3)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            IF FUNCTION MOD(FUNCTION BYTE-LENGTH(N3),
                   FUNCTION BYTE-LENGTH(X1)) = 0
               AND FUNCTION BYTE-LENGTH(N3) >=

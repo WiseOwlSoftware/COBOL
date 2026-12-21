@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.5 SR9 (Lexical elements). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9.
        01 X PIC X(4).
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH( " AB" ) TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            MOVE " AB" TO X.
            DISPLAY "[" X "]".
            DISPLAY "[", " AB", "]".

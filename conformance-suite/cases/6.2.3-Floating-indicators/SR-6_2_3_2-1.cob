@@ -3,7 +3,6 @@
       *> rules: [SR-6.2.3.2-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:6.2.3.2 SR1 (Floating indicators). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY "A" *>DISPLAY "B"
            ADD 1 TO WS-N *>ADD 5 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

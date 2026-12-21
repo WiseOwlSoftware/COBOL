@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-13]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR13 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -26,6 +25,7 @@
        01  WS-LC2    PIC 99 VALUE 0.
        01  WS-LC3    PIC 99 VALUE 0.
        01  WS-DIFF   PIC 9 VALUE 0.
+       01  WS-DIFF-E PIC X.
        REPORT SECTION.
        RD  RPT1
            PAGE LIMIT IS 60 LINES
@@ -50,7 +50,9 @@
            TERMINATE RPT1
            CLOSE RPT-FILE
            COMPUTE WS-DIFF = WS-LC2 - WS-LC1
-           DISPLAY WS-DIFF
+           MOVE WS-DIFF TO WS-DIFF-E
+           DISPLAY WS-DIFF-E
            COMPUTE WS-DIFF = WS-LC3 - WS-LC2
-           DISPLAY WS-DIFF
+           MOVE WS-DIFF TO WS-DIFF-E
+           DISPLAY WS-DIFF-E
            STOP RUN.

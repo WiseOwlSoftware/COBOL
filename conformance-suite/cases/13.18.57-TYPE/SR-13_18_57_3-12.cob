@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.3 SR12 (TYPE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  WS-PH PIC 9 VALUE 0.
        01  WS-PF PIC 9 VALUE 0.
+       01  WS-PH-E PIC X.
+       01  WS-PF-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -52,8 +53,12 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            GENERATE DT-GRP
-           DISPLAY "PH " WS-PH " PF " WS-PF
+           MOVE WS-PH TO WS-PH-E
+           MOVE WS-PF TO WS-PF-E
+           DISPLAY "PH " WS-PH-E " PF " WS-PF-E
            TERMINATE RPT
-           DISPLAY "PH " WS-PH " PF " WS-PF
+           MOVE WS-PH TO WS-PH-E
+           MOVE WS-PF TO WS-PF-E
+           DISPLAY "PH " WS-PH-E " PF " WS-PF-E
            CLOSE RPT-FILE
            STOP RUN.

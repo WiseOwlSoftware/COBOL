@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.5.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.5.3 SR3 (CANCEL statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -35,8 +34,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO WS-CNT
-           DISPLAY "COUNT=" WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT=" WS-CNT-E
            GOBACK.
        END PROGRAM SUBP.

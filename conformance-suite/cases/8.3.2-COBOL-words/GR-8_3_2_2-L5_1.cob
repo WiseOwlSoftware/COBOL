@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.2.2-L5.1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.2.2 GRL5.1 (COBOL words). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -27,9 +26,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 41.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL SUBPROG-PROTO USING WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY "AFTER CALL"
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -20,7 +20,7 @@ names its keys in the RECORD KEY and ALTERNATE RECORD KEY clauses.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (pages VII-9, VIII-10 and IX-10). The parts between double bars (║) are boxed in the
+Checked against the printed pages (pages VII-9, VIII-10 and IX-10). The highlighted parts are boxed in the
 printed standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.2.4.2](../../../../standard/1985/section-vii/#vii-2-4-2))
@@ -36,7 +36,7 @@ printed standard: they belong to the high level of the module ([§1985:IV.1 p1](
                │                                             │
 <u>ACCESS</u> MODE IS ┤ ╭ <u>RANDOM</u>      ╮                               ├
                │ ┤             ├ <u>RELATIVE</u> KEY IS data-name-1   │
-               ╰ ╰ ║<u>DYNAMIC</u>║ ╯                               ╯
+               ╰ ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>DYNAMIC</u><span class="l2b">║</span></span> ╯                               ╯
 </pre>
 
 ### Indexed I-O module ([§1985:IX.2.4.2](../../../../standard/1985/section-ix/#ix-2-4-2))
@@ -44,7 +44,7 @@ printed standard: they belong to the high level of the module ([§1985:IV.1 p1](
 <pre>
                ╭ <u>SEQUENTIAL</u> ╮
 <u>ACCESS</u> MODE IS ┤ <u>RANDOM</u>     ├
-               ╰ ║<u>DYNAMIC</u>║  ╯
+               ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>DYNAMIC</u><span class="l2b">║</span></span>  ╯
 </pre>
 <!-- /hand:syntax -->
 

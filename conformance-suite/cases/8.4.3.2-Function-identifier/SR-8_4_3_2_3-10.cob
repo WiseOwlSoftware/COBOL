@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.2.3-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.3 SR10 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -31,12 +30,16 @@
        WORKING-STORAGE SECTION.
        01 A PIC S9(4) COMP VALUE 21.
        01 D PIC 9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLEIT(A) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE A TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE FUNCTION DOUBLEIT(7) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.
        END PROGRAM MAINP.

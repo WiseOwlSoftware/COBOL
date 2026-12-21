@@ -21,18 +21,18 @@ read records and write them back.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (VII-39, VIII-21, IX-23 and XIII-70). The parts between double bars are boxed in the
+Checked against the printed pages (VII-39, VIII-21, IX-23 and XIII-70). The highlighted parts are boxed in the
 standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.3.2](../../../../standard/1985/section-vii/#vii-4-3-2))
 
 <pre>
-       ╭ <u>INPUT</u>  ╭           ║┌ <u>REVERSED</u>       ┐║╮     ╮
-       │        ┤file-name-1║│                │║├ …   │
-       │        ╰           ║└ WITH <u>NO</u> <u>REWIND</u> ┘║╯     │
-<u>OPEN</u>   ┤ <u>OUTPUT</u> {file-name-2║[ WITH <u>NO</u> <u>REWIND</u> ]║} …   ├ …
+       ╭ <u>INPUT</u>  ╭           <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>┌ <u>REVERSED</u>       ┐<span class="l2b">║</span></span>╮     ╮
+       │        ┤file-name-1<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│                │<span class="l2b">║</span></span>├ …   │
+       │        ╰           <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>└ WITH <u>NO</u> <u>REWIND</u> ┘<span class="l2b">║</span></span>╯     │
+<u>OPEN</u>   ┤ <u>OUTPUT</u> {file-name-2<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[ WITH <u>NO</u> <u>REWIND</u> ]<span class="l2b">║</span></span>} …   ├ …
        │ <u>I-O</u> {file-name-3} …                          │
-       ╰║<u>EXTEND</u> {file-name-4}  … ║                    ╯
+       ╰<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>EXTEND</u> {file-name-4}  … <span class="l2b">║</span></span>                    ╯
 </pre>
 
 ### Relative I-O module ([§1985:VIII.4.4.2](../../../../standard/1985/section-viii/#viii-4-4-2))
@@ -41,7 +41,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
      ╭ <u>INPUT</u> {file-name-1} …     ╮
 <u>OPEN</u> ┤ <u>OUTPUT</u> {file-name-2} …    ├ …
      │ <u>I-O</u> {file-name-3} …       │
-     ╰║<u>EXTEND</u> {file-name-4} …║   ╯
+     ╰<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>EXTEND</u> {file-name-4} …<span class="l2b">║</span></span>   ╯
 </pre>
 
 ### Indexed I-O module ([§1985:IX.4.4.2](../../../../standard/1985/section-ix/#ix-4-4-2))
@@ -50,7 +50,7 @@ standard: they belong to the high level of the module ([§1985:IV.1 p1](../../..
      ╭ <u>INPUT</u> {file-name-1} …     ╮
 <u>OPEN</u> ┤ <u>OUTPUT</u> {file-name-2} …    ├ …
      │ <u>I-O</u> {file-name-3} …       │
-     ╰║<u>EXTEND</u> {file-name-4} …║   ╯
+     ╰<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>EXTEND</u> {file-name-4} …<span class="l2b">║</span></span>   ╯
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.5.2](../../../../standard/1985/section-xiii/#xiii-4-5-2))

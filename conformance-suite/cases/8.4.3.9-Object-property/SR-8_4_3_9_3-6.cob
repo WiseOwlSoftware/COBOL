@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.9.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.3 SR6 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -55,13 +54,16 @@
        01 OBJ USAGE OBJECT REFERENCE PropCls.
        01 WS-SRC PIC 9(4) VALUE 1234.
        01 WS-OUT PIC 9(3).
+       01  WS-OUT-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PropCls "NEW" RETURNING OBJ
            MOVE WS-SRC TO Amt OF OBJ
            MOVE Amt OF OBJ TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            COMPUTE Amt OF OBJ = 5 + 7
            MOVE Amt OF OBJ TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            STOP RUN.
        END PROGRAM PropTest.

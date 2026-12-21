@@ -3,7 +3,6 @@
       *> rules: [GR-11.9.10.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.10.4 GR6 (INITIALIZE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,10 +18,12 @@
           05 A PIC X(3).
           05 N PIC 9(3).
           05 V PIC X(2) VALUE "HI".
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE REC INITIALIZED RETURNING PTR
            DISPLAY "[" A "]"
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY V
            FREE PTR
            STOP RUN.

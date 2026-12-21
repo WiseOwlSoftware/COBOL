@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting EXTERNAL or GLOBAL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting EXTERNAL or GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.46.2 Format 1"}

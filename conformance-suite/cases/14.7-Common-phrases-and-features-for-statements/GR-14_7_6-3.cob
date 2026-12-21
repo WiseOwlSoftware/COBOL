@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.6-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.7.6 GR3 (Common phrases and features for statements).
       *> An output test: the program must translate and run at 2023 and
@@ -23,13 +22,19 @@
           05 X PIC 9(3) VALUE 100.
           05 Y PIC 9(3) VALUE 200.
           05 Z PIC X(3) VALUE "QQQ".
+       01  X-E1 PIC ZZ9.
+       01  Y-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD CORRESPONDING G1 TO G2.
-           DISPLAY X OF G2.
-           DISPLAY Y OF G2.
+           MOVE X OF G2 TO X-E1
+           DISPLAY X-E1.
+           MOVE Y OF G2 TO Y-E1
+           DISPLAY Y-E1.
            DISPLAY Z OF G2.
            SUBTRACT CORRESPONDING G1 FROM G2.
-           DISPLAY X OF G2.
-           DISPLAY Y OF G2.
+           MOVE X OF G2 TO X-E1
+           DISPLAY X-E1.
+           MOVE Y OF G2 TO Y-E1
+           DISPLAY Y-E1.
            STOP RUN.

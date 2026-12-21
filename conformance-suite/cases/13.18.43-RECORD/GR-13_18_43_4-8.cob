@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR8 (RECORD clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -39,6 +38,7 @@
                      DEPENDING ON I-CNT.
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99 VALUE 0.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
@@ -53,8 +53,10 @@
            CLOSE OUT-FILE
            OPEN INPUT IN-FILE
            READ IN-FILE
-           DISPLAY WS-LEN " " IN-REC (1:WS-LEN)
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E " " IN-REC (1:WS-LEN)
            READ IN-FILE
-           DISPLAY WS-LEN " " IN-REC (1:WS-LEN)
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E " " IN-REC (1:WS-LEN)
            CLOSE IN-FILE
            STOP RUN.

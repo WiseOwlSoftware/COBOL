@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.3 SR11 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -42,10 +41,13 @@
        01 A PIC 9(4) VALUE 5.
        01 B PIC 9(4) VALUE 1.
        01 D PIC 9(9).
+       01  D-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION FACT(A) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE FUNCTION FACT(B) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.
        END PROGRAM MAINP.

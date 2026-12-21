@@ -31,10 +31,12 @@
        01 FP USAGE FUNCTION-POINTER TO DOUBLER.
        01 NUM PIC 9(4) VALUE 21.
        01 RES PIC 9(4).
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            SET FP TO ADDRESS OF FUNCTION DOUBLER
            MOVE FP(NUM) TO RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            MOVE 100 TO NUM
            DISPLAY FP(NUM)
            STOP RUN.

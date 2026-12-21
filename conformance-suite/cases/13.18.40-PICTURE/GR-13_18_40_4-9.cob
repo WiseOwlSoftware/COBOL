@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.40.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.40.4 GR9 (PICTURE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01  N-ITEM   PIC N(5) VALUE N"ABCDE".
        01  N-LEN    PIC 99.
+       01  N-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(N-ITEM) TO N-LEN
-           DISPLAY "LEN=" N-LEN
+           MOVE N-LEN TO N-LEN-E
+           DISPLAY "LEN=" N-LEN-E
            IF N-ITEM = N"ABCDE"
                DISPLAY "INIT-EQUAL"
            ELSE

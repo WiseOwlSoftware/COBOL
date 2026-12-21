@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.17.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.17.4 GR1 (GO TO statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -15,6 +14,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "START"
@@ -24,5 +24,6 @@
            ADD 1 TO WS-COUNT.
        TARGET-PARA.
            DISPLAY "TARGET"
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            STOP RUN.

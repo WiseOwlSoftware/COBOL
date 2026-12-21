@@ -3,7 +3,6 @@
       *> rules: [SR-11.7.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.7.3 SR5 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -51,10 +50,12 @@
        WORKING-STORAGE SECTION.
        01 A-REF USAGE OBJECT REFERENCE Acct.
        01 W PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE Acct "NEW" RETURNING A-REF
            MOVE 21 TO Bal OF A-REF
            MOVE Bal OF A-REF TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.1.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.1.3 SR11 (Identifier). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -28,16 +27,22 @@
        WORKING-STORAGE SECTION.
        01  WS-A PIC 9(4).
        01  WS-B PIC 9(4).
+       01  WS-A-E PIC ZZZ9.
+       01  WS-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-A PRT-B
            MOVE LINAGE-COUNTER OF PRT-A TO WS-A
            MOVE LINAGE-COUNTER IN PRT-B TO WS-B
-           DISPLAY "A=" WS-A " B=" WS-B
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "A=" WS-A-E " B=" WS-B-E
            MOVE "LINE ONE" TO REC-A
            WRITE REC-A AFTER ADVANCING 3 LINES
            MOVE LINAGE-COUNTER OF PRT-A TO WS-A
            MOVE LINAGE-COUNTER IN PRT-B TO WS-B
-           DISPLAY "A=" WS-A " B=" WS-B
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "A=" WS-A-E " B=" WS-B-E
            CLOSE PRT-A PRT-B
            STOP RUN.

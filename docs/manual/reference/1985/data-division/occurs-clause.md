@@ -30,7 +30,7 @@ names used to index it. The concepts of tables, subscripts and indexes are on th
 <u>OCCURS</u> integer-2 TIMES
 
 ╔ ┌ ╭ <u>ASCENDING</u>  ╮                          ┐   ╗
-║ │ ┤            ├ KEY IS { data-name-2 } … │ … ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ ┤            ├ KEY IS { data-name-2 } … │ … <span class="l2b">║</span></span>
 ╚ └ ╰ <u>DESCENDING</u> ╯                          ┘   ╝
 
 [ <u>INDEXED</u> BY { index-name-1 } … ]
@@ -40,11 +40,11 @@ names used to index it. The concepts of tables, subscripts and indexes are on th
 
 <pre>
 ╔ <u>OCCURS</u> integer-1 <u>TO</u> integer-2 TIMES <u>DEPENDING</u> ON data-name-1 ╗
-║                                                              ║
-║ ┌ ╭ <u>ASCENDING</u>  ╮                          ┐                  ║
-║ │ ┤            ├ KEY IS { data-name-2 } … │ …                ║
-║ └ ╰ <u>DESCENDING</u> ╯                          ┘                  ║
-║                                                              ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌ ╭ <u>ASCENDING</u>  ╮                          ┐                  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ ┤            ├ KEY IS { data-name-2 } … │ …                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> └ ╰ <u>DESCENDING</u> ╯                          ┘                  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
 ╚ [ <u>INDEXED</u> BY { index-name-1 } … ]                            ╝
 </pre>
 <!-- /hand:syntax -->

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.18.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.18.4 GR4 (GOBACK statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -39,9 +38,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-VAL PIC 9(3) VALUE 0.
+       01  WS-VAL-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE GBCLS "GETVAL" RETURNING WS-VAL
-           DISPLAY "RESULT " WS-VAL
+           MOVE WS-VAL TO WS-VAL-E
+           DISPLAY "RESULT " WS-VAL-E
            DISPLAY "BACK IN CALLER"
            STOP RUN.
        END PROGRAM GBMAIN.

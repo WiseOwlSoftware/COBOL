@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.4 GR3 (Execution). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -36,8 +35,10 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 21.
        01 W PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE W = COUNTER :: "TWICE" (A) + 1
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINPGM.

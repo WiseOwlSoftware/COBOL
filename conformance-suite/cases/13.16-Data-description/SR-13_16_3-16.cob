@@ -3,7 +3,6 @@
       *> rules: [SR-13.16.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.16.3 SR16 (Data description entry). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -18,11 +17,13 @@
        77  N          PIC 9(3) VALUE 42.
        01  B          PIC X(5) BASED.
        01  W          PIC X(5) VALUE "HELLO".
+       01  C-E PIC ZZ9.
        PROCEDURE DIVISION.
            SET ADDRESS OF B TO ADDRESS OF W
            DISPLAY B
            SET ADDRESS OF C TO ADDRESS OF N
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            MOVE "WORLD" TO B
            DISPLAY W
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.3.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.3.4 GR6 (ALLOCATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,6 +17,7 @@
        01 WS-SIZE    PIC 9(4) VALUE 2.
        01 WS-COUNT   PIC 9(4) VALUE 0.
        01 WS-AREA    PIC X(4) BASED.
+       01  WS-COUNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ALLOCATE WS-SIZE * 2 CHARACTERS INITIALIZED
@@ -29,6 +29,7 @@
                DISPLAY "NOT ZEROS"
            END-IF
            INSPECT WS-AREA TALLYING WS-COUNT FOR ALL X"00"
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            FREE WS-PTR
            STOP RUN.

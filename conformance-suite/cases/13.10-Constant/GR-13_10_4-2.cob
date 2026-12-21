@@ -20,9 +20,11 @@
        01 W-NUM PIC 99.
        01 W-ED PIC 9.9.
        01 W-X PIC X(5).
+       01  W-NUM-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE W-NUM = C-NUM + 1
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            COMPUTE W-ED = C-DEC * 2
            DISPLAY W-ED
            MOVE C-ALPHA TO W-X

@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.13-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.13 GR1 (Conditional expressions). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -32,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01 CNT PIC 9(4) EXTERNAL.
        01 A PIC 9 VALUE 1.
+       01  CNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 0 TO CNT
            IF A = 1 OR FUNCTION BUMP ( ) = 1
@@ -44,12 +44,14 @@
            ELSE
                DISPLAY "F2"
            END-IF
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            IF A = 2 OR FUNCTION BUMP ( ) = 1
                DISPLAY "T3"
            ELSE
                DISPLAY "F3"
            END-IF
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.
        END PROGRAM SHORTC.

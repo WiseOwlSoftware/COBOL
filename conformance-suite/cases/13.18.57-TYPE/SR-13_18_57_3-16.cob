@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.3 SR16 (TYPE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,7 @@
            REPORT IS SUMMARY-RPT.
        WORKING-STORAGE SECTION.
        01  WS-I PIC 9 VALUE 0.
+       01  WS-I-E PIC X.
        REPORT SECTION.
        RD  SUMMARY-RPT
            CONTROL IS FINAL.
@@ -37,6 +37,7 @@
            END-PERFORM
            TERMINATE SUMMARY-RPT
            CLOSE RPT-FILE
-           DISPLAY "GENERATED " WS-I
+           MOVE WS-I TO WS-I-E
+           DISPLAY "GENERATED " WS-I-E
            DISPLAY "REPORT DONE"
            STOP RUN.

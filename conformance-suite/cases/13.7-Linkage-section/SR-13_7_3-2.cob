@@ -3,7 +3,6 @@
       *> rules: [SR-13.7.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.7.3 SR2 (Linkage section). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -28,12 +27,15 @@
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(4) VALUE 32.
        01 WS-RES PIC 9(4).
+       01  WS-RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE ADD-TEN(WS-NUM) TO WS-RES
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            MOVE 5 TO WS-NUM
            MOVE ADD-TEN(WS-NUM) TO WS-RES
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

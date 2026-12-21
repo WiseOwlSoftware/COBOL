@@ -3,7 +3,6 @@
       *> rules: [SR-11.7.3-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.7.3 SR7 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -54,10 +53,12 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE COUNTER.
        01 R PIC 9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE COUNTER "NEW" RETURNING OBJ
            MOVE 21 TO AMT OF OBJ
            MOVE AMT OF OBJ TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

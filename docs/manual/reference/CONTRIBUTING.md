@@ -33,8 +33,10 @@ A language reference page has these hand regions:
   it against the printed page (see "Verify" below), correct it where the transcription is wrong, then delete the caution
   block and the TODO line. If the transcription itself is wrong, file the defect too (see "When the compiler or the
   transcription is wrong"). A general format is a bare `<pre>` block (the site sets its line height), the standard's
-  high-level boxes drawn in it with double bars (║); a line of running text the standard boxes says so in words
-  (`<u>Format 3</u> (high level):`), never with bars. The check refuses a styled `<pre>` and a boxed line of text.
+  high-level boxes marked in it as highlighted rows and words (`ref_standard.boxed` writes them from the transcription's
+  `║` bars; a general format keeps the bars as invisible characters, so the diagram holds its shape); a line of running
+  text the standard boxes says so in words (`<u>Format 3</u> (high level):`). The check refuses a styled `<pre>` and a
+  bare `║` outside code.
 - **Rules**: the generator seeds the list of every rule of the standard that belongs to this element, with its id, its
   citation and its text. Rewrite the list as plain prose that a programmer can follow. Group the rules, order them as a
   reader needs them, and merge rules that say one thing. **Every rule must still be named**, by its id

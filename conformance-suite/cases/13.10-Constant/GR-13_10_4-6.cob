@@ -3,7 +3,6 @@
       *> rules: [GR-13.10.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.4 GR6 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -23,11 +22,17 @@
        01 N1      PIC 99.
        01 N2      PIC 99.
        01 N3      PIC 99.
+       01  N1-E PIC Z9.
+       01  N2-E PIC Z9.
+       01  N3-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE C-GRP TO N1
-           DISPLAY N1
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
            MOVE C-FLD TO N2
-           DISPLAY N2
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
            COMPUTE N3 = C-GRP + C-FLD
-           DISPLAY N3
+           MOVE N3 TO N3-E
+           DISPLAY N3-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.44.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.44.4 GR5 (SUBTRACT statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,11 +21,21 @@
            05 ITEM-Y PIC 99 VALUE 20.
            05 ITEM-X PIC 99 VALUE 10.
            05 ITEM-W PIC 99 VALUE 50.
+       01  ITEM-X-E1 PIC Z9.
+       01  ITEM-Y-E1 PIC Z9.
+       01  ITEM-W-E1 PIC Z9.
+       01  ITEM-X-E2 PIC Z9.
+       01  ITEM-Z-E1 PIC Z9.
        PROCEDURE DIVISION.
            SUBTRACT CORRESPONDING GRP-A FROM GRP-B
-           DISPLAY ITEM-X OF GRP-B
-           DISPLAY ITEM-Y OF GRP-B
-           DISPLAY ITEM-W OF GRP-B
-           DISPLAY ITEM-X OF GRP-A
-           DISPLAY ITEM-Z OF GRP-A
+           MOVE ITEM-X OF GRP-B TO ITEM-X-E1
+           DISPLAY ITEM-X-E1
+           MOVE ITEM-Y OF GRP-B TO ITEM-Y-E1
+           DISPLAY ITEM-Y-E1
+           MOVE ITEM-W OF GRP-B TO ITEM-W-E1
+           DISPLAY ITEM-W-E1
+           MOVE ITEM-X OF GRP-A TO ITEM-X-E2
+           DISPLAY ITEM-X-E2
+           MOVE ITEM-Z OF GRP-A TO ITEM-Z-E1
+           DISPLAY ITEM-Z-E1
            STOP RUN.

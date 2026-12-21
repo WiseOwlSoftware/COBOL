@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.60.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.3 SR16 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -35,8 +34,12 @@
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            GOBACK.
        END METHOD SHOW.
        END OBJECT.

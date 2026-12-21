@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.3.6.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.6.2 (EXCEPTION-OBJECT). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

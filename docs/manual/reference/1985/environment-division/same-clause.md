@@ -21,12 +21,12 @@ SAME SORT-MERGE AREA let sort and merge files share the storage used for sorting
 
 <!-- hand:syntax -->
 Checked against the printed pages (pages VII-19 and XI-4). In the Sequential I-O module the RECORD phrase is a
-high-level specification: the standard prints it in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
+high-level specification: the standard prints it in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here highlighted.
 
 ### Sequential I-O module ([§1985:VII.2.13.2](../../../../standard/1985/section-vii/#vii-2-13-2))
 
 <pre>
-<u>SAME</u> ║ [ <u>RECORD</u> ] ║ AREA FOR file-name-1 { file-name-2 } …
+<u>SAME</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>RECORD</u> ] <span class="l2b">║</span></span> AREA FOR file-name-1 { file-name-2 } …
 </pre>
 
 ### Sort-Merge module ([§1985:XI.2.5.2](../../../../standard/1985/section-xi/#xi-2-5-2))

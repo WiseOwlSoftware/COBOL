@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.3 SR1 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,7 @@
        01  WA PIC 99.
        01  WB PIC 99.
        01  WT PIC 9(4).
+       01  WT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
        01  DL TYPE DETAIL LINE PLUS 1.
@@ -37,7 +37,8 @@
            USE BEFORE REPORTING CF-FIN.
        CF-PARA.
            MOVE TOT TO WT
-           DISPLAY "TOTAL " WT.
+           MOVE WT TO WT-E
+           DISPLAY "TOTAL " WT-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.

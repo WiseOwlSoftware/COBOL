@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR7 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4).
        01 WS-E PIC ZZZ9.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-N = FUNCTION MOD(17, 5) + 10
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION INTEGER(7.8) TO WS-E
            DISPLAY "[" WS-E "]"
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR5 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -23,6 +22,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT  PIC 9(4) VALUE 0.
        01  WS-OUT  PIC 9(4) VALUE 0.
+       01  WS-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -37,11 +37,13 @@
            MOVE 10 TO WS-AMT
            GENERATE DL
            MOVE TOT-CNT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            MOVE 25 TO WS-AMT
            GENERATE DL
            MOVE TOT-CNT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            TERMINATE RPT
            CLOSE REPORT-FILE
            STOP RUN.

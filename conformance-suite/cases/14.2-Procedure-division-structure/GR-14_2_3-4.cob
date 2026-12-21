@@ -3,7 +3,6 @@
       *> rules: [GR-14.2.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.2.3 GR4 (Procedure division structure). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -18,11 +17,17 @@
        01 A PIC 9 VALUE 1.
        01 B PIC 9 VALUE 2.
        01 C PIC 9 VALUE 3.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  C-E PIC X.
        PROCEDURE DIVISION.
            CALL "SUBP" USING A B C
-           DISPLAY "A=" A
-           DISPLAY "B=" B
-           DISPLAY "C=" C
+           MOVE A TO A-E
+           DISPLAY "A=" A-E
+           MOVE B TO B-E
+           DISPLAY "B=" B-E
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

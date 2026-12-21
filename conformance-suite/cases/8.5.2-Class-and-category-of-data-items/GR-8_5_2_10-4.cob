@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.10-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.10 GR4 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -16,6 +15,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC N(3).
        01 WS-L PIC 9(2).
+       01  WS-L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION NATIONAL-OF("ABC") TO WS-N
            IF WS-N = N"ABC"
@@ -25,5 +25,6 @@
            END-IF
            MOVE FUNCTION LENGTH(FUNCTION NATIONAL-OF("ABC"))
                TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.46.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.46.4 GR2 (TERMINATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -49,7 +49,8 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            TERMINATE RPT
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT " WS-COUNT-E
            INITIATE RPT
            TERMINATE RPT
            DISPLAY "REINITIATED"

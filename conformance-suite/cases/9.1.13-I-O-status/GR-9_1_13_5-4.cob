@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.5-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.1.13.5 GR4 (I-O status). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -28,6 +27,8 @@
        01  WS-KEY               PIC 9.
        01  WS-STAT              PIC XX.
        01  WS-BAD               PIC 99 VALUE 0.
+       01  WS-KEY-E PIC X.
+       01  WS-BAD-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
@@ -38,8 +39,10 @@
                END-WRITE
            END-PERFORM
            DISPLAY "STATUS " WS-STAT
-           DISPLAY "KEY " WS-KEY
-           DISPLAY "BAD " WS-BAD
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "KEY " WS-KEY-E
+           MOVE WS-BAD TO WS-BAD-E
+           DISPLAY "BAD " WS-BAD-E
            MOVE "RECORD10" TO REL-REC
            WRITE REL-REC
                INVALID KEY DISPLAY "INVALID KEY"

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.43.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.43.4 GR4 (STRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-OUT PIC X(10) VALUE "ABCDEFGHIJ".
        01 WS-PTR PIC 99 VALUE 1.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
            STRING "XY" DELIMITED BY SIZE
                INTO WS-OUT WITH POINTER WS-PTR
@@ -24,7 +24,8 @@
                NOT ON OVERFLOW DISPLAY "NO OVERFLOW"
            END-STRING
            DISPLAY WS-OUT
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            MOVE 0 TO WS-PTR
            STRING "PQ" DELIMITED BY SIZE
                INTO WS-OUT WITH POINTER WS-PTR
@@ -32,5 +33,6 @@
                NOT ON OVERFLOW DISPLAY "NO OVERFLOW"
            END-STRING
            DISPLAY WS-OUT
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STOP RUN.

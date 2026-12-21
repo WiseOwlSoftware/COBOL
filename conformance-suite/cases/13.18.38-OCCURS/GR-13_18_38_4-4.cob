@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR4 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,10 +16,12 @@
        01 T.
           05 E PIC X(2) OCCURS 3 TIMES.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE "ABCDEF" TO T
            MOVE FUNCTION LENGTH(T) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY E(1)
            DISPLAY E(3)
            STOP RUN.

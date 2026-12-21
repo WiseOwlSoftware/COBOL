@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR4 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -27,12 +26,16 @@
        WORKING-STORAGE SECTION.
        01  W-NUM PIC 99 VALUE 40.
        01  W-PROD PIC 99.
+       01  W-NUM-E PIC Z9.
+       01  W-PROD-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
            ADD LINAGE-COUNTER TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            COMPUTE W-PROD = LINAGE-COUNTER * 7
-           DISPLAY W-PROD
+           MOVE W-PROD TO W-PROD-E
+           DISPLAY W-PROD-E
            CLOSE PRT-FILE
            STOP RUN.

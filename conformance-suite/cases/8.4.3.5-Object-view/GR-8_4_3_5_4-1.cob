@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.5.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.5.4 GR1 (Object-view). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -42,10 +41,12 @@
        01 W-U USAGE OBJECT REFERENCE.
        01 W-C USAGE OBJECT REFERENCE COUNTER.
        01 W-N PIC 99 VALUE 0.
+       01  W-N-E PIC Z9.
        PROCEDURE DIVISION.
            INVOKE COUNTER "New" RETURNING W-U
            SET W-C TO W-U AS COUNTER
            INVOKE W-C "GETVAL" RETURNING W-N
-           DISPLAY W-N
+           MOVE W-N TO W-N-E
+           DISPLAY W-N-E
            STOP RUN.
        END PROGRAM OVIEW.

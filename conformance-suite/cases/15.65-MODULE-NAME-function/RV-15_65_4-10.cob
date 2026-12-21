@@ -3,7 +3,6 @@
       *> rules: [RV-15.65.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.65.4 RV10 (MODULE-NAME function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

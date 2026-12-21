@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.39.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.39.3 SR2 (PAGE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-NUM PIC 99.
+       01  WS-NUM-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES.
@@ -32,12 +32,15 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            MOVE PAGE-COUNTER TO WS-NUM
-           DISPLAY "PAGE " WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "PAGE " WS-NUM-E
            MOVE LINE-COUNTER TO WS-NUM
-           DISPLAY "LINE " WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "LINE " WS-NUM-E
            GENERATE DET
            MOVE LINE-COUNTER TO WS-NUM
-           DISPLAY "LINE " WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "LINE " WS-NUM-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

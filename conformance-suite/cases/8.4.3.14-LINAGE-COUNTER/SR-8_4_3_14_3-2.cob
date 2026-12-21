@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.14.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.14.3 SR2 (LINAGE-COUNTER). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -24,11 +23,13 @@
        01  RPT-REC          PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-LC            PIC 9(2).
+       01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "LC=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E
            IF LINAGE-COUNTER = 1
                DISPLAY "AT LINE ONE"
            ELSE
@@ -37,6 +38,7 @@
            MOVE "HELLO" TO RPT-REC
            WRITE RPT-REC BEFORE ADVANCING 2 LINES
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "LC=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E
            CLOSE RPT
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.3.2-L2.7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.3.2 GRL2.7 (Initial and last-used states of data).
       *> An output test: the program must translate and run at 2023 and
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01  D-ITEM PIC X DYNAMIC LENGTH.
        01  L-NUM  PIC 9(4).
+       01  L-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(D-ITEM) TO L-NUM
-           DISPLAY "LEN=" L-NUM
+           MOVE L-NUM TO L-NUM-E
+           DISPLAY "LEN=" L-NUM-E
            IF FUNCTION LENGTH(D-ITEM) = 0
                DISPLAY "INITIAL LENGTH ZERO"
            ELSE

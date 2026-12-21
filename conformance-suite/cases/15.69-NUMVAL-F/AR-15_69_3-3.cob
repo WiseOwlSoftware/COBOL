@@ -3,7 +3,6 @@
       *> rules: [AR-15.69.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.69.3 AR3 (NUMVAL-F function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,13 +19,17 @@
        01  R1  PIC .9(30).
        01  R2  PIC 9(4).
        01  R3  PIC 9(4).
+       01  R2-E PIC ZZZ9.
+       01  R3-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R1 = FUNCTION NUMVAL-F
                ("1234567890123456789012345678901234E-30") - 1234
            DISPLAY R1
            COMPUTE R2 = FUNCTION NUMVAL-F
                ("1234567890123456789012345678901234E-30")
-           DISPLAY R2
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
            COMPUTE R3 = FUNCTION NUMVAL-F(" -1.5E+2 ") * -1
-           DISPLAY R3
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
            STOP RUN.

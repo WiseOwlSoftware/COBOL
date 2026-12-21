@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.3.4.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.4.2 (Inline method invocation). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -37,8 +36,10 @@
        01 X PIC 9(4) VALUE 3.
        01 Y PIC 9(4) VALUE 4.
        01 Z PIC 9(4) VALUE 0.
+       01  Z-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE CALC :: "ADDTWO" (X Y) TO Z
-           DISPLAY Z
+           MOVE Z TO Z-E
+           DISPLAY Z-E
            STOP RUN.
        END PROGRAM MAINP.
