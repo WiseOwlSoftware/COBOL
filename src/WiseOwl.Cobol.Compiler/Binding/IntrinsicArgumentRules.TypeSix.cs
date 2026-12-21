@@ -334,6 +334,9 @@ internal static partial class IntrinsicArgumentRules
                 return Polynomial.OfAtom(ctx.AtomOf(call, integer: true, digits: null, scale: 0), ExactRational.One);
             case BoundIntrinsicCall call:
                 return Polynomial.OfAtom(ctx.AtomOf(call, integer: false, digits: null, scale: 0), ExactRational.One);
+            // A numeric function the binder FOLDED is the same real atom (ExactValue reads no value from it, kb/Work PB7653).
+            case BoundNumLiteral { FunctionType: IntrinsicType.Numeric } folded:
+                return Polynomial.OfAtom(ctx.AtomOf(folded, integer: false, digits: null, scale: 0), ExactRational.One);
             // An index-name's value is an occurrence number (§2023:13.18.38); a report VARYING counter and an OCCURS DEPENDING extent are
             // scale-0 integers by construction; a counter register is an unsigned integer data item (§2023:8.4.3.14.4 GR1).
             case BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead:

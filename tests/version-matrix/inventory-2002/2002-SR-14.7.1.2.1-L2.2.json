@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.1-L2.2",
+ "rule-digest": "0daa2065dba5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#IsElementaryData; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/pb7650-by-reference-numeric-to-index-formal-flagged; conformance:cases/14.7.1.2@2002-Elementary-items/pb7650-by-reference-numeric-to-index-formal-control; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb7650-function-by-reference-numeric-to-index-formal",
+ "notes": "§2002:14.7.1.2.1 rule 2: for a program with a REPOSITORY program-specifier, a NESTED CALL, a method or a function, an elementary argument passed by reference and its formal shall have the same PICTURE and USAGE unless the formal is of class object or pointer; index is not among the exceptions. ActivationClauses.IsElementaryData left a USAGE INDEX formal out of the rule (kb/Work PB7650), so a PIC 9 argument to an index formal was accepted; it now includes index. CALL AS NESTED of N PIC 9 to an index formal is refused with COBOL1688 and the function form with COBOL2470; index to index is accepted and runs (control prints 4)."
+}
