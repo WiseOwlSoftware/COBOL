@@ -53,11 +53,36 @@ public sealed class FileControlKeyRuleSpecTests
     private static string CitationAt(string citation2023, int edition) => edition switch
     {
         < 2002 when Citations85.TryGetValue(citation2023, out string? c85) => c85,
+        2002 or 2014 when SameWords.TryGetValue(Rule(citation2023), out var earlier) && (edition == 2002 ? earlier.Y2002 : earlier.Y2014) is { } e =>
+            citation2023.Replace(Rule(citation2023), e, StringComparison.Ordinal),
         // The file control entry's general format is §2002:12.3.4.1 and §2014:12.4.4.1 (§2023:12.4.5.1).
         < 2014 when citation2023.StartsWith("ISO §2023:12.4.5.1 ", StringComparison.Ordinal) => "ISO §2002:12.3.4.1 " + citation2023["ISO §2023:12.4.5.1 ".Length..],
         < 2023 when citation2023.StartsWith("ISO §2023:12.4.5.1 ", StringComparison.Ordinal) => "ISO §2014:12.4.4.1 " + citation2023["ISO §2023:12.4.5.1 ".Length..],
         _ => citation2023,
     };
+
+    /// <summary>The key rules 2002 and 2014 print in the same words as 2023 under their own numbers (each checked with
+    /// <c>cite.py --check</c> in its edition), which a diagnostic cites there (kb/Work PB7540): the file control entry's syntax
+    /// rules are §2002:12.3.4.2 and §2014:12.4.4.2, the ALTERNATE RECORD KEY clause's §2002:12.3.4.5.2 and §2014:12.4.4.5.2, the
+    /// RECORD KEY clause's §2002:12.3.4.12.2 and §2014:12.4.4.11.2, the RELATIVE KEY clause's §2002:12.3.4.13.2 and
+    /// §2014:12.4.4.12.2, the START statement's §2002:14.8.37.2 and §2014:14.9.37.2. Null where that edition words the rule
+    /// otherwise: its message still cites 2023 there (PB7540's residual).</summary>
+    private static readonly Dictionary<string, (string? Y2002, string? Y2014)> SameWords = new(StringComparer.Ordinal)
+    {
+        ["§2023:12.4.5.2 SR4"] = (null, "§2014:12.4.4.2 SR4"),
+        ["§2023:12.4.5.2 SR10"] = ("§2002:12.3.4.2 SR11", "§2014:12.4.4.2 SR10"),
+        ["§2023:12.4.5.6.3 SR2"] = ("§2002:12.3.4.5.2 SR2", "§2014:12.4.4.5.2 SR2"),
+        ["§2023:12.4.5.6.3 SR4"] = ("§2002:12.3.4.5.2 SR4", "§2014:12.4.4.5.2 SR4"),
+        ["§2023:12.4.5.12.3 SR2"] = ("§2002:12.3.4.12.2 SR2", "§2014:12.4.4.11.2 SR2"),
+        ["§2023:12.4.5.12.3 SR4"] = (null, "§2014:12.4.4.11.2 SR4"),
+        ["§2023:12.4.5.13.3 SR2"] = ("§2002:12.3.4.13.2 SR2", "§2014:12.4.4.12.2 SR2"),
+        ["§2023:12.4.5.13.3 SR3"] = ("§2002:12.3.4.13.2 SR3", "§2014:12.4.4.12.2 SR3"),
+        ["§2023:14.9.41.3 SR7"] = ("§2002:14.8.37.2 SR7", "§2014:14.9.37.2 SR7"),
+    };
+
+    /// <summary>The <c>§2023:… SRn</c> citation a test's expectation carries.</summary>
+    private static string Rule(string text) =>
+        System.Text.RegularExpressions.Regex.Match(text, @"§2023:[0-9.]+ SR\d+").Value;
 
     /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014: the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
     /// §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
@@ -676,7 +701,7 @@ public sealed class FileControlKeyRuleSpecTests
             // is not printed: an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript (the golden
             // pb5602-record-key-source-unsubscripted-table-element), so the SR1 rows are the 2014 and later editions'.
             if (edition == 2002 && citation.EndsWith(" SR1", StringComparison.Ordinal)) continue;
-            string cited = citation.EndsWith(" SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : citation;
+            string cited = citation.EndsWith(" SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : CitationAt(citation, edition);
             var hits = Diagnostics(source, edition).Where(e => e.Contains(cited, StringComparison.Ordinal)).ToList();
             Assert.True(hits.Count == 1, $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: {cited} reported "
                 + $"{hits.Count}×: {string.Join(" | ", hits)}");
@@ -730,7 +755,7 @@ public sealed class FileControlKeyRuleSpecTests
             {
                 ("ISO §2023:14.9.30.3 SR11", 2002) => "ISO §2002:14.8.29.2 SR10",
                 ("ISO §2023:14.9.30.3 SR11", 2014) => "ISO §2014:14.9.29.2 SR9",
-                _ => citation,
+                _ => CitationAt(citation, edition),
             };
             if (refused)
                 Assert.Contains(d, e => e.Contains(cited, StringComparison.Ordinal)
@@ -792,8 +817,10 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in SourceEditions)
         {
             var d = Diagnostics(source, edition);
+            // SR4 and SR5 keep their words and numbers in §2002:12.3.4.6.2 and §2014:12.4.4.6.2.
+            string clause = edition switch { 2002 => "§2002:12.3.4.6.2", 2014 => "§2014:12.4.4.6.2", _ => "§2023:12.4.5.7.3" };
             if (refused)
-                Assert.Contains(d, e => e.Contains("is not a RECORD KEY or ALTERNATE RECORD KEY of this file (ISO §2023:12.4.5.7.3 SR4/SR5)",
+                Assert.Contains(d, e => e.Contains($"is not a RECORD KEY or ALTERNATE RECORD KEY of this file (ISO {clause} SR4/SR5)",
                     StringComparison.Ordinal));
             else
                 Assert.True(d.Count == 0, $"[{operand}] @ {edition}: {string.Join(" | ", d)}");
@@ -904,7 +931,8 @@ public sealed class FileControlKeyRuleSpecTests
             .Replace("FD F.", "FD F RECORD IS VARYING IN SIZE FROM 2 TO 8 CHARACTERS.", StringComparison.Ordinal);
         foreach (int edition in SourceEditions)
         {
-            var hits = Diagnostics(source, edition).Where(e => e.Contains("§2023:12.4.5.12.3 SR4", StringComparison.Ordinal)).ToList();
+            string cited = CitationAt("§2023:12.4.5.12.3 SR4", edition);
+            var hits = Diagnostics(source, edition).Where(e => e.Contains(cited, StringComparison.Ordinal)).ToList();
             Assert.True(hits.Count == 1, $"@ {edition}: SR4 reported {hits.Count}×: {string.Join(" | ", hits)}");
             Assert.Contains("'F-K2'", hits[0], StringComparison.Ordinal);
             Assert.DoesNotContain("'F-K1'", hits[0], StringComparison.Ordinal);
