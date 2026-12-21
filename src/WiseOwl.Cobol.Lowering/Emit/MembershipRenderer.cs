@@ -232,7 +232,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // ODO group's CURRENT extent — which is the one quantity GR2 names.
         var op = FigurativeConstants.Classify(raw);
         return op.AllLiteral is { } lit ? new(k.S(CobolLiteral.Decode(lit)), IsFigSeed: true)
-            : op.Kind is { } kind ? new(k.S(FigurativeConstants.FillChar(kind, ctx.Data.Configuration.Collating, cat, ctx.Data.Configuration.NationalCollating).ToString()), IsFigSeed: true)
+            : op.Kind is { } kind ? new(k.S(FigurativeConstants.FillChar(kind, ctx.Data.Configuration.CollatingSequence, cat, ctx.Data.Configuration.NationalCollating).ToString()), IsFigSeed: true)
             : new(k.S(CobolLiteral.Decode(raw)), IsFigSeed: false);
     }
 }

@@ -2056,7 +2056,11 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     the extremes of the 65,536-position native sequence (§2023:8.3.3.6.4 GR6/GR7; owner decision kb/Work R52;
     `WiseOwl.Cobol.Runtime.NativeCollatingSequence`). With a
     PROGRAM COLLATING SEQUENCE they are the sequence's EXTREME characters (ISO §2023:8.3.3.6.4 GR6/7 +
-    §2023:12.3.7.4 GR8/9 — character identity, ties: highest→last-specified, lowest→first-specified). The custom-`ALPHABET`
+    §2023:12.3.7.4 GR8/9 — character identity, ties: highest→last-specified, lowest→first-specified). An identity sequence
+    over fewer characters than the native set — STANDARD-1 / STANDARD-2 (ISO/IEC 646, GR7 c) and the ASCII code-name — has
+    128 positions in native order: it needs no comparison carrier (`ConfigurationSlice.Collating` is null), but its
+    extent is its own (`ConfigurationSlice.CollatingSequence`, `AlphabetDef.BoundedIdentityPositions`), so HIGH-VALUE is
+    U+007F and CHAR's argument is bounded at 128 (§2023:15.15.3 AR2; kb/Work PB7655). The custom-`ALPHABET`
     subsystem is LIVE in BOTH classes (§2023:12.3.7.2 two-branch format, the FOR phrase in its ISO position between the
     name and IS; a FOR phrase written after the definition — once an accepted "historical superset" on ALPHABET and a
     bare parse error on CLASS — is the grammar's `misplacedSpecialNamesForPhrase` error production, refused by name

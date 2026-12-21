@@ -986,6 +986,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool collate = (sig.Name is "CHAR" or "ORD" || comparesStrings) && ctx.Data.State.Configuration.Collating is not null && !nationalArg;
         bool collateNat = ctx.Data.State.Configuration.NationalCollating is not null
             && (sig.Name is "CHAR-NATIONAL" || ((sig.Name is "ORD" || comparesStrings) && nationalArg));
+        // An identity sequence over fewer characters than the native set (STANDARD-1 / STANDARD-2, the ASCII code-name)
+        // needs no carrier, but its extent bounds CHAR's argument (§2002:15.13.2 AR2, §2023:15.15.3 AR2).
+        int? charPositions = sig.Name is "CHAR" && !collate
+            ? ctx.Data.State.Configuration.CollatingSequence?.BoundedIdentityPositions : null;
 
         // DISPLAY-OF / NATIONAL-OF (§2023:15.26.3 / §2023:15.66.3) — the argument class/category rules of the sanctioned
         // national↔alphanumeric repertoire pair.
@@ -1016,7 +1020,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         return new BoundIntrinsicCall(sig, args, category, collate)
         {
-            Arithmetic = ctx.Options.Arithmetic, CollateNat = collateNat, ComparesStrings = comparesStrings,
+            Arithmetic = ctx.Options.Arithmetic, CollateNat = collateNat, CharPositions = charPositions, ComparesStrings = comparesStrings,
             ResultIsAlphabetic = alphabetic, IntegerDateFormUnbounded = integerDateUnbounded,
             BaseConvertIntegerSource = baseConvertIntegerSource,
         };
