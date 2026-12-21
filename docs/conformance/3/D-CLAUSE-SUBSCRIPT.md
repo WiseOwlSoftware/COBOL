@@ -109,6 +109,7 @@
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-varying-subscript-2002`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-subscript-bound-2002`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-subscript-global-2002`,
   `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,
