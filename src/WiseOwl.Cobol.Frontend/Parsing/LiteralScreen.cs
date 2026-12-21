@@ -158,7 +158,7 @@ public static class LiteralScreen
                 y2014: "this compiler limits a fixed-point numeric literal to the 31 digits §2014:8.3.1.2.2.1 requires an implementor to allow")
             : $"the numeric literal '{written}' has {digits} digits; COBOL-85 limits fixed-point items and literals to 18 "
               + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})"
-              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: "", y2014: ""));
         return false;
     }
 

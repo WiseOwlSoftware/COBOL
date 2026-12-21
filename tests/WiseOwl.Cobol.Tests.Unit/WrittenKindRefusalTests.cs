@@ -219,6 +219,27 @@ public sealed class WrittenKindRefusalTests
         }
     }
 
+    /// <summary>⛔ A SYNTAX DIAGNOSTIC CITES THE CLAUSE OF THE EDITION IN FORCE (kb/Work PB6488, PB7495). A second WHEN OTHER in
+    /// an EVALUATE is refused at every edition; the sentence cites EVALUATE's general format and the ellipsis rule of the edition
+    /// compiled at: §2002:14.8.12.1 and §2002:5.1.6, §2014:14.9.12.1 and §2014:5.2.6, §2023:14.9.13.2 and §2023:5.2.7 (each
+    /// checked with <c>cite.py</c>). At 2002 and 2014 it names EVALUATE alone: PERFORM's exception-checking format, 2023's other
+    /// WHEN OTHER, is not in those editions, so no 2023 clause is printed there.</summary>
+    [Theory]
+    [InlineData(2002, "(ISO §2002:14.8.12.1, with ISO §2002:5.1.6).")]
+    [InlineData(2014, "(ISO §2014:14.9.12.1, with ISO §2014:5.2.6).")]
+    [InlineData(2023, "(ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3, with ISO §2023:5.2.7).")]
+    public void ASecondWhenOther_CitesTheEditionsOwnClauses(int edition, string citation)
+    {
+        var errors = CompileErrors(Head + Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N\n"
+            + "             WHEN 1 CONTINUE\n             WHEN OTHER CONTINUE\n             WHEN OTHER CONTINUE\n"
+            + "           END-EVALUATE.\n           STOP RUN.\n", edition);
+        var whenOther = errors.Where(e => e.Contains("A WHEN OTHER phrase may be specified at most once", StringComparison.Ordinal)).ToList();
+        Assert.True(whenOther.Count == 1, $"[{edition}] expected the WHEN OTHER refusal once, got:\n{string.Join("\n", errors)}");
+        Assert.Contains(citation, whenOther[0], StringComparison.Ordinal);
+        if (edition != 2023)
+            Assert.DoesNotContain("§2023:", whenOther[0], StringComparison.Ordinal);
+    }
+
     private const string Options = "       OPTIONS.\n           ARITHMETIC IS FOO.\n       DATA DIVISION.\n" + Proc;
     private const string RoundedMode = Table + "       PROCEDURE DIVISION.\n           ADD 1 TO W-N ROUNDED MODE IS FOO.\n           STOP RUN.\n";
 

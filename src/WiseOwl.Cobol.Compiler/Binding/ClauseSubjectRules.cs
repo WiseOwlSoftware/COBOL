@@ -105,7 +105,7 @@ internal static class ClauseSubjectRules
         // SR2 — the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
         if (pic.Usage is not (Usage.Display or Usage.National))
             return "the usage of an elementary item for which the SIGN clause is specified shall be "
-                + edition.Cite("display", "display or national", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + " ("
+                + edition.Cite("display", "display or national", y2002: "display or national", y2014: "display or national") + " ("
                 + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2",
                     y2002: "§2002:13.16.50.2 SR2",
                     y2014: "§2014:13.18.52.2 SR2")
