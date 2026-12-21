@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.98",
+ "rule-digest": "e6931b73b2a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#UnderLevel2",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_98",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 98 (EC-SIZE, level-2 'Size error exception') with the §2002:14.5.12.1.5 hierarchy paragraph (a TURN/USE on a level-2 name covers its level-3 names). Case passes at 2002: ADD 1 TO N (PIC 9 = 9, no SIZE ERROR) raises a level-3 EC-SIZE condition, USE EC-SIZE declarative runs; had EC-SIZE not covered EC-SIZE-TRUNCATION, 'SIZE' would not print and 'NOT REACHED' would. Catalog lists EC-SIZE as a level-2 name with its level-3 children."
+}

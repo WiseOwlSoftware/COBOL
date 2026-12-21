@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.2-p2",
+ "rule-digest": "8902f5edb5be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByContentViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-p2-2",
+ "notes": "§2002:14.7.1.2.2 p2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ArgumentConformance.ByContentViolation: SetClass formal goes to MaySet). No case reaches the BY CONTENT arm: 2002-SR-14_7_1_2_2-p2 (refusal, COBOL1688) passes the argument BY REFERENCE (the default), so its refusal is §2002:14.7.1.2.1 ('not pointers of the same category', the diagnostic cites 14.7.1.2.1); 2002-SR-14_7_1_2_2-p2-legal is a dynamic CALL \"SUBP\" with no conformance check. Drafts run at 2002 as predicted: p2-refuse (BY CONTENT PIC X into a POINTER formal: COBOL1688 'not a valid sending operand of a SET into the formal parameter', cites §2002:14.7.1.2.2) with p2-control (BY CONTENT pointer accepted, NOTNULL); p2-objref-refuse (BY CONTENT PIC X into an OBJECT REFERENCE formal: COBOL1688, same text) with p2-objref-control (accepted, DONE). Refuter: Both p2-refuse drafts give COBOL1688 and both controls MATCH. The adjudicator is right that the placed refusal is BY REFERENCE. My run-time probe r6-content-ptr-dynamic.cob (Format 2 BY CONTENT PIC X(8) into a POINTER formal, EC on) gives EXC, which is also correct. Refused at 2002 as COBOL1688 at line 18; the control runs clean."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.35",
+ "rule-digest": "5fa570891432",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Level2Names; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_35",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 35 (EC-IMP, level-2, blank category, 'Implementor-defined exception condition'); §2002:14.5.12.1 lists EC-IMP among level-2 names usable in TURN. The observable obligation is that the name exists: case passes at 2002 with >>TURN EC-IMP CHECKING OFF, and the catalog refuses an unknown EC name with COBOL0711, so a compiler lacking EC-IMP would fail. No EC-IMP-suffix condition exists to raise (A.1 item 99 not provided)."
+}

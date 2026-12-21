@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.116",
+ "rule-digest": "0ba2a7362bad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#StorageNotAvail",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_116-2",
+ "notes": "§2002:14.8.2.3 GR5 (ALLOCATE general rule 5c); Table 14 row 116 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (CobolPtr.Allocate returns NULL + notAvail; PtrEmitter.StorageNotAvail raises). Case T14_116 only allocates successfully and never reaches the rule. Draft: ALLOCATE 99999999999999 CHARACTERS (beyond this implementor's cell capacity, no memory is committed) with TURN + USE; expects NOT AVAILABLE, PTR NULL, AFTER; passes at 2002. What counts as unavailable is implementor-dependent. Refuter: Draft MATCH at 2002 (NOT AVAILABLE / PTR NULL / AFTER). §2002:14.8.2.3 GR5 sets the pointer NULL and EC-STORAGE-NOT-AVAIL when storage is not available; what is unavailable is implementor-dependent, which the draft states. Right by the text, though the size threshold is this implementor's."
+}
