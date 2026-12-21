@@ -1,6 +1,6 @@
 ---
 title: "COBOL1501"
-description: "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989."
+description: "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier lists one (an intrinsic-function-name…"
 sidebar:
   order: 119
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:15.6](../../../standard/2023/clause-15/#15-6)
 - **At `--std 85`:** [§1989:A.2.4](../../../standard/1985/amendment-1/#a-2-4)
 
-FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989. [§2023:15.6](../../../standard/2023/clause-15/#15-6) summarizes the intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.
+FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier lists one (an intrinsic-function-name is a word of the 8.11 list, [§2023:8.3.2.6](../../../standard/2023/clause-8-3/#8-3-2-6)). [§2023:15.6](../../../standard/2023/clause-15/#15-6) summarizes the intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -30,6 +30,10 @@ one of the intrinsic functions that the standard defines, and the summary of fun
 ([§1989:A.2.4](../../../standard/1985/amendment-1/#a-2-4) for the functions of the 1989 amendment to COBOL-85,
 [§2023:15.6](../../../standard/2023/clause-15/#15-6) for COBOL-2023). From COBOL-2002 a user-defined function is
 named through the REPOSITORY paragraph, not by writing its name after FUNCTION.
+
+The same code refuses a word listed in a REPOSITORY `FUNCTION ... INTRINSIC` specifier that names no intrinsic
+function, such as `FUNCTION UPPERCASE INTRINSIC`: the specifier lets the program omit the word FUNCTION before the
+standard's intrinsic functions, so each word it lists must be the name of one.
 
 A function that a later edition introduced is reported as [COBOL1502](../cobol1502/), not as this code.
 

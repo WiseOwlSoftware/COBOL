@@ -39,14 +39,6 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Frontend.Common.CompilationInputs.CompileClock</c>.</summary>
 internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under: COBOL1502
-    /// for a function the edition has not introduced, COBOL1503 for one it removed. The verdict and its severity are the
-    /// window's (<see cref="EditionWindow.VerdictAt"/>).</summary>
-    private static readonly EditionGateCodes IntrinsicWindowCodes = new(
-        NotYetIntroduced: DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced.Code,
-        Removed: DiagnosticCatalog.IntrinsicFunctionRemoved.Code);
-
-
     /// <summary>FUNCTION call in an expression position (the <c>BindPrimary</c> hook). A trailing
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2).</summary>
     public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
@@ -688,21 +680,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             : result;
     }
 
-    /// <summary>The cause of a function name's removal, for COBOL5776: the directive as written (its
-    /// words are held upper-case, without quotes), where it stands in the user's source (<see cref="CobolWordsOp.At"/>
-    /// through the line map), and the rule that withdrew the name — ISO §2023:7.3.10.4 GR3 (UNDEFINE) or GR4 (SUBSTITUTE,
-    /// whose literal-5 takes over the role, so it is named as the spelling to write).</summary>
-    private static string RemovalClause(CobolWordsOp op, EditionContext edition)
-    {
-        var origin = edition.OriginOf(op.At.Line);
-        string where = $"{origin.File} line {origin.Line}";
-        return op.Action == CobolWordsAction.Undefine
-            ? $"{op.AsWritten} ({where}) withdrew the word as an intrinsic function name "
-              + "(ISO §2023:7.3.10.4 GR3)"
-            : $"{op.AsWritten} ({where}) withdrew the word as an intrinsic "
-              + $"function name; FUNCTION {op.New} now denotes it (ISO §2023:7.3.10.4 GR4)";
-    }
-
     private BoundExpr BindFunctionResult(FunctionWord word, IToken written, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4) is applied ONCE, when the FunctionWord is made (resolving the name again here would read the canonical literal-4 of a SUBSTITUTE as removed): an
@@ -745,7 +722,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (cobolWordsRemoved && IntrinsicCatalog.TryGet(word.Written, out _)
                 && ctx.CobolWords.RemovedBy(word.Written) is { } removedBy)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
-                    $"FUNCTION {upper} is not available in this compilation group: " + RemovalClause(removedBy, ctx.Edition)
+                    $"FUNCTION {upper} is not available in this compilation group: " + IntrinsicAvailability.RemovalClause(removedBy, ctx.Edition)
                     + declareHint);
             else
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionUnknown, $"FUNCTION {upper} is not an intrinsic function of ISO/IEC 1989 "
@@ -772,21 +749,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // Unsupported — the window below is enforced for every function.
         // ⛔ THE VERDICT AND ITS SEVERITY ARE THE WINDOW'S (EditionWindow.VerdictAt): a removed function is an
         // error strict and a warning under --permissive, as every removed construct is; this arm owns only its codes and words.
-        if (sig.Window.VerdictAt(ctx.Edition.Edition, IntrinsicWindowCodes, sig.Name, $"the {sig.Name} intrinsic function")
-            is { } gate)
-        {
-            string message = gate.Availability switch
-            {
-                ConstructAvailability.NotYetIntroduced => $"FUNCTION {sig.Name} was introduced by ISO/IEC 1989:{sig.IntroducedIn} "
-                    + $"(§15) — it requires --std {sig.IntroducedIn} or later (targeting COBOL-{ctx.Edition.DialectLevel})",
-                ConstructAvailability.Removed => $"FUNCTION {sig.Name} was removed by ISO/IEC 1989:{sig.RemovedIn} — "
-                    + $"it is not available when targeting COBOL-{ctx.Edition.DialectLevel}",
-                _ => throw new System.Diagnostics.UnreachableException(
-                    $"FUNCTION {sig.Name}: an intrinsic window carries no obsolete edition, so {gate.Availability} has no report"),
-            };
-            ctx.Edition.Report(new EditionDiagnostic(gate.Code, gate.Severity, "", message, $"FUNCTION {sig.Name}",
-                DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced.IsoSection, gate.Flag));
-        }
+        IntrinsicAvailability.ReportOutsideWindow(sig, ctx.Edition, $"FUNCTION {sig.Name}");
 
         // ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION evaluate their §2023:15.4.1 r1 equivalent
         // arithmetic expressions on the SDIDI carrier (CobolIntrinsics.Dec.cs, dispatched by
