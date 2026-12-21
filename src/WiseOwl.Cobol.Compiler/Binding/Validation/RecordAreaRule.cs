@@ -33,13 +33,13 @@ internal static class RecordAreaRule
     {
         var edition = EditionInfo.Of(editionYear);
         // InForce ends at COBOL-2002, so the 2002 text (§2002:14.8.29.2 SR2 and its four siblings) is the last one printed.
-        string must = edition.Cite("must", "shall", y2002: "shall");
+        string must = edition.Cite("must", "shall", y2002: "shall", y2014: EditionInfo.Unswept);
         string words = verb is RecordAreaVerb.Read or RecordAreaVerb.Return
             ? $"The storage area associated with identifier-1 and the record area associated with file-name-1 {must} not be the "
               + "same storage area."
             : $"Record-name-1 and identifier-1 {must} not reference the same storage area.";
         string cite2002 = Cite2002(verb);
-        return (edition.Cite(Cite1985(verb, organization), cite2002, y2002: cite2002), words);
+        return (edition.Cite(Cite1985(verb, organization), cite2002, y2002: cite2002, y2014: EditionInfo.Unswept), words);
     }
 
     private static string Cite1985(RecordAreaVerb verb, FileOrganization organization)

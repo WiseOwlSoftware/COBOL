@@ -93,7 +93,9 @@ internal static class ProcedureHeaderBinder
             if (item is null)
                 edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
                     $"{prefix}PROCEDURE DIVISION USING parameter '{WrittenSource.Of(dref)}' is not a level-01/77 LINKAGE SECTION "
-                    + $"item{owner} ({edition.Edition.CiteRule("§1985:X.5.1", "§2023:14.2.2 SR1")})");
+                    + $"item{owner} ({edition.Edition.CiteRule("§1985:X.5.1", "§2023:14.2.2 SR1",
+                        y2002: "§2002:14.1.2 SR1",
+                        y2014: "§2014:14.2.2 SR1")})");
             // SR1: uniqueness, and no REDEFINES / BASED clause. A REPEATED formal is not admitted a second time (`USING A A`
             // reached the backend as a duplicate carrier member).
             else if (header.AdmitFormal(pname, item))

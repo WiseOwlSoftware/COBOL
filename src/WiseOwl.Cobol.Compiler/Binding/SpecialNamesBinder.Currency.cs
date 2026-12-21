@@ -38,7 +38,7 @@ public sealed partial class SpecialNamesBinder
     {
         /// <summary>The rule's citation in the edition in force, without the "ISO " lead-in.</summary>
         public string CitationAt(EditionInfo edition) =>
-            edition.Cite(Rule1985 ?? $"§2023:12.3.7.3 {Rule}", $"§2023:12.3.7.3 {Rule}");
+            edition.Cite(Rule1985 ?? $"§2023:12.3.7.3 {Rule}", $"§2023:12.3.7.3 {Rule}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
         public static CurrencyOperand Literal7 { get; } = new("literal-7", "SR18",
             "an alphanumeric or national literal that is not a figurative constant", RefusesHexadecimal: false,
@@ -143,7 +143,7 @@ public sealed partial class SpecialNamesBinder
         if (value is not null) return value;
         // At COBOL-85 a numeric literal-6 breaks GR11 ("The literal must be nonnumeric"); SR12 names only the figurative
         // constant (kb/Work PB4950).
-        string rule = what == "a numeric literal" ? Edition.Edition.Cite("§1985:VI.4.5.4 GR11", op.CitationAt(Edition.Edition))
+        string rule = what == "a numeric literal" ? Edition.Edition.Cite("§1985:VI.4.5.4 GR11", op.CitationAt(Edition.Edition), y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
             : op.CitationAt(Edition.Edition);
         Report($"CURRENCY SIGN {spelling}: {op.Name} shall be {op.Requirement} — this is {what} ({EditionInfo.Designated(rule)})");
         return null;
@@ -221,7 +221,9 @@ public sealed partial class SpecialNamesBinder
         if (bare.Text.Length != 1)
         {
             Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, $"CURRENCY SIGN \"{bare.Text}\": without PICTURE SYMBOL the literal "
-                + "shall consist of a single character (" + Edition.Edition.CiteRuleByChain("§2023:12.3.7.3 SR22") + ")");
+                + "shall consist of a single character (" + Edition.Edition.CiteRuleByChain("§2023:12.3.7.3 SR22",
+                    y2002: "§2002:12.2.6.2 SR19",
+                    y2014: "§2014:12.3.6.2 SR22") + ")");
             return;
         }
         ValidateCurrencyChar(bare.Text[0], "CURRENCY SIGN literal");
@@ -309,7 +311,7 @@ public sealed partial class SpecialNamesBinder
         get
         {
             const string y2014 = "§2014:12.3.6.2 SR19";
-            return Edition.Edition.Cite(y2014, "§2023:12.3.7.3 SR19", y2014);
+            return Edition.Edition.Cite(y2014, "§2023:12.3.7.3 SR19", y2014, y2014: "§2014:12.3.6.2 SR19");
         }
     }
 

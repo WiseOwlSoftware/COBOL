@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
@@ -19,7 +20,7 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
 
     /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
     /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate.</summary>
-    private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
+    private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT:
     /// "must not exceed three significant digits in length" — the PAGE clause's integer-1
@@ -37,5 +38,5 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
     /// page width, a multiple COLUMN clause): "; <paramref name="construct"/> is not in COBOL-85, so this rule requires COBOL-2002
     /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct.</summary>
     private protected string NotInCobol85(string construct) => Edition.Edition.Cite(
-        $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "");
+        $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 }

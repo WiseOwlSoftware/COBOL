@@ -88,7 +88,8 @@ internal static class ExternalFileConnectorRules
                 if (f.Organization == FileOrganization.Relative && f.RelativeKeyOperand is not null && !f.RelativeKeyRefused
                     && f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.RelativeKeyAt), "RELATIVE KEY", f.RelativeKeyOperand.Value.Name,
-                        DiagnosticSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"));
+                        DiagnosticSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i",
+                            y2014: "§2014:12.4.4.3 GR1h"));
                 if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity(p.Subscripts) is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
@@ -100,7 +101,7 @@ internal static class ExternalFileConnectorRules
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Subscripts) is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
                                 is2023 ? newIn2023 : DiagnosticSeverity.Error,
-                                edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9"));
+                                edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
             }
             // The agreement rules relate two describers; one has nothing to agree with (a lone program's external file
             // is checked against the other runtime elements at run time), except the rules an entry owes itself: its own
@@ -132,8 +133,10 @@ internal static class ExternalFileConnectorRules
                     $"external relative file '{externalName}': all corresponding SELECT statements in the run unit "
                     + "shall specify RELATIVE KEY naming the same external data item, the same storage: the same character "
                     + "positions of the same external record, whatever the item is named ("
-                    + edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i") + ")",
-                    edition.Edition.Cite("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"), externalName);
+                    + edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i",
+                        y2014: "§2014:12.4.4.3 GR1h") + ")",
+                    edition.Edition.Cite("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i",
+                        y2014: "§2014:12.4.4.3 GR1h"), externalName);
 
             // Every other specification: the entry identity's segments, each entry against EVERY earlier describer, by each
             // segment's own agreement (FileEntrySegment.Agrees). Pairwise, because the RECORD DELIMITER item's agreement is not
@@ -153,7 +156,8 @@ internal static class ExternalFileConnectorRules
                         + $"that describes the file connector differ in {mine[d].Clause} — every entry of an external "
                         + "file connector specifies it the same way ("
                         + edition.Edition.CiteRule("§1985:VII.2.3.4 GR1, §1985:VII.2.7.4 GR6, §1985:VII.2.8.4 GR6, §1985:VIII.2.3.4 GR1, §1985:IX.2.3.4 GR1",
-                            "§2023:12.4.5.3 GR1", y2002: "§2002:12.3.4.3 GR1") + ")");
+                            "§2023:12.4.5.3 GR1", y2002: "§2002:12.3.4.3 GR1",
+                            y2014: "§2014:12.4.4.3 GR1") + ")");
             }
             if (edition.DialectLevel < 2002) CheckFileDescriptions(edition, externalName, conns);
             else CheckFormat(edition, externalName, conns);

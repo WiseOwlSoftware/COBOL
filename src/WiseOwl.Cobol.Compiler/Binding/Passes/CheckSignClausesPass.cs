@@ -107,6 +107,8 @@ internal sealed class CheckSignClausesPass : IBindPass
     private static string? SignClauseGroupDefect(GroupKinds kinds, EditionInfo edition) =>
         (kinds & SignClauseGroupKinds) != 0 ? null
             : "the SIGN clause may be specified for a group item only when it is an alphanumeric group item, "
-              + $"national group item, or strongly-typed group item ({edition.CiteRule("§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry is one of the "
+              + $"national group item, or strongly-typed group item ({edition.CiteRule("§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1",
+                  y2002: "§2002:13.16.50.2 SR1",
+                  y2014: "§2014:13.18.52.2 SR1")}) — this entry is one of the "
               + $"{ItemCategory.Spell(kinds)}";
 }

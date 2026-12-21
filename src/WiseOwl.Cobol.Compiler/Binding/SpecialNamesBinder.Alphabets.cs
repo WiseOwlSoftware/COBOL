@@ -187,7 +187,7 @@ public sealed partial class SpecialNamesBinder
         if (a is null && n is null)
         {
             Edition.Error(DiagnosticCatalog.AlphabetNameNotDeclared, $"{site}: '{alphabetName}' is not an alphabet-name declared by a "
-                + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7") + ")");
+                + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
             return null;
         }
         var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
@@ -341,7 +341,9 @@ public sealed partial class SpecialNamesBinder
         Edition.Error(DiagnosticCatalog.AlphabetCodeNameUnsupported, $"ALPHABET {name}{(national ? " FOR NATIONAL" : "")} "
             + $"IS {cw.GetText()}: not a supported code-name — the {(national ? "code-name-2" : "code-name-1")} "
             + $"names this implementation supports are: {ImplementorCodeNames.Spellings(national)} "
-            + $"({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4c", "§2023:12.3.7.3 SR15")}; the {(national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2")})");
+            + $"({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4c", "§2023:12.3.7.3 SR15",
+                y2002: "§2002:12.2.6.2 SR15",
+                y2014: "§2014:12.3.6.2 SR15")}; the {(national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2")})");
         return CodeNameOutcome.Refused;
     }
 
@@ -391,7 +393,7 @@ public sealed partial class SpecialNamesBinder
                 // sequence stays well-formed and the rest of the source still binds.
                 Edition.Error(DiagnosticCatalog.AlphabetClauseViolation, $"{what}: the character {DescribeChar(c)} is "
                     + "specified more than once — a given character shall not be specified more than once in that "
-                    + $"ALPHABET clause ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a")})");
+                    + $"ALPHABET clause ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
                 return;
             }
             pos[c] = next;
@@ -415,7 +417,9 @@ public sealed partial class SpecialNamesBinder
                 Edition.Error(DiagnosticCatalog.AlphabetThroughWithAlso, $"{what}: the entry for {entry.GetChild(0).GetText()} "
                     + "specifies both a THROUGH phrase and an ALSO phrase — the literal-phrase general format offers "
                     + "them as alternatives within one pair of brackets ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.2; §1985:IV.2.1.4", "§2023:12.3.7.2; §2023:5.2.6.2") + ")");
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.2; §1985:IV.2.1.4", "§2023:12.3.7.2; §2023:5.2.6.2",
+                        y2002: "§2002:12.2.6.1; §2002:5.1.5.1",
+                        y2014: "§2014:12.3.6.1; §2014:5.2.5.1") + ")");
                 continue;
             }
             var operands = AlphabetOperands(entry, rules);

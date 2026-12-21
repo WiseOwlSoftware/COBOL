@@ -120,11 +120,13 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             if (data.Symbols.IdentifyDataName(written, report: false).Single is not null) return null;
             if (report && refs.ReportOnce(dref))
                 data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': '{name}' is a sum counter "
-                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}), "
+                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5",
+                        y2002: "§2002:13.16.52.3 GR5",
+                        y2014: "§2014:13.18.54.3 GR5")}), "
                     + "but none is subordinate to the qualifiers written — a sum counter is "
                     + "qualified by the data-names of the report group description entries above it, innermost "
                     + "first, and by the report-name last ("
-                    + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1") + ").");
+                    + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ").");
             return null;
         }
         // §2023:8.4.6.2.1 GR3b ACROSS NAME CLASSES: a counter of a container's GLOBAL report
@@ -177,7 +179,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             reportBoth
                 ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
                     $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
-                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}) "
+                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5",
+                        y2002: "§2002:13.16.52.3 GR5",
+                        y2014: "§2014:13.18.54.3 GR5")}) "
                     + $"and of {(ordinary.Count == 1 ? "a data item" : $"{ordinary.Count} data items")} the written qualifiers also reach",
                     AmbiguityWording.SumCounterRemedy)
                 : null);
@@ -312,7 +316,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                 + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.2", y2002: "§2002:8.4.5.1.1", y2014: "§2014:8.4.5.1.1")
                 + "); a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the "
                 + $"different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
-                + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2")
+                + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2",
+                    y2002: "; the qualification requirements for the counters are those of §2002:8.4.1.1, §2002:8.4.2.14.2 SR2",
+                    y2014: "; the qualification requirements for the counters are those of §2014:8.4.1.1, §2014:8.4.2.15.2 SR2")
                 + ")");
             return null;
         }
@@ -326,7 +332,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         if (nearest.Count == 1) return nearest[0];
         data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, nearest.Count == 0
             ? $"{reg} referenced, but the program has no report description entry ("
-              + data.Edition.Edition.Cite(reg == "PAGE-COUNTER" ? "§1985:XIII.1.2.2" : "§1985:XIII.1.2.3", "ISO §2023:8.4.3.15.1")
+              + data.Edition.Edition.Cite(reg == "PAGE-COUNTER" ? "§1985:XIII.1.2.2" : "§1985:XIII.1.2.3", "ISO §2023:8.4.3.15.1",
+                  y2002: "ISO §2002:8.4.2.14",
+                  y2014: "ISO §2014:8.4.2.15")
               + " — the counters are generated per report)"
             : $"unqualified {reg} with more than one report description entry: {reg} shall be qualified each time it is "
               + $"referenced in the procedure division if more than one report description entry is specified in the "
@@ -337,8 +345,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <summary>The syntax rule that qualifies the register <paramref name="reg"/> — one rule per counter, written as
     /// the standard writes it (§2023:8.4.2.2.3 SR9 for LINE-COUNTER, SR10 for PAGE-COUNTER; §1985:IV.4.3.8.1 SRL2.9 and SRL2.10).</summary>
     private string CounterQualificationRule(string reg) => reg == "PAGE-COUNTER"
-        ? data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.10", "§2023:8.4.2.2.3 SR10")
-        : data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.9", "§2023:8.4.2.2.3 SR9");
+        ? data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.10", "§2023:8.4.2.2.3 SR10", y2002: "§2002:8.4.1.1.2 SR8", y2014: "§2014:8.4.1.1.2 SR10")
+        : data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.9", "§2023:8.4.2.2.3 SR9", y2002: "§2002:8.4.1.1.2 SR7", y2014: "§2014:8.4.1.1.2 SR9");
 
     /// <summary>The unqualified LINAGE-COUNTER rule by edition: 2014 and 2023 number it §2023:8.4.2.2.3 SR8, 2002 its SR6, 1985
     /// its SRL2.8 (kb/Work PB4950).</summary>

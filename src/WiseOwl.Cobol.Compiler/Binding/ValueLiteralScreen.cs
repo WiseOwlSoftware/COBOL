@@ -396,18 +396,24 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "
                         + $"{raw} is alphanumeric but the item is numeric — all literals in the VALUE clause of a "
-                        + $"numeric item shall be numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2")}); under --permissive it is stored as "
+                        + $"numeric item shall be numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                            y2002: "§2002:13.16.61.2 SR2",
+                            y2014: "§2014:13.18.63.2 SR2")}); under --permissive it is stored as "
                         + $"the number {content.Trim()}");
                     return Edition.Permissive ? content.Trim() : raw;
                 }
                 Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is not a "
-                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2")})");
+                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                        y2002: "§2002:13.16.61.2 SR2",
+                        y2014: "§2014:13.18.63.2 SR2")})");
                 return raw;
             }
             case PicCategory.Numeric when isNationalFigurative && !isZeroWord:
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the figurative constant "
                     + $"{raw} is not a numeric literal — the VALUE of a numeric item shall be numeric or ZERO ("
-                    + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2"))}); under --permissive the item is initialized to ZERO (a native numeric item "
+                    + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                        y2002: "§2002:13.16.61.2 SR2",
+                        y2014: "§2014:13.18.63.2 SR2"))}); under --permissive the item is initialized to ZERO (a native numeric item "
                     + "holds no character fill)");
                 return Edition.Permissive ? "0" : raw;
             // ── SR4 sentence 1: an alphabetic / alphanumeric / alphanumeric-edited subject takes alphanumeric
@@ -422,13 +428,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     + "same category as the group item, or a figurative constant permitted in a MOVE statement to "
                     + "a receiving item of that category ("
                     + Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3",
-                        "§2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group item has class and category alphanumeric")
+                        "§2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group item has class and category alphanumeric",
+                        y2002: "§2002:13.16.61.2 SR11; §2002:8.5.2 — an alphanumeric group item has class and category alphanumeric",
+                        y2014: "§2014:13.18.63.2 SR12; §2014:8.5.2 — an alphanumeric group item has class and category alphanumeric")
                     + ")");
                 break;
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw):
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal {raw} is "
                     + "numeric but the item is alphabetic / alphanumeric / alphanumeric-edited — its VALUE literals "
-                    + $"shall be alphanumeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR4")}); under --permissive the literal's characters are "
+                    + $"shall be alphanumeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR4",
+                        y2002: "§2002:13.16.61.2 SR4",
+                        y2014: "§2014:13.18.63.2 SR4")}); under --permissive the literal's characters are "
                     + "stored as MOVE would store them");
                 break;
             // ── SR4 sentences 2 and 3 — THE THIRD ARM of the size rule, which had no implementation at all while
@@ -537,7 +547,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (signedLiteral && !signBearing)
         {
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3")})");
+                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
+                    y2002: "§2002:13.16.61.2 SR3",
+                    y2014: "§2014:13.18.63.2 SR3")})");
             return;
         }
 
@@ -584,10 +596,12 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, edited
                 ? $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not representable in the numeric-edited "
-                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6")})"
+                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})"
                 : $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                     + "permissible value in the range the PICTURE indicates — it is not representable without truncation "
-                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2")})");
+                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2",
+                        y2002: "§2002:13.16.61.2 SR2",
+                        y2014: "§2014:13.18.63.2 SR2")})");
         else if (band is { } usageBand && !AlgebraicRanges.Admits(usageBand, magnitudeText, negative: negativeLiteral))
             // SR2's other half: "permissible values within the range indicated by the PICTURE clause or the USAGE
             // clause" (ISO §2023:13.18.63.3 SR2). A fixed-width binary usage (BINARY-CHAR … -DOUBLE, COMP-5) owns the
@@ -597,7 +611,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // HIGHEST/LOWEST-ALGEBRAIC fold agree on.
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                 + $"permissible value in the range the USAGE clause indicates — {(usageBand.FarthestNegative ?? "0")} through "
-                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2")})");
+                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2",
+                    y2002: "§2002:13.16.61.2 SR2",
+                    y2014: "§2014:13.18.63.2 SR2")})");
     }
 
     /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric

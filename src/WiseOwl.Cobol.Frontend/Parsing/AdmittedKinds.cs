@@ -142,7 +142,9 @@ internal static class AdmittedKinds
         if (named.Statement && (literal || token.Type == CobolLexer.IDENTIFIER))
             return $"{written} is not expected here: a statement may begin at this position, and a statement begins with the "
                    + $"first word of its statement name, which {(literal ? "a literal" : "a user-defined word")} is not "
-                   + $"({edition.CiteRule("§1985:IV.6.4.1.2", "§2023:14.5.3.1; the names are Table 12's, §2023:14.5.1")}).";
+                   + $"({edition.CiteRule("§1985:IV.6.4.1.2", "§2023:14.5.3.1; the names are Table 12's, §2023:14.5.1",
+                       y2002: "§2002:14.4.2; the names are Table 12's, §2002:14.4",
+                       y2014: "§2014:14.5.2; the names are Table 12's, §2014:14.5")}).";
         // ⛔ A RESERVED WORD WHERE AN OPERAND IS DUE: the position takes a user-defined word or a
         // literal, and a keyword of the next phrase (the TIMES of `OCCURS 0 TO TIMES`, the WHEN of `DISPLAY WHEN OTHER`)
         // was written instead: the element before it is incomplete, and what it needs is the position's own. Not at a

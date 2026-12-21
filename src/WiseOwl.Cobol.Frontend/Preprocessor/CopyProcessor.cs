@@ -335,7 +335,7 @@ public sealed class CopyProcessor(
     {
         var edition = EditionInfo.Of(dialectLevel, permissive);
         var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY",
-            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2"), _referenceFormats, edition);
+            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition);
 
         string? textName = ReadCopyName(mapped, c, "text-name-1 or literal-1", out bool textNameIsWord);
         string? libraryName = null;
@@ -410,7 +410,9 @@ public sealed class CopyProcessor(
         if (CobolWordRule.LengthViolation(word, dialectLevel) is { } length)
             sink.Report(new EditionDiagnostic(Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Code,
                 DiagnosticSeverity.Error, Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Id, length, "",
-                EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
+                EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
+                    y2002: "ISO §2002:8.3.1.1",
+                    y2014: "ISO §2014:8.3.1.1")));
     }
 
     /// <summary>The reserved words of the COPY statement's own general format — never a text-name or library-name
@@ -502,7 +504,11 @@ public sealed class CopyProcessor(
                     "text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1), and \"Reserved words form "
                     + "disjoint sets with user-defined words, system-names, and function-names\" (§1985:IV.4.2.2.1 SR1a)",
                     "§2023:7.2.3.3 SR4: \"A concatenation expression or figurative constant shall not be specified for "
-                    + "literal-1, or literal-2\""));
+                    + "literal-1, or literal-2\"",
+                    y2002: "§2002:7.1.2.2 SR4: \"A concatenation expression or figurative constant shall not be specified for "
+                    + "literal-1, literal-2, literal-3, or literal-4\"",
+                    y2014: "§2014:7.2.2.2 SR4: \"A concatenation expression or figurative constant shall not be specified for "
+                    + "literal-1, literal-2, literal-3, or literal-4\""));
             if (w.IsWord("ALL") && c.TryPeek(out var allLiteral) && allLiteral.Kind == TextWordKind.Literal)
                 c.Advance(allLiteral);
             name = null;
@@ -544,7 +550,11 @@ public sealed class CopyProcessor(
             LiteralForm(amp.Start, "a concatenation expression names no library text — " + EditionInfo.Of(dialectLevel, permissive).Cite(
                 "§1985:XII.2.2: the COPY statement names its library text by text-name-1, a user-defined word",
                 "§2023:7.2.3.3 SR4: \"A "
-                + "concatenation expression or figurative constant shall not be specified for literal-1, or literal-2\""));
+                + "concatenation expression or figurative constant shall not be specified for literal-1, or literal-2\"",
+                y2002: "§2002:7.1.2.2 SR4: \"A concatenation expression or figurative constant shall not be specified for "
+                + "literal-1, literal-2, literal-3, or literal-4\"",
+                y2014: "§2014:7.2.2.2 SR4: \"A concatenation expression or figurative constant shall not be specified for "
+                + "literal-1, literal-2, literal-3, or literal-4\""));
             while (c.TryPeek(out amp) && amp.IsWord("&"))
             {
                 c.Advance(amp);
@@ -562,13 +572,17 @@ public sealed class CopyProcessor(
     /// §1985:XII.2.3 SR7 at COBOL-85, §2023:7.2.3.3 SR1 from 2002.</summary>
     private string NestedCopyRule => EditionInfo.Of(dialectLevel, permissive).Cite(
         "§1985:XII.2.3 SR7: \"a COPY statement must not occur within a COPY statement\"",
-        "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"");
+        "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"",
+        y2002: "§2002:7.1.2.2 SR1: \"a COPY statement shall not appear within a COPY statement\"",
+        y2014: "§2014:7.2.2.2 SR1: \"a COPY statement shall not appear within a COPY statement\"");
 
     /// <summary>The rule that a COPY statement is preceded by a space, in the edition in force (kb/Work PB4950):
     /// §1985:XII.2.3 SR2 at COBOL-85, §2023:7.2.3.3 SR2 from 2002.</summary>
     private string CopyPrecedingRule => EditionInfo.Of(dialectLevel, permissive).Cite(
         "§1985:XII.2.3 SR2: \"The COPY statement must be preceded by a space and terminated by the separator period\"",
-        "§2023:7.2.3.3 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"");
+        "§2023:7.2.3.3 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"",
+        y2002: "§2002:7.1.2.2 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"",
+        y2014: "§2014:7.2.2.2 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"");
 
     /// <summary>Report a §2023:7.2.3.3 SR1 / SR2 placement violation (COBOL2451) at a SOURCE position.</summary>
     private void ReportPlacement(SourceLocation at, string message)
