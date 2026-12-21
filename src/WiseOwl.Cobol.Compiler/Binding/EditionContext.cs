@@ -578,7 +578,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: "ISO/IEC 1989", y2014: "ISO/IEC 1989")} does not define it "
-            + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.Standard} "
+            + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.StandardAt(Edition)} "
             + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
     }
 
@@ -637,8 +637,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// descriptor's severity itself.</para></summary>
     public void Declined(DiagnosticDescriptor descriptor, string? seen = null)
     {
-        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950).
-        string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950); a declined
+        // element's title states the implementation's posture, the same from 2002 on.
+        string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title, y2002: descriptor.Title,
+            y2014: descriptor.Title);
         string message = seen is null ? title : $"{seen}: {title}";
         if (Refuses(descriptor)) Error(descriptor, message);
         else Warning(descriptor, message);

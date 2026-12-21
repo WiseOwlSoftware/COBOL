@@ -516,7 +516,7 @@ internal static class OoExpansion
             isInterface ? e.CiteRuleFrom2002("§2002:11.5.3 GR4", "§2023:11.6.4 GR4", y2014: "§2014:11.6.3 GR4")
                         : e.CiteRuleFrom2002("§2002:11.2.3 GR6", "§2023:11.3.4 GR6", y2014: "§2014:11.3.3 GR6"),
             e.CiteRuleFrom2002("§2002:12.2.7.2 SR3", "§2023:12.3.8.3 SR3", y2014: "§2014:12.3.7.2 SR3"),
-            e.CiteFrom2002("a class-name", "an object-class-name", y2014: EditionInfo.Unswept));
+            e.Choose("a class-name", "an object-class-name", y2002: "a class-name", y2014: "a class-name"));
     }
 
     /// <summary>Whether the terminal <paramref name="t"/> is a user-defined-word occurrence, the one kind of occurrence of a formal

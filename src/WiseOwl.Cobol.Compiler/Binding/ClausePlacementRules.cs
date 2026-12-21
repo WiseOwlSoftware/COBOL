@@ -38,27 +38,38 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class ClausePlacementRules
 {
+    /// <summary>§2002:13.14.2 SR11 and §2014:13.16.2 SR11, which name SYNCHRONIZED beside the three clauses.</summary>
+    private const string ElementaryOnly2002 =
+        "The SYNCHRONIZED, PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an elementary data item.";
+
+    /// <summary>§2002:13.14.2 SR5 and §2014:13.16.2 SR5, which name TYPEDEF beside REDEFINES and BASED.</summary>
+    private const string ExternalNotWith2002 =
+        "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause.";
+
     /// <summary>The rules, in §2023:13.16.3 order where they come from §2023:13.16.3.</summary>
     public static readonly IReadOnlyList<ClausePlacementRule> Rules =
     [
         // §2023:13.18.40.3 SR1 — the PICTURE row predates the table and keeps its own code.
         new(DataClauseKind.Picture, ClausePlacementKind.ElementaryOnly, "§2023:13.18.40.3 SR1",
             "The PICTURE clause may be specified only at the elementary level.",
-            DiagnosticCatalog.PictureAtElementaryLevel,
+            DiagnosticCatalog.PictureAtElementaryLevel, "§2002:13.16.38.2 SR1", "§2014:13.18.40.2 SR1",
             Rule1985: "§1985:VI.5.9.3 SR1", Sentence1985: "A PICTURE clause can be specified only at the elementary item level."),
         // §2023:13.16.3 SR11 (restated for JUSTIFIED by §2023:13.18.32.3 SR1). COBOL-85 states it once for the
         // two clauses, with SYNCHRONIZED beside them (§1985:VI.5.3.4 GR1).
         new(DataClauseKind.Justified | DataClauseKind.BlankWhenZero, ClausePlacementKind.ElementaryOnly,
             "§2023:13.16.3 SR11",
             "The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an elementary data item.",
-            DiagnosticCatalog.ClauseElementaryOnly,
+            DiagnosticCatalog.ClauseElementaryOnly, "§2002:13.14.2 SR11", "§2014:13.16.2 SR11",
             Rule1985: "§1985:VI.5.3.4 GR1",
+            Sentence2002: ElementaryOnly2002, Sentence2014: ElementaryOnly2002,
             Sentence1985: "The clauses SYNCHRONIZED, PICTURE, JUSTIFIED, and BLANK WHEN ZERO must not be specified except for an elementary data item."),
         // §2023:13.16.3 SR5. The BASED half is a row here, not a private arm of the BASED block.
         new(DataClauseKind.External, ClausePlacementKind.NotWith, "§2023:13.16.3 SR5",
             "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES or "
             + "BASED clause.",
-            DiagnosticCatalog.DataClausePlacement, Excluded: DataClauseKind.Redefines | DataClauseKind.Based,
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.14.2 SR5", "§2014:13.16.2 SR5",
+            Excluded: DataClauseKind.Redefines | DataClauseKind.Based,
+            Sentence2002: ExternalNotWith2002, Sentence2014: ExternalNotWith2002,
             // BASED is not in 1985, so its half of the sentence has no 1985 counterpart; the REDEFINES half is IPC SR3.
             Rule1985: "§1985:X.4.3.3 SR3",
             Sentence1985: "The EXTERNAL clause and the REDEFINES clause must not be specified in the same data description entry."),
@@ -66,7 +77,8 @@ internal static class ClausePlacementRules
         new(DataClauseKind.Global, ClausePlacementKind.Residence, "§2023:13.16.3 SR6 / §2023:13.18.27.3 SR1b",
             "A data description entry whose level-number is 1 that is specified in the file, working-storage, "
             + "local-storage, or linkage section.",
-            DiagnosticCatalog.DataClausePlacement,
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.14.2 SR6 / §2002:13.16.25.2 SR1b",
+            "§2014:13.16.2 SR6 / §2014:13.18.27.2 SR1b",
             Sections: EntrySections.File | EntrySections.WorkingStorage | EntrySections.LocalStorage | EntrySections.Linkage,
             // The GLOBAL clause's own SR1 states both halves at 85, the level and the sections; the data description skeleton's
             // X.4.3.3 SR4 states the level alone, so a GLOBAL record of the communication section cited it wrongly.
@@ -77,8 +89,13 @@ internal static class ClausePlacementRules
         new(DataClauseKind.External, ClausePlacementKind.Residence, "§2023:13.18.22.3 SR1",
             "The EXTERNAL clause may be specified only in file description entries, in level 1 data description "
             + "entries in the working-storage section, and in level 1 type declarations.",
-            DiagnosticCatalog.DataClausePlacement, Sections: EntrySections.WorkingStorage,
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.16.20.2 SR1", "§2014:13.18.22.2 SR1",
+            Sections: EntrySections.WorkingStorage,
             TypeDeclarationInAnySection: true, Rule1985: "§1985:X.4.3.3 SR2",
+            Sentence2002: "The EXTERNAL clause may be specified only in file description entries or in record description "
+                + "entries in the working-storage section.",
+            Sentence2014: "The EXTERNAL clause may be specified only in file description entries or in level 1 data "
+                + "description entries in the working-storage section.",
             Sentence1985: "The EXTERNAL clause may be specified only in data description entries in the Working-Storage Section whose level-number is 01."),
         // §2023:13.16.3 SR16. Both sentences in one row: a private arm of the
         // BASED block would hold the level half and leave the SECTION half unasked, so `FD F. 01 R BASED PIC X(10).` would compile — a
@@ -88,7 +105,7 @@ internal static class ClausePlacementRules
             "The BASED clause may be specified only in data description entries in the linkage section, in the "
             + "working-storage section, and in the local-storage section. The level number of such data description "
             + "entries shall be 1 or 77.",
-            DiagnosticCatalog.DataClausePlacement,
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.14.2 SR15", "§2014:13.16.2 SR16",
             Sections: EntrySections.Linkage | EntrySections.WorkingStorage | EntrySections.LocalStorage,
             ResidenceLevels: [1, 77]),
         // §2023:13.16.3 SR21. It is not a private arm of the OO pass, which walks only the object/factory
@@ -96,7 +113,7 @@ internal static class ClausePlacementRules
         new(DataClauseKind.Property, ClausePlacementKind.NotWith, "§2023:13.16.3 SR21",
             "The PROPERTY clause shall not be specified in the same data description entry as: a) a BASED clause, "
             + "b) a TYPEDEF clause.",
-            DiagnosticCatalog.PropertyWithBasedOrTypedef, Excluded: DataClauseKind.Based | DataClauseKind.Typedef),
+            DiagnosticCatalog.PropertyWithBasedOrTypedef, "§2002:13.14.2 SR19", "§2014:13.16.2 SR21", Excluded: DataClauseKind.Based | DataClauseKind.Typedef),
         // §2023:13.18.42.3 SR3's ELEMENTARY half. Its qualification half ("whose name does not require
         // qualification for uniqueness of reference") asks the object's whole name space and is
         // OoDataBinder.BindPropertyClauses'; SR1 (object / factory working storage only) is BindEntry's, because its axis is
@@ -104,7 +121,7 @@ internal static class ClausePlacementRules
         new(DataClauseKind.Property, ClausePlacementKind.ElementaryOnly, "§2023:13.18.42.3 SR3",
             "The PROPERTY clause may be specified only for an elementary item whose name does not require "
             + "qualification for uniqueness of reference.",
-            DiagnosticCatalog.PropertyClauseRule),
+            DiagnosticCatalog.PropertyClauseRule, "§2002:13.16.40.2 SR3", "§2014:13.18.42.2 SR3"),
         // §2023:13.18.38.3 SR1a). The OCCURS clause's level rule: no table at level 01 or 77 (66 and 88 are
         // the same sentence; they reach the binder as RENAMES / condition-name entries, which carry no OCCURS clause,
         // and the grammar refuses the clause there). Level 01 is the one an entry binder SEES: `01 A PIC X OCCURS 3`
@@ -113,7 +130,8 @@ internal static class ClausePlacementRules
         new(DataClauseKind.Occurs, ClausePlacementKind.NotAtLevel, "§2023:13.18.38.3 SR1 a)",
             "The OCCURS clause shall not be specified in a data description entry that: a) Has a level-number of 01, "
             + "66, 77, or 88",
-            DiagnosticCatalog.DataClausePlacement, Levels: [1, 66, 77, 88],
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.16.36.2 SR1 a)", "§2014:13.18.38.2 SR1 a)",
+            Levels: [1, 66, 77, 88],
             Rule1985: "§1985:VI.5.8.3 SR1",   // the quotation is SR1's lead-in with its item a
             Sentence1985: "The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88"),
         // §2023:13.16.3 SR7. The FD-record half is ScreenFileRecordEntryNames.
@@ -121,7 +139,7 @@ internal static class ClausePlacementRules
             "The data-name format of the entry-name clause shall be specified for any entry containing the GLOBAL "
             + "or EXTERNAL clause, or for record descriptions associated with a file description entry that "
             + "contains the EXTERNAL or GLOBAL clause.",
-            DiagnosticCatalog.DataClausePlacement, Rule1985: "§1985:X.4.3.3 SR5",
+            DiagnosticCatalog.DataClausePlacement, "§2002:13.14.2 SR7", "§2014:13.16.2 SR7", Rule1985: "§1985:X.4.3.3 SR5",
             Sentence1985: "Data-name-1 must be specified for any entry containing the GLOBAL or EXTERNAL clause, or for record descriptions associated with a file description entry which contains the EXTERNAL or GLOBAL clause."),
     ];
 

@@ -268,12 +268,16 @@ public static class LiteralScreen
                + edition.Cite(
                    "§1985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the "
                    + "first nonblank character in area B of the continuation line must be a quotation mark\"",
-                   UnterminatedRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+                   UnterminatedRule("ISO §2023:6.4.2", "§2023:6.3.5 1)"),
+                   y2002: UnterminatedRule("ISO §2002:6.3.1 p2", "§2002:6.2.4 SR1"),
+                   y2014: UnterminatedRule("ISO §2014:6.4.1", "§2014:6.3.4 item 1"));
     }
 
-    private const string UnterminatedRule2002 =
-        "ISO §2023:6.4.2: \"When such a literal is incomplete at the end of a line, the incomplete portion of the literal shall be "
-        + "terminated by a floating continuation indicator\" (in fixed form, §2023:6.3.5 1) also admits a hyphen in the indicator "
+    /// <summary>The free-form continuation rule and the fixed-form rule that also admits a hyphen, in one edition's
+    /// numbering; the words are the same in 2002, 2014 and 2023.</summary>
+    private static string UnterminatedRule(string freeForm, string fixedForm) =>
+        $"{freeForm}: \"When such a literal is incomplete at the end of a line, the incomplete portion of the literal shall be "
+        + $"terminated by a floating continuation indicator\" (in fixed form, {fixedForm} also admits a hyphen in the indicator "
         + "area of the next line)";
 
     /// <summary><see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{ScreenViolation})"/> over

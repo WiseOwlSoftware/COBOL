@@ -158,20 +158,22 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// receiving list landed on Format 1's catch-all brace — <see cref="SelectForTo"/>.</para></summary>
     private readonly record struct Row(
         SetFormat Format, SetDirections Dir, SetOperandKind[] Admits, SetOperandKind[] SendsOnly,
-        string Rule, string Brace, int IntroducedIn, RowAt1985? At1985 = null)
+        string Rule, string Brace, int IntroducedIn, RowWording? At1985, RowWording? At2002, RowWording? At2014)
     {
         public uint Mask { get; } = Bits(Admits);
 
         public uint SendsMask { get; } = Bits(SendsOnly);
     }
 
-    /// <summary>A row's wording where the 1985 standard also prints that format: §1985:VI.6.23.2 prints only
-    /// Format 1 (index assignment) and Format 2 (index arithmetic) as receiver-taking SET formats — its Formats 3 and 4 are the
-    /// switch and condition-name statements, chosen by their own alternative — so a row with none has no 1985 form, and
-    /// a program compiled below 2002 is told about the rows that do.</summary>
-    /// <param name="Brace">The receiving brace as §1985:VI.6.23.2 prints it.</param>
-    /// <param name="Rule">The syntax or general rule that governs the operands it admits.</param>
-    private readonly record struct RowAt1985(string Brace, string Rule);
+    /// <summary>A row's wording in an edition older than 2023 that also prints its format, each in that edition's own
+    /// numbering (kb/Work PB6488). §1985:VI.6.23.2 prints only Format 1 (index assignment) and Format 2 (index arithmetic)
+    /// as receiver-taking SET formats — its Formats 3 and 4 are the switch and condition-name statements, chosen by
+    /// their own alternative. §2002:14.8.35.1 has no function-pointer format, so its program-pointer and data-pointer
+    /// arithmetic formats are Formats 8 and 9 where §2014:14.9.35.1 and §2023:14.9.39.2 print them as 9 and 10. A row
+    /// carries the wording of exactly the editions that print its format (<c>SetFormatSelectionDriftTests</c>).</summary>
+    /// <param name="Brace">The receiving brace as that edition prints it.</param>
+    /// <param name="Rule">The syntax or general rule that governs the operands it admits, in that edition.</param>
+    private readonly record struct RowWording(string Brace, string Rule);
 
     /// <summary>The clause that prints the SET formats in the governing edition.</summary>
     private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2", y2002: "ISO §2002:14.8.35.1", y2014: "ISO §2014:14.9.35.1");
@@ -193,11 +195,12 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// wording.</summary>
     private string BraceOf(Row row) =>
         !InEdition(row) ? $"{row.Brace} (a format first printed in COBOL-{row.IntroducedIn}, absent from this edition)"
-        : row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Brace, row.Brace, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) : row.Brace;
+        : ctx.Edition.Edition.Cite(row.At1985?.Brace ?? row.Brace, row.Brace, y2002: row.At2002?.Brace, y2014: row.At2014?.Brace);
 
     /// <summary>The row's governing rule in the governing edition's words (a row the edition lacks keeps the 2023
     /// rule, which <see cref="BraceOf"/> has already labelled).</summary>
-    private string RuleOf(Row row) => InEdition(row) && row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Rule, row.Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) : row.Rule;
+    private string RuleOf(Row row) => !InEdition(row) ? row.Rule
+        : ctx.Edition.Edition.Cite(row.At1985?.Rule ?? row.Rule, row.Rule, y2002: row.At2002?.Rule, y2014: row.At2014?.Rule);
 
     /// <summary>The kinds as a bit set — one bit per <see cref="SetOperandKind"/> member.</summary>
     private static uint Bits(IEnumerable<SetOperandKind> kinds)
@@ -214,33 +217,43 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     private static readonly Row[] Formats =
     [
         new(SetFormat.F14, SetDirections.Any,    [SetOperandKind.CapacityRegister], [], "ISO §2023:14.9.39.3 SR29",
-            "Format 14's receiving operand is data-name-2, a register defined in the CAPACITY phrase of a dynamic-capacity-table OCCURS clause", 2014),
+            "Format 14's receiving operand is data-name-2, a register defined in the CAPACITY phrase of a dynamic-capacity-table OCCURS clause", 2014,
+            null, null, new("Format 14's receiving operand is data-name-2, a register defined in the CAPACITY phrase of a dynamic-capacity-table OCCURS clause", "ISO §2014:14.9.35.2 SR29")),
         new(SetFormat.F16, SetDirections.To,     [SetOperandKind.DynamicLength],    [], "ISO §2023:14.9.39.3 SR33",
-            "Format 16's receiving operand is data-name-3, a dynamic-length elementary data item", 2023),
+            "Format 16's receiving operand is data-name-3, a dynamic-length elementary data item", 2023, null, null, null),
         new(SetFormat.F7,  SetDirections.To,     [SetOperandKind.DataPointer],
             [SetOperandKind.DataPointer],                                               "ISO §2023:14.9.39.3 SR17",
-            "Format 7's receiving operand is identifier-5, of category data-pointer", 2002),
+            "Format 7's receiving operand is identifier-5, of category data-pointer", 2002,
+            null, new("Format 7's receiving operand is identifier-5, of category data-pointer", "ISO §2002:14.8.35.2 SR17"), new("Format 7's receiving operand is identifier-5, of category data-pointer", "ISO §2014:14.9.35.2 SR17")),
         new(SetFormat.F8,  SetDirections.To,     [SetOperandKind.FunctionPointer],
             [SetOperandKind.FunctionPointer],                                           "ISO §2023:14.9.39.3 SR20",
-            "Format 8's receiving operand is identifier-12, of category function-pointer", 2014),
+            "Format 8's receiving operand is identifier-12, of category function-pointer", 2014,
+            null, null, new("Format 8's receiving operand is identifier-12, of category function-pointer", "ISO §2014:14.9.35.2 SR20")),
         new(SetFormat.F9,  SetDirections.To,     [SetOperandKind.ProgramPointer],
             [SetOperandKind.ProgramPointer],                                            "ISO §2023:14.9.39.3 SR21",
-            "Format 9's receiving operand is identifier-7, of category program-pointer", 2002),
+            "Format 9's receiving operand is identifier-7, of category program-pointer", 2002,
+            null, new("Format 8's receiving operand is identifier-7, of category program-pointer", "ISO §2002:14.8.35.2 SR20"),
+            new("Format 9's receiving operand is identifier-7, of category program-pointer", "ISO §2014:14.9.35.2 SR21")),
         new(SetFormat.F5,  SetDirections.To,     [SetOperandKind.ObjectReference],
             [SetOperandKind.ObjectReference],                                           "ISO §2023:14.9.39.3 SR8",
-            "Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", 2002),
+            "Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", 2002,
+            null, new("Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", "ISO §2002:14.8.35.2 SR8"), new("Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", "ISO §2014:14.9.35.2 SR8")),
         // Format 17 (message-tag). §2023:14.9.39.3 SR35 makes BOTH its operands message-tag data items, so the kind
         // names this row from either side and `SET N TO MT` is Format 17 just as `SET MT TO N` is; SetPointerBinder's
         // BindMessageTagSet refuses the operand that is not one.
         new(SetFormat.F17, SetDirections.To,     [SetOperandKind.MessageTag],
             [SetOperandKind.MessageTag],                                                "ISO §2023:14.9.39.3 SR35",
-            "Format 17's receiving operand is data-name-4, a message-tag data item", 2023),
+            "Format 17's receiving operand is data-name-4, a message-tag data item", 2023, null, null, null),
         new(SetFormat.F10, SetDirections.UpDown, [SetOperandKind.DataPointer],      [], "ISO §2023:14.9.39.3 SR23",
-            "Format 10's receiving operand is identifier-9, of category data-pointer", 2002),
+            "Format 10's receiving operand is identifier-9, of category data-pointer", 2002,
+            null, new("Format 9's receiving operand is identifier-9, of category data-pointer", "ISO §2002:14.8.35.2 SR22"),
+            new("Format 10's receiving operand is identifier-9, of category data-pointer", "ISO §2014:14.9.35.2 SR23")),
         new(SetFormat.F2,  SetDirections.UpDown, [SetOperandKind.IndexName],        [], "ISO §2023:14.9.39.2 Format 2 / §2023:14.9.39.4 GR4",
             "Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase", 85,
             new("Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase",
-                "§1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4")),
+                "§1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4"),
+            new("Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase", "ISO §2002:14.8.35.1 Format 2 / §2002:14.8.35.3 GR3"),
+            new("Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase", "ISO §2014:14.9.35.1 Format 2 / §2014:14.9.35.3 GR4")),
         // ⛔ LAST, AND DELIBERATELY WIDE. Format 1's brace is `{ index-name-1 | identifier-1 } …`: the BRACE
         // admits any identifier and SR1 ("a data item of class index or an integer data item") is a CATEGORY
         // screen over it, not a selection question: SetIndexBinder.ScreenIndexAssignmentReceiver asks it once Format 1
@@ -252,7 +265,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             "ISO §2023:14.9.39.3 SR1",
             "Format 1's receiving operand is index-name-1 or identifier-1, a data item of class index or an integer data item", 85,
             new("Format 1's receiving operand is index-name-1 or identifier-1, an index data item or an elementary item described as an integer",
-                "§1985:VI.6.23.3 SR2")),
+                "§1985:VI.6.23.3 SR2"),
+            new("Format 1's receiving operand is index-name-1 or identifier-1, a data item of class index or an integer data item", "ISO §2002:14.8.35.2 SR1"),
+            new("Format 1's receiving operand is index-name-1 or identifier-1, a data item of class index or an integer data item", "ISO §2014:14.9.35.2 SR1")),
     ];
 
     /// <summary>The rows, for the drift test that pins the table unambiguous.</summary>
@@ -262,8 +277,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
 
     /// <summary>Each row's introducing edition and whether it carries 1985 wording, for the drift test that pins the
     /// two together.</summary>
-    internal static IEnumerable<(SetFormat Format, int IntroducedIn, bool HasWording1985)> RowEditions =>
-        Formats.Select(f => (f.Format, f.IntroducedIn, f.At1985 is not null));
+    internal static IEnumerable<(SetFormat Format, int IntroducedIn, bool HasWording1985, bool HasWording2002,
+                                 bool HasWording2014)> RowEditions =>
+        Formats.Select(f => (f.Format, f.IntroducedIn, f.At1985 is not null, f.At2002 is not null, f.At2014 is not null));
 
     /// <summary>What ONE receiving operand is (§2023:14.9.39.2's receiving braces, in the order that makes each
     /// answer decidable): the CAPACITY register first — it is implicitly defined at the OCCURS entry and is not

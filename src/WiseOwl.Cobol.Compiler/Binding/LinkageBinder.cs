@@ -561,10 +561,12 @@ internal sealed class LinkageBinder(DataBinder data)
         // so it costs nothing when there is nothing to compare.
         if (_externalBackings.Count == 0 && !data.State.Files.Declared.Any(f => f.IsExternal)) return;
         var seen = new Dictionary<string, string>(CobolNames.Comparer);   // the ExternalTable's own comparer
-        const string Rule2023 = "\"In the same source element, the externalized name of the subject of the entry that includes the "
+        // 2002, 2014 and 2023 word the rule alike, each under its own numbers.
+        static string RuleIn(string rule, string asPhrase) =>
+            "\"In the same source element, the externalized name of the subject of the entry that includes the "
             + "EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL "
-            + "clause\" (ISO §2023:13.18.22.3 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares "
-            + "(§2023:13.18.22.4 GR5), so two subjects claiming one name would share one storage area.";
+            + $"clause\" (ISO {rule}). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares "
+            + $"({asPhrase}), so two subjects claiming one name would share one storage area.";
         void Claim(string externalized, string where, DiagnosticCursor at)
         {
             if (seen.TryGetValue(externalized, out var prior))
@@ -579,7 +581,9 @@ internal sealed class LinkageBinder(DataBinder data)
                         + "which includes the EXTERNAL clause\" (§1985:X.4.5.3 SR2). The record named by the data-name is the "
                         + "run unit's one external record, which every program describing it shares (§1985:X.4.5.4 GR1), so two "
                         + "subjects claiming one name would share one storage area.",
-                        Rule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                        RuleIn("§2023:13.18.22.3 SR2", "§2023:13.18.22.4 GR5"),
+                        y2002: RuleIn("§2002:13.16.20.2 SR2", "§2002:13.16.20.3 GR3"),
+                        y2014: RuleIn("§2014:13.18.22.2 SR2", "§2014:13.18.22.3 GR3")));
                 return;
             }
             seen[externalized] = where;

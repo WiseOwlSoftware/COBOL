@@ -297,8 +297,10 @@ internal static class ReplaceStatementProcessor
     private static string ReplacePrecedingRule(EditionInfo edition) => edition.Cite(
         "§1985:XII.3.3 SR1: \"It must be preceded by a separator period except when it is the first statement in a separately "
         + "compiled program\"",
-        ReplacePrecedingRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        "§2023:7.2.4.3 SR2: " + ReplacePrecedingWords, y2002: "§2002:7.1.3.2 SR2: " + ReplacePrecedingWords,
+        y2014: "§2014:7.2.3.2 SR2: " + ReplacePrecedingWords);
 
-    private const string ReplacePrecedingRule2002 =
-        "§2023:7.2.4.3 SR2: \"A REPLACE statement shall be preceded by a space except when it is the first statement in a compilation group\"";
+    /// <summary>§2023:7.2.4.3 SR2's words, which §2002:7.1.3.2 SR2 and §2014:7.2.3.2 SR2 print the same.</summary>
+    private const string ReplacePrecedingWords =
+        "\"A REPLACE statement shall be preceded by a space except when it is the first statement in a compilation group\"";
 }

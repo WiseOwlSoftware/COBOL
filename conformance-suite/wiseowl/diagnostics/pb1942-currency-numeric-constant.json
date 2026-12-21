@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "§2023:12.3.7.3 SR18"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "literal-7 shall be an alphanumeric or national literal that is not a figurative constant — this is a numeric literal"}

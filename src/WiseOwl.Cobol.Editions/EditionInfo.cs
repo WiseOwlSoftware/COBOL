@@ -185,21 +185,15 @@ public readonly record struct EditionInfo
     /// compile. Clause numbers move between editions (a statement is §2002:14.8.n but §2014:14.9.n; a syntax rule list is
     /// subclause .2 in 2002 and 2014 and .3 in 2023), so a 2023 clause is never the 2002 or 2014 one by default. Where an edition has
     /// no counterpart rule the site follows <c>docs/VERSION_TEST_MATRIX_DESIGN.md</c> P2.3a ("An edition with no such rule").
-    /// <see cref="Unswept"/> marks an arm the PB6488 sweep has not yet written: that edition prints <paramref name="later"/> (or,
-    /// at COBOL-2014, <paramref name="y2002"/> when it is written). So a message sends the reader to the text of the edition they
-    /// compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
+    /// A null <paramref name="y2014"/> says COBOL-2014 prints <paramref name="y2002"/>'s text, and a null <paramref name="y2002"/>
+    /// that COBOL-2002 prints <paramref name="later"/>'s: a site passes null only where that edition's text is the same. So a message
+    /// sends the reader to the text of the edition they compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
     /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001), and a 2002 or 2014 citation
     /// belongs in the argument chosen at that edition, never in <paramref name="y1985"/> alone (EditionCiteSlotAnalyzer, WOCA0004).
     /// A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
     /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit). Each citation is in the
     /// edition form of (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
     public string Cite(string y1985, string later, string? y2002, string? y2014) => Choose(y1985, later, y2002, y2014);
-
-    /// <summary>⛔ AN EDITION'S ARM THE kb/Work PB6488 SWEEP HAS NOT WRITTEN YET, passed as <see cref="Cite"/>'s (or a sibling's)
-    /// <c>y2002</c> or <c>y2014</c>: at that edition the message prints the 2023 text, which names a clause of another edition. It is
-    /// debt, never a choice: a new call writes each edition's clause, and the sweep replaces every <see cref="Unswept"/> with one
-    /// (PB6488 records how many remain).</summary>
-    public const string? Unswept = null;
 
     /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at

@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -223,7 +222,10 @@ internal sealed class OdoResolvePass : IBindPass
                     + "data-name-1 shall not be subscripted ("
                     + binder.Edition.Edition.CiteRule(
                         "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
-                        "§2023:13.18.38.3 SR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")" + via);
+                        "§2023:13.18.38.3 SR2",
+                        // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
+                        // SubscriptedClauseOperand.OccursDependingOn): its arm is the next edition's rule.
+                        y2002: "§2014:13.18.38.2 SR2", y2014: "§2014:13.18.38.2 SR2") + ")" + via);
 
             // SR1(b)/SR10: "complex ODO" is illegal at every edition — tables may be nested only when the
             // DEPENDING phrase is absent, and no OCCURS subject may have an occurs-depending table beneath it. The

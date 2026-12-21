@@ -172,7 +172,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private BoundStatement BindAcceptFromMnemonic(Place target, Core.CobolWordContext mnemonic)
     {
         string name = mnemonic.GetText();
-        if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", "14.9.1.3", "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input") is null)
+        if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", new("14.9.1.3", "14.8.1.2", "14.9.1.2"), "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input") is null)
             return BoundRejected.Reported(ctx.Edition);   // reported — not a deferral
         return new BoundAccept(target, AcceptKind.Device);
     }
@@ -331,7 +331,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private bool BindDisplayUpon(Core.DisplayUponContext upon)
     {
         string name = upon.cobolWord().GetText();
-        return MnemonicDevice(upon.cobolWord(), name, "DISPLAY UPON", "14.9.11.3", "§1985:VI.6.10.3 SR1", DeviceCapability.Output,
+        return MnemonicDevice(upon.cobolWord(), name, "DISPLAY UPON", new("14.9.11.3", "14.8.10.2", "14.9.10.2"), "§1985:VI.6.10.3 SR1", DeviceCapability.Output,
                    "capable of receiving data") is { } device
                && device.Device.HasFlag(DeviceCapability.StandardError);
     }
@@ -342,15 +342,30 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// the ACCEPT and DISPLAY statements", and only mnemonic-name-3 is a device's), and the device shall have
     /// <paramref name="need"/> (SR7's "additional restrictions", read off the ONE table, <see cref="ImplementorNames"/>).
     /// Returns the device row, or null after reporting COBOL0817.</summary>
-    private ImplementorName? MnemonicDevice(Antlr4.Runtime.ParserRuleContext at, string name, string verb, string sr2, string rule1985, DeviceCapability need,
-        string capable)
+    /// <summary>The syntax-rule subclause of the statement's mnemonic-name-1 rule (its SR2) in each edition that numbers it apart from 1985.</summary>
+    private readonly record struct DeviceRuleClause(string Y2023, string Y2002, string Y2014)
     {
+        /// <summary>"§edition:clause SR2" in the edition in force; COBOL-85's own rule is the caller's 1985 arm.</summary>
+        public string Sr2(EditionInfo edition) =>
+            edition.Cite($"§2002:{Y2002} SR2", $"§2023:{Y2023} SR2", y2002: $"§2002:{Y2002} SR2", y2014: $"§2014:{Y2014} SR2");
+    }
+
+    private ImplementorName? MnemonicDevice(Antlr4.Runtime.ParserRuleContext at, string name, string verb, DeviceRuleClause clause, string rule1985,
+        DeviceCapability need, string capable)
+    {
+        EditionInfo edition = ctx.Edition.Edition;
+        string sr2 = clause.Sr2(edition);
+        // The SPECIAL-NAMES paragraph's general format and its SR7/SR8, numbered 12.2.6 at 2002 and 12.3.6 at 2014.
+        string specialNames = edition.Choose("§2002:12.2.6", "§2023:12.3.7", y2002: "§2002:12.2.6", y2014: "§2014:12.3.6");
         if (!ctx.Mnemonics.TryUse(at, out var row))
         {
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': not a mnemonic-name declared in SPECIAL-NAMES "
                 + "(" + ctx.Edition.Edition.CiteRule(
                     $"{rule1985} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device, §1985:VI.4.5.3 SR2",
-                    $"§2023:{sr2} SR2 — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                    $"{sr2} — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'",
+                    // §2002:14.8.1.2 SR2 and §2002:14.8.10.2 SR2 say "a hardware device", the words 2014 replaced.
+                    $"{sr2} — mnemonic-name-1 shall be associated with a hardware device, §2002:12.2.6.1 'device-name-1 IS mnemonic-name-3'",
+                    $"{sr2} — mnemonic-name-1 shall be associated with an implementor device-name, §2014:12.3.6.1 'device-name-1 IS mnemonic-name-3'")
                 + ")");
             return null;
         }
@@ -359,7 +374,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': '{name}' is the mnemonic-name of the "
                 + $"{ImplementorNames.KindWord(row.Kind)} '{row.Name}', not of a device-name — only a device-name's "
                 + "mnemonic-name-3 may be specified in the ACCEPT and DISPLAY statements ("
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.4.5.3 SR2; {rule1985}", $"§2023:12.3.7.3 SR7; §2023:{sr2} SR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.4.5.3 SR2; {rule1985}", $"{specialNames}.3 SR7; {sr2}", $"{specialNames}.2 SR7; {sr2}",
+                    $"{specialNames}.2 SR7; {sr2}") + ")");
             return null;
         }
         if (!row.Device.HasFlag(need))
@@ -367,7 +383,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': device '{row.Name}' is not {capable} ("
                 + ctx.Edition.Edition.CiteRule($"{rule1985}; the available device-names and their capabilities are this implementation's "
                     + "specification of the hardware devices",
-                    $"§2023:{sr2} SR2; the available device-names and their capabilities are this implementation's §2023:12.3.7.3 SR7/SR8 specification", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.3 SR7/SR8 specification",
+                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.2 SR7/SR8 specification",
+                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.2 SR7/SR8 specification")
                 + $": {ImplementorNames.DescribeDevices()})");
             return null;
         }

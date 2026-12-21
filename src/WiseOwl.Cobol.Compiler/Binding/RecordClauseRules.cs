@@ -88,9 +88,23 @@ internal sealed record RecordClauseRule(
     internal Rule1985? Of1985 { get; init; }
 
     /// <summary>The citation as the diagnostic prints it at <paramref name="edition"/>: the 1985 one below COBOL-2002 where the
-    /// row has it, the 2023 one otherwise.</summary>
-    internal string CitationAt(EditionContext edition) =>
-        Of1985 is { } r ? r.CitationAt(edition, Citation) : Citation;
+    /// row has it, else the rule as the edition's own text numbers it (<see cref="EarlierCitation"/>).</summary>
+    internal string CitationAt(EditionContext edition)
+    {
+        string at2002 = EarlierCitation(Citation, "§2002:13.16.41.2"), at2014 = EarlierCitation(Citation, "§2014:13.18.43.2");
+        return Of1985 is { } r ? r.CitationAt(edition, Citation, at2002, at2014)
+            : edition.Edition.Cite(Citation, Citation, y2002: at2002, y2014: at2014);
+    }
+
+    /// <summary>A §2023:13.18.43.3 rule's citation in an earlier edition's syntax rules (<paramref name="clause"/>):
+    /// §2002:13.16.41.2 and §2014:13.18.43.2 number every rule this table cites one lower than 2023, which adds its SR2.</summary>
+    private static string EarlierCitation(string citation2023, string clause)
+    {
+        const string Prefix = "ISO §2023:13.18.43.3 SR";
+        if (!citation2023.StartsWith(Prefix, StringComparison.Ordinal) || !int.TryParse(citation2023[Prefix.Length..], out int n) || n < 3)
+            throw new InvalidOperationException($"a RECORD clause row cites {citation2023}, which has no earlier-edition number here");
+        return $"ISO {clause} SR{n - 1}";
+    }
 
     /// <summary>The diagnostic text: <see cref="Message"/>'s body, then the citation of the edition's own rule.</summary>
     internal string Render(FileModel file, RecordClauseFacts clause, RecordClauseSubject subject, EditionContext edition) =>
@@ -164,18 +178,18 @@ internal static class RecordClauseRules
     /// its rows. The rule has two OBLIGATIONS and therefore two rows, but it is ONE sentence and the reader
     /// needs all of it to see which half was broken; the same sentence spelled into two message expressions
     /// is one rule written down twice, and the second copy is the one that would not be corrected.</summary>
-    private static string Sr4Sentence(EditionContext edition) => edition.Edition.Cite(
+    private static string Sr4Sentence(EditionContext edition) => edition.Edition.Choose(
         "record descriptions for the file must not describe records which contain a lesser number of character positions than "
         + "that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3",
         "record descriptions for the file shall describe neither records that contain a lesser number of "
         + "bytes than that specified by integer-2 nor records that contain a greater number of bytes than "
-        + "that specified by integer-3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        + "that specified by integer-3");
 
     /// <summary>The whole of §2023:13.18.43.3 SR6, shipped by its three rows for the reason <see cref="Sr4Sentence"/>
     /// is shipped by SR4's two.</summary>
     private static string Sr6Sentence(EditionContext edition) =>
-        edition.Edition.Cite("data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
-            "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        edition.Edition.Choose("data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
+            "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section");
 
     /// <summary>Every RECORD clause size syntax rule this compiler screens. ⛔ Order is significant only in that
     /// a clause-level row is stated before the record-level rows it can make vacuous: an inverted range (SR5/SR9)
@@ -193,7 +207,7 @@ internal static class RecordClauseRules
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
             (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, but the RECORD "
                 + $"clause states {c.UpperName} = {c.Upper}; no record description entry for the file may specify "
-                + ed.Edition.Cite("a number of character positions greater than integer-1", "a number of bytes greater than integer-1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
+                + ed.Edition.Choose("a number of character positions greater than integer-1", "a number of bytes greater than integer-1"),
             DiagnosticCatalog.RecordClauseDescriptionSize)
             { Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
 

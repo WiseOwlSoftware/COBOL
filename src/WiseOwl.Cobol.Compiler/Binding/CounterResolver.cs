@@ -126,7 +126,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                     + "but none is subordinate to the qualifiers written — a sum counter is "
                     + "qualified by the data-names of the report group description entries above it, innermost "
                     + "first, and by the report-name last ("
-                    + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ").");
+                    + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1",
+                        y2002: "§2002:8.4.1.1.2 SR4, §2002:8.4.1.1.1 Format 1", y2014: "§2014:8.4.1.1.2 SR4, §2014:8.4.1.1.1 Format 1") + ").");
             return null;
         }
         // §2023:8.4.6.2.1 GR3b ACROSS NAME CLASSES: a counter of a container's GLOBAL report

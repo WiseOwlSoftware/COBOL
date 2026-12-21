@@ -584,7 +584,9 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.DisplayName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.DisplayName}' FORMAT", $"the {word} alternative",
+                Edition.Edition.CiteRuleFrom2002("§2002:13.16.22.1", "§2023:13.18.24.2", y2014: "§2014:13.18.24.1"),
+                ConstructRegistry.Row(Constructs.FormatClause2002));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
@@ -613,13 +615,15 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(cs);
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, cs.codeSetForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), cs.cobolWord(),
-            $"file '{file.DisplayName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
+            $"file '{file.DisplayName}' CODE-SET", new("13.18.13.2", "13.18.13.1", "13.16.13.1"), ConstructRegistry.Row(Constructs.CodeSetNational2002));
         string? alnumName = alnumWord is null ? null : WrittenSource.Of(alnumWord);
         string? natName = natWord is null ? null : WrittenSource.Of(natWord);
         var alnumSet = alnumWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(alnumWord, $"CODE-SET {alnumName}",
-            "ISO §2023:13.18.13.3 SR1 — alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set");
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.13.2 SR1", "§2023:13.18.13.3 SR1", "§2014:13.18.13.2 SR1")
+                + " — alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set");
         var natSet = natWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(natWord, $"CODE-SET {natName}",
-            "ISO §2023:13.18.13.3 SR2 — alphabet-name-2 shall reference an alphabet that defines a national coded character set");
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.13.2 SR2", "§2023:13.18.13.3 SR2", "§2014:13.18.13.2 SR2")
+                + " — alphabet-name-2 shall reference an alphabet that defines a national coded character set");
         if (alnumName is not null && alnumSet is null || natName is not null && natSet is null) return;
         if (alnumSet is { National: true })
         {
@@ -659,7 +663,7 @@ public sealed partial class FileControlBinder
             else if (set.Medium is CodeSetMedium.NotProvided)
                 Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the {set.Phrase} coded "
                     + "character set's on-medium representation differs from the native encoding, and this processor "
-                    + $"does not provide alternate device code sets ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)} — documented non-support, "
+                    + $"does not provide alternate device code sets ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: "Annex B §2002:B.3 item 11", y2014: "Annex A §2014:A.3 item 21")} — documented non-support, "
                     + "CONFORMANCE.md §2 row 27); NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII code-name "
                     + "convert as the identity, and the EBCDIC code-name converts through its GR7 i correspondence");
             else if (set.Medium is CodeSetMedium.Translated)
