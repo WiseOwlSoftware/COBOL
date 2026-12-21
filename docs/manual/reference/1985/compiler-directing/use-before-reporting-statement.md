@@ -19,13 +19,13 @@ SUPPRESS.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages. The GLOBAL phrase belongs to level 2 of the Inter-Program Communication module (the
-double bars mark it).
+Checked against the printed pages. The GLOBAL phrase belongs to level 2 of the Inter-Program Communication module (it is
+highlighted).
 
 ### Inter-Program Communication module ([§1985:X.5.6.2](../../../../standard/1985/section-x/#x-5-6-2))
 
 <pre>
-║ <u>USE</u> [ <u>GLOBAL</u> ] <u>BEFORE</u> <u>REPORTING</u> identifier-1 ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>USE</u> [ <u>GLOBAL</u> ] <u>BEFORE</u> <u>REPORTING</u> identifier-1 <span class="l2b">║</span></span>
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.9.2](../../../../standard/1985/section-xiii/#xiii-4-9-2))

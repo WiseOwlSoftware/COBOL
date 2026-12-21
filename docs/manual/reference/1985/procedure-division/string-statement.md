@@ -25,18 +25,18 @@ the receiving item runs out of room.
 <!-- hand:syntax -->
 <pre>
 ╔       ╭╭identifier-1╮                   ╭ identifier-2 ╮ ╮   ╗
-║       │┤            ├                   │              │ │   ║
-║<u>STRING</u> ┤╰literal-1   ╯ …    <u>DELIMITED</u> BY ┤ literal-2    ├ ├ … ║
-║       ╰                                 ╰ <u>SIZE</u>         ╯ ╯   ║
-║                                                              ║
-║   <u>INTO</u> identifier-3                                          ║
-║                                                              ║
-║   [WITH <u>POINTER</u> identifier-4]                                ║
-║                                                              ║
-║   [ON <u>OVERFLOW</u> imperative-statement-1]                       ║
-║                                                              ║
-║   [<u>NOT</u> ON <u>OVERFLOW</u> imperative-statement-2 ]                  ║
-║                                                              ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       │┤            ├                   │              │ │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>STRING</u> ┤╰literal-1   ╯ …    <u>DELIMITED</u> BY ┤ literal-2    ├ ├ … <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       ╰                                 ╰ <u>SIZE</u>         ╯ ╯   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   <u>INTO</u> identifier-3                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [WITH <u>POINTER</u> identifier-4]                                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [ON <u>OVERFLOW</u> imperative-statement-1]                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [<u>NOT</u> ON <u>OVERFLOW</u> imperative-statement-2 ]                  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                              <span class="l2b">║</span></span>
 ╚   [<u>END-STRING</u>]                                               ╝
 </pre>
 

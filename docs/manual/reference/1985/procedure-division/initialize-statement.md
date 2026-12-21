@@ -24,11 +24,11 @@ statements, one per elementary item. FILLER items, index data items and redefini
 <!-- hand:syntax -->
 <pre>
 ╔<u>INITIALIZE</u> {identifier-1} …                                            ╗
-║                                                                       ║
-║  ┌           ╭ ╭ <u>ALPHABETIC</u>          ╮                          ╮   ┐ ║
-║  │           │ │ <u>ALPHANUMERIC</u>        │         ╭ identifier-2 ╮ │   │ ║
-║  │ <u>REPLACING</u> ┤ ┤ <u>NUMERIC</u>             ├ DATA <u>BY</u> ┤              ├ ├ … │ ║
-║  │           │ │ <u>ALPHANUMERIC-EDITED</u> │         ╰ literal-1    ╯ │   │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  ┌           ╭ ╭ <u>ALPHABETIC</u>          ╮                          ╮   ┐ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  │           │ │ <u>ALPHANUMERIC</u>        │         ╭ identifier-2 ╮ │   │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  │ <u>REPLACING</u> ┤ ┤ <u>NUMERIC</u>             ├ DATA <u>BY</u> ┤              ├ ├ … │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>  │           │ │ <u>ALPHANUMERIC-EDITED</u> │         ╰ literal-1    ╯ │   │ <span class="l2b">║</span></span>
 ╚  └           ╰ ╰ <u>NUMERIC-EDITED</u>      ╯                          ╯   ┘ ╝
 </pre>
 

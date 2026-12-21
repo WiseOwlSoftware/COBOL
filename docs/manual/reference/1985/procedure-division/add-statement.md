@@ -52,11 +52,11 @@ result does not fit its receiving item.
 
 <pre>
 ╔     ╭ <u>CORRESPONDING</u> ╮                                          ╗
-║ <u>ADD</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 [ <u>ROUNDED</u> ] ║
-║     ╰ <u>CORR</u>          ╯                                          ║
-║                                                                ║
-║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                       ║
-║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                   ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>ADD</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 [ <u>ROUNDED</u> ] <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     ╰ <u>CORR</u>          ╯                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                   <span class="l2b">║</span></span>
 ╚ [ <u>END-ADD</u> ]                                                    ╝
 </pre>
 

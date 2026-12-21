@@ -65,12 +65,12 @@ result does not fit its receiving item or the divisor is zero.
 
 <pre>
 ╔        ╭ identifier-1 ╮      ╭ identifier-2 ╮                                  ╗
-║ <u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
-║        ╰ literal-1    ╯      ╰ literal-2    ╯                                  ║
-║                                                                               ║
-║ <u>REMAINDER</u> identifier-4                                                       ║
-║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                      ║
-║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                  ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        ╰ literal-1    ╯      ╰ literal-2    ╯                                  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>REMAINDER</u> identifier-4                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                      <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                  <span class="l2b">║</span></span>
 ╚ [ <u>END-DIVIDE</u> ]                                                               ╝
 </pre>
 
@@ -78,12 +78,12 @@ result does not fit its receiving item or the divisor is zero.
 
 <pre>
 ╔        ╭ identifier-1 ╮    ╭ identifier-2 ╮                                  ╗
-║ <u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
-║        ╰ literal-1    ╯    ╰ literal-2    ╯                                  ║
-║                                                                             ║
-║ <u>REMAINDER</u> identifier-4                                                     ║
-║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                    ║
-║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        ╰ literal-1    ╯    ╰ literal-2    ╯                                  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>REMAINDER</u> identifier-4                                                     <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                                    <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                                <span class="l2b">║</span></span>
 ╚ [ <u>END-DIVIDE</u> ]                                                             ╝
 </pre>
 

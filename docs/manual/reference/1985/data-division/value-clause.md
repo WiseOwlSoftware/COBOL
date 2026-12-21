@@ -34,7 +34,7 @@ condition-name.
 
 <pre>
 ╔╭ <u>VALUE</u> IS   ╮ ╭             ┌ ╭ <u>THROUGH</u> ╮           ┐ ╮      ╗
-║┤            ├ ┤ literal-2   │ ┤         ├ literal-3 │ ├ …    ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>┤            ├ ┤ literal-2   │ ┤         ├ literal-3 │ ├ …    <span class="l2b">║</span></span>
 ╚╰ <u>VALUES</u> ARE ╯ ╰             └ ╰ <u>THRU</u>    ╯           ┘ ╯      ╝
 </pre>
 

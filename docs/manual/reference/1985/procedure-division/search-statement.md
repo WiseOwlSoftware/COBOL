@@ -24,15 +24,15 @@ the table. AT END says what to do when no element satisfies the condition.
 
 <pre>
 ╔<u>SEARCH</u> identifier-1 ┌<u>VARYING</u> ╭identifier-2╮┐        ╗
-║                    │        ┤            ├│        ║
-║                    └        ╰index-name-1╯┘        ║
-║                                                    ║
-║    [AT <u>END</u> imperative-statement-1]                 ║
-║                                                    ║
-║    ╭<u>WHEN</u> condition-1 ╭imperative-statement-2 ╮ ╮ … ║
-║    ┤                 ┤                       ├ ├   ║
-║    ╰                 ╰<u>NEXT</u> <u>SENTENCE</u>          ╯ ╯   ║
-║                                                    ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                    │        ┤            ├│        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                    └        ╰index-name-1╯┘        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                    <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    [AT <u>END</u> imperative-statement-1]                 <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                    <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ╭<u>WHEN</u> condition-1 ╭imperative-statement-2 ╮ ╮ … <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ┤                 ┤                       ├ ├   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ╰                 ╰<u>NEXT</u> <u>SENTENCE</u>          ╯ ╯   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                    <span class="l2b">║</span></span>
 ╚    [<u>END-SEARCH</u>]                                    ╝
 </pre>
 
@@ -40,23 +40,23 @@ the table. AT END says what to do when no element satisfies the condition.
 
 <pre>
 ╔<u>SEARCH</u> <u>ALL</u> identifier-1  [AT <u>END</u> imperative-statement-1]                ╗
-║                                                                        ║
-║          ╭data-name-1 ╭IS <u>EQUAL</u> TO╮ ╭identifier-3           ╮╮         ║
-║          │            ┤           ├ │                       ││         ║
-║          │            ╰IS =       ╯ ┤literal-1              ├│         ║
-║     <u>WHEN</u> ┤                          ╰arithmetic-expression-1╯├         ║
-║          ╰condition-name-1                                   ╯         ║
-║                                                                        ║
-║       ┌    ╭data-name-2 ╭IS <u>EQUAL</u> TO╮ ╭identifier-4            ╮ ╮ ┐   ║
-║       │    │            ┤           ├ │                        │ │ │   ║
-║       │    │            ╰IS =       ╯ ┤literal-2               ├ │ │   ║
-║       │<u>AND</u> ┤                          ╰arithmetic-expression-2 ╯ ├ │ … ║
-║       └    ╰condition-name-2                                     ╯ ┘   ║
-║                                                                        ║
-║       ╭imperative-statement-2╮                                         ║
-║       ┤                      ├                                         ║
-║       ╰<u>NEXT</u> <u>SENTENCE</u>         ╯                                         ║
-║                                                                        ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>          ╭data-name-1 ╭IS <u>EQUAL</u> TO╮ ╭identifier-3           ╮╮         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>          │            ┤           ├ │                       ││         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>          │            ╰IS =       ╯ ┤literal-1              ├│         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     <u>WHEN</u> ┤                          ╰arithmetic-expression-1╯├         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>          ╰condition-name-1                                   ╯         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       ┌    ╭data-name-2 ╭IS <u>EQUAL</u> TO╮ ╭identifier-4            ╮ ╮ ┐   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       │    │            ┤           ├ │                        │ │ │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       │    │            ╰IS =       ╯ ┤literal-2               ├ │ │   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       │<u>AND</u> ┤                          ╰arithmetic-expression-2 ╯ ├ │ … <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       └    ╰condition-name-2                                     ╯ ┘   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       ╭imperative-statement-2╮                                         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       ┤                      ├                                         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>       ╰<u>NEXT</u> <u>SENTENCE</u>         ╯                                         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                        <span class="l2b">║</span></span>
 ╚    [<u>END-SEARCH</u>]                                                        ╝
 </pre>
 

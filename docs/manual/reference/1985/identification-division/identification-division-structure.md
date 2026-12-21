@@ -50,7 +50,7 @@ Nucleus format boxes the DATE-COMPILED paragraph, a level-2 element of that modu
 
 [ <u>DATE-WRITTEN</u>. [ comment-entry ] … ]
 
-║ [ <u>DATE-COMPILED</u>. [ comment-entry ] … ] ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>DATE-COMPILED</u>. [ comment-entry ] … ] <span class="l2b">║</span></span>
 
 [ <u>SECURITY</u>. [ comment-entry ] … ]
 </pre>

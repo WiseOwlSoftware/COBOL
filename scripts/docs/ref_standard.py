@@ -15,8 +15,12 @@ than `LIMIT` is split into a page per subclause, recursively, its own text befor
 parent page. The 1985 transcription's two amendments are the pages `amendment-1` (X3.23a-1989, cited `§1989:`) and
 `amendment-2` (X3.23b-1993, cited `§1993:`), and the Errata it appends (the transcription's own record of its departures
 from the printed page, no part of the standard) is the page `errata` (`TAIL_85`). The text itself is the transcription's,
-unchanged but for its `## Page N` headings, which become a page marker (`id="page-N"`) so they do not crowd the table of
-contents; its same-document links (`](#id)`), each pointed at the page that carries `id` once the document is split
+unchanged but for its page furniture: a page's `## Page N` heading, with the folio line that ends the page before and the
+running header that opens the page (1985 prints both as text), becomes ONE muted marker, `p. VI-4 · page 236 · Nucleus -
+COBOL Source Program` (`page_marker`, `render_lines`), carrying `id="page-N"` and the page's citation anchors where the
+heading was, so the marker does not crowd the table of contents or split the lists and rules the page cuts; its level 2
+boxes (1985's `║` bars), which become a `.l2` highlight with the bars dropped from running text (`boxed`), each edition's
+index page carrying a legend of the marks its pages use (`legend`); its same-document links (`](#id)`), each pointed at the page that carries `id` once the document is split
 (`Plan.ids`, `relink`); its general formats' opening tag, which drops the transcription's inline line height
 (`published`); and the lists it writes one item per line, which Markdown would run together, each made a list
 (`listed`). The pages that open an edition carry a sidebar label without the edition's name (`SIDEBAR_LABELS`). A
@@ -49,6 +53,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import functools
+import html
 import re
 import sys
 from pathlib import Path
@@ -59,6 +64,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spec"))
 import citation  # noqa: E402  (the one citation grammar and the transcriptions' regions)
 import cite  # noqa: E402  (the rule books: where each rule's text begins)
+import rule_catalog_1985 as rc85  # noqa: E402  (THE ONE READING of the 1985 page furniture: `furniture`, `folios_below`)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ref_pages  # noqa: E402
@@ -143,6 +149,12 @@ class Plan:
     pages: list[Page]
     anchors: dict[tuple[int, str], tuple[str, int]]
     ids: dict[str, str]
+    #: Per line of the transcription, the page furniture it is (`rc85.FOLIO`, `rc85.HEADER`, ...), else None: the 1985
+    #: transcription prints each page's folio and running header as text lines (`rc85.furniture`); the ISO editions' are
+    #: already removed from the text, so theirs are all None. `folios[i]` is the printed folio of the page line i is on
+    #: (`rc85.folios_below`), "" in an ISO edition.
+    kinds: list[str | None] = dataclasses.field(default_factory=list)
+    folios: list[str] = dataclasses.field(default_factory=list)
 
     def page(self, slug: str) -> Page:
         return next(p for p in self.pages if p.slug == slug)
@@ -256,7 +268,9 @@ def plan(edition: int, repo: Path = REPO) -> Plan:
                 ids.setdefault(aid, owner[i])
     for (_token, aid), (slug, _line) in anchors.items():
         ids.setdefault(aid, slug)
-    return Plan(edition, lines, pages, anchors, ids)
+    kinds = rc85.furniture(lines) if edition == 1985 else [None] * len(lines)
+    folios = rc85.folios_below(lines) if edition == 1985 else [""] * len(lines)
+    return Plan(edition, lines, pages, anchors, ids, kinds, folios)
 
 
 def target(c: citation.Citation, repo: Path = REPO) -> tuple[int, str, str] | None:
@@ -307,7 +321,7 @@ def clip(text: str, limit: int) -> str:
 def linked_text(text: str, from_url: str, repo: Path = REPO) -> str:
     """`text` made safe for Markdown (`ref_pages.md_escape`), without its register-note references
     (`ref_pages.drop_note_references`), each citation in it a link to its anchor from the page at `from_url`; a malformed
-    citation is kept as written."""
+    citation is kept as written; a level 2 box in a quotation of the 1985 text a `.l2` mark (`boxed`)."""
     def escaped(segment: str) -> str:
         if not segment.strip():
             return " " if segment else ""
@@ -322,7 +336,7 @@ def linked_text(text: str, from_url: str, repo: Path = REPO) -> str:
         out.append(written if c.error else link(c, from_url, repo, text=written))
         pos = c.end
     out.append(escaped(text[pos:]))
-    return re.sub(r"\s+", " ", "".join(out)).strip()
+    return boxed([re.sub(r"\s+", " ", "".join(out)).strip()])[0]
 
 
 # ── rendering ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -361,8 +375,61 @@ def _tags(ids: list[str]) -> str:
     return "".join(f'<a id="{a}"></a>' for a in ids)
 
 
-def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]]) -> list[str]:
-    """Lines [s, e) with each anchor of `at` (line -> ids) placed, and each `## Page N` heading made a page marker."""
+#: A line of running prose a page break may cut a sentence out of: no heading, table, quotation, list label, tag that opens
+#: a block, or fence opens it.
+_PLAIN_PROSE = re.compile(r"^(?!\s*(?:#|\||>|```|[-*+]\s|[0-9]+[.)]\s|\(?[a-z0-9]{1,2}[.)]\s|\\?\([a-z0-9]+\\?\)\s))"
+                          r"(?!<(?:pre|table|t[dhr]|thead|tbody|br|p|div|ol|ul|li|!--)\b)\S")
+_SENTENCE_END = re.compile(r"[.:;?!]\)?║?\s*$")
+_LOWER_START = re.compile(r"^(?:║|<u>|<a id=\"[^\"]*\"></a>)*[a-z]")
+#: The page marker a page break leaves (`page_marker`) as a block of its own; inside a sentence it is an inline mark.
+_DIVIDER = re.compile(r'^<p class="spec-page"')
+
+
+def _escaped(text: str) -> str:
+    """`text` as the words of an HTML element that Markdown may also read inline: HTML-escaped, and its Markdown
+    punctuation as character references, so a running header such as `COPY & REPLACE` or `A_B` prints as written."""
+    return "".join(f"&#{ord(c)};" if c in "*_[]`\\~" else c for c in html.escape(text, quote=False))
+
+
+def page_marker(page: int, ids: list[str], folio: str = "", head: str = "", inline: bool = False) -> str:
+    """THE MARK OF A PAGE BREAK, the one place its markup is written: where printed page `folio` of PDF page `page` begins,
+    the one muted line that stands for what the transcription prints there (the previous page's folio line, the
+    `## Page N` heading and the page's running header), `p. VI-4 · page 236 · Nucleus - COBOL Source Program`. It carries
+    `id="page-N"` and the citation anchors `ids` (`p-vi-4`) where the heading was, so every citation of a page still
+    reaches it. `inline` is the form inside a sentence the break cuts (`render_lines`)."""
+    parts = ([f'<span class="spec-folio">p. {_escaped(folio)}</span>'] if folio else [])
+    parts.append(f'<span class="spec-pdf">page {page}</span>')
+    if head:
+        parts.append(f'<span class="spec-head">{_escaped(head)}</span>')
+    tag, cls = ("span", "spec-page spec-inline") if inline else ("p", "spec-page")
+    return f'<{tag} class="{cls}" id="page-{page}">{_tags(ids)}{" · ".join(parts)}</{tag}>'
+
+
+def _header_text(lines: list[str], kinds: list[str | None], start: int, stop: int) -> tuple[str, int]:
+    """The words of the running header whose lines (`rc85.HEADER`, blank lines between) follow `start`, without the
+    markup the transcription gave it (a `<pre>` display), and the index after its last line."""
+    words: list[str] = []
+    i = last = start
+    while i < stop and (kinds[i] == rc85.HEADER or not lines[i].strip()):
+        if kinds[i] == rc85.HEADER:
+            last = i + 1
+            if w := re.sub(r"</?pre\b[^>]*>", "", lines[i]).strip():
+                words.append(w)
+        i += 1
+    return " ".join(words), last
+
+
+def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]],
+                 kinds: list[str | None] | None = None, folios: list[str] | None = None) -> list[str]:
+    """Lines [s, e) with each anchor of `at` (line -> ids) placed, and each `## Page N` heading made a page marker
+    (`page_marker`). With the page furniture of the 1985 transcription (`kinds`, `folios`: `Plan.kinds`, `Plan.folios`) the
+    folio line that ends a page and the running header that opens the next are folded into that marker, so a page break is
+    one line; a folio that stands inside a page (a page of another scan, kb/Work PB5789) is a line of its own, `p. XIII-30
+    ends`. A break that cuts a sentence (the line before does not end one, the line after begins in lower case, both
+    plain prose) is a mark inside the sentence, so the paragraph runs on across it. Nothing the standard prints is
+    dropped: the folio and the header are in the marker."""
+    kinds = kinds or [None] * len(lines)
+    folios = folios or [""] * len(lines)
     blocks = _block_starts(lines, s, e)
     placed: dict[int, list[str]] = {}
     before: dict[int, list[str]] = {}
@@ -373,14 +440,66 @@ def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]]) -> 
             before.setdefault(blocks[line_no], []).extend(ids)
         else:
             placed.setdefault(line_no, []).extend(ids)
+
+    def neighbour(i: int, step: int, furniture: tuple[str, ...]) -> int | None:
+        """The nearest line from `i` (exclusive) in direction `step` that is neither blank nor `furniture`, within [s, e)."""
+        j = i + step
+        while s <= j < e and (not lines[j].strip() or kinds[j] in furniture):
+            j += step
+        return j if s <= j < e else None
+
+    def mid_sentence(i: int) -> bool:
+        a, b = neighbour(i, -1, (rc85.FOLIO,)), neighbour(i, 1, (rc85.HEADER,))
+        if a is None or b is None or a in blocks or b in blocks or kinds[a] or kinds[b]:
+            return False
+        return bool(_PLAIN_PROSE.match(lines[a]) and _PLAIN_PROSE.match(lines[b])
+                    and not _SENTENCE_END.search(lines[a].rstrip()) and _LOWER_START.match(lines[b])
+                    and not PAGE_HEADING.match(lines[a]) and not PAGE_HEADING.match(lines[b]))
+
     out: list[str] = []
+    skip_to = s
+    run_on = False           # the break just written is inside a sentence: no blank line before the line that follows
+    repeated_head = -1       # the running header of a page the scan prints twice, already in its marker
     for i in range(s, e):
         line = lines[i]
+        if i < skip_to or i == repeated_head:
+            continue
+        if run_on and not line.strip():
+            continue
         if i in before:
             out += ["", _tags(before[i]), ""]
         ids = placed.get(i, [])
         if m := PAGE_HEADING.match(line):
-            out += [f'<p class="spec-page" id="page-{m[1]}">{_tags(ids)}Page {m[1]}</p>', ""]
+            head, skip_to = _header_text(lines, kinds, i + 1, e) if kinds[i] == rc85.PAGE else ("", i + 1)
+            if (j := neighbour(i, 1, ())) is not None and kinds[j] == rc85.REPEAT and citation.SCAN_REPEAT_85.match(lines[j]):
+                # a page the scan prints twice: its running header follows the transcriber's note
+                k = neighbour(j, 1, ())
+                if k is not None and kinds[k] == rc85.REPEAT and rc85.running_header(lines[k]):
+                    head, repeated_head = lines[k].strip(), k
+            inline = mid_sentence(i)
+            mark = page_marker(int(m[1]), ids, folios[i + 1] if i + 1 < len(folios) else "", head, inline)
+            if inline:
+                while out and not out[-1].strip():
+                    out.pop()
+                out.append(mark)
+                run_on = True
+            else:
+                out += ["", mark, ""]
+            continue
+        run_on = False
+        if kinds[i] == rc85.REPEAT and citation.FOLIO_85.match(line):
+            nxt = neighbour(i, 1, ())
+            if nxt is not None and PAGE_HEADING.match(lines[nxt]):
+                continue          # the folio of a page the scan prints twice, on its marker as any page's
+        if kinds[i] == rc85.FOLIO:
+            nxt = neighbour(i, 1, ())
+            if nxt is not None and PAGE_HEADING.match(lines[nxt]):
+                continue          # the page's folio is on the marker its heading becomes
+            head, skip_to = _header_text(lines, kinds, i + 1, e)
+            out += ["", f'<p class="spec-page spec-folio-end"><span class="spec-folio">p. '
+                        f'{_escaped(citation.FOLIO_85.match(line)[1])} ends</span>{" · " + _escaped(head) if head else ""}</p>', ""]
+            continue
+        if kinds[i] == rc85.HEADER:
             continue
         if ids:
             tags = _tags(ids)
@@ -399,6 +518,72 @@ def published(line: str) -> str:
     """A transcription line as a page of the manual prints it: a general format opens with a bare `<pre>`
     (`STYLED_PRE`)."""
     return "<pre>" + line[len(STYLED_PRE):] if line.startswith(STYLED_PRE) else line
+
+
+#: THE LEVEL 2 MARK. The 1985 standard encloses every specification unique to level 2 of a module (the high level) in a
+#: box (§1985:I.1.3, §1985:IV.1), and the transcription draws the box as `║` at each end of the boxed words. The manual
+#: marks the same words with a highlight (`.l2` in the site's stylesheet) whose title says what it is, and drops the bars
+#: from running text; in a general format, whose columns the bars keep aligned, they stay as invisible characters
+#: (`.l2b`), so the diagram keeps its shape and the page does not print a bare `║`.
+L2_OPEN = '<span class="l2" title="Level 2 (high level)">'
+L2_BAR = '<span class="l2b">║</span>'
+#: A code span (`...`): text the page quotes, in which a `║` is the printed page's own, not a box to mark.
+_CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1")
+_CELL_BAR = re.compile(r"(?<!\\)\|")
+
+
+def _boxes(text: str, keep_bars: bool, carry: bool = False) -> tuple[str, bool]:
+    """(`text` with each `║ ... ║` pair made a `.l2` span, whether a box is still open at its end). `carry` is a box
+    open at the start (the previous cell of a table row), which the text opens again. Code spans are left as written."""
+    out: list[str] = [L2_OPEN] if carry else []
+    open_box = carry
+    pos = 0
+    for a, b in [*((m.start(), m.end()) for m in _CODE_SPAN.finditer(text)), (len(text), len(text))]:
+        for ch in text[pos:a]:
+            if ch != "║":
+                out.append(ch)
+            elif open_box:
+                out.append((L2_BAR if keep_bars else "") + "</span>")
+                open_box = False
+            else:
+                out.append(L2_OPEN + (L2_BAR if keep_bars else ""))
+                open_box = True
+        out.append(text[a:b])
+        pos = b
+    return "".join(out), open_box
+
+
+def _boxed_line(line: str, keep_bars: bool) -> str:
+    """`line` with its boxes marked (`_boxes`); a table row's boxes are marked cell by cell, so a box that runs across
+    cells (`| ║+ | Addition║ |`) is one mark in each. A line whose bars do not pair up is returned as written."""
+    if "║" not in line:
+        return line
+    if line.lstrip().startswith("|") and not keep_bars:
+        done: list[str] = []
+        open_box = False
+        for cell in _CELL_BAR.split(line):
+            text, open_box = _boxes(cell, False, open_box)
+            done.append(text + "</span>" if open_box else text)
+        return line if open_box else "|".join(done)
+    text, open_box = _boxes(line, keep_bars)
+    return line if open_box else text
+
+
+def boxed(lines: list[str]) -> list[str]:
+    """`lines` with the transcription's level 2 boxes marked (`L2_OPEN`): in running text, in table cells, and in a
+    general format (a `<pre>` display), where the bars stay as characters of the diagram. Fenced code is left as written."""
+    out: list[str] = []
+    fenced = in_pre = False
+    for line in lines:
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            fenced = not fenced
+        elif re.match(r"<pre\b", stripped, re.I):
+            in_pre = True
+        out.append(line if fenced else _boxed_line(line, in_pre))
+        if "</pre>" in line.lower():
+            in_pre = False
+    return out
 
 
 def _item(line: str) -> tuple[str, int, str] | None:
@@ -421,7 +606,8 @@ def listed(lines: list[str]) -> list[str]:
     item. It is printed as an HTML ordered list of its type (`type="a"` for letters) starting at its first item's
     ordinal, each item's text a Markdown paragraph of its own, so the links and anchors in it are read as written. The
     label the transcription prints is the list's numbering; nothing else changes. Lines inside a fence, a `<pre>`, a
-    table or a quotation are never items."""
+    table or a quotation are never items. A page break (`page_marker`) between two items does not end the list: it is kept
+    at the foot of the item before it."""
     blocks = _block_starts(lines, 0, len(lines))
     out: list[str] = []
     i = 0
@@ -451,11 +637,15 @@ def listed(lines: list[str]) -> list[str]:
                 n += 1
                 continue
             k = j
-            while k < len(lines) and not lines[k].strip():
+            marks: list[str] = []
+            while k < len(lines) and (not lines[k].strip() or _DIVIDER.match(lines[k])):
+                if lines[k].strip():
+                    marks.append(lines[k])
                 k += 1
             nxt = _item(lines[k]) if k < len(lines) and k not in blocks else None
             if k == j or nxt is None or nxt[0] != kind or nxt[1] != n + 1:
                 break
+            body += [x for mark in marks for x in ("", mark)]   # a page break inside the list stays inside it
             j, n = k, n + 1
         if len(items) < 2 or not glued:
             out.append(lines[i])
@@ -496,6 +686,74 @@ def toc_entries(body: list[str]) -> int:
     return n
 
 
+#: Where each edition's standard explains the marks its general formats and its lists of elements use, by the locator of
+#: the clause (`legend`): key words, brackets and braces, choice indicators, ellipsis, and the archaic and obsolete lists
+#: (1985 has no archaic list, and prints one list of obsolete elements, in its Appendix C).
+LEGEND_CLAUSES = {
+    1985: {"keywords": "IV.2.1.2", "optional": "IV.4.2.2.1.3.2", "options": "IV.2.1.4", "ellipsis": "IV.2.1.5", "obsolete": "C.1", "level2": "IV.1 p1"},
+    2002: {"keywords": "5.1.1", "optional": "5.1.2", "options": "5.1.5.1", "ellipsis": "5.1.6", "archaic": "G.1", "obsolete": "G.2"},
+    2014: {"keywords": "5.2.1", "optional": "5.2.2", "options": "5.2.5.1", "ellipsis": "5.2.6", "archaic": "F.1", "obsolete": "F.2"},
+    2023: {"keywords": "5.2.2", "optional": "5.2.3", "options": "5.2.6.2", "ellipsis": "5.2.7", "archaic": "F.1", "obsolete": "F.2"},
+}
+
+
+def legend(p: Plan) -> list[str]:
+    """THE LEGEND of an edition's pages, the section that follows its Preface: every mark its transcription and these
+    pages use, as it looks on the page (the marks are the live ones), with what it means and where the standard says so. The
+    notation is the manual's presentation of the transcription (a box's bars, a page's furniture), never the standard's, and
+    the section says so. What an edition marks inline is little: the ISO editions mark no level 2, no obsolete element and no
+    archaic element in the text, each only in its annex's list (`LEGEND_CLAUSES`)."""
+    edition = p.edition
+    ref = LEGEND_CLAUSES[edition]
+    here = f"{OUT_URL}/{edition}/"
+
+    def cite(key: str) -> str:
+        return link(f"§{edition}:{ref[key]}", here)
+
+    rows: list[tuple[str, str]] = []
+    if edition == 1985:
+        rows.append((L2_OPEN + "boxed words</span>",
+                     "**Level 2.** A specification unique to level 2 (the high level) of a module, which the standard prints "
+                     "in a box. The transcription draws the box as `║` at each end of the boxed words; these pages highlight "
+                     "the same words instead, and a boxed row of a general format is highlighted whole "
+                     f"({cite('level2')}). A box is the high level only: level 1 of a module has none."))
+    rows.append(("<u>WORD</u>", f"**Key word**: an underlined uppercase word, required when the part of the format it belongs to "
+                               f"is used ({cite('keywords')})."))
+    rows.append(("WORD", "**Optional word**: an uppercase word that is not underlined, which may be written for clarity "
+                         f"({cite('optional')})."))
+    rows.append(("`[ ]` `{ }` `…`", "**Brackets** (optional), **braces** (one alternative is required) and the **ellipsis** "
+                                   f"(repetition) of a general format ({cite('options')}, {cite('ellipsis')})."))
+    if any(PAGE_HEADING.match(line) for line in p.lines):     # the 2023 transcription keeps no page headings
+        sample = page_marker(236, [], "VI-4" if edition == 1985 else "", "Nucleus - COBOL Source Program" if edition == 1985 else "",
+                             inline=True)
+        what = ("its printed folio (`p. VI-4`), its page of the scanned PDF the transcription was made from (`page 236`) and "
+                "the running header the standard prints at the top of the page. Citations of a page (`§1985:p.VI-4`) point "
+                "here." if edition == 1985 else
+                "its page of the PDF the transcription was made from (`page 236`).")
+        rows.append((sample.replace(' id="page-236"', ""),
+                     f"**A page break.** Where a page of the printed standard begins: {what} The standard's text carries on "
+                     "across the mark: a sentence or list it cuts continues after it."))
+    if "archaic" in ref:
+        rows.append(("archaic, obsolete", "**Archaic and obsolete language elements** are not marked where they occur. "
+                                          f"The standard lists them in Annex {ref['archaic'].split('.')[0]}: archaic elements "
+                                          f"({cite('archaic')}) and obsolete elements ({cite('obsolete')}). Some elements "
+                                          "also carry a NOTE that says so."))
+    else:
+        rows.append(("obsolete", f"**Obsolete language elements** are listed in Appendix C ({cite('obsolete')})."))
+    if edition == 1985:
+        rows.append(("> ⚠ **CORRECTED**", "**A correction** the transcription makes to the printed page, where it makes it: the "
+                                          "note quotes what the printed page prints and says why it is changed. The Errata "
+                                          "page lists them all. It is the transcription's, not the standard's."))
+    if edition == 2023:
+        rows.append(("> **Figure notes**", "**The transcription's note** about a drawn figure or a table, or a correction it "
+                                          "makes (`⚠ CORRECTED`). It is the transcription's, not the standard's."))
+    out = ["", "## Reading these pages", "",
+           "*This guide is the manual's. It is not part of the standard, and the standard's words are not changed by it.*", "",
+           "| Mark | Meaning |", "|---|---|"]
+    out += [f"| {mark} | {meaning} |" for mark, meaning in rows]
+    return out
+
+
 def page_text(p: Plan, page: Page, order: int) -> str:
     """The Markdown of one page of the appendix."""
     at: dict[int, list[str]] = {}
@@ -509,10 +767,12 @@ def page_text(p: Plan, page: Page, order: int) -> str:
             "repair the transcription. -->\n\n")
     body: list[str] = []
     for s, e in page.ranges:
-        body += [relink(published(line), page, p.ids) for line in listed(render_lines(p.lines, s, e, at))]
+        marked = render_lines(p.lines, s, e, at, p.kinds, p.folios)
+        body += [relink(published(line), page, p.ids) for line in boxed(listed(marked))]
     toc = [("tableOfContents", "{ minHeadingLevel: 2, maxHeadingLevel: 2 }")] if toc_entries(body) > TOC_LIMIT else []
     head = ref_pages.frontmatter(page.title, description, order, toc, label=SIDEBAR_LABELS.get(page.kind))
     if page.kind == "index":
+        body += legend(p)
         body += ["", "## Contents", ""]
         body += [f"- [{q.title}]({q.slug}/)" for q in p.pages if q.kind != "index" and q.parent is None]
     elif page.children:
@@ -567,7 +827,7 @@ def self_test() -> list[str]:
     arm("a heading's anchor follows its hashes", out[0], '# <a id="t"></a>Title')
     arm("a paragraph's anchor opens it", out[2], '<a id="r1"></a>(1) First rule.')
     arm("a table row's anchor goes before the table", out[4:7], ["", '<a id="row"></a>', ""])
-    arm("a page heading becomes a marker", any(l == '<p class="spec-page" id="page-7"><a id="p-7"></a>Page 7</p>' for l in out), True)
+    arm("a page heading becomes a marker", any(l == '<p class="spec-page" id="page-7"><a id="p-7"></a><span class="spec-pdf">page 7</span></p>' for l in out), True)
     arm("a <pre> line's anchor goes before the <pre>", '<a id="fmt"></a>' in out and out.index('<a id="fmt"></a>') < out.index("<pre>"), True)
     arm("a list item's anchor follows its marker", out[-1], '- <a id="li"></a>item')
     arm("a general format opens with a bare <pre>", published('<pre style="line-height:1">'), "<pre>")
@@ -587,6 +847,47 @@ def self_test() -> list[str]:
     arm("a name's initials are no item", listed(["D. R. Warren", "E. F. Codd"]), ["D. R. Warren", "E. F. Codd"])
     arm("an item's text runs on to the next item",
         listed(["a. one", "more", "b. two"])[:8], ['<ol type="a">', "<li>", "", "one", "more", "", "</li>", "<li>"])
+    # THE PAGE BREAK: the folio line, the page heading and the running header are one muted line.
+    page = ["Division rules:", "", "a. The header of a succeeding division.", "", "VI-3", "", "## Page 236", "",
+            "Nucleus - COBOL Source Program", "", "c. That physical position.", "", "VI-4", "", "## Page 237", "",
+            "Nucleus - End Program Header", "", "### 2.4 END PROGRAM HEADER"]
+    broken = render_lines(page, 0, len(page), {6: ["p-vi-4"], 14: ["p-vi-5"]}, rc85.furniture(page), rc85.folios_below(page))
+    arm("a page break is one line: the page's folio, its number and the running header", [l for l in broken if "spec-page" in l],
+        ['<p class="spec-page" id="page-236"><a id="p-vi-4"></a><span class="spec-folio">p. VI-4</span> · '
+         '<span class="spec-pdf">page 236</span> · <span class="spec-head">Nucleus - COBOL Source Program</span></p>',
+         '<p class="spec-page" id="page-237"><a id="p-vi-5"></a><span class="spec-pdf">page 237</span> · '
+         '<span class="spec-head">Nucleus - End Program Header</span></p>'])
+    arm("no furniture line is left on the page", [l for l in broken if l in ("VI-3", "VI-4", "Nucleus - COBOL Source Program")], [])
+    arm("a running header's `&` is escaped", page_marker(9, [], "II-1", "COPY & REPLACE").count("COPY &amp; REPLACE"), 1)
+    arm("a Markdown mark in a header is a character reference", "*" not in page_marker(9, [], "", "A*B"), True)
+    inner = ["Report Writer text.", "", "XIII-30", "", "Report Writer - TYPE", "", "More text."]
+    arm("a folio inside a page stands as its own line, the next header with it",
+        [l for l in render_lines(inner, 0, len(inner), {}, rc85.furniture(inner), rc85.folios_below(inner)) if "spec-folio-end" in l],
+        ['<p class="spec-page spec-folio-end"><span class="spec-folio">p. XIII-30 ends</span> · Report Writer - TYPE</p>'])
+    cut = ["the content of the record", "", "## Page 87", "", "area does not reflect it.", "", "(2) Next."]
+    arm("a page break inside a sentence runs the paragraph on", render_lines(cut, 0, len(cut), {})[:3],
+        ["the content of the record", '<span class="spec-page spec-inline" id="page-87"><span class="spec-pdf">page 87</span></span>',
+         "area does not reflect it."])
+    whole = ["It ends here.", "", "## Page 88", "", "and lower case follows."]
+    arm("a page break after the end of a sentence is a block of its own",
+        [l[:25] for l in render_lines(whole, 0, len(whole), {}) if "spec-page" in l], ['<p class="spec-page" id="'])
+    lettered = ["a. one", "b. two", "", '<p class="spec-page" id="page-5"><span class="spec-pdf">page 5</span></p>', "", "c. three"]
+    items = listed(lettered)
+    arm("a page break between a list's items keeps the list whole", items.count("<li>"), 3)
+    arm("the break stays in the item before it", items[items.index('<p class="spec-page" id="page-5"><span class="spec-pdf">page 5</span></p>') + 2], "</li>")
+    # THE LEVEL 2 MARK.
+    arm("a boxed sentence is marked, its bars dropped", boxed(["or ║and end-program-header║ done."]),
+        [f"or {L2_OPEN}and end-program-header</span> done."])
+    arm("a boxed list item is marked", boxed(["║(2) All programs.║"]), [f"{L2_OPEN}(2) All programs.</span>"])
+    arm("a boxed table row is marked cell by cell", boxed(["| ║+ | Addition║ |"]),
+        [f"| {L2_OPEN}+ </span>|{L2_OPEN} Addition</span> |"])
+    arm("a boxed row of a general format keeps its bars as characters of the diagram", boxed(["<pre>", "║ [ x ] ║", "</pre>"])[1],
+        f"{L2_OPEN}{L2_BAR} [ x ] {L2_BAR}</span>")
+    arm("bars the page quotes in code are the printed page's own", boxed(["the page prints `║x║` here"]), ["the page prints `║x║` here"])
+    arm("fenced text keeps its bars", boxed(["```", "║x║", "```"]), ["```", "║x║", "```"])
+    arm("a quotation's box in linked text is a level 2 mark", linked_text('1985: "CLOSE ║[WITH LOCK]║"', "reference/x/"),
+        f'1985: "CLOSE {L2_OPEN}[WITH LOCK]</span>"')
+    arm("bars that do not pair up are left as written", boxed(["║open only"]), ["║open only"])
     p = plan(1985)
     arm("the 1985 index opens with the Preface", p.lines[p.page("index").ranges[0][0]], "# Preface")
     for cited, want in (("§1985:VI.6.19.4 GR3", "vi-6-19-4-gr3"), ("§1985:VI.6.19", "vi-6-19"),
@@ -620,6 +921,19 @@ def self_test() -> list[str]:
     clause7 = p2023["standard/2023/clause-7.md"]
     arm("the 2023 transcription's cross-reference from clause 7 reaches clause 6's page",
         "](../clause-6/#section-6-2-3-1)" in clause7 and "](#section-6-2-3-1)" not in clause7, True)
+    pages85 = rendered(1985)
+    arm("every anchor of a citation is on the page that url() names",
+        [a for (_t, a), (slug, _l) in p.anchors.items() if f'id="{a}"' not in pages85[f"standard/1985/{slug}.md"]], [])
+    lone = re.compile(r"^(?:[IVX]+|[A-F])-\d+\s*$")
+    arm("no page of the 1985 appendix prints a folio on a line of its own",
+        sorted(k for k, t in pages85.items() if any(lone.match(x) for x in t.split("\n"))), [])
+    arm("no page of the 1985 appendix prints a bare box bar", sorted(
+        k for k, t in pages85.items() if any("║" in re.sub(r"`[^`]*`|" + re.escape(L2_BAR), "", x) for x in t.split("\n"))), [])
+    arm("a printed page of 1985 section VI.2 is a marker, no longer a heading",
+        ["## Page" in pages85["standard/1985/section-vi-2.md"], 'id="page-236"' in pages85["standard/1985/section-vi-2.md"]], [False, True])
+    arm("the 1985 index legend explains the level 2 mark", "**Level 2.**" in pages85["standard/1985/index.md"], True)
+    arm("the 2023 legend has no page-break row, its transcription having no pages", "A page break" in p2023["standard/2023/index.md"], False)
+    arm("the 2002 legend has one", "A page break" in rendered(2002)["standard/2002/index.md"], True)
     return failures
 
 
