@@ -497,9 +497,8 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         using var _ = data.Edition.At(item);
         var operand = item.SameAs!.Value;
-        var subscripts = item.SameAsSubscripts;
+        var written = data.State.Clauses.SameAsWritten(item);
         item.SameAs = null;
-        item.SameAsSubscripts = [];
         // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
         // was reported there; one fault, one verdict.
         if (data.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return false;
@@ -616,10 +615,10 @@ internal sealed class TypeExpansion(DataBinder data)
             return false;
         }
         // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
-        // element its integer-literal subscripts select (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2, the one occurrence
-        // screen); every occurrence has the one description GR1 copies.
-        if (!data.ScreenClauseOperandOccurrence(target, SubscriptedClauseOperand.SameAs, subscripts, $"'{subject}': SAME AS", operand,
-                data.Edition.Cursor))
+        // element its subscripts name (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2, the one occurrence reading); every occurrence
+        // has the one description GR1 copies, so the subscript is screened and never evaluated (SubscriptedClauseOperand.DescribesOnly).
+        if (written is not null && data.ResolveClauseOccurrence(target, SubscriptedClauseOperand.SameAs, written, $"'{subject}': SAME AS",
+                operand, data.Edition.Cursor) is null)
             return false;
         // §2023:13.18.49.3 SR1: data-name-1 shall not be SUBJECT TO any OCCURS clause (no table ancestor — the
         // reference is a bare data-name, never subscripted). RecordLayout.OccursSubjectOf asks it.

@@ -330,7 +330,11 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `OoBinder.ContentArgumentVerdict` asks a BY CONTENT / BY VALUE argument's §2023:14.8.2.3.3 conformance and then rules 4 / 5
    c)–d) (`ActivationMatch.ContentMatchViolation`, the SET or MOVE validity), and `OoBindResolvedInvoke` asks rule 1 (the
    count, RETURNING on both sides or neither) and rules 6 / 7 (`ActivationMatch.ReturningMatches`) as
-   `BoundInvoke.InvocationNoMatch`. The relation's reasons cite the
+   `BoundInvoke.InvocationNoMatch`. A pair the match admits and the conformance does not (compiled only with the checking off)
+   crosses by the MOVE the match proved valid (docs/conformance D-NONCONFORMING-ACTIVATION, kb/Work PB7521). A BY CONTENT
+   argument is moved through `ElementaryMoveConverter.Convert` with the method owner's numeric profile (`receiverProfile`). A
+   returning item is received unchanged into a temporary of its own description (`BoundInvoke.ReturningVia`), then moved to
+   identifier-4. The relation's reasons cite the
    chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
    reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
    universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,

@@ -169,7 +169,15 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
-            body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
+            if (inv.ReturningVia is { } via)
+            {
+                // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
+                // own description, then MOVEd (kb/Work PB7521).
+                body.Add(ReturningDelivery(b, tree, rs, via, b.Load(b.LocalAt(result))));
+                body.Add(tree.Places.Write(recv, U.Converter.Convert(new BoundFieldOperand(via), recv.Item)));
+            }
+            else
+                body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
         }
         else
             body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
@@ -396,7 +404,7 @@ internal sealed partial class OoEmitter
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
             ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
-            : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal);
+            : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
     }
 
     /// <summary>A same-usage floating-point argument's value on the item's OWN carrier (§2023:14.9.25.4 GR6c's "without change", which a windowed binary32 decoded through binary64

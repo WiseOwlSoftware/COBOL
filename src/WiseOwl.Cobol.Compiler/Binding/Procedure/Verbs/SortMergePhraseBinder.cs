@@ -583,7 +583,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     {
         if (!file.RecordSizeVaries) return null;   // an explicit variable-length RECORD clause, or D-FRA's implied Format 2
         Place? dep = file.VaryingDependingItem is { } d
-            ? ctx.Refs.Places.ResolveOccurrence(d, file.Varying?.DependingSubscripts ?? []) : null;
+            ? ctx.Refs.Places.ResolveOccurrence(d, file.VaryingDependingOccurrence) : null;
         return new SortVaryingInfo(dep, file.VaryMin, file.VaryMax);
     }
 
