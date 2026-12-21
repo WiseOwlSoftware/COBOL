@@ -26,7 +26,7 @@ printed standard boxes the whole Nucleus entry, which is level 2 of that module.
 ### Nucleus module ([§1985:VI.2.4.2](../../../../standard/1985/section-vi-2/#vi-2-4-2))
 
 <pre>
-║ <u>END</u> <u>PROGRAM</u> program-name. ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>END</u> <u>PROGRAM</u> program-name. <span class="l2b">║</span></span>
 </pre>
 
 ### Inter-Program Communication module ([§1985:X.2.5.2](../../../../standard/1985/section-x/#x-2-5-2))

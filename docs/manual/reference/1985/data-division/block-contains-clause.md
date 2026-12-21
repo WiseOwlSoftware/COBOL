@@ -24,11 +24,11 @@ Checked against the printed page (page VII-23).
 
 <pre>
                                               ╭ <u>RECORDS</u>    ╮
-<u>BLOCK</u> CONTAINS ║ [ integer-1 <u>TO</u> ] ║ integer-2 ┤            ├
+<u>BLOCK</u> CONTAINS <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ integer-1 <u>TO</u> ] <span class="l2b">║</span></span> integer-2 ┤            ├
                                               ╰ CHARACTERS ╯
 </pre>
 
-The parts between double bars are specifications of the high level of the module; the standard prints them in boxes
+The highlighted parts are specifications of the high level of the module; the standard prints them in boxes
 ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 

@@ -29,10 +29,10 @@ Communication module.
 
 <pre>
 ╔ identification-division  ╗
-║ [ environment-division ] ║
-║ [ data-division ]        ║
-║ [ procedure-division ]   ║
-║ [ source-program ] …     ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ environment-division ] <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ data-division ]        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ procedure-division ]   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ source-program ] …     <span class="l2b">║</span></span>
 ╚ [ end-program-header ]   ╝
 </pre>
 <!-- /hand:syntax -->

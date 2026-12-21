@@ -19,13 +19,12 @@ delimiter; it changes only the file's physical form, for instance to make a file
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed page (page VII-13). The whole clause is boxed in the printed standard (shown between double
-bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
+Checked against the printed page (page VII-13). The whole clause is boxed in the printed standard (shown highlighted): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
 implementor-name is written implementor-name-2 ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2)).
 
 <pre>
 ╔                    ╭ <u>STANDARD-1</u>         ╮ ╗
-║ <u>RECORD</u> <u>DELIMITER</u> IS ┤                    ├ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>RECORD</u> <u>DELIMITER</u> IS ┤                    ├ <span class="l2b">║</span></span>
 ╚                    ╰ implementor-name-1 ╯ ╝
 </pre>
 <!-- /hand:syntax -->

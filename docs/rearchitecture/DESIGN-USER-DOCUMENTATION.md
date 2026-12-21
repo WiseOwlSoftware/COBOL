@@ -112,29 +112,25 @@ A page has eight sections:
 The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
 catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
 
-**What the pages print, for the site to style.** The pages carry no classes and no inline styles; the site's stylesheet
-owns the look. A general format is a bare `<pre>` block (the transcription's `style="line-height:1"` is dropped:
-`ref_standard.published`), with the standard's high-level boxes drawn in it with double bars (║). A line of running text
-the 1985 standard boxes whole, a format's label or a note, says it in words (`<u>Format 3</u> (high level):`,
-`ref_language_85.syntax_text`, §1985:IV.1 p1), since bars in running text read as stray characters. A program's output
-block is titled (`text title="Output"`), which Expressive Code prints over the block. An example's info string states
-its reference format (`format=fixed` or `format=free`), which a site's code-block plugin reads (Expressive Code keeps
-the info string's `key=value` pairs as the block's meta options) to draw the fixed-form column guide.
+**What the pages print, for the site to style.** The pages carry no inline styles; a few classes mark what the print
+conventions of the standard say, and the site's stylesheet (`src/styles/cobol-docs.css`) owns how each looks. A general
+format is a bare `<pre>` block (the transcription's `style="line-height:1"` is dropped: `ref_standard.published`). The marks:
 
-### §4.3 The standard appendices and their anchors
+| Class | Where | What it marks |
+|---|---|---|
+| `l2` | `<span>` around words, a list item, a heading or a table cell; around a boxed row of a general format | a specification unique to level 2 (the high level) of a 1985 module, which the standard prints in a box (§1985:IV.1 p1). The transcription draws the box as `║` at each end; `ref_standard.boxed` makes it the mark and drops the bars from running text |
+| `l2b` | `<span>` around a `║` inside a general format | a bar of that box, kept as a character so the diagram's columns hold, drawn invisibly |
+| `spec-page` | `<p>` (block) or `<span class="spec-page spec-inline">` (inside a sentence a page break cuts) | where a printed page begins, `p. VI-4 · page 236 · Nucleus - COBOL Source Program`: the page's folio, its page of the scanned PDF, its running header, with `id="page-236"` and the citation anchors of the page (`ref_standard.page_marker`) |
+| `spec-folio-end` | `<p>` | a folio printed inside a page (pages of another scan the 1985 transcription stands in): `p. XIII-30 ends` |
 
-`scripts/docs/ref_standard.py` renders each transcription to `standard/<edition>/`. The index page opens with the
-transcription's Preface, verbatim, which carries the acknowledgment paragraphs the edition prints (the 2002 standard
-prints none, and its Preface says so); then the contents. The 1985 text is split by section (`section-vi`) and, where a
-section is large, by chapter (`section-vi-6`), its appendices and amendments on pages of their own (`appendix-a`,
-`amendment-1`), and the Errata the transcription appends (its own record of where it departs from the printed page, no
-part of the standard) on the page `errata`; an ISO edition is split by clause (`clause-14-9`) and annex. A page over
-256 KB is split by its subclauses. A page whose table of contents would list more than 200 headings (the Errata's 338
-entries, which the table that opens the page already lists) shows its level-2 headings only.
-
-The text is the transcription's, and so are its cross-references: a same-document link (`](#section-6-2-3-1)`, which
-the 2023 transcription writes some 3,800 times) is pointed at the page that carries its target when the document is
-split (`ref_standard.relink`). The link check of §5 judges the appendix as the bundle publishes it, rendered in memory.
+A line of running text the 1985 standard boxes whole, a format's label or a note, also says so in words
+(`<u>Format 3</u> (high level):`, `ref_language_85.syntax_text`, §1985:IV.1 p1). Each edition's index page carries a legend
+of every mark its pages use (`ref_standard.legend`), written from the standard's own clauses (`LEGEND_CLAUSES`): the ISO
+editions mark no level 2, obsolete or archaic element in the text (their Annex lists name them), so their legends show
+the key-word underline, the brackets and the page break. A program's output block is titled (`text title="Output"`),
+which Expressive Code prints over the block. An example's info string states its reference format (`format=fixed` or
+`format=free`), which a site's code-block plugin reads (Expressive Code keeps the info string's `key=value` pairs as the
+block's meta options) to draw the fixed-form column guide.
 
 **The anchor scheme.** Every clause and every rule the citation grammar (`scripts/spec/citation.py`) can name has a
 stable anchor, derived from its locator and designator: the text lowercased, each run of other characters one hyphen.
@@ -143,7 +139,9 @@ anchors at its rule (`GR6d.2` at `#…-gr6`); a unit of unnumbered text keeps it
 item anchors at its clause; Amendment 1's `§1989:A.2.5` is `standard/1985/amendment-1/#a-2-5`. `ref_standard.url`
 is the one function that maps a citation to its address, and every generated link goes through it.
 
-**What rendering changes.** Besides the page markers and the links: a general format opens with a bare `<pre>`
+**What rendering changes.** Besides the page markers (the 1985 transcription's folio line, `## Page N` heading and running
+header, which `rule_catalog_1985.furniture` reads, become one marker, and a page break inside a sentence or a list item
+run-on stays inside it: `render_lines`, `listed`), the level 2 marks (`boxed`) and the links: a general format opens with a bare `<pre>`
 (`published`); a list the transcription writes one item per line with no blank line between (`1\)`, `a.`, `(1)`), which
 Markdown would run into one paragraph, is printed as an HTML ordered list of its numbering, each item's text a Markdown
 paragraph that keeps its anchors and links (`listed`); and the two pages that open an edition carry a sidebar label
@@ -222,8 +220,8 @@ Each generator writes its chapter from the source it names, so a generated regio
 - every link of a reference page reaches a page and an anchor, and so does every link of an appendix page (its
   contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
-- no published page opens a general format with a styled `<pre>`, no reference page prints a line of running text
-  between box bars, and no published page names a path of the source repository outside an HTML comment (§3; the
+- no published page opens a general format with a styled `<pre>`, prints a bare box bar `║` outside code (a level 2
+  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3; the
   "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
   (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
   through a `record_verdicts.py` batch;

@@ -26,7 +26,7 @@ implementation and sets some conventions of the source text. In it a program:
 
 <!-- hand:syntax -->
 Checked against the printed page (page VI-13). The boxed parts (the literal phrase of the ALPHABET clause and the
-SYMBOLIC CHARACTERS clause) are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars. The
+SYMBOLIC CHARACTERS clause) are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here highlighted. The
 printed page draws one more pair of braces around the SYMBOLIC CHARACTERS clause's repeated pairs and its IN phrase;
 Amendment 1 (ANSI X3.23a-1989) deletes that outermost pair as a typographical error (its Addendum 1, change for page
 VI-13), and the format here is the amended one. A brace with one alternative only groups, so both admit the same text.
@@ -44,13 +44,13 @@ VI-13), and the format here is the amended one. A brace with one alternative onl
     │ <u>NATIVE</u>                                 ││
     ┤ implementor-name-2                     ├│ …
     │╔ ╭         ┌╭<u>THROUGH</u>╮ literal-2 ┐╮    ╗││
-    │║ │         │┤       ├           ││    ║││
-    │║ ┤literal-1│╰<u>THRU</u>   ╯           │├ …  ║││
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │         │┤       ├           ││    <span class="l2b">║</span></span>││
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┤literal-1│╰<u>THRU</u>   ╯           │├ …  <span class="l2b">║</span></span>││
     ╰╚ ╰         └{<u>ALSO</u> literal-3} …  ┘╯    ╝╯┘
 
   ╔┌<u>SYMBOLIC</u> CHARACTERS  ╭{symbolic-character-1} …   ╭IS ╮ {integer-1} …   ╮ …   ┐  ╗
-  ║│                     ┤                           ┤   ├                 ├     │  ║
-  ║│                     ╰                           ╰ARE╯                 ╯     │  ║
+  <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│                     ┤                           ┤   ├                 ├     │  <span class="l2b">║</span></span>
+  <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│                     ╰                           ╰ARE╯                 ╯     │  <span class="l2b">║</span></span>
   ╚└                      [<u>IN</u> alphabet-name-2]                                   ┘ …╝
 
   ┌<u>CLASS</u> class-name-1 IS ╭literal-4 ┌╭<u>THROUGH</u>╮ literal-5┐╮ …  ┐ …

@@ -23,13 +23,13 @@ share and then what differs for relative and indexed files.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (VII-44, VIII-26 and IX-28). The phrases between double bars are the boxed
+Checked against the printed pages (VII-44, VIII-26 and IX-28). The highlighted phrases are the boxed
 specifications that the high level of the standard alone provides ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.4.2](../../../../standard/1985/section-vii/#vii-4-4-2))
 
 <pre>
-<u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
+<u>READ</u> file-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NEXT</u> ] <span class="l2b">║</span></span> RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
 [ <u>END-READ</u> ]
@@ -40,7 +40,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 <u>Format 1</u>:
 
 <pre>
-<u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
+<u>READ</u> file-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NEXT</u> ] <span class="l2b">║</span></span> RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
 [ <u>END-READ</u> ]
@@ -60,7 +60,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 <u>Format 1</u>:
 
 <pre>
-<u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
+<u>READ</u> file-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NEXT</u> ] <span class="l2b">║</span></span> RECORD [ <u>INTO</u> identifier-1 ]
 [ AT <u>END</u> imperative-statement-1 ]
 [ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
 [ <u>END-READ</u> ]
@@ -70,7 +70,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 <pre>
 <u>READ</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
-║ [ <u>KEY</u> IS data-name-1 ] ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>KEY</u> IS data-name-1 ] <span class="l2b">║</span></span>
 [ <u>INVALID</u> KEY imperative-statement-3 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-4 ]
 [ <u>END-READ</u> ]

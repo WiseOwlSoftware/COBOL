@@ -34,7 +34,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
-    │<u>BLOCK</u> CONTAINS ║[integer-1 <u>TO</u>]║ integer-2 ┤          ├│
+    │<u>BLOCK</u> CONTAINS <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[integer-1 <u>TO</u>]<span class="l2b">║</span></span> integer-2 ┤          ├│
     └                                          ╰CHARACTERS╯┘
 
     ┌       ╭ CONTAINS integer-3 CHARACTERS                                    ╮ ┐
@@ -46,7 +46,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
     │<u>LABEL</u> ┤           ├ ┤        ├│
     └      ╰<u>RECORDS</u> ARE╯ ╰<u>OMITTED</u> ╯┘
 
-    ┌         ╭                      ╭║data-name-2║╮╮    ┐
+    ┌         ╭                      ╭<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>data-name-2<span class="l2b">║</span></span>╮╮    ┐
     │<u>VALUE</u> <u>OF</u> ┤implementor-name-1 IS ┤             ├├ …  │
     └         ╰                      ╰ literal-1   ╯╯    ┘
 
@@ -55,10 +55,10 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
     └     ╰<u>RECORDS</u> ARE╯                  ┘
 
     ╔┌          ╭data-name-4╮       ┌                ╭data-name-5╮┐    ┐ ╗
-    ║│<u>LINAGE</u> IS ┤           ├ LINES │WITH <u>FOOTING</u> AT ┤           ├│    │ ║
-    ║│          ╰integer-8  ╯       └                ╰integer-9  ╯┘    │ ║
-    ║│     ┌             ╭data-name-6╮┐ ┌                ╭data-name-7╮┐│ ║
-    ║│     │LINES AT <u>TOP</u> ┤           ├│ │LINES AT <u>BOTTOM</u> ┤           ├││ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│<u>LINAGE</u> IS ┤           ├ LINES │WITH <u>FOOTING</u> AT ┤           ├│    │ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│          ╰integer-8  ╯       └                ╰integer-9  ╯┘    │ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│     ┌             ╭data-name-6╮┐ ┌                ╭data-name-7╮┐│ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>│     │LINES AT <u>TOP</u> ┤           ├│ │LINES AT <u>BOTTOM</u> ┤           ├││ <span class="l2b">║</span></span>
     ╚└     └             ╰integer-10 ╯┘ └                ╰integer-11 ╯┘┘ ╝
 
     [<u>CODE-SET</u> IS alphabet-name-1].
@@ -70,7 +70,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
-    │<u>BLOCK</u> CONTAINS ║[integer-1 <u>TO</u>]║ integer-2 ┤          ├│
+    │<u>BLOCK</u> CONTAINS <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[integer-1 <u>TO</u>]<span class="l2b">║</span></span> integer-2 ┤          ├│
     └                                          ╰CHARACTERS╯┘
 
     ┌       ╭ CONTAINS integer-3 CHARACTERS                                    ╮ ┐
@@ -82,7 +82,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
     │<u>LABEL</u> ┤           ├ ┤        ├│
     └      ╰<u>RECORDS</u> ARE╯ ╰<u>OMITTED</u> ╯┘
 
-    ┌         ╭                      ╭║data-name-2║╮╮    ┐
+    ┌         ╭                      ╭<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>data-name-2<span class="l2b">║</span></span>╮╮    ┐
     │<u>VALUE</u> <u>OF</u> ┤implementor-name-1 IS ┤             ├├ …  │
     └         ╰                      ╰ literal-1   ╯╯    ┘
 
@@ -97,7 +97,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
-    │<u>BLOCK</u> CONTAINS ║[integer-1 <u>TO</u>]║ integer-2 ┤          ├│
+    │<u>BLOCK</u> CONTAINS <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[integer-1 <u>TO</u>]<span class="l2b">║</span></span> integer-2 ┤          ├│
     └                                          ╰CHARACTERS╯┘
 
     ┌       ╭ CONTAINS integer-3 CHARACTERS                                    ╮ ┐
@@ -109,7 +109,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
     │<u>LABEL</u> ┤           ├ ┤        ├│
     └      ╰<u>RECORDS</u> ARE╯ ╰<u>OMITTED</u> ╯┘
 
-    ┌         ╭                      ╭║data-name-2║╮╮    ┐
+    ┌         ╭                      ╭<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>data-name-2<span class="l2b">║</span></span>╮╮    ┐
     │<u>VALUE</u> <u>OF</u> ┤implementor-name-1 IS ┤             ├├ …  │
     └         ╰                      ╰ literal-1   ╯╯    ┘
 
@@ -126,7 +126,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 <u>FD</u>  file-name-1
 
     ╔ [ IS <u>EXTERNAL</u> ] ╗
-    ║                 ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                 <span class="l2b">║</span></span>
     ╚ [ IS <u>GLOBAL</u> ]   ╝
 
     ┌                                        ╭<u>RECORDS</u>   ╮┐
@@ -195,7 +195,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 <u>FD</u>  file-name-1
 
     ╔ [ IS <u>EXTERNAL</u> ] ╗
-    ║                 ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                 <span class="l2b">║</span></span>
     ╚ [ IS <u>GLOBAL</u> ]   ╝
 
     ┌                                        ╭<u>RECORDS</u>   ╮┐
@@ -250,7 +250,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 ╰ <u>REPORTS</u> ARE ╯
 </pre>
 
-Parts between double bars are specifications of the high level of their module; the standard prints them in boxes
+Highlighted parts are specifications of the high level of their module; the standard prints them in boxes
 ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
