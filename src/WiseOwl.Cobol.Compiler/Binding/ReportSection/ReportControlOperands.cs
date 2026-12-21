@@ -77,15 +77,8 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
     }
 
     /// <summary>The written subscripts as the identity <see cref="ReportControlRef.Subscript"/> keeps: integer literals by value, any
-    /// other form by its words upper-cased (§2023:8.2) and separated by one space, a comma dropped as the separator it is (§2002:8.3.3.4).
-    /// Two operands that write the same subscripts in the same words name the same control (§2002:13.16.55.2 SR10).</summary>
-    private static string SubscriptIdentity(Core.DataReferenceContext dref, WrittenSubscripts written)
-    {
-        if (!written.NonLiteral) return string.Join(", ", written.Values);
-        var group = Binding.SubscriptBinder.SubscriptGroupOf(dref)!;
-        var words = ParseTreeWalk.Descendants(group).OfType<Antlr4.Runtime.Tree.ITerminalNode>()
-            .Select(t => t.GetText()).Where(t => t != ",").ToList();
-        if (words is ["(", .., ")"]) words = words[1..^1];
-        return string.Join(" ", words.Select(w => w.ToUpperInvariant()));
-    }
+    /// other form by its words (<see cref="SubscriptBinder.WrittenIdentity"/>). Two operands that write the same subscripts in the same
+    /// words name the same control (§2002:13.16.55.2 SR10).</summary>
+    private static string SubscriptIdentity(Core.DataReferenceContext dref, WrittenSubscripts written) =>
+        written.NonLiteral ? SubscriptBinder.WrittenIdentity(dref) : string.Join(", ", written.Values);
 }
