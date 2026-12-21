@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION NATIONAL-OF", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION NATIONAL-OF", "cause": "non-portable-test"}
