@@ -23,7 +23,9 @@ merge. Its cause is found before anything changes.
   a flake, and a flake is a `kb/Work` defect with a root cause.
 - The fix is at the root cause, with its siblings, and to the spec (`python scripts/spec/cite.py --check` validates a
   citation).
-- `pwsh scripts/build-local.ps1 -Priority BelowNormal` runs the local check (the `gate` skill).
+- The branch is a chunk's integration branch (one per conceptual chunk, the `gate` skill's "Landing"). When other
+  sub-branches are still to merge into it, run targeted checks only and leave the one `build-local` to the lead; when
+  yours is the last change before the push, `pwsh scripts/build-local.ps1 -Priority BelowNormal` (the `gate` skill).
 - `git push origin <branch>` updates the pull request; its auto-merge picks up the new head (`gh pr merge <n> --auto`
   sets it if it is off). Main is never pushed to directly, and nothing is force-pushed.
 - Do not use `git stash` (the stash is shared by every worktree); work in progress lives in commits.

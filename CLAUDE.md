@@ -39,7 +39,10 @@ does to a user's program. A fix flips its note's `status` in the same change.
 
 ## Tooling
 The gate and agent tooling that exist today (`scripts/build-local.ps1`, the skills, the agents) are means, not rules.
-Use them, change them or replace them as the goal requires. Landing is a pull request set to auto-merge
+Use them, change them or replace them as the goal requires. **Branches: one integration branch per conceptual chunk**
+(a suite edition, a defect class, a docs set, a tooling change), never mixed and never one per small fix; parallel
+agents commit on sub-branches with targeted checks only, the lead merges them, gates once (`build-local`) and lands
+the chunk as one pull request (the `gate` skill). Landing is a pull request set to auto-merge
 (`gh pr create`, then `gh pr merge <n> --auto`): GitHub's merge queue runs CI (`ci-gate`) on the merged tree and
 main moves only when it is green.
 
