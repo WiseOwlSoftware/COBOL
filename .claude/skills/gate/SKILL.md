@@ -25,7 +25,7 @@ unnecessary using) as an error.
 pwsh scripts/build-local.ps1 [-Priority BelowNormal] [-NoConformance]      # or: bash scripts/build-local.sh
 ```
 
-It builds the solution, runs the Unit and Conformance tests (through `scripts/test_population.py scrubbed`, which
+It builds the solution, runs the three test projects CI runs, Unit, Characterization and Conformance (through `scripts/test_population.py scrubbed`, which
 clears the variables that would narrow a run), then the two checks CI's merge queue does not run:
 `python scripts/doc_audits.py --check` and `python scripts/spec/work.py check`. The last line says
 `=== BUILD-LOCAL: GREEN ===` or `=== BUILD-LOCAL: RED — <steps> ===`.
