@@ -1430,18 +1430,50 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using var _ = Edition.At(at);
         var refs = new ReferenceResolver(this, site: null);
         var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
-        if (failure is null) return new ClauseOccurrence(positions);
+        if (failure is null)
+        {
+            var occurrence = new ClauseOccurrence(positions);
+            // Read again over the settled storage when the procedure phase begins (ClauseOccurrence's remarks); a description is never read.
+            if (!row.DescribesOnly && occurrence.Constants is null) _runTimeOccurrences.Add((occurrence, item, written, face, at));
+            return occurrence;
+        }
         // A description names no occurrence (SubscriptedClauseOperand.DescribesOnly): the subscript is never evaluated, so no temporary is needed.
         if (failure.Outcome == RefOutcome.Deferred && row.DescribesOnly) return ClauseOccurrence.None;
-        if (failure.Outcome == RefOutcome.Deferred)
-            Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
-                $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
-                + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
-                + "18 digits) into a temporary that only a statement holds, and not yet on a clause's operand; the clause admits it ("
-                + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
-                + "). Compute the subscript into a data item and subscript the operand with it.");
+        if (failure.Outcome == RefOutcome.Deferred) ReportClauseSubscriptNeedsTemporary(face, written);
         return null;
     }
+
+    /// <summary>The clause-operand occurrences whose subscripts are read at run time, each with what reads it again
+    /// (<see cref="RebindClauseOccurrences"/>).</summary>
+    private readonly List<(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written, string Face, Editions.DiagnosticCursor At)>
+        _runTimeOccurrences = [];
+
+    /// <summary>⛔ THE PROCEDURE PHASE OF A CLAUSE OPERAND'S RUN-TIME SUBSCRIPTS: each is read again by the one subscript reader over the
+    /// storage the data-phase passes settled (<see cref="ClauseOccurrence"/>'s remarks), before any statement or place reads it. A subscript
+    /// whose item's record became a storage cell after the clause was resolved may now need a temporary only a statement holds, and is then
+    /// refused as one written so would have been (COBOL0899). Asked once, as the unit's procedure phase begins (<c>StatementBinder</c>).</summary>
+    internal void RebindClauseOccurrences()
+    {
+        var refs = new ReferenceResolver(this, site: null);
+        foreach (var (occurrence, item, written, face, at) in _runTimeOccurrences)
+        {
+            using var _ = Edition.At(at);
+            var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
+            if (failure is null) occurrence.Rebind(positions);
+            else if (failure.Outcome == RefOutcome.Deferred) ReportClauseSubscriptNeedsTemporary(face, written);
+        }
+        _runTimeOccurrences.Clear();
+    }
+
+    /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
+    private void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>
+        Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
+            $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
+            + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
+            + "18 digits, or reads an item of a record held in a storage cell) into a temporary that only a statement holds, and not yet "
+            + "on a clause's operand; the clause admits it ("
+            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+            + "). Compute the subscript into a data item and subscript the operand with it.");
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
     private static string SubscriptText(IReadOnlyList<int> subscripts) =>
@@ -1811,7 +1843,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = new OccursSpec
         {
-            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingSubscripts = s.DependingSubscripts,
+            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingOccurrence = s.DependingOccurrence,
+            DependingWritten = s.DependingWritten,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,

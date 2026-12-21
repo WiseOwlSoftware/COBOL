@@ -152,10 +152,12 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
 
     /// <summary>The OCCURS clause's DEPENDING ON data-name-1, in the data division's Format 2 and the report writer's Format 3:
     /// "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2); "Data-name-1 and data-name-2 shall not be
-    /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2).</summary>
+    /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2). The item is identified at each reference to the table: "At the time
+    /// the subject of entry is referenced or any data item subordinate or superordinate to the subject of entry is referenced, the value of
+    /// the data item referenced by data-name-1 shall fall within the bounds" (§2002:13.16.36.3 GR7; <c>PlaceBuilder.ResolveDepending</c>).</summary>
     public static readonly SubscriptedClauseOperand OccursDependingOn = new(
         new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>SAME AS data-name-1: "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1); "Data-name-1 shall not be
     /// subscripted." (§2014:13.18.49.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.49.3 SR1).</summary>
