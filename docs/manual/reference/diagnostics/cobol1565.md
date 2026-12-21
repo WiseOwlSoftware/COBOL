@@ -70,7 +70,7 @@ no sign:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234
 ```
 <!-- /hand:example -->

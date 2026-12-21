@@ -75,7 +75,7 @@ INSPECT TALLYING may read a function result:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NEW-YORK
 1
 ```

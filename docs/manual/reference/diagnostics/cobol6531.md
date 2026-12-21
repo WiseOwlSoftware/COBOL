@@ -95,7 +95,7 @@ clauses, and writes its record as before:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN
 ```
 <!-- /hand:example -->

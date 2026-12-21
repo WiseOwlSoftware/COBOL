@@ -62,7 +62,7 @@ The corrected program separates the literal from `TO`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

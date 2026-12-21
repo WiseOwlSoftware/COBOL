@@ -20,7 +20,7 @@ nothing if there is no ELSE. The condition is any conditional expression
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                     ╭ statement-1       ╮ ╭ <u>ELSE</u> statement-2         [<u>END-IF</u>] ╮
                     ┤                   ├ │                                   │
 <u>IF</u> condition-1 THEN ╰ <u>NEXT</u> <u>SENTENCE</u>     ╯ ┤ <u>ELSE</u> <u>NEXT</u> <u>SENTENCE</u>                ├
@@ -142,7 +142,7 @@ B equal to zero the inner IF takes NEXT SENTENCE, so control skips to the senten
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A BIG, B ZERO
 END OF OUTER TRUE BRANCH
 NEXT SENTENCE REACHED

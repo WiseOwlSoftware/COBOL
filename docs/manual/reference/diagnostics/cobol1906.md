@@ -85,7 +85,7 @@ then has the lowest ordinal position of the three, so `"A"` compares greater tha
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A FOLLOWS C
 ```
 <!-- /hand:example -->

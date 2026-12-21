@@ -61,7 +61,7 @@ The corrected program puts the author's name in a comment line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

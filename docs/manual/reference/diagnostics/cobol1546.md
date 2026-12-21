@@ -77,7 +77,7 @@ The corrected program declares the name as a national item, which DISPLAY-OF con
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

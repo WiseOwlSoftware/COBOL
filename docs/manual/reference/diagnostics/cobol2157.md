@@ -88,7 +88,7 @@ program's address and calls through the pointer:
        END PROGRAM GREET.
 ```
 
-```text
+```text title="Output"
 HELLO FROM GREET
 ```
 <!-- /hand:example -->

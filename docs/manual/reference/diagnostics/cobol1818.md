@@ -88,7 +88,7 @@ The corrected program keeps IGNORING LOCK. It writes one record and reads it bac
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WIDGET
 ```
 <!-- /hand:example -->

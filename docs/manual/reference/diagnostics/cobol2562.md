@@ -68,7 +68,7 @@ The corrected program renames two four-bit items, which fill one byte:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10100101
 ```
 <!-- /hand:example -->

@@ -76,7 +76,7 @@ The corrected program fills elements 1 to 3, so the table starts with a capacity
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CAPACITY 3
 10 20 30
 ```

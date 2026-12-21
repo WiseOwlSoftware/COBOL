@@ -107,7 +107,7 @@ The corrected program writes the range as `"A" THRU "F"`. `C` falls in that rang
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HEX
 ```
 <!-- /hand:example -->

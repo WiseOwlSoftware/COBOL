@@ -81,7 +81,7 @@ The corrected program tests for the pass to skip before the exception-checking P
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 3
 ```

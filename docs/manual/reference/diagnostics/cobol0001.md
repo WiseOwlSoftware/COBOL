@@ -68,7 +68,7 @@ The corrected program compares `COUNTER` with 5, so the condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIVE
 ```
 <!-- /hand:example -->

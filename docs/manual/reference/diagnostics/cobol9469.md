@@ -73,7 +73,7 @@ The corrected program writes the paragraph as an ordinary source line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RUNNING
 ```
 <!-- /hand:example -->

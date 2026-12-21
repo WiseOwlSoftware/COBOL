@@ -109,7 +109,7 @@ the first detail line. It writes the report and displays its message:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

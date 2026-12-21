@@ -98,7 +98,7 @@ subprograms or a function) is a library: it writes no `.runtimeconfig.json`, `--
 
 Diagnostics go to the standard error stream, one per line, in the form `file(line,column): severity CODE: message
 (address)`, where the address is the code's page in the diagnostics reference
-(`https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/` for `COBOL1639`). A line from the C#
+(`https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/` for `COBOL1639`). A line from the C#
 compiler or the IL writer (`CS0103`, `CIL0001`) has no page and no address.
 Warnings print whether or not the compile succeeds, so a migration warning is visible on a build that passes. A
 `>>DISPLAY` compiler directive writes its text to the stream it names (ISO section 7.3.12.4, Annex A.1 item 53).

@@ -128,7 +128,7 @@ The corrected program rolls the REGION total forward into the FINAL total:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

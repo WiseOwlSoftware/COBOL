@@ -81,7 +81,7 @@ The corrected program writes CONTINUE. The search finds `ABC` in the second entr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FOUND AT 2
 ```
 <!-- /hand:example -->

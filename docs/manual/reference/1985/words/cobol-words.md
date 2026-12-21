@@ -170,7 +170,7 @@ name one data item, and `result` and `RESULT` another ([§1985:IV.4.2.2.1 p1](..
            DISPLAY "PARAGRAPH 100".
 ```
 
-```text
+```text title="Output"
 COBOL
 PARAGRAPH 100
 ```

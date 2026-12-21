@@ -66,7 +66,7 @@ The corrected program converts binary 1010 to decimal, and decimal 255 to hexade
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10
 FF
 ```

@@ -65,7 +65,7 @@ The corrected program writes the extended format and then the basic one:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2024-01-15
 20240115
 ```

@@ -25,13 +25,13 @@ that form is obsolete in COBOL-85 (see the [ALTER statement](../alter-statement/
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>GO</u> TO ║ [ ║ procedure-name-1 ║ ] ║
 </pre>
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>GO</u> TO { procedure-name-1 } … <u>DEPENDING</u> ON identifier-1
 </pre>
 
@@ -130,7 +130,7 @@ range so that control returns to the PERFORM
            EXIT.
 ```
 
-```text
+```text title="Output"
 CHOICE 1: FIRST-WAY
 CHOICE 2: SECOND-WAY
 CHOICE 3: NO TRANSFER

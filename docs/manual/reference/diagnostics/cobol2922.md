@@ -107,7 +107,7 @@ The program clears `MSG-LENGTH` before the READ, and the READ sets it to the len
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 05 HELLO
 ```
 <!-- /hand:example -->

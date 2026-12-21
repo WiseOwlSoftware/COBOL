@@ -142,7 +142,7 @@ shared item:
        END PROGRAM RELADD.
 ```
 
-```text
+```text title="Output"
 RECORD NUMBER: 0001
 ```
 <!-- /hand:example -->

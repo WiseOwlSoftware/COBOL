@@ -85,7 +85,7 @@ The groups differ in `LINK-ID`, so they are unequal, and 1 is less than 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINKS DIFFER
 FIRST IS LOWER
 ```

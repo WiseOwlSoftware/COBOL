@@ -130,7 +130,7 @@ The corrected program passes `FLAG-A`, which begins its record and so begins a b
        END PROGRAM USECTR.
 ```
 
-```text
+```text title="Output"
 FLAG 1
 ```
 <!-- /hand:example -->

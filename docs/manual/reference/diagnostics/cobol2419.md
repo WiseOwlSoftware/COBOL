@@ -71,7 +71,7 @@ digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1,234,
 ```
 <!-- /hand:example -->

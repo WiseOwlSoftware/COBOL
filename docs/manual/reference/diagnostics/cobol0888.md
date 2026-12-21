@@ -90,7 +90,7 @@ The corrected program declares `AMOUNT-IN` as a level 01 entry of the Linkage Se
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

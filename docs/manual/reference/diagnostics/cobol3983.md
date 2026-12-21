@@ -100,7 +100,7 @@ record description entry, first writes the record to the same file:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READ: ADAMS
 ```
 <!-- /hand:example -->

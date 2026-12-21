@@ -121,7 +121,7 @@ result: `SMITH` is all letters and passes, `SM1TH` holds a digit and fails the A
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SMITH: OK
 SM1TH: BAD
 ```
@@ -152,7 +152,7 @@ The second corrected program keeps one VALID entry, and moves WHEN SET TO FALSE 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 B: OK
 Z: BAD
 ```

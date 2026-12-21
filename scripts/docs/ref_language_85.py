@@ -155,6 +155,12 @@ _MARKUP = re.compile(r"<[^>]+>|[║*]")
 RULE_ID = re.compile(r"\b(?:1985|1989)-(?:FMT|SR|GR|AR|RV)-[A-Z0-9.]+(?:-[A-Za-z0-9.]+)*\b")
 KIND_ORDER = {"FMT": 0, "SR": 1, "GR": 2, "AR": 3, "RV": 4}
 KIND_NAMES = {"FMT": "General format", "SR": "Syntax rules", "GR": "General rules", "AR": "Arguments", "RV": "Returned values"}
+#: A line of running text the 1985 transcription boxes whole (`║<u>Format 3</u>:║`, `║NOTE: ...║`): text of the
+#: standard's high level. Inside a general format the double bars draw the box; in running text they read as stray characters, so
+#: the reference says it in words (`syntax_text`).
+_BOXED_LINE = re.compile(r"^║(?P<text>[^║]+)║$")
+#: A format's label (`<u>Format 3</u>:`, `<u>Format 1:</u>`).
+_FORMAT_LABEL = re.compile(r"^(?:<u>)?(?P<label>Format [0-9]+)(?::</u>|</u>:?|:)?$")
 UNCHECKED = (":::caution[Transcription, not yet checked against the printed page]\nThis general format is the "
              "transcription's. A writer has not yet checked it against the printed page of the standard.\n:::")
 
@@ -632,6 +638,27 @@ def rules_seed(page: Page, root: Path) -> str:
     return "\n".join(out)
 
 
+def syntax_text(text: str) -> str:
+    """General-format text from the transcription as the reference prints it: each general format opens with a bare
+    `<pre>` (`ref_standard.published`), and a line of running text the standard boxes whole (`_BOXED_LINE`) says that it
+    is the high level, the notation's meaning of the box (§1985:IV.1 p1): a format's label as `<u>Format 3</u> (high
+    level):`, any other line led by `High level:`."""
+    out: list[str] = []
+    in_pre = False
+    for line in text.split("\n"):
+        line = ref_standard.published(line)
+        if line.startswith("<pre"):
+            in_pre = True
+        elif not in_pre and (m := _BOXED_LINE.match(line)):
+            body = m["text"].strip()
+            label = _FORMAT_LABEL.match(body)
+            line = f"<u>{label['label']}</u> (high level):" if label else f"High level: {body}"
+        if "</pre>" in line:
+            in_pre = False
+        out.append(line)
+    return "\n".join(out)
+
+
 def syntax_seed(page: Page, root: Path) -> str:
     formats = [r for r in page.rules if r["kind"] == "FMT"]
     if not formats:
@@ -652,7 +679,7 @@ def syntax_seed(page: Page, root: Path) -> str:
         if len(formats) > 1:
             src = next((s.module for s in page.sources if r["locator"].startswith(s.locator)), "")
             out += [f"### {src} ({ref_standard.link(r['citation'], page.url, root)})", ""]
-        out += ["\n".join(text).strip("\n"), ""]
+        out += [syntax_text("\n".join(text).strip("\n")), ""]
     return "\n".join(out)
 
 
@@ -901,6 +928,15 @@ def self_test() -> list[str]:
     arm("a sentence that does not name its element is no purpose",
         _names_element("Ideally, all program segments should be permanent.", "SEGMENT-LIMIT clause"), False)
     arm("a plural names its -ing element", _names_element("Subscripts are used when ...", "Subscripting"), True)
+    arm("a boxed format label says it is the high level",
+        syntax_text("║<u>Format 3</u>:║"), "<u>Format 3</u> (high level):")
+    arm("a label underlined with its colon", syntax_text("║<u>Format 1:</u>║"), "<u>Format 1</u> (high level):")
+    arm("a boxed note is led by its level",
+        syntax_text("║NOTE: Not part of it.║"), "High level: NOTE: Not part of it.")
+    arm("a general format opens with a bare <pre> and keeps its box",
+        syntax_text('<pre style="line-height:1">\n║ <u>REPLACE</u> <u>OFF</u> ║\n</pre>'),
+        "<pre>\n║ <u>REPLACE</u> <u>OFF</u> ║\n</pre>")
+    arm("a box inside a sentence is kept", syntax_text("FOR ║[INITIAL]║ INPUT"), "FOR ║[INITIAL]║ INPUT")
     m = model()
     descriptions = {k: p.description for k, p in m.pages.items()}
     arm("no description is an errata note", [k for k, d in descriptions.items() if d.startswith((">", "&gt;"))], [])

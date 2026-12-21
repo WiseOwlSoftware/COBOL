@@ -23,7 +23,7 @@ writes `PIC 9(5)V99` for an amount it computes with, and `PIC $ZZ,ZZ9.99` for th
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╭ <u>PICTURE</u> ╮
 ┤         ├ IS character-string
 ╰ <u>PIC</u>     ╯
@@ -245,7 +245,7 @@ point (GR8). `XXBXX` inserts a space into an alphanumeric edited item
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [12/31/99]
 [*****42.50]
 [    $42.50]
@@ -286,7 +286,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [-005][005CR]
 [+  5][  5  ]
 [  -42]

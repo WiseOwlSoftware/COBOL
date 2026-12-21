@@ -76,7 +76,7 @@ The corrected program writes `CALC`, which now plays the role of COMPUTE:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

@@ -70,7 +70,7 @@ literal `":"`, so 1230 displays as a time:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12:30
 ```
 <!-- /hand:example -->

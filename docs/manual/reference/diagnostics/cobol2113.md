@@ -74,7 +74,7 @@ The corrected program sets the capacity to 3, which the table's OCCURS clause al
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 03
 ```
 <!-- /hand:example -->

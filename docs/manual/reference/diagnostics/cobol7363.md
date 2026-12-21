@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.50.4 GR7](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr7); ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7
 - **At `--std 85`:** The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.
+A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility is built in stages: validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -91,7 +91,7 @@ destination:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

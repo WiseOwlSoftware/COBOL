@@ -69,7 +69,7 @@ The corrected program tests an expression that references a data item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OVERDRAWN
 ```
 <!-- /hand:example -->

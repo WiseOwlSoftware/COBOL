@@ -21,7 +21,7 @@ range of the divisor. The [REM function](../rem/) returns the remainder with the
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MOD</u> ( argument-1 argument-2 )
 </pre>
 <!-- /hand:syntax -->
@@ -97,7 +97,7 @@ with a minus sign.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1
  4
 -4

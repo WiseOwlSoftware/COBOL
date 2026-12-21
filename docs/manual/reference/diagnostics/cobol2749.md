@@ -115,7 +115,7 @@ The corrected program puts both heading lines in one report heading group:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -69,7 +69,7 @@ The corrected program compares the dynamic-length item itself. The shorter opera
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAME
 ```
 <!-- /hand:example -->

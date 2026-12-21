@@ -91,7 +91,7 @@ literal:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WORLD
 ```
 <!-- /hand:example -->

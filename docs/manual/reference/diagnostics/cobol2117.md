@@ -73,7 +73,7 @@ and the fifth pass adds nothing:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 012
 ```
 <!-- /hand:example -->

@@ -95,7 +95,7 @@ doubles 21:
        END PROGRAM OMITFN.
 ```
 
-```text
+```text title="Output"
 0000
 0042
 ```

@@ -73,7 +73,7 @@ The corrected program holds the switch in a data item, so the relation reference
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TEST RUN
 ```
 <!-- /hand:example -->

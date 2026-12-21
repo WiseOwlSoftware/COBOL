@@ -22,7 +22,7 @@ does all of that except presenting a detail; a report produced only that way is 
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
          ╭ data-name-1   ╮
 <u>GENERATE</u> ┤               ├
          ╰ report-name-1 ╯
@@ -184,7 +184,7 @@ breaks and adds each amount into the region total, but presents no detail lines:
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 REGION N
 TOTAL  350
 REGION S

@@ -67,7 +67,7 @@ The corrected program renames the item, so it compiles at every edition:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABC
 ```
 
@@ -85,7 +85,7 @@ The original program compiles unchanged at `--std 85`, where `RESUME` is not res
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABC
 ```
 <!-- /hand:example -->

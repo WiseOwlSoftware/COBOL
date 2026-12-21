@@ -20,7 +20,7 @@ and the [ATAN function](../atan/) the inverse.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>TAN</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -80,7 +80,7 @@ place is 0, so the values are 0.5463 and 1.5574.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  0.5463
 -0.5463
  1.5574

@@ -84,7 +84,7 @@ length, and the parameter takes the length of its argument:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 ABC  3
 ABCDEFGHIJKL 12
 ```

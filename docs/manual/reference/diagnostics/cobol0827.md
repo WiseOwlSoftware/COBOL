@@ -93,7 +93,7 @@ The corrected loop is an inline PERFORM, so EXIT PERFORM leaves it when `I` is 3
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 2
 ```
@@ -117,7 +117,7 @@ paragraph, so SAY-GOODBYE does not run:
            DISPLAY "GOODBYE".
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

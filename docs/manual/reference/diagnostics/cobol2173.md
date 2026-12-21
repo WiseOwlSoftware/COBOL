@@ -77,7 +77,7 @@ land in the receiving record's own order:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTONADAMS
 ```
 <!-- /hand:example -->

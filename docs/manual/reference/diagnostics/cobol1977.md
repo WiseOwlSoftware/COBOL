@@ -69,7 +69,7 @@ The corrected program writes it directly after `READY-FLAG`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READY
 ```
 <!-- /hand:example -->

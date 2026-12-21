@@ -67,7 +67,7 @@ shows that an alphanumeric function result may be reference-modified:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 154
 JAN
 ```

@@ -21,7 +21,7 @@ no currency sign or commas.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>NUMVAL-C</u> ( argument-1 [ argument-2 ] )
 </pre>
 <!-- /hand:syntax -->
@@ -36,7 +36,7 @@ specifies, and any commas before the decimal point, are ignored. The type of the
 **Argument-1.** Argument-1 must be a nonnumeric literal or an alphanumeric data item whose content has one of two
 formats ([§1989:A.2.30.3 AR1](../../../../standard/1985/amendment-1/#a-2-30-3-ar1)): a sign before the amount,
 
-<pre style="line-height:1">
+<pre>
         ┌ + ┐                      ╭ digit [, digit] … [. [digit]] ╮
 [space] │   │ [space] [cs] [space] ┤                               ├ [space]
         └ - ┘                      ╰ . digit                       ╯
@@ -44,7 +44,7 @@ formats ([§1989:A.2.30.3 AR1](../../../../standard/1985/amendment-1/#a-2-30-3-a
 
 or a sign after it,
 
-<pre style="line-height:1">
+<pre>
                      ╭ digit [, digit] … [. [digit]] ╮         ┌ +  ┐
 [space] [cs] [space] ┤                               ├ [space] │ -  │ [space]
                      ╰ . digit                       ╯         │ <u>CR</u> │
@@ -127,7 +127,7 @@ currency sign is followed by spaces and the amount by `CR`, so the value is nega
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1234.56
    99.95
   -12.00

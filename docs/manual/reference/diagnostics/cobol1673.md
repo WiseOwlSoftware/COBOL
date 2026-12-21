@@ -72,7 +72,7 @@ The corrected program puts the `Z` positions first. The SIZE phrase gives the it
            DISPLAY FUNCTION LENGTH (AMOUNT-OUT).
 ```
 
-```text
+```text title="Output"
 12
 ```
 <!-- /hand:example -->

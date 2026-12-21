@@ -66,7 +66,7 @@ The corrected program writes `K` where the hyphen goes:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12-345
 ```
 <!-- /hand:example -->

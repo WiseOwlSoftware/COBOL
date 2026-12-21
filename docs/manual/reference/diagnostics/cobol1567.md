@@ -72,7 +72,7 @@ The corrected program shortens the name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00125
 ```
 
@@ -90,7 +90,7 @@ The original program compiles unchanged at `--std 2002`, whose ceiling is 31 cha
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00125
 ```
 <!-- /hand:example -->

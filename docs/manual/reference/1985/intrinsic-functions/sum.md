@@ -19,7 +19,7 @@ the function is an integer function; otherwise it is numeric.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>SUM</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -82,7 +82,7 @@ subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 010
 090
  3.00

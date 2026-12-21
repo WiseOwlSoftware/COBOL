@@ -76,7 +76,7 @@ The corrected program uses SET, which stores the occurrence number 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2 DENVER
 ```
 <!-- /hand:example -->

@@ -126,7 +126,7 @@ brackets; `PIC 9(3)` prints 3 with its leading zeros:
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [003]
 ```
 <!-- /hand:example -->

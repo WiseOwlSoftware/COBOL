@@ -24,7 +24,7 @@ the [intrinsic functions](../../intrinsic-functions/) chapter, which the 1989 am
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> function-name-1 [ ( { argument-1 } … ) ] [ reference-modifier ]
 </pre>
 
@@ -126,7 +126,7 @@ appears in the arithmetic expression of a COMPUTE statement
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CBA
 OBO
 [ZYX  ]

@@ -134,7 +134,7 @@ can then hold a square, and invoking DRAW through it runs the method of SQUARE:
        END CLASS SQUARE.
 ```
 
-```text
+```text title="Output"
 SQUARE
 ```
 <!-- /hand:example -->

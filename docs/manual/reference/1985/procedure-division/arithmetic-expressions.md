@@ -160,7 +160,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2 + 3 * 4 = 0014
 (2 + 3) * 4 = 0020
 2 ** 3 ** 2 = 0064

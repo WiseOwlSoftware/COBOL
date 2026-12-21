@@ -18,7 +18,7 @@ program uses it to decide whether to receive, or to process a queue until it is 
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>ACCEPT</u> cd-name-1 MESSAGE <u>COUNT</u>
 </pre>
 
@@ -120,7 +120,7 @@ leading zeros.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 00 COUNT 000002
 STATUS 00 COUNT 000001
 STATUS 20

@@ -81,7 +81,7 @@ The corrected program declares the alphabet. `K` lies between `A` and `M` in tha
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST HALF
 ```
 <!-- /hand:example -->

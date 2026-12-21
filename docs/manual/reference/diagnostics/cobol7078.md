@@ -73,7 +73,7 @@ leading zero suppressed:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 - 42
 ```
 
@@ -94,7 +94,7 @@ The original program compiles unchanged at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 - 42
 ```
 <!-- /hand:example -->

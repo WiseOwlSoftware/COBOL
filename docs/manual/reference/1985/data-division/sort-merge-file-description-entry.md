@@ -23,7 +23,7 @@ procedures, use it.
 <!-- hand:syntax -->
 Checked against the printed page (page XI-7).
 
-<pre style="line-height:1">
+<pre>
 <u>SD</u> file-name-1
 
 ┌        ╭ CONTAINS integer-1 CHARACTERS                                         ╮ ┐
@@ -147,7 +147,7 @@ sort file, sequences the records by descending quantity, and writes them to SORT
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIG  030
 PEAR 020
 APPLE015

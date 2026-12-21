@@ -88,7 +88,7 @@ holds `Z`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 Z
 ```
 <!-- /hand:example -->

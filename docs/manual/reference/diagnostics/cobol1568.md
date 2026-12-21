@@ -73,7 +73,7 @@ characters; setting it to 6 adds two characters, which are "initialized to alpha
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SHIP|
 SHIP  |
 ```

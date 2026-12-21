@@ -72,7 +72,7 @@ The corrected program drops the INITIAL clause:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 INNER
 ```
 <!-- /hand:example -->

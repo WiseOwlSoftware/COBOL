@@ -77,7 +77,7 @@ The corrected program writes the MOVE statement on ordinary lines and displays t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 7
 ```
 <!-- /hand:example -->

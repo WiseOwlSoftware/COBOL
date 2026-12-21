@@ -21,7 +21,7 @@ A program that needs no data can leave the Data Division out.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>DATA</u> <u>DIVISION</u>.
 
 [<u>FILE</u> <u>SECTION</u>.
@@ -116,7 +116,7 @@ A program with no data needs no Data Division ([§1985:VI.5.1 p1](../../../../st
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO DATA DIVISION
 ```
 
@@ -152,7 +152,7 @@ and 40 plus 2 is displayed in TOTAL's three digits.
        END PROGRAM DDORDER.
 ```
 
-```text
+```text title="Output"
 TOTAL 042
 ```
 <!-- /hand:examples -->

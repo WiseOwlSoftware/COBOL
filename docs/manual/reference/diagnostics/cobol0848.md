@@ -149,7 +149,7 @@ completes, execution continues with the statement after the RAISE statement
        END CLASS ORDER-ERROR.
 ```
 
-```text
+```text title="Output"
 ORDER ERROR HANDLED
 PROCESSING CONTINUES
 ```

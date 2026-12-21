@@ -20,7 +20,7 @@ and the [ASIN function](../asin/) the inverse.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>SIN</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -80,7 +80,7 @@ The sine of 0 is 0, the sine of 0.5 radians is 0.4794255…, and the sine is an 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  0.0000
  0.4794
 -0.4794

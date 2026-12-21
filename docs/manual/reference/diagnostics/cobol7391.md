@@ -78,7 +78,7 @@ The corrected program gives the counter a decimal PICTURE, so the ADD uses stand
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0001
 ```
 <!-- /hand:example -->

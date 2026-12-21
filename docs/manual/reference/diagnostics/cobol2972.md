@@ -107,7 +107,7 @@ The corrected program writes the file-name alone:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN
 ```
 <!-- /hand:example -->

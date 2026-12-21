@@ -123,7 +123,7 @@ main paragraph's DISPLAY:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HEADING FOR MARCH
 REPORT WRITTEN
 ```

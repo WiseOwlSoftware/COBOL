@@ -69,7 +69,7 @@ zero, truncates it to two decimal places and shows the exponent with its sign:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 +1.23E+03
 ```
 <!-- /hand:example -->

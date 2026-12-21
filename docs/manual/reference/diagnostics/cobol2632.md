@@ -52,7 +52,7 @@ The corrected program writes a space after the period:
            DISPLAY "HELLO". STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

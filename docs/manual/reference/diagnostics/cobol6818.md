@@ -71,7 +71,7 @@ The corrected program names the target in the GO TO statement, so control passes
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SWITCHING
 DONE
 ```

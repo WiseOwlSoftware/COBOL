@@ -82,7 +82,7 @@ statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO BUFFER, SIZE 0512
 ```
 <!-- /hand:example -->

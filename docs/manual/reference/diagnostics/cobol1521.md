@@ -76,7 +76,7 @@ display it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  4.50
 ```
 <!-- /hand:example -->

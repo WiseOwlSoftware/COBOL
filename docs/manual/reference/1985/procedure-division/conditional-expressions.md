@@ -44,7 +44,7 @@ implements the high level, so all of them are available.
 
 ### Relation condition
 
-<pre style="line-height:1">
+<pre>
                                 ╭ IS [ <u>NOT</u> ] <u>GREATER</u> THAN     ╮
                                 │ IS [ <u>NOT</u> ] &gt;                │
                                 │ IS [ <u>NOT</u> ] <u>LESS</u> THAN        │
@@ -118,7 +118,7 @@ size are compared as if the shorter were extended on the right with spaces
 
 ### Class condition
 
-<pre style="line-height:1">
+<pre>
                          ╭ <u>NUMERIC</u>          ╮
                          │ <u>ALPHABETIC</u>       │
 identifier-1 IS [<u>NOT</u>]    ┤ <u>ALPHABETIC-LOWER</u> ├
@@ -183,7 +183,7 @@ in the position condition-name-1 stands for
 
 ### Sign condition
 
-<pre style="line-height:1">
+<pre>
                                    ╭ <u>POSITIVE</u> ╮
 arithmetic-expression-1 IS [ <u>NOT</u> ] ┤ <u>NEGATIVE</u> ├
                                    ╰ <u>ZERO</u>     ╯
@@ -244,7 +244,7 @@ one before it, any condition after the first may be abbreviated
 ([§1985:VI.6.3.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr1)), or its subject and relational operator
 ([§1985:VI.6.3.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-3-3-sr2)):
 
-<pre style="line-height:1">
+<pre>
                    ╭ ╭ <u>AND</u> ╮                                    ╮
 relation-condition ┤ ┤     ├ [<u>NOT</u>] [relational-operator] object ├ …
                    ╰ ╰ <u>OR</u>  ╯                                    ╯
@@ -395,7 +395,7 @@ SHORT-X is compared as if extended with spaces, so it equals "AB" followed by fo
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A IS BETWEEN 10 AND 20
 A IS 5, 15 OR 25
 A IS NEITHER 5 NOR 25
@@ -436,7 +436,7 @@ condition is false because A is not greater than 20
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WITHOUT PARENTHESES: TRUE
 WITH PARENTHESES: FALSE
 NOT BINDS FIRST: FALSE

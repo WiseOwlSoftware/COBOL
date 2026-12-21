@@ -81,7 +81,7 @@ The corrected program sets `ROW-INDEX` from the index-name `ENTRY-IX` at run tim
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

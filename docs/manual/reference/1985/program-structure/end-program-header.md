@@ -25,13 +25,13 @@ printed standard boxes the whole Nucleus entry, which is level 2 of that module.
 
 ### Nucleus module ([§1985:VI.2.4.2](../../../../standard/1985/section-vi-2/#vi-2-4-2))
 
-<pre style="line-height:1">
+<pre>
 ║ <u>END</u> <u>PROGRAM</u> program-name. ║
 </pre>
 
 ### Inter-Program Communication module ([§1985:X.2.5.2](../../../../standard/1985/section-x/#x-2-5-2))
 
-<pre style="line-height:1">
+<pre>
 <u>END</u> <u>PROGRAM</u> program-name.
 </pre>
 <!-- /hand:syntax -->
@@ -120,7 +120,7 @@ MAINPGM calls SHOWIT, which displays the parameter it receives and returns.
            EXIT PROGRAM.
 ```
 
-```text
+```text title="Output"
 SHOWIT GOT HELLO
 BACK IN MAINPGM
 ```

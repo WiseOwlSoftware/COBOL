@@ -19,7 +19,7 @@ the other fields of that entry. ORD-MIN is an integer function, so it appears in
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ORD-MIN</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -83,7 +83,7 @@ In the series 3, 9, 2, 9, 2 the least value, 2, is in positions 3 and 5, and the
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3
 2
 ```

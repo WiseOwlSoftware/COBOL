@@ -22,7 +22,7 @@ deleted from the next revision ([§1985:VII.3.6.1 p1](../../../../standard/1985/
 <!-- hand:syntax -->
 Checked against the printed page (page VII-26).
 
-<pre style="line-height:1">
+<pre>
       ╭ <u>RECORD</u> IS   ╮ ╭ <u>STANDARD</u> ╮
 <u>LABEL</u> ┤             ├ ┤          ├
       ╰ <u>RECORDS</u> ARE ╯ ╰ <u>OMITTED</u>  ╯
@@ -112,7 +112,7 @@ program's record. The compiler warns that the clause is obsolete (COBOL0903) and
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LABELED
 ```
 <!-- /hand:examples -->

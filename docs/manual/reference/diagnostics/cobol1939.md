@@ -71,7 +71,7 @@ The corrected program writes the SIGN phrase, once for each end of the range:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  -32768
   32767
 ```

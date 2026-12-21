@@ -99,7 +99,7 @@ reads back as written:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PAID
 ```
 <!-- /hand:example -->

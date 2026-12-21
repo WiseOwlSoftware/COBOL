@@ -72,7 +72,7 @@ statement after the RAISE statement ([§2023:14.9.33.4 GR2](../../../standard/20
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BAD INPUT
 AFTER RAISE
 DONE

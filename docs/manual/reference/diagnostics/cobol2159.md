@@ -95,7 +95,7 @@ The corrected COBOL-85 program gives each external record its own data-name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00000005
 ```
 
@@ -115,7 +115,7 @@ The corrected COBOL-2023 program gives each item its own externalized name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0005
 ```
 <!-- /hand:example -->

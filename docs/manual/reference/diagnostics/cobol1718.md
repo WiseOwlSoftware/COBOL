@@ -73,7 +73,7 @@ The corrected program writes the phrase once:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.25
 ```
 <!-- /hand:example -->

@@ -67,7 +67,7 @@ The corrected program turns the debugging line into a comment line, which the co
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

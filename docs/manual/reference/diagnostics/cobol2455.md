@@ -81,7 +81,7 @@ The corrected program describes the status item as `PIC X(2)`. A successful OPEN
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 00
 ```
 <!-- /hand:example -->

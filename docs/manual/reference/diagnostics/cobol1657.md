@@ -66,7 +66,7 @@ The corrected program gives the numeric item a numeric literal, and holds the le
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 123 ABC
 ```
 <!-- /hand:example -->

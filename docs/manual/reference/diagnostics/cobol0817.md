@@ -82,7 +82,7 @@ The corrected program declares OPERATOR-CONSOLE for the device CONSOLE:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 JOB STARTED
 ```
 <!-- /hand:example -->

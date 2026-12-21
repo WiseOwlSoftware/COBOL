@@ -109,7 +109,7 @@ The corrected program names only the report that the report section describes:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

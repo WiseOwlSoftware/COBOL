@@ -71,7 +71,7 @@ character, by
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ***
 ```
 <!-- /hand:example -->

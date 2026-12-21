@@ -90,7 +90,7 @@ the declarative displays its name, and RESUME AT NEXT STATEMENT continues after 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CHECKING INPUT
 HANDLED EC-USER-BAD-INPUT
 DONE

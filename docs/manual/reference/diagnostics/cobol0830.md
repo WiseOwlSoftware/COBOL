@@ -75,7 +75,7 @@ zeros:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [      000]
 ```
 
@@ -98,7 +98,7 @@ At COBOL-85 a MOVE of SPACES to the group clears the FILLER position first, so t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [      000]
 ```
 <!-- /hand:example -->

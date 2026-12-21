@@ -73,7 +73,7 @@ The corrected program writes the bare name. `ORDER-YEAR` shares the first four d
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2026
 ```
 <!-- /hand:example -->

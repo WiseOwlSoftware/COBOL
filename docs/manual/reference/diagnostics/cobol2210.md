@@ -100,7 +100,7 @@ The corrected program opens the file without REVERSED, writes two records and re
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

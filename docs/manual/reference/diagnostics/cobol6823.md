@@ -116,7 +116,7 @@ GENERATE data-name statement subtotals `SALE-AMOUNT` into the counter
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL SO FAR:   35
 ```
 <!-- /hand:example -->

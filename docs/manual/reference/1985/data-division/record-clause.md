@@ -25,20 +25,20 @@ Checked against the printed pages (pages VII-30 to VII-32).
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>RECORD</u> CONTAINS integer-1 CHARACTERS
 </pre>
 
-║<u>Format 2</u>:║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔ <u>RECORD</u> IS <u>VARYING</u> IN SIZE [ [ FROM integer-2 ] [ <u>TO</u> integer-3 ] CHARACTERS ] ╗
 ╚    [ <u>DEPENDING</u> ON data-name-1 ]                                              ╝
 </pre>
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>RECORD</u> CONTAINS integer-4 <u>TO</u> integer-5 CHARACTERS
 </pre>
 
@@ -224,7 +224,7 @@ Data-name-1 sets the length of each record the program writes ([§1985:VII.3.8.4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOO LONG: 44
 05 SHORT
 13 A LONGER MEMO

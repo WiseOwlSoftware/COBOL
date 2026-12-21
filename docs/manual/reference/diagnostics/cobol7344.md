@@ -105,7 +105,7 @@ The corrected program gives the text a fixed size. The record is written and rea
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1 CALL THE SUPPLIER
 ```
 <!-- /hand:example -->

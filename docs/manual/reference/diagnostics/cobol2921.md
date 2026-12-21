@@ -92,7 +92,7 @@ The corrected program removes the RESERVE clause. It writes one line and reads i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

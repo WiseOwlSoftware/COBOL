@@ -133,7 +133,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1,234.50
 20
 ```

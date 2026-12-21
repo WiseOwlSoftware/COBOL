@@ -95,7 +95,7 @@ record at the end and reads both back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

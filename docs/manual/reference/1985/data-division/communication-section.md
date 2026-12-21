@@ -29,7 +29,7 @@ Report Section.
 The general format of the section, as [§1985:XIV.2.1](../../../../standard/1985/section-xiv/#xiv-2-1) prints it
 (checked against the printed page XIV-2):
 
-<pre style="line-height:1">
+<pre>
 <u>COMMUNICATION</u> SECTION.
 
 [communication-description-entry
@@ -108,7 +108,7 @@ and control passes on as if data had been made available
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STATUS 20
 ```
 <!-- /hand:examples -->

@@ -78,7 +78,7 @@ The corrected program drops the VALUE clause and moves the value in. `BILL-NAME`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTON  |
 DENVER  |
 ```

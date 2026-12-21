@@ -30,7 +30,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 ### Sequential I-O module ([§1985:VII.3.2.2](../../../../standard/1985/section-vii/#vii-3-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
@@ -66,7 +66,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 ### Relative I-O module ([§1985:VIII.3.2.2](../../../../standard/1985/section-viii/#viii-3-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
@@ -93,7 +93,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 ### Indexed I-O module ([§1985:IX.3.2.2](../../../../standard/1985/section-ix/#ix-3-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u>  file-name-1
 
     ┌                                          ╭<u>RECORDS</u>   ╮┐
@@ -122,7 +122,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 <u>Format 1:</u>
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u>  file-name-1
 
     ╔ [ IS <u>EXTERNAL</u> ] ╗
@@ -162,7 +162,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 <u>Format 2:</u>
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u> file-name-1
 ╔ [ IS <u>EXTERNAL</u> ] ╗
 ╚ [ IS <u>GLOBAL</u> ]   ╝
@@ -191,7 +191,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u>  file-name-1
 
     ╔ [ IS <u>EXTERNAL</u> ] ╗
@@ -224,7 +224,7 @@ Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 an
 
 ### Report Writer module ([§1985:XIII.3.2.2](../../../../standard/1985/section-xiii/#xiii-3-2-2))
 
-<pre style="line-height:1">
+<pre>
 <u>FD</u> file-name-1
 
 ┌                                           ╭ <u>RECORDS</u>    ╮ ┐
@@ -371,7 +371,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 ### Removed in 2023
 
-- [§1985:VII.3.2.4 GR2](../../../../standard/1985/section-vii/#vii-3-2-4-gr2): 1985 GR2 only says the BLOCK CONTAINS, CODE-SET, DATA RECORDS, LABEL RECORDS, LINAGE, RECORD and VALUE OF clauses 'are presented in alphabetical order on the following pages': a note on the document's layout, with no requirement on a program or implementation. 2023 states no presentation order (the word 'alphabetical' does not occur in specs/ISO_COBOL_2023.md); its file description clauses are subclauses of [§2023:13.18](../../../../standard/2023/clause-13-18/#13-18), and the order of clauses in source is a different matter. No rule carries it; no program's meaning depends on it.
+- [§1985:VII.3.2.4 GR2](../../../../standard/1985/section-vii/#vii-3-2-4-gr2): 1985 GR2 only says the BLOCK CONTAINS, CODE-SET, DATA RECORDS, LABEL RECORDS, LINAGE, RECORD and VALUE OF clauses 'are presented in alphabetical order on the following pages': a note on the document's layout, with no requirement on a program or implementation. 2023 states no presentation order (the word 'alphabetical' does not occur in the 2023 standard); its file description clauses are subclauses of [§2023:13.18](../../../../standard/2023/clause-13-18/#13-18), and the order of clauses in source is a different matter. No rule carries it; no program's meaning depends on it.
 - [§1985:VIII.3.2.4 GR3](../../../../standard/1985/section-viii/#viii-3-2-4-gr3): 1985: "The DATA RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision"; 2023: "No DATA RECORDS clause: the 13.4.5.4 file description entry rules cover BLOCK CONTAINS, CODE-SET, LINAGE, RECORD, REPORT only". 1985 marks DATA RECORDS obsolete and due for deletion. The 2023 file description rules list other clauses but never DATA RECORDS, so the clause is dropped.
 - [§1985:VIII.3.2.4 GR4](../../../../standard/1985/section-viii/#viii-3-2-4-gr4): 1985: "The LABEL RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision"; 2023: "No LABEL RECORDS clause: the 13.4.5 file description entry rules name BLOCK CONTAINS, CODE-SET, LINAGE, RECORD, REPORT only". 1985 marked LABEL RECORDS obsolete and due for deletion. The 2023 FD rules cover the other FD clauses and none states or mentions LABEL RECORDS, so the clause is dropped.
 - [§1985:VIII.3.2.4 GR6](../../../../standard/1985/section-viii/#viii-3-2-4-gr6): 1985: "The VALUE OF clause for the Relative I-O module is the same as the VALUE OF clause for the Sequential I-O module."; 2023: "No VALUE OF clause in the 2023 file description entry; the candidates (13.4.5) cover BLOCK CONTAINS, CODE-SET, LINAGE, RECORD and REPORT only". VALUE OF was obsolete in 1985 and marked for deletion. None of the 2023 file description candidates provides it, so the clause is dropped.
@@ -430,7 +430,7 @@ with LOG-FILE ([§1985:VII.3.2.4 GR1](../../../../standard/1985/section-vii/#vii
        END PROGRAM FDDEMO.
 ```
 
-```text
+```text title="Output"
 WRITTEN BY FDDEMO
 WRITTEN BY ADDLINE
 ```

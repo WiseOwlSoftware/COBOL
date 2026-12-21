@@ -133,7 +133,7 @@ The corrected program defines DRAW in SQUARE. Invoking DRAW through the interfac
        END CLASS SQUARE.
 ```
 
-```text
+```text title="Output"
 SQUARE
 ```
 <!-- /hand:example -->

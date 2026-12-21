@@ -145,7 +145,7 @@ The corrected program writes OVERRIDE only in DOG, which replaces the SPEAK meth
        END CLASS DOG.
 ```
 
-```text
+```text title="Output"
 WOOF
 ```
 <!-- /hand:example -->

@@ -101,7 +101,7 @@ calling program moved to the shared area:
        END PROGRAM SUBPROG.
 ```
 
-```text
+```text title="Output"
 FROM MAIN
 ```
 <!-- /hand:example -->

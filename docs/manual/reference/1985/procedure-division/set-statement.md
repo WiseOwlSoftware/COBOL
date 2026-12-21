@@ -25,7 +25,7 @@ in place of a MOVE of the condition-name's value.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
                           ╭ index-name-2 ╮
     ╭ index-name-1 ╮      │              │
 <u>SET</u> ┤              ├ … <u>TO</u> ┤ identifier-2 ├
@@ -35,7 +35,7 @@ in place of a MOVE of the condition-name's value.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
                        ╭ <u>UP</u> <u>BY</u>   ╮ ╭ identifier-3 ╮
 <u>SET</u> { index-name-3 } … ┤         ├ ┤              ├
                        ╰ <u>DOWN</u> <u>BY</u> ╯ ╰ integer-2    ╯
@@ -43,15 +43,15 @@ in place of a MOVE of the condition-name's value.
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
     ╭                          ╭ <u>ON</u>  ╮ ╮
 <u>SET</u> ┤ { mnemonic-name-1 } … <u>TO</u> ┤     ├ ├ …
     ╰                          ╰ <u>OFF</u> ╯ ╯
 </pre>
 
-║<u>Format 4</u>:║
+<u>Format 4</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ║ <u>SET</u> { condition-name-1 } … <u>TO</u> <u>TRUE</u> ║
 </pre>
 
@@ -197,7 +197,7 @@ condition reports each status ([§1985:VI.6.23.4 GR6](../../../../standard/1985/
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 B
 D
 4

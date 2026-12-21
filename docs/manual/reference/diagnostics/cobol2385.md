@@ -97,7 +97,7 @@ convention:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 INNER
 ```
 <!-- /hand:example -->

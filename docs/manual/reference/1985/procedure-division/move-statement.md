@@ -24,15 +24,15 @@ written one MOVE statement for each pair.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
      ╭ identifier-1 ╮
 <u>MOVE</u> ┤              ├ <u>TO</u> { identifier-2 } …
      ╰ literal-1    ╯
 </pre>
 
-║<u>Format 2</u>:║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔      ╭ <u>CORRESPONDING</u> ╮                              ╗
 ║ <u>MOVE</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 ║
 ╚      ╰ <u>CORR</u>          ╯                              ╝
@@ -222,7 +222,7 @@ is aligned at its leftmost character and truncated on the right
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 $ 1,234.50
 ABCDE
 ```
@@ -265,7 +265,7 @@ leaves CODE-X and the FILLER alone
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2 -2-
   7/SMITH
 ```

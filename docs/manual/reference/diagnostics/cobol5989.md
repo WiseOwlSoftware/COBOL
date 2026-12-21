@@ -125,7 +125,7 @@ so `Z` compares less than `A`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 Z COMES FIRST
 ```
 <!-- /hand:example -->

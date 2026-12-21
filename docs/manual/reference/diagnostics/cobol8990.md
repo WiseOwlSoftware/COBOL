@@ -171,7 +171,7 @@ The corrected program qualifies SUPER. The method of `AMPHIBIAN` invokes the DES
        END CLASS AMPHIBIAN.
 ```
 
-```text
+```text title="Output"
 DRIVES ON ROADS
 FLOATS ON WATER
 ```

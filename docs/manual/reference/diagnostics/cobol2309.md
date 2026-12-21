@@ -67,7 +67,7 @@ The corrected program removes them:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

@@ -84,7 +84,7 @@ The corrected program names the currency string in each call:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
   12.50
    7.25
 ```

@@ -20,7 +20,7 @@ group of sales, so the value appears once at the top of each run.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>GROUP</u> INDICATE
 </pre>
 <!-- /hand:syntax -->
@@ -179,7 +179,7 @@ advances the page, and the first detail after the page advance prints `S` again
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|SALES
 02|N 10
 03|  20

@@ -69,7 +69,7 @@ The corrected program writes the numeric literal 0. The item holds zero, edited 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [  0.00]
 ```
 <!-- /hand:example -->

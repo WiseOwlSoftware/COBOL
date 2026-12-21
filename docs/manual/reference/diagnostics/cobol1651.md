@@ -72,7 +72,7 @@ The corrected program declares a receiving item of the length it needs:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADA LOVELACE
 ```
 <!-- /hand:example -->

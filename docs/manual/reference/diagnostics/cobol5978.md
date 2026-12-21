@@ -87,7 +87,7 @@ item aligns the six characters at the right of its ten positions:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 [    BOSTON]
 ```
 <!-- /hand:example -->

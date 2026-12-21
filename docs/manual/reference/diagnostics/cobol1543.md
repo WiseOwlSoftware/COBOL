@@ -75,7 +75,7 @@ LOWER-CASE, which the paragraph does not name, keeps the word:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WISE OWL
 wise owl
 ```

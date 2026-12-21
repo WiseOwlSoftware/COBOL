@@ -123,7 +123,7 @@ The corrected program invokes the same method with an INVOKE statement, which re
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 SAVINGS
 ```
 <!-- /hand:example -->

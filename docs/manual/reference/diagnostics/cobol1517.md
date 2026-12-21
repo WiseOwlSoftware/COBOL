@@ -69,7 +69,7 @@ the two formats show as a calendar date and as a year and day of the year:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1601-01-01
 1601001
 ```

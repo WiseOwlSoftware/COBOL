@@ -117,7 +117,7 @@ The corrected program sums `AMOUNT`, the working-storage item the detail line pr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

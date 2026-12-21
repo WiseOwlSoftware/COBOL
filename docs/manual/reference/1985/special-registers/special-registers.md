@@ -118,7 +118,7 @@ REPORT-A ends at line 5 and REPORT-B at line 2. Both qualifier words, OF and IN,
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT-A LINE  5
 REPORT-B LINE  2
 ```

@@ -89,7 +89,7 @@ The corrected program passes a binary item:
        END PROGRAM BYVALOK.
 ```
 
-```text
+```text title="Output"
 0100
 ```
 <!-- /hand:example -->

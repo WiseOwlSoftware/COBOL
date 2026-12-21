@@ -72,7 +72,7 @@ The corrected program writes the range low value first. A score of 75 lies in th
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASS
 ```
 <!-- /hand:example -->

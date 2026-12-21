@@ -69,7 +69,7 @@ The corrected program lists each character once. Every `A` becomes `X` and every
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 XYCXYC
 ```
 <!-- /hand:example -->

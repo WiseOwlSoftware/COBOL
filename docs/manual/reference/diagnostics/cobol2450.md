@@ -81,7 +81,7 @@ and the program compiles as if it read:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 <!-- /hand:example -->

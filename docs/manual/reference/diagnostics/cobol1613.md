@@ -93,7 +93,7 @@ The corrected program deletes each file with its own statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOTH FILES DELETED
 ```
 <!-- /hand:example -->

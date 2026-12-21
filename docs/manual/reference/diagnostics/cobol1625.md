@@ -87,7 +87,7 @@ the value with its leading zeros suppressed:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 -  5
 ```

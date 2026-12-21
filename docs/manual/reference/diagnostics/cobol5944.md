@@ -89,7 +89,7 @@ held it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WROTE FIRST NOTE
 ```
 <!-- /hand:example -->

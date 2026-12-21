@@ -75,7 +75,7 @@ hexadecimal digits of its code in the alphanumeric character set (ISO/IEC 646: 4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 4142
 ```
 <!-- /hand:example -->

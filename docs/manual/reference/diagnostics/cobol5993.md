@@ -97,7 +97,7 @@ The corrected program drops the phrase. It writes one record and reads it back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOLTS
 ```
 <!-- /hand:example -->
