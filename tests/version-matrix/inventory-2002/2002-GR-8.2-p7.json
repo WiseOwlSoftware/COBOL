@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p7",
+ "rule-digest": "46af8129f76a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromSystemDefault",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p7-2",
+ "notes": "§2002:8.2 p7: SET ... TO SYSTEM-DEFAULT makes the system default locale current; COBOL cannot set it (8.2 p9 NOTE). The case takes the collation order under SYSTEM-DEFAULT, sets the user default and the current locale to es-ES, returns to SYSTEM-DEFAULT and finds the same order. What the system default is stays implementor-defined; only its independence of the user default is shown."
+}
