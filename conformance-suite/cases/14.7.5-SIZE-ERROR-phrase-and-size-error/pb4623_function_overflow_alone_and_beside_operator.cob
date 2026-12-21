@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4623_function_overflow_alone_and_beside_operator
-      *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
+      *> rules: [GR-14.7.5-5, GR-14.7.5-L2.1, GR-14.7.5-L3.3]
       *> accept: [2002]
       *> source-format: fixed
       *>---

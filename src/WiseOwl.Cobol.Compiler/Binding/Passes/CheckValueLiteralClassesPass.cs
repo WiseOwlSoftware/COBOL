@@ -70,7 +70,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
             if (lit is LiteralClass.National && subject.SizePositions is { } natLimit
                 && CobolLiteral.Decode(raw).Length > natLimit)
                 binder.Edition.Error(DiagnosticCatalog.ValueNationalLiteralRule, $"{where}: the VALUE national literal "
-                    + $"exceeds the numeric-edited item's {natLimit} national positions (ISO §2023:13.18.63.3 SR5)");
+                    + $"exceeds the numeric-edited item's {natLimit} national positions ({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")})");
             return;
         }
         binder.Edition.Error(DiagnosticCatalog.ValueLiteralClassNumericEdited, $"{where}: the VALUE literal {raw} is of class "

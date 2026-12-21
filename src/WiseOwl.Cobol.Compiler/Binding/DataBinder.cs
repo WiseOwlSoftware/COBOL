@@ -199,11 +199,31 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <see cref="BindResolve"/>, so every clause of this unit's own data division that names a data item (FILE
     /// STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) finds the container's GLOBAL item.
     /// Inheriting after the whole <c>Bind</c> would tell a programmer that a name the container declares GLOBAL "is not
-    /// defined" (the data-item twin of the report case).</summary>
+    /// defined" (the data-item twin of the report case). ⛔ ONE EARLIER CALLER: a constant entry, which binds DURING the section
+    /// walk because a PICTURE or OCCURS clause reads its value, may measure a container's GLOBAL item (§2023:8.4.6.2.1 p2: "A global
+    /// name may be referenced ... in any source elements that are directly or indirectly contained within that source element";
+    /// §2023:13.10.4 GR6), and asks for the inheritance AHEAD (<see cref="InheritContainerGlobalDataAhead"/>) once its operand names
+    /// no entry this element declares, written or still to come (kb/Work PB7498). The containers' items are then in the table
+    /// before this unit's later entries; the §2023:8.4.6.2.1 GR3 hide is by declaring depth at reference time
+    /// (<see cref="DataNames.NearestDeclaring{T}"/>), so the order changes no reference's verdict. Inherited once.</summary>
     private void InheritContainerGlobalData()
     {
+        if (_containerGlobalDataInherited) return;
+        _containerGlobalDataInherited = true;
         foreach (var (root, depth) in State.Inherited.DataRoots)
             InheritGlobalSubtree(root, depth);
+    }
+
+    private bool _containerGlobalDataInherited;
+
+    /// <summary>The containers' GLOBAL data made visible now, ahead of the end of the declaration half
+    /// (<see cref="InheritContainerGlobalData"/>), for a constant entry's operand that names no entry of this element. True when
+    /// this call made new names visible, so the caller's lookup is worth asking again.</summary>
+    internal bool InheritContainerGlobalDataAhead()
+    {
+        if (_containerGlobalDataInherited || State.Inherited.DataRoots.Count == 0) return false;
+        InheritContainerGlobalData();
+        return true;
     }
 
     /// <summary>Make one container GLOBAL root's whole subtree visible here, <paramref name="depth"/> containment
@@ -560,7 +580,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
                             + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
-                            + $"exists for it in the external repository ({searched}) — ISO §2023:12.3.8.3 SR9");
+                            + $"exists for it in the external repository ({searched}) — {Edition.Edition.CiteRule("§2023:12.3.8.3 SR9", "§2023:12.3.8.3 SR9", y2002: "§2002:12.2.7.2 SR9", y2014: "§2014:12.3.7.2 SR9")}");
                         Edition.NoteEntryRefusalReported(re);
                     }
             }
@@ -2259,7 +2279,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         void Report(string lo, string? hi) => Edition.Error(DiagnosticCatalog.FalseValueNotDistinct,
             $"{where}: the FALSE-phrase literal {raw} is {(hi is null ? $"equal to the VALUE literal {lo}"
                 : $"within the VALUE range {lo} THRU {hi}")}, so it is a value for which the condition-name is "
-            + "TRUE — literal-4 shall name a FALSE value (ISO §2023:13.18.63.3 SR27)");
+            + $"TRUE — literal-4 shall name a FALSE value ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR27", "§2023:13.18.63.3 SR27", y2002: "§2002:13.16.61.2 SR19", y2014: "§2014:13.18.63.2 SR22")})");
     }
 
     /// <summary>⛔ THE ONE "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE OPERAND, over its conditional variable
@@ -3007,7 +3027,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{entryWhere}: USAGE POINTER TO {restrictedTypeName} declares a "
                     + "RESTRICTED data-pointer, and the TYPEDEF clause shall be specified for the subject of such an "
-                    + "entry (ISO §2023:13.18.60.3 SR18) — declare the restricted pointer as a type declaration and "
+                    + $"entry ({Edition.Edition.CiteRule("§2023:13.18.60.3 SR18", "§2023:13.18.60.3 SR18", y2002: "§2002:13.16.58.2 SR17", y2014: "§2014:13.18.60.2 SR18")}) — declare the restricted pointer as a type declaration and "
                     + "reference it with a TYPE clause");
                 restrictedTypeName = null;
             }
@@ -3015,7 +3035,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{entryWhere}: USAGE PROGRAM-POINTER TO "
                     + $"{restrictedPrototypeName} declares a RESTRICTED program-pointer, and the TYPEDEF clause "
-                    + "shall be specified for the subject of such an entry (ISO §2023:13.18.60.3 SR19) — declare the "
+                    + $"shall be specified for the subject of such an entry ({Edition.Edition.CiteRule("§2023:13.18.60.3 SR19", "§2023:13.18.60.3 SR19", y2002: "§2002:13.16.58.2 SR18", y2014: "§2014:13.18.60.2 SR19")}) — declare the "
                     + "restricted pointer as a type declaration and reference it with a TYPE clause");
                 restrictedPrototypeName = null;
             }
@@ -3100,7 +3120,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (usageText is not null)
                 Edition.Error(DiagnosticCatalog.GroupUsageRule, $"{entryWhere}: a USAGE clause shall not be explicitly "
                     + $"specified for the subject of a GROUP-USAGE {(groupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL")} "
-                    + "entry — the usage is implied by the GROUP-USAGE clause (ISO §2023:13.18.29.3 "
+                    + $"entry — the usage is implied by the GROUP-USAGE clause ({Edition.Edition.CiteRule("§2023:13.18.29.3", "§2023:13.18.29.3", y2002: "§2002:13.16.27.2", y2014: "§2014:13.18.29.2")} "
                     + $"{(groupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
             else if (pic is not null)
                 Edition.Error(DiagnosticCatalog.GroupUsageRule, $"{entryWhere}: the GROUP-USAGE clause may be specified "
@@ -3280,7 +3300,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (redefinesTargetName is not null)
             {
                 Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{entryWhere}: BASED and REDEFINES may not be specified "
-                    + "together (ISO §2023:13.16.3 SR3)");
+                    + $"together ({Edition.Edition.CiteRule("§2023:13.16.3 SR3", "§2023:13.16.3 SR3", y2002: "§2002:13.14.2 SR3", y2014: "§2014:13.16.2 SR3")})");
                 isBased = false;
             }
             // BASED × EXTERNAL (§2023:13.16.3 SR5) is the clause-placement table's NotWith row, screened above with
@@ -4037,8 +4057,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (Symbols.Constants.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
         Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the subscript '{word}' is not an integer "
-            + "constant-name — subscript-1 and subscript-2 shall be integer numeric literals (ISO §2023:13.18.63.3 SR19), and "
-            + "only an integer constant-name stands for one (§2023:13.10.3 SR2)");
+            + $"constant-name — subscript-1 and subscript-2 shall be integer numeric literals ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR19", "§2023:13.18.63.3 SR19", y2002: "§2002:13.16.61.2 SR15", y2014: "§2014:13.18.63.2 SR16")}), and "
+            + $"only an integer constant-name stands for one ({Edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})");
         return null;
     }
 
@@ -4053,17 +4073,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal static (DiagnosticDescriptor Rule, string Text) Sr8PicturelessVerdict(EditionInfo edition, Usage usage) => usage switch
     {
         Usage.ObjectReference => (DiagnosticCatalog.PictureWithObjectReferenceUsage,
-            "PICTURE may not be specified with USAGE OBJECT REFERENCE (ISO §2023:13.16.3 SR8 — an "
+            $"PICTURE may not be specified with USAGE OBJECT REFERENCE ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")} — an "
             + "object-reference item is picture-less)"),
         _ when UsageFamilies.IsFixedWidthBinary(usage) => (DiagnosticCatalog.PictureWithFixedWidthBinaryUsage,
             "PICTURE may not be specified with a fixed-width binary usage "
-            + "(BINARY-CHAR/-SHORT/-LONG/-DOUBLE) — the item is picture-less (ISO §2023:13.16.3 SR8)"),
+            + $"(BINARY-CHAR/-SHORT/-LONG/-DOUBLE) — the item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
         Usage.ProgramPointer or Usage.FunctionPointer => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE PROGRAM-POINTER or FUNCTION-POINTER — the item "
-            + "is picture-less (ISO §2023:13.16.3 SR8)"),
+            + $"is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
         Usage.Pointer => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE POINTER — a data-pointer item is picture-less "
-            + "(ISO §2023:13.16.3 SR8)"),
+            + $"({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
         Usage.Index => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and "
             + "its content is an occurrence number rather than a pictured value ("
@@ -4083,7 +4103,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             or Usage.FloatDecimal16 or Usage.FloatDecimal34 => (DiagnosticCatalog.PictureWithFloatingPointUsage,
             "PICTURE may not be specified with a floating-point usage "
             + "(COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*) — a "
-            + "floating-point item is picture-less (ISO §2023:13.16.3 SR8; §2023:13.18.60.2)"),
+            + $"floating-point item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")}; {edition.Cite("§2023:13.18.60.2", "§2023:13.18.60.2", y2002: "§2002:13.16.58.1", y2014: "§2014:13.18.60.1")})"),
         _ => throw new ArgumentOutOfRangeException(nameof(usage), usage,
             "Sr8PicturelessVerdict was asked about a usage with no verdict of its own — guard the call with "
             + "UsageFamilies.IsPictureless and give the new picture-less usage an arm"),

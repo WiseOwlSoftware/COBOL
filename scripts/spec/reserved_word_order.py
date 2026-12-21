@@ -192,6 +192,14 @@ def _gap_findings(column: Column) -> list[str]:
     return findings
 
 
+def verified(edition: int) -> str:
+    """What a clean `check` of `edition` has verified, built from the edition's row so the success line claims no check
+    the row did not enable: every adjacent pair always, the letter groups only where the row says `gaps`."""
+    if LISTS[edition].gaps:
+        return "every adjacent pair, and the letter groups"
+    return "every adjacent pair (the letter groups are not checked: this transcription does not keep the printed columns' blanks)"
+
+
 def check(text: str, edition: int) -> list[str]:
     """The findings against `edition`'s reserved-word list in `text`; an edition with no row has one finding, which
     says its list has not been swept."""
@@ -284,6 +292,9 @@ def self_test() -> int:
                  "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-NOT-A-NUMBER", "FLOAT-NOT-A-NUMBER-",
                  "`&nbsp;&nbsp;QUIET`", "FLOAT-NOT-A-NUMBER-", "`&nbsp;&nbsp;SIGNALING`", "FLOAT-SHORT", "ZEROS",
                  "`+`", "`>>`"]
+    expect("a clean check claims the letter groups only for a row that checks them (kb/Work PB5137)",
+           "letter groups" in verified(1985) and "not checked" not in verified(1985)
+           and "are not checked" in verified(2023))
     expect("a 2023 list passes: its two kept pairs, a word wrapped after its hyphen joined, no letter gaps read",
            check(text_2023(*kept_2023), 2023) == [])
     expect("the 2023 reader joins a wrapped word and reads nothing past the anchor of 8.10",

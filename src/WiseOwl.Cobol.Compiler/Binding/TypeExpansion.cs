@@ -500,8 +500,13 @@ internal sealed class TypeExpansion(DataBinder data)
         var written = data.State.Clauses.SameAsWritten(item);
         item.SameAs = null;
         // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
-        // was reported there; one fault, one verdict.
-        if (data.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return false;
+        // was reported there, before this expansion counted errors; one fault, one verdict: the subject copies nothing and binds as
+        // the recovery item every other refused composition leaves (kb/Work PB7617: it drew a second, unrelated COBOL0881).
+        if (data.State.Clauses.RefusedClauseOperands.Contains(operand.Name))
+        {
+            AbandonComposition(item);
+            return false;
+        }
         string targetName = operand.Name;
         string subject = item.DisplayNameOrMember;
 

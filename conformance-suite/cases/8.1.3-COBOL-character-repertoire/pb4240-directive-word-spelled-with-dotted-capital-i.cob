@@ -8,9 +8,8 @@
       *> matched on the basic letters alone (8.1.3.2 3) a); the Annex C
       *> fold of 4) governs user-defined words only, owner decision
       *> 2026-10-31). >>İF, written with U+0130, heads no directive,
-      *> so the line is not the IF directive. It fails when the
-      *> directive word is read by the fold, which makes >>İF and
-      *> >>END-İF the IF directive and compiles the program.
+      *> so the line is not the IF directive: a directive word is
+      *> compared on basic letters.
        >>DEFINE X 1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240I.

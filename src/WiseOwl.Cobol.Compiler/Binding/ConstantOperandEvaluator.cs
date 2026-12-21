@@ -57,8 +57,8 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         if (owner.CompilationVariables.DefinitionAt(word, entryStart) is not { Value: { } value })
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: FROM '{word}' — compilation-variable-name-1 "
-                + "shall be a compilation-variable-name for which the defined condition is currently true (ISO §2023:13.10.3 "
-                + "SR8): no >>DEFINE of it precedes the entry, or the last one specified OFF (ISO §2023:7.3.11.4 GR2) or "
+                + $"shall be a compilation-variable-name for which the defined condition is currently true ({owner.Edition.Edition.CiteRule("§2023:13.10.3", "§2023:13.10.3", y2002: "§2002:13.9.2", y2014: "§2014:13.10.2")} "
+                + $"SR8): no >>DEFINE of it precedes the entry, or the last one specified OFF ({owner.Edition.Edition.CiteRule("§2023:7.3.11.4 GR2", "§2023:7.3.11.4 GR2", y2002: "§2002:7.2.9.3 GR2", y2014: "§2014:7.3.9.3 GR2")}) or "
                 + "obtained no PARAMETER value (GR4)");
             return null;
         }
@@ -106,7 +106,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         if (nn.figurativeConstant() is not null)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: literal-1 shall not be a figurative "
-                + $"constant (ISO §2023:13.10.3 SR6; '{WrittenSource.Of(nn)}')");
+                + $"constant ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR6", "§2023:13.10.3 SR6", y2002: "§2002:13.9.2 SR6", y2014: "§2014:13.10.2 SR6")}; '{WrittenSource.Of(nn)}')");
             return null;
         }
         // The predefined NULL is an identifier, not literal-1, and §2023:13.10.3 SR7 makes every operand of

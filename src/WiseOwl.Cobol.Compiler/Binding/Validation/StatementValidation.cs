@@ -2672,9 +2672,11 @@ internal sealed class StatementValidation(DataBinder data)
             : lc is CobolClass.MessageTag || rc is CobolClass.MessageTag ? "a message-tag" : "a data-pointer";
         if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         {
-            data.Edition.Error(code, $"{band} relation admits only [NOT] EQUAL / '=' / '<>' — ISO §2023:8.8.4.2.2 "
-                + "Format 3 (message-tag-object-or-pointer-reference) prints no ordering operator, and no "
-                + "ordering is defined for a reference or an address");
+            data.Edition.Error(code, $"{band} relation admits only [NOT] EQUAL / '=' / '<>' — "
+                + data.Edition.Edition.CiteRule("§2023:8.8.4.2.2 Format 3", "§2023:8.8.4.2.2 Format 3", y2002: "§2002:8.8.4.1.1.1 Format 3", y2014: "§2014:8.8.4.1.1.1 Format 3")
+                + data.Edition.Edition.Choose(" (message-tag-object-or-pointer-reference)", " (message-tag-object-or-pointer-reference)",
+                    y2002: " (pointer-or-object-reference)", y2014: " (pointer-or-object-reference)")
+                + " prints no ordering operator, and no ordering is defined for a reference or an address");
             return;   // ONE diagnostic per written relation: the operand rule below is about the same pair
         }
         // §2023:8.8.4.2.3 SR5's two halves, asked of the pair. An operand whose class is not statically decidable
@@ -2688,9 +2690,11 @@ internal sealed class StatementValidation(DataBinder data)
         if (!IsFormat3(lc) || !IsFormat3(rc))
         {
             if (Decided(left, lc) && Decided(right, rc))
-                data.Edition.Error(code, $"both operands of {band} relation shall be of class message-tag, "
-                    + "object or pointer — a data item of one of those classes, or the predefined NULL "
-                    + "(ISO §2023:8.8.4.2.3 SR5; §2023:8.4.3.10.3 SR1)");
+                data.Edition.Error(code, $"both operands of {band} relation shall be of class "
+                    + data.Edition.Edition.Choose("message-tag, object or pointer", "message-tag, object or pointer", y2002: "pointer or object", y2014: "pointer or object")
+                    + " — a data item of one of those classes, or the predefined NULL "
+                    + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")}; "
+                    + data.Edition.Edition.CiteByChain("§2023:8.4.3.10.3 SR1", y2002: "§2002:8.4.2.10.2 SR1", y2014: "§2014:8.4.2.10.2 SR1") + ")");
             return;
         }
         // "… and shall be of the same category" — the three pointer CATEGORIES are ONE class (Table 2) but SR5
@@ -2701,8 +2705,10 @@ internal sealed class StatementValidation(DataBinder data)
         if (lc != rc || (IntrinsicResultType.OperandCategory(left) is { } lcat
                          && IntrinsicResultType.OperandCategory(right) is { } rcat && lcat != rcat))
             data.Edition.Error(code, $"the two operands of {band} relation are not of the same category "
-                + "(ISO §2023:8.8.4.2.3 SR5 — \"Identifier-3 and identifier-4 shall reference data items of class "
-                + "message-tag, object, or pointer, and shall be of the same category\"; §2023:8.8.4.2.1 item 11 "
+                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")} — \"Identifier-3 and identifier-4 shall reference data items of class "
+                + data.Edition.Edition.Choose("message-tag, object, or pointer, and shall be of the same category", "message-tag, object, or pointer, and shall be of the same category",
+                    y2002: "pointer or object, and both shall be of the same category", y2014: "pointer or object, and both shall be of the same category")
+                + $"\"; {data.Edition.Edition.Cite("§2023:8.8.4.2.1 GR11", "§2023:8.8.4.2.1 GR11", y2002: "§2002:8.8.4.1.1 SR10", y2014: "§2014:8.8.4.1.1 item 10")} "
                 + "defines the pointer comparison only \"where each operand is of the same category\")");
     }
 

@@ -67,7 +67,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         {
             // SR19 first sentence's "shall reference a data-pointer" — identifier-6 as a plain pointer item.
             if (PtrResolvePointer(sref, "identifier-6, the sending operand of SET Format 7 "
-                                        + "(ISO §2023:14.9.39.2; §2023:14.9.39.3 SR17)", receiving: false) is not { } src)
+                                        + $"({Set7Citations(withFormat: false)})", receiving: false) is not { } src)
                 return BoundRejected.Reported(ctx.Edition);
             source = src;
             senderRef = sref;
@@ -85,7 +85,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                     $"'{written}': identifier-6, the sending operand of SET Format 7, shall be of category "
                     + "data-pointer — the predefined address NULL, a USAGE POINTER data item, a function-identifier or "
                     + "inline method invocation of category data-pointer, or ADDRESS OF an identifier "
-                    + "(ISO §2023:14.9.39.2 Format 7; §2023:14.9.39.3 SR17)");
+                    + $"({Set7Citations(withFormat: true)})");
             }
             source = temp;
         }
@@ -137,7 +137,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // for every Format-7 sender that is a plain pointer or NULL, and those reach this screen,
             // because the receiving LIST may mix the two spellings).
             if (PtrResolvePointer(dref, "identifier-5, a receiving operand of SET Format 7 "
-                                      + "(ISO §2023:14.9.39.2; §2023:14.9.39.3 SR17)", receiving: true) is not { } tp) return BoundRejected.Reported(ctx.Edition);
+                                      + $"({Set7Citations(withFormat: false)})", receiving: true) is not { } tp) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR19's first sentence over identifier-5 ("If identifier-5 references a restricted
             // data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
             // restricted to the same type") and SR20's converse, which the ADDRESS OF sender supplies through
@@ -186,7 +186,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             && !StrongTypeModel.SameRestriction(StrongTypeModel.TypedItemType(based), senderRestriction))
         {
             host.PointerStore.RejectRestriction($"'{senderText}'",
-                $"the sender{(addressSender ? " (ADDRESS OF a strongly-typed group — §2023:8.4.3.11.4 GR2)" : "")} is a "
+                $"the sender{(addressSender ? $" (ADDRESS OF a strongly-typed group — {ctx.Edition.Edition.CiteByChain("§2023:8.4.3.11.4 GR2", y2002: "§2002:8.4.2.11.3 GR2", y2014: "§2014:8.4.2.11.3 GR2")})" : "")} is a "
                 + $"data-pointer restricted to type '{senderRestriction}', and the receiving based "
                 + $"item '{based.DisplayName}' is "
                 + (StrongTypeModel.TypedItemType(based).IsRestricted
@@ -451,9 +451,21 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         if (host.Expr.IndexFieldOf(dref) is null) return false;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"SET '{WrittenSource.Of(dref)}': an index-name cannot be a receiving operand of a data-pointer SET — "
-            + "identifier-9 shall be of category data-pointer (ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23). An "
-            + "index-name operand belongs to Format 2, whose receiving operand is index-name-3");
+            + "identifier-9 shall be of category data-pointer ("
+            + ctx.Edition.Edition.Choose("ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23", "ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23",
+                y2002: "ISO §2002:14.8.35.1 Format 9, §2002:14.8.35.2 SR22", y2014: "ISO §2014:14.9.35.1 Format 10, §2014:14.9.35.2 SR23")
+            + "). An index-name operand belongs to Format 2, whose receiving operand is index-name-3");
         return true;
+    }
+
+    /// <summary>SET Format 7's general format and its SR17 as the edition in force numbers them, for the operand
+    /// messages above: §2023:14.9.39.2 / §2023:14.9.39.3 SR17 are §2002:14.8.35.1 / §2002:14.8.35.2 SR17 and §2014:14.9.35.1 /
+    /// §2014:14.9.35.2 SR17 (<paramref name="withFormat"/> names the format as the general format prints it).</summary>
+    private string Set7Citations(bool withFormat)
+    {
+        string f = withFormat ? " Format 7" : "";
+        return ctx.Edition.Edition.Choose($"ISO §2023:14.9.39.2{f}; §2023:14.9.39.3 SR17", $"ISO §2023:14.9.39.2{f}; §2023:14.9.39.3 SR17",
+            y2002: $"ISO §2002:14.8.35.1{f}; §2002:14.8.35.2 SR17", y2014: $"ISO §2014:14.9.35.1{f}; §2014:14.9.35.2 SR17");
     }
 
     /// <summary>Resolve a reference that must be a USAGE POINTER item (the 0869 pointer band). A RECEIVING operand

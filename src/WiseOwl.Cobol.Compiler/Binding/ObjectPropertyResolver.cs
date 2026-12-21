@@ -274,7 +274,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
             data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                 $"the object-property reference '{name}' OF '{objWritten}' requires a PROPERTY specifier in the "
-                + "REPOSITORY paragraph (ISO §2023:8.4.3.9.3 SR1; §2023:12.3.8)");
+                + $"REPOSITORY paragraph ({data.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR1", "§2023:8.4.3.9.3 SR1", y2002: "§2002:8.4.2.9.2 SR1", y2014: "§2014:8.4.2.9.2 SR1")}; {data.Edition.Edition.Cite("§2023:12.3.8", "§2023:12.3.8", y2002: "§2002:12.2.7", y2014: "§2014:12.3.7")})");
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
