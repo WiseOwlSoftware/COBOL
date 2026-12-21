@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.23-p1",
+ "rule-digest": "9e2e03dc7b53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p1",
+ "notes": "§2002:15.23 p1: EXCEPTION-FILE returns the I-O status value and file-name of the file connector associated with the last exception status. The case (accept 2002, PASSES at --std 2002) reads an empty file with no AT END (EC-I-O-AT-END, status 10) and in the USE procedure prints (1:2) = 10 and (3:6) = MYFILE, then DONE; a function returning blanks, the wrong status or a different name changes the output. Code: File() builds LastIoStatus + SelectNameOf(file) from the last-exception register."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1-p2",
+ "rule-digest": "64c0795bf1fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#SetBinder",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p2; conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object",
+ "notes": "§2002:14.5.12.1 p2 (cite OK). Case p2 (TURN EC-SIZE ON; ADD overflow; EXCEPTION-STATUS not spaces; SET LAST EXCEPTION TO OFF; spaces) passes at 2002: the last status is set by a raised level-3 condition and SET clears it; a compiler tracking nothing would print NONE BEFORE SET. oo_ec_raise_object (accept [2002], passes) shows the status reading EXCEPTION-OBJECT after RAISE of an object. The EXCEPTION-FILE, -LOCATION and -STATEMENT information is those functions' rows. Code: ExceptionEngine Set, SetObject, Clear agree."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.39.1",
+ "rule-digest": "89e2292d1bf6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFamily",
+ "test-ref": "conformance:cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1-legal; conformance:cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1",
+ "notes": "§2002:15.39.1 FUNCTION LENGTH ( argument-1 ). The -legal case accepts the one-argument form (5/7/3) and passes at 2002. The refusal case 2002-FMT-15_39_1 (sidecar refuse-at [2002], COBOL1504) is refused at 2002 for the two-operand form (compile-only run: COBOL1504). Observation, not a conformance defect: the COBOL1504 text says 'argument-1 [PHYSICAL] (ISO §2002:15.39.1)', naming a phrase 2002 lacks."
+}

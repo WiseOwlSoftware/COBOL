@@ -322,7 +322,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
                     + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
                     + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
-            else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(subject)) is { } test)
+            else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ViewPlace(subject, ClassViewOf(subject)))) is { } test)
                 ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
         }
         foreach (var condition in clauses.Invalid)
@@ -558,11 +558,30 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
-    /// written for (§2002:13.16.11.2 SR1) and so the classes this stage checks: the class lattice's own question, but a strongly-typed group's
-    /// class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name", §2023:8.5.2.1), where the
-    /// lattice answers alphanumeric for a function argument alone.</summary>
+    /// written for (§2002:13.16.11.2 SR1, §2014:13.18.11.2 SR1, §2023:13.18.11.3 SR1) and so the classes this stage checks: the class lattice's
+    /// answer read through its Table 2 class column (<see cref="IntrinsicArgumentRules.TableTwoClass"/>), so a numeric-edited item is of class
+    /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
+    /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
+    /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
+        && IntrinsicArgumentRules.ClassOfPlace(p) is { } cls
+        && IntrinsicArgumentRules.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+
+    /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
+    /// identifier-1, of class alphabetic, alphanumeric or national and not numeric-edited. A numeric-edited item is of class alphanumeric or
+    /// national (<see cref="IsCharacterClass"/>), but the class condition refuses ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, class-name-1
+    /// and BOOLEAN over category numeric-edited (§2002:8.8.4.1.3.2 SR4 and SR5, §2014:8.8.4.1.3.2 SR4 and SR5, §2023:8.8.4.4.3 SR4 and SR5),
+    /// while the CLASS clause checks "each character of the value of the data item" (§2002:13.16.11.3 GR3), so such an item is checked on its
+    /// characters, as NUMERIC already reads them for every category but numeric (§2002:8.8.4.1.3.3 GR2a2).</summary>
+    private static bool IsReadAsItself(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
         && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+
+    /// <summary>The view a CLASS test reads of an item of usage display or national (<see cref="IsReadAsItself"/>).</summary>
+    private static ClassView ClassViewOf(Place p) => IsReadAsItself(p) ? ClassView.Item : ClassView.Characters;
+
+    /// <summary>The place a CLASS test reads at <paramref name="at"/> through <paramref name="view"/>: the item, or a reference-modified view of its
+    /// whole storage, which is of class and category alphanumeric, or national when the usage is national (§2002:8.4.2.3.3 GR6).</summary>
+    private static Place ViewPlace(Place at, ClassView view) => view is ClassView.Characters ? new RefModPlace(at, new PositionConstant(1), null) : at;
 
     /// <summary>The class test the CLASS clause's operand names (§2002:13.16.11.3 GR3: each character is checked "as described in 8.8.4.1.3,
     /// Class condition"), over <paramref name="subject"/>: the class condition's own binder, so its operand rules (§2023:8.8.4.4.3) and the
@@ -1200,7 +1219,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         // Stage three's test (§2002:14.8.46.3 GR6c), over the default value where GR1's circumstance holds and stage three reads it.
         BoundCondition? contentValid = content.On(place);
-        if (contentReadsDefault && held is not null && contentValid is not null && DefaultApplies(place, item, format, none: false) is { } established)
+        if (contentReadsDefault && held is not null && contentValid is not null && DefaultApplies(place, item, format, none: false, operand) is { } established)
             contentValid = new BoundLogical(LogicalOperator.Or,
                 [new BoundLogical(LogicalOperator.And, [established, content.On(held)!]), new BoundLogical(LogicalOperator.And, [new BoundNot(established), contentValid])]);
 
@@ -1216,7 +1235,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        element = new ValidateElement(place, format, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid, relation);
+        element = new ValidateElement(place, format, DefaultApplies(place, item, format, none, operand), fromActual, fromDefault, contentValid, relation);
         return true;
     }
 
@@ -1367,7 +1386,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         bool fromClause = declared?.Default is { } d && !IsNone(d);
         var format = item.IsElementary ? FormatTest(read, item) : null;
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
-        if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
+        if (DefaultApplies(read, item, format, none: false, operand) is not { } established) return ReferenceRead.Content;
         BoundCondition? inOperand = null;
         if (operandItem.SubscriptArity > 0)
         {
@@ -1507,7 +1526,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var tests = new List<ClassCheck>();
         foreach (var test in classes)
             if (GroupClassCheck(test, place) is { } check) tests.Add(check);
-        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(new ClassCheck(own, ClassView.Item));
+        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(new ClassCheck(own, ClassViewOf(place)));
         var entries = new List<(Condition88 Values, BoundCondition? When)>();
         var activations = new List<BoundStatement>();
         foreach (var entry in declared?.ContentEntries ?? [])
@@ -1521,14 +1540,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:
     /// "General rules 2 and 3 are applied to each of its subordinate elementary items"; GR3 checks "each character of the value of the data item"
-    /// as the class condition does). An item of class alphabetic, alphanumeric or national is tested as it is. An item of another class whose usage
-    /// is display or national (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
+    /// as the class condition does). An item <see cref="IsReadAsItself"/> admits is tested as it is. Any other item whose usage is display or national
+    /// (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
     /// class condition admits it only for NUMERIC over a numeric item (§2023:8.8.4.4.3 SR3, SR8), whose test then reads the item itself
     /// (§2023:8.8.4.4.4 GR3n.1.b and c.), and every other test does not apply to it (D-VALIDATE-CLASS-NON-CHARACTER). Null when the test
     /// does not apply.</summary>
     private static ClassCheck? GroupClassCheck(BoundCondition test, Place place)
     {
-        if (IsCharacterClass(place)) return new ClassCheck(test, ClassView.Item);
+        if (IsReadAsItself(place)) return new ClassCheck(test, ClassView.Item);
         if (ItemCategory.IsDisplayOrNationalUsage(place.Item)) return new ClassCheck(test, ClassView.Characters);
         return test is BoundClassCondition { ClassKind: ClassConditionModel.Numeric } && ItemCategory.IsElementaryNumericReference(place)
             ? new ClassCheck(test, ClassView.Item) : null;
@@ -1620,7 +1639,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             if (IsEmpty) return null;
             var all = new List<BoundCondition>(Classes.Select(c =>
-                ClassTestOn(c.Test, c.View is ClassView.Characters ? new RefModPlace(at, new PositionConstant(1), null) : at)));
+                ClassTestOn(c.Test, ViewPlace(at, c.View))));
             if (Entries.Count > 0)
             {
                 var members = new List<BoundCondition>();
@@ -1659,25 +1678,24 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>§2002:13.16.16.3 GR1's circumstance, the test stage two reads per occurrence (the operand's content does not change between the two
-    /// stages, GR9): a) an elementary item that is invalid on format, or of usage display or national and all spaces; b) an alphanumeric or
+    /// stages, GR9): a) an elementary item that is invalid on format, or "of usage display or national and contains all spaces" whatever its
+    /// category (an all-spaces <c>PIC ZZZ</c> is valid on format, §2002:13.16.38.4 GR15b, and still takes its default); b) an alphanumeric or
     /// strongly-typed group whose subordinate elementary items are all of usage display, all spaces and none invalid on format; c) a national group
-    /// whose subordinate elementary items all contain spaces. A space is valid on format for an alphanumeric or alphabetic item and invalid for a
-    /// numeric or boolean one, so b) holds exactly for a group of alphanumeric and alphabetic display items that contains all spaces. With DEFAULT
-    /// NONE (<paramref name="none"/>) the circumstance is GR4's own: "if the data item contains all spaces or the data item is elementary and is
-    /// found to be invalid on format, any DESTINATION clause specified for the data item is ignored", so a group that contains all spaces whatever its
-    /// subordinates. Null when the circumstance cannot arise.</summary>
-    private static BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none)
+    /// whose subordinate elementary items all contain spaces. With DEFAULT NONE (<paramref name="none"/>) the circumstance is GR4's own: "if the
+    /// data item contains all spaces or the data item is elementary and is found to be invalid on format, any DESTINATION clause specified for the
+    /// data item is ignored", so a group that contains all spaces whatever its subordinates. Null when the circumstance cannot arise.</summary>
+    private BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none, Operand operand)
     {
         BoundCondition AllSpaces() => new BoundRelational(new BoundFieldOperand(place), RelationalOperator.Equal, new BoundFigurative('S'));
         if (item.IsGroup)
         {
             if (item.GroupUsage is GroupUsage.Bit) return null;
             if (none || item.GroupUsage is GroupUsage.National) return AllSpaces();   // GR4; c)
-            return Elementaries(item).All(e => e.Pic is { Usage: Usage.Display, Category: PicCategory.Alphanumeric }) ? AllSpaces() : null;   // b)
+            if (!SpacesValidOnFormat(place, item, operand, out var editedValid)) return null;   // b)
+            return editedValid.Count == 0 ? AllSpaces() : new BoundLogical(LogicalOperator.And, [AllSpaces(), .. editedValid]);
         }
         BoundCondition? invalid = format is null ? null : new BoundNot(format);
-        BoundCondition? spaces = item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National, Usage: Usage.Display or Usage.National }
-            ? AllSpaces() : null;   // a), for the categories a space is valid in; a numeric or boolean all-spaces item is invalid on format
+        BoundCondition? spaces = item.Pic is { Usage: Usage.Display or Usage.National } ? AllSpaces() : null;   // a)
         return (invalid, spaces) switch
         {
             (null, null) => null,
@@ -1685,6 +1703,34 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             (null, { } sp) => sp,
             ({ } i, { } sp) => new BoundLogical(LogicalOperator.Or, [i, sp]),
         };
+    }
+
+    /// <summary>GR1 b)'s condition on the subordinates of the group at <paramref name="group"/> once the group holds all spaces: every subordinate
+    /// elementary item is of usage display, and none is invalid on format with the spaces it then holds. A space is valid on format for an
+    /// alphanumeric or alphabetic item and invalid for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
+    /// valid exactly when its PICTURE admits it, which its own format test decides at run time, asked of its first occurrence (every occurrence
+    /// holds the same spaces), each such test in <paramref name="edited"/>. False when b) cannot hold.</summary>
+    private bool SpacesValidOnFormat(Place group, DataItem item, Operand operand, out List<BoundCondition> edited)
+    {
+        edited = [];
+        foreach (var e in Elementaries(item))
+        {
+            if (e.Pic is not { Usage: Usage.Display } pic) return false;
+            if (!ItemCategory.IsEditedCategory(pic))
+            {
+                if (pic.Category is PicCategory.Alphanumeric) continue;
+                return false;
+            }
+            if (PlaceCursor.OccurrencePositions(group) is not { } positions
+                || ctx.Refs.Places.PlaceForItem(e, [.. positions, .. Enumerable.Repeat<Position>(new PositionConstant(1), e.SubscriptArity - positions.Count)]) is not { } at)
+            {
+                Unbuilt(operand.Written, $"whether the group '{item.DisplayName}' takes its default depends on the edited item '{e.DisplayName}', which this "
+                    + "stage cannot address");
+                return false;
+            }
+            edited.Add(FormatTest(at, e)!);
+        }
+        return true;
     }
 
     private static IEnumerable<DataItem> Elementaries(DataItem group) =>

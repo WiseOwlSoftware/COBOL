@@ -1994,8 +1994,11 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>The bound <see cref="BoundIntrinsicCall.Locale"/> as the runtime's <c>localeTag</c> argument: the named
-    /// locale's L1-normalized tag literal, or <c>null</c> for the current-locale form.</summary>
-    private static EmitExpr LocaleTagArg(BoundIntrinsicCall ic) => N.SOrNull(ic.Locale.Tag);
+    /// locale's L1-normalized tag literal, the category's tag of the locale the statement held before the arguments were evaluated
+    /// (<see cref="BoundIntrinsicCall.HeldLocale"/>), or <c>null</c> for the current-locale form.</summary>
+    private EmitExpr LocaleTagArg(BoundIntrinsicCall ic) => ic.HeldLocale is { } held
+        ? LocaleB(ic.Sig.Name is "LOCALE-COMPARE" ? LocaleBody.HeldCollate : LocaleBody.HeldTime, ctx.RequiredTree("a held locale").Places.Read(held))
+        : N.SOrNull(ic.Locale.Tag);
 
     /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): the seconds argument through the ONE <see cref="SecondsArg"/> pair
     /// (fraction-preserving — the nanosecond note of Annex D.31.4.5), the locale tag, the LEAP-SECOND flag.</summary>

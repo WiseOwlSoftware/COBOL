@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.5.12.1-p7",
+ "rule-digest": "ab0728aebbab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitRaise",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-SR-14_5_12_1-p7-legal-2",
+ "notes": "§2002:14.5.12.1 p7 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (names accepted; trailing underscore and a non-EC-USER- prefix refused, COBOL2773/COBOL0711; no TURN raises nothing and warns COBOL3803; a TURN-enabled raise runs the declarative and execution continues = non-fatal). Cases pass at --std 2002: 2002-SR-14_5_12_1-p7-legal (TURN, EC-USER-MY_ERR, handler then AFTER RAISE: legal form + non-fatal) and 2002-SR-14_5_12_1-p7 (EC-USER-BAD- refused, sidecar refuse-at 2002; but by the §2002:8.3.1.1 COBOL-word rule, COBOL2773, not by this suffix rule). Unwitnessed: 'checking is not enabled unless the TURN directive is used' (draft noturn + turn control), trailing underscore and wrong prefix (refusal drafts p7-us-trailing, p7-prefix; conforming control p7-ok). 'raised only by RAISE/EXIT/GOBACK RAISING' has no observable negative. Refuter: The drafts are right by p7. Re-ran at 2002: p7-noturn MATCHes (RAISE without TURN raises nothing); p7-us-trailing is refused COBOL0711+COBOL2773; p7-prefix is refused COBOL0711."
+}

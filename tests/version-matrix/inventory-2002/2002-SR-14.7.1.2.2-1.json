@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.2-1",
+ "rule-digest": "dc15d0c51a67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-1-2",
+ "notes": "§2002:14.7.1.2.2 SR1 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading; the positive side is witnessed (2002-SR-14_7_1_2_2-1 and pb1112_active_class_invocation, both accept 2002, pass with SELF and ACTIVE-CLASS arguments). No suite case isolates the 'a SET statement shall be valid' clause for the SELF/ACTIVE-CLASS arm (pb1112-active-class-content-invocation fails both arms). Draft: method invoked with SELF, ACTIVE-CLASS formal, BY CONTENT argument a class-described C reference (a SET into an ACTIVE-CLASS receiver takes only ACTIVE-CLASS, SELF or NULL, §2002:14.8.35.2 SR14): refused COBOL0828 at 2002; the control with an ACTIVE-CLASS argument prints SAME. Minor: the refusal text cites §2023:14.8.2.3.3 for the invocation alternative. Refuter: The draft refusal (SELF-invoked, a C-described argument BY CONTENT into an ACTIVE-CLASS formal; SET into an ACTIVE-CLASS receiver from a class-typed sender is invalid) gives COBOL0828 at 2002; the control MATCHes. Refused at 2002 as COBOL0828 at line 29; the control runs clean."
+}

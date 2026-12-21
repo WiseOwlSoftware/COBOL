@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.6",
+ "rule-digest": "2719a2797f9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#BooleanOfInteger",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_6",
+ "notes": "§2002:15.5 Table 22 row 6 + §2002:15.11.3 RV1 (bit configuration of argument-1, zero-filled or truncated on the left to argument-2 positions). Case passes: (5,4)=0101, (200,8)=11001000; a non-binary or wrong-length result differs."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7-p2",
+ "rule-digest": "7db319b978fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#CallArgumentViolation",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p2; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check",
+ "notes": "§2002:14.7 p2 with §2002:14.8.4.3 GR3d (a dynamic CALL: a violation of 14.7 sets EC-PROGRAM-ARG-MISMATCH if checking is enabled in both elements, and the program is not called). 2002-GR-14_7-p2 run at --std 2002 MATCH: an X(2) argument against a 9(4) formal with the TURN directive prints MISMATCH and the argument stays AB (the callee's MOVE 9999 never ran); without the run-time check it would print CONFORM and 99. pb165 (accept 2002) MATCH shows the per-pair decisions. The EC-OO-UNIVERSAL arm of NOTE 2 is a note and is not witnessed here."
+}

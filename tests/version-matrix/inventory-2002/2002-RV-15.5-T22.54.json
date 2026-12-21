@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.54",
+ "rule-digest": "3ea8a4a50b41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#OrdMinDec",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_54",
+ "notes": "§2002:15.5 Table 22 row 54 + §2002:15.59.3 RV1 (position of the least argument). Case passes: ORD-MIN(5 3 8)=2, ORD-MIN(\"C\" \"B\" \"A\")=3. My probe: national (N\"AbCe\" N\"AbCd\")=2, index items (3,2)=2."
+}

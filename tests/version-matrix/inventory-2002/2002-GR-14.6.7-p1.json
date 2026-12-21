@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.7-p1",
+ "rule-digest": "f2d8130fed32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-p1; conformance:cases/13.18.63-VALUE/pb502_value_range_in_alphabet; conformance:cases/14.7.8-THROUGH/pb401_range_invalid_by_class",
+ "notes": "§2002:14.6.7 p1 (cite.py OK): the THROUGH rules apply to the VALUE clause and the EVALUATE statement. A scope sentence whose obligation the GR1/GR2 rows carry, but the scope is observable: case 2002-GR-14_6_7-p1 passes at 2002 with 88 VALUE 1 THROUGH 9 (5 in, 10 out) and EVALUATE N WHEN 10 THROUGH 20 (E2); pb502 shows the GR2 collating rules reach the VALUE clause and pb401 the EVALUATE statement. Both clauses lower through the same MembershipRenderer."
+}

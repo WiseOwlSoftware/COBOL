@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.30",
+ "rule-digest": "b43a7eb43eca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_30-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 30. Witness case: Citing case T14_30 specifies the INVALID KEY phrase and has no TURN/USE, so no EC-I-O-INVALID-KEY USE can run (§2002:9.1.12); it passes without reaching the row. Draft: TURN EC-I-O-INVALID-KEY and declarative; a READ with the INVALID KEY phrase runs only the phrase, a READ of an absent relative record without the phrase runs the declarative (EC-I-O-INVALID-KEY, status 23) and continues (NF). Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

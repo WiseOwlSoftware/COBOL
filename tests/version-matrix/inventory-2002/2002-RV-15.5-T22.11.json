@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.11",
+ "rule-digest": "2aa15b00f86f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_11-2",
+ "notes": "§2002:15.16.2 RV1. Witness case: CONFORMS by reading (CobolDate.cs#CurrentDate/Format21: 21 chars yyyyMMddHHmmssff, sign, hh, mm; 15.16.2 RV1 checked). Cited case 2002-RV-15_5-T22_11 passes but only checks year digits numeric and MOVED, so a function returning 0000 digits would pass. Draft checks length 21, date between two ACCEPT FROM DATE YYYYMMDD reads, month/hour/minute ranges, sign in + - 0, offset digits. Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

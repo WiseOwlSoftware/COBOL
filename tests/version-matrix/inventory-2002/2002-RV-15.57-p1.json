@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.57-p1",
+ "rule-digest": "aed4eb2dd520",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Ord",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb3_ord_collating_tail; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_57-p1",
+ "notes": "§2002:15.57 p1: ORD returns the ordinal position of argument-1 in the program collating sequence, lowest position 1. pb3_ord_collating_tail (accept 2002, passes at --std 2002 with its .out) names PROGRAM COLLATING SEQUENCE AL = ALPHABET \"A\" ALSO \"B\" and shows ORD(\"A\")=1 and ORD(\"B\")=1 (same ordinal; native order would give 2) and ORD(\"C\")=67: the program sequence, not the native code, decides, and the lowest is 1. 2002-RV-15_57-p1 (STANDARD-1: 66, 33) passes too but alone would pass if the sequence were ignored on an ASCII host. Ord(string, CobolCollation) returns collation.Weight+1; Ord(string) is the identity-sequence arm. My reversed-alphabet draft (ALPHABET REV IS \"CBA\": 1,2,3) also passes: E:/Temp/claude/s/863822338700/scratchpad/inv2002r3/waves/w4/drafts/w4s07/2002-RV-15.57-p1.cob"
+}

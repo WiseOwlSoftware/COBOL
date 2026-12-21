@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.1-p1",
+ "rule-digest": "d5b15a841b60",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p1-2",
+ "notes": "§2002:14.7.2.1 p1 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ReturningConformance.PairViolation, AlphanumericGroup branch: both IsAlphanumericGroupPartner and equal Positions). The placed 2002-SR-14_7_2_1-p1 passes at 2002 (EXPECT MATCH) but is a dynamic CALL \"SUBPROG\" with no conformance check, so it would pass with the rule ignored. Drafts run at 2002 as predicted: length-refuse (6-position group returned into a 5-position group, prototype CALL: COBOL1736 'not two alphanumeric items of the same length', cites §2002:14.7.2.1), numeric-refuse (same 6 positions into PIC 9(6): COBOL1736), control (6-position group into a differently subdivided 6-position group and into PIC X(6): accepted, ABCD12 twice). Refuter: length-refuse (6 into 5) and numeric-refuse (group into PIC 9(6), not alphanumeric) each give COBOL1736; the control MATCHes. Both are right by the text. Refused at 2002 as COBOL1736 at line 22; the control runs clean."
+}

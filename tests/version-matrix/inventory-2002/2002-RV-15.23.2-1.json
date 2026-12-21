@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.23.2-1",
+ "rule-digest": "4ac95ec6d50e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-RV-15_23_2-1-2",
+ "notes": "§2002:15.23.2 RV1 (EXCEPTION-FILE): after READ at end on My-File the value is '10My-File' (length 9, the SELECT spelling); after a later non-I-O exception (EC-SIZE-TRUNCATION from ADD 1 TO a PIC 9 holding 9, handled by a USE declarative that resumes) it is '00' of length 2. The existing cases do not fix the whole length or the stale-register arm."
+}

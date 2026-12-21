@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.62",
+ "rule-digest": "e5957d72c0a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_62",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 62 (Fatal) with §2002:14.8.5.3 GR5 (raised in the runtime element containing CANCEL when checking is enabled in both) and §2002:14.5.12.1.2 GR2 (declarative runs, then abnormal termination). Case runs at 2002 and matches: CANCEL of active MAINP from SUBP runs the EC-PROGRAM-CANCEL-ACTIVE declarative and NOT-RAISED is never displayed; a compiler ignoring the rule would print NOT-RAISED. Code Cancel raises EC-PROGRAM-CANCEL-ACTIVE (fatal in catalog)."
+}

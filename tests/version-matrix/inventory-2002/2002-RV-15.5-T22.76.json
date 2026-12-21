@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.76",
+ "rule-digest": "2c469780085f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_76-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_76",
+ "notes": "§2002:15.5 Table 22 row 76 + §2002:15.81.3 RV2 (checked). T22_76-legal passes at 2002: (4,50,1995)=2004, (60)=1960, (45)=2045, (46)=1946, which I re-derived from the RV2 equivalent expression (maximum year 2045: MOD(2045,100)=45 >= arg1 gives arg1+2000, else arg1+1900); a wrong window fails. Int1 type: the T22_76 refusal case (sidecar refuse-at 2002, COBOL1627) refuses an alphanumeric argument-1 (§2002:15.81.2 AR1 checked). Code: CobolDate.YearToYyyy."
+}

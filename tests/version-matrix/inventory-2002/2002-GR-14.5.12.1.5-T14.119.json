@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.119",
+ "rule-digest": "d8d26a054c31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_119-2",
+ "notes": "§2002:14.8.46.3 GR6 e; Table 14 row 119 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (level-2 EC-VALIDATE in the catalog, stage five raise). Case T14_119 only names EC-VALIDATE in a USE and never raises. Draft: >>TURN EC-VALIDATE with a VALUE ... IS VALID content error; the level-2 USE runs once (HANDLED) and AFTER prints; passes at 2002. Refuter: Draft MATCH at 2002 (HANDLED / AFTER). §2002:14.8.46.3 GR6 stage five: 'an EC-VALIDATE exception condition is set to exist' when any indicator is not valid; level-2 >>TURN EC-VALIDATE enables it and the level-2 USE runs. Existing case never raises: right."
+}

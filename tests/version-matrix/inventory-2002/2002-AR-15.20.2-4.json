@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.20.2-4",
+ "rule-digest": "8717e05debe1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-4-2",
+ "notes": "§2002:15.20.2 AR4 with §2002:15.2 p3: argument-3 shall be greater than 1600 and less than 10000. 1601 and 9999 are accepted (1710004, 8910004) and 1600 and 10000 raise EC-ARGUMENT-FUNCTION. The existing case uses only 1601 and 9999."
+}

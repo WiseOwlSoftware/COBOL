@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.34",
+ "rule-digest": "1b43e532caf5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordLocked",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_34-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 34. Witness case: Citing case T14_34 does a single-connector READ giving 00; status 5x is never reached. Draft: LOCK MODE AUTOMATIC, F1 reads a record (locks), F2 (same ASSIGN literal) READ -> 51 (§2002:9.1.12.7), TURN EC-I-O-RECORD-OPERATION declarative runs (EXCEPTION-STATUS EC-I-O-RECORD-OPERATION) and execution continues (NF). Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

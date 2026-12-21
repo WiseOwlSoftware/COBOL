@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.18",
+ "rule-digest": "d700d0e1c5fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_18-2",
+ "notes": "§2002:14.8.17.3 GR5 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and by the draft; the citing case T14_18 does not reach the rule (GOBACK executes in SUBP, not within the range of MIDP's GLOBAL declarative, and the declarative prints only), so it passes regardless. Draft (SUB18's GLOBAL declarative D1 PERFORMs D2 containing GOBACK, since §2002:14.8.17.2 SR1 bars GOBACK directly in it; a USE EC-FLOW-GLOBAL-GOBACK declarative prints CAUGHT GLOBAL-GOBACK) passes at 2002: START, IN GLOBAL DECL, LEAVING, CAUGHT GLOBAL-GOBACK, exit 1. Refuter: Draft MATCH at 2002 (... CAUGHT GLOBAL-GOBACK, exit 1); §2002:14.8.17.3 GR5 (cite checked). Probe p18main.cob: the same in an uncalled main program also raises EC-FLOW-GLOBAL-GOBACK, consistent with GR5, which (unlike EXIT PROGRAM GR5) has no 'no exception' carve-out for GR2's STOP behavior."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.1-3",
+ "rule-digest": "2a34c85c6cbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ImplicitUsageOf",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-3-2",
+ "notes": "§2002:15.1 GR3. Witness case: CONFORMS by reading (IntrinsicSig.CategoryOf maps type National to category national, ImplicitUsageOf to usage national). The citing case 2002-GR-15_1-3 passes but would pass if NATIONAL-OF returned an alphanumeric item: LENGTH is 3 either way and an alphanumeric = N\"ABC\" comparison is true. Draft nests FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF(\"ABC\")) -> ABC: DISPLAY-OF argument-1 must be of class national (15.21.2 AR1), so it compiles only if the function result is class national. Control (probe nat2.cob): DISPLAY-OF(FUNCTION UPPER-CASE(\"abc\")) is refused COBOL1546 at 2002. Draft run at 2002: MATCH. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

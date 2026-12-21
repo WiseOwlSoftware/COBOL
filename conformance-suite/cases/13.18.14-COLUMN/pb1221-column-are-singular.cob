@@ -9,7 +9,7 @@
       *> specified." (cite.py: OK 13.18.14.3 4)). COLUMN ARE 5 writes
       *> ARE after the SINGULAR spelling, so the clause is not COBOL;
       *> the parser refuses it (COBOL0001), as it refuses COLUMNS IS
-      *> (SR5) and COLS NUMBER (the printed spelling brace). The
+      *> (SR5) and COLS NUMBER IS (SR5: COLS is specified). The
       *> positive twin is
       *> conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes.
        IDENTIFICATION DIVISION.

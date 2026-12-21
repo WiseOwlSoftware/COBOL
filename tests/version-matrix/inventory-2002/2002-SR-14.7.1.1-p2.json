@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.1-p2",
+ "rule-digest": "e4c82635dd7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#StrongTypeViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
+ "test-ref": "conformance:cases/14.8.2.2-Group-items/pb427-strong-group-argument-not-same-type; conformance:cases/14.7.1@2002-Parameters/2002-SR-14_7_1_1-p2",
+ "notes": "§2002:14.7.1.1 p2: a strongly-typed group needs a partner of the same type. pb427-strong-group-argument-not-same-type (sidecar refuse-at 2002) is refused COBOL1688 at --std 2002 ('a strongly-typed group item conforms only to a strongly-typed group item of its type'): a plain group argument to a TYPEDEF STRONG formal; a compiler ignoring the rule would accept it. 2002-SR-14_7_1_1-p2 (accept 2002, passes) is the same-type control, BY CONTENT. StrongTypeViolation is asked for BY REFERENCE (ReferenceGroupViolation) and BY CONTENT (ByContentViolation) alike, as the text has no mode qualifier."
+}

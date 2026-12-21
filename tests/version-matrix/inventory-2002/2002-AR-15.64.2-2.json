@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.64.2-2",
+ "rule-digest": "f30f3288787a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemZeroDivisor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemScaled",
+ "test-ref": "conformance:cases/15.64@2002-REM-FUNCTION/2002-AR-15_64_2-2",
+ "notes": "§2002:15.64.2 AR2 'The value of argument-2 shall not be zero.' with §2002:15.2 (incorrect argument sets EC-ARGUMENT-FUNCTION; raised only when checking is enabled, here >>TURN EC-ARGUMENT-FUNCTION CHECKING ON). Case passes at 2002 with D=0: the declarative runs and prints EXCEPTION (a compiler ignoring the rule would print NO EXCEPTION or fail). RemScaled/RemZeroDivisor is the single raise site."
+}

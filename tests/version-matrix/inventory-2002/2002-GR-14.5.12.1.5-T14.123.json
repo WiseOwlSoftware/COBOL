@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.123",
+ "rule-digest": "44db43faa7f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#RelationEc",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_123-2",
+ "notes": "§2002:13.16.29.3 GR3a; §2002:14.8.46.3 GR6 e; Table 14 row 123 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ValidateEmitter RelationEc). Case T14_123 only names the exception in >>TURN and never VALIDATEs. Draft: INVALID WHEN W-A > 5 with W-A 7; handler prints RELATION ERROR, then AFTER VALIDATE; passes at 2002. Refuter: Draft MATCH at 2002 (RELATION ERROR / AFTER VALIDATE). INVALID WHEN W-A > 5 with W-A 7 sets invalid on relation, stage five raises EC-VALIDATE-RELATION, NF. Existing case never VALIDATEs: right."
+}
