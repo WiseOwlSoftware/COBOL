@@ -1,0 +1,12 @@
+{
+ "id": "report-control-synonym-spellings-2002",
+ "description": "The CONTROL clause's crossed spellings CONTROL ARE and CONTROLS IS (kb/Work PB7608). ISO/IEC 1989:2002 13.16.15.2 SR1 (§2023:13.18.16.3 SR1): \"CONTROL and CONTROLS are synonyms\", and §2002:5.2.1 (§2023:5.3.2) lets synonymous words \"be written interchangeably\", so either word stands in either alternative of the {CONTROL IS | CONTROLS ARE} brace. §1985:XIII.3.7.2 prints the same brace and §1985:XIII.3.7.3 gives no synonym rule, so at COBOL-85 the brace is closed. Gated in ONE place, VersionConformancePass.ParseArm.VisitReportControlClause, once per written clause.",
+ "display": "the CONTROL ARE / CONTROLS IS spelling of the CONTROL clause (report description)",
+ "diagnosticCode": "COBOL0900",
+ "citation": "ISO §2023:13.18.16.3 SR1 with §2023:5.3.2; §1985:XIII.3.7.2 prints {CONTROL IS | CONTROLS ARE} with no synonym rule",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 synonym rule for CONTROL/CONTROLS (13.16.15.2 SR1; the 85 brace is closed)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMRCS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PRT ASSIGN TO \"VMRCS.TXT\".\nDATA DIVISION.\nFILE SECTION.\nFD PRT REPORT IS R1.\nWORKING-STORAGE SECTION.\n01 WK PIC 9 VALUE 1.\nREPORT SECTION.\nRD R1 CONTROLS IS WK PAGE LIMIT IS 10 LINES.\n01 DA TYPE DETAIL LINE PLUS 1.\n    02 COLUMN 1 PIC X(2) VALUE \"DE\".\nPROCEDURE DIVISION.\nMAIN.\n    OPEN OUTPUT PRT.\n    INITIATE R1.\n    GENERATE DA.\n    TERMINATE R1.\n    CLOSE PRT.\n    STOP RUN.\n"
+}

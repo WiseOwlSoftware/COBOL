@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.28",
+ "rule-digest": "00df773b83da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileSharingConflict",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_28-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 28. Witness case: Citing case T14_28 never opens a second connector, so status 61 never arises; it passes without reaching the row. Draft: F1 SHARING WITH NO OTHER open, F2 same ASSIGN literal OPEN INPUT -> status 61 (§2002:9.1.12.8 GR1) -> USE AFTER EXCEPTION CONDITION EC-I-O-FILE-SHARING runs (EXCEPTION-STATUS EC-I-O-FILE-SHARING), execution continues (NF). Passes at 2002. Premise: two SELECTs with one ASSIGN literal name one physical file is implementor-defined (this compiler maps them to one); the rule itself (6x -> EC-I-O-FILE-SHARING, NF) is not open. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

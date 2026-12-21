@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.1-p1",
+ "rule-digest": "4d32973ed285",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-p1-2",
+ "notes": "§2002:14.7.1.2.1 p1 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ByReferenceViolation: an object reference on either side requires both). The cited 2002-SR-14_7_1_2_1-p1 passes object to object, so a compiler ignoring the rule prints the same lines (audit WEAK). Draft: CALL AS NESTED BY REFERENCE of an object reference to a PIC X(8) formal, and of a PIC X(8) to an object-reference formal: two COBOL1688 errors at 2002. The control is the cited case. Refuter: The refuse draft (object reference vs PIC X(8) both ways, AS NESTED) gives two COBOL1688 errors at 2002, matching the rule's 'shall be an object reference'. Refused at 2002 as COBOL1688 at line 9; the control runs clean."
+}

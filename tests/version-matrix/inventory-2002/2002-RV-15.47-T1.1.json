@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.47-T1.1",
+ "rule-digest": "df9d289e3a05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_1-2",
+ "notes": "§2002:15.47 Table 1 row 1: MAX of alphabetic arguments is an alphanumeric function. DISPLAY-OF(MAX(alphabetic items)) is refused COBOL1546 at --std 2002 (a function not of class national), while the control MOVE runs. The cited case selects by collation only and passes whatever the type. Code: IntrinsicResultType.UniformArgumentType."
+}

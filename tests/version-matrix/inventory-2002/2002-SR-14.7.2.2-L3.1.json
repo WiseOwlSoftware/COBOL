@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-L3.1",
+ "rule-digest": "a9b2b7c4f1a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#SameElementaryClauses; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#SameLocaleIdentification",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_1-2",
+ "notes": "§2002:14.7.2.2 SRL3.1 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and probe (no defect), but no passing 2002 case reaches both bullets. The cited case 2002-SR-14_7_2_2-L3_1 uses plain CALL \"SUBP\": §2002:14.7 p1 checks conformance at compile time only for the program-prototype/NESTED CALL and INVOKE, so the pair is never compared and the case passes without the rule. The existing refusal w61b-pb1166-locale-identification-as-written (sidecar refuse-at includes 2002, COBOL0828) covers only bullet 2 (different external identification). Drafts, run at --std 2002 with CALL AS NESTED RETURNING: L3.1-size.cob (SIZE 20 vs 30) refused COBOL1736; L3.1-nameless.cob (locale-name vs none) refused COBOL1736; L3.1-samelit.cob (US and UU both IS \"en-US\") accepted, prints MATCHED; L3.1-control.cob accepted. Refuter: The draft is right by §2002:14.7.2.2 'Additionally' 1). CALL ... AS NESTED is 2002 Format 3 and SR22 applies 14.7 at compile time, so the drafts reach the rule; the cited plain-CALL case does not. Re-ran L3.1-samelit (MATCH, MATCHED) and L3.1-nameless (COBOL1736) at 2002. Refused at 2002 as COBOL1736 at line 11; the control runs clean."
+}

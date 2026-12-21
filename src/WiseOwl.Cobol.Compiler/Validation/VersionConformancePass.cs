@@ -1687,10 +1687,15 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>The operands of the CONTROL clause of a report description entry (ISO §2023:13.18.16): each
-        /// data-name-1 is a control name, asked by <see cref="GateCobol85ControlName"/>.</summary>
+        /// <summary>The CONTROL clause of a report description entry (ISO §2023:13.18.16). Its crossed spellings CONTROL ARE and
+        /// CONTROLS IS are COBOL-2002: §2023:13.18.16.3 SR1 ("CONTROL and CONTROLS are synonyms") with §2023:5.3.2 lets either word
+        /// stand in either alternative of the {CONTROL IS | CONTROLS ARE} brace, and §1985:XIII.3.7.2 prints the brace with no
+        /// synonym rule (kb/Work PB7608). Each data-name-1 is a control name, asked by <see cref="GateCobol85ControlName"/>.</summary>
         public override object? VisitReportControlClause(CobolParserCore.ReportControlClauseContext ctx)
         {
+            if ((ctx.CONTROL() is not null && ctx.ARE() is not null) || (ctx.CONTROLS() is not null && ctx.IS() is not null))
+                Check(Constructs.ReportControlSynonymSpellings2002,
+                    $"the {(ctx.CONTROL() is not null ? "CONTROL ARE" : "CONTROLS IS")} spelling of the CONTROL clause (report description)");
             foreach (var name in ctx.dataReference())
                 GateCobol85ControlName(name, "CONTROL clause operand (report description)", mayBeQualified: true);
             return base.VisitChildren(ctx);

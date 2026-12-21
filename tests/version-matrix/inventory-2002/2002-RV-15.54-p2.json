@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.54-p2",
+ "rule-digest": "adc3203557d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_54-p2",
+ "notes": "§2002:15.54 p2 (checked): type numeric; the NOTE is informative. Case passes at 2002: NUMVAL used in COMPUTE, added to 1 and multiplied (7*2=14); an alphanumeric-typed function would be refused or change the output."
+}

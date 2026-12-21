@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.53-p2",
+ "rule-digest": "8addd57813fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_53-p2",
+ "notes": "§2002:15.53 p2: NATIONAL-OF is type national. The case passes at 2002: DISPLAY-OF(NATIONAL-OF(\"ABC\")) prints ABC, accepted only because §2002:15.21.2 AR1 needs a class national argument-1 (an alphanumeric-typed NATIONAL-OF would be refused). Catalog row NATIONAL-OF is IntrinsicType.National."
+}

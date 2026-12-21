@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.1-p3",
+ "rule-digest": "86cd224d4429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p3-2",
+ "notes": "§2002:14.7.2.1 p3 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (the activation description's Positions of a variable-occurrence group is its maximum, and PairViolation compares them). The placed 2002-SR-14_7_2_1-p3 (EXPECT MATCH 2 / 5ABCDE) is a dynamic CALL with no conformance check, so it does not reach the rule. Drafts run at 2002: maxlen-refuse (returning group 1 + OCCURS 1 TO 4 DEPENDING ON, 5 positions at maximum, into PIC X(4), CALL AS NESTED: COBOL1736 'an alphanumeric group of 5 character positions ... not two alphanumeric items of the same length') with maxlen-control (a PIC X(5) receiver accepted, OK). The refusal cannot come from a current-length reading, so it witnesses 'the maximum length is used'. Refuter: maxlen-refuse (ODO group, 5 at maximum, into X(4)) gives COBOL1736; maxlen-control MATCHes. Only the maximum-length reading refuses it. Refused at 2002 as COBOL1736 at line 7; the control runs clean."
+}

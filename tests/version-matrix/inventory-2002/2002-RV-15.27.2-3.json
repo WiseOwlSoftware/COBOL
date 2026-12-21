@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.27.2-3",
+ "rule-digest": "ba7d93a206d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Table12StatementNames.cs#Table12StatementNames; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#EcFunctions",
+ "test-ref": "conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-RV-15_27_2-3",
+ "notes": "§2002:15.27.2 RV3 names Table 13 'Statement name' as the returned names. The case (TURN ... WITH LOCATION) raises EC-SIZE in DIVIDE and COMPUTE and compares FUNCTION EXCEPTION-STATEMENT to 'DIVIDE' and 'COMPUTE'; a wrong name prints STMT OTHER, so it reaches the rule. Passes at --std 2002. My probes (drafts/w3s10/p2.cob, p3.cob) with EC-BOUND-SUBSCRIPT in a USE declarative returned MOVE, IF, EVALUATE, DISPLAY, INITIALIZE, ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE, INSPECT, GO TO (two words), PERFORM, each the Table 13 name. The code derives the name from the parse rule (Table12StatementNames), not from the source tokens."
+}

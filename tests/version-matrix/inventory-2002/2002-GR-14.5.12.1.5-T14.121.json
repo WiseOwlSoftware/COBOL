@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.121",
+ "rule-digest": "142000bae5ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#FormatEc",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_121-2",
+ "notes": "§2002:14.8.46.3 GR6 a and e; Table 14 row 121 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ValidateEmitter FormatEc). Case T14_121 has no >>TURN and no USE, so its output is the same whether or not the condition is raised. Draft: >>TURN EC-VALIDATE-FORMAT, PIC 9(3) holding ABC; handler prints FORMAT ERROR, then AFTER VALIDATE; passes at 2002. Refuter: Draft MATCH at 2002 (FORMAT ERROR / AFTER VALIDATE / ABC). PIC 9(3) holding ABC is invalid on format (GR6 a), stage five sets EC-VALIDATE-FORMAT (GR6 e), NF fall-through. Existing case has no TURN/USE: does not reach."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.3-p1",
+ "rule-digest": "5586f82f1781",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#Select; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_3-p1-2",
+ "notes": "§2002:14.5.12.1.3 p1 (the adjudicator checked the cite; the refuter upheld the verdict). The placed case 2002-GR-14_5_12_1_3-p1 passes at 2002 but has no TURN and an ON OVERFLOW phrase; item 1 takes the phrase whether or not checking is enabled, so it shows only that an unchecked condition does not run the declarative. Code read agrees (unchecked: the statement's own rule; checked with no phrase: declarative runs, NOT ON phrase skipped, execution continues). Draft covers both halves: unchecked STRING overflow with a declarative present does not run it (1:ABC), then >>TURN EC-OVERFLOW-STRING CHECKING ON and the same overflow with only NOT ON OVERFLOW runs the declarative, skips the NOT phrase and continues (2:ABC). Draft passes at 2002 on the pinned build. Refuter: Draft MATCH at 2002 (1:ABC / DECLARATIVE / 2:ABC). Matches the 2002 text: unchecked -> STRING's own rules (no NOT-OVF); checked, no ON phrase -> item 2 declarative, NOT phrase skipped, execution continues. EC-OVERFLOW-STRING is NF in 2002 Table 14."
+}

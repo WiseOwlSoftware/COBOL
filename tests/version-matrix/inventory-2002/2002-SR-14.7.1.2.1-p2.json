@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.1-p2",
+ "rule-digest": "8fcb2eb7094e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#RestrictedPointerTypeViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-p2; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-p2-legal; conformance:cases/14.8.2-Formal-parameters-and-arguments/pb6342-call-by-reference-restricted-address-unrestricted-formal; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107-call-byref-pointer-two-types; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107_restricted_pointer_identity_and_signature",
+ "notes": "§2002:14.7.1.2.1 p2. At --std 2002: 2002-SR-14_7_1_2_1-p2 (refuse-at 2002) is refused COBOL1688 'not pointers of the same category' (PROGRAM-POINTER argument, POINTER formal); pb6342-call-by-reference-restricted-address-unrestricted-formal (refuse-at 2002) is refused COBOL1688 (one restricted, one not); pb4107-call-byref-pointer-two-types (refuse-at 2002) is refused COBOL1688 (both restricted, different type). The controls 2002-SR-14_7_1_2_1-p2-legal (by content, accept 2002) and pb4107_restricted_pointer_identity_and_signature (accept 2002, same restricted type by reference) pass with their .out. ByReferenceViolation tests class pointer on either side, then the category, then RestrictedPointerTypeViolation. The audit's WEAK on the passing case is met by the three refusals."
+}

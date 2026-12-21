@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.111",
+ "rule-digest": "64804aa4ed0f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_111-2",
+ "notes": "§2002:14.8.32.3 GR3; §2002:14.5.12.1.2 GR2 (the adjudicator checked the cite; the refuter upheld the verdict). the case passes at 2002 and discriminates the RAISE (third RETURN after at end runs the EC-SORT-MERGE-RETURN declarative), but its declarative ends in STOP RUN so the row's Fatal category (declarative completes, run unit then ends abnormally) is not witnessed. Draft without STOP RUN passes: prints only the declarative line, exit 1, nothing after. Code reads correct (ExceptionCatalog L3 Fatal). Refuter: Draft MATCH at 2002 (REC A, END1, EXC EC-SORT-MERGE-RETURN, exit 1). §2002 RETURN 14.8.32.3 GR3 read: a RETURN after the AT END imperative raises it; the RETURN rules do not route it to the AT END phrase, so 14.5.12.1.2 item 1 does not apply. Reading correct."
+}

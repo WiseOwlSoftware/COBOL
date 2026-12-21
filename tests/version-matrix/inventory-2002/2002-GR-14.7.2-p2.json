@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7.2-p2",
+ "rule-digest": "2d3ac649ffb0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1164_call_returning_set_rule; conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass",
+ "notes": "§2002:14.7.2 p2 makes the activated element's returning item the sending operand and the activating element's the receiving operand of the conformance test. The direction is observable through the SET rules of §2002:14.8.35.2 SR12a.2 (a class-name receiver admits a sender of its class or a subclass). pb1164_call_returning_set_rule (accept 2002, run at --std 2002, EXPECT MATCH) has the activated program return a subclass object into a superclass or universal receiver and is accepted. pb1164-call-returning-superclass-into-subclass (refuse-at 2002, COBOL1736, 'rule 1 - the conformance of a SET statement from the activated returning item') has a superclass-typed activated item returned into a subclass-typed receiver and is refused on its single violating line. A compiler with the direction reversed fails both. The code passes the activated item as sending and the activating item as receiving (CallReturningViolation(receiving, sending); ReturningConformanceViolation(activated, receiving)). The placed 2002-GR-14_7_2-p2 (42 flows LS-R to WS-R) passes, but a dynamic CALL does no conformance check, so it is not the witness."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.28-p2",
+ "rule-digest": "9604cfcb1d6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#EcFunctions",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_28-p2-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_28-p2",
+ "notes": "§2002:15.28 p2 'The type of the function is alphanumeric' and §2002:15.1 item 1 (class and category alphanumeric). Refusal case 2002-RV-15_28-p2 (COMPUTE WS-NUM = FUNCTION EXCEPTION-STATUS) is refused COBOL0844 at 2002 and its diagnostics sidecar has refuse-at [2002]; the -legal control moves the function to X(31) and compares it with SPACES and passes (MATCH). A compiler that typed the function numeric would accept the COMPUTE. Catalog types EXCEPTION-STATUS and EXCEPTION-STATEMENT Alphanumeric."
+}

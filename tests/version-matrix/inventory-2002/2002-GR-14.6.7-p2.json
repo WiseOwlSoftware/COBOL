@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.7-p2",
+ "rule-digest": "671562d02c18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#WhenPhraseBinder; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipRenderer",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-p2",
+ "notes": "§2002:14.6.7 p2 'A THROUGH phrase specifies a range of values, literal-1 through literal-2' with GR1 (a numeric range includes both ends). Case run at --std 2002 MATCH: EVALUATE WHEN 1 THROUGH 5 selects 3 and the end value 5 but not 6; an exclusive or shifted range would change the output. The EVALUATE binder and the membership lowering render the inclusive range, agreeing."
+}

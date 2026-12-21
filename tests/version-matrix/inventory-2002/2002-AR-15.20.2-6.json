@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.20.2-6",
+ "rule-digest": "2fd66bdf560a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "test-ref": "conformance:cases/15.23.3-Argument-rules/pb311_date_day_windowing_r6_bounds; conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-6",
+ "notes": "§2002:15.20.2 AR6: sum of argument-2 and argument-3 shall be less than 10000 and greater than 1699; an incorrect argument sets EC-ARGUMENT-FUNCTION (§2002:15.2 p3). pb311 (accept 2002, PASSES at --std 2002) runs DAY-TO-YYYYDDD with sums 1700 and 9999 (legal, 1685365 and 9985365) and 1699 and 10000 (CAUGHT, receiver UNTOUCHED), so ignoring or mis-bounding AR6 changes the output. The cited 2002-AR-15_20_2-6 passes but shows only the two legal boundary sums (it would pass if AR6 were ignored). Code: YearToYyyyAt raises ArgumentError when argument-2 + argument-3 is <= 1699 or >= 10000; DayToYyyydddAt delegates to it. The read's defect (32-digit arithmetic, dd6.cob) no longer reproduces on the pinned build: dd6 now terminates with EC-ARGUMENT-FUNCTION for sum 1699."
+}

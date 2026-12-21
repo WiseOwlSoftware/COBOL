@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.57",
+ "rule-digest": "d1e62524c2f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_57",
+ "notes": "§2002:15.62.2 AR3/AR5 and §2002:15.62.3 RV1-RV2 (Table 22 row 57, RANDOM). RANDOM(5) twice restarts the sequence (same value), the argument-less reference continues it (the second value equals the first continuation, differs from the seed value), and every value lies in [0,1). Float.cs#Random keeps one generator seeded by the argument."
+}

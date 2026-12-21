@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1-p1",
+ "rule-digest": "0a419a0ef0a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ArgumentCountConforms; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit",
+ "test-ref": "conformance:cases/14.7@2002-Conformance-for-parameters-and-returning-items/2002-SR-14_7_1-p1-2",
+ "notes": "§2002:14.7.1 p1 (the adjudicator checked the cite; the refuter upheld the verdict). Code agrees by reading (ParameterConformance.ArgumentCountConforms: count <= formals and every skipped formal OPTIONAL; ActivationConformance.Admit at run time). Witnessed at 2002: the OPTIONAL-omitted leg by 2002-SR-14_7_1-p1 (MATCH) and the excess-argument refusal by pb237-call-prototype-argument-count (refuse-at includes 2002; COBOL1684 observed). Not witnessed: that a SHORTFALL against non-OPTIONAL formals is refused (a compiler that treated every omitted trailing formal as optional passes both cases). Draft supplied: one argument against two non-OPTIONAL formals, CALL ... AS NESTED, refused at 2002 with COBOL1684 (control: 2002-SR-14_7_1-p1). Also pb133-arg-count is refused at 2002 (COBOL1684) but its sidecar says refuse-at ['2023'] only (widen refuse-at). Refuter: Refusal draft refused COBOL1684 at 2002 (rerun); compile time is right for format 3 by §2002:14.8.4.2 SR22. Refused at 2002 as COBOL1684 at line 7; the control runs clean."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.107",
+ "rule-digest": "568ee384fb71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_107",
+ "notes": "Row 107 EC-SORT-MERGE-ACTIVE Fatal; §2002:14.8.36.3 GR9 (SORT in the input procedure's range). Case: BEFORE, CAUGHT, then abnormal termination (AFTER absent, exit 1); the declarative runs only when the condition is raised, and AFTER's absence shows Fatal. §2002:14.5.12.1.2 GR2/GR4: fatal condition with checking on runs the applicable declarative then ends the run unit abnormally."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-L2.3",
+ "rule-digest": "37b79cbed312",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L2_3-2",
+ "notes": "§2002:14.7.2.2 SRL2.3 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ReturningConformance.PairViolation and ActivationClauses.SameElementaryClauses compare the PICTURE clause identity with its currency-string and DECIMAL-POINT IS COMMA facets). The placed case 2002-SR-14_7_2_2-L2_3 is a dynamic CALL (EXPECT MATCH at 2002) with no conformance check, so it passes with the rule ignored. Existing: w61b_pb1166_picture_identity's DPC leg (both elements DECIMAL-POINT IS COMMA, Z9,99) is a positive. The refusal case w61b-pb1166-invoke-currency-dpc (refuse-at 2002) has four violating lines in one program, and its GETC line mixes a currency and a DPC mismatch, so it would still be refused with this one exception removed; it isolates nothing. Refuter: comma-refuse (Z9,99 in a DPC method, Z9,99 receiver in a non-DPC program) gives COBOL0828 and is right by exception 3; comma-control MATCHes. Refused at 2002 as COBOL0828 at line 13; the control runs clean."
+}

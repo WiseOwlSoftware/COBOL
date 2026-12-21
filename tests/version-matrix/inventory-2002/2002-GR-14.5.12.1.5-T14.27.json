@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.27",
+ "rule-digest": "ebde8f8100b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEopOverflow; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_27-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 27. Witness case: Citing case T14_27 (no declarative, 3 WRITEs) passes at 2002 but would pass if EC-I-O-EOP-OVERFLOW were never raised; only 'continues' is shown. Draft enables the name, USE AFTER EXCEPTION CONDITION EC-I-O-EOP-OVERFLOW, 5 AFTER ADVANCING WRITEs on LINAGE 2, asserts the declarative ran with EXCEPTION-STATUS EC-I-O-EOP-OVERFLOW and execution continued (NF). Passes at 2002; does not assert which WRITE overflows. Text: §2002:14.8.47.3 GR23a, Table 14 row 27 NF. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.39",
+ "rule-digest": "f2d40b5993c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#LocaleIncompatibleError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_39-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 39. Witness case: CONFORMS by reading (catalog row EC-LOCALE-INCOMPATIBLE Fatal; ExceptionState.LocaleIncompatibleError). The cited T14_39 passes but never reaches a locale: it prints FLAG=N whatever the compiler does with the row. Draft raises the name with RAISE (14.8.28.3 GR1) under a USE declarative: BEFORE, DECLARATIVE, then abnormal end, AFTER never shown (passes at 2002). The real cause (which characters the locale does not define) is implementor/environment-defined (§2002:8.8.4.1.1.6.2 'does not define a collating sequence for all characters'), so RAISE is the portable witness. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

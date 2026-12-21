@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.47",
+ "rule-digest": "da601a28123c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ModScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_52-p2; conformance:cases/15.52@2002-MOD-FUNCTION/g2-mod-integer-arguments",
+ "notes": "§2002:15.5 Table 22 row 47 (Int1, Int2; type Int; Int1 modulo Int2) and §2002:15.52.3 RV1 (floored modulus: 11,5 gives 1; -11,5 gives 4; 11,-5 gives -4; -11,-5 gives -1). Both pass at 2002: M1..M8 incl. item and expression arguments, MOD(11 4)=3, MOD(-11 5)=4, and MOD used as a FACTORIAL argument and a reference-modification start (integer type)."
+}

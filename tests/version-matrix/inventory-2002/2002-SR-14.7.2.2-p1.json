@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-p1",
+ "rule-digest": "80cb9d49d22d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-p1-2",
+ "notes": "§2002:14.7.2.2 p1 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and probe, but the cited case has two object references (nothing the rule forbids is shown; plain CALL). Drafts at --std 2002 with CALL AS NESTED RETURNING: p1-obj-to-x.cob (sending object reference into PIC X(8)) and p1-x-to-obj.cob (PIC X(8) sending into an object reference) both refused COBOL1736 ('not both object references'); p1-control.cob (both object references) accepted, prints NULL. Refuter: The draft is right by §2002:14.7.2.2 p1. Re-ran p1-obj-to-x at 2002: COBOL1736. Refused at 2002 as COBOL1736 at line 7; the control runs clean."
+}
