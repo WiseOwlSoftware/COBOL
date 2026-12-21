@@ -130,7 +130,7 @@ Describing the formal parameter as a group of the same length makes the pair mat
        END CLASS SHOWER2.
 ```
 
-```text
+```text title="Output"
 SHOW:ABC
 ```
 <!-- /hand:example -->
