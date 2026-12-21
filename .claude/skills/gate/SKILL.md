@@ -30,7 +30,8 @@ clears the variables that would narrow a run), then the two checks CI's merge qu
 `python scripts/doc_audits.py --check` and `python scripts/spec/work.py check`. The last line says
 `=== BUILD-LOCAL: GREEN ===` or `=== BUILD-LOCAL: RED — <steps> ===`.
 
-For a narrow change, a targeted `dotnet test --no-build --filter ...` plus the two checks is enough before the push;
+A sub-branch agent runs a targeted `dotnet test --no-build --filter ...` plus the two checks and commits; the lead's one
+`build-local` on the chunk branch comes before the push;
 the merge group runs the whole population.
 
 Failure shapes: a stack trace is an emitter or runtime bug; `error CS####` is generated C#; a `COBOL####` diagnostic is
@@ -38,7 +39,15 @@ a front-end refusal; a timeout is a loop.
 
 ## Landing
 
-A change lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
+**One integration branch per conceptual chunk** (owner's rule): a suite edition, a defect class (every open
+wrong-answer and crash note), a docs set, a tooling change. Never mix chunks in one branch; never a branch or pull
+request per small fix. Before creating a branch, ask which open chunk branch the work belongs to; a defect a suite branch
+finds is fixed on that suite's chunk. Parallel agents commit on sub-branches in their own worktrees with targeted
+checks only (no `build-local`, no push, no pull request); the lead merges them into the chunk branch, runs
+`build-local` **once**, and lands the chunk as one pull request at a milestone. A small pull request of its own is only
+for a red main or nightly that blocks others.
+
+The chunk lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
 takes only pull requests through GitHub's merge queue (main's ruleset on GitHub); a direct push to main is refused
 by the server.
 
