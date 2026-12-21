@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -56,7 +57,9 @@ internal sealed class OdoResolvePass : IBindPass
                 + "it needs eight subscripts, and "
                 + binder.Edition.Edition.Cite(
                     "\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)",
-                    "\"as long as the number of subscripts required does not exceed seven\" (ISO §2023:13.18.38.3 SR10) — at most seven subscripts may be specified (§2023:8.4.2.3.3 SR3)")
+                    "\"as long as the number of subscripts required does not exceed seven\" (ISO §2023:13.18.38.3 SR10) — at most seven subscripts may be specified (§2023:8.4.2.3.3 SR3)",
+                    y2002: "\"as long as the number of subscripts required does not exceed seven\" (ISO §2002:13.16.36.2 SR9) — at most seven subscripts may be specified (§2002:8.4.1.2.2 SR3)",
+                    y2014: "\"as long as the number of subscripts required does not exceed seven\" (ISO §2014:13.18.38.2 SR10) — at most seven subscripts may be specified (§2014:8.4.1.2.2 SR3)")
                 + table.ViaReference);
         }
 
@@ -81,7 +84,9 @@ internal sealed class OdoResolvePass : IBindPass
             // SR16: 0 ≤ integer-1 < integer-2.
             if (spec.Min < 0 || spec.Min >= spec.Max)
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingBoundsInvalid, $"OCCURS {spec.Min} TO {spec.Max} on '{subject}': integer-1 shall "
-                    + $"be greater than or equal to zero and less than integer-2 ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR16")})");
+                    + $"be greater than or equal to zero and less than integer-2 ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR16",
+                        y2002: "§2002:13.16.36.2 SR15",
+                        y2014: "§2014:13.18.38.2 SR16")})");
 
             // data-name-1 resolution. A counter under a group the table is ALSO subordinate to is found first:
             // §2023:8.4.2.2.1 SR5 makes the groups superordinate to both the data-name and the subject IMPLICIT
@@ -193,7 +198,9 @@ internal sealed class OdoResolvePass : IBindPass
             // refusal at its entry is the one diagnostic (the link is still not recorded; kb/Work PB7383).
             if (notInteger && !DeclarationFact(dep) && dep.Pic is not { IsRecovery: true })
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': data-name-1 "
-                    + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17")})" + via);
+                    + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17",
+                        y2002: "§2002:13.16.36.2 SR16",
+                        y2014: "§2014:13.18.38.2 SR17")})" + via);
 
             // SR18 / SR21: data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
@@ -216,7 +223,7 @@ internal sealed class OdoResolvePass : IBindPass
                     + "data-name-1 shall not be subscripted ("
                     + binder.Edition.Edition.CiteRule(
                         "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
-                        "§2023:13.18.38.3 SR2") + ")" + via);
+                        "§2023:13.18.38.3 SR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")" + via);
 
             // SR1(b)/SR10: "complex ODO" is illegal at every edition — tables may be nested only when the
             // DEPENDING phrase is absent, and no OCCURS subject may have an occurs-depending table beneath it. The
@@ -244,7 +251,9 @@ internal sealed class OdoResolvePass : IBindPass
                         continue;
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableInRedefinesArea, $"occurs-depending table '{subject}' lies within a REDEFINES "
                         + "area: neither the original nor a redefinition may include an OCCURS DEPENDING ON "
-                        + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})" + via);
+                        + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
+                            y2002: "§2002:13.16.42.2 SR6",
+                            y2014: "§2014:13.18.44.2 SR5")})" + via);
                     binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5; kb/Work PB7440)
                     break;
                 }
@@ -262,7 +271,9 @@ internal sealed class OdoResolvePass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNotLast, $"occurs-depending table '{subject}' is followed by a "
                         + "non-subordinate entry in its record: the subject of an OCCURS DEPENDING ON entry may "
                         + "be followed, within that record, only by data items subordinate to it "
-                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR22")})" + via);
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR22",
+                            y2002: "§2002:13.16.36.2 SR20",
+                            y2014: "§2014:13.18.38.2 SR22")})" + via);
                     break;
                 }
             }
@@ -273,7 +284,9 @@ internal sealed class OdoResolvePass : IBindPass
             if (inTableRange && !DeclarationFact(dep))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
                     + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
-                    + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20")})"
+                    + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20",
+                        y2002: "§2002:13.16.36.2 SR18",
+                        y2014: "§2014:13.18.38.2 SR20")})"
                     + (ReferenceEquals(dep.Root, item.Root) ? ""
                         : $" — '{dep.Root.DisplayName}' and '{item.Root.DisplayName}' are one storage area") + via);
         }
@@ -310,24 +323,38 @@ internal sealed class OdoResolvePass : IBindPass
                 + $"'{dep.DisplayName}' is described in the data division of a containing program — \""
                 + (tableGlobal
                     ? ed.Cite("must reference a data item which is described in the same Data Division\" (§1985:VI.5.8.3 SR9)",
-                        "shall reference a data item that is described in the same data division\" (ISO §2023:13.18.38.3 SR18)")
+                        "shall reference a data item that is described in the same data division\" (ISO §2023:13.18.38.3 SR18)",
+                        y2002: "shall reference a data item that is described in the same data division\" (ISO §2002:13.16.36.2 SR17)",
+                        y2014: "shall reference a data item that is described in the same data division\" (ISO §2014:13.18.38.2 SR18)")
                     : ed.Cite("must reference a data item possessing the external attribute which is described in the same Data Division\" "
                             + "(§1985:VI.5.8.3 SR8)",
                         "shall reference a data item possessing the external attribute that is described in the same data division\" "
-                            + "(ISO §2023:13.18.38.3 SR21)"));
+                            + "(ISO §2023:13.18.38.3 SR21)",
+                        y2002: "shall reference a data item possessing the external attribute that is described in the same data division\" "
+                            + "(ISO §2002:13.16.36.2 SR19)",
+                        y2014: "shall reference a data item possessing the external attribute that is described in the same data division\" "
+                            + "(ISO §2014:13.18.38.2 SR21)"));
         if (tableGlobal && !globalDep)
             return $"the table's record '{table.Root.DisplayName}' is global and data-name-1 is not a global name — \"If "
                 + ed.Cite("the OCCURS clause is specified in a data description entry subordinate to one containing the GLOBAL clause, "
                         + "data-name-1, if specified, must be a global name\" (§1985:VI.5.8.3 SR9)",
                     "the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause, "
-                        + "data-name-1, if specified, shall be a global name\" (ISO §2023:13.18.38.3 SR18)");
+                        + "data-name-1, if specified, shall be a global name\" (ISO §2023:13.18.38.3 SR18)",
+                    y2002: "the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause, "
+                        + "data-name-1, if specified, shall be a global name\" (ISO §2002:13.16.36.2 SR17)",
+                    y2014: "the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause, "
+                        + "data-name-1, if specified, shall be a global name\" (ISO §2014:13.18.38.2 SR18)");
         if (tableExternal && !dep.HasExternalAttribute)
             return $"the table's record '{table.Root.DisplayName}' is EXTERNAL and data-name-1 does not possess the "
                 + "external attribute — \"" + ed.Cite(
                     "data-name-1, if specified, must reference a data item possessing the external attribute which is described in the "
                         + "same Data Division\" (§1985:VI.5.8.3 SR8)",
                     "data-name-1 shall reference a data item possessing the external attribute that is described in the same data "
-                        + "division\" (ISO §2023:13.18.38.3 SR21)");
+                        + "division\" (ISO §2023:13.18.38.3 SR21)",
+                    y2002: "data-name-1 shall reference a data item possessing the external attribute that is described in the same data "
+                        + "division\" (ISO §2002:13.16.36.2 SR19)",
+                    y2014: "data-name-1 shall reference a data item possessing the external attribute that is described in the same data "
+                        + "division\" (ISO §2014:13.18.38.2 SR21)");
         return null;
     }
 }

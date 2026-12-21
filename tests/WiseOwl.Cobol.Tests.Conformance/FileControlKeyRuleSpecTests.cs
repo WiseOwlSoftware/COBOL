@@ -873,7 +873,12 @@ public sealed class FileControlKeyRuleSpecTests
             if (refused)
                 Assert.True(d.Count(e => e.Contains("does not uniquely identify a record key or data item", StringComparison.Ordinal)
                     && e.Contains($"{matches} declarations match", StringComparison.Ordinal)
-                    && e.Contains(edition < 2002 ? "§1985:IV.4.3.8.1 SR3" : "ISO §2023:8.4.2.2.3 SR1", StringComparison.Ordinal)) == 1,
+                    && e.Contains(edition switch
+                    {
+                        < 2002 => "§1985:IV.4.3.8.1 SR3",
+                        < 2023 => $"ISO §{edition}:8.4.1.1.2 SR1",   // 2002's and 2014's qualification rules (cite.py: OK)
+                        _ => "ISO §2023:8.4.2.2.3 SR1",
+                    }, StringComparison.Ordinal)) == 1,
                     $"[{shape}: {statement}] @ {edition}: {string.Join(" | ", d)}");
             else
                 Assert.True(d.Count == 0, $"[{shape}: {statement}] @ {edition}: {string.Join(" | ", d)}");

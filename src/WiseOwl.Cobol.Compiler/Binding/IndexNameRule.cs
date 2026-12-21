@@ -46,7 +46,7 @@ internal static class IndexNameRule
             "the formats of the 1985 standard show an index-name only as a subscript, in PERFORM/SEARCH VARYING, in SET "
                 + "and in a relation condition, and a reference-modification leftmost-position/length is none of these",
             $"a reference-modification leftmost-position/length is not one of {edition.Contexts()}'s five contexts (a "
-                + "subscript, PERFORM/SEARCH VARYING, SET, a relation condition)");
+                + "subscript, PERFORM/SEARCH VARYING, SET, a relation condition)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>Why an index-name is no operand of an arithmetic expression (without the "ISO " lead-in); the message follows it with <see cref="AdmitsIndexNameOnly"/>.</summary>
     public static string NotArithmetic(this EditionInfo edition) =>

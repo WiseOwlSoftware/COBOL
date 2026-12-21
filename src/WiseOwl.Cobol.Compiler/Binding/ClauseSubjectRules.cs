@@ -25,14 +25,22 @@ internal static class ClauseSubjectRules
                     "the BLANK WHEN ZERO clause can be specified only for an elementary item whose PICTURE is specified as numeric or "
                     + "numeric edited (§1985:VI.5.4.3 SR1)",
                     "the BLANK WHEN ZERO clause may be specified only for an elementary item described by its picture "
-                    + "character-string as category numeric-edited or as numeric without the picture symbol 'S' (ISO §2023:13.18.8.3 SR1)")
+                    + "character-string as category numeric-edited or as numeric without the picture symbol 'S' (ISO §2023:13.18.8.3 SR1)",
+                y2002: "the BLANK WHEN ZERO clause may be specified only for an elementary item described by its picture "
+                    + "character-string as category numeric-edited or as numeric without the picture symbol 'S' (ISO §2002:13.16.8.2 SR1)",
+                y2014: "the BLANK WHEN ZERO clause may be specified only for an elementary item described by its picture "
+                    + "character-string as category numeric-edited or as numeric without the picture symbol 'S' (ISO §2014:13.18.8.2 SR1)")
                 + $" — this item is of category {ItemCategory.CategoryName(pic)}";
         if (!UsageFamilies.IsDisplayOrNational(pic.Usage))
             return edition.Cite(
                     "the numeric or numeric edited data description entry to which the BLANK WHEN ZERO clause applies must be described, "
                     + "either implicitly or explicitly, as USAGE IS DISPLAY (§1985:VI.5.4.3 SR2)",
                     "the subject of a BLANK WHEN ZERO clause shall be implicitly or explicitly described as usage display or usage "
-                    + "national (ISO §2023:13.18.8.3 SR2)")
+                    + "national (ISO §2023:13.18.8.3 SR2)",
+                y2002: "the subject of a BLANK WHEN ZERO clause shall be implicitly or explicitly described as usage display or usage "
+                    + "national (ISO §2002:13.16.8.2 SR2)",
+                y2014: "the subject of a BLANK WHEN ZERO clause shall be implicitly or explicitly described as usage display or usage "
+                    + "national (ISO §2014:13.18.8.2 SR2)")
                 + $" — this item's usage is {UsageFamilies.UsageWord(pic.Usage)}";
         return null;
     }
@@ -57,7 +65,9 @@ internal static class ClauseSubjectRules
         if (pic.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
             || pic.EditMask is not null)
             return "the JUSTIFIED clause may be specified only for a data item whose category is alphabetic, "
-                + $"alphanumeric, boolean, or national ({edition.CiteRule("§1985:VI.5.6.3 SR3", "§2023:13.18.32.3 SR3")}) — this item is of category "
+                + $"alphanumeric, boolean, or national ({edition.CiteRule("§1985:VI.5.6.3 SR3", "§2023:13.18.32.3 SR3",
+                    y2002: "§2002:13.16.30.2 SR3",
+                    y2014: "§2014:13.18.32.2 SR3")}) — this item is of category "
                 + ItemCategory.CategoryName(pic);
         return null;
     }
@@ -84,7 +94,9 @@ internal static class ClauseSubjectRules
         // together. The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
         if (!pic.PictureIsSignedNumeric || pictureText is null)
             return $"the SIGN clause may be specified for an elementary {entryKind} only when it is numeric and its "
-                + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry "
+                + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1",
+                    y2002: "§2002:13.16.50.2 SR1",
+                    y2014: "§2014:13.18.52.2 SR1")}) — this entry "
                 + (pictureText is null
                     ? $"has no PICTURE clause (USAGE {UsageFamilies.UsageWord(pic.Usage)})"
                     : pic.Category is PicCategory.Numeric
@@ -93,8 +105,10 @@ internal static class ClauseSubjectRules
         // SR2 — the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
         if (pic.Usage is not (Usage.Display or Usage.National))
             return "the usage of an elementary item for which the SIGN clause is specified shall be "
-                + edition.Cite("display", "display or national") + " ("
-                + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2")
+                + edition.Cite("display", "display or national", y2002: "display or national", y2014: "display or national") + " ("
+                + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2",
+                    y2002: "§2002:13.16.50.2 SR2",
+                    y2014: "§2014:13.18.52.2 SR2")
                 + $") — this entry's usage is {UsageFamilies.UsageWord(pic.Usage)}";
         return null;
     }

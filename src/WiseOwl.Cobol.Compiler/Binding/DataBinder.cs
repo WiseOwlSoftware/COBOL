@@ -467,7 +467,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + "containing program's configuration section applies to it " + Edition.Edition.Cite(
                     "(§1985:VI.4.2: \"The entries explicitly or implicitly stated in the Configuration Section of a program which "
                     + "contains other programs apply to each contained program\")",
-                    "(ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)"));
+                    "(ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)",
+                    y2002: "(ISO §2002:12.2.2 SR1 / §2002:12.2.3 GR1)",
+                    y2014: "(ISO §2014:12.3.2 SR1 / §2014:12.3.3 GR1)"));
         }
 
         // ARITHMETIC mode validity (§2023:11.9.5 / §2023:8.8.1): NATIVE, STANDARD-DECIMAL, and plain STANDARD are
@@ -972,8 +974,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (item.Level is not (1 or 77))
                     Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{item.DisplayName}': level-number "
                         + $"{item.Level} opens no record — the first entry of a record description shall have level-number 1 "
-                        + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1")}), and a level-77 item is not itself subdivided "
-                        + $"({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2")}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
+                        + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1",
+                            y2002: "§2002:13.10, §2002:13.16.31.3 GR1",
+                            y2014: "§2014:13.11, §2014:13.18.33.3 GR1")}), and a level-77 item is not itself subdivided "
+                        + $"({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2",
+                            y2002: "§2002:8.5.1.2.1",
+                            y2014: "§2014:8.5.1.2.1")}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
                 renamesBegun = false;   // a new record (or 77): the previous record's RENAMES entries are over
                 // A METHOD's record or type declaration is the method's from here on: every name
                 // declared under it joins the method's own scope (NameScopeOf), never the class's.
@@ -1041,7 +1047,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (memberLevel is not { } first || first == level) return;
         Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"{subject}: level-number {level} is not the level-number "
             + $"{first} of the other items immediately subordinate to {group} — all items immediately subordinate to a "
-            + $"given group item shall be described using numerically equal level-numbers ({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2")})");
+            + $"given group item shall be described using numerically equal level-numbers ({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2",
+                y2002: "§2002:8.5.1.2.1",
+                y2014: "§2014:8.5.1.2.1")})");
     }
 
     /// <summary>Register a TYPEDEF type declaration (ISO §2023:13.18.58; data-model D17): a named level-01 template.
@@ -1248,9 +1256,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ EVERY ARM OF THIS SCREEN NAMES THE RULE OF THE EDITION IT REFUSES AT.
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
                 $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints data-name-n"
-                + edition.Edition.Cite("", ", which is a user-defined word (ISO §2023:5.2.4)", y2002: "")
+                + edition.Edition.Cite("", ", which is a user-defined word (ISO §2023:5.2.4)", y2002: "",
+                    y2014: ", which is a user-defined word (ISO §2014:5.2.3)")
                 + $"; {register} is a special register"
-                + edition.Edition.Cite("", $" — an identifier of §2023:8.4.3.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}", y2002: "")
+                + edition.Edition.Cite("", $" — an identifier of §2023:8.4.3.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}", y2002: "",
+                    y2014: $" — an identifier of §2014:8.4.2.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}")
                 + " — and "
                 + (register == "LINAGE-COUNTER"
                     ? edition.Edition.Cite(
@@ -1430,9 +1440,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using var cursor = edition.At(at);
         edition.Error(DiagnosticCatalog.LinageCounterOutsideProcedureDivision,
             $"{where} '{written}': LINAGE-COUNTER is a special register generated by a LINAGE clause ("
-            + $"{EditionInfo.Designated(edition.Edition.Cite("§1985:VII.1.3.7", "§2023:8.4.3.14.1"))}), and "
+            + $"{EditionInfo.Designated(edition.Edition.Cite("§1985:VII.1.3.7", "§2023:8.4.3.14.1",
+                y2002: "§2002:8.4.2.13",
+                y2014: "§2014:8.4.2.14"))}), and "
             + edition.Edition.Cite("\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
-                "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)")
+                "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)",
+                y2002: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)",
+                y2014: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)")
             + " — a report section clause is not one");
     }
 
@@ -2137,7 +2151,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of {(contentEntry ? "literal-5" : "literal-2")} shall be "
                     + $"less than the value of {(contentEntry ? "literal-6" : "literal-3")} ({(contentEntry
                         ? Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR28", "§2023:13.18.63.3 SR38", y2014: "§2014:13.18.63.2 SR31")
-                        : Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26"))})");
+                        : Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26",
+                            y2002: "§2002:13.16.61.2 SR18",
+                            y2014: "§2014:13.18.63.2 SR21"))})");
         }
     }
 
@@ -2362,10 +2378,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + (pairedConnective
                 ? "the leading braces are a required choice between 'VALUE IS' and 'VALUES ARE', so VALUE pairs "
                   + "with IS and VALUES with ARE ("
-                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3") + ")"
+                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")"
                 : "format 1 (data-item) prints 'VALUE IS literal-1', and "
                   + Edition.Edition.Cite("the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
-                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)")));
+                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)));
     }
 
     /// <summary>The connectives of a content-validation entry, the VALUE clause's format 5. It prints <c>{ VALUE | VALUES }</c>
@@ -2724,7 +2740,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{valueWhere}: {only} "
                             + "belongs to the VALUE clause's condition-name / content-validation formats, which "
                             + $"may be specified only on a level-88 entry; this entry is level {level} "
-                            + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33")})");
+                            + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33",
+                                y2002: "§2002:13.16.61.2 SR25",
+                                y2014: "§2014:13.18.63.2 SR28")})");
                     else if (value.valueClauseTablePhrase() is { Length: > 0 } tphrases)
                     {
                         CheckValueConnective(value, pairedConnective: true, valueWhere);
@@ -2805,8 +2823,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.ValueFormat1SingleLiteral, $"{entryWhere}: a data-item VALUE clause (Format 1) takes exactly one "
                 + Edition.Edition.Cite(
                     "literal; a list of literals is Format 2, which \"can be used only in connection with condition-names\"",
-                    "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase")
-                + $" ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.2")})");
+                    "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                + $" ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.2",
+                    y2002: "§2002:13.16.61.1",
+                    y2014: "§2014:13.18.63.1")})");
             rawValue = null;
         }
 
@@ -3284,7 +3304,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
-            // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job).
+            // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept).
             else if (level is not 1)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{entryWhere}: the ANY LENGTH clause may be specified only in an "
@@ -3555,7 +3575,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1", "§2023:12.4.5.6.2", "§2023:12.4.5.6.2");
 
         /// <summary>The format's words and its citation in the edition in force (kb/Work PB4950).</summary>
-        public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023)})";
+        public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})";
     }
 
     /// <summary>The RAW single-literal text of a VALUE operand — the data path's currency (decoded at emit
@@ -3748,7 +3768,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 "A figurative constant, the symbolic-characters among them (§1985:IV.4.2.2.2.3: \"A figurative constant may be used "
                     + "whenever 'literal' appears in a format\"), stands where a literal stands, written ",
                 "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO §2023:13.10.3 SR2) "
-                    + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ")
+                    + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
             + "as a BARE word; an arithmetic expression, a function-identifier and a qualified, subscripted or "
             + "reference-modified reference do not.");
     }
@@ -3993,7 +4013,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Usage.Index => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and "
             + "its content is an occurrence number rather than a pictured value ("
-            + edition.CiteRule("§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5", "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10") + ")"),
+            + edition.CiteRule("§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5", "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10",
+                y2002: "§2002:13.14.2 SR8; §2002:13.16.58.3 GR9",
+                y2014: "§2014:13.16.2 SR8; §2014:13.18.60.3 GR9") + ")"),
         // §2023:13.16.3 SR8 names message-tag in the same sentence as the float usages, so it reaches this screen on
         // BOTH paths (its own clause, and the usage a group hands down — §2023:13.18.60.4 GR1), and before this arm the
         // fall-through below told the programmer their message-tag item was floating-point.
@@ -4032,7 +4054,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         ScreenDataNameShape(dref, face, Edition, Edition.Edition.Cite(
             // COBOL-85's own sentence.
             "\"the reference to data-name-2 in the REDEFINES clause may not be subscripted\" (§1985:VI.5.10.3 SR5)",
-            "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2023:13.18.44.3 SR5)"));
+            "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2023:13.18.44.3 SR5)",
+            y2002: "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2002:13.16.42.2 SR6)",
+            y2014: "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2014:13.18.44.2 SR5)"));
         if (dref.dataReferenceSuffix().Any(s => s.qualification() is not null))
         {
             using var _ = Edition.At(dref);
@@ -4042,6 +4066,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     "\"Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this "
                     + "case because of the required placement of the REDEFINES clause\" (§1985:VI.5.10.3 SR7)",
                     "\"Data-name-2 shall not be qualified\" (ISO §2023:13.18.44.3 SR6); \"no ambiguity of reference exists because "
+                    + "of the required placement of the REDEFINES clause\" (NOTE 1)",
+                    y2002: "\"Data-name-2 shall not be qualified\" (ISO §2002:13.16.42.2 SR7); \"no ambiguity of reference exists because "
+                    + "of the required placement of the REDEFINES clause\" (NOTE 1)",
+                    y2014: "\"Data-name-2 shall not be qualified\" (ISO §2014:13.18.44.2 SR6); \"no ambiguity of reference exists because "
                     + "of the required placement of the REDEFINES clause\" (NOTE 1)"));
         }
         return dref.cobolWord()?.Name();
@@ -4439,6 +4467,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             "§1985:IV.4.3.8.1 SR3: \"uniqueness must then be established through qualification for each user-defined "
                 + "name explicitly referenced\"",
             "ISO §2023:8.4.2.2.3 SR1: \"For each non unique user-defined name that is explicitly referenced, uniqueness "
+                + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"",
+            y2002: "ISO §2002:8.4.1.1.2 SR1: \"For each nonunique user-defined name that is explicitly referenced, uniqueness "
+                + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"",
+            y2014: "ISO §2014:8.4.1.1.2 SR1: \"For each nonunique user-defined name that is explicitly referenced, uniqueness "
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"");
         string msg = $"{clauseFace} '{written}'".TrimStart() + $" does not uniquely identify {what} — {homonyms} ({rule})"
             + (wording is { Remedy: var remedy } ? "; " + remedy : "");

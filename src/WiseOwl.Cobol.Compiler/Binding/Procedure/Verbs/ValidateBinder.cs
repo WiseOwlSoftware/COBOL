@@ -376,7 +376,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                     $"the VALIDATE-STATUS clause of '{name}' specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
-                    + $"({EditionInfo.Designated(ctx.Edition.Edition.Cite("", "§2023:13.18.62.3 SR2", y2014: "§2014:13.18.62.2 SR2"))})");
+                    + $"({EditionInfo.Designated(ctx.Edition.Edition.Cite("", "§2023:13.18.62.3 SR2", y2014: "§2014:13.18.62.2 SR2", y2002: EditionInfo.Unswept))})");
                 clean = false;
             }
             else

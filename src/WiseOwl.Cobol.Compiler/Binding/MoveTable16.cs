@@ -301,20 +301,20 @@ public static class MoveTable16
     public static MoveCitations CitationsOf(EditionInfo edition)
     {
         if (edition.Has(2002)) return ConformanceChapter.Of(edition).Move;
-        string toNumeric = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.ToNumeric);
-        string toAlphabetic = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.NumericToAlphabetic);
+        string toNumeric = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.ToNumeric, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        string toAlphabetic = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.NumericToAlphabetic, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
         string notIn85(string cite, string what) => edition.Cite(
-            $"{cite}; {what} are COBOL-2002 introductions (targeting COBOL-{edition.Year})", cite);
+            $"{cite}; {what} are COBOL-2002 introductions (targeting COBOL-{edition.Year})", cite, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
         return MoveCitations.Iso2023 with
         {
             Boolean = notIn85(MoveCitations.Iso2023.Boolean, "the boolean category and boolean characters"),
             BinaryWidth = notIn85(MoveCitations.Iso2023.BinaryWidth, "the BINARY-CHAR, -SHORT, -LONG and -DOUBLE usages"),
             Table16 = notIn85(MoveCitations.Iso2023.Table16, "the national and boolean categories"),
-            Space = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.Space),
-            Zero = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.Zero),
+            Space = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.Space, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
+            Zero = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.Zero, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
             ToNumeric = toNumeric,
             NumericToAlphabetic = toAlphabetic,
-            Noninteger = edition.Cite("§1985:VI.6.19.4 GR3c", MoveCitations.Iso2023.Noninteger),
+            Noninteger = edition.Cite("§1985:VI.6.19.4 GR3c", MoveCitations.Iso2023.Noninteger, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
         };
     }
 

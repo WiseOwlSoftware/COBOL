@@ -82,7 +82,7 @@ internal static class ReplaceStatementProcessor
             // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period — a
             // period INSIDE pseudo-text is a text-word of the operand, never the statement's end.
             var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE",
-                edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2"), formats, edition);
+                edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2", y2002: "§2002:7.1.3.1", y2014: "§2014:7.2.3.1"), formats, edition);
             // §2023:7.2.4.3 SR2: "A REPLACE statement shall be preceded by a space except when it is the first statement in
             // a compilation group" — REPLACE directly after a parenthesis, a colon, a literal or a pseudo-text delimiter.
             if (replaceIdx > 0 && !CobolSpace.IsSeparator(text[replaceIdx - 1]))
@@ -142,6 +142,12 @@ internal static class ReplaceStatementProcessor
                                 + "{ ==pseudo-text-1== BY ==pseudo-text-2== }). Write ==operand== (empty ==== deletes)",
                             "==pseudo-text== (and ==partial-word== under LEADING/TRAILING) operands only, in every ISO edition "
                                 + "(§2023:7.2.4.2; §2023:7.2.4.3 SR7 bars literals as partial-words). Write ==operand== "
+                                + "(empty ==== deletes)",
+                            y2002: "==pseudo-text== (and ==partial-word== under LEADING/TRAILING) operands only, in every ISO edition "
+                                + "(§2002:7.1.3.1; §2002:7.1.3.2 SR7 bars literals as partial-words). Write ==operand== "
+                                + "(empty ==== deletes)",
+                            y2014: "==pseudo-text== (and ==partial-word== under LEADING/TRAILING) operands only, in every ISO edition "
+                                + "(§2014:7.2.3.1; §2014:7.2.3.2 SR7 bars literals as partial-words). Write ==operand== "
                                 + "(empty ==== deletes)"),
                         mapped.LocateAt(p), default);
                 });
@@ -291,7 +297,7 @@ internal static class ReplaceStatementProcessor
     private static string ReplacePrecedingRule(EditionInfo edition) => edition.Cite(
         "§1985:XII.3.3 SR1: \"It must be preceded by a separator period except when it is the first statement in a separately "
         + "compiled program\"",
-        ReplacePrecedingRule2002);
+        ReplacePrecedingRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     private const string ReplacePrecedingRule2002 =
         "§2023:7.2.4.3 SR2: \"A REPLACE statement shall be preceded by a space except when it is the first statement in a compilation group\"";

@@ -158,7 +158,7 @@ public sealed partial class SpecialNamesBinder
         /// CLASS IN phrase's count) cites the later text.</summary>
         public string Citation(EditionInfo edition, char item) => edition.Cite(
             item == LengthItem ? Rule1985Length : item == OrdinalItem || item == ClassItem ? Rule1985Numeric : $"§2023:12.3.7.3 {Rule(item)}",
-            $"§2023:12.3.7.3 {Rule(item)}");
+            $"§2023:12.3.7.3 {Rule(item)}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
         /// <summary><see cref="Citation"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/>.</summary>
         public string DesignatedCitation(EditionInfo edition, char item) => EditionInfo.Designated(Citation(edition, item));
@@ -372,11 +372,15 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The rule that bars a zero-length literal from an ALPHABET or CLASS literal operand: SR11 of §2023:12.3.7.3; COBOL-85
     /// has no such sentence, only the length of a nonnumeric literal, "1 through 160 characters" (§1985:IV.4.2.2.2.1).</summary>
-    private string ZeroLengthBarRule() => Edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.3.7.3 SR11");
+    private string ZeroLengthBarRule() => Edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.3.7.3 SR11",
+        y2002: "§2002:12.2.6.2 SR11",
+        y2014: "§2014:12.3.6.2 SR11");
 
     /// <summary>The rule that bars a symbolic-character figurative constant from an ALPHABET or CLASS literal operand: SR11 of
     /// §2023:12.3.7.3, SR5 of §1985:VI.4.5.3.</summary>
-    private string SymbolicBarRule() => Edition.Edition.CiteByChain("§2023:12.3.7.3 SR11");
+    private string SymbolicBarRule() => Edition.Edition.CiteByChain("§2023:12.3.7.3 SR11",
+        y2002: "§2002:12.2.6.2 SR11",
+        y2014: "§2014:12.3.6.2 SR11");
 
     /// <summary>⛔ THE ONE DECODING of a figurative constant written in a SPECIAL-NAMES literal slot (ISO §2023:12.3.7.4
     /// GR10; §2023:8.3.3.6.3 SR1 — "<i>A figurative constant may be used whenever 'literal' appears in a format</i>"): the
@@ -531,9 +535,13 @@ public sealed partial class SpecialNamesBinder
                     // the 1985 ALPHABET rule that gives ALSO characters one ordinal position, §1985:VI.4.5.4 GR4d.6 (kb/Work PB4950).
                     Edition.Error(r.Code, $"{r.What}: the ordinal {op.Spelling} names {op.Members} characters of the "
                         + "character set referenced by the IN alphabet (an ALSO group shares one ordinal position, "
-                        + $"{Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4d.6", "§2023:12.3.7.4 GR7 k6")}), "
+                        + $"{Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4d.6", "§2023:12.3.7.4 GR7 k6",
+                            y2002: "§2002:12.2.6.3 GR7 k6",
+                            y2014: "§2014:12.3.6.3 GR7 k6")}), "
                         + "so it is no single character to begin or end the run of native "
-                        + $"characters a THROUGH phrase expands ({Edition.Edition.CiteRuleByChain("§2023:12.3.7.4 GR12")})");
+                        + $"characters a THROUGH phrase expands ({Edition.Edition.CiteRuleByChain("§2023:12.3.7.4 GR12",
+                            y2002: "§2002:12.2.6.3 GR12",
+                            y2014: "§2014:12.3.6.3 GR12")})");
                     ok = false;
                     continue;
                 }

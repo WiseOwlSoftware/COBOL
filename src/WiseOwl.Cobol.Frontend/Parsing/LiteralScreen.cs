@@ -153,10 +153,12 @@ public static class LiteralScreen
             ? $"the numeric literal '{written}' has {digits} digits; " + edition.Cite(
                 "COBOL-85 requires an implementor to allow numeric literals of 1 through 18 digits, and this compiler allows no more "
                 + "(§1985:IV.4.2.2.2.2)",
-                "this compiler limits a fixed-point numeric literal to the 31 digits §2023:8.3.3.3.2 requires an implementor to allow")
+                "this compiler limits a fixed-point numeric literal to the 31 digits §2023:8.3.3.3.2 requires an implementor to allow",
+                y2002: "this compiler limits a fixed-point numeric literal to the 31 digits §2002:8.3.1.2.2.1 requires an implementor to allow",
+                y2014: "this compiler limits a fixed-point numeric literal to the 31 digits §2014:8.3.1.2.2.1 requires an implementor to allow")
             : $"the numeric literal '{written}' has {digits} digits; COBOL-85 limits fixed-point items and literals to 18 "
               + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})"
-              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", ""));
+              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", "", y2002: "", y2014: ""));
         return false;
     }
 
@@ -172,7 +174,9 @@ public static class LiteralScreen
         string written = WrittenSource.Of((ParserRuleContext)node);
         Error(sink, DiagnosticCatalog.SignedLiteralSignNotAdjacent, $"the numeric literal `{written}` has its sign "
             + $"separated from its digits — {ArithmeticFormationRules.SignRuleQuote(edition)}, and a space or line break is a "
-            + $"separator ({edition.CiteRule("§1985:IV.4.2.1 SR1", "§2023:8.3.5")}). Write `{sign.Text}{first.Text}` if the sign belongs to the literal.");
+            + $"separator ({edition.CiteRule("§1985:IV.4.2.1 SR1", "§2023:8.3.5",
+                y2002: "§2002:8.3.2",
+                y2014: "§2014:8.3.2")}). Write `{sign.Text}{first.Text}` if the sign belongs to the literal.");
         return false;
     }
 
@@ -264,7 +268,7 @@ public static class LiteralScreen
                + edition.Cite(
                    "§1985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the "
                    + "first nonblank character in area B of the continuation line must be a quotation mark\"",
-                   UnterminatedRule2002);
+                   UnterminatedRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
     }
 
     private const string UnterminatedRule2002 =

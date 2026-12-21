@@ -305,9 +305,27 @@ directions: a construct valid in 1985 and 2023 cites the 2023 rule under `--std 
 the edition in force has no such rule, the message cites the edition where the rule begins.
 
 - **One decider.** `EditionInfo.Cite(y1985, later, y2002, y2014)` (`src/WiseOwl.Cobol.Editions/EditionInfo.cs`) is the one choice
-  of a citation, or of the words a message quotes, by edition: `y1985` at COBOL-85 and `later` from COBOL-2002 on, each text written
-  once, with `y2002` and `y2014` overriding only where that edition's own text differs. A text two editions share is written once
-  at a site (a local or constant passed twice), never twice. A site never spells its own `DialectLevel < 2002 ? …` between two
+  of a citation, or of the words a message quotes, by edition: `y1985` at COBOL-85, `y2002` at COBOL-2002, `y2014` at COBOL-2014 and
+  `later` at COBOL-2023. EVERY ARM IS REQUIRED (kb/Work PB6488): `Cite`, `CiteRule`, `CiteByChain`, `CiteRuleByChain` and the
+  `y2014` of `CiteFrom2002`/`CiteRuleFrom2002` have no default, so a call that leaves an edition out does not compile. Clause numbers
+  move between editions (a statement is §2002:14.8.n and §2014:14.9.n; a syntax-rule list is subclause .2 in 2002 and 2014 and .3 in
+  2023; a rule's ordinal moves when an edition adds one before it), so a 2023 clause never stands for the 2002 or 2014 one by default.
+  Each arm is found from the 2023 rule's text in the other edition's transcription (the clause by its title path, the rule by its
+  words; `docs/rearchitecture/spec-lineage-candidates-2002.json` pairs 2002 rules with 2023's) and checked with `cite.py --check` in
+  its own edition, its quotation that edition's words. `EditionInfo.Unswept` (a null arm) is the sweep's open debt, never a choice:
+  that edition prints the 2023 text (or, at 2014, the written 2002 one); kb/Work PB6488 records how many calls still carry one. A
+  sentence whose words every later edition shares and whose citation is chosen inside it (`FormatSequenceRule`) is chosen with
+  `EditionInfo.Choose`, which is a choice of words, not of a citation. A text two editions share is written once at a site (a local
+  or constant passed twice) where the site's shape allows.
+- **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
+  never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, and a
+  message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
+  the constructs a sentence names is absent: that edition's arm names only the ones it has (the WHEN OTHER sentence cites EVALUATE's
+  format alone at 2002 and 2014, since PERFORM's exception-checking format, the other WHEN OTHER, is 2023's). (c) The construct exists
+  but the edition lacks the restriction (a rule a later edition added, such as 2023's zero-length-literal sentence of a clause 2002
+  has): the message is not that edition's to report, a behavior question decided by the edition's text and filed as its own note,
+  never answered by citing the later rule. (d) The rule exists with other words or another number: the arm cites and quotes that
+  edition's own rule. A site never spells its own `DialectLevel < 2002 ? …` between two
   texts. THE BUILD REFUSES IT: `EditionCiteAnalyzer` (`src/WiseOwl.Cobol.Analyzers`, a Roslyn analyzer every `src/` project but the
   analyzer project itself loads through `src/Directory.Build.props`, that one named by its path) runs over the REAL compilation MSBuild builds (its sources,
   every generator's output, the SDK's included, its references), and its finding is a build error, `WOCA0001`. (A Unit test that rebuilt each compilation by hand

@@ -220,7 +220,9 @@ internal static class ConcatFolder
     /// constant-name is never a figurative constant (§2023:13.10.3 SR6).</summary>
     private static void ReportZeroLength(string written, EditionContext? report) =>
         report?.Error(DiagnosticCatalog.AllLiteralZeroLength, $"'{written}': the literal-1 of an ALL figurative "
-            + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2")})");
+            + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2",
+                y2002: "§2002:8.3.1.2.5.2 SR2",
+                y2014: "§2014:8.3.1.2.5.2 SR2")})");
 
     /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
     /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,

@@ -615,7 +615,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             FileOrganization.Indexed => $"§1985:IX.4.7.3 {rule1985}",
             _ => "§1985:VIII.4.7.1",
         },
-        $"§2023:14.9.41.3 {rule2023}");
+        $"§2023:14.9.41.3 {rule2023}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>The START KEY phrase's own rule about the operand's shape, in the targeted edition's text.</summary>
     private string StartKeyShapeRule(FileModel file) => ctx.Edition.Edition.Cite(
