@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.1-p2",
+ "rule-digest": "cd64ef046f9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-p2-2",
+ "notes": "§2002:8.1.1 p2: literals may contain any characters of the source coded character set the implementor allows. This implementor allows @ # ! ? ~ [ ] { } % ^ backslash | backquote and e-acute in an alphanumeric and a national literal; the case holds and compares them unchanged. The compile-set/run-set difference clause is a \"may\" with no observable obligation."
+}
