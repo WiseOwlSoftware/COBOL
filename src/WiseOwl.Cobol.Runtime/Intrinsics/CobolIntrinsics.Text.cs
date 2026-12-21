@@ -9,7 +9,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// Family F3 — character intrinsics (ISO §15). CHAR and ORD are PCS-relative (the program collating sequence,
 /// §2023:15.15 / §2023:15.70): the parameterless overloads realize the NATIVE sequence (ordinal char codes — the greenfield
-/// <c>CollatingModel</c> normalizes STANDARD-1/STANDARD-2/NATIVE to this identity); the
+/// <c>CollatingModel</c> normalizes STANDARD-1/STANDARD-2/NATIVE to this identity, and CHAR takes the 128 positions of
+/// STANDARD-1/STANDARD-2 as its bound); the
 /// <see cref="AlphanumericCollation"/> overloads take the program's emitted <c>__COLLATE</c> object (
 /// positions + the §2023:15.15.4 RV2 representative array + NextFree; comparison paths read its raw
 /// <c>.Positions</c>), passed ONLY when the binder flagged a non-identity PCS (hazard H5 — the field does not
@@ -52,17 +53,26 @@ public static partial class CobolIntrinsics
     /// alphanumeric program collating sequence — native sequence: position n is char code n−1 (IF105A asserts
     /// CHAR(37) = '$', ASCII 36). Out-of-range ordinal → EC-ARGUMENT default one-space result (§2023:15.3).</summary>
     [GeneratedCodeCallable]
-    public static string Char(long n)
+    public static string Char(long n) => Char(n, NativeCollatingSequence.Positions);
+
+    /// <summary>CHAR under an identity program collating sequence over FEWER characters than the native set: STANDARD-1 /
+    /// STANDARD-2, ISO/IEC 646's 128 characters (§2002:12.2.6.3 GR7c / §2023:12.3.7.4 GR7c), and the ASCII code-name.
+    /// Its positions are the native set's first <paramref name="positions"/>, in native order.</summary>
+    /// <param name="n">The ordinal position.</param>
+    /// <param name="positions">The number of positions in the program collating sequence, the bound §2002:15.13.2 AR2 /
+    /// §2023:15.15.3 AR2 put on <paramref name="n"/>.</param>
+    [GeneratedCodeCallable]
+    public static string Char(long n, int positions)
     {
         long c = n - 1;
-        if (c is < 0 or > 0xFFFF)
+        if (c < 0 || c >= positions)
         {
             // EC-ARGUMENT-FUNCTION raise point (the string-result twin of the long sites): the raise when
             // checking is on; otherwise docs/CONFORMANCE.md row DOC-A.1-90's GENERAL clause, ONE SPACE — CHAR's
             // returned length is fixed by the FUNCTION at one character position (§2023:15.15.4), not by the rejected
             // argument, so the row's zero-length class does not reach here.
             return Exceptions.ExceptionState.ArgumentErrorSpaces(
-                $"CHAR argument {n} outside the collating sequence ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 rule 1")})", CharPositions);
+                $"CHAR argument {n} outside the collating sequence of {positions} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 rule 2")})", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -105,7 +115,7 @@ public static partial class CobolIntrinsics
     public static string CharNational(long n)
     {
         long c = n - 1;
-        if (c is < 0 or > 0xFFFF)
+        if (c is < 0 or >= NativeCollatingSequence.Positions)
         {
             return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause — §2023:15.16.4 fixes the length at 1
                 $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 rule 2)", CharPositions);

@@ -310,6 +310,11 @@
       "changedIn": 2014
     },
     {
+      "id": "numval-spaces-before-first-digit-ignored",
+      "vcrRow": "7.147",
+      "changedIn": 2014
+    },
+    {
       "id": "page-footing-first-line-absolute",
       "vcrRow": "7.100",
       "changedIn": 2002

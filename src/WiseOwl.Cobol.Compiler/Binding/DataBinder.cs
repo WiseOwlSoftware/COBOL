@@ -2316,7 +2316,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = FigurativeConstants.FillChar(kind, State.Configuration.CollatingSequence,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }

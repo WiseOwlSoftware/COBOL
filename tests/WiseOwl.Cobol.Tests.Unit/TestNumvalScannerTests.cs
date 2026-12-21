@@ -60,6 +60,26 @@ public sealed class TestNumvalScannerTests
         Assert.Equal(4, CobolIntrinsics.TestNumval(" +."));
     }
 
+    [Theory]
+    // A space after a decimal point no digit precedes (kb/Work PB7654). At 85 and 2002 the figure alone admits spaces and its
+    // ". digit" alternative puts the digit straight after the point (§2002:15.54.2 AR1), so the space is the first character in
+    // error (§2002:15.75.3 RV1b). From 2014 NUMVAL ignores an embedded space before the first digit (§2014:15.62.2 AR2), so
+    // " . 5" conforms and " +." followed by spaces is incomplete (LENGTH+1); a space after the first digit stays in error.
+    [InlineData(" . 5", false, 3)]
+    [InlineData("- . 5", false, 4)]
+    [InlineData(" +.        ", false, 4)]
+    [InlineData(" . 5", true, 0)]
+    [InlineData("- . 5", true, 0)]
+    [InlineData(" +.        ", true, 12)]
+    [InlineData("1. 5", true, 4)]
+    public void LonePointSpace_ByEdition(string text, bool from2014, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumval(text, spacesBeforeFirstDigitIgnored: from2014));
+
+    [Fact]
+    public void LonePointSpace_NumvalCHasNoEmbeddedSpaceRule() =>
+        // §2023:15.68.3 AR4e ignores leading and trailing spaces only, in every edition.
+        Assert.Equal(3, CobolIntrinsics.TestNumvalC(" . 5", "$"));
+
     /// <summary>§2023:15.68.3 AR4a: the grouping separator is `digit [ , digit ] ...`, admitted only as
     /// ", digit". The character after a separator that is not a digit is the first one in error (§2023:15.94.4 RV1b); a text
     /// that ends right after it is valid-but-incomplete (r1c, LENGTH + 1). The value twin rides the same scan, so

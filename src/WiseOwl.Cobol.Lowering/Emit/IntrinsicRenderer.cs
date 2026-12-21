@@ -383,7 +383,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // standard modes (standard-binary's 35 is in ArithmeticModes.NumvalDigitCap and unreachable — the
             // mode is declined at bind on §2023:4.2.6 processor-dependence, kb/Work PB198).
             case "TEST-NUMVAL":
-                return new NumX(BodyN(IntrinsicBody.TestNumval, [Str(ic.Args[0])], CommaFlag, DigitCapFlag), 0);
+                return new NumX(BodyN(IntrinsicBody.TestNumval, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, NumvalSpacesFlag), 0);
             case "TEST-NUMVAL-C":
                 // The LOCALE arm mirrors NumvalC's (§2023:15.94.3 AR1 imports §2023:15.68.3 whole).
                 if (ic.LocaleWritten)
@@ -1498,7 +1498,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         EmitExpr mode = Mode, arithmetic = DecArithmetic;
         EmitExpr call = body.Intake switch
         {
-            IntrinsicCarrierBodies.SdidiIntake.Numval => BodyN(body.Body, [Str(ic.Args[0])], CommaFlag, DigitCapFlag),
+            IntrinsicCarrierBodies.SdidiIntake.Numval => BodyN(body.Body, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, NumvalSpacesFlag),
             IntrinsicCarrierBodies.SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!, [Str(ic.Args[0]), LocaleTagArg(ic)], AnycaseFlag(ic), DigitCapFlag),
             IntrinsicCarrierBodies.SdidiIntake.NumvalC => BodyN(body.Body, [Str(ic.Args[0]), Str(ic.Args[1])], CommaFlag, AnycaseFlag(ic), DigitCapFlag, AnycaseClassification(ic),
                 Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)),
@@ -1823,7 +1823,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>The NUMVAL-F exponent rules' named arguments (<see cref="DialectBehavior.NumvalFExponentRules"/>): the width, "n is
     /// one, two, or three digits representing the exponent" at 2002 (§2002:15.56.2 AR1), four from 2014 (§2014:15.64.2 AR1); and
-    /// a space inside `n`, ignored from 2014 (§2014:15.64.2 AR5) and ending `n` at 2002, whose figure alone admits spaces.
+    /// the embedded spaces §2014:15.64.2 AR5 ignores from 2014 (inside `n`, and after a lone decimal point before the first digit),
+    /// which at 2002, whose figure alone admits spaces, are characters in error.
     /// Omitted at the runtime's own defaults (the 2014 rules), so every later edition's call stays byte-stable.</summary>
     
 
@@ -1898,6 +1899,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                     "LOWER-CASE" => IntrinsicBody.LowerCase,
                     _ => IntrinsicBody.Reverse,
                 }, Str(ic.Args[0])),
+            "CHAR" when ic.CharPositions is int positions =>                   // §2002:15.13.2 AR2 — a bounded identity PCS's extent
+                Body(IntrinsicBody.Char, ArgInt(ic.Args[0]), Int(positions)),
             "CHAR" =>                                                          // §2023:15.15 — PCS-relative (H5 conditional weights)
                 Body(IntrinsicBody.Char, [ArgInt(ic.Args[0]), .. Collate(ic)]),
             "CHAR-NATIONAL" =>                                                 // §2023:15.16 — the NATIONAL PCS ordinal (native UTF-16 order,

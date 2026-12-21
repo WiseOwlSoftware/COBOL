@@ -100,7 +100,8 @@ internal sealed class DataBindResult
 /// declaration tables and the name-use recorder of the binding phases.</summary>
 /// <param name="Options">The element's OPTIONS model (ISO §2023:11.9.4).</param>
 /// <param name="Classification">The OBJECT-COMPUTER CHARACTER CLASSIFICATION clause (ISO §2023:12.3.6.4 GR5), or null.</param>
-/// <param name="Collating">The PROGRAM COLLATING SEQUENCE for alphanumeric comparisons (ISO §2023:12.3.6.4 GR9), or null.</param>
+/// <param name="CollatingSequence">The alphabet the alphanumeric PROGRAM COLLATING SEQUENCE names, identity sequences included, or
+/// null (<c>ConfigurationSlice.CollatingSequence</c>).</param>
 /// <param name="NationalCollating">The PROGRAM COLLATING SEQUENCE for national comparisons, or null.</param>
 /// <param name="DecimalPointIsComma">SPECIAL-NAMES DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14).</param>
 /// <param name="ProgramSpecifierNames">The externalized names of the REPOSITORY program-specifiers (ISO §2023:12.3.8.4 GR10), in
@@ -108,10 +109,15 @@ internal sealed class DataBindResult
 internal sealed record ConfigurationFacts(
     OptionsModel Options,
     ClassificationSpec? Classification,
-    AlphabetDef? Collating,
+    AlphabetDef? CollatingSequence,
     AlphabetDef? NationalCollating,
     bool DecimalPointIsComma,
-    IReadOnlyList<string> ProgramSpecifierNames);
+    IReadOnlyList<string> ProgramSpecifierNames)
+{
+    /// <summary>The PROGRAM COLLATING SEQUENCE for alphanumeric comparisons (ISO §2023:12.3.6.4 GR9) when it needs a carrier, or null
+    /// (<c>ConfigurationSlice.Collating</c>).</summary>
+    public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
+}
 
 /// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads, the read-only views
 /// of its <c>LinkageBinder</c> when the result is made.</summary>
