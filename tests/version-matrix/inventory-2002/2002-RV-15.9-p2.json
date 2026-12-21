@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.9-p2",
+ "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_9-p2-2",
+ "notes": "§2002:15.9 p2 (the type of the function is numeric) with §2002:8.4.2.2.2 SR9: FACTORIAL(FUNCTION ASIN(..)) is refused, an integer operand position barring a numeric function even when the value is integral. The control uses the function in COMPUTE, accepted. The existing case prints the same whether the function is numeric or integer."
+}
