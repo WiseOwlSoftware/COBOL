@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1-p1",
+ "rule-digest": "d9528a0f3379",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ReportUnidentified; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.IdentifyDataName",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_1-p1; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-6",
+ "notes": "§2002:8.4.1 p1: a statement shall contain a reference that uniquely identifies the resource; a name may be qualified, subscripted or reference modified. 2002-SR-8_4_1-p1 passes at 2002 (FLD OF GRP-A, FLD IN GRP-B, ELEM (2), FLD OF GRP-B (2:3) each pick the right item). The refusal case 2002-SR-8_4_1_1-6 (refuse-at 2002) is refused with COBOL1639 'does not uniquely identify'. A probe of an undeclared name (drafts/w2s03/probe-undef.cob) is refused at 2002 with COBOL1639 citing this rule."
+}

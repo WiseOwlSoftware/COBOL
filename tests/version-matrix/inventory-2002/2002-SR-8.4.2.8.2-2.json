@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.8.2-2",
+ "rule-digest": "bb75159da8ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.FormOf",
+ "test-ref": "conformance:cases/8.4.3.8-SELF-and-SUPER/pb1551-self-receiving; conformance:cases/8.4.3.8-SELF-and-SUPER/pb1551-super-receiving",
+ "notes": "§2002:8.4.2.8.2 SR2 'This identifier format shall not be specified as a receiving operand.' (SELF and SUPER). pb1551-self-receiving (SET SELF TO O) and pb1551-super-receiving (SET SUPER TO NULL), sidecars refuse-at 2002, are refused at --std 2002 with COBOL3978 citing §2002:8.4.2.8.2 SR2, the legal sending SET before them accepted. The row's own case 2002-SR-8_4_2_8_2-2 is positive only (SELF as sender) and proves nothing about the shall-not."
+}

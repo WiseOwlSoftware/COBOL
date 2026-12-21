@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-4",
+ "rule-digest": "35ee0885d509",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeNames.WithLapsedTypeMembers",
+ "test-ref": "conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-4-legal; conformance:cases/8.4.2.2-Qualification/pb1476_type_member_qualification; conformance:cases/8.4.2.2-Qualification/pb1476-type-member-lapse",
+ "notes": "§2002:8.4.1.1 SR4 with §2002:13.16.56.3 GR1 (with no group using the type, a name equal to a TYPEDEF member refers to another resource): 2002-SR-8_4_1_1-4-legal passes at 2002 (FLD and CNT exist as TYPEDEF members and as data items, T-REC is unreferenced, and the unqualified references reach the data items). pb1476_type_member_qualification passes at 2002 (a referenced type's member counts again, so X OF G is needed; a single TYPE copy's member needs none). pb1476-type-member-lapse is refused at 2002 (refuse-at 2002) with COBOL1639. The 2002 wording ('the name is associated with an entry subordinate to a TYPEDEF') differs from 2023's, but GR1 of the TYPEDEF clause fixes the meaning the compiler implements. The audit's WEAK note was on a replaced draft."
+}

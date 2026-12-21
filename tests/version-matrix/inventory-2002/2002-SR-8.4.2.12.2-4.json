@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.12.2-4",
+ "rule-digest": "bb75159da8ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-SR-8_4_2_12_2-4; conformance:cases/8.4.3.13-Program-address-identifier/l1m7-program-address-receiving; conformance:cases/8.4.3.13-Program-address-identifier/pb1551-program-address-move",
+ "notes": "§2002:8.4.2.12.2 SR4: the format shall not be a receiving operand. 2002-SR-8_4_2_12_2-4 passes at 2002 (sending use; CALL PP USING WS-N prints SET, IN SUBP, N=1). l1m7-program-address-receiving (SET ADDRESS OF PROGRAM 'L1M7PAS' TO PP) and pb1551-program-address-move (a MOVE receiver) have sidecars refuse-at 2002 and are refused at 2002 with COBOL3979, from the one receiving-operand table ReceivingOperandForms.Rules (ProgramAddress row)."
+}

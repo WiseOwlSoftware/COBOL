@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-8",
+ "rule-digest": "0ee11ddb1fad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#PictureSeparatorPeriodRule.SpacesThenPeriod; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/suite02-picture-period-then-space-then-separator",
+ "notes": "§2002:8.3.2 SR8: a separator space may precede every separator except the three listed (the separator period is not listed). suite02-picture-period-then-space-then-separator (PIC ZZ9. then a space then the period) passes at 2002 and would be refused if the space were disallowed; §2002:F.2 item 101 says the same. The pinned build accepts it at 2002 (the reader's earlier refusal no longer reproduces); PictureSeparatorPeriodRule.SpacesThenPeriod makes it a 2002-only allowance. A draft (drafts/w2s03/2002-SR-8.3.2-8.cob) also passes: spaces before ')', ',' and '.', and a space before a closing quote kept in the literal (FUNCTION LENGTH 4)."
+}

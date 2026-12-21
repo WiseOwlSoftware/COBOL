@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2.2.2-5",
+ "rule-digest": "2976be871905",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.TryExpandFloatingPoint; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.TryParseExact",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-GR-8_3_1_2_2_2-5",
+ "notes": "§2002:8.3.1.2.2.2 item 5: value = significand x 10^exponent. 2002-GR-8_3_1_2_2_2-5 passes at 2002: MOVE 1.5E+2 TO A (PIC 999) gives 150, MOVE 2.5E-1 TO B (PIC 9.99) gives 0.25; a wrong exponent sign or scale changes either line."
+}

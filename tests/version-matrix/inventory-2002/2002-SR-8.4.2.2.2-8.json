@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.2.2-8",
+ "rule-digest": "8c7a6376ece0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder.UdfActivate",
+ "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-8; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-8-legal",
+ "notes": "§2002:8.4.2.2.2 SR8 (checked). 2002-SR-8_4_2_2_2-8 passes a PIC X(4) item to a BY VALUE formal and is refused COBOL1554 at --std 2002 (sidecar refuse-at [2002]); the -legal case (numeric BY VALUE) passes at 2002 with its .out. The check is UdfActivate's formal.ByValue class test (numeric, object or pointer). Observation, not a verdict change: the COBOL1554 message at --std 2002 cites §2023:8.4.3.2.3 SR10, not 2002 SR8 (the sibling messages for SR9, SR11 and SR12 cite 2002)."
+}

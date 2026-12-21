@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.1-p1",
+ "rule-digest": "d1918823d34b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.ScreenDigitCapacity; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.WrittenDigits",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-p1; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb5529_literal_capacity_value_clause",
+ "notes": "§2002:8.3.1.2.2.1 p1: the implementor shall allow fixed-point literals of 1 through 31 digits. 2002-SR-8_3_1_2_2_1-p1 moves the 31-digit literal 1234567890123456789012345678901 and DISPLAYs it exactly (MATCH at 2002); pb5529_literal_capacity_value_clause (accept from 2002) passes with 31-digit VALUEs. A compiler capping lower (1985's 18 digits) would refuse or truncate. Code: ScreenDigitCapacity applies the edition's DigitCapacityExcess, 31 at 2002."
+}
