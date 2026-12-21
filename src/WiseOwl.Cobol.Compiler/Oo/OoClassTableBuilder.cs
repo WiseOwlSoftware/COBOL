@@ -119,7 +119,7 @@ internal static class OoClassTableBuilder
             {
                 WrittenName = CobolWordRule.WrittenSpelling(ictx.interfaceName(0), iname),
                 ExternalizedName = Externalized(ictx.externalizedNamePhrase(), iname,
-                    "INTERFACE-ID", "ISO §2023:11.6.3 SR1"),
+                    "INTERFACE-ID", edition.Edition.CiteRule("§2023:11.6.3 SR1", "§2023:11.6.3 SR1", y2002: "§2002:11.5.2 SR1", y2014: "§2014:11.6.2 SR1")),
             };
             sources.Add(isym, ictx, expanded.Origins.GetValueOrDefault(ictx));
             return isym;
@@ -156,7 +156,7 @@ internal static class OoClassTableBuilder
                 Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
                 PropertyName = sel is null ? null : word,
                 WrittenName = written,
-                ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
+                ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", edition.Edition.CiteRule("§2023:11.7.3 SR1", "§2023:11.7.3 SR1", y2002: "§2002:11.6.2 SR1", y2014: "§2014:11.7.2 SR1")),
             };
             return method;
 
@@ -224,7 +224,7 @@ internal static class OoClassTableBuilder
                 {
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
                         $"interface '{isym.DisplayName}': INHERITS FROM names '{inh}' more than once; a given interface-name "
-                        + "shall not appear more than once in an INHERITS clause (ISO §2023:11.6.3 SR6)");
+                        + $"shall not appear more than once in an INHERITS clause ({edition.Edition.CiteRule("§2023:11.6.3 SR6", "§2023:11.6.3 SR6", y2002: "§2002:11.2.2 SR8", y2014: "§2014:11.6.2 SR6")})");
                     continue;
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
@@ -322,7 +322,7 @@ internal static class OoClassTableBuilder
                 CopyOf = copyOf,
                 // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
                 ExternalizedName = Externalized(id.externalizedNamePhrase(), name,
-                    "CLASS-ID", "ISO §2023:11.3.3 SR1", rejectZeroLength: false),
+                    "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"), rejectZeroLength: false),
                 Bases = bases,
                 BaseName = bases.Count >= 1 ? bases[0] : null,
                 IsFinal = id.FINAL() is not null,
@@ -411,7 +411,7 @@ internal static class OoClassTableBuilder
                   + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
                 : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
                   + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
-                  + "directly or indirectly (ISO §2023:11.3.3 SR4)");
+                  + $"directly or indirectly ({edition.Edition.CiteRule("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", y2002: "§2002:11.2.2 SR4", y2014: "§2014:11.3.2 SR4")})");
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
 

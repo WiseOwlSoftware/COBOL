@@ -2708,7 +2708,7 @@ internal sealed class StatementValidation(DataBinder data)
                 + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")} — \"Identifier-3 and identifier-4 shall reference data items of class "
                 + data.Edition.Edition.Choose("message-tag, object, or pointer, and shall be of the same category", "message-tag, object, or pointer, and shall be of the same category",
                     y2002: "pointer or object, and both shall be of the same category", y2014: "pointer or object, and both shall be of the same category")
-                + $"\"; {data.Edition.Edition.Cite("§2023:8.8.4.2.1 item 11", "§2023:8.8.4.2.1 item 11", y2002: "§2002:8.8.4.1.1 SR10", y2014: "§2014:8.8.4.1.1 item 10")} "
+                + $"\"; {data.Edition.Edition.Cite("§2023:8.8.4.2.1 GR11", "§2023:8.8.4.2.1 GR11", y2002: "§2002:8.8.4.1.1 SR10", y2014: "§2014:8.8.4.1.1 item 10")} "
                 + "defines the pointer comparison only \"where each operand is of the same category\")");
     }
 

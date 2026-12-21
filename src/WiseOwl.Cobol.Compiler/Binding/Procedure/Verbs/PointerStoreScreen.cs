@@ -134,7 +134,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     {
         string recvName = receiver.Item.DisplayName;
         string sendName = sender.Item.DisplayName;
-        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
+        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
             return ScreenPointerReceiverRestriction(receiver, recvName,
                 StrongTypeModel.PointerRestriction(sender.Item), sendName, addressSender: false, implicitSet);
