@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-9",
+ "rule-digest": "a70f1ef9c83c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative",
+ "notes": "Own verdict from the read lineage-reads-2002/x-27.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.7-9, witnessed at 2002 by the cases test-ref names. The read: Item h of the 1985 logic-error lists restated ('on a file' becomes 'referencing a file connector'); 1985's sequential module has no DELETE and neither does 2002, so the sequential case is REWRITE in both. 2023 renames the statement DELETE RECORD (2023 adds DELETE FILE) and is otherwise the same. The 1985 records are CHANGED for other items of their lists (44, 48), not for 49, whose case the reasons say carries over. The 2023 row's test gives 49 for every organization at --std 2002. Cited: §2002:9.1.12.6 GR9; §2002:14.8.9.2 SR1."
+}

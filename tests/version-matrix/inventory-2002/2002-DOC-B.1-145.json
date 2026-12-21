@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-145",
+ "rule-digest": "4e18dbda3245",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-145; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CodedSetKind",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c30_standard2_is_irv",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-182, witnessed at 2002 by the cases test-ref names. The read: GR7c differs only in 'is defined in' (2002) vs 'shall be as specified in' (2023) ISO/IEC 646, the same requirement. General format compared: the 2002 alphabet-name-clause (12.2.6.1) and the 2023 one (12.3.7.2) print the same operands (LOCALE, NATIVE, STANDARD-1, STANDARD-2, code-name-1, literal-phrase; LOCALE, NATIVE, UCS-4, UTF-8, UTF-16, code-name-2, literal-phrase); 2023 only reorders the paragraph's clauses and adds the dynamic-length-structure-clause, which no ALPHABET rule reaches. No communication-section entry or debugging line can carry a SPECIAL-NAMES clause. The B.1 preamble (required/optional/conditionally required/documentation) is word-identical to the A.1 preamble. Determination: always IRV, at every edition; its witness passes at 2002. Cited: §2002:B.1; §2002:12.2.6.3 GR7c."
+}

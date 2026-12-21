@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.24.1",
+ "rule-digest": "2fbc3ac665d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#GuessCobolIntent; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveReceivingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb421_move_general_formats",
+ "notes": "Own verdict from the read lineage-reads-2002/w-08.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-14.9.25.2, witnessed at 2002 by the cases test-ref names. The read: The two formats print the same as 1985's (identifier-1/literal-1 TO identifier-2 ...; CORRESPONDING/CORR identifier TO identifier). The earlier overturn (2002 vs 2023) is the communication-section reach, which 1985 shares. The operand kinds 2002 adds (national, boolean and floating-point literals; national and boolean items) are 2002 widenings the 2023 format also admits; the validity of each move is MOVE SR/table 17's matter, not the format's. Cited: §2002:14.8.24.2 SR9."
+}

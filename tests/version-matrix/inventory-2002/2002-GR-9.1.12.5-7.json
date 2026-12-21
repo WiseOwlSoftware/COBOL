@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.5-7",
+ "rule-digest": "b06c5df931d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ValidateFixedFileAttributes; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+ "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_not_read_back",
+ "notes": "Own verdict from the read lineage-reads-2002/x-26.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.6-7, witnessed at 2002 by the cases test-ref names. The read: The 1985 item ('program' made 'source unit'); 2023 adds DELETE FILE: wider. Tests match at --std 2002. Cited: §2002:9.1.12.5 GR7."
+}

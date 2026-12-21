@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.11-p2",
+ "rule-digest": "234d91e4e6e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_11-p2",
+ "notes": "§2002:8.8.4.1.1.11 p2 (checked: 'is the same object that is referenced by identifier-4'). Case MATCH at --std 2002: OBJ-2 SET to OBJ-1 prints SAME; OBJ-3, a second INVOKE BASE \"New\", prints NOT SAME. RelationalNode takes object relations first and emits object.ReferenceEquals (ConditionNodes), which is reference identity."
+}

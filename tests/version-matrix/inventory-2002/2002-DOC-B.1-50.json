@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-50",
+ "rule-digest": "95a3d21db306",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-50; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#OrderTableUnresolved; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection",
+ "notes": "Own verdict from the read lineage-reads-2002/u-39.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-69, witnessed at 2002 by the cases test-ref names. The read: The closing paragraph of 14.5.12.1.2 is word-identical to 2023's. 2023's clause adds items (SORT/MERGE, fatal EC-I-O, PERFORM WHEN, APPLY COMMIT ROLLBACK) about dispositions, not about compile-time detection. The determination (COBOL1662 ORDER TABLE, the literal reference-modification check; constant subscript, zero divisor and SQRT(-1) raised at run time) is shown at 2002 by the twin's witness, which matches its golden at --std 2002. No communication or debugging reach. Cited: §2002:B.1; §2002:14.5.12.1.2."
+}

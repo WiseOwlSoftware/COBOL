@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-9",
+ "rule-digest": "e8018b991faf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+ "test-ref": "conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition",
+ "notes": "Own verdict from the read lineage-reads-2002/x-25.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.11-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 class restated (title 'Implementor Defined' made 'Implementor-defined unsuccessful completion'); the 2023 item word for word; GR-9.1.13.11-1 is CONFORMS (DOC-A.1-110: 90 and 91) and its test matches at --std 2002. Cited: §2002:9.1.12 GR9."
+}

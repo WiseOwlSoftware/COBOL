@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6.1-2",
+ "rule-digest": "f8884af79620",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_1-2",
+ "notes": "§2002:8.8.4.1.1.6.1 GR2 'extended on the right by sufficient alphanumeric spaces' (checked). The case MATCHes at 2002: X(3) 'AB' = X(6) 'AB' is EQUAL, X(6) = the literal 'AB' is EQUAL, 'ABC' against 'ABC  D' is NOT EQUAL, and 'ABC' = 'ABC   ' is EQUAL. A compiler that treated unequal lengths as unequal fails T1, T2 and T4. CobolString.Compare pads the shorter operand with spaces (pad ' ')."
+}

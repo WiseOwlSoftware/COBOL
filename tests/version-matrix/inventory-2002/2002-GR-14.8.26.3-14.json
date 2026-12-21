@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.26.3-14",
+ "rule-digest": "c9fb299f4294",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermissionDenied",
+ "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_not_read_back; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_open_use_declarative; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_open_no_use_no_status",
+ "notes": "Own verdict from the read lineage-reads-2002/u-25.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.9.27.4-16, witnessed at 2002 by the cases test-ref names. The read: Same requirement ('physical file' vs 'file'). 2023 adds a separate GR3 (insufficient authority, also 37); the 2002 rule alone covers the read-only case, and the probe shows it at 2002. Cited: §2002:14.8.26.3 GR14."
+}

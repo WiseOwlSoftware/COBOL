@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-13.16.35.2-5",
+ "rule-digest": "5b659fad0d6a",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-next-page-in-page-footing",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-13.18.37.3-5"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-05.json",
+  "digests": {
+   "SR-13.18.37.3-5": "5b659fad0d6a"
+  }
+ }
+}

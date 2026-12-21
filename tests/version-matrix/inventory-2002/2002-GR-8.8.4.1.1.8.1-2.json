@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.8.1-2",
+ "rule-digest": "b4af24b9163b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_1-2",
+ "notes": "§2002:8.8.4.1.1.8.1 GR2 (checked: 'extended on the right by sufficient national spaces'). Case MATCH at --std 2002: N(2) N\"AB\" = N(4) N\"AB\" (VALUE pads with national spaces) EQUAL 1; against N\"ABXY\" NOT EQUAL 2. The national arm uses CobolString.Compare's space pad (' ' in UTF-16 is the national space)."
+}

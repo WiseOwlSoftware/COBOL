@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.8.1-1",
+ "rule-digest": "27d448d6af5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_1-1",
+ "notes": "§2002:8.8.4.1.1.8.1 GR1 (checked: 'starting from the high-order end'). Case MATCH at --std 2002: N\"AZ\" = N\"AZ\" EQUAL; N\"AZ\" vs N\"BA\" DIFFERENT, ordered as N\"A\" vs N\"B\" (FIRST PAIR DECIDES). Comparing Z with A, the low-order pair, would invert that order. Standard comparison is CobolString.Compare, ordinal from the left; the first unequal pair decides."
+}

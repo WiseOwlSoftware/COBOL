@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.4-p2",
+ "rule-digest": "bb163baf967b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsComparisonString",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_4-p2",
+ "notes": "§2002:8.8.4.1.1.4 p2 'a length the same as the number of digits in the integer', of the comparand's class (checked). The case MATCHes at 2002: X(5) '123  ' = 123 prints A EQUAL (123 becomes '123', then padded), and X(5) '00123' = 123 prints B NOT EQUAL. A numeric comparison would make B equal, so only this rule gives that output. AsComparisonString renders the integer's digits as characters of the comparand's class, and RelationalCore compares them under the comparand's rules."
+}

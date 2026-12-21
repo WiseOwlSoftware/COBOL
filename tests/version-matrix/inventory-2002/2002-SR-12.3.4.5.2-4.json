@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.3.4.5.2-4",
+ "rule-digest": "682f22b36f20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#CoincidingKey",
+ "test-ref": "conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/2002-SR-12_3_4_5_2-4; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1073-alternate-key-at-prime-key-position; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1073-alternate-key-at-another-alternate-position",
+ "notes": "§2002:12.3.4.5.2 SR4 forbids data-name-1 at the leftmost byte position of the prime key or of another alternate key, 'This restriction does not apply in the case where either key is specified using the SOURCE phrase.' The row SR-12.4.5.6.3-4 (no edition window, so in force at 2002) reports CoincidingKey by byte position (COBOL0863). The citing case (distinct positions, accepted) matches at --std 2002. pb1073-alternate-key-at-prime-key-position and pb1073-alternate-key-at-another-alternate-position (refuse-at includes 2002) are refused at --std 2002 with 'begins at the same byte position' (run from free-format copies). drafts/s09/sr4-prime-pos.cob gives the same refusal. The SOURCE exemption: drafts/s09/sr4-src-exempt.cob (the alternate key SOURCE IS PA PB, starting at the prime key's byte 1) compiles and matches 'GOT X2 00'. The read's subscripted-key lead (COBOL2024) is fixed (drafts/s09/sub-keys.cob runs). The diagnostic text cites §2023:12.4.5.6.3 SR4 at --std 2002."
+}

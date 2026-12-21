@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-52",
+ "rule-digest": "133d91e0aed8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-52; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb829_assign_device_class",
+ "notes": "Own verdict from the read lineage-reads-2002/u-39.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-71, witnessed at 2002 by the cases test-ref names. The read: The ASSIGN clause is printed the same in the four formats of both editions (TO {device-name-1 | literal-1} ... [USING data-name-1] | USING data-name-1). SR5 and SR6 are word-identical. 2023 SR4 adds 'nor a zero-length literal', a form 2002 does not have. No CD or debugging reach. Cited: §2002:B.1; §2002:12.3.4.2 SR5; §2002:12.3.4.2 SR6."
+}

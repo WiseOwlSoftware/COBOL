@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1-p1",
+ "rule-digest": "262cf46b657c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition",
+ "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_1-p1",
+ "notes": "§2002:8.8.4.1 p1: parentheses around a simple condition do not change its truth value. The case parenthesizes relation, class, condition-name and sign conditions with true and false outcomes, MATCH at --std 2002. The list of simple conditions is a definition; each kind's own section carries its obligations (boolean 8.8.4.1.2, switch-status, omitted-argument), so those kinds are not witnessed here. ConditionBinder removes enclosing parentheses before resolving a sole-operand condition (88, switch, boolean)."
+}

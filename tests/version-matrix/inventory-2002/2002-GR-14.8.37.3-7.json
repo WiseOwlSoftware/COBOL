@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.8.37.3-7",
+ "rule-digest": "b0fcad206f70",
+ "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.9.41.4-7"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "GR-14.9.41.4-7": "b0fcad206f70"
+  }
+ }
+}

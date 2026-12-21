@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.19.2-6",
+ "rule-digest": "73ccf855939c",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.20.3-7"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-08.json",
+  "digests": {
+   "SR-14.9.20.3-7": "73ccf855939c"
+  }
+ }
+}

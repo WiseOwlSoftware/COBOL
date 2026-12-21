@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-86",
+ "rule-digest": "f1a1ac5b4952",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-86; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#HasCharacterWithoutImage; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+ "test-ref": "conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85; conformance:cases/A.1-Implementor-defined-language-element-list/pb1542_code_set_unrepresentable_85",
+ "notes": "Own verdict from the read lineage-reads-2002/u-40.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-110, witnessed at 2002 by the cases test-ref names. The read: Same optional item; 2002's non-duplication bound (00 through 61) is narrower in wording than 2023's (any other status) but the 90 the compiler gives duplicates neither (the LINAGE violation and the code-set case have no 00-61 status in 2002). Twin goldens pass at 2002. Cited: §2002:B.1; §2002:9.1.12.9; §2002:13.16.32.3 GR6."
+}

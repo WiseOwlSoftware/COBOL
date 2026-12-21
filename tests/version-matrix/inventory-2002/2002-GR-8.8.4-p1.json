@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4-p1",
+ "rule-digest": "c88449ba15c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_4-p1",
+ "notes": "§2002:8.8.4 p1: conditions have a truth value; simple and complex conditions may be enclosed in any number of paired parentheses without changing category. The case nests simple and complex (AND/OR/NOT) conditions in up to four parenthesis levels and gets T1 F2 T3 F4 at --std 2002 (MATCH). ConditionBinder.BindCondition binds a parenthesized condition as its content."
+}

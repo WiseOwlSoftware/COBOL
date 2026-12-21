@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.12.3-2",
+ "rule-digest": "8fdeadb9c07c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyWindows; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeySegments",
+ "test-ref": "conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/2002-GR-12_3_4_12_3-2; conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/2002-FMT-12_3_4_12_1",
+ "notes": "§2002:12.3.4.12.3 GR2 'Record-key-name-1 defines a record key consisting of the concatenation of all occurrences of data-name-2 in the order specified.' 2002-GR-12_3_4_12_3-2 writes RECORD KEY IS SKEY SOURCE IS KB KA with records (KA,KB) = (1,B), (2,A), (3,C); READ NEXT order TWO ONE SIX is the KB||KA order (KA||KB would give ONE TWO SIX): MATCH at --std 2002. KeyWindows builds one byte window per data-name-2 in written order and KeySegments passes them to the connector in that order."
+}

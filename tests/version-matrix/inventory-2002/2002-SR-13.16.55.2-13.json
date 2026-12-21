@@ -1,6 +1,7 @@
 {
  "rule-id": "2002-SR-13.16.55.2-13",
  "rule-digest": "70de0e5c3100",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-13",
  "notes": "retired-witness: conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",

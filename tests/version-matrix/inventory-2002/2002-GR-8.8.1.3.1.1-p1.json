@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.1.1-p1",
+ "rule-digest": "fc14cf9d9477",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#SidiDigits; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#TruncateToSignificantDigits; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary",
+ "test-ref": "conformance:cases/8.8.1.3.1@2002-Standard-intermediate-data-item/2002-GR-8_8_1_3_1_1-p1; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation",
+ "notes": "§2002:8.8.1.3.1.1 p1: magnitude 10^-999 through 10^1000 - 10^968 'with a precision of 32 decimal digits', truncated or rounded to fewer only as specified. The citing case (MATCH): A * A - A * B with 16-digit operands = 9999999999999999, each product exactly 32 digits (fewer digits would lose it). pb5575 (MATCH, see the 8.8.1.3 p1 note on its format): CANCEL=0 (10^32 + 9 truncated to 32 digits, so no more than 32 are kept), and DECL=EC-SIZE-OVERFLOW for ((B ** 4) ** 4) ** 4 = 10^1440 past the upper bound. The range boundaries themselves (10^-999 and 10^999 in range, 10^-1026 and 10^1000 out) are shown by draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s01/2002-GR-8.8.1.3.1-2.cob (MATCH). CobolDec.ToSidi truncates every operation result to SidiDigits = 32 and checks the adjusted exponent against the range."
+}

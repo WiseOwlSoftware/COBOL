@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-2",
+ "rule-digest": "086b254bf115",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1280_redefines_entry_rules_legal",
+ "notes": "Own verdict from the read lineage-reads-2002/x-11.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.4.2.2.1-2, witnessed at 2002 by the cases test-ref names. The read: The same sentence in all three editions; the 1985 record is KEPT to SR-8.4.2.2.1-2. Cited: §2002:8.4.1.1 SR2."
+}

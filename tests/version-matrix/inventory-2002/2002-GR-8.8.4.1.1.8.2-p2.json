@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.8.2-p2",
+ "rule-digest": "1a1e4f72a91d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_2-p2",
+ "notes": "§2002:8.8.4.1.1.8.2 p2. The citing case runs with no locale sequence and so witnesses the standard-comparison sentence of §2002:8.8.4.1.1.8.1 GR1 instead. Holds under every CLDR locale. MATCH at --std 2002."
+}

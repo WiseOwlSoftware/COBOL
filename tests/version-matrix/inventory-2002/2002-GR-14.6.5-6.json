@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.5-6",
+ "rule-digest": "95c409320a33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#NamesakeCounts",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb1111_corresponding_unique_name_counts_ineligible_namesakes",
+ "notes": "Own verdict from the read lineage-reads-2002/x-43.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.7.6-6, witnessed at 2002 by the cases test-ref names. The read: 1985 condition 5 word for word ('must be' becomes 'is', inside the same 'correspond if' list); the 1985 row is KEPT to GR-14.7.6-6. Cited: §2002:14.6.5 GR6."
+}

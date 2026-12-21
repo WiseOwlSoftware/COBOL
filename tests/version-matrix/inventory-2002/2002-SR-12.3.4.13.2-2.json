@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.3.4.13.2-2",
+ "rule-digest": "4d3ed0d608ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/2002-SR-12_3_4_13_2-2; conformance:cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer; conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002",
+ "notes": "§2002:12.3.4.13.2 SR2 'Data-name-1 shall reference an unsigned integer data item whose description does not contain the picture symbol 'P'.' At --std 2002: 2002-SR-12_3_4_13_2-2 MATCH (unsigned integer key); pb699-relative-key-not-unsigned-integer (no accept line, a refusal) refused COBOL0863; pb5602-relative-key-file-status-subscripted-2002 MATCH (the read's lead, a subscripted key refused COBOL2024, is fixed). Draft probes drafts/s11/relkey-S94 (S9(4)), relkey-93P (9(3)P), relkey-94v9 (9(4)V9) and relkey-X4 (X(4)) all refused COBOL0863; relkey-ok (9(4)) compiles and runs. The 2023 row SR-12.4.5.13.3-2 (same words; predicate numeric, scale 0, unsigned) is in force at 2002. Note: the message cites §2023:12.4.5.13.3 SR2 at --std 2002, not §2002:12.3.4.13.2 SR2 (citation wording only)."
+}

@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.8.44.3-6",
+ "rule-digest": "4edaa936367c",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.9.48.4-6"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "GR-14.9.48.4-6": "4edaa936367c"
+  }
+ }
+}

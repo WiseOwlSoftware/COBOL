@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.4.2.1-1",
+ "rule-digest": "3b121c04bafc",
+ "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.5.3.2-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-06.json",
+  "digests": {
+   "GR-14.5.3.2-1": "3b121c04bafc"
+  }
+ }
+}
