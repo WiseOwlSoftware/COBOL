@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.44.2-2",
+ "rule-digest": "380284c38c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer.DomainScreenedResult; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.DomainScaled",
+ "test-ref": "conformance:cases/15.44@2002-LOG10-FUNCTION/2002-AR-15_44_2-2",
+ "notes": "§2002:15.44.2 AR2 'The value of argument-1 shall be greater than zero.' with §2002:15.2 p3 (an incorrect argument value sets EC-ARGUMENT-FUNCTION). The case turns checking ON and applies LOG10 to 0; at --std 2002 it prints ARG-ERROR (the declarative ran; the run then ends abnormally, stderr 'LOG10 argument-1 shall be greater than zero (ISO §2002:15.44.2 AR2)') and matches the .out. A compiler that ignored the rule would print NO-ERROR, so reaching the rule decides the output."
+}
