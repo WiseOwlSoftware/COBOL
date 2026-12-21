@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.8.3-3",
+ "rule-digest": "28fd1abf84ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RecordLocksSetUnder",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_no_other_inert; conformance:cases/12.3.4.8@2002-LOCK-MODE-clause/2002-GR-12_3_4_8_3-3",
+ "notes": "§2002:12.3.4.8.3 GR3 (checked): under sharing with no other the LOCK MODE clause has no effect; otherwise GR4-GR8 apply. l1c17_lock_mode_no_other_inert (accept [2002]) PASSES at --std 2002: identical MANUAL WITH LOCK ON MULTIPLE RECORDS connectors, 16 READ WITH LOCK each: under NO OTHER all 16 succeed (no locks), under ALL OTHER the clause takes effect (15 locks, 16th '54', another connector '51'). RecordLocksSetUnder: LockMode != None && openSharing != NoOther, asked per statement by LocksEffective. The refuter's 'atomic' point is GR8's own obligation (§2002:12.3.4.8.3 GR8, checked: 'part of the atomic operation of an I-O statement'), row 2002-GR-12.3.4.8.3-8, not decided here: GR3 only routes to it."
+}

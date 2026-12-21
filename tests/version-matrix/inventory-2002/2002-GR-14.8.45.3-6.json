@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.45.3-6",
+ "rule-digest": "95f9c0d81d86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView",
+ "test-ref": "conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2002; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_85; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb344_use_mode_invalid_key_2023; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/14.9.49-USE/pb5821_use_global_input_excepts_named_file; conformance:cases/14.9.49-USE/pb5825_use_output_for_file_open_output; conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs",
+ "notes": "Own verdict from the read lineage-reads-2002/w-10.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.9.49.4-6, witnessed at 2002 by the cases test-ref names. The read: Word-identical to 1985 GR5, a) to e) included. The rule names no exception condition and no format 3 element. Which declarative is chosen when format 3 exists is GR3, a separate row. 2002 has more ways for an I-O operation to fail (sharing conflicts 6x, record locks 5x). Those widen \"unsuccessful execution of an input-output operation\", and probe useshare shows the INPUT procedure running for status 61. CLOSE WITH LOCK and status 38, which an earlier read raised, exist in 1985 as well. Cited: §2002:14.8.45.3 GR6."
+}

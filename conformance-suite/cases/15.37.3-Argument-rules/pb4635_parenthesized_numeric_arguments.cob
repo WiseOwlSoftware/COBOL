@@ -3,7 +3,6 @@
 *> rules: [AR-15.37.3-3, AR-15.12.3-1, RV-15.37.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4635 - ISO §2023:15.37.3 AR3: "argument-3 shall be an integer data item or integer literal." (cite.py --check 15.37.3
       *> OK), and §2023:15.12.3 AR1 for BASECONVERT's bases. A BARE data item or literal is admitted at those positions; the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.3.4.2-12",
+ "rule-digest": "cb117217f6dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileEntryFormats.cs#SpecifiesSequentialFormat",
+ "test-ref": "conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-SR-12_3_4_2-12; conformance:cases/12.4.5-File-control/pb773-record-delimiter-on-indexed-file; conformance:cases/12.4.5-File-control/pb773-sd-record-delimiter-clause",
+ "notes": "§2002:12.3.4.2 SR12: 'Format 3 shall be specified only for a sequential file or a report file. The associated file description entry shall not be a sort-merge file description entry.' 2002 Format 3 alone prints PADDING CHARACTER and RECORD DELIMITER. The two FileControlKeyRules rows SR-12.4.5.2-11 (the organization arm on INDEXED or RELATIVE, COBOL2912; the SD arm, COBOL1900, window From2002) test SpecifiesSequentialFormat, whose marker covers both clauses, and they are in force at 2002. The citing case (sequential, accepted) matches at --std 2002. pb773-record-delimiter-on-indexed-file (COBOL2912) and pb773-sd-record-delimiter-clause (COBOL1900) refuse at 2002 (run from free-format copies with a >>SOURCE FORMAT IS FREE line, because run_probe takes fixed format only). The read's defect lead (the PADDING arm accepted) is fixed on the pinned build: drafts/s09/p11-pad-idx.cob and p11-pad-rel.cob give COBOL2912, p11-pad-sd.cob gives COBOL1900, and p11-pad-seq-ok.cob compiles (exit 0, OPEN=00). No suite case pins the PADDING arm at 2002, so those three drafts are worth placing. The diagnostic text cites §2023:12.4.5.2 SR11 at --std 2002."
+}

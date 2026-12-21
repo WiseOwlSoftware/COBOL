@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-5.4-1",
+ "rule-digest": "b93ec7f111bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandPass; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules",
+ "test-ref": "conformance:cases/5.5-Integer-operands/pb859_integer_n_zero_permitted",
+ "notes": "Own verdict from the read lineage-reads-2002/x-01.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-5.5-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 rule restated: an unsigned, nonzero integer literal unless the format allows otherwise. 'fixed-point' only excludes 2002's new floating-point literals, which 1985 lacks. The pointer is the same sentence. Cited: §2002:5.4 SR1."
+}

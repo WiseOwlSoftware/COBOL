@@ -3,7 +3,7 @@
  "rule-digest": "adf3844a60df",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
- "test-ref": "conformance-test:ParameterizedClassTests.RepeatedParameterName_2239",
+ "test-ref": "conformance-test:ParameterizedClassTests.RepeatedParameterName_2239; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-7",
  "editions": "2002,2014,2023",
  "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING T T -> COBOL2239 (the test is the interface arm).",
  "restricts": "yes",

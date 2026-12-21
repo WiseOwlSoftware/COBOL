@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_3_3_5_3-2
       *> rules: [SR-8.3.3.5.3-2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.3.3.5.3 SR2 (National literals). An output test: the

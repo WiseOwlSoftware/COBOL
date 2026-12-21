@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.13-1",
+ "rule-digest": "7d45b230bfd0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set; conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked",
+ "notes": "Own verdict from the read lineage-reads-2002/x-27.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.14-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 sentence word for word (without the page pointer). Both 1985 records are KEPT to GR-9.1.14-1. 2023 adds 'if enabled, the EC-I-O-INVALID-KEY exception condition is set to exist'; in 2002 the statements' own rules raise EC-I-O-INVALID-KEY (GR2 of this clause names it), so that sentence widens nothing a 2002 program can show. The tests run clean at --std 2002. Cited: §2002:9.1.13 GR1."
+}

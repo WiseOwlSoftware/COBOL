@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.6.2-2",
+ "rule-digest": "602041d5127b",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.6.3-2"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-07.json",
+  "digests": {
+   "SR-14.9.6.3-2": "602041d5127b"
+  }
+ }
+}

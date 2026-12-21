@@ -8,24 +8,34 @@
       *> §2002:8.8.4.1.1.8 p2 (Relation conditions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.8.4.1.1.8 p2: the national program collating sequence
+      *> is locale based, so locale-based comparison is used: under
+      *> LC_COLLATE "apple" sorts before "Zebra"; an alphanumeric operand
+      *> is converted to national and compared the same way.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RELCMP.
+       PROGRAM-ID. NATLOC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE FOR NATIONAL IS LOC-ALPHA.
+       SPECIAL-NAMES.
+           ALPHABET LOC-ALPHA FOR NATIONAL IS LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A-ITEM PIC X(3) VALUE "ABC".
-       01 N-ITEM PIC N(3) VALUE N"ABC".
-       01 N-BIG PIC N(3) VALUE N"ABD".
+       01 N1 PIC N(5) VALUE N"apple".
+       01 N2 PIC N(5) VALUE N"Zebra".
+       01 A2 PIC X(5) VALUE "Zebra".
        PROCEDURE DIVISION.
-           IF A-ITEM = N-ITEM
-               DISPLAY "EQUAL"
-           ELSE
-               DISPLAY "NOT EQUAL"
-           END-IF
-           IF A-ITEM < N-BIG
+           IF N1 < N2
                DISPLAY "LESS"
            ELSE
                DISPLAY "NOT LESS"
+           END-IF
+           IF N1 < A2
+               DISPLAY "LESS AN"
+           ELSE
+               DISPLAY "NOT LESS AN"
            END-IF
            STOP RUN.

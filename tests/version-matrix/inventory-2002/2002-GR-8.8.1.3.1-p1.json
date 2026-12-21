@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.1-p1",
+ "rule-digest": "065c1ae3195f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_1-p1",
+ "notes": "§2002:8.8.1.3.1 p1 (the refuter OVERTURNED no-observable-obligation: the unique zero is observable). A decimal that can carry a negative zero would print -0.0; CobolDec holds its significand as an Int128, which has one zero, and ToSidi returns a zero unchanged. The citing case's only zero (3 - 3) is +0 in any mode. MATCH at --std 2002."
+}

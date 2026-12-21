@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: GR-13_18_57_4-2
+      *> rules: [GR-13.18.57.4-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.57.4 GR2 (TYPE clause). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPETEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 POINT-T TYPEDEF.
+          05 PX PIC 9(2).
+          05 PY PIC 9(2).
+       01 REC.
+          05 P1 TYPE POINT-T.
+          05 P2 TYPE POINT-T.
+       PROCEDURE DIVISION.
+           MOVE 12 TO PX OF P1
+           MOVE 34 TO PY OF P1
+           MOVE 56 TO PX OF P2
+           MOVE 78 TO PY OF P2
+           DISPLAY PX OF P1
+           DISPLAY PY OF P2
+           DISPLAY P1
+           DISPLAY P2
+           DISPLAY REC
+           STOP RUN.

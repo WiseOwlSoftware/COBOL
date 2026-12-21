@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.6.6-1",
+ "rule-digest": "70b771d75a91",
+ "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.7.7-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-07.json",
+  "digests": {
+   "GR-14.7.7-1": "70b771d75a91"
+  }
+ }
+}

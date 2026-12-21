@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.4-2",
+ "rule-digest": "140069ec3441",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align",
+ "notes": "Own verdict from the read lineage-reads-2002/x-14.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.5.1.6.4-2, witnessed at 2002 by the cases test-ref names. The read: Word for word in all three editions. The 1985 twin is KEPT to GR-8.5.1.6.4-2; the 2023 row's text also carries the implementor paragraph that 2002 numbers separately (2002-GR-8.5.1.5.4-p5), so the 2002 rule is a subset of it. Both tests match at --std 2002. The enumeration ('two ways') is the same in 2002 and 1985 ('can be' in both; 2023 'is'). Cited: §2002:8.5.1.5.4 GR2."
+}

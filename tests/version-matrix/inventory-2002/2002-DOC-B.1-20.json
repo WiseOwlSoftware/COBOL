@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-20",
+ "rule-digest": "d6f4d2805669",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-20; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#FirstOfRank; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#CharAt",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c02_char_locale_tie",
+ "notes": "Own verdict from the read lineage-reads-2002/u-37.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-21, witnessed at 2002 by the cases test-ref names. The read: Returned-value rule 2 word-identical; function formats and argument rules identical; ALPHABET ... LOCALE exists in 2002. The row's witnesses run at 2002. Cited: §2002:B.1; §2002:15.13.3 RV2."
+}

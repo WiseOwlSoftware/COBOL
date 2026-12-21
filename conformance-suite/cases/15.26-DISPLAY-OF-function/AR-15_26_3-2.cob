@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_26_3-2
       *> rules: [AR-15.26.3-2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

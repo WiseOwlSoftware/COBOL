@@ -3,7 +3,7 @@
  "rule-digest": "d409138d9dac",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EO",
- "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object",
+ "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object; conformance:cases/14.9.49-USE/SR-14_9_49_3-15",
  "editions": "2002,2014,2023",
  "notes": "Already covered: oo_ec_raise_object.cob writes USE AFTER EO CERR1 (line 20) alongside USE AFTER EXCEPTION OBJECT COTH1 (line 16) and its .out shows the EO-spelled declarative selected by the GR14 class match.",
  "restricts": "no",

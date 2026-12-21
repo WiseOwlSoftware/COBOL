@@ -1,0 +1,43 @@
+      *>--- conformance-case
+      *> id: GR-13_15_4-1
+      *> rules: [GR-13.15.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.15.4 GR1 (Report group description entry). An output
+      *> test: the program must translate and run at 2023 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RGTEST.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "RGTEST.OUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  WS-LC PIC 99.
+       01  WS-NAME PIC X(5) VALUE "ALPHA".
+       REPORT SECTION.
+       RD  RPT.
+       01  DET-GRP TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE WS-NAME.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(4) VALUE "BETA".
+       PROCEDURE DIVISION.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           GENERATE DET-GRP
+           MOVE LINE-COUNTER OF RPT TO WS-LC
+           DISPLAY WS-LC
+           GENERATE DET-GRP
+           MOVE LINE-COUNTER OF RPT TO WS-LC
+           DISPLAY WS-LC
+           TERMINATE RPT
+           CLOSE RPT-FILE
+           STOP RUN.

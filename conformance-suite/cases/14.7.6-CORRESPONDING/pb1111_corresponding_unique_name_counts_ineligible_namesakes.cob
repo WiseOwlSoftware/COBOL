@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1111_corresponding_unique_name_counts_ineligible_namesakes
 *> rules: [GR-14.7.6-6]
-*> accept: {from: 2023}
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> PB1111 - ISO 14.7.6 rule 6: a pair corresponds only if "the name

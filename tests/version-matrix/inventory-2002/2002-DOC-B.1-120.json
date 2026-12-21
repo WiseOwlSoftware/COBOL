@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-120",
+ "rule-digest": "adaa25684618",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-120; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#HoldingsGate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#HoldingsConflict",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb669_lock_visibility_plain_connector",
+ "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-152, witnessed at 2002 by the cases test-ref names. The read: The permitting sentence is word-identical in §2002:9.1.15 and §2023:9.1.16; 2023 adds only commit/rollback paragraphs (absent from 2002). The determination is a runtime fact (the four '51' producers), edition-independent, and the producer drift test pins it. Its single extra circumstance is reachable at 2002 only through another run unit's 2014+ transaction, and the documentation states it in those terms, so the 2002 documentation requirement is met by the same page. Cited: §2002:B.1; §2002:9.1.15."
+}

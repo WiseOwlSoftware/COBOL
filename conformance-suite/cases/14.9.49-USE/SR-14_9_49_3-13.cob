@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_49_3-13
       *> rules: [SR-14.9.49.3-13]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:14.9.49.3 SR13 (USE statement). An output test: the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-163",
+ "rule-digest": "65f516ac09c0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-163; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c32_system_name_formation",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-198, witnessed at 2002 by the cases test-ref names. The read: Word-identical; 2023's list of system-name types adds physical-structure-name (widening). The determination states the per-edition word length (31 at 2002) and the one added restriction; the witnesses run at 2002. Cited: §2002:B.1; §2002:8.3.1.1.2."
+}

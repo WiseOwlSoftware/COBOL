@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.1-1",
+ "rule-digest": "43ca7230cfc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#CategoryOf",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view",
+ "notes": "Own verdict from the read lineage-reads-2002/x-46.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-15.2-1, witnessed at 2002 by the cases test-ref names. The read: The 1989 rule restated. 2002 adds that the item is in the alphanumeric coded character set in effect at runtime; 1989 has one (native) character set, so no program can tell the difference, and the 1989 record is already KEPT to GR-15.2-1 on that reading. The 2002 functions of this type (DISPLAY-OF, LOCALE-DATE, EXCEPTION-STATUS and others) fall under the same rule in 2023. The 2023 row's test matches at --std 2002. Cited: §2002:15.1 GR1."
+}

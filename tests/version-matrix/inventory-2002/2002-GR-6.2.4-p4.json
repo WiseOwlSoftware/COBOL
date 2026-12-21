@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.4-p4",
+ "rule-digest": "33ae8e655b4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
+ "test-ref": "conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed",
+ "notes": "Own verdict from the read lineage-reads-2002/x-02.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-6.3.5-2, witnessed at 2002 by the cases test-ref names. The read: The 1985 sentence restated; 'the end of the line' reaches margin R in both (1985 margin R is the end of the line). The pointer (SR-6.3.5-2's text carries this sentence) runs pb1491 only at 85, so the 2002 witness is pA. Cited: §2002:6.2.4 p4."
+}

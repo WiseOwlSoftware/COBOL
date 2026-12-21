@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-13.3.4.3-1",
+ "rule-digest": "f5573691ab4a",
+ "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-13.4.5.4-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-04.json",
+  "digests": {
+   "GR-13.4.5.4-1": "f5573691ab4a"
+  }
+ }
+}

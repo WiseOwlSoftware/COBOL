@@ -1,0 +1,2 @@
+       01  WS-VAL PIC X(5) VALUE "ALPHA".
+       01  XX-NUM PIC 9(3) VALUE 123.

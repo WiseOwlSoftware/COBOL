@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.6-4",
+ "rule-digest": "fe1a1bcc79e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowDeveloped; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_6-4",
+ "notes": "§2002:8.8.1.3.6 GR4 'When both operand-1 and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION exception condition is set to exist.' The case: 0 ** 0 with EC-SIZE checking on takes ON SIZE ERROR; passes at --std 2002. PowDeveloped calls CobolPower.ScreenRule6 first, which throws CobolSizeError.Exponentiation (EC-SIZE-EXPONENTIATION) for a zero base with a non-positive exponent. A draft naming the condition, E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s02/2002-GR-8.8.1.3.6-4.cob (FUNCTION EXCEPTION-STATUS in the SIZE ERROR phrase shows EC-SIZE-EXPONENTIATION, receiver left 005), passes; offered for placement."
+}

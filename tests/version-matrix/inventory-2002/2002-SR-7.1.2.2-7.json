@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-7.1.2.2-7",
+ "rule-digest": "b8989be82e79",
+ "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-7.2.3.3-7"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-01.json",
+  "digests": {
+   "SR-7.2.3.3-7": "b8989be82e79"
+  }
+ }
+}

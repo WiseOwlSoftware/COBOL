@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.1-T1.2",
+ "rule-digest": "062a40b2a609",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed",
+ "notes": "Own verdict from the read lineage-reads-2002/x-01.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-6.3.4-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 slant comment line restated. The 2023 page-ejection sentence (6.3.7.2) has no catalog row, so the page-ejection part is witnessed at 2002 by the listing probe. Cited: §2002:6.1.1 Table 1 row 2."
+}

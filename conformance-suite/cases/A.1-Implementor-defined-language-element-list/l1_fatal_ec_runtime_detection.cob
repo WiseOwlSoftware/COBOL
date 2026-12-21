@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fatal_ec_runtime_detection
 *> rules: [DOC-A.1-69]
-*> accept: {from: 2023}
+*> accept: [2002, 2023]
 *> requires: [A.4.12]
 *> source-format: free
 *>---

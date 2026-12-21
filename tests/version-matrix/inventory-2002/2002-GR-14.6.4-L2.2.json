@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L2.2",
+ "rule-digest": "73338e1e802c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#RcvFor",
+ "test-ref": "conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-L2_2",
+ "notes": "Own verdict from the read lineage-reads-2002/x-43.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.7.5-L2.2, witnessed at 2002 by the cases test-ref names. The read: The 1985 paragraph after the case list, restated for the resultant that overflows. Cited: §2002:14.6.4 GRL2.2."
+}

@@ -1,0 +1,41 @@
+      *>--- conformance-case
+      *> id: GR-13_5_4-1
+      *> rules: [GR-13.5.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.5.4 GR1 (Working-storage section). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       PROCEDURE DIVISION.
+           CALL "SUBS"
+           CALL "SUBS"
+           CALL "SUBI"
+           CALL "SUBI"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 CNT PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+           ADD 1 TO CNT
+           DISPLAY "STATIC " CNT
+           GOBACK.
+       END PROGRAM SUBS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBI IS INITIAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 CNT PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+           ADD 1 TO CNT
+           DISPLAY "INITIAL " CNT
+           GOBACK.
+       END PROGRAM SUBI.
+       END PROGRAM MAINP.

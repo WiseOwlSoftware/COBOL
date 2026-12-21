@@ -1,0 +1,2 @@
+       01  XX-NAME  PIC X(5) VALUE "ALPHA".
+       01  CNT-XX   PIC 9(2) VALUE 7.

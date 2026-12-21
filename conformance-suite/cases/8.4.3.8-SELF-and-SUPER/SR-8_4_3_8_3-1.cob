@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_8_3-1
       *> rules: [SR-8.4.3.8.3-1]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.8.3 SR1 (SELF and SUPER). An output test: the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-16",
+ "rule-digest": "1ac3d7b83ff5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-16; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_call_foreign_module_not_located_85",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-16, witnessed at 2002 by the cases test-ref names. The read: Same sentence; the letter moved from f to g because 2023 inserted the external-items check as 3e. 2002 keeps ON OVERFLOW beside ON EXCEPTION in GR3g, which the determination already names ('ON OVERFLOW before 2023'). The determination ('not possible, the same at every edition') holds at 2002 as both witnesses show. Cited: §2002:B.1; §2002:14.8.4.3 GR3f."
+}

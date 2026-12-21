@@ -3,7 +3,7 @@
  "rule-digest": "0a602be57207",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
- "test-ref": "unit:StandardCompareTests.ReturnedValue_IsOneOfThreeCharacters_LengthOne; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "test-ref": "unit:StandardCompareTests.ReturnedValue_IsOneOfThreeCharacters_LengthOne; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-6",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB101 T7: \"<\", \"=\", \">\".",
  "facility": "function:STANDARD-COMPARE"

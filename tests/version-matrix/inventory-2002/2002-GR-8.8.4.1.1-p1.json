@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1-p1",
+ "rule-digest": "f8d1c5969933",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p1",
+ "notes": "§2002:8.8.4.1.1 p1: true if the relation exists, false otherwise. The case exercises <, >, =, NOT EQUAL TO, <=, >= with both outcomes, MATCH at --std 2002. RelationConditionBinder builds a BoundRelational per written operator and ConditionRenderer.Visit(BoundRelational) renders the comparison."
+}

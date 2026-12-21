@@ -3,7 +3,7 @@
  "rule-digest": "647818b29969",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
- "test-ref": "conformance:cases/13.18.58-TYPEDEF/l1-typedef-external-subordinate",
+ "test-ref": "conformance:cases/13.18.58-TYPEDEF/l1-typedef-external-subordinate; conformance:cases/13.18.58-TYPEDEF/SR-13_18_58_3-3",
  "editions": "2002,2014,2023",
  "notes": "§13.18.58.3 SR3: a level-05 TYPEDEF EXTERNAL entry under group G must be rejected (COBOL1529); this pins the TYPEDEF+EXTERNAL combination, which pb488-typedef-subordinate does not.",
  "restricts": "yes",

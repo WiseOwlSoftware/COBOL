@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.4-p1",
+ "rule-digest": "3336be82aa7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_4-p1",
+ "notes": "§2002:8.8.1.3.4 p1 'The result shall be the exact product truncated to 32 significant digits'. The case: X*X with X = 1+1E-30 is exactly 1+2E-30+1E-60; cut to 32 digits it is 1+2E-30, so (X*X - 1)*1E30 shows 2.000000000000000000000000000000 (untruncated would end in 1). Passes at --std 2002. Same DecBinary + ToSidi path as addition."
+}

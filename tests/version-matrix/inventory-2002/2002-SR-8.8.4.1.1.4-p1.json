@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.1.4-p1",
+ "rule-digest": "8c8446520f34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckGeneralRelationComparability",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_4-p1-legal; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_4-p1",
+ "notes": "§2002:8.8.4.1.1.4 p1 'an integer numeric data item of usage display or national' (checked). The -legal case (DISPLAY 9(3) and the literal 123 against X(3)) MATCHes at 2002: ITEM EQUAL, ITEM2 NOT EQUAL, LIT EQUAL. The refusal case (9(3) USAGE BINARY against X(3); wiseowl/diagnostics refuse-at [2002], COBOL2532) is refused with COBOL2532 at the relation, line 20 column 12. The audit's WRONG was about the old draft's line; the placed redraft flags the relation. Breach and CheckGeneralRelationComparability refuse a non-integer numeric operand, or one not of usage display or national, opposite a character operand."
+}

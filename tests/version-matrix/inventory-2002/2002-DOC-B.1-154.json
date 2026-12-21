@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-154",
+ "rule-digest": "a3249009d61b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-154; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#SwitchStore; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb862_implementor_names",
+ "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-191, witnessed at 2002 by the cases test-ref names. The read: The item text differs only in 2023's added cross-reference to 8.3.2.3.11 (whose 2002 twin 8.3.1.1.2.9 is B.1 item 159). GR2-GR4 are word-identical except GR2's pointer to the switch-status condition (2002 8.8.4.1.5 'Switch-status condition', 2023 8.8.4.6 'Simple switch-status condition'), the same condition. A switch mnemonic is usable only in SET (SR5) in both. General format compared: the 2002 alphabet-name-clause (12.2.6.1) and the 2023 one (12.3.7.2) print the same operands (LOCALE, NATIVE, STANDARD-1, STANDARD-2, code-name-1, literal-phrase; LOCALE, NATIVE, UCS-4, UTF-8, UTF-16, code-name-2, literal-phrase); 2023 only reorders the paragraph's clauses and adds the dynamic-length-structure-clause, which no ALPHABET rule reaches. No communication-section entry or debugging line can carry a SPECIAL-NAMES clause. The B.1 preamble (required/optional/conditionally required/documentation) is word-identical to the A.1 preamble. Cited: §2002:B.1; §2002:12.2.6.3 GR3; §2002:12.2.6.3 GR4."
+}
