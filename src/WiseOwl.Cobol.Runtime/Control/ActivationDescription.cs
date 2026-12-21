@@ -350,6 +350,9 @@ public sealed record ActivationDescription
             _ => $"OBJECT REFERENCE {(Factory ? "FACTORY OF " : "")}{ObjectName}{(Only ? " ONLY" : "")}",
         },
         ActivationShape.AlphanumericGroup => $"an alphanumeric group of {Positions} character positions",
+        // An alphanumeric group described as the elementary item of its length (§2023:9.3.8.2.3's conformance equivalence).
+        ActivationShape.AsIfElementaryGroup when Category is ActivationCategory.Alphanumeric
+            => $"an alphanumeric group of {Positions} character positions",
         ActivationShape.AsIfElementaryGroup => $"a {Category} group of {Positions} positions",
         ActivationShape.VariableLengthGroup => $"a variable-length group ({GroupCompatibility.Describe(Atoms ?? [])})",
         // The category is "type:" + the type-name (§2023:8.5.2.1: a strongly-typed group's class and category ARE its
