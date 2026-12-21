@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.9-p1",
+ "rule-digest": "2997cfc3af81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lexicographic",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_9-p1",
+ "notes": "§2002:8.8.4.1.1.9 p1 (checked: 'in the order in which the elementary items are specified'). Case MATCH at --std 2002: TYPEDEF STRONG group with S9(3) SIGN LEADING SEPARATE then X(2). A(-5,\"AB\") < B(3,\"AB\") prints LESS: elementwise numeric, where a byte image ('-' vs '+') would decide otherwise. A(3,\"AB\") < B(3,\"AC\") prints LESS2: the second element decides. StrongGroupComparison.Lower lowers the relation at bind to per-elementary relations in declaration order (ComparedChildren), each under its own class rule."
+}

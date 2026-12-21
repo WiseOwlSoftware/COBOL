@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.3.4.12.2-3",
+ "rule-digest": "05ce6ffbad40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules2002",
+ "test-ref": "conformance:cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-3; conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/2002-SR-12_3_4_12_2-3",
+ "notes": "§2002:12.3.4.12.2 SR3 'Data-name-1 and data-name-2 shall not reference a variable-length data item'; §2002:13.16.36.3 GR8 makes a group with a subordinate variable-table OCCURS a variable-length data item. The read's defect (accepted at an older pin) is FIXED on the pinned build: 1985-SR-IX_2_7_3-3 (RECORD KEY IS IG, IG holding OCCURS DEPENDING ON; its rules list 2002-SR-12.3.4.12.2-3; no accept line, a refusal) is refused at --std 2002 with COBOL0863 citing §2002:12.3.4.12.2 SR3 and §2002:13.16.36.3 GR8; the positive 2002-SR-12_3_4_12_2-3 (fixed-length key beside an ODO table) MATCH. The data-name-2 arm is screened too (the row's role PrimeRecordKey covers SOURCE operands): draft probe drafts/s11/rk-src-odo.cob (SOURCE IS IK IG) refused COBOL0863 'SOURCE operand IG'. Rules2002's window is 2002 alone, matching the 2014 narrowing of the term."
+}

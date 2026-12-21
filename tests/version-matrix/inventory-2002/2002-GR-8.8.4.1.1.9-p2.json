@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.9-p2",
+ "rule-digest": "4a9a7b822ebd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lexicographic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#AllEqual",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_9-p2",
+ "notes": "§2002:8.8.4.1.1.9 p2 (checked: 'is determined to be the greater operand'). Case MATCH at --std 2002: G2(3,'A') > G1(-5,'Z') prints G2 GREATER (the first unequal pair decides, and the later 'Z' > 'A' does not). Equal groups print EQUAL. With the numeric elements equal, 'B' > 'A' prints G1 GREATER. Lexicographic builds 'first unequal pair decides', and AllEqual the conjunction for equality."
+}
