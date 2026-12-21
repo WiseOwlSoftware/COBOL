@@ -2798,7 +2798,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has a runtime-length element — a per-occurrence sum"); return; }
                     // The resolver wraps every ODO group operand — struct member or class-tier window — in data-name-1's place; a
                     // type declaration's data-name-1, outside the type, is an item of its own.
-                    if ((op is null ? ctx.Refs.Places.ResolveOccurrence(dataName1!, spec.DependingSubscripts) : odo?.Depending) is not { } depending)
+                    if ((op is null ? ctx.Refs.Places.ResolveOccurrence(dataName1!, spec.DependingOccurrence) : odo?.Depending) is not { } depending)
                     { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has no resolvable data-name-1 place"); return; }
                     int elem = c.ByteWidth, max = RecordLayout.Occurrences(c);
                     // r4a / r2a — a BASED entry not associated with actual data whose data-name-1 is inside it answers the

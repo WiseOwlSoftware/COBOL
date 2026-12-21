@@ -71,19 +71,51 @@
   - SAME AS (COBOL-2002): **any subscript form, never evaluated** (kb/Work PB7522): the clause has the effect "as though the data
     description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a
     table element has the one description, so the subscript is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.
-  - LINAGE (COBOL-2002), CONTROL and its TYPE and RESET twins (COBOL-2002), and OCCURS DEPENDING ON (COBOL-2002): the text fixes no
-    occurrence when the program is compiled, and each is read when a statement uses it — a LINAGE operand "at the completion of an OPEN
-    statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
-    GR6b), a control data item at each GENERATE (§2002:13.16.15.3 GR3), an OCCURS DEPENDING ON object at each reference to the table.
-    **WiseOwl COBOL does not yet evaluate a run-time subscript on these operands, and refuses one with COBOL7354** — a known gap that
-    refuses legal source, not a determination (kb/Work PB7522); an integer literal works.
+  - LINAGE (COBOL-2002): **any subscript form, evaluated only where the operand is read** (kb/Work PB7522): "at the completion of an
+    OPEN statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
+    GR6b). The statement passes the runtime a delegate that reads the four operands, and the runtime calls it only at those three times
+    (`FileRegistrationEmitter.LinageArg`, `LinageControl`), so an OPEN INPUT or a WRITE that stays on the page identifies no element and
+    raises no EC-BOUND-SUBSCRIPT.
+  - CONTROL and its TYPE and RESET twins (COBOL-2002): **any subscript form, identified once by each GENERATE and TERMINATE, as its
+    first act** (kb/Work PB7522). "Subsequent executions of any GENERATE statement for that report automatically test the current value
+    of each control data item" (§2002:13.16.15.3 GR3), the GR4a swap restores "the control data items" after the footings, and TERMINATE
+    restores them to "the values they had at the start of execution of the TERMINATE statement" (§2002:14.8.42.3 GR3d): the save, the
+    test, the swap and the restore address one data item, so a declarative that changes the subscript between them does not move the
+    restore. The binder holds each subscript that is not a literal in a variable (`ReportControlModel.Held`, `HeldControlPosition`), the
+    construction registers an identification that assigns them (`CobolReport.SetControlIdentification`), and the engine runs it in
+    `GenerateCore` after the active check and in `TerminateCore` before GR3a. A TYPE CH/CF or RESET ON operand names the control by the
+    same written words (§2002:13.16.55.2 SR10; `ReportControlRef.Subscript`). Across GENERATEs with different subscript values the prior
+    control saved from one element is compared with another: that is GR3's literal reading, and no rule says otherwise.
+  - OCCURS DEPENDING ON (COBOL-2002, the data division's Format 2 and the report writer's Format 3): **any subscript form, read at
+    each reference to the table** (kb/Work PB7522): "At the time the subject of entry is referenced or any data item subordinate or
+    superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall fall within the
+    bounds" (§2002:13.16.36.3 GR7), and a report entry's count is "evaluated just before the processing for the first LINE clause of
+    the report group" (GR13). The object's place reads the subscript wherever the count is read (`OccursSpec.DependingOccurrence`,
+    `PlaceBuilder.ResolveDepending`); a statement that fixes the count for its own execution still freezes it (`HoldingCounts`,
+    `SendingValueTemp`). SR18's byte range is tested over the counter table's whole extent (`DependingAdmission`), since any
+    occurrence may be the one read. A repository record cannot name the subscript's item, so the table is published with its object
+    outside the record (`RepositoryCodec.Table`, `OccursRecord.OutsideTheRecord`).
+  - Every clause above reads a run-time subscript's item through the item's access path, which a later data-phase pass may still move
+    into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
+    subscript again over the settled storage (`DataBinder.RebindClauseOccurrences`, `ClauseOccurrence.Rebind`). A subscript item held
+    in a storage cell needs a temporary that only a statement holds, and is refused with COBOL0899 for now, as the function,
+    division and power forms are (kb/Work PB7522).
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
-  `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
+  `LinageOperand.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-bound-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-footing-other-subscript`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-varying-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-count-bound-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-subscript-bound-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-record-varying-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-report-odo-varying-subscript-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-varying-subscript-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-bound-2002`,
@@ -102,6 +134,9 @@
   `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb7522-same-as-varying-subscript-2002`,
   `conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted`,
   `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-varying-subscript-2002`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-subscript-bound-2002`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-subscript-global-2002`,
   `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,

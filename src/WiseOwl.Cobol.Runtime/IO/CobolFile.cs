@@ -80,16 +80,16 @@ public static class CobolFile
     //   assignDynamic — the executing element's file control entry writes the USING phrase (GR3 b).
     //   page          — the executing element's LINAGE operand values, or null when its FD has no LINAGE clause.
     [GeneratedCodeCallable]
-    public static void OpenInput(string name, string assign, bool assignDynamic, LinagePage? page)
+    public static void OpenInput(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Input, assign, assignDynamic, page);
     [GeneratedCodeCallable]
-    public static void OpenOutput(string name, string assign, bool assignDynamic, LinagePage? page)
+    public static void OpenOutput(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Output, assign, assignDynamic, page);
     [GeneratedCodeCallable]
-    public static void OpenExtend(string name, string assign, bool assignDynamic, LinagePage? page)
+    public static void OpenExtend(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Extend, assign, assignDynamic, page);
     [GeneratedCodeCallable]
-    public static void OpenIO(string name, string assign, bool assignDynamic, LinagePage? page)
+    public static void OpenIO(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.IO, assign, assignDynamic, page);
 
     /// <summary>⛔ THE ONE WRITTEN-FORM OPEN ENTRY for a file-name carrying a §2023:14.9.27.2 TAPE PHRASE — WITH NO
@@ -101,7 +101,7 @@ public static class CobolFile
     /// <see cref="PhysicalFileCategory"/>, not to this facade.</summary>
     [GeneratedCodeCallable]
     public static void OpenTape(string name, FileOpenMode mode, OpenTapePhrase tape, string assign,
-        bool assignDynamic, LinagePage? page)
+        bool assignDynamic, Func<LinagePage>? page)
         => _reg.OpenTape(name, mode, tape, assign, assignDynamic, page);
 
     /// <summary>CLOSE the file (emitted for each closed file-name).</summary>
@@ -142,11 +142,11 @@ public static class CobolFile
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51); <paramref name="length"/> is the varying-record length
     /// (ISO §2023:13.18.43.4 GR13a), -1 = the record's own size.</summary>
-    public static void Write(string name, string image, int length, LinagePage? page)
+    public static void Write(string name, string image, int length, Func<LinagePage>? page)
         => _reg.Write(name, image, length, page);
 
     /// <summary><c>WRITE record {BEFORE|AFTER} ADVANCING {n LINES | PAGE}</c>; <paramref name="lines"/> = -1 is PAGE.</summary>
-    public static void WriteAdvancing(string name, string image, int lines, bool before, LinagePage? page)
+    public static void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page)
         => _reg.WriteAdvancing(name, image, lines, before, page);
 
     /// <summary>Make <paramref name="drain"/> the holder of the one held-back print line of the connector of
@@ -409,7 +409,7 @@ public static class CobolFile
     /// (§2023:14.9.27.2 prints both in one general format).</summary>
     [GeneratedCodeCallable]
     public static void OpenShared(string name, FileOpenMode mode, bool hasSharingOverride, FileSharing sharingOverride,
-        FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic, LinagePage? page)
+        FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.OpenShared(name, mode, hasSharingOverride, sharingOverride, retryKind, retryAmount, tape,
             assign, assignDynamic, page);
 
@@ -446,7 +446,7 @@ public static class CobolFile
     /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).</summary>
     [GeneratedCodeCallable]
     public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, LinagePage? page, WriteAdvance advance = default,
+        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
         RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
         => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry);
 

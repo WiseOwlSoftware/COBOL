@@ -184,11 +184,21 @@ internal sealed class OdoResolvePass : IBindPass
             // counter lies inside it was screened where it is written (DeclarationFact), and the admission below still refuses
             // its link when the subscripts select no one occurrence.
             bool occurrenceAdmitted = SubscriptedClauseOperand.OccursDependingOn.AdmitsAt(binder.Edition.Edition);
-            if (occurrenceAdmitted && !DeclarationFact(dep)
-                && !binder.ScreenClauseOperandOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, spec.DependingSubscripts,
+            if (occurrenceAdmitted && spec.DependingWritten is { } runTime)
+            {
+                // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader into positions the table's
+                // count reads at each reference to the table (§2002:13.16.36.3 GR7).
+                if (binder.ResolveClauseOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, runTime, $"data item '{subject}': OCCURS DEPENDING ON",
+                        dependingOperand, binder.Edition.Cursor) is not { } occurrence)
+                    continue;
+                spec.DependingOccurrence = occurrence;
+            }
+            else if (occurrenceAdmitted && !DeclarationFact(dep)
+                && spec.DependingOccurrence.Constants is { } literal
+                && !binder.ScreenClauseOperandOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, literal,
                     $"data item '{subject}': OCCURS DEPENDING ON", dependingOperand, binder.Edition.Cursor))
                 continue;
-            var admission = DependingAdmission.Of(item, dep, spec.DependingSubscripts);
+            var admission = DependingAdmission.Of(item, dep, spec.DependingOccurrence);
             var (notInteger, subscripted, inTableRange) = admission;
             if (admission.Admitted) spec.Depending = dep;
 

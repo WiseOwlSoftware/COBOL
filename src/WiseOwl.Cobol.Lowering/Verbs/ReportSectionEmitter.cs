@@ -444,7 +444,7 @@ internal sealed partial class ReportSectionEmitter(
     /// first LINE clause of the report group" — and every placement of the group sees that one value.</summary>
     private EmitExpr RepetitionTest(ReportRepetitionGuard g)
     {
-        if (g.Spec.DependingItem is not { } dn || places.OccurrenceOf(dn, g.Spec.DependingSubscripts) is not { } place) return B.Constant(Bool, true);
+        if (g.Spec.DependingItem is not { } dn || places.OccurrenceOf(dn, g.Spec.DependingOccurrence) is not { } place) return B.Constant(Bool, true);
         // The GR13 count through the ONE repetition-count reader (PlaceTree.ReportDependingCount), which a table(ALL) argument over a repeating sum counter reads too.
         return B.Binary(BinaryOp.Less, I(g.Ordinal), Tree.Places.ReportDependingCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max)));
     }

@@ -95,10 +95,13 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
 
     /// <summary>CONTROL data-name-1, and so the TYPE CONTROL HEADING / FOOTING and SUM RESET ON operands that repeat it:
     /// "Data-name-1 may be qualified." (§2002:13.16.15.2 SR3); "Data-name-1 shall not be subscripted." (§2014:13.18.16.2 SR3);
-    /// "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.16.3 SR3).</summary>
+    /// "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.16.3 SR3). The item is identified by each GENERATE and
+    /// TERMINATE that processes the report, as its first act: "Subsequent executions of any GENERATE statement for that report automatically
+    /// test the current value of each control data item" (§2002:13.16.15.3 GR3), and the save, swap and restore of GR4a and of TERMINATE
+    /// (§2002:14.8.42.3 GR3) address the same item (<c>ReportControlModel.Held</c>).</summary>
     public static readonly SubscriptedClauseOperand Control = new(
         new(true, "§2002:13.16.15.2 SR3"), new(false, "§2014:13.18.16.2 SR3"), new(false, "§2023:13.18.16.3 SR3"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>The READ and START KEY phrase's data-name-1, which names a record key of the file: "Data-name-1 or
     /// record-key-name-1 may be qualified." (§2002:14.8.29.2 SR11); from COBOL-2014 the key it names is refused a subscript by
@@ -140,17 +143,21 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// <summary>LINAGE data-name-1 through data-name-4: "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and
     /// shall reference elementary unsigned numeric integer data items." (§2002:13.16.32.2 SR1); "Data-name-1, data-name-2,
     /// data-name-3, and data-name-4 shall not be subscripted." (§2014:13.18.34.2 SR1); "... shall not be subject to any OCCURS
-    /// clauses." (§2023:13.18.34.3 SR1).</summary>
+    /// clauses." (§2023:13.18.34.3 SR1). The item is identified only when a statement reads the operand: "at the following times when
+    /// the indicated statement references the associated file" (§2002:13.16.32.3 GR6b), the completion of an OPEN OUTPUT, a WRITE
+    /// ADVANCING PAGE and a WRITE that overflows the page.</summary>
     public static readonly SubscriptedClauseOperand Linage = new(
         new(true, "§2002:13.16.32.2 SR1"), new(false, "§2014:13.18.34.2 SR1"), new(false, "§2023:13.18.34.3 SR1"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>The OCCURS clause's DEPENDING ON data-name-1, in the data division's Format 2 and the report writer's Format 3:
     /// "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2); "Data-name-1 and data-name-2 shall not be
-    /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2).</summary>
+    /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2). The item is identified at each reference to the table: "At the time
+    /// the subject of entry is referenced or any data item subordinate or superordinate to the subject of entry is referenced, the value of
+    /// the data item referenced by data-name-1 shall fall within the bounds" (§2002:13.16.36.3 GR7; <c>PlaceBuilder.ResolveDepending</c>).</summary>
     public static readonly SubscriptedClauseOperand OccursDependingOn = new(
         new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>SAME AS data-name-1: "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1); "Data-name-1 shall not be
     /// subscripted." (§2014:13.18.49.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.49.3 SR1).</summary>

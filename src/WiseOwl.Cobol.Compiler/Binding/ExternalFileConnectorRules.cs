@@ -98,7 +98,7 @@ internal static class ExternalFileConnectorRules
                 // and 2014 waits for the other editions.
                 if ((is2023 || edition.DialectLevel < 2002) && f.Linage is { } lin)
                     foreach (var op in lin.Operands)
-                        if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Subscripts) is null)   // literal operands are exempt
+                        if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Occurrence) is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
                                 is2023 ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9",

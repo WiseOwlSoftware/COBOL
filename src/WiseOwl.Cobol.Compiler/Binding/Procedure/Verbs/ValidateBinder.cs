@@ -861,7 +861,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private IReadOnlyList<BoundStatement>? CountHold(DataItem table, Operand operand)
     {
         if (table.OccursSpec is not { } spec || !operand.State.HeldCounts.TryGetValue(spec, out var held)) return [];
-        if (spec.Depending is not { } depending || ctx.Refs.Places.ResolveOccurrence(depending, spec.DependingSubscripts) is not { } read) return [];
+        if (spec.Depending is not { } depending || ctx.Refs.Places.ResolveOccurrence(depending, spec.DependingOccurrence) is not { } read) return [];
         var reference = ReadOf(read, operand);
         if (reference.Refused) return null;
         return reference.Read is { } selected ? [.. reference.Select!, CountMove(selected, held)] : [CountMove(read, held)];

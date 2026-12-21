@@ -93,6 +93,13 @@ public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 /// window over it.</summary>
 public sealed record MethodRedefinesBackingLocal(RedefinesClass Class) : MethodLocal;
 
+/// <summary>⛔ ONE SUBSCRIPT OF A CONTROL OPERAND, HELD FOR ONE GENERATE OR TERMINATE (<c>ReportControlModel.Held</c>): the prior control is saved,
+/// tested against, swapped in and restored by one statement (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3), so the control data item those acts
+/// address is identified once, as the statement's first act, and the operand's place reads the subscript's value from this variable, which the
+/// report engine's identification assigns (<c>CobolReport.SetControlIdentification</c>). <paramref name="Report"/> is the report's index among the
+/// element's reports, <paramref name="Level"/> the control's level, <paramref name="Subscript"/> the subscript's place in the written list.</summary>
+public sealed record HeldControlPosition(int Report, int Level, int Subscript) : MethodLocal;
+
 /// <summary>⛔ A RUN-TIME POSITION IDENTIFIED AGAIN, AT A STORE, INTO THE STATEMENT LOCAL AN IDENTIFICATION POINT DECLARED (<c>BoundIdentify</c>): read, it evaluates
 /// <paramref name="Fragment"/>, assigns the value to <paramref name="Into"/> and is that value, so the store and every later reader of the identified place (a debugging
 /// section's DEBUG-SUB-n and DEBUG-CONTENTS) describe one identification. A rule that identifies a receiver "immediately before the data is moved to the respective

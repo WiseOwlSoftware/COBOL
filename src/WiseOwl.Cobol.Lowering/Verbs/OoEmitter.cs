@@ -363,14 +363,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence);
             var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence);
             bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
-                || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity(op.Subscripts) is null) ?? false);
+                || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity(op.Occurrence) is null) ?? false);
             string? ItemRef(string? clauseName, ExternalDataItemIdentity? identity) => clauseName is null ? null
                 : identity?.Key ?? "!";   // "!" = the place of an item that is not external; NonExternalItem says so
             // Each LINAGE operand's token is written with its length before it, so the joined text is injective whatever a key holds.
             string? linage = f.Linage is null ? null
                 : string.Concat(f.Linage.Operands.Select(op => op.DataName is null
                     ? $"={op.Literal}"
-                    : op.Item?.ExternalItemIdentity(op.Subscripts)?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
+                    : op.Item?.ExternalItemIdentity(op.Occurrence)?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
             string fingerprint = f.SelectFingerprint
                 ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)");
             body.Add(Describe(f.ExternalName!, b.New(RuntimeRefs.ExternalFileDescriptor.New, Text(ItemRef(f.FileStatusOperand?.Name, fsId)),
@@ -405,6 +405,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
+        members.AddRange(U.ReportSection.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));
         members.Add(b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(body.ToImmutable())) { Base = b.BaseConstructor(new CtorRef(baseType, [])) }));   // the base class's parameterless constructor runs first
@@ -1210,6 +1211,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
                 using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
+                // the method's cached LINAGE readers are its locals, declared before the local functions that capture them (CS0841)
+                int linageReadersAt = activation.Count;
+                U.SeqIo.Registration.EnterMethodLinageReaders();
                 // the selection machinery's local functions and __MDispatch, in order
                 activation.AddRange(U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls));
                 if (methodSelects)
@@ -1227,6 +1231,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     ? U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
                         m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
                     : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
+                activation.InsertRange(linageReadersAt, U.SeqIo.Registration.TakeMethodLinageReaders(b));
                 // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves a call that states no direct return (__RunUse's)
                 activation.Add(b.LocalFunctionDecl(mdispatch,
                     [
