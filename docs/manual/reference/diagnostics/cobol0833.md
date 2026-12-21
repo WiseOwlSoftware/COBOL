@@ -75,7 +75,7 @@ value:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 99 KEEP
 ```
 
@@ -98,7 +98,7 @@ At COBOL-85 the program drops the word THEN and displays the same:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 99 KEEP
 ```
 <!-- /hand:example -->

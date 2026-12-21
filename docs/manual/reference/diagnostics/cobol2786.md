@@ -72,7 +72,7 @@ The corrected program writes a literal subscript, 9, that selects the first bit 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADDRESS OF THE SECOND BYTE TAKEN
 ```
 <!-- /hand:example -->

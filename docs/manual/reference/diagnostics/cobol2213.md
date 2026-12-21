@@ -80,7 +80,7 @@ The corrected file names the second program `SUMMARY`, and the first program cal
        END PROGRAM SUMMARY.
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

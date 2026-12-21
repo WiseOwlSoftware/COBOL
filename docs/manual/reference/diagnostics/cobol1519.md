@@ -110,7 +110,7 @@ The corrected method holds its data in a local-storage section, set to its VALUE
        END CLASS GREETER.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

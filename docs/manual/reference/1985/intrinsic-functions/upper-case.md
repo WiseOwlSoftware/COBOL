@@ -20,7 +20,7 @@ match a keyword a user typed in either case. The [LOWER-CASE function](../lower-
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>UPPER-CASE</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -87,7 +87,7 @@ spaces; the value keeps all ten positions ([§1989:A.2.44.4 RV2](../../../../sta
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO, WORLD 85
 MIXED CASE
 [ABC1234   ]

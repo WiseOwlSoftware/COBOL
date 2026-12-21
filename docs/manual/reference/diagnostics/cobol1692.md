@@ -93,7 +93,7 @@ The corrected program releases two records to the sort and returns them in ascen
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 ADAMS
 BAKER
 ```

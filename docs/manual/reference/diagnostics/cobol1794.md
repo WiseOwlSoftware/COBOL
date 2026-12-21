@@ -63,7 +63,7 @@ The corrected program gives the name as an alphanumeric literal:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PAYROLL RUN
 ```
 <!-- /hand:example -->

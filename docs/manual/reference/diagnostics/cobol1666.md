@@ -64,7 +64,7 @@ The corrected program names two different categories:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

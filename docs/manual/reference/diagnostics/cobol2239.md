@@ -109,7 +109,7 @@ method:
        END PROGRAM EXPAND.
 ```
 
-```text
+```text title="Output"
 HOLDER
 ```
 <!-- /hand:example -->

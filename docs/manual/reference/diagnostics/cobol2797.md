@@ -69,7 +69,7 @@ The corrected program puts the first paragraph in a section too. The PERFORM run
            DISPLAY "REPORTING".
 ```
 
-```text
+```text title="Output"
 REPORTING
 ```
 <!-- /hand:example -->

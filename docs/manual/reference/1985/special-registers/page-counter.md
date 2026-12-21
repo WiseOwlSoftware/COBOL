@@ -139,7 +139,7 @@ fill lines 2 to 4 and the fourth starts a new page, numbered 11.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AFTER INITIATE  1
 AFTER 4 DETAIL  1
 AFTER 5 DETAIL  2

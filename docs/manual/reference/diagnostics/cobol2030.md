@@ -78,7 +78,7 @@ The corrected program saves an index-name's position in the index data item with
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RED
 SKY
 ```

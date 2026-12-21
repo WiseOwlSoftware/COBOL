@@ -128,7 +128,7 @@ five digits of the unsigned numeric item:
        END PROGRAM M77OK.
 ```
 
-```text
+```text title="Output"
 BALANCE: 00125
 ```
 <!-- /hand:example -->

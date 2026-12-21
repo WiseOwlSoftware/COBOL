@@ -24,7 +24,7 @@ bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p
 control entries use the same clause ([§1985:VIII.2.3.4 GR5](../../../../standard/1985/section-viii/#viii-2-3-4-gr5),
 [§1985:IX.2.3.4 GR6](../../../../standard/1985/section-ix/#ix-2-3-4-gr6)).
 
-<pre style="line-height:1">
+<pre>
 ╔                   ┌ AREA  ┐ ╗
 ║ <u>RESERVE</u> integer-1 │       │ ║
 ╚                   └ AREAS ┘ ╝
@@ -105,7 +105,7 @@ records read back as written.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ONE
 TWO
 ```

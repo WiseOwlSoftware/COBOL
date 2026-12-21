@@ -84,7 +84,7 @@ STANDARD-1 (ASCII) collating sequence, so the condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASS
 ```
 <!-- /hand:example -->

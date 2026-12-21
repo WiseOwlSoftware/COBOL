@@ -93,7 +93,7 @@ digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00125
 DENVER
 ```

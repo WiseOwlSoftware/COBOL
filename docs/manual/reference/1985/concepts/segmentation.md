@@ -27,7 +27,7 @@ to be deleted from the next standard ([§1985:XVI.1.1 p2](../../../../standard/1
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 section-name <u>SECTION</u> [ segment-number ] .
 </pre>
 <!-- /hand:syntax -->
@@ -202,7 +202,7 @@ and the altered GO TO takes the other path ([§1985:XVI.1.4.3 GRL2.1](../../../.
            EXIT.
 ```
 
-```text
+```text title="Output"
 FIXED: FIRST PATH
 FIXED: ALTERED PATH
 INDEPENDENT: FIRST PATH

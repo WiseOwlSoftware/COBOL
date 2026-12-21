@@ -70,7 +70,7 @@ The corrected program keeps the pointer local and shares a numeric item through 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 007
 ```
 <!-- /hand:example -->

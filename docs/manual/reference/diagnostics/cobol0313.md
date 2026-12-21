@@ -68,7 +68,7 @@ The corrected program names it `JSON-TEXT`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

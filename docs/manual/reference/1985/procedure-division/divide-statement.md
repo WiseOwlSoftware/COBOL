@@ -25,7 +25,7 @@ result does not fit its receiving item or the divisor is zero.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
        ╭ identifier-1 ╮
 <u>DIVIDE</u> ┤              ├ <u>INTO</u> { identifier-2 [ <u>ROUNDED</u> ] } …
        ╰ literal-1    ╯
@@ -37,7 +37,7 @@ result does not fit its receiving item or the divisor is zero.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
        ╭ identifier-1 ╮      ╭ identifier-2 ╮
 <u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├
        ╰ literal-1    ╯      ╰ literal-2    ╯
@@ -50,7 +50,7 @@ result does not fit its receiving item or the divisor is zero.
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
        ╭ identifier-1 ╮    ╭ identifier-2 ╮
 <u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├
        ╰ literal-1    ╯    ╰ literal-2    ╯
@@ -61,9 +61,9 @@ result does not fit its receiving item or the divisor is zero.
 [ <u>END-DIVIDE</u> ]
 </pre>
 
-║<u>Format 4</u>:║
+<u>Format 4</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔        ╭ identifier-1 ╮      ╭ identifier-2 ╮                                  ╗
 ║ <u>DIVIDE</u> ┤              ├ <u>INTO</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
 ║        ╰ literal-1    ╯      ╰ literal-2    ╯                                  ║
@@ -74,9 +74,9 @@ result does not fit its receiving item or the divisor is zero.
 ╚ [ <u>END-DIVIDE</u> ]                                                               ╝
 </pre>
 
-║<u>Format 5</u>:║
+<u>Format 5</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔        ╭ identifier-1 ╮    ╭ identifier-2 ╮                                  ╗
 ║ <u>DIVIDE</u> ┤              ├ <u>BY</u> ┤              ├ <u>GIVING</u> identifier-3 [ <u>ROUNDED</u> ] ║
 ║        ╰ literal-1    ╯    ╰ literal-2    ╯                                  ║
@@ -207,7 +207,7 @@ by zero is a size error condition, so the ON SIZE ERROR phrase runs and AMOUNT k
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AMOUNT=02.5
 QUOTIENT=04 REMAINDER=04
 DIVISION BY ZERO

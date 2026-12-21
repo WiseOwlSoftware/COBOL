@@ -77,7 +77,7 @@ The corrected program moves the receiving operand to the next line, inside area 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

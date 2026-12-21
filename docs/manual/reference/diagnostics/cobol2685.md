@@ -63,7 +63,7 @@ space before `"-` is the one between the words:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE FIRST PART OF THE MESSAGE AND THE SECOND PART
 ```
 <!-- /hand:example -->

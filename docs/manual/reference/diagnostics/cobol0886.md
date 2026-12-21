@@ -77,7 +77,7 @@ each call displays one less, and the third activation ends the run:
            GOBACK.
 ```
 
-```text
+```text title="Output"
 3
 2
 1

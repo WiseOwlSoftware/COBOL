@@ -62,7 +62,7 @@ The corrected program ends with the integer status 0:
            STOP RUN WITH NORMAL STATUS 0.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

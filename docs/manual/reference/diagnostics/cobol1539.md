@@ -80,7 +80,7 @@ The corrected program makes the redefined item 8 characters long, so the four 2-
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12/19
 ```
 <!-- /hand:example -->

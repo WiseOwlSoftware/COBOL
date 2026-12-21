@@ -95,7 +95,7 @@ its literal wherever it is written ([§2023:13.10.4 GR1](../../../standard/2023/
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [     ]
 10
 20

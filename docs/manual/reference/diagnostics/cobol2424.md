@@ -63,7 +63,7 @@ The corrected program leaves the clause out:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 <!-- /hand:example -->

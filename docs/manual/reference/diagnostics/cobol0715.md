@@ -97,7 +97,7 @@ the READ statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 END OF FILE
 DONE
 ```

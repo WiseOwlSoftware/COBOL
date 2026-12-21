@@ -144,7 +144,7 @@ invokes the method through it:
        END CLASS TILE.
 ```
 
-```text
+```text title="Output"
 AREA 0016
 ```
 <!-- /hand:example -->

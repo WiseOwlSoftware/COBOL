@@ -71,7 +71,7 @@ The corrected program describes 31 digits. DISPLAY shows every digit position of
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0000000000000000000000000000001
 ```
 <!-- /hand:example -->

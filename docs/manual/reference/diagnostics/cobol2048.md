@@ -77,7 +77,7 @@ The corrected program uses "C" as the FALSE value, so after the SET the conditio
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 C
 NOT OPEN
 ```

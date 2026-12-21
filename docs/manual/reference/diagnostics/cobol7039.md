@@ -71,7 +71,7 @@ continuation line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE: NOW ENTERING THE MAIN PARAGRAPH OF THE PROGRAM AT THE START OF THE RUN
 DONE
 ```

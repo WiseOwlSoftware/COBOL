@@ -134,7 +134,7 @@ change the meaning of a format ([§1985:IV.4.2.2.1.3.2 p1](../../../../standard/
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)
 OVER LIMIT (KEY WORD ONLY)
 OVER LIMIT (SPECIAL CHARACTER WORD)

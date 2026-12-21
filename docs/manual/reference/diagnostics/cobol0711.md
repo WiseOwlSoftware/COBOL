@@ -75,7 +75,7 @@ NEXT STATEMENT continues after the RAISE statement, which ends the PERFORM:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SIZE CONDITION
 DONE
 ```

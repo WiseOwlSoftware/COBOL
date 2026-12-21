@@ -26,7 +26,7 @@ In the Inter-Program Communication module, a level 01 entry can also make its re
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 level-number ┌data-name-1┐
              │           │
              └FILLER     ┘
@@ -75,7 +75,7 @@ level-number ┌data-name-1┐
     [<u>VALUE</u> IS literal-1].
 </pre>
 
-<pre style="line-height:1">
+<pre>
 ╔ <u>Format</u> <u>2</u>:                                                                      ╗
 ║                                                                                ║
 ║                                    ┌ ╭ <u>THROUGH</u> ╮             ┐                 ║
@@ -93,7 +93,7 @@ The format above is the text as Amendment 1 (X3.23a-1989) corrected it: the prin
 
 ### Inter-Program Communication module ([§1985:X.4.3.2](../../../../standard/1985/section-x/#x-4-3-2))
 
-<pre style="line-height:1">
+<pre>
 01           ┌data-name-1┐
              │           │
              └FILLER     ┘
@@ -256,7 +256,7 @@ of its ranges, so a score of 100 makes PASSING and PERFECT true, and 42 makes FA
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASSING
 PERFECT
 HONORS
@@ -281,7 +281,7 @@ same item.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAME 012 012
 ```
 <!-- /hand:examples -->

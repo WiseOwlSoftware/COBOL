@@ -78,7 +78,7 @@ The same program compiles at `--std 2002`. The year it receives is above 1999:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE YEAR HAS FOUR DIGITS
 ```
 
@@ -102,7 +102,7 @@ At COBOL-85 the program accepts the six-digit date, and its month lies between 1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE DATE HAS SIX DIGITS
 ```
 <!-- /hand:example -->

@@ -72,7 +72,7 @@ The corrected program tests a DISPLAY item, whose digits are all numeric:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NUMERIC
 ```
 <!-- /hand:example -->

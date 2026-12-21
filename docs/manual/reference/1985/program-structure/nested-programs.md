@@ -27,7 +27,7 @@ and how names are shared, is set out under [inter-program communication](../inte
 The printed standard boxes the whole chapter on nested source programs, which is level 2 of the Inter-Program
 Communication module.
 
-<pre style="line-height:1">
+<pre>
 ╔ identification-division  ╗
 ║ [ environment-division ] ║
 ║ [ data-division ]        ║
@@ -157,7 +157,7 @@ places COUNTER in its initial state again ([§1985:X.2.4.2 GR2](../../../../stan
        END PROGRAM OUTERPGM.
 ```
 
-```text
+```text title="Output"
 COUNTER CALL 1
 COUNTER CALL 2
 COUNTER CALL 1

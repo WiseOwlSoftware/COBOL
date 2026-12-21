@@ -83,7 +83,7 @@ The first program compiles at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 
@@ -98,7 +98,7 @@ At COBOL-85 the DISPLAY statement stands without a terminator:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

@@ -83,7 +83,7 @@ The corrected program removes the clause, writes a line and reads it back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

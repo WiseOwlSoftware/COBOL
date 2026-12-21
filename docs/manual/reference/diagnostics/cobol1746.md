@@ -72,7 +72,7 @@ The corrected program numbers it 49, which places it under the 01 entry as befor
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234
 ```
 <!-- /hand:example -->

@@ -119,7 +119,7 @@ which invokes the GET method:
        END PROGRAM SHOWBAL.
 ```
 
-```text
+```text title="Output"
 0250
 ```
 <!-- /hand:example -->

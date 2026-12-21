@@ -114,7 +114,7 @@ Status `00` reports a successful REWRITE:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REWRITE STATUS 00
 UPDATED
 ```

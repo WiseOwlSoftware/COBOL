@@ -19,7 +19,7 @@ A program uses it to do date arithmetic on dates kept as a year and a day number
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>INTEGER-OF-DAY</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -86,7 +86,7 @@ day 1 of 2001 is the length of the year 2000.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
      1
 146097
    366

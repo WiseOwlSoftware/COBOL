@@ -24,7 +24,7 @@ argument of an intrinsic function.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                       ╭ <u>ALL</u>                               ╮
                       │                                   │
                       │ integer-1                         │
@@ -168,7 +168,7 @@ subscripted like its conditional variable, and NUM (ALL) passes all four digits 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABD
 EB
 62

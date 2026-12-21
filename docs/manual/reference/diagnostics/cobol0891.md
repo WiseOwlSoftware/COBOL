@@ -97,7 +97,7 @@ The corrected COBOL-85 program uses `#`. It is inserted in the leftmost position
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 #  7.25
 ```
 
@@ -123,7 +123,7 @@ The corrected COBOL-2023 program gives each string its own symbol:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EUR  7.25
 USD  7.25
 ```

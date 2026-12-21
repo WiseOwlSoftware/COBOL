@@ -71,7 +71,7 @@ The corrected program describes the count as numeric. 7 plus 1 displays as three
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 008
 ```
 <!-- /hand:example -->

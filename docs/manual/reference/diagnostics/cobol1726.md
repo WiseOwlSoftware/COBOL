@@ -69,7 +69,7 @@ The corrected program declares the index data item at level 01 beside the consta
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 500
 ```
 <!-- /hand:example -->

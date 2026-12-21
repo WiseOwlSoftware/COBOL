@@ -24,7 +24,7 @@ specifics below.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╭ <u>SYNCHRONIZED</u> ╮  ┌ <u>LEFT</u>  ┐
 ┤              ├  │       │
 ╰ <u>SYNC</u>         ╯  └ <u>RIGHT</u> ┘
@@ -150,7 +150,7 @@ no FILLER (**DOC-A.1-195**), so the group is one byte for `TAG`, two for the bin
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 345
 04
 ```

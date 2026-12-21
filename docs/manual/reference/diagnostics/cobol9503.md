@@ -113,7 +113,7 @@ The corrected program's control footing names `REGION`. It writes the report and
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

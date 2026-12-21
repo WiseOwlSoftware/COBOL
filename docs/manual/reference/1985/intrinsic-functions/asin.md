@@ -19,7 +19,7 @@ inverse.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ASIN</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -75,7 +75,7 @@ The arcsine of 1 is pi/2, 1.57079632…, and the arcsine of -0.5 is -pi/6, -0.52
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1.5708
 -0.5236
 ```

@@ -21,7 +21,7 @@ first, then INITIATE, then the GENERATE statements that produce the report.
 <!-- hand:syntax -->
 Checked against the printed page.
 
-<pre style="line-height:1">
+<pre>
 <u>INITIATE</u> { report-name-1 } …
 </pre>
 <!-- /hand:syntax -->
@@ -116,7 +116,7 @@ no PAGE clause, so the two details go on lines 1 and 2, and LINE-COUNTER then ho
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AFTER INITIATE:  0000000001 0000000000
 AFTER GENERATE:  0000000001 0000000002
 INITIATE AGAIN:  0000000001 0000000000

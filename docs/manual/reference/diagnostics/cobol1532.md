@@ -78,7 +78,7 @@ The corrected program declares `BALANCE` at level 1. It displays the amount and 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00250USD
 ```
 <!-- /hand:example -->

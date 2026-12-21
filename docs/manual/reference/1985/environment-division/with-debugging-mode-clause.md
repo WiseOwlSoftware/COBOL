@@ -29,7 +29,7 @@ clause ([§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2))
 <!-- hand:syntax -->
 Checked against the printed page (page XV-3).
 
-<pre style="line-height:1">
+<pre>
 <u>SOURCE-COMPUTER</u>. [ computer-name [ WITH <u>DEBUGGING</u> <u>MODE</u> ] . ]
 </pre>
 <!-- /hand:syntax -->
@@ -115,7 +115,7 @@ statement names ([§1985:XV.3.2.4 GR3](../../../../standard/1985/section-xv/#xv-
            DISPLAY "IN WORK".
 ```
 
-```text
+```text title="Output"
 DEBUG: WORK-PARA
 IN WORK
 DEBUGGING LINE
@@ -146,7 +146,7 @@ The same program without the clause compiles the debugging section and the debug
            DISPLAY "IN WORK".
 ```
 
-```text
+```text title="Output"
 IN WORK
 ```
 <!-- /hand:examples -->

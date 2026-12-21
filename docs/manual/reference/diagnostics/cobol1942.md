@@ -63,7 +63,7 @@ The corrected program writes ALIGNED on a bit item of four boolean positions:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1010
 ```
 <!-- /hand:example -->

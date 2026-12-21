@@ -64,7 +64,7 @@ The corrected program writes the directive on one line, and the IF directive tes
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE ON
 ```
 <!-- /hand:example -->

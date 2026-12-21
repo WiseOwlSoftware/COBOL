@@ -364,7 +364,7 @@ and prints the whole group on the next page, never one line on each ([§1985:XII
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|ORDERS
 02|ORDER 1
 03|  SHIPPED
@@ -460,7 +460,7 @@ title alone and the headings start on page 2.
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|
 02|
 03|TITLE PAGE

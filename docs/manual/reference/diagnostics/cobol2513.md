@@ -66,7 +66,7 @@ The corrected program describes the count as `PIC 9`. Shifting `00000001` two pl
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00000100
 ```
 <!-- /hand:example -->

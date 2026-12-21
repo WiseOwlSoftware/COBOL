@@ -118,7 +118,7 @@ in ascending order of their first 4 characters:
            EXIT.
 ```
 
-```text
+```text title="Output"
 ALFA
 BETA
 ```

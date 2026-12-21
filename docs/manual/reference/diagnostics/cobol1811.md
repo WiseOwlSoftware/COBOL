@@ -93,7 +93,7 @@ The corrected program keeps the file name in working storage. It writes one reco
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

@@ -19,7 +19,7 @@ group or report footing on a new page. Every print line of a report group is est
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                ╭ integer-1 [ ON <u>NEXT</u> <u>PAGE</u> ] ╮
 <u>LINE</u> NUMBER IS ┤                            ├
                ╰ <u>PLUS</u> integer-2             ╯
@@ -192,7 +192,7 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|INVENTORY
 02|---------
 03|

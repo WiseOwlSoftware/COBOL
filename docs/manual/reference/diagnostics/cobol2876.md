@@ -67,7 +67,7 @@ to the end of the item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AB
 1234
 ```

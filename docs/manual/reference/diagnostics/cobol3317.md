@@ -75,7 +75,7 @@ condition. `STATUS-CODE` holds `AX`, so the condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ACTIVE
 ```
 <!-- /hand:example -->

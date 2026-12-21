@@ -67,7 +67,7 @@ The corrected program writes `VALUE IS`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A
 ```
 <!-- /hand:example -->

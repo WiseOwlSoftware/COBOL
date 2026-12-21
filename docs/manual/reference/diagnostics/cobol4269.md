@@ -134,7 +134,7 @@ of 5:
        END CLASS TALLY.
 ```
 
-```text
+```text title="Output"
 LK-N=06
 OBJ-COUNT=05
 ```

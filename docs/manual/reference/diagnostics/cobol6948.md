@@ -99,7 +99,7 @@ DISPLAY statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TRACE: MAIN-PARAGRAPH
 RUNNING
 ```

@@ -77,7 +77,7 @@ The corrected program names the condition `ANSWER-YES` and tests it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 YES
 ```
 <!-- /hand:example -->

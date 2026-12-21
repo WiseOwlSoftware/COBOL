@@ -80,7 +80,7 @@ The corrected program shows the message with a DISPLAY statement and carries on:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MOUNT THE NEXT REEL
 CONTINUING
 ```

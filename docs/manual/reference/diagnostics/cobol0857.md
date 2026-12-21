@@ -96,7 +96,7 @@ The corrected program keeps the count in working storage. DISPLAY shows the reco
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A001PENSINKS
 ```
 <!-- /hand:example -->

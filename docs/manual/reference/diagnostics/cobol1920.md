@@ -98,7 +98,7 @@ The corrected program qualifies the group by its report:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

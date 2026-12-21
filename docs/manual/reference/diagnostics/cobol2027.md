@@ -67,7 +67,7 @@ The corrected program writes a limit within the maximum. The MOVE gives the item
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

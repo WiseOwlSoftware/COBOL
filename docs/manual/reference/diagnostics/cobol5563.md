@@ -67,7 +67,7 @@ The corrected program closes the literal:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE QUICK BROWN FOX
 ```
 
@@ -84,7 +84,7 @@ continuation line has a hyphen in column 7, and the literal resumes after the qu
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ORDER TOTALS FOR THE NORTH, SOUTH, EAST AND WEST REGIONS
 ```
 <!-- /hand:example -->

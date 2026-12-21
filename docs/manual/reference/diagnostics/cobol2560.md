@@ -64,7 +64,7 @@ The corrected program gives the text item a fixed length, allocates the based gr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

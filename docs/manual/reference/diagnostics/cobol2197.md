@@ -99,7 +99,7 @@ GENERATE. The report writer has set it to the line it printed:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DETAIL PRINTED ON LINE 05
 ```
 <!-- /hand:example -->

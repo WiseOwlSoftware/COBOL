@@ -120,7 +120,7 @@ The same program compiles at `--std 2002`. In the STANDARD-1 (ASCII) sequence di
            EXIT.
 ```
 
-```text
+```text title="Output"
 1234
 ALFA
 BETA
@@ -166,7 +166,7 @@ At COBOL-85 the phrase names the one alphabet without FOR, and the program sorts
            EXIT.
 ```
 
-```text
+```text title="Output"
 1234
 ALFA
 BETA

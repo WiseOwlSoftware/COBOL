@@ -27,7 +27,7 @@ clause; neither is part of the format, and they are left out here.
 
 ### Sequential I-O module ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2))
 
-<pre style="line-height:1">
+<pre>
 <u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
 
               ╭ implementor-name-1 ╮
@@ -55,7 +55,7 @@ clause; neither is part of the format, and they are left out here.
 
 ### Relative I-O module ([§1985:VIII.2.3.2](../../../../standard/1985/section-viii/#viii-2-3-2))
 
-<pre style="line-height:1">
+<pre>
 <u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
 
               ╭ implementor-name-1 ╮
@@ -79,7 +79,7 @@ clause; neither is part of the format, and they are left out here.
 
 ### Indexed I-O module ([§1985:IX.2.3.2](../../../../standard/1985/section-ix/#ix-2-3-2))
 
-<pre style="line-height:1">
+<pre>
 <u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
 
               ╭ implementor-name-1 ╮
@@ -105,7 +105,7 @@ clause; neither is part of the format, and they are left out here.
 
 ### Sort-Merge module ([§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2))
 
-<pre style="line-height:1">
+<pre>
                              ╭ implementor-name-1 ╮
 <u>SELECT</u> file-name-1 <u>ASSIGN</u> TO ┤                    ├ … .
                              ╰ literal-1          ╯
@@ -113,7 +113,7 @@ clause; neither is part of the format, and they are left out here.
 
 ### Report Writer module ([§1985:XIII.2.3.2](../../../../standard/1985/section-xiii/#xiii-2-3-2))
 
-<pre style="line-height:1">
+<pre>
 <u>SELECT</u> [ <u>OPTIONAL</u> ] file-name-1
 
               ╭ implementor-name-1 ╮
@@ -270,7 +270,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [§1985:IX.2.3.4 GR1](../../../../standard/1985/section-ix/#ix-2-3-4-gr1): 1985: "all file control entries in the run unit which reference this file connector must have: ... d. The same organization. e. The same access mode."; 2023: "i) The same specification of the FILE STATUS clause, where data-name-4 shall reference the same corresponding external data item.". 2023 keeps 1985 items a-g but also requires the same FILE STATUS clause, referencing the same external item, across entries. 1985 placed no such limit, so 2023 refuses programs 1985 accepted. Now [§2023:12.4.5.3 GR1](../../../../standard/2023/clause-12/#12-4-5-3-gr1).
 - [§1985:IX.2.3.4 GR3](../../../../standard/1985/section-ix/#ix-2-3-4-gr3): 1985: "For an indexed file, the collating sequence associated with the native character set is assumed."; 2023: "If no COLLATING SEQUENCE clause is specified: a) ...native alphanumeric collating sequence; b) ...native national collating sequence". 1985 always assumes the native sequence for indexed keys. 2023 makes it only the default, which a COLLATING SEQUENCE clause can override, and adds a native national sequence for national keys. Now [§2023:12.4.5.3 GR6](../../../../standard/2023/clause-12/#12-4-5-3-gr6), [§2023:12.4.5.5.3 GR2](../../../../standard/2023/clause-12/#12-4-5-5-3-gr2).
 - [§1985:IX.2.3.4 GR5](../../../../standard/1985/section-ix/#ix-2-3-4-gr5): 1985: "to a storage medium referenced by implementor-name-1 or literal-1"; 2023: "to a physical file identified by device-name-1, literal-1, or the content of the data item referenced by data-name-1". Same ASSIGN association for device-name or literal, but 2023 adds the USING data-name-1 case, fixes association at OPEN/SORT/MERGE, and makes those statements fail on inconsistent content. Now [§2023:12.4.5.3 GR3](../../../../standard/2023/clause-12/#12-4-5-3-gr3).
-- [§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2): 1985 sort-merge file control: 'SELECT file-name-1 ASSIGN TO {implementor-name-1\|literal-1} ... .', and 1985 SR XI.2.3.3-2 permits only ASSIGN after file-name-1. [§2023:12.4.5.1 Format 4](../../../../standard/2023/clause-12/#12-4-5-1) (sort-merge), required for sort-merge files by [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13), keeps ASSIGN TO {device-name-1\|literal-1} ... (meaning implementor-defined, [§2023:12.4.5.2 SR5](../../../../standard/2023/clause-12/#12-4-5-2-sr5); literal-1 alphanumeric, not figurative, [§2023:12.4.5.2 SR4](../../../../standard/2023/clause-12/#12-4-5-2-sr4)) but adds '[USING data-name-1]', the alternative 'ASSIGN USING data-name-1', and '[[ORGANIZATION IS] SEQUENTIAL]'. More entries accepted; 1985 entries keep their meaning. CHANGED (looser). Note: the catalog text of FMT-12.4.5.1 stops after Format 2; Format 4 was read from specs/ISO_COBOL_2023.md. Now [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1), [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13), [§2023:12.4.5.2 SR4](../../../../standard/2023/clause-12/#12-4-5-2-sr4), [§2023:12.4.5.2 SR5](../../../../standard/2023/clause-12/#12-4-5-2-sr5).
+- [§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2): 1985 sort-merge file control: 'SELECT file-name-1 ASSIGN TO {implementor-name-1\|literal-1} ... .', and 1985 SR XI.2.3.3-2 permits only ASSIGN after file-name-1. [§2023:12.4.5.1 Format 4](../../../../standard/2023/clause-12/#12-4-5-1) (sort-merge), required for sort-merge files by [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13), keeps ASSIGN TO {device-name-1\|literal-1} ... (meaning implementor-defined, [§2023:12.4.5.2 SR5](../../../../standard/2023/clause-12/#12-4-5-2-sr5); literal-1 alphanumeric, not figurative, [§2023:12.4.5.2 SR4](../../../../standard/2023/clause-12/#12-4-5-2-sr4)) but adds '[USING data-name-1]', the alternative 'ASSIGN USING data-name-1', and '[[ORGANIZATION IS] SEQUENTIAL]'. More entries accepted; 1985 entries keep their meaning. CHANGED (looser). Note: the catalog text of FMT-12.4.5.1 stops after Format 2; Format 4 was read from the 2023 standard itself. Now [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1), [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13), [§2023:12.4.5.2 SR4](../../../../standard/2023/clause-12/#12-4-5-2-sr4), [§2023:12.4.5.2 SR5](../../../../standard/2023/clause-12/#12-4-5-2-sr5).
 - [§1985:XI.2.3.3 SR2](../../../../standard/1985/section-xi/#xi-2-3-3-sr2): 1985 allows only the ASSIGN clause after the sort or merge file-name (format: SELECT file-name-1 ASSIGN TO implementor-name/literal). [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13) requires Format 4 for a sort-merge file, and Format 4 of [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1) also admits ASSIGN USING data-name-1 and an optional '[ [ ORGANIZATION IS ] SEQUENTIAL ]'. 2023 accepts sort-merge file control entries 1985 refused; a 1985 entry (ASSIGN only) means the same. Looser. Now [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1), [§2023:12.4.5.2 SR13](../../../../standard/2023/clause-12/#12-4-5-2-sr13).
 - [§1985:XI.2.3.4 GR1](../../../../standard/1985/section-xi/#xi-2-3-4-gr1): 1985: "to a storage medium referenced by implementor-name-1 or literal-1."; 2023: "identified by device-name-1, literal-1, or the content of the data item referenced by data-name-1". Same ASSIGN association rule, but 2023 adds the USING data-name-1 case. It fixes association at OPEN, SORT or MERGE time and makes the statement unsuccessful on inconsistent content. Now [§2023:12.4.5.3 GR3](../../../../standard/2023/clause-12/#12-4-5-3-gr3).
 - [§1985:XIII.2.3.2](../../../../standard/1985/section-xiii/#xiii-2-3-2): 1985 report-file control entry: SELECT [OPTIONAL] file-name-1 ASSIGN TO ..., RESERVE, [ORGANIZATION IS] SEQUENTIAL, PADDING CHARACTER IS {data-name-1\|literal-2}, RECORD DELIMITER IS {STANDARD-1\|implementor-name-2}, ACCESS MODE IS SEQUENTIAL, FILE STATUS. [§2023:12.4.5.1 Format 3](../../../../standard/2023/clause-12/#12-4-5-1) (sequential), required for a report file by [§2023:12.4.5.2 SR11](../../../../standard/2023/clause-12/#12-4-5-2-sr11), keeps ASSIGN, RESERVE ([§2023:12.4.5.14.2](../../../../standard/2023/clause-12/#12-4-5-14-2)), ORGANIZATION ([§2023:12.4.5.10.2](../../../../standard/2023/clause-12/#12-4-5-10-2)), RECORD DELIMITER ([§2023:12.4.5.11.2](../../../../standard/2023/clause-12/#12-4-5-11-2)), ACCESS MODE ([§2023:12.4.5.5.1](../../../../standard/2023/clause-12/#12-4-5-5-1)) and FILE STATUS ([§2023:12.4.5.8.2](../../../../standard/2023/clause-12/#12-4-5-8-2)), adds ASSIGN USING, LOCK MODE and SHARING, but has no PADDING CHARACTER clause anywhere in the standard, so a 1985 entry using it is refused. CHANGED (stricter and looser). Now [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1), [§2023:12.4.5.2 SR11](../../../../standard/2023/clause-12/#12-4-5-2-sr11), [§2023:12.4.5.5.1](../../../../standard/2023/clause-12/#12-4-5-5-1), [§2023:12.4.5.8.2](../../../../standard/2023/clause-12/#12-4-5-8-2), [§2023:12.4.5.10.2](../../../../standard/2023/clause-12/#12-4-5-10-2), [§2023:12.4.5.11.2](../../../../standard/2023/clause-12/#12-4-5-11-2), [§2023:12.4.5.14.2](../../../../standard/2023/clause-12/#12-4-5-14-2).
@@ -279,7 +279,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 ### Removed in 2023
 
-- [§1985:VII.2.3.4 GR4](../../../../standard/1985/section-vii/#vii-2-3-4-gr4): 1985 GR4 only says the ACCESS MODE, FILE STATUS, ORGANIZATION, PADDING CHARACTER, RECORD DELIMITER and RESERVE clauses 'are presented in alphabetical order on the following pages': a note on the document's layout, with no requirement on a program or implementation. 2023 has no rule stating presentation order (the word 'alphabetical' does not occur in specs/ISO_COBOL_2023.md), and its file control clauses are each a subclause of [§2023:12.4.5](../../../../standard/2023/clause-12/#12-4-5). No rule carries it; no program's meaning depends on it.
+- [§1985:VII.2.3.4 GR4](../../../../standard/1985/section-vii/#vii-2-3-4-gr4): 1985 GR4 only says the ACCESS MODE, FILE STATUS, ORGANIZATION, PADDING CHARACTER, RECORD DELIMITER and RESERVE clauses 'are presented in alphabetical order on the following pages': a note on the document's layout, with no requirement on a program or implementation. 2023 has no rule stating presentation order (the word 'alphabetical' does not occur in the 2023 standard), and its file control clauses are each a subclause of [§2023:12.4.5](../../../../standard/2023/clause-12/#12-4-5). No rule carries it; no program's meaning depends on it.
 <!-- /generated:editions -->
 
 ## Examples
@@ -315,7 +315,7 @@ finds the at end condition with status 10 ([§1985:VII.2.3.4 GR2](../../../../st
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN: 05
 READ AT END: 10
 CLOSE: 00

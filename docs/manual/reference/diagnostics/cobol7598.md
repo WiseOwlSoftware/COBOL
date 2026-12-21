@@ -126,7 +126,7 @@ The corrected program names `BINARY-SEQUENTIAL`. It writes a record and reads it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 
@@ -160,7 +160,7 @@ The line sequential file takes `LINE-SEQUENTIAL`, or no RECORD DELIMITER clause 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

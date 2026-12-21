@@ -20,7 +20,7 @@ Every reference in a program returns the same value, fixed when the program is c
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>WHEN-COMPILED</u>
 </pre>
 <!-- /hand:syntax -->
@@ -108,7 +108,7 @@ function-identifier of an alphanumeric function can be reference-modified ([§19
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 POSITIONS 1 TO 16 ARE DIGITS
 POSITION 17 IS A SIGN OR ZERO
 EVERY REFERENCE GIVES ONE VALUE

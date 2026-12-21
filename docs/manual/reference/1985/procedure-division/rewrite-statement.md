@@ -26,13 +26,13 @@ Checked against the printed pages (VII-48, VIII-30 and IX-33).
 
 ### Sequential I-O module ([§1985:VII.4.5.2](../../../../standard/1985/section-vii/#vii-4-5-2))
 
-<pre style="line-height:1">
+<pre>
 <u>REWRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ] [ <u>END-REWRITE</u> ]
 </pre>
 
 ### Relative I-O module ([§1985:VIII.4.6.2](../../../../standard/1985/section-viii/#viii-4-6-2))
 
-<pre style="line-height:1">
+<pre>
 <u>REWRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 [ <u>INVALID</u> KEY imperative-statement-1 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
@@ -41,7 +41,7 @@ Checked against the printed pages (VII-48, VIII-30 and IX-33).
 
 ### Indexed I-O module ([§1985:IX.4.6.2](../../../../standard/1985/section-ix/#ix-4-6-2))
 
-<pre style="line-height:1">
+<pre>
 <u>REWRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 [ <u>INVALID</u> KEY imperative-statement-1 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
@@ -253,7 +253,7 @@ successful READ, so the REWRITE fails with status 43 ([§1985:VII.1.3.5 GRL2.4c]
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REWRITE STATUS 00
 FIRST RECORD ADAMS
 USE PROCEDURE, STATUS 43
@@ -310,7 +310,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
            END-REWRITE.
 ```
 
-```text
+```text title="Output"
 00 REWRITTEN 100
 23 NOT FOUND 300
 00 100 ADAMS

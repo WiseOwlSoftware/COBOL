@@ -88,7 +88,7 @@ The corrected program writes PUSH ALL and POP ALL between statements:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 005
 ```
 <!-- /hand:example -->

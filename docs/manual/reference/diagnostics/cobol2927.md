@@ -86,7 +86,7 @@ ends normally. The ADD statement raises no exception, and the FINALLY phrase run
            DISPLAY "N IS " N.
 ```
 
-```text
+```text title="Output"
 N IS 2
 ```
 <!-- /hand:example -->

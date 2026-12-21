@@ -123,7 +123,7 @@ The corrected program views the reference as an `ACCOUNT`, so the property refer
        END PROGRAM SHOWBAL.
 ```
 
-```text
+```text title="Output"
 0250
 ```
 <!-- /hand:example -->

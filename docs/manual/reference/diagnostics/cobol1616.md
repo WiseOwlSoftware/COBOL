@@ -91,7 +91,7 @@ The corrected program opens each file with its own statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOTH FILES OPEN
 ```
 <!-- /hand:example -->

@@ -87,7 +87,7 @@ The corrected program describes the count as an integer:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINE WRITTEN
 ```
 <!-- /hand:example -->

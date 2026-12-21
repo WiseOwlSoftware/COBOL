@@ -80,7 +80,7 @@ The corrected program writes the trace with a DISPLAY statement and needs no deb
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MAIN ENTERED
 RUNNING
 ```

@@ -72,7 +72,7 @@ The corrected program tests the identifier itself. `AMOUNT` holds the digits `01
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AMOUNT IS NUMERIC
 ```
 <!-- /hand:example -->

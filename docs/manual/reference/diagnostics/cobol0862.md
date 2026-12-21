@@ -156,7 +156,7 @@ there. The READ NEXT that follows reads record 2 and sets the RELATIVE KEY item 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RECORD 2: BAKER
 ```
 <!-- /hand:example -->

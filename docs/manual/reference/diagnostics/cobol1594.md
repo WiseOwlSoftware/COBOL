@@ -67,7 +67,7 @@ The corrected program uses a literal of one character:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12-345
 ```
 <!-- /hand:example -->

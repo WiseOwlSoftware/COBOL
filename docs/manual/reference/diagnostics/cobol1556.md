@@ -81,7 +81,7 @@ The corrected program declares the price's description once, in `PRICE-VALUE`, a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

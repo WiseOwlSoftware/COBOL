@@ -88,7 +88,7 @@ The corrected source moves the call into a factory method of a class. The progra
        END PROGRAM SELFDEMO.
 ```
 
-```text
+```text title="Output"
 HELLO FROM SHOW
 ```
 <!-- /hand:example -->

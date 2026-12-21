@@ -74,7 +74,7 @@ The corrected program describes the field as alphanumeric. Its content is letter
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LETTERS
 ```
 <!-- /hand:example -->

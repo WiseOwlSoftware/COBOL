@@ -81,7 +81,7 @@ qualified PERFORM statements select one copy each:
            DISPLAY "TOTALS".
 ```
 
-```text
+```text title="Output"
 HEADINGS
 TOTALS
 ```

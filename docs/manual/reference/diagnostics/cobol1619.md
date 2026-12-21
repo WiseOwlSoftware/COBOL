@@ -69,7 +69,7 @@ The corrected program multiplies. `BRANCH-COUNT` is 8, so the >>IF text is compi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MANY BRANCHES
 ```
 <!-- /hand:example -->

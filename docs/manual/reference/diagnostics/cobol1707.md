@@ -73,7 +73,7 @@ The corrected program uses the device DISPLAY, which writes the line to the cons
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

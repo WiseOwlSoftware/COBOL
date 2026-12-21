@@ -87,7 +87,7 @@ The corrected program describes the parameter with the same PICTURE as the argum
        END PROGRAM CALLCONF.
 ```
 
-```text
+```text title="Output"
 COUNT 0012
 ```
 <!-- /hand:example -->

@@ -128,7 +128,7 @@ of `SHOWNUM`, which displays its parameter:
        END PROGRAM SHOWNUM.
 ```
 
-```text
+```text title="Output"
 NUMBER 0042
 ```
 <!-- /hand:example -->

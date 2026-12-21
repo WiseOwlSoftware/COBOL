@@ -22,7 +22,7 @@ For the data-name or FILLER clause of the other sections, see the
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 data-name-1
 </pre>
 <!-- /hand:syntax -->

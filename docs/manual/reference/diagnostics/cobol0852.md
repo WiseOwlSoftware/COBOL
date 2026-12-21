@@ -77,7 +77,7 @@ The corrected program describes the counter as an integer. With `ITEM-COUNT` at 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [PENSINK ]
 ```
 <!-- /hand:example -->

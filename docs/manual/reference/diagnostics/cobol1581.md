@@ -112,7 +112,7 @@ before each GENERATE of the line, and suppresses the line whose amount is zero:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINE PRINTED: 5
 LINE SUPPRESSED
 LINE PRINTED: 7

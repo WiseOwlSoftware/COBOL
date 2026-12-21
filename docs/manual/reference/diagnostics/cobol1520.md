@@ -100,7 +100,7 @@ The corrected class drops GLOBAL. The factory method `SAYHI` still sees the fact
        END CLASS GREETER.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

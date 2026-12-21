@@ -97,7 +97,7 @@ The corrected program closes the file with a plain CLOSE, then opens it again an
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOLT
 ```
 <!-- /hand:example -->

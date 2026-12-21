@@ -72,7 +72,7 @@ The corrected program computes the starting value into `FIRST-I` and varies `I` 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 03
 04
 05

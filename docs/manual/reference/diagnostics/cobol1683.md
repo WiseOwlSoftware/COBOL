@@ -96,7 +96,7 @@ The corrected program passes `FLAG-A`, which starts the group's first byte. Its 
        END PROGRAM BITCALL.
 ```
 
-```text
+```text title="Output"
 FLAG SET
 ```
 <!-- /hand:example -->

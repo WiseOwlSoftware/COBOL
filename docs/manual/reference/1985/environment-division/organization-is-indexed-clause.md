@@ -21,7 +21,7 @@ customers by customer number, that the program also wants to process in key orde
 <!-- hand:syntax -->
 Checked against the printed page (page IX-13).
 
-<pre style="line-height:1">
+<pre>
 [ <u>ORGANIZATION</u> IS ] <u>INDEXED</u>
 </pre>
 <!-- /hand:syntax -->
@@ -114,7 +114,7 @@ and the rest of the file in key order ([§1985:IX.2.6.3 GR2](../../../../standar
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BY KEY: P200 WASHER
 NEXT: P300 BOLT
 ```

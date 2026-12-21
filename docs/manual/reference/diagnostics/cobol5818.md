@@ -85,7 +85,7 @@ a contained program stands in for the database interface and returns a count of 
        END PROGRAM EXECSQL.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

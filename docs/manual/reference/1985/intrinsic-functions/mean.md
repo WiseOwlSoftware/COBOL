@@ -19,7 +19,7 @@ appears in an arithmetic expression.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MEAN</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -79,7 +79,7 @@ is 3 / 2 = 1.5 ([§1989:A.2.24.4 RV2](../../../../standard/1985/amendment-1/#a-2
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  5.00
  1.50
 ```

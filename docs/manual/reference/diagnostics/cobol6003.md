@@ -70,7 +70,7 @@ digit, so the test is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIGITS
 ```
 <!-- /hand:example -->

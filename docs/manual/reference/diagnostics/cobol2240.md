@@ -123,7 +123,7 @@ The corrected program supplies one actual parameter, creates an object of the ex
        END PROGRAM EXPAND.
 ```
 
-```text
+```text title="Output"
 HOLDER
 ```
 <!-- /hand:example -->

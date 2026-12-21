@@ -76,7 +76,7 @@ The corrected program holds the price in a packed-decimal item with four decimal
            STOP RUN.
 ```
 
-```text
+```text title="Output"
   308.62
 ```
 <!-- /hand:example -->

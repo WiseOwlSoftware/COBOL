@@ -136,7 +136,7 @@ quantity:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 |BOLT       25       |
 |            0       |
 ```

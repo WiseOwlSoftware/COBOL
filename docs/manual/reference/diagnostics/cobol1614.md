@@ -76,7 +76,7 @@ and the numeric item to zero:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [          ] 00000
 ```
 <!-- /hand:example -->
