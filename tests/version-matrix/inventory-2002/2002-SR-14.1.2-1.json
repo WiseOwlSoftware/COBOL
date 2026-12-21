@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.1.2-1",
+ "rule-digest": "b406d9c90d8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#AdmitFormal",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-1",
+ "notes": "Own verdict from the read lineage-reads-2002/u-19.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-14.2.2-1, witnessed at 2002 by the cases test-ref names. The read: Identical rule (only the NOTE numbering and \"may\"/\"can\" differ); header and using-phrase formats identical; linkage only, no CD reach. Cited: §2002:14.1.2 SR1."
+}
