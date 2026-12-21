@@ -120,7 +120,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal ([§2002:5.1.3](../../../../standard/2002/clause-5/#5-1-3)…
+- **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a FILE STATUS or RELATIVE KEY subscript is evaluated at…
 - **D-DL3** (determination): the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the item's form in the record a file holds, and no physical-structure-name is supported
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3))

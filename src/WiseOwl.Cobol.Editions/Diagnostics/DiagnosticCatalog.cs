@@ -10826,23 +10826,23 @@ public static class DiagnosticCatalog
         "ISO §2002:13.16.20.3 GR4; ISO §2014:13.18.22.3 GR4",
         Rule1985: "§1985:X.4.5.4 GR2");
 
-    /// <summary>COBOL7354 — a subscript written on a data-name-n clause operand is not one integer literal.
+    /// <summary>COBOL7354 — a subscript written on a data-name-n clause operand is not one integer literal, where the clause needs one.
     /// COBOL-2002 reads a clause's data-name-n as "a user-defined word, including qualification and subscription if needed"
-    /// (§2002:5.1.3), so <c>RECORD KEY IS K(2)</c> and <c>CONTROL IS T-C(1)</c> are legal there; the clause then names ONE data
-    /// item whose place is fixed when the program is compiled (a record key's "relative location within a record shall be the
-    /// same as that used when the file was created", §2002:12.3.4.12.3 GR3; a control's prior control "having the same data
-    /// description as the corresponding data item", §2002:13.16.15.3 GR3), so each subscript is an integer literal — the form
-    /// a reference modifier's positions already take in the same clause (§2002:13.16.15.2 SR4). The choice is the
-    /// implementor's (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). 2014 and later forbid the subscript outright
-    /// (§2014:13.18.16.2 SR3; COBOL2024).</summary>
+    /// (§2002:5.1.3), so <c>RECORD KEY IS K(2)</c> and <c>CONTROL IS T-C(1)</c> are legal there. Where the clause's item is identified
+    /// each time an input-output statement references it (FILE STATUS, §2002:12.3.4.7.3 GR1; RELATIVE KEY, §2002:12.3.4.13.3 GR2) any
+    /// subscript form is admitted and evaluated then. A record key names one place in the record, fixed when the file was created
+    /// (§2002:12.3.4.12.3 GR3, §2002:12.3.4.5.3 GR3) and compared with the other keys' byte positions when the program is compiled
+    /// (§2002:12.3.4.5.2 SR4), so its subscripts are integer literals. The other clauses' run-time subscripts are not yet built, and
+    /// draw this error too (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). 2014 and later forbid the subscript outright on the file keys,
+    /// FILE STATUS and CONTROL (§2014:12.4.4.11.2 SR1, §2014:13.18.16.2 SR3; COBOL2024).</summary>
     public static readonly DiagnosticDescriptor ClauseOperandSubscriptNotLiteral = new(
         "COBOL7354", "clause-operand-subscript-not-literal", DiagnosticSeverity.Error,
-        "A subscript written on a clause's data-name-n operand is not an integer literal. COBOL-2002 admits a subscripted "
-        + "data-name-n (§2002:5.1.3 \"including qualification and subscription if needed\"), and the clause then identifies one "
-        + "data item whose location is fixed when the program is compiled — a record key's location shall be the same as when the "
-        + "file was created (§2002:12.3.4.12.3 GR3), a control's prior control has the same data description as its data item "
-        + "(§2002:13.16.15.3 GR3). Write each subscript as an integer literal. This is an implementor choice.",
-        "ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:13.16.15.3 GR3",
+        "A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits "
+        + "a subscripted data-name-n (§2002:5.1.3 \"including qualification and subscription if needed\"). A record key names one "
+        + "place in the record: its location shall be the same as when the file was created (§2002:12.3.4.12.3 GR3), so each of its "
+        + "subscripts is an integer literal. FILE STATUS and RELATIVE KEY take any subscript, evaluated at each input-output statement; "
+        + "the other clauses' run-time subscripts are not yet built by WiseOwl COBOL. Write each subscript as an integer literal.",
+        "ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:12.3.4.5.3 GR3",
         No1985Rule: "COBOL-85 admits no subscript on a clause's data-name-n at all (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.");
 
     /// <summary>COBOL7355 — an integer-literal subscript on a data-name-n clause operand selects no occurrence:

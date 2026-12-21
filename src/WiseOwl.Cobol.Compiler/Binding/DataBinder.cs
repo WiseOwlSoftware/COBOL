@@ -1296,15 +1296,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and the item it selects after resolution (ScreenOperandOccurrence).
         if (subscripted && subscriptedOperand?.At(edition.Edition) is { Admits: true } admission)
         {
-            if (sfx.Subscript.NonLiteral)
+            // Where the clause's item is identified when a statement references it, any subscript form is admitted and bound
+            // once the operand resolves (ResolveClauseOccurrence); elsewhere the occurrence is one integer literal per level.
+            bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.IdentifiedAtReference;
+            if (literalOnly)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal; the clause identifies one data "
-                    + "item, fixed when the program is compiled. The clause's data-name-n may be subscripted ("
+                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's data-name-n may be "
+                    + "subscripted ("
                     + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
-                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and WiseOwl COBOL "
-                    + "requires each subscript to be an integer literal (docs/conformance, D-CLAUSE-SUBSCRIPT)");
+                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
+                    + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition);
-            return !sfx.Subscript.NonLiteral && !refModified;
+            return !literalOnly && !refModified;
         }
         if (subscripted)
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
@@ -1387,6 +1390,36 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using var _ = Edition.At(at);
         return ScreenOperandOccurrence(item, subscripts, face, operand.Written + SubscriptText(subscripts),
             Edition);
+    }
+
+    /// <summary>⛔ THE OCCURRENCE A RESOLVED data-name-n CLAUSE OPERAND NAMES, its subscripts screened and bound: no subscript is the
+    /// item's own place (<see cref="ClauseOccurrence.None"/>), integer literals the occurrence they select, screened by
+    /// <see cref="ScreenClauseOperandOccurrence"/>. Where the operand's <paramref name="row"/> identifies its item when a statement
+    /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), a subscript of any other form (§2002:8.4.1.2.1:
+    /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
+    /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form that needs a run-time temporary,
+    /// which only a statement holds, is not yet built here, and is refused so (COBOL0899 reference-shape-not-implemented).
+    /// Null having reported: the clause then resolves to no item. <paramref name="written"/> is the operand as written.</summary>
+    internal ClauseOccurrence? ResolveClauseOccurrence(DataItem? item, SubscriptedClauseOperand row, Core.DataReferenceContext written,
+        string face, WrittenDataName operand, Editions.DiagnosticCursor at)
+    {
+        if (item is null || !row.AdmitsAt(Edition.Edition)) return ClauseOccurrence.None;
+        var suffixes = RefModBinder.ReadOperandSuffixes(written);
+        if (suffixes.Subscripts == 0 || !suffixes.Subscript.NonLiteral || !row.IdentifiedAtReference)
+            return ScreenClauseOperandOccurrence(item, row, suffixes.Subscript.Values, face, operand, at)
+                ? ClauseOccurrence.Of(suffixes.Subscript.Values) : null;
+        using var _ = Edition.At(at);
+        var refs = new ReferenceResolver(this, site: null);
+        var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
+        if (failure is null) return new ClauseOccurrence(positions);
+        if (failure.Outcome == RefOutcome.Deferred)
+            Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
+                $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
+                + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
+                + "18 digits) into a temporary that only a statement holds, and not yet on a clause's operand; the clause admits it ("
+                + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                + "). Compute the subscript into a data item and subscript the operand with it.");
+        return null;
     }
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>

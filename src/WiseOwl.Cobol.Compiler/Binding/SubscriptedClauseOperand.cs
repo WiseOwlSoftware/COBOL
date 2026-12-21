@@ -18,11 +18,30 @@ internal sealed record SubscriptAdmission(bool Admits, string Rule);
 /// USING or the RECORD clause's DEPENDING ON. COBOL-85 refuses every one: its data-name "must not be reference-modified,
 /// subscripted, or qualified unless specifically permitted by the rules of the format" (§1985:III.2 p69).
 /// <para>One row per operand, one cell per edition, each citing its rule; a new edition is a new column, and a caller names its
-/// row instead of asking an edition predicate. An admitted subscript is an integer literal (D-CLAUSE-SUBSCRIPT, COBOL7354), screened
-/// against the item it selects by <see cref="DataBinder.ScreenOperandOccurrence"/>.</para>
+/// row instead of asking an edition predicate. Where the clause's item is identified each time a statement references it
+/// (<see cref="IdentifiedAtReference"/>), an admitted subscript takes any form a subscript takes (§2002:8.4.1.2.1) and is evaluated
+/// then; elsewhere it is an integer literal (D-CLAUSE-SUBSCRIPT, COBOL7354). A literal is screened against the item it selects by
+/// <see cref="DataBinder.ScreenOperandOccurrence"/>.</para>
 /// </summary>
 internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, SubscriptAdmission Y2014, SubscriptAdmission Y2023)
 {
+    /// <summary>⛔ WHETHER THE CLAUSE'S ITEM IS IDENTIFIED WHEN A STATEMENT REFERENCES IT, so an admitted subscript is evaluated then:
+    /// "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that
+    /// identifier" (§2002:14.5.4), and the clause's own general rule says when the statement references the item. True for FILE STATUS
+    /// ("the data item referenced by data-name-1 is updated ... when the I-O status associated with that file connector is updated as a
+    /// result of an input-output statement", §2002:12.3.4.7.3 GR1) and RELATIVE KEY ("The relative key data item associated with the
+    /// execution of an input-output statement is the data item referenced by data-name-1", §2002:12.3.4.13.3 GR2): any subscript form
+    /// is admitted (data-name, index-name, arithmetic expression) and each input-output statement stores into, and reads, the element
+    /// the subscript names when it executes. False where the clause needs one occurrence fixed when the program is compiled, or where
+    /// that is not yet built (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md names which), and an admitted subscript is then an integer
+    /// literal (COBOL7354).</summary>
+    public bool IdentifiedAtReference { get; init; }
+
+    /// <summary>Why a non-literal subscript is refused on this operand (COBOL7354's reason), for a row whose item is not
+    /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled, or the open note that
+    /// builds the run-time occurrence.</summary>
+    public string LiteralReason { get; init; } = "";
+
     /// <summary>COBOL-85's cell, the same for every operand: the data-name definition refuses what the format does not permit.</summary>
     private static readonly SubscriptAdmission Refused1985 = new(false, "§1985:III.2 p69");
 
@@ -35,75 +54,96 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// <summary>FILE STATUS data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.7.2 SR1); "Data-name-1 shall not be
     /// subscripted." (§2014:12.4.4.7.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:12.4.5.8.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand FileStatus = new(
-        new(true, "§2002:12.3.4.7.2 SR1"), new(false, "§2014:12.4.4.7.2 SR1"), new(false, "§2023:12.4.5.8.3 SR1"));
+        new(true, "§2002:12.3.4.7.2 SR1"), new(false, "§2014:12.4.4.7.2 SR1"), new(false, "§2023:12.4.5.8.3 SR1"))
+    { IdentifiedAtReference = true };
 
     /// <summary>RECORD KEY data-name-1 and its SOURCE data-name-2: "Data-name-1 and data-name-2 may be qualified."
     /// (§2002:12.3.4.12.2 SR1); "... shall not be subscripted." (§2014:12.4.4.11.2 SR1); "... shall not be subject to any OCCURS
     /// clauses." (§2023:12.4.5.12.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand RecordKey = new(
-        new(true, "§2002:12.3.4.12.2 SR1"), new(false, "§2014:12.4.4.11.2 SR1"), new(false, "§2023:12.4.5.12.3 SR1"));
+        new(true, "§2002:12.3.4.12.2 SR1"), new(false, "§2014:12.4.4.11.2 SR1"), new(false, "§2023:12.4.5.12.3 SR1"))
+    { LiteralReason = "the key's place in the record is fixed: its \"relative location within a record shall be the same as that used when the file was created\" (§2002:12.3.4.12.3 GR3), and \"the identical byte positions referenced by data-name-1 or data-name-2 in any one record description entry are implicitly referenced as keys for all other record description entries of that file\" (§2002:12.3.4.12.3 GR4)" };
 
     /// <summary>ALTERNATE RECORD KEY data-name-1 and its SOURCE data-name-2, in the same words as <see cref="RecordKey"/>
     /// (§2002:12.3.4.5.2 SR1, §2014:12.4.4.5.2 SR1, §2023:12.4.5.6.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand AlternateRecordKey = new(
-        new(true, "§2002:12.3.4.5.2 SR1"), new(false, "§2014:12.4.4.5.2 SR1"), new(false, "§2023:12.4.5.6.3 SR1"));
+        new(true, "§2002:12.3.4.5.2 SR1"), new(false, "§2014:12.4.4.5.2 SR1"), new(false, "§2023:12.4.5.6.3 SR1"))
+    { LiteralReason = "the key's place in the record is fixed: its \"relative location within a record shall be the same as that used when the physical file was created\" (§2002:12.3.4.5.3 GR3), and §2002:12.3.4.5.2 SR4 compares its leftmost byte position with every other key's when the program is compiled" };
 
     /// <summary>RELATIVE KEY data-name-1, in the same words as <see cref="FileStatus"/> (§2002:12.3.4.13.2 SR1, §2014:12.4.4.12.2
     /// SR1, §2023:12.4.5.13.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand RelativeKey = new(
-        new(true, "§2002:12.3.4.13.2 SR1"), new(false, "§2014:12.4.4.12.2 SR1"), new(false, "§2023:12.4.5.13.3 SR1"));
+        new(true, "§2002:12.3.4.13.2 SR1"), new(false, "§2014:12.4.4.12.2 SR1"), new(false, "§2023:12.4.5.13.3 SR1"))
+    { IdentifiedAtReference = true };
 
     /// <summary>The key-level COLLATING SEQUENCE OF data-name-1: at COBOL-2002 a name of a RECORD KEY or ALTERNATE RECORD KEY
     /// clause, with no rule of its own (§2002:12.3.4.6.2 SR4); "Data-name-1 and record-key-name-1 shall not be subscripted."
     /// (§2014:12.4.4.6.2 SR6, §2023:12.4.5.7.3 SR6).</summary>
     public static readonly SubscriptedClauseOperand KeyCollatingSequence = new(
-        new(true, "§2002:12.3.4.6.2 SR4"), new(false, "§2014:12.4.4.6.2 SR6"), new(false, "§2023:12.4.5.7.3 SR6"));
+        new(true, "§2002:12.3.4.6.2 SR4"), new(false, "§2014:12.4.4.6.2 SR6"), new(false, "§2023:12.4.5.7.3 SR6"))
+    { LiteralReason = "it names a record key of the file, whose place in the record is fixed (§2002:12.3.4.12.3 GR3, §2002:12.3.4.5.3 GR3)" };
 
     /// <summary>CONTROL data-name-1, and so the TYPE CONTROL HEADING / FOOTING and SUM RESET ON operands that repeat it:
     /// "Data-name-1 may be qualified." (§2002:13.16.15.2 SR3); "Data-name-1 shall not be subscripted." (§2014:13.18.16.2 SR3);
     /// "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.16.3 SR3).</summary>
     public static readonly SubscriptedClauseOperand Control = new(
-        new(true, "§2002:13.16.15.2 SR3"), new(false, "§2014:13.18.16.2 SR3"), new(false, "§2023:13.18.16.3 SR3"));
+        new(true, "§2002:13.16.15.2 SR3"), new(false, "§2014:13.18.16.2 SR3"), new(false, "§2023:13.18.16.3 SR3"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>The READ and START KEY phrase's data-name-1, which names a record key of the file: "Data-name-1 or
     /// record-key-name-1 may be qualified." (§2002:14.8.29.2 SR11); from COBOL-2014 the key it names is refused a subscript by
     /// <see cref="RecordKey"/>'s own rule, so no table element is a record key (§2014:12.4.4.11.2 SR1, §2023:12.4.5.12.3 SR1;
     /// START says it of its own operand, §2014:14.9.37.2 SR4, §2023:14.9.41.3 SR4).</summary>
     public static readonly SubscriptedClauseOperand KeyPhrase = new(
-        new(true, "§2002:14.8.29.2 SR11"), new(false, "§2014:12.4.4.11.2 SR1"), new(false, "§2023:14.9.41.3 SR4"));
+        new(true, "§2002:14.8.29.2 SR11"), new(false, "§2014:12.4.4.11.2 SR1"), new(false, "§2023:14.9.41.3 SR4"))
+    { LiteralReason = "it names a record key of the file, whose place in the record is fixed (§2002:12.3.4.12.3 GR3, §2002:12.3.4.5.3 GR3)" };
+
+    /// <summary>The START statement's KEY phrase data-name-1 on a relative file, which "shall be the data item specified in the RELATIVE KEY
+    /// clause" (§2002:14.8.37.2 SR5) and "may be qualified" (SR4): the operand names the clause's item, so it takes the subscript the clause
+    /// takes, evaluated when the statement executes (<see cref="RelativeKey"/>). From COBOL-2014 the RELATIVE KEY item is refused a subscript
+    /// (§2014:12.4.4.12.2 SR1), and START says it of its own operand at COBOL-2023 (§2023:14.9.41.3 SR4).</summary>
+    public static readonly SubscriptedClauseOperand StartRelativeKeyPhrase = new(
+        new(true, "§2002:14.8.37.2 SR4"), new(false, "§2014:12.4.4.12.2 SR1"), new(false, "§2023:14.9.41.3 SR4"))
+    { IdentifiedAtReference = true };
 
     /// <summary>ASSIGN USING data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.2 SR8); from COBOL-2014 the only operand
     /// rule is "Data-name-1 shall reference an alphanumeric data item and shall not be subordinate to the file description entry
     /// for file-name-1." (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7), which refuses no subscript.</summary>
     public static readonly SubscriptedClauseOperand AssignUsing = new(
-        new(true, "§2002:12.3.4.2 SR8"), new(true, "§2014:12.4.4.2 SR7"), new(true, "§2023:12.4.5.2 SR7"));
+        new(true, "§2002:12.3.4.2 SR8"), new(true, "§2014:12.4.4.2 SR7"), new(true, "§2023:12.4.5.2 SR7"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>The RECORD clause's VARYING ... DEPENDING ON data-name-1 (FD and SD): "Data-name-1 shall describe an elementary
     /// unsigned integer in the working-storage, local-storage, or linkage section." (§2002:13.16.41.2 SR5, §2014:13.18.43.2 SR5,
     /// §2023:13.18.43.3 SR6), which refuses no subscript.</summary>
     public static readonly SubscriptedClauseOperand RecordDependingOn = new(
-        new(true, "§2002:13.16.41.2 SR5"), new(true, "§2014:13.18.43.2 SR5"), new(true, "§2023:13.18.43.3 SR6"));
+        new(true, "§2002:13.16.41.2 SR5"), new(true, "§2014:13.18.43.2 SR5"), new(true, "§2023:13.18.43.3 SR6"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>LINAGE data-name-1 through data-name-4: "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and
     /// shall reference elementary unsigned numeric integer data items." (§2002:13.16.32.2 SR1); "Data-name-1, data-name-2,
     /// data-name-3, and data-name-4 shall not be subscripted." (§2014:13.18.34.2 SR1); "... shall not be subject to any OCCURS
     /// clauses." (§2023:13.18.34.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand Linage = new(
-        new(true, "§2002:13.16.32.2 SR1"), new(false, "§2014:13.18.34.2 SR1"), new(false, "§2023:13.18.34.3 SR1"));
+        new(true, "§2002:13.16.32.2 SR1"), new(false, "§2014:13.18.34.2 SR1"), new(false, "§2023:13.18.34.3 SR1"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>The OCCURS clause's DEPENDING ON data-name-1, in the data division's Format 2 and the report writer's Format 3:
     /// "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2); "Data-name-1 and data-name-2 shall not be
     /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2).</summary>
     public static readonly SubscriptedClauseOperand OccursDependingOn = new(
-        new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"));
+        new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>SAME AS data-name-1: "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1); "Data-name-1 shall not be
     /// subscripted." (§2014:13.18.49.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.49.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand SameAs = new(
-        new(true, "§2002:13.16.47.2 SR1"), new(false, "§2014:13.18.49.2 SR1"), new(false, "§2023:13.18.49.3 SR1"));
+        new(true, "§2002:13.16.47.2 SR1"), new(false, "§2014:13.18.49.2 SR1"), new(false, "§2023:13.18.49.3 SR1"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 
     /// <summary>PADDING CHARACTER data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.10.2 SR2). COBOL-2014 deleted the
     /// clause (§2014:E.2 item 19) and COBOL-2023 does not have it, so neither cell admits anything.</summary>
     public static readonly SubscriptedClauseOperand PaddingCharacter = new(
-        new(true, "§2002:12.3.4.10.2 SR2"), new(false, "§2014:E.2 item 19"), new(false, "§2014:E.2 item 19"));
+        new(true, "§2002:12.3.4.10.2 SR2"), new(false, "§2014:E.2 item 19"), new(false, "§2014:E.2 item 19"))
+    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
 }
