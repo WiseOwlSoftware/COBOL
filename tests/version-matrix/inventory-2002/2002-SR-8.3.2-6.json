@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-8.3.2-6",
+ "rule-digest": "ee2494b9cc00",
+ "test-ref": "conformance:cases/8.3-Lexical-elements/SR-8_3_5-6",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-8.3.5-6"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-01.json",
+  "digests": {
+   "SR-8.3.5-6": "ee2494b9cc00"
+  }
+ }
+}

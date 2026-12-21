@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-103",
+ "rule-digest": "e8693a22bfc9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-103; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenWriter; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Advance; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "Own verdict from the read lineage-reads-2002/u-34.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-130, witnessed at 2002 by the cases test-ref names. The read: Same sentence ('physical file' -> 'file'). 2002 has only record sequential among page-bearing files; the pointer's record-sequential witness runs clean at 2002, so the 2002 scope has the evidence the 2023 row has for it. Cited: §2002:B.1; §2002:14.8.26.3 GR16."
+}
