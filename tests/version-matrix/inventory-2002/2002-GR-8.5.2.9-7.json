@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.9-7",
+ "rule-digest": "3412f332469a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-7",
+ "notes": "§2002:8.5.2.9 GR7 'An integer function.' Case passes at 2002: COMPUTE WS-A = FUNCTION LENGTH(WS-STR) + FUNCTION INTEGER(3.7) gives 8, MOD(17 5) gives 2, INTEGER-PART(42.9) gives 42. Code types them Integer, a numeric class."
+}

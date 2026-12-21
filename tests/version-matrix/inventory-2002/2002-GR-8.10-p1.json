@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.10-p1",
+ "rule-digest": "59ecd942e06c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_10-p1; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_1",
+ "notes": "§2002:8.10 p1: a context-sensitive word is a keyword where the general format permits it and otherwise a user-defined word (cite.py OK). 2002-GR-8_10-p1 (run --std 2002, EXPECT: MATCH WORLD) declares and uses YYYYMMDD as a data-name outside ACCEPT, so reserving it everywhere would refuse it. 2002-SR-8_10-T1_1 (EXPECT: MATCH 5) uses ARITHMETIC as the keyword in OPTIONS and as a data-name in one program: both halves of the rule. The per-word Table 1 rows carry the other words."
+}

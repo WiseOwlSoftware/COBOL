@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3.1-p1",
+ "rule-digest": "21b00fc6899f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/8.5.3@2002-Types/2002-GR-8_5_3_1-p1; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-5",
+ "notes": "§2002:8.5.3.1 p1: a weakly-typed item has its type's characteristics, which a superordinate group cannot override. The case passes at 2002: N TYPE T-NUM (SIGN LEADING SEPARATE) under group G is NUMERIC for '-012' and not for '012-', printing LEADING, ' -12', NOT TRAILING. The no-override half is carried by §2002:13.16.55.2 SR5 (no GROUP-USAGE, SIGN or USAGE clause on a group superordinate to a TYPE entry), refused COBOL1538 at 2002 by the sidecar case 2002-SR-13_16_55_2-5 (its legal control passes)."
+}

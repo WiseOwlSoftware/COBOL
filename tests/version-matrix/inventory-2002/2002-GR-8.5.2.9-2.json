@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.9-2",
+ "rule-digest": "a2985c2b4408",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BinaryItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.FloatItem",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-2",
+ "notes": "§2002:8.5.2.9 GR2: the seven usages are numeric. Case passes at 2002 for binary-char, binary-long and float-long (COMPUTE A = A + B, MOVE to PIC 99.9 and PIC 9; refused if not numeric). My own draft over all seven usages (waves/w3/drafts/w3s04/2002-GR-8.5.2.9-2.cob: COMPUTE over all seven, IS NUMERIC on four binary ones) also passed: 28 and BIN NUMERIC. Code builds all seven as numeric-category PicInfo."
+}

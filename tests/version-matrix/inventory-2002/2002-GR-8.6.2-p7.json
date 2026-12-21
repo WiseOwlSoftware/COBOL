@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.2-p7",
+ "rule-digest": "e3c7cf0faaf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder.CallBindExternalAndGlobal; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p7",
+ "notes": "§2002:8.6.2 p7 'References to external items from different runtime elements using separate descriptions ... are always references to the same item'. Case: MAINPRG and SUBPRG each describe EXTERNAL SHARED-ITEM; SUBPRG displays AAAAA written by MAINPRG, MAINPRG sees BBBBB (passes at 2002; a non-shared item would show spaces). Code binds EXTERNAL items to the run-unit ExternalStore cell by name. Function/method sharers not run by me."
+}

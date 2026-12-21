@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.2-2",
+ "rule-digest": "fb34a4be65aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#DataBinder.Sr9ImpliedFor",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-2",
+ "notes": "§2002:8.5.2.2 GR2: an elementary item with a VALUE clause holding an alphanumeric literal and no PICTURE is alphanumeric. The case passes at 2002: 01 WS-A VALUE \"HELLO\" displays [HELLO], has LENGTH 5 and takes MOVE \"AB\" as an alphanumeric move ([AB   ], equal to \"AB   \"). The implied picture from the literal is built by Sr9ImpliedFor (class and length from the literal)."
+}

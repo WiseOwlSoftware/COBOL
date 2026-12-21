@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p7",
+ "rule-digest": "6f8fc607205f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass.RouteStaticRoot",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p7",
+ "notes": "§2002:8.6.3 p7 'For static items that are not object data, there is one copy in a run unit.' Case: two CALLs of SUBP show CNT 1 then 2 (per-call copies would show 1,1). Passes at 2002. Code: static-field channel, one copy on the class."
+}
