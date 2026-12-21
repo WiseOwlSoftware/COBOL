@@ -2200,14 +2200,20 @@ KEY §2002:12.3.4.5.2 SR1, RELATIVE KEY §2002:12.3.4.13.2 SR1, key COLLATING SE
 qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 SR1). Whether a clause admits the subscript is its row of
 `SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984): these clauses admit it at 2002 alone, and
 ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
-(`FileModel.AssignUsingSubscripts`, `VaryingRecordInfo.DependingSubscripts`). Where the row admits it the
+(`FileModel.AssignUsingOccurrence`, `FileModel.VaryingDependingOccurrence`). Where the row admits it the
 capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
 fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
-against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS and RELATIVE KEY take any subscript form, because each
-input-output statement stores into or reads the element the subscript names when it executes (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2;
-kb/Work PB7510): `DataBinder.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
-`ClauseOccurrence` (`FileModel.FileStatusOccurrence`, `RelativeKeyOccurrence`), and the place built from them reads the subscript, and
-range-tests it (EC-BOUND-SUBSCRIPT), wherever an I-O statement stores the status or reads and sets the key. The file model carries the others
+against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON
+and PADDING CHARACTER take any subscript form, because the statement that uses the item identifies it when it executes: an input-output
+statement stores the status or reads and sets the key (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2; kb/Work PB7510), an OPEN, SORT or MERGE
+associates the file with the USING item's content (§2002:12.3.4.3 GR3b), a WRITE, REWRITE or RELEASE reads and a READ or RETURN sets the
+record length (§2002:13.16.41.3 GR13a, GR15), and the OPEN that creates the file reads the padding character (§2002:12.3.4.10.3 GR3; kb/Work
+PB7522). `DataBinder.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
+`ClauseOccurrence` (`FileModel.FileStatusOccurrence`, `RelativeKeyOccurrence`, `AssignUsingOccurrence`, `VaryingDependingOccurrence`,
+`PaddingCharacterSpec.Occurrence`), and the place built from them reads the subscript, and range-tests it (EC-BOUND-SUBSCRIPT), where the
+statement renders it. A LINAGE operand's run-time subscript is not yet built (COBOL7354): the OPEN and WRITE entries pass the four LINAGE
+values on every call, while §2002:13.16.32.3 GR6b reads them only at an OPEN OUTPUT, an ADVANCING PAGE and a page overflow, so a subscript
+evaluated on every WRITE would range-test it where the text does not reference the item. The file model carries the others
 beside the qualifiers (`RecordKey.Subscripts`, `AlternateKeyClause.Subscripts`, `CollatingKeyOperand.Subscripts`); a place
 is `PlaceTable.OccurrenceOf` / `FileStatusOf` / `RelativeKeyOf`; a key's location is `RecordLayout.OffsetOf(item, occurrence)` /
 `KeyWindowOf(root, key, bytes, occurrence)` (the first occurrence's walk plus `OccurrenceDisplacement`), and a READ/START KEY operand is a key

@@ -58,13 +58,20 @@ public sealed partial class FileControlBinder
     /// <see cref="FileControlBinder.ReadSuppressWhen"/> once the data division's constant-names are declared).</summary>
     private Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> SuppressWhenOperands { get; } = [];
 
-    /// <summary>The FILE STATUS and RELATIVE KEY operands as written (captured in <see cref="BindFileControl"/>): their subscripts,
+    /// <summary>The FILE STATUS, RELATIVE KEY, ASSIGN USING and RECORD DEPENDING ON operands as written (captured in
+    /// <see cref="BindFileControl"/> and the file description entry): their subscripts,
     /// which any subscript form may write (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by
     /// <see cref="DataBinder.ResolveClauseOccurrence"/> once the operand resolves.</summary>
     private Dictionary<FileModel, Core.DataReferenceContext> FileStatusWritten { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <inheritdoc cref="FileStatusWritten"/>
     private Dictionary<FileModel, Core.DataReferenceContext> RelativeKeyWritten { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <inheritdoc cref="FileStatusWritten"/>
+    private Dictionary<FileModel, Core.DataReferenceContext> AssignUsingWritten { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <inheritdoc cref="FileStatusWritten"/>
+    private Dictionary<FileModel, Core.DataReferenceContext> DependingWritten { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Bind the FILE-CONTROL paragraph's SELECT clauses into <see cref="FileModel"/>s (assign target,
     /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="BindFileSection"/>.
@@ -127,8 +134,9 @@ public sealed partial class FileControlBinder
                         : "";   // bare `ASSIGN USING …`: no device-name-1/literal-1 exists — UNASSOCIATED until an OPEN
                     if (asg.dataReference() is { } dyn)
                     {
-                        (file.AssignUsingOperand, file.AssignUsingSubscripts) = _host.ClauseDataNameSubscripted(dyn, "ASSIGN USING",
-                            SubscriptedClauseOperand.AssignUsing, _host.OperandSubscriptRule("", "", "", ""));
+                        file.AssignUsingOperand = _host.ClauseDataNameSubscripted(dyn, "ASSIGN USING",
+                            SubscriptedClauseOperand.AssignUsing, _host.OperandSubscriptRule("", "", "", "")).Name;
+                        AssignUsingWritten[file] = dyn;
                         using var __ = Edition.At(dyn);
                         file.AssignUsingAt = Edition.Cursor;   // §2023:12.4.5.2 SR7 reports here, from ResolveFiles
                     }

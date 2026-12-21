@@ -212,8 +212,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// the result take the checked kernels from the render's own checking state (<c>NumericRenderer.Taken</c>, from <c>EcState.EnabledChecks</c>, which the
     /// report compose sets for its checked render — <c>ReportSectionEmitter.UnderPresentingChecking</c>), as every other
     /// receiver-less render does.</param>
+    /// <param name="receiverProfile">The numeric profile of <paramref name="target"/> when it is declared by another unit — a method's formal parameter, whose
+    /// profile is its OWNER class's field (<c>OoEmitter.OwnerProfile</c>), not a field of the invoking program — or null to read it from this unit's place tree.</param>
     public EmitExpr Convert(BoundOperand source, DataItem target, Func<EmitExpr>? runtimeWidth = null,
-        CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false)
+        CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false, EmitExpr? receiverProfile = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.Move);
@@ -300,9 +302,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             case PicCategory.NumericEdited or PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean:
                 return CharacterStore(target, SendingCharacters(source, target), width);
             case PicCategory.Numeric when pic.IsFloat:
-                return FloatConverted(source, target, pic, raiseOnSizeError);
+                return FloatConverted(source, target, pic, raiseOnSizeError, receiverProfile);
             case PicCategory.Numeric:
-                return FixedPointConverted(source, target, rounding, raiseOnSizeError);
+                return FixedPointConverted(source, target, rounding, raiseOnSizeError, receiverProfile);
             default:
                 throw new InvalidOperationException($"ElementaryMoveConverter.Convert: a {pic.Category} receiver has no elementary move ({target.CobolName})");
         }
@@ -360,7 +362,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// the SAME floating-point usage specification (a verbatim copy, endianness aside); a fixed source or a DIFFERENT float usage keeps the <c>CobolFloat.Sending</c> check.
     /// An implicit COMPUTE never lands here: its receiver is a printable item, and "only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated
     /// with a report group item" (§2023:13.18.60.3 SR7), so no floating-point receiver exists.</summary>
-    private EmitExpr FloatConverted(BoundOperand source, DataItem target, PicInfo pic, bool raiseOnSizeError)
+    private EmitExpr FloatConverted(BoundOperand source, DataItem target, PicInfo pic, bool raiseOnSizeError, EmitExpr? receiverProfile)
     {
         var b = B;
         if (raiseOnSizeError)
@@ -371,7 +373,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // preserves. The algebraic path below widens a binary32 sender to binary64, which QUIETS a signaling NaN, so the copy reads the sender on its OWN carrier
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
-            return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target);
+            return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
         NumX value = num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
@@ -387,7 +389,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                     : b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, NumericRenderer.ScaledSingleNode(value))
                 : b.Convert(NumericRenderer.RealOf(value), carrier, ConversionKind.Identity);
         // A WINDOWED float receiver (Tier-B / image-stored) re-encodes as its IEEE window bytes.
-        return StorageForm(stored, target);
+        return StorageForm(stored, target, receiverProfile);
     }
 
     /// <summary>A fixed-point numeric receiver. A digit-only ALL "literal" repeats across the RECEIVER's digit positions (ISO §2023:8.3.3.6.4 GR2 — repetition to the
@@ -398,26 +400,26 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// digits with zero fill or truncation on either end as required"); and every carrier stores through the ONE store (<see cref="NumericRenderer.StoreNode"/>), narrowed
     /// to the receiver's carrier (<see cref="NumValue.Narrowed"/>). ⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1): an image-carried
     /// sign holder is written with the sender's sign over a zero result (<see cref="SendersSign"/>).</summary>
-    private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError)
+    private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, EmitExpr? receiverProfile)
     {
         var b = B;
         NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the ONE receiver-scale rule
         n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError);
-        var profile = Tree.Places.Profile(target);
+        var profile = receiverProfile ?? Tree.Places.Profile(target);
         var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)
             return s.Wrap(b, b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, NumValue.Widened(b, stored) ?? stored, s.Negative, profile));
         // A whole-group-aliased numeric-DISPLAY receiver stores its character image, not the raw carrier.
-        return StorageForm(stored, target);
+        return StorageForm(stored, target, profile);
     }
 
     /// <summary>A native carrier value in the storage form of <paramref name="item"/> itself: its image when the item is stored as its image
     /// (<see cref="DataItem.StoreAsImage"/>, <see cref="NumValue.ImageOfCarrier"/>), else the carrier. The item-level form of <see cref="PlaceTree.CarrierForm"/>, for a
     /// conversion that answers a value for an ITEM (a record, a print item, a formal) rather than a store into a place; a store into a place asks the place.</summary>
-    private EmitExpr StorageForm(EmitExpr carrier, DataItem item) =>
-        item.StoreAsImage ? NumValue.ImageOfCarrier(B, carrier, item, Tree.Places.Profile(item)) : carrier;
+    private EmitExpr StorageForm(EmitExpr carrier, DataItem item, EmitExpr? profile = null) =>
+        item.StoreAsImage ? NumValue.ImageOfCarrier(B, carrier, item, profile ?? Tree.Places.Profile(item)) : carrier;
 
     /// <summary>The sending operand's sign, read once: <see cref="Negative"/> is the test, and <see cref="Wrap"/> encloses the whole store when the test reads a
     /// captured value.</summary>
