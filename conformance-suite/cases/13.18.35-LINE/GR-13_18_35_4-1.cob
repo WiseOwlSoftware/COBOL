@@ -1,0 +1,47 @@
+      *>--- conformance-case
+      *> id: GR-13_18_35_4-1
+      *> rules: [GR-13.18.35.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.35.4 GR1 (LINE clause). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINECTR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPFILE ASSIGN TO "RPTOUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPFILE
+           REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  WS-LC PIC 99.
+       REPORT SECTION.
+       RD  RPT
+           PAGE LIMIT IS 10 LINES
+           HEADING 1
+           FIRST DETAIL 2
+           LAST DETAIL 9.
+       01  DET TYPE IS DETAIL.
+           03  LINE 3.
+               05  COLUMN 1 PIC X(5) VALUE "LINE3".
+           03  LINE 4.
+               05  COLUMN 1 PIC X(5) VALUE "LINE4".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT REPFILE
+           INITIATE RPT
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "BEFORE " WS-LC
+           GENERATE DET
+           MOVE LINE-COUNTER TO WS-LC
+           DISPLAY "AFTER " WS-LC
+           TERMINATE RPT
+           CLOSE REPFILE
+           STOP RUN.

@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: GR-8_5_1_4-1
+      *> rules: [GR-8.5.1.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:8.5.1.4 GR1 (Computer independent data description). An
+      *> output test: the program must translate and run at 2023 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMBSEQ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-TWO PIC N(2).
+       01 WS-ONE PIC N(1).
+       01 WS-LEN PIC 9.
+       PROCEDURE DIVISION.
+           MOVE N"é" TO WS-TWO
+           MOVE FUNCTION LENGTH(N"é") TO WS-LEN
+           DISPLAY "LEN " WS-LEN
+           IF WS-TWO(1:1) = N"e"
+               DISPLAY "POS1 BASE"
+           ELSE
+               DISPLAY "POS1 OTHER"
+           END-IF
+           IF WS-TWO(2:1) = N"́"
+               DISPLAY "POS2 COMBINING"
+           ELSE
+               DISPLAY "POS2 OTHER"
+           END-IF
+           MOVE N"é" TO WS-ONE
+           IF WS-ONE = N"e"
+               DISPLAY "ONE BASE"
+           ELSE
+               DISPLAY "ONE OTHER"
+           END-IF
+           STOP RUN.

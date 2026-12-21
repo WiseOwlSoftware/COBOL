@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: GR-13_10_4-6
+      *> rules: [GR-13.10.4-6]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.10.4 GR6 (Constant entry). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTLEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 GRP.
+          05 CNT  PIC 9 VALUE 2.
+          05 ITM  PIC X(3) OCCURS 1 TO 5 TIMES DEPENDING ON CNT.
+       01 FLD     PIC X(7).
+       01 C-GRP   CONSTANT AS LENGTH OF GRP.
+       01 C-FLD   CONSTANT AS LENGTH OF FLD.
+       01 N1      PIC 99.
+       01 N2      PIC 99.
+       01 N3      PIC 99.
+       PROCEDURE DIVISION.
+           MOVE C-GRP TO N1
+           DISPLAY N1
+           MOVE C-FLD TO N2
+           DISPLAY N2
+           COMPUTE N3 = C-GRP + C-FLD
+           DISPLAY N3
+           STOP RUN.

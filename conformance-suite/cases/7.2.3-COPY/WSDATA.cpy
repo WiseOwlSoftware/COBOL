@@ -1,0 +1,1 @@
+       01  WS-X PIC 9 VALUE 2.

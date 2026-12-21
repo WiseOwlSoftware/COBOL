@@ -1,0 +1,50 @@
+      *>--- conformance-case
+      *> id: GR-13_14_4-1
+      *> rules: [GR-13.14.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.14.4 GR1 (Report description entry). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:14.9.16.3 SR3) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTERP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "RPTOUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE IS GLOBAL REPORT IS RPT.
+       REPORT SECTION.
+       RD  RPT GLOBAL PAGE LIMIT IS 20 LINES.
+       01  DET-LINE TYPE IS DETAIL LINE NUMBER IS 5.
+           05 COLUMN 1 PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           CALL "INNERP"
+           TERMINATE RPT
+           CLOSE RPT-FILE
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNERP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-LC PIC 99.
+       01  WS-PC PIC 99.
+       PROCEDURE DIVISION.
+           MOVE PAGE-COUNTER OF RPT TO WS-PC
+           MOVE LINE-COUNTER OF RPT TO WS-LC
+           DISPLAY "BEFORE " WS-PC " " WS-LC
+           GENERATE DET-LINE
+           MOVE PAGE-COUNTER OF RPT TO WS-PC
+           MOVE LINE-COUNTER OF RPT TO WS-LC
+           DISPLAY "AFTER " WS-PC " " WS-LC
+           GOBACK.
+       END PROGRAM INNERP.
+       END PROGRAM OUTERP.

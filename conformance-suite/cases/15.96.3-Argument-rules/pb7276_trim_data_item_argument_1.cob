@@ -3,7 +3,6 @@
 *> rules: [AR-15.96.3-1, RV-15.96.4-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7276. ISO 15.96.3 AR1 (2014: 15.89.2 AR1): argument-1 "shall be a data item of class
       *> alphabetic, alphanumeric, or national". Each form below is a data item and is accepted:

@@ -1,0 +1,57 @@
+      *>--- conformance-case
+      *> id: GR-13_18_14_4-3
+      *> rules: [GR-13.18.14.4-3]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.14.4 GR3 (COLUMN clause). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRTSZ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "RPTOUT"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT IN-FILE ASSIGN TO "RPTOUT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE
+           RECORD CONTAINS 12 CHARACTERS
+           REPORT IS RPT.
+       FD  IN-FILE
+           RECORD CONTAINS 12 CHARACTERS.
+       01  IN-REC PIC X(12).
+       WORKING-STORAGE SECTION.
+       01  WS-A PIC X(3) VALUE "ABC".
+       01  WS-EOF PIC X VALUE "N".
+       01  WS-DONE PIC X VALUE "N".
+       REPORT SECTION.
+       RD  RPT.
+       01  DET TYPE DETAIL LINE PLUS 1.
+           05 COLUMN 1 PIC X(3) SOURCE WS-A.
+           05 COLUMN RIGHT 12 VALUE "XYZ".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           GENERATE DET
+           TERMINATE RPT
+           CLOSE RPT-FILE
+           OPEN INPUT IN-FILE
+           PERFORM UNTIL WS-EOF = "Y" OR WS-DONE = "Y"
+               READ IN-FILE
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END
+                       IF IN-REC NOT = SPACES
+                           DISPLAY "[" IN-REC "]"
+                           MOVE "Y" TO WS-DONE
+                       END-IF
+               END-READ
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.

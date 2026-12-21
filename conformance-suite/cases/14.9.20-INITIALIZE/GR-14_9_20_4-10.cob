@@ -1,0 +1,42 @@
+      *>--- conformance-case
+      *> id: GR-14_9_20_4-10
+      *> rules: [GR-14.9.20.4-10]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.20.4 GR10 (INITIALIZE statement). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNINIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 GRP.
+          05 G-NAME PIC X(4).
+          05 TBL OCCURS DYNAMIC CAPACITY IN TBL-CAP TO 10.
+             10 T-A PIC X(3).
+             10 T-N PIC 99.
+       01 WS-CAP PIC 99.
+       01 IX PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE "NAME" TO G-NAME
+           MOVE "AAA" TO T-A (1)
+           MOVE 11 TO T-N (1)
+           MOVE "BBB" TO T-A (2)
+           MOVE 22 TO T-N (2)
+           MOVE "CCC" TO T-A (3)
+           MOVE 33 TO T-N (3)
+           MOVE TBL-CAP TO WS-CAP
+           DISPLAY "BEFORE CAP=" WS-CAP
+           INITIALIZE GRP
+           MOVE TBL-CAP TO WS-CAP
+           DISPLAY "AFTER CAP=" WS-CAP
+           DISPLAY "NAME=[" G-NAME "]"
+           PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > WS-CAP
+              DISPLAY "E" IX "=[" T-A (IX) "]" T-N (IX)
+           END-PERFORM
+           STOP RUN.

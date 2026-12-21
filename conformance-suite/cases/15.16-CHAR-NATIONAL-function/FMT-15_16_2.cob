@@ -1,0 +1,24 @@
+      *>--- conformance-case
+      *> id: FMT-15_16_2
+      *> rules: [FMT-15.16.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.16.2 (CHAR-NATIONAL function). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. CHARNAT.
+000300 DATA DIVISION.
+000400 WORKING-STORAGE SECTION.
+000500 01 WS-ORD PIC 999.
+000600 01 WS-LEN PIC 9.
+000700 PROCEDURE DIVISION.
+000800     MOVE FUNCTION ORD(FUNCTION CHAR-NATIONAL(66)) TO WS-ORD
+000900     DISPLAY WS-ORD
+001000     MOVE FUNCTION LENGTH(FUNCTION CHAR-NATIONAL(66)) TO WS-LEN
+001100     DISPLAY WS-LEN
+001200     STOP RUN.

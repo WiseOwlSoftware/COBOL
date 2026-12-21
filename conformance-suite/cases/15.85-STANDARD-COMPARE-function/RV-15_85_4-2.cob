@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: RV-15_85_4-2
+      *> rules: [RV-15.85.4-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.85.4 RV2 (STANDARD-COMPARE function). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:15.85.4 RV2) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDCMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-RESULT PIC X.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORD-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ORDER-NOT-SUPPORTED.
+       ORD-ERR-P.
+           DISPLAY "EXCEPTION RAISED"
+           IF FUNCTION EXCEPTION-STATUS = "EC-ORDER-NOT-SUPPORTED"
+               DISPLAY "STATUS OK"
+           ELSE
+               DISPLAY "STATUS WRONG"
+           END-IF
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
+       MAIN-P.
+           MOVE FUNCTION STANDARD-COMPARE("ABC" "ABD" 1) TO WS-RESULT
+           DISPLAY "LEVEL 1 " WS-RESULT
+           MOVE FUNCTION STANDARD-COMPARE("ABC" "ABD" 999)
+               TO WS-RESULT
+           DISPLAY "NO EXCEPTION"
+           STOP RUN.

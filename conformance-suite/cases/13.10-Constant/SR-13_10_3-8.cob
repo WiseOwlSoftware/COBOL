@@ -1,0 +1,21 @@
+      *>--- conformance-case
+      *> id: SR-13_10_3-8
+      *> rules: [SR-13.10.3-8]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.10.3 SR8 (Constant entry). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       >>DEFINE MYVAR AS 'HELLO'
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTFROM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 GREETING CONSTANT FROM MYVAR.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING
+           STOP RUN.

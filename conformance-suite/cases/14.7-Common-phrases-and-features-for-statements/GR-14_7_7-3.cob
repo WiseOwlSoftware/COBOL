@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: GR-14_7_7-3
+      *> rules: [GR-14.7.7-3]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.7.7 GR3 (Common phrases and features for statements).
+      *> An output test: the program must translate and run at 2023 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARTRANS.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N1      PIC 9.
+       01  N2      PIC 9.
+       01  E1      PIC 999.9.
+       01  E2      PIC 999.9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           COMPUTE N1 = 10 / 4
+           COMPUTE N2 ROUNDED = 10 / 4
+           COMPUTE E1 = 123.456
+           COMPUTE E2 ROUNDED = 123.456
+           DISPLAY N1
+           DISPLAY N2
+           DISPLAY E1
+           DISPLAY E2
+           STOP RUN.

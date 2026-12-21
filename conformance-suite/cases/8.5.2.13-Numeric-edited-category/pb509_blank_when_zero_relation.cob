@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.13-2, GR-13.18.8.4-3]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB509, PB7480 - a BLANK WHEN ZERO item is numeric-edited (8.5.2.13), and it compares by
       *> its characters, blanked or not: "All comparisons involving numeric-edited data items are

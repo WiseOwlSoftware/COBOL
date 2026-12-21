@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: RV-15_78_4-1
+      *> rules: [RV-15.78.4-1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.78.4 RV1 (REVERSE function). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REVTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A PIC X(5) VALUE "ABCDE".
+       01 WS-B PIC X(5).
+       01 WS-N PIC 9.
+       PROCEDURE DIVISION.
+           MOVE FUNCTION REVERSE(WS-A) TO WS-B
+           DISPLAY WS-B
+           DISPLAY "[" FUNCTION REVERSE("AB  ") "]"
+           DISPLAY FUNCTION REVERSE("XY Z")
+           MOVE FUNCTION LENGTH(FUNCTION REVERSE(WS-A)) TO WS-N
+           DISPLAY WS-N
+           STOP RUN.
