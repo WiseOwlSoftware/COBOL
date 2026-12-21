@@ -20,10 +20,10 @@ begun to send.
 
 <!-- hand:syntax -->
 <pre>
-║ <u>PURGE</u> cd-name-1 ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>PURGE</u> cd-name-1 <span class="l2b">║</span></span>
 </pre>
 
-Checked against the printed page XIV-22. The whole statement is a level 2 element (marked ║).
+Checked against the printed page XIV-22. The whole statement is a level 2 element (highlighted).
 <!-- /hand:syntax -->
 
 ## Rules

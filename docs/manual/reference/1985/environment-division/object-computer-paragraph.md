@@ -20,8 +20,7 @@ sequence nonnumeric sort and merge keys. In a segmented program the paragraph al
 
 <!-- hand:syntax -->
 Checked against the printed pages (pages VI-11 and XVI-4). The Segmentation module's version adds the SEGMENT-LIMIT
-clause; the standard prints that whole format in a box, as a high-level specification ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here
-between double bars.
+clause; the standard prints that whole format in a box, as a high-level specification ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here highlighted.
 
 ### Nucleus module ([§1985:VI.4.4.2](../../../../standard/1985/section-vi-4/#vi-4-4-2))
 
@@ -41,14 +40,14 @@ between double bars.
 
 <pre>
 ╔ <u>OBJECT-COMPUTER</u>. [ computer-name                  ╗
-║                                                   ║
-║ ┌                       ╭ <u>WORDS</u>      ╮ ┐          ║
-║ │                       │            │ │          ║
-║ │ <u>MEMORY</u> SIZE integer-1 ┤ <u>CHARACTERS</u> ├ │          ║
-║ │                       │            │ │          ║
-║ └                       ╰ <u>MODULES</u>    ╯ ┘          ║
-║                                                   ║
-║ [ PROGRAM COLLATING <u>SEQUENCE</u> IS alphabet-name-1 ] ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌                       ╭ <u>WORDS</u>      ╮ ┐          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │                       │            │ │          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>MEMORY</u> SIZE integer-1 ┤ <u>CHARACTERS</u> ├ │          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │                       │            │ │          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> └                       ╰ <u>MODULES</u>    ╯ ┘          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ PROGRAM COLLATING <u>SEQUENCE</u> IS alphabet-name-1 ] <span class="l2b">║</span></span>
 ╚ [ <u>SEGMENT-LIMIT</u> IS segment-number ] . ]           ╝
 </pre>
 <!-- /hand:syntax -->

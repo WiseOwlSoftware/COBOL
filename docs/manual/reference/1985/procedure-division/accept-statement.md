@@ -25,22 +25,22 @@ date and time. Files are for large volumes of data.
 <u>Format 1</u>:
 
 <pre>
-<u>ACCEPT</u> identifier-1 ║ [ <u>FROM</u> mnemonic-name-1 ] ║
+<u>ACCEPT</u> identifier-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>FROM</u> mnemonic-name-1 ] <span class="l2b">║</span></span>
 </pre>
 
 <u>Format 2</u> (high level):
 
 <pre>
 ╔                          ╭ <u>DATE</u>        ╮ ╗
-║                          │             │ ║
-║                          │ <u>DAY</u>         │ ║
-║ <u>ACCEPT</u> identifier-2 <u>FROM</u> ┤             ├ ║
-║                          │ <u>DAY-OF-WEEK</u> │ ║
-║                          │             │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                          │             │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                          │ <u>DAY</u>         │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>ACCEPT</u> identifier-2 <u>FROM</u> ┤             ├ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                          │ <u>DAY-OF-WEEK</u> │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                          │             │ <span class="l2b">║</span></span>
 ╚                          ╰ <u>TIME</u>        ╯ ╝
 </pre>
 
-The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules

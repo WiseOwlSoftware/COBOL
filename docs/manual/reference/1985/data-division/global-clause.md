@@ -22,7 +22,7 @@ The GLOBAL clause is an element of level 2 of the Inter-Program Communication mo
 
 <!-- hand:syntax -->
 <pre>
-║ IS <u>GLOBAL</u> ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> IS <u>GLOBAL</u> <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

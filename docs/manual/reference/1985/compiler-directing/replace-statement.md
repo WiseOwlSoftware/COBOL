@@ -23,13 +23,13 @@ part of the program, or to adjust text that COPY statements bring in. REPLACE OF
 <u>Format 1</u> (high level):
 
 <pre>
-║ <u>REPLACE</u> { ==pseudo-text-1== <u>BY</u> ==pseudo-text-2== } … ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>REPLACE</u> { ==pseudo-text-1== <u>BY</u> ==pseudo-text-2== } … <span class="l2b">║</span></span>
 </pre>
 
 <u>Format 2</u> (high level):
 
 <pre>
-║ <u>REPLACE</u> <u>OFF</u> ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>REPLACE</u> <u>OFF</u> <span class="l2b">║</span></span>
 </pre>
 
 The REPLACE statement, both formats, is boxed in the standard: it belongs to level 2 of the Source Text Manipulation

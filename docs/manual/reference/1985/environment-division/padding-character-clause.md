@@ -20,13 +20,12 @@ reads the file requires a particular padding character.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed page (page VII-12). The whole clause is boxed in the printed standard (shown between double
-bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
+Checked against the printed page (page VII-12). The whole clause is boxed in the printed standard (shown highlighted): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
 literal operand is written literal-2 ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2)).
 
 <pre>
 ╔                      ╭ data-name-1 ╮ ╗
-║ <u>PADDING</u> CHARACTER IS ┤             ├ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>PADDING</u> CHARACTER IS ┤             ├ <span class="l2b">║</span></span>
 ╚                      ╰ literal-1   ╯ ╝
 </pre>
 <!-- /hand:syntax -->
