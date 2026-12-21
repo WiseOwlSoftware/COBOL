@@ -39,6 +39,11 @@ them, so it never matches an elementary formal parameter. No method of the name 
 EC-OO-METHOD exception condition each time it runs. With checking for EC-OO-METHOD not enabled, the run unit ends.
 The compiler reports this as a warning because every method of the name has the formal parameter it sees.
 
+With `--conformance-checking off` the compiler does not check that arguments conform to their formal parameters
+([§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)), so a program whose argument has a different PICTURE also
+compiles. The method is still located by the method resolution rules when the statement runs, so this warning is
+reported for any argument passed by reference that does not match, and the statement sets EC-OO-METHOD.
+
 To fix it, describe the argument and the formal parameter alike: both as groups, or both as elementary items with the
 same clauses. Alternatively, pass the argument BY CONTENT; a group passed by content matches when it may be moved to
 the formal parameter ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6), match rule 4 d), and the method then

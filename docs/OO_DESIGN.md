@@ -324,7 +324,9 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    (kb/Work PB7491): it compiles with the advisory COBOL9508, and the statement raises EC-OO-METHOD in place of the
    activation (`BoundInvoke.NoMatch`; `OoEmitter.EmitInstanceInvoke` asks GR5's null test, then
    `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair; method names are unique per class (D9)
-   and an override has its method's signature, so no other method could match. The relation's reasons cite the
+   and an override has its method's signature, so no other method could match. `--conformance-checking off`
+   (§2023:4.2.2) suppresses the refusal half alone: the match is a run-time rule, so a nonconforming pair compiled with the
+   checking off raises EC-OO-METHOD too (kb/Work PB7520). The relation's reasons cite the
    chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
    reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
    universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,

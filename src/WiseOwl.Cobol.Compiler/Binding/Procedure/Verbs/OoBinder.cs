@@ -1540,12 +1540,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // item it windows, and there is no second comparator for it here.
             if (byReference)
             {
-                var verdict = host.Params.ChecksConformance
-                    ? ByReferenceArgumentVerdict(place, oof, host.OoClasses, invokedWith,
-                        OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
-                        ConformanceChapter.Of(ctx.Edition.Edition))
-                    : default;
-                if (verdict.Refusal is { } why)
+                // ⛔ THE SUBOPTION SUPPRESSES THE REFUSAL, NEVER THE MATCH (kb/Work PB7520): §2023:4.2.2's suboption selects
+                // "checking for violations of the set of conformance rules specified in 14.8.2" at compile time, while the
+                // match locates the method at run time (§2023:14.9.23.4 GR7b, §2023:9.3.6), as the universal lane's does.
+                var verdict = ByReferenceArgumentVerdict(place, oof, host.OoClasses, invokedWith,
+                    OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
+                    ConformanceChapter.Of(ctx.Edition.Edition));
+                if (host.Params.ChecksConformance && verdict.Refusal is { } why)
                 {
                     Err($"USING argument '{argText}' does not conform to formal parameter "
                         + $"'{formal.DisplayName}' BY REFERENCE: {why}"
@@ -1558,10 +1559,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 }
                 // ⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL SOURCE (kb/Work PB7491): the statement compiles, the
                 // method is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs.
+                // A nonconforming one compiled with the checking off is never located either (PB7520).
                 if (verdict.NoMatch is { } noMatch)
                     ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
-                        $"{verb} \"{methodName}\": USING argument '{argText}' conforms to formal parameter '{formal.DisplayName}' "
-                        + $"BY REFERENCE but does not match it, so no method is located and the statement raises EC-OO-METHOD "
+                        $"{verb} \"{methodName}\": USING argument '{argText}' "
+                        + (verdict.Refusal is null
+                            ? $"conforms to formal parameter '{formal.DisplayName}' BY REFERENCE but does not match it"
+                            : $"does not match formal parameter '{formal.DisplayName}' BY REFERENCE (its conformance is not "
+                              + "checked: --conformance-checking off, ISO §2023:4.2.2)")
+                        + $", so no method is located and the statement raises EC-OO-METHOD "
                         + $"each time it runs (ISO §2023:14.9.23.4 GR7b; §2023:9.3.6 6)): {noMatch}");
                 return new BoundInvokeArg(formal, place, null, null, WriteBack: true) { NoMatch = verdict.NoMatch };
             }
@@ -2273,9 +2279,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             // SR5c's conformance decides legality: an elementary pair's rules are the identities the match compared, so its
             // non-match is the refusal; a pair with a group on either side takes §2023:14.8.2.2, which may admit it.
-            return WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses) is { } why
-                ? ByReferenceVerdict.Refused(why)
-                : new ByReferenceVerdict(null, noMatch);
+            // The match is asked whatever the legality: a refused pair compiles under --conformance-checking off, and the method
+            // it names is still not located (§2023:14.9.23.4 GR7b).
+            return new ByReferenceVerdict(
+                WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses), noMatch);
         }
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return ByReferenceVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
@@ -2284,10 +2291,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         return ByReferenceVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
     }
 
-    /// <summary>The typed lane's two answers for one BY REFERENCE argument (<see cref="ByReferenceArgumentVerdict"/>):
-    /// <paramref name="Refusal"/>, the reason the source violates §2023:14.9.23.3 (null when it conforms), and
-    /// <paramref name="NoMatch"/>, the reason a conforming argument does not match its formal under §2023:9.3.6 match rule 3,
-    /// so the statement raises EC-OO-METHOD when it runs (null when it matches). At most one is set.</summary>
+    /// <summary>The typed lane's two answers for one BY REFERENCE argument (<see cref="ByReferenceArgumentVerdict"/>), one per
+    /// rule and each asked at its own time: <paramref name="Refusal"/>, the reason the source violates §2023:14.9.23.3 SR5c's
+    /// conformance (null when it conforms), a compile-time rule that §2023:4.2.2's suboption may suppress; and
+    /// <paramref name="NoMatch"/>, the reason the argument does not match its formal under §2023:9.3.6 match rule 3, so no
+    /// method is located and the statement raises EC-OO-METHOD when it runs (null when it matches; null at COBOL-2002, which
+    /// binds by name). Method resolution is a general rule of the run time, which no compile option turns off (kb/Work
+    /// PB7520); an elementary pair that does not match also fails its conformance, so both are set.</summary>
     internal readonly record struct ByReferenceVerdict(string? Refusal, string? NoMatch)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
