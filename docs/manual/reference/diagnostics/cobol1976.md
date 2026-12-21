@@ -94,7 +94,7 @@ The corrected program moves the condition-name under `STATUS-CODE`, a display it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO ORDER
 ```
 <!-- /hand:example -->

@@ -19,15 +19,15 @@ message or a group of messages ends, and may say how the text is to be positione
 ## Syntax
 
 <!-- hand:syntax -->
-║<u>Format 1</u>:║
+<u>Format 1</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ║ <u>SEND</u> cd-name-1 <u>FROM</u> identifier-1 ║
 </pre>
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
                                      ╭ ║ WITH identifier-2 ║ ╮
 <u>SEND</u> cd-name-1 [ <u>FROM</u> identifier-1 ] ┤ ║ WITH <u>ESI</u>          ║ ├
                                      │   WITH <u>EMI</u>            │
@@ -258,7 +258,7 @@ receiving item, so the item's other positions keep their dots
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SEND STATUS 00
 HEADER.... 0006 1
 BODY...... 0004 2
@@ -301,7 +301,7 @@ destination unknown." The second has a destination count of 0, outside the range
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 UNKNOWN DESTINATION 20 1
 DESTINATION COUNT 0 30
 TEXT LENGTH 11      50

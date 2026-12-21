@@ -75,7 +75,7 @@ displays all six digits in storage order:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 123456
 ```
 <!-- /hand:example -->

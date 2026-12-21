@@ -95,7 +95,7 @@ a numeric-edited item, which suppresses its leading zero and prints its decimal 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS   |
  12.50
 ```

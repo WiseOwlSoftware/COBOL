@@ -95,7 +95,7 @@ selected:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ONE
 ```
 <!-- /hand:example -->

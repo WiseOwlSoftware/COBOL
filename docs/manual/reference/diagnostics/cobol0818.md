@@ -96,7 +96,7 @@ The corrected program accepts the date into a group of three two-digit numeric i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DATE ACCEPTED
 ```
 <!-- /hand:example -->

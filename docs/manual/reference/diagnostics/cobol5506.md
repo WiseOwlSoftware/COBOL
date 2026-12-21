@@ -81,7 +81,7 @@ The corrected program writes TO, and `B` receives the value of `A`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1
 ```
 <!-- /hand:example -->

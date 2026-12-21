@@ -105,7 +105,7 @@ row 1 holds A, B, C and row 2 holds D, E, F (SR2). Every occurrence of TALLY hol
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FEB
 DC
 07 07

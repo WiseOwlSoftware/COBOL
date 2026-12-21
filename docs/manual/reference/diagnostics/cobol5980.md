@@ -84,7 +84,7 @@ The corrected program reads the first character by reference modification:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 B
 ```
 <!-- /hand:example -->

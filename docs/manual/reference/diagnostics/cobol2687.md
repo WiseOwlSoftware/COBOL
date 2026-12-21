@@ -63,7 +63,7 @@ The corrected program uses the floating indicator on both continued lines:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE FIRST PART OF THE MESSAGE AND THE SECOND PART AND THE THIRD
 ```
 <!-- /hand:example -->

@@ -121,7 +121,7 @@ program reads the printed line back and displays it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PRINTED:   40
 ```
 <!-- /hand:example -->

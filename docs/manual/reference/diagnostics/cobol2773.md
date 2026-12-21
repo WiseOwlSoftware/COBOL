@@ -66,7 +66,7 @@ The corrected program drops the hyphen:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3
 ```
 <!-- /hand:example -->

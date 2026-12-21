@@ -81,7 +81,7 @@ The corrected program writes a boolean literal of four positions. The DISPLAY sh
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1010
 ```
 <!-- /hand:example -->

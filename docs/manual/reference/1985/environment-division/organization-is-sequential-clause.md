@@ -21,7 +21,7 @@ makes the choice explicit.
 <!-- hand:syntax -->
 Checked against the printed page (page VII-11).
 
-<pre style="line-height:1">
+<pre>
 [ <u>ORGANIZATION</u> IS ] <u>SEQUENTIAL</u>
 </pre>
 <!-- /hand:syntax -->
@@ -117,7 +117,7 @@ the records in the order they were written ([§1985:VII.2.6.3 GR2](../../../../s
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DELTA
 ALPHA
 OMEGA

@@ -73,7 +73,7 @@ The corrected program declares the object reference in working storage:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO OBJECT
 ```
 <!-- /hand:example -->

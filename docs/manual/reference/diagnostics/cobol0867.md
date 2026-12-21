@@ -135,7 +135,7 @@ The corrected program creates a `DOG` and sets the `ANIMAL` reference from it. `
        END PROGRAM SETUP.
 ```
 
-```text
+```text title="Output"
 ANIMAL SPEAKS
 ```
 <!-- /hand:example -->

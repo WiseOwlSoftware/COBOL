@@ -78,7 +78,7 @@ The corrected program names the counter as declared. With `ITEM-COUNT` at 2 the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [PENSINK ]
 ```
 <!-- /hand:example -->

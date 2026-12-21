@@ -21,7 +21,7 @@ editing it by the printable item's picture. A program uses SOURCE to print its o
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>SOURCE</u> IS identifier-1
 </pre>
 <!-- /hand:syntax -->
@@ -168,7 +168,7 @@ page whose heading shows page 2.
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|PAGE  1
 02|
 03|ITEM  1

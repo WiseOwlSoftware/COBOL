@@ -122,7 +122,7 @@ from EAST to WEST produces the first control footing, and TERMINATE produces the
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

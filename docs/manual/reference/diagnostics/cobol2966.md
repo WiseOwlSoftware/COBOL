@@ -71,7 +71,7 @@ runs both paragraphs:
            EXIT.
 ```
 
-```text
+```text title="Output"
 WORKING
 DONE
 ```

@@ -160,7 +160,7 @@ between items of one type, and it tests the elementary item `AMOUNT` in the clas
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAME
 NUMERIC
 00250USD

@@ -67,7 +67,7 @@ The corrected program writes the clause on the group that holds the national ite
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTON
 ```
 <!-- /hand:example -->

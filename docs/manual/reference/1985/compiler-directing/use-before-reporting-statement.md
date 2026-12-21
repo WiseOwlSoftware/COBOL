@@ -24,13 +24,13 @@ double bars mark it).
 
 ### Inter-Program Communication module ([§1985:X.5.6.2](../../../../standard/1985/section-x/#x-5-6-2))
 
-<pre style="line-height:1">
+<pre>
 ║ <u>USE</u> [ <u>GLOBAL</u> ] <u>BEFORE</u> <u>REPORTING</u> identifier-1 ║
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.9.2](../../../../standard/1985/section-xiii/#xiii-4-9-2))
 
-<pre style="line-height:1">
+<pre>
 <u>USE</u> <u>BEFORE</u> <u>REPORTING</u> identifier-1
 </pre>
 <!-- /hand:syntax -->
@@ -203,7 +203,7 @@ prints. Region N averages 350 / 2 = 175; region S averages 400 / 3, which DIVIDE
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 REGION N
   100
   250

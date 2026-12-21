@@ -26,7 +26,7 @@ names used to index it. The concepts of tables, subscripts and indexes are on th
 <!-- hand:syntax -->
 <u>Format 1:</u>
 
-<pre style="line-height:1">
+<pre>
 <u>OCCURS</u> integer-2 TIMES
 
 ╔ ┌ ╭ <u>ASCENDING</u>  ╮                          ┐   ╗
@@ -36,9 +36,9 @@ names used to index it. The concepts of tables, subscripts and indexes are on th
 [ <u>INDEXED</u> BY { index-name-1 } … ]
 </pre>
 
-║<u>Format 2:</u>║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔ <u>OCCURS</u> integer-1 <u>TO</u> integer-2 TIMES <u>DEPENDING</u> ON data-name-1 ╗
 ║                                                              ║
 ║ ┌ ╭ <u>ASCENDING</u>  ╮                          ┐                  ║
@@ -196,7 +196,7 @@ the PICTURE of its entry ([§1985:VI.5.8.4 GR1](../../../../standard/1985/sectio
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CA 0.725
 NY 0.400
 ```
@@ -228,7 +228,7 @@ a receiver it takes only `XXYY` of the six characters sent.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [AABB      ]
 [XXYY]
 ```

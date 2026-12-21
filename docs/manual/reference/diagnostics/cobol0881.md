@@ -100,7 +100,7 @@ It saves the index at occurrence 3, restores it, and shows the occurrence number
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3 0042
 ```
 <!-- /hand:example -->

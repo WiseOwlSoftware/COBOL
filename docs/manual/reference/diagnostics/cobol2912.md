@@ -97,7 +97,7 @@ The corrected program removes the clause. It writes one record to the relative f
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WIDGET
 ```
 <!-- /hand:example -->

@@ -25,7 +25,7 @@ how a COBOL program writes subroutines and loops.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
         ┌                  ┌ ╭ <u>THROUGH</u> ╮                  ┐ ┐
 <u>PERFORM</u> │ procedure-name-1 │ ┤         ├ procedure-name-2 │ │
         └                  └ ╰ <u>THRU</u>    ╯                  ┘ ┘
@@ -35,7 +35,7 @@ how a COBOL program writes subroutines and loops.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
         ┌                  ┌ ╭ <u>THROUGH</u> ╮                  ┐ ┐
 <u>PERFORM</u> │ procedure-name-1 │ ┤         ├ procedure-name-2 │ │
         └                  └ ╰ <u>THRU</u>    ╯                  ┘ ┘
@@ -47,7 +47,7 @@ how a COBOL program writes subroutines and loops.
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
          ┌                  ┌ ╭ <u>THROUGH</u> ╮                  ┐ ┐
 <u>PERFORM</u>  │ procedure-name-1 │ ┤         ├ procedure-name-2 │ │
          └                  └ ╰ <u>THRU</u>    ╯                  ┘ ┘
@@ -59,7 +59,7 @@ how a COBOL program writes subroutines and loops.
    [ imperative-statement-1 <u>END-PERFORM</u> ]
 </pre>
 
-<pre style="line-height:1">
+<pre>
 ╔<u>Format 4</u>:                                                 ╗
 ║                                                          ║
 ║<u>PERFORM</u> ┌procedure-name-1 ┌╭<u>THROUGH</u>╮ procedure-name-2 ┐ ┐ ║
@@ -278,7 +278,7 @@ does not run. The in-line format 4 PERFORM sets I to 1 and adds 2 after each pas
            ADD 1 TO COUNTER.
 ```
 
-```text
+```text title="Output"
 HELLO
 COUNTER 03
 COUNTER 05
@@ -314,7 +314,7 @@ is one step past its last setting and B holds its FROM value, the final value of
            DISPLAY A B.
 ```
 
-```text
+```text title="Output"
 11
 12
 13

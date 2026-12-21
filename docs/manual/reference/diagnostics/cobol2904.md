@@ -108,7 +108,7 @@ same value in the report line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LOG POSITION 01
 ```
 <!-- /hand:example -->

@@ -177,7 +177,7 @@ generated; the final footing sums the region totals as each region footing is pr
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 REGION N
   100
   250

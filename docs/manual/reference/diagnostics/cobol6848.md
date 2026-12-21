@@ -97,7 +97,7 @@ reads back as written:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ```
 <!-- /hand:example -->

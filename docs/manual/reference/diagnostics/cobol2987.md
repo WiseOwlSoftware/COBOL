@@ -81,7 +81,7 @@ The corrected program writes the paragraphs in the order of the general format:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CONFIGURED
 ```
 <!-- /hand:example -->

@@ -80,7 +80,7 @@ The corrected program describes the selector as `PIC 9`. Its value 2 selects the
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SECOND
 ```
 <!-- /hand:example -->

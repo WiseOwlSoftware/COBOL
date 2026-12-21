@@ -65,7 +65,7 @@ The corrected program holds the order number in a DISPLAY item, whose first two 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12
 ```
 <!-- /hand:example -->

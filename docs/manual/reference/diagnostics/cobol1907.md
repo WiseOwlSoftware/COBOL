@@ -77,7 +77,7 @@ the uppercase letters come before the lowercase ones:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A PRECEDES b
 ```
 <!-- /hand:example -->

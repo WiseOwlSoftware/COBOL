@@ -21,7 +21,7 @@ A program uses CANCEL to start a called program afresh, or to close the files a 
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔        ╭ identifier-1 ╮   ╗
 ║ <u>CANCEL</u> ┤              ├ … ║
 ╚        ╰ literal-1    ╯   ╝
@@ -139,7 +139,7 @@ to its initial state, so the third call starts again from the VALUE clause's zer
        END PROGRAM CANCDEMO.
 ```
 
-```text
+```text title="Output"
 COUNTER 1
 COUNTER 2
 COUNTER 1

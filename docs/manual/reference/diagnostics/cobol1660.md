@@ -70,7 +70,7 @@ nines in every significand position and the largest exponent:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 +9.99E+99
 ```
 <!-- /hand:example -->

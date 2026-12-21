@@ -89,7 +89,7 @@ The corrected program gives the page 60 lines:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PAGE WRITTEN
 ```
 <!-- /hand:example -->

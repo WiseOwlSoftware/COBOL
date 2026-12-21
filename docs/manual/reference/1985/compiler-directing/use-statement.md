@@ -30,7 +30,7 @@ format, with its GLOBAL phrase, is high level.
 
 ### Sequential I-O module ([§1985:VII.4.6.2](../../../../standard/1985/section-vii/#vii-4-6-2))
 
-<pre style="line-height:1">
+<pre>
                                               ╭ { file-name-1 } ║ … ║  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
@@ -40,7 +40,7 @@ format, with its GLOBAL phrase, is high level.
 
 ### Relative I-O module ([§1985:VIII.4.8.2](../../../../standard/1985/section-viii/#viii-4-8-2))
 
-<pre style="line-height:1">
+<pre>
                                               ╭ { file-name-1 } ║ … ║  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
@@ -50,7 +50,7 @@ format, with its GLOBAL phrase, is high level.
 
 ### Indexed I-O module ([§1985:IX.4.8.2](../../../../standard/1985/section-ix/#ix-4-8-2))
 
-<pre style="line-height:1">
+<pre>
                                               ╭ { file-name-1 } ║ … ║  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
@@ -60,7 +60,7 @@ format, with its GLOBAL phrase, is high level.
 
 ### Inter-Program Communication module ([§1985:X.5.5.2](../../../../standard/1985/section-x/#x-5-5-2))
 
-<pre style="line-height:1">
+<pre>
 ╔                                                         ╭ { file-name-1 } … ╮ ╗
 ║                              ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>             │ ║
 ║<u>USE</u> [ <u>GLOBAL</u> ] <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>            ├ ║
@@ -70,7 +70,7 @@ format, with its GLOBAL phrase, is high level.
 
 ### Report Writer module ([§1985:XIII.4.8.2](../../../../standard/1985/section-xiii/#xiii-4-8-2))
 
-<pre style="line-height:1">
+<pre>
                    ╭ <u>EXCEPTION</u> ╮              ╭ {file-name-1} … ╮
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>          ├
                    ╰ <u>ERROR</u>     ╯              ╰ <u>EXTEND</u>          ╯
@@ -285,7 +285,7 @@ runs, and the INPUT procedure does not ([§1985:VII.4.6.4 GR4](../../../../stand
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 INPUT PROCEDURE: 35
 AFTER OPEN
 RECORD: ALPHA

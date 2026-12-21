@@ -23,7 +23,7 @@ Checked against the printed page (page VII-13). The whole clause is boxed in the
 bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
 implementor-name is written implementor-name-2 ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2)).
 
-<pre style="line-height:1">
+<pre>
 ╔                    ╭ <u>STANDARD-1</u>         ╮ ╗
 ║ <u>RECORD</u> <u>DELIMITER</u> IS ┤                    ├ ║
 ╚                    ╰ implementor-name-1 ╯ ╝
@@ -157,7 +157,7 @@ clause's DEPENDING ON phrase names, to the length that was written
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 02 AB
 05 CDEFG
 ```

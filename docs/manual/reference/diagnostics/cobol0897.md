@@ -112,7 +112,7 @@ and the procedure runs before control returns to the statement after the OPEN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RATE FILE ERROR: 35
 DONE
 ```

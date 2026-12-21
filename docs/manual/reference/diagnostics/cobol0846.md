@@ -90,7 +90,7 @@ The corrected program converts each hyphen to one period:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 555.123.4567
 ```
 <!-- /hand:example -->

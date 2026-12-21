@@ -81,7 +81,7 @@ true:
        END PROGRAM CALLOMIT.
 ```
 
-```text
+```text title="Output"
 HELLO, STRANGER
 ```
 <!-- /hand:example -->

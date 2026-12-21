@@ -11,11 +11,16 @@ regions writers fill. These checks hold it true:
     The appendix is judged as the bundle publishes it, rendered in memory (`ref_standard.rendered`), never from disk;
   * every §-citation anywhere in docs/manual resolves (`cite.resolve`, the citation checker's own judgment);
   * every example a reference page prints (a ```cobol block whose info string states its edition and reference format,
-    followed by the ```text block of what it displays) is in tests/doc-facts/reference-examples.json, which the
-    Conformance test ReferenceExamplesTests compiles at that edition and runs, its output held to the page's; and every
-    example whose info string adds `expect=CODE[,CODE...]` is there too, which the test compiles and holds to exactly
-    those diagnostics at their descriptors' severity. A diagnostics page's examples draw its own code, its corrected form
+    followed by the ```text title="Output" block of what it displays) is in tests/doc-facts/reference-examples.json,
+    which the Conformance test ReferenceExamplesTests compiles at that edition and runs, its output held to the page's;
+    and every example whose info string adds `expect=CODE[,CODE...]` is there too, which the test compiles and holds to
+    exactly those diagnostics at their descriptors' severity. A diagnostics page's examples draw its own code, its corrected form
     compiles clean, and a written Example region prints both (`examples`);
+  * a published page prints the manual's own forms (`published_findings`): no general format opens with the
+    transcription's styled `<pre>` (the site sets the line height), no reference page prints a line of running text
+    between the 1985 box's double bars (the reference says "high level" in words), and no page names a path of the
+    source repository, which is private (DESIGN-USER-DOCUMENTATION section 3), outside an HTML comment; the generated
+    "Proven by" lists of conformance-suite tests aside;
   * `coverage` counts the TODO markers the writers have still to clear, page by page: reported, failing only under
     `--strict` (DESIGN-USER-DOCUMENTATION section 5).
 """
@@ -53,8 +58,18 @@ INFO_KEYS = ("edition", "format", "expect")
 NOT_DRAWABLE = re.compile(r"^<!-- example: none: (?P<reason>\S[^>]*?) -->$", re.MULTILINE)
 #: A fenced block: its info string and its text. An example is a ```cobol block with `edition=` and `format=`.
 FENCE = re.compile(r"^```(?P<info>[^\n`]*)\n(?P<body>.*?)^```[ \t]*$", re.DOTALL | re.MULTILINE)
+#: The info string of the block that prints what an example displays: a `text` block titled, so the published page
+#: labels it (Expressive Code prints the title over the block).
+OUTPUT_INFO = 'text title="Output"'
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 HTML_ID = re.compile(r"""\bid=["'](?P<id>[^"']+)["']""")
+#: A path of the source repository. The conformance suite's tests are not matched: a reference page's "Proven by"
+#: section lists them by path (DESIGN-USER-DOCUMENTATION section 4.2).
+REPOSITORY_PATH = re.compile(r"(?<![\w/.-])(?:docs|tests|kb|src|scripts|specs)/[\w.-]+(?:/[\w.-]+)*")
+#: A line of running text the 1985 box encloses whole (`║<u>Format 3</u>:║`).
+BOXED_LINE = re.compile(r"^║[^║]+║$")
+#: The pages written for the repository's writers and never published: the site's sync leaves them out.
+UNPUBLISHED = ("reference/CONTRIBUTING.md",)
 
 
 def _reference_pages(root: Path) -> dict[str, str]:
@@ -175,6 +190,33 @@ def severities(root: Path) -> dict[str, set[str]]:
     return out
 
 
+def published_findings(pages: dict[str, str]) -> list[str]:
+    """What a published page must not print (the module docstring): the transcription's styled `<pre>`, a reference
+    page's line of running text between box bars, and a path of the source repository outside an HTML comment."""
+    out: list[str] = []
+    for page, text in pages.items():
+        if page in UNPUBLISHED:
+            continue
+        in_pre = False
+        for n, line in enumerate(text.split("\n"), start=1):
+            if line.startswith(ref_standard.STYLED_PRE):
+                out.append(f"{page}:{n}: a general format opens with {ref_standard.STYLED_PRE}; write <pre> (the site "
+                           "sets the line height)")
+            if line.startswith("<pre"):
+                in_pre = True
+            elif not in_pre and page.startswith("reference/") and BOXED_LINE.match(line):
+                out.append(f"{page}:{n}: a line of text between the box's double bars; say it is the high level in "
+                           "words (`<u>Format 3</u> (high level):`)")
+            if "</pre>" in line:
+                in_pre = False
+        visible = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), text, flags=re.DOTALL)
+        for m in REPOSITORY_PATH.finditer(visible):
+            n = visible.count("\n", 0, m.start()) + 1
+            out.append(f"{page}:{n}: names the source repository's {m[0]}, which a reader cannot open; name the "
+                       "document it is (the conformance statement, the standard)")
+    return out
+
+
 def _example_region_written(text: str) -> bool:
     try:
         region = ref_pages.hand_text(text, "example")
@@ -212,7 +254,8 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
     """The examples the reference pages print (programs that run, programs that draw diagnostics), and the findings.
 
     An example is a ```cobol block whose info string states `edition=` and `format=`. Without `expect=` it runs: the
-    ```text block of what it displays follows it (only blank lines between). With `expect=CODE[,CODE...]` it draws
+    ```text title="Output" block of what it displays follows it (only blank lines between). With
+    `expect=CODE[,CODE...]` it draws
     exactly those diagnostics, each at the severity its descriptors state (`severity`, the facts its page is generated
     from), and no output block follows it. On a diagnostics page every `expect=` names the page's own code, every
     example that runs is a corrected form and must compile with no diagnostic at all (`clean`), and a written Example
@@ -236,7 +279,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
                 continue
             nxt = fences[i + 1] if i + 1 < len(fences) else None
             between = text[f.end():nxt.start()] if nxt else ""
-            output_follows = nxt is not None and nxt.group("info").strip() == "text" and not between.strip()
+            output_follows = nxt is not None and nxt.group("info").strip() == OUTPUT_INFO and not between.strip()
             example = {"name": f"{page[:-3].replace('/', '_')}_{n}", "page": f"{MANUAL}/{page}",
                        "edition": EDITIONS[attrs["edition"]], "format": attrs["format"], "source": f.group("body")}
             if "expect" in attrs:
@@ -252,7 +295,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
                 drawn += 1
             else:
                 if not output_follows:
-                    problems.append(f"{where}: a ```text block of what the program displays must follow it")
+                    problems.append(f"{where}: a ```{OUTPUT_INFO} block of what the program displays must follow it")
                     continue
                 found.append({**example, "expected": nxt.group("body"), **({"clean": True} if own else {})})
                 corrected += 1
@@ -263,7 +306,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
                                 f"(```cobol edition=.. format=.. expect={own})")
             if not corrected:
                 problems.append(f"{page}: the Example region is written but prints no corrected form (an example that "
-                                "runs, followed by its ```text block)")
+                                f"runs, followed by its ```{OUTPUT_INFO} block)")
     return found, diagnosed, problems
 
 
@@ -343,6 +386,8 @@ CHECKS = (
     Check("STANDARD APPENDIX LINKS reach a page and an anchor",
           lambda r: link_findings(_standard_pages(r), _manual_pages(r), _standard_anchors(r))),
     Check("MANUAL CITATIONS resolve", _citations),
+    Check("MANUAL PAGES print the published forms: no styled <pre>, no boxed text line, no repository path",
+          lambda r: published_findings(_manual_pages(r))),
     Check("REFERENCE EXAMPLES the tests run are the pages' examples",
           lambda r: example_findings(_reference_pages(r), severities(r), _committed_examples(r))),
 )
@@ -368,7 +413,7 @@ def self_test() -> list[str]:
     manual = {"index.md": "# Top\n", "reference/1985/procedure-division/move-statement.md": "## Rules\n"}
     page = {"reference/1985/procedure-division/move-statement.md":
             "[GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) [up](../../../../) [r](#rules)"}
-    example = ("```cobol edition=85 format=fixed\n       DISPLAY 'A'.\n```\n\n```text\nA\n```\n")
+    example = ("```cobol edition=85 format=fixed\n       DISPLAY 'A'.\n```\n\n```text title=\"Output\"\nA\n```\n")
     sev = {"COBOL1639": {"error"}, "COBOL7609": {"warning"}, "COBOL0900": {"error"}, "COBOL9999": {"error", "warning"}}
     found, diagnosed, problems = examples({"a/b.md": example}, sev)
     drawing = "```cobol edition=85 format=fixed expect=COBOL1639\n       DISPLAY NOSUCH.\n```\n\n"
@@ -403,6 +448,8 @@ def self_test() -> list[str]:
         ("a well-formed example has no finding", problems, []),
         ("an example off a diagnostics page is not held clean", "clean" in found[0], False),
         ("an example without its output is a finding", n_problems({"a.md": example.split("```text")[0]}), 1),
+        ("an output block without its title is a finding",
+         n_problems({"a.md": example.replace(' title="Output"', "")}), 1),
         ("an example without its edition is a finding", n_problems({"a.md": example.replace("edition=85 ", "")}), 1),
         ("an unknown info key is a finding", n_problems({"a.md": example.replace("format=fixed", "format=fixed expects=X")}), 1),
         ("a repeated info key is a finding", n_problems({"a.md": example.replace("format=fixed", "format=fixed format=free")}), 1),
@@ -426,7 +473,7 @@ def self_test() -> list[str]:
         ("a code whose descriptors disagree on the severity is a finding",
          n_problems({"a.md": drawing.replace("COBOL1639", "COBOL9999")}), 1),
         ("a drawing program followed by an output block is a finding",
-         n_problems({"a.md": drawing + "```text\nA\n```\n"}), 1),
+         n_problems({"a.md": drawing + "```text title=\"Output\"\nA\n```\n"}), 1),
         ("a written Example region with no drawing program is a finding", n_problems({diag: region.format(example)}), 1),
         ("a written Example region with no corrected form is a finding", n_problems({diag: region.format(drawing)}), 1),
         ("a written Example region with neither is two findings", n_problems({diag: region.format("Text only.\n")}), 2),
@@ -444,6 +491,23 @@ def self_test() -> list[str]:
          len(example_findings({diag: written}, sev, {"examples": d_found, "diagnostic_examples": []})), 1),
         ("a fresh example file is clean",
          example_findings({diag: written}, sev, {"examples": d_found, "diagnostic_examples": d_diagnosed}), []),
+        ("a published page with the manual's forms is clean",
+         published_findings({"reference/a.md": "<u>Format 3</u> (high level):\n\n<pre>\n║ <u>ADD</u> ║\n</pre>\n"
+                                               "<!-- GENERATED by scripts/docs/ref_language_85.py -->\n"
+                                               "- `conformance-suite/cases/x/y`\n"}), []),
+        ("a styled <pre> is a finding",
+         len(published_findings({"a.md": '<pre style="line-height:1">\nX\n</pre>\n'})), 1),
+        ("a reference page's boxed line of text is a finding",
+         len(published_findings({"reference/a.md": "║<u>Format 3</u>:║\n"})), 1),
+        ("a boxed line inside a general format is the box itself",
+         published_findings({"reference/a.md": "<pre>\n║ <u>REPLACE</u> <u>OFF</u> ║\n</pre>\n"}), []),
+        ("a repository path is a finding, with its line",
+         published_findings({"a.md": "One.\nA reading (docs/CONFORMANCE.md) is not the standard.\n"}),
+         ["a.md:2: names the source repository's docs/CONFORMANCE.md, which a reader cannot open; name the document "
+          "it is (the conformance statement, the standard)"]),
+        ("a URL's path is no repository path",
+         published_findings({"a.md": "(https://www.wiseowlsoftware.com/cobol/docs/next/reference/)"}), []),
+        ("the writers' brief is not published", published_findings({"reference/CONTRIBUTING.md": "see docs/x.md"}), []),
         ("a malformed citation is a finding",
          len(citation_findings({"a.md": "see §1985: here"}, lambda c: _Verdict(True))), 1),
         ("an unresolved citation is a finding",

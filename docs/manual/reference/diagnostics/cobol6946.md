@@ -77,7 +77,7 @@ facility:
            DISPLAY "TRACE: MAIN-PARAGRAPH".
 ```
 
-```text
+```text title="Output"
 TRACE: MAIN-PARAGRAPH
 ```
 <!-- /hand:example -->

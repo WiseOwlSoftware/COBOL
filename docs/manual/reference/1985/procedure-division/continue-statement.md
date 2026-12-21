@@ -19,7 +19,7 @@ clearer than an empty sentence or a dummy MOVE.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>CONTINUE</u>
 </pre>
 <!-- /hand:syntax -->
@@ -92,7 +92,7 @@ values are displayed.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 N IS 1
 N IS 3
 ```

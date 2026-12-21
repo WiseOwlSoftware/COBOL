@@ -81,7 +81,7 @@ does not fit in two digits, so the size error phrase runs and `COUNTER` keeps it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 COUNTER FULL
 ```
 <!-- /hand:example -->

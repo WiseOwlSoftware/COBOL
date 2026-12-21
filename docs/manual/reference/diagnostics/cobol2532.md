@@ -68,7 +68,7 @@ The corrected program describes the amount as an integer. Its four digits `0125`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EQUAL
 ```
 <!-- /hand:example -->

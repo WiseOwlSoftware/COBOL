@@ -70,7 +70,7 @@ the collating sequence:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BAKER
 clark
 ```

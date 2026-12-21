@@ -87,7 +87,7 @@ The corrected program fills elements 1 to 3. The TO phrase reuses the literal un
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 10 10
 ```
 <!-- /hand:example -->

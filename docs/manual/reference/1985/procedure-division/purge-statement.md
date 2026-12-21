@@ -19,7 +19,7 @@ begun to send.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ║ <u>PURGE</u> cd-name-1 ║
 </pre>
 
@@ -140,7 +140,7 @@ EMI is the only one that reaches the queue, so the count is 1 and the RECEIVE re
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PURGE 00 0
 PURGE 70 4
 000001 FINAL

@@ -78,7 +78,7 @@ an edited item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
         12.50
 ```
 <!-- /hand:example -->

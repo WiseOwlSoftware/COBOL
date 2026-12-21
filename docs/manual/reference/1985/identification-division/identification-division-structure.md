@@ -27,7 +27,7 @@ Nucleus format boxes the DATE-COMPILED paragraph, a level-2 element of that modu
 
 ### Section IV ([§1985:IV.6.1.3.1](../../../../standard/1985/section-iv/#iv-6-1-3-1))
 
-<pre style="line-height:1">
+<pre>
 <u>IDENTIFICATION</u> <u>DIVISION</u>.
 <u>PROGRAM-ID</u>. program-identification-entry
 [ <u>AUTHOR</u>. [ comment-entry ] … ]
@@ -39,7 +39,7 @@ Nucleus format boxes the DATE-COMPILED paragraph, a level-2 element of that modu
 
 ### Nucleus module ([§1985:VI.3.2.1.1](../../../../standard/1985/section-vi-3/#vi-3-2-1-1))
 
-<pre style="line-height:1">
+<pre>
 <u>IDENTIFICATION</u> <u>DIVISION</u>.
 
 <u>PROGRAM-ID</u>. program-name.
@@ -131,7 +131,7 @@ The program carries every optional paragraph, in the order of the general format
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PAYROLL RUNS
 ```
 <!-- /hand:examples -->

@@ -114,7 +114,7 @@ The corrected report leaves the clause out of the page heading:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -132,7 +132,7 @@ shows `N`. At TERMINATE the footing gets the last value, `S` (GR13 b):
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FOOTING FOR REGION N
 FOOTING FOR REGION S
 ```

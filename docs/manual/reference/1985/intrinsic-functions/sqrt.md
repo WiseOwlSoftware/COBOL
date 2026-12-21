@@ -19,7 +19,7 @@ number of decimal places rounds it into its receiving item.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>SQRT</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -83,7 +83,7 @@ leading Z replaces a zero in the tens position with a space.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  4.0000
  0.5000
  1.4142

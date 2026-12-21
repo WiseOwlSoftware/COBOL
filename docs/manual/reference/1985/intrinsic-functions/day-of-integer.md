@@ -19,7 +19,7 @@ arithmetic on day counts. The integer date form counts days: day 1 is January 1,
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>DAY-OF-INTEGER</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -85,7 +85,7 @@ is a leap year, so that is day 366 of the year. Day 146097 + 60 is the 60th day 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1601001
 2000366
 2001060

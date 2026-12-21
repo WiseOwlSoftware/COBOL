@@ -76,7 +76,7 @@ edited PICTURE, and the leading zero of the value is replaced by a space:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  12,50
 ```
 <!-- /hand:example -->

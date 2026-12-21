@@ -97,7 +97,7 @@ The corrected program deletes the DATA RECORDS clause. It writes the record and 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENTRY 1
 ```
 <!-- /hand:example -->

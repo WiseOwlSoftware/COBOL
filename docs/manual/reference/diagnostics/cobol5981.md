@@ -105,7 +105,7 @@ The corrected program moves the parameter into a fixed-size item and passes that
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 BOSTON
 ```
 <!-- /hand:example -->

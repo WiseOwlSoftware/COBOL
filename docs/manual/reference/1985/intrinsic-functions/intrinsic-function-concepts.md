@@ -199,7 +199,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 4
 5
 ```

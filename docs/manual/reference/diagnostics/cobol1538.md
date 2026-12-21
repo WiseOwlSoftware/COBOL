@@ -80,7 +80,7 @@ item shows the minus sign and the value with its leading zeros suppressed:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -  125
 ```
 <!-- /hand:example -->

@@ -74,7 +74,7 @@ after the END-IF:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

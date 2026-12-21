@@ -116,7 +116,7 @@ The corrected program gives the total a numeric-edited picture:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -21,7 +21,7 @@ such as a table indexed by an account or slot number.
 <!-- hand:syntax -->
 Checked against the printed page (page VIII-12).
 
-<pre style="line-height:1">
+<pre>
 [ <u>ORGANIZATION</u> IS ] <u>RELATIVE</u>
 </pre>
 <!-- /hand:syntax -->
@@ -110,7 +110,7 @@ sequentially. The records come back in ascending relative record number ([§1985
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 01 ONE
 03 THREE
 ```

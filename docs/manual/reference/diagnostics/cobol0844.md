@@ -73,7 +73,7 @@ The corrected program describes the price as numeric. 125 times 4 is 500, displa
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0500
 ```
 <!-- /hand:example -->

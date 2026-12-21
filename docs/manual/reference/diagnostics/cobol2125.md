@@ -72,7 +72,7 @@ table starts at its minimum capacity:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 02
 ```
 <!-- /hand:example -->

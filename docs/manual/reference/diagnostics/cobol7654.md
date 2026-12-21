@@ -68,7 +68,7 @@ The corrected program writes it as a word:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

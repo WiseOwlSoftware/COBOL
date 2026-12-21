@@ -92,7 +92,7 @@ The corrected program puts the table under a group and the GLOBAL clause on the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DEF
 ADAMS
 ```

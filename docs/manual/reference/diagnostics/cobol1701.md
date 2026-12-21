@@ -74,7 +74,7 @@ fills the three occurrences, and the second one is `B`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 B
 ```
 <!-- /hand:example -->

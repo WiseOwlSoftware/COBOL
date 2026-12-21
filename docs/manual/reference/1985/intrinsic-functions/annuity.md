@@ -19,7 +19,7 @@ repays the loan or exhausts the investment over a number of periods at a given i
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>ANNUITY</u> ( argument-1 argument-2 )
 </pre>
 <!-- /hand:syntax -->
@@ -83,7 +83,7 @@ phrase, and the edited receiving item suppresses the leading zeros.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
   88.85
  250.00
 ```

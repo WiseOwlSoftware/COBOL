@@ -68,7 +68,7 @@ The corrected program writes both as alphanumeric literals. The expression is eq
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO WORLD
 ```
 <!-- /hand:example -->

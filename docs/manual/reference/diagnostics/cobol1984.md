@@ -75,7 +75,7 @@ value has no POSITIVE literal, so each sign position shows a space:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 (001.50)
  001.50
 ```

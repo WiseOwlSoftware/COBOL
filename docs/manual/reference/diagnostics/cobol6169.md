@@ -89,7 +89,7 @@ covers the rest:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 QUEUE ORDERS
 ```
 <!-- /hand:example -->

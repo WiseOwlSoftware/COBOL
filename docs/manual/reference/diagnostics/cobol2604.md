@@ -84,7 +84,7 @@ The corrected program writes it in the SELECT entry, then writes a record and re
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

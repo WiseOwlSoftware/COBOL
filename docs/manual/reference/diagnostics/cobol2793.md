@@ -72,7 +72,7 @@ The corrected program names the program as its PROGRAM-ID paragraph declares it:
        END PROGRAM PAYROLL.
 ```
 
-```text
+```text title="Output"
 PAYROLL RUN
 ```
 <!-- /hand:example -->

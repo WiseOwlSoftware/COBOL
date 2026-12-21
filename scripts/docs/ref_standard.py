@@ -16,9 +16,12 @@ parent page. The 1985 transcription's two amendments are the pages `amendment-1`
 `amendment-2` (X3.23b-1993, cited `§1993:`), and the Errata it appends (the transcription's own record of its departures
 from the printed page, no part of the standard) is the page `errata` (`TAIL_85`). The text itself is the transcription's,
 unchanged but for its `## Page N` headings, which become a page marker (`id="page-N"`) so they do not crowd the table of
-contents, and its same-document links (`](#id)`), each pointed at the page that carries `id` once the document is split
-(`Plan.ids`, `relink`). A page whose table of contents would list more than `TOC_LIMIT` headings lists its level-2
-headings only (the Errata: the table that opens it lists its 338 entries).
+contents; its same-document links (`](#id)`), each pointed at the page that carries `id` once the document is split
+(`Plan.ids`, `relink`); its general formats' opening tag, which drops the transcription's inline line height
+(`published`); and the lists it writes one item per line, which Markdown would run together, each made a list
+(`listed`). The pages that open an edition carry a sidebar label without the edition's name (`SIDEBAR_LABELS`). A
+page whose table of contents would list more than `TOC_LIMIT` headings lists its level-2 headings only (the Errata: the
+table that opens it lists its 338 entries).
 
 THE ANCHOR SCHEME. Every citable region of an edition (`citation.regions`: a clause, a 1985 paragraph, a printed page)
 and every rule its rule book anchors (`cite.rule_book`: a catalog's rules, or the numbered labels of an edition with no
@@ -76,7 +79,22 @@ TAIL_85 = (("# AMENDMENT 1:", "amendment-1", "Amendment 1 (ANSI X3.23a-1989): In
 #: A page whose table of contents (its level-2 and level-3 headings, Starlight's default) would list more entries than
 #: this lists its level-2 headings only.
 TOC_LIMIT = 200
+#: The sidebar label of the pages that open an edition. The site lists an edition's pages under a group that names the
+#: edition, so these say what the page holds without repeating the edition's name; the page title keeps it.
+SIDEBAR_LABELS = {"index": "Preface and contents", "front": "Front matter"}
 PAGE_HEADING = re.compile(r"^## Page (\d+)\s*$")
+#: A general format's opening tag as the transcriptions write it. The inline line height is the transcription's own
+#: (its diagrams' box-drawing strokes join at one line); the manual's pages leave line height to the site's stylesheet,
+#: so a published page opens the block with a bare `<pre>` (`published`).
+STYLED_PRE = '<pre style="line-height:1">'
+#: The label of an item of a list the transcription writes one item per line with no blank line between, which
+#: Markdown would run together as one paragraph: `1\)` and `a\)` (the 2023 transcription escapes the parenthesis), `a.`,
+#: `(1)` and `(a)`. A label Markdown reads as a list item of its own (`1.`, `-`) is no such label. The anchors
+#: `render_lines` places before a line's text, and a box's opening bar, may precede it.
+_LIST_ITEM = re.compile(r"^(?P<lead>(?:<a id=\"[^\"]*\"></a>)*║?(?:<a id=\"[^\"]*\"></a>)*)"
+                        r"(?:(?P<num>[0-9]+)\\\)|(?P<let>[a-z])(?:\\\)|\.)"
+                        r"|\\?\((?:(?P<pnum>[0-9]+)|(?P<plet>[a-z]))\\?\))"
+                        r"\s+(?P<text>\S.*)$")
 _MARKUP = re.compile(r"<[^>]+>|[║*]")
 #: An HTML id the transcription writes (`<a id="section-6-2-3-1"></a>`).
 _ID = re.compile(r'\bid="([^"]+)"')
@@ -377,6 +395,83 @@ def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]]) -> 
     return out
 
 
+def published(line: str) -> str:
+    """A transcription line as a page of the manual prints it: a general format opens with a bare `<pre>`
+    (`STYLED_PRE`)."""
+    return "<pre>" + line[len(STYLED_PRE):] if line.startswith(STYLED_PRE) else line
+
+
+def _item(line: str) -> tuple[str, int, str] | None:
+    """(list type, ordinal, the item's text with its anchors and box bar) of a `_LIST_ITEM` line, or None."""
+    m = _LIST_ITEM.match(line)
+    if m is None:
+        return None
+    if m["num"] or m["pnum"]:
+        kind, n = "1", int(m["num"] or m["pnum"])
+    else:
+        kind, n = "a", ord(m["let"] or m["plet"]) - ord("a") + 1
+    return kind, n, m["lead"] + m["text"]
+
+
+def listed(lines: list[str]) -> list[str]:
+    """`lines` with each list the transcription writes one item per line (`_LIST_ITEM`) made a list. Markdown reads
+    such lines as one paragraph, so the page would run the items together. A list is two or more items of one type,
+    numbered in sequence, the next item on the following line or after blank lines only, and at least one item
+    directly followed by the next; an item's text runs on over the lines that follow it up to a blank line or the next
+    item. It is printed as an HTML ordered list of its type (`type="a"` for letters) starting at its first item's
+    ordinal, each item's text a Markdown paragraph of its own, so the links and anchors in it are read as written. The
+    label the transcription prints is the list's numbering; nothing else changes. Lines inside a fence, a `<pre>`, a
+    table or a quotation are never items."""
+    blocks = _block_starts(lines, 0, len(lines))
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        first = None if i in blocks or lines[i].lstrip().startswith(">") else _item(lines[i])
+        if first is None:
+            out.append(lines[i])
+            i += 1
+            continue
+        kind, n0, _text = first
+        items: list[list[str]] = []
+        glued = False
+        j, n = i, n0
+        while j < len(lines) and j not in blocks:
+            it = _item(lines[j])
+            if it is None or it[0] != kind or it[1] != n:
+                break
+            body = [it[2]]
+            j += 1
+            while j < len(lines) and lines[j].strip() and j not in blocks and _item(lines[j]) is None:
+                body.append(lines[j])
+                j += 1
+            items.append(body)
+            nxt = _item(lines[j]) if j < len(lines) and j not in blocks else None
+            if nxt is not None and nxt[0] == kind and nxt[1] == n + 1:
+                glued = True
+                n += 1
+                continue
+            k = j
+            while k < len(lines) and not lines[k].strip():
+                k += 1
+            nxt = _item(lines[k]) if k < len(lines) and k not in blocks else None
+            if k == j or nxt is None or nxt[0] != kind or nxt[1] != n + 1:
+                break
+            j, n = k, n + 1
+        if len(items) < 2 or not glued:
+            out.append(lines[i])
+            i += 1
+            continue
+        attrs = (' type="a"' if kind == "a" else "") + (f' start="{n0}"' if n0 != 1 else "")
+        if out and out[-1].strip():
+            out.append("")
+        out.append(f"<ol{attrs}>")
+        for body in items:
+            out += ["<li>", "", *body, "", "</li>"]
+        out += ["</ol>", ""]
+        i = j
+    return out
+
+
 def relink(line: str, page: Page, ids: dict[str, str]) -> str:
     """`line` with each same-document link `](#id)` pointed at the page that carries `id` (`Plan.ids`), relative to
     `page`: the transcription is one document, and its links are its own until it is split into pages. A link whose id
@@ -414,9 +509,9 @@ def page_text(p: Plan, page: Page, order: int) -> str:
             "repair the transcription. -->\n\n")
     body: list[str] = []
     for s, e in page.ranges:
-        body += [relink(line, page, p.ids) for line in render_lines(p.lines, s, e, at)]
+        body += [relink(published(line), page, p.ids) for line in listed(render_lines(p.lines, s, e, at))]
     toc = [("tableOfContents", "{ minHeadingLevel: 2, maxHeadingLevel: 2 }")] if toc_entries(body) > TOC_LIMIT else []
-    head = ref_pages.frontmatter(page.title, description, order, toc)
+    head = ref_pages.frontmatter(page.title, description, order, toc, label=SIDEBAR_LABELS.get(page.kind))
     if page.kind == "index":
         body += ["", "## Contents", ""]
         body += [f"- [{q.title}]({q.slug}/)" for q in p.pages if q.kind != "index" and q.parent is None]
@@ -475,6 +570,23 @@ def self_test() -> list[str]:
     arm("a page heading becomes a marker", any(l == '<p class="spec-page" id="page-7"><a id="p-7"></a>Page 7</p>' for l in out), True)
     arm("a <pre> line's anchor goes before the <pre>", '<a id="fmt"></a>' in out and out.index('<a id="fmt"></a>') < out.index("<pre>"), True)
     arm("a list item's anchor follows its marker", out[-1], '- <a id="li"></a>item')
+    arm("a general format opens with a bare <pre>", published('<pre style="line-height:1">'), "<pre>")
+    arm("a line that is no general format is kept", published("MOVE x"), "MOVE x")
+    glued = ["Each definition specifies:", "", '<a id="g1"></a>1\\) the name', "2\\) the type", "", "After."]
+    arm("items one per line are a list, their anchors kept",
+        listed(glued), ["Each definition specifies:", "", "<ol>", "<li>", "", '<a id="g1"></a>the name', "", "</li>",
+                        "<li>", "", "the type", "", "</li>", "</ol>", "", "", "After."])
+    arm("a lettered list keeps its letters", listed(["a. one", "b. two"])[0], '<ol type="a">')
+    arm("an item after blank lines continues a list that has a glued pair",
+        listed(["1\\) one", "", "", "2\\) two", "3\\) three"]).count("<li>"), 3)
+    arm("a list that starts after 1 keeps its number", listed(["(3) c", "(4) d"])[0], '<ol start="3">')
+    arm("rules a blank line separates stay paragraphs", listed(["(1) one", "", "(2) two"]), ["(1) one", "", "(2) two"])
+    arm("an item out of sequence ends the list", listed(["a. one", "c. two"]), ["a. one", "c. two"])
+    arm("a line of a general format is no item",
+        listed(["<pre>", "a. x", "b. y", "</pre>"]), ["<pre>", "a. x", "b. y", "</pre>"])
+    arm("a name's initials are no item", listed(["D. R. Warren", "E. F. Codd"]), ["D. R. Warren", "E. F. Codd"])
+    arm("an item's text runs on to the next item",
+        listed(["a. one", "more", "b. two"])[:8], ['<ol type="a">', "<li>", "", "one", "more", "", "</li>", "<li>"])
     p = plan(1985)
     arm("the 1985 index opens with the Preface", p.lines[p.page("index").ranges[0][0]], "# Preface")
     for cited, want in (("§1985:VI.6.19.4 GR3", "vi-6-19-4-gr3"), ("§1985:VI.6.19", "vi-6-19"),
@@ -499,7 +611,13 @@ def self_test() -> list[str]:
     arm("a link to the index page names no page", relink("[F](#front)", page, ids), "[F](../#front)")
     arm("a link to the page itself is kept", relink("[H](#here)", page, ids), "[H](#here)")
     arm("a link to no id is kept, for the link check to report", relink("[N](#nothing)", page, ids), "[N](#nothing)")
-    clause7 = rendered(2023)["standard/2023/clause-7.md"]
+    p2023 = rendered(2023)
+    arm("an edition's opening pages are labelled without its name",
+        ['label: "Preface and contents"' in p2023["standard/2023/index.md"],
+         'label: "Front matter"' in p2023["standard/2023/front-matter.md"]], [True, True])
+    arm("2023 clause 15's list of what a function definition specifies is a list",
+        "<ol>\n<li>\n\nthe name and description of the function" in p2023["standard/2023/clause-15.md"], True)
+    clause7 = p2023["standard/2023/clause-7.md"]
     arm("the 2023 transcription's cross-reference from clause 7 reaches clause 6's page",
         "](../clause-6/#section-6-2-3-1)" in clause7 and "](#section-6-2-3-1)" not in clause7, True)
     return failures

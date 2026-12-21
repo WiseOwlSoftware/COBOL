@@ -70,7 +70,7 @@ The corrected program removes the PICTURE from the group:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

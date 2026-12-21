@@ -111,7 +111,7 @@ The corrected program describes the items in ascending column order:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

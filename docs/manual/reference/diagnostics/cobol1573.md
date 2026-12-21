@@ -129,7 +129,7 @@ The corrected program gives both SELECT statements the same FILE STATUS clause, 
        END PROGRAM EXTCLOSE.
 ```
 
-```text
+```text title="Output"
 CLOSE STATUS: 00
 ```
 <!-- /hand:example -->

@@ -112,7 +112,7 @@ The corrected program sums the declared item `UNITS`. It writes the report and d
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

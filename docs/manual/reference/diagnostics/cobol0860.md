@@ -96,7 +96,7 @@ END-OF-PAGE phrase runs after each WRITE:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINE 1 WRITTEN
 LINE 2 WRITTEN
 ```

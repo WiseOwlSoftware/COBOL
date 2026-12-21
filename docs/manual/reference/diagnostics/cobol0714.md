@@ -102,7 +102,7 @@ OPEN statement fails, the declarative runs, and control goes to `RECOVERY-PARAGR
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FILE ERROR
 RECOVERED
 ```

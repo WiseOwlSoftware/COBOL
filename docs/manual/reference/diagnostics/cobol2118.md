@@ -77,7 +77,7 @@ inside it. No exception is raised, so the WHEN phrase does not run:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 003
 ```
 <!-- /hand:example -->

@@ -71,7 +71,7 @@ value two spaces:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [ 12.50CR]
 [  7.00  ]
 ```

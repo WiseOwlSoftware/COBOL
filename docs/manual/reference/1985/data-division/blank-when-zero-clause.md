@@ -18,7 +18,7 @@ screen uses it to leave a column empty instead of printing `000` or `0.00`.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>BLANK</u> WHEN <u>ZERO</u>
 </pre>
 <!-- /hand:syntax -->
@@ -88,7 +88,7 @@ leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/se
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [007][  4.50]
 [   ][      ]
 ```

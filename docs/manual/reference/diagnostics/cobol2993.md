@@ -76,7 +76,7 @@ The corrected program spaces the operator. `TOTAL` receives 120 + 15 and display
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0135
 ```
 <!-- /hand:example -->

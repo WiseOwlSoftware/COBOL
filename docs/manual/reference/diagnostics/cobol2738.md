@@ -95,7 +95,7 @@ writes a record through `OUT-FILE` and reads it back through `IN-FILE`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

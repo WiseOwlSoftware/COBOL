@@ -54,7 +54,7 @@ The corrected program puts a space before the indicator:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

@@ -78,7 +78,7 @@ uses the alphabet as the program collating sequence. `D` and `E` share a positio
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 D AND E COLLATE EQUAL
 ```
 <!-- /hand:example -->

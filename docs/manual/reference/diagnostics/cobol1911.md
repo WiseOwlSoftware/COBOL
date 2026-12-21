@@ -58,7 +58,7 @@ PROCEDURE DIVISION.
     STOP RUN.
 ```
 
-```text
+```text title="Output"
 FREE FORM
 ```
 <!-- /hand:example -->

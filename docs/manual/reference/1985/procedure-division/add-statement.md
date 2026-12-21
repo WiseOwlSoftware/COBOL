@@ -25,7 +25,7 @@ result does not fit its receiving item.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
     ╭ identifier-1 ╮
 <u>ADD</u> ┤              ├ … <u>TO</u> { identifier-2 [ <u>ROUNDED</u> ] } …
     ╰ literal-1    ╯
@@ -37,7 +37,7 @@ result does not fit its receiving item.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
     ╭ identifier-1 ╮      ╭ identifier-2 ╮
 <u>ADD</u> ┤              ├ … TO ┤              ├
     ╰ literal-1    ╯      ╰ literal-2    ╯
@@ -48,9 +48,9 @@ result does not fit its receiving item.
 [ <u>END-ADD</u> ]
 </pre>
 
-║<u>Format 3</u>:║
+<u>Format 3</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔     ╭ <u>CORRESPONDING</u> ╮                                          ╗
 ║ <u>ADD</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 [ <u>ROUNDED</u> ] ║
 ║     ╰ <u>CORR</u>          ╯                                          ║
@@ -164,7 +164,7 @@ numeric edited item TOTAL, which suppresses the leading zero
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SIZE ERROR
 C=142 D=95
 TOTAL= 47

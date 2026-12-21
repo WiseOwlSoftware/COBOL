@@ -70,7 +70,7 @@ The corrected program takes the description from the type, `PIC 9(5)`, and keeps
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

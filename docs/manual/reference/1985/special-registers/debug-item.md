@@ -109,7 +109,7 @@ separate sign, so it displays as a plus sign and four digits.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CODE-ENTRY(+0002) = B
 CODE-ENTRY(+0003) = C
 ```

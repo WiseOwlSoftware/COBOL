@@ -73,7 +73,7 @@ it equal to NULL:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 END OF CHAIN
 ```
 <!-- /hand:example -->

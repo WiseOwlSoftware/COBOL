@@ -69,7 +69,7 @@ positions of the item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [OSLO  ]
 ```
 <!-- /hand:example -->

@@ -116,7 +116,7 @@ an `ACCOUNT`. The object is an `ACCOUNT`, so the SET succeeds and the method run
        END PROGRAM VIEWDEMO.
 ```
 
-```text
+```text title="Output"
 AN ACCOUNT
 ```
 <!-- /hand:example -->

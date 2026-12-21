@@ -79,7 +79,7 @@ so it displays eight characters:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PENSINKS
 ```
 <!-- /hand:example -->

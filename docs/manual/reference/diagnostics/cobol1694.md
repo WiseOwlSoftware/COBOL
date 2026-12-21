@@ -79,7 +79,7 @@ occurrence number through an integer item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 03
 ```
 <!-- /hand:example -->

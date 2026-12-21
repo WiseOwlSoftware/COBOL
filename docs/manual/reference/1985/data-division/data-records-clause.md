@@ -22,7 +22,7 @@ clause is an obsolete element of COBOL-85: the standard marks it to be deleted f
 <!-- hand:syntax -->
 Checked against the printed page (page VII-25).
 
-<pre style="line-height:1">
+<pre>
      ╭ <u>RECORD</u> IS   ╮
 <u>DATA</u> ┤             ├ { data-name-1 } …
      ╰ <u>RECORDS</u> ARE ╯
@@ -115,7 +115,7 @@ The file has two record types, and the clause names both. They share one record 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CUSTOMER SMITH
 ITEM BOLT   QTY 025
 ```

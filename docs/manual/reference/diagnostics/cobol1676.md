@@ -91,7 +91,7 @@ The corrected program names the contained program by a literal:
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 HELLO FROM GREETER
 ```
 <!-- /hand:example -->

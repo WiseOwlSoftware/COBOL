@@ -22,7 +22,7 @@ transaction files of several days, without sorting them again.
 <!-- hand:syntax -->
 Checked against the printed page (page XI-8).
 
-<pre style="line-height:1">
+<pre>
                   ╭    ╭ <u>ASCENDING</u>  ╮                     ╮
 <u>MERGE</u> file-name-1 ┤ ON ┤            ├ KEY {data-name-1} … ├ …
                   ╰    ╰ <u>DESCENDING</u> ╯                     ╯
@@ -275,7 +275,7 @@ ends, so the program opens it to read the result.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 010A
 020B
 030A

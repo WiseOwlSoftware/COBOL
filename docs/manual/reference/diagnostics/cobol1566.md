@@ -73,7 +73,7 @@ be negative, keeps the `S` and drops WITH NO SIGN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234
 -0042
 ```

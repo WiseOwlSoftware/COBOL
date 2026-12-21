@@ -75,7 +75,7 @@ The corrected program gives each category one value. The code becomes `NONE` and
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NONE 001
 ```
 <!-- /hand:example -->

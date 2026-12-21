@@ -22,7 +22,7 @@ item for every file.
 <!-- hand:syntax -->
 Checked against the printed page (page VII-10).
 
-<pre style="line-height:1">
+<pre>
 FILE <u>STATUS</u> IS data-name-1
 </pre>
 <!-- /hand:syntax -->
@@ -130,7 +130,7 @@ the program continues after the two errors.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN INPUT, NO FILE: 35
 OPEN OUTPUT: 00
 WRITE: 00

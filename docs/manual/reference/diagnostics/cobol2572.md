@@ -69,7 +69,7 @@ The corrected program replaces the word `AMT` with `TOTAL`, so the program decla
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 007
 ```
 <!-- /hand:example -->

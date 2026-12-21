@@ -31,7 +31,7 @@ printed page draws one more pair of braces around the SYMBOLIC CHARACTERS clause
 Amendment 1 (ANSI X3.23a-1989) deletes that outermost pair as a typographical error (its Addendum 1, change for page
 VI-13), and the format here is the amended one. A brace with one alternative only groups, so both admit the same text.
 
-<pre style="line-height:1">
+<pre>
 <u>SPECIAL-NAMES</u>. [[implementor-name-1                                                      ┐
   ╭IS mnemonic-name-1 [<u>ON</u> STATUS IS condition-name-1 [<u>OFF</u> STATUS IS condition-name-2]] ╮ │
   │IS mnemonic-name-2 [<u>OFF</u> STATUS IS condition-name-2 [<u>ON</u> STATUS IS condition-name-1]] │ │
@@ -256,7 +256,7 @@ not ([§1985:VI.4.5.4 GR10](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 *#1.234,50*
 1F0A IS HEX
 1G0A IS NOT HEX
@@ -290,7 +290,7 @@ statement may name ([§1985:VI.4.5.3 SR2](../../../../standard/1985/section-vi-4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SWITCH IS ON
 SWITCH IS OFF
 ```

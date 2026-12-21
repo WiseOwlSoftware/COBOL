@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3); ISO [§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3); ISO [§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)
 - **At `--std 85`:** COBOL-85 admits no subscript on a clause's data-name-n at all ([§1985:III.2](../../../standard/1985/section-iii/#iii-2), Data-Name: "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.
 
-A subscript written on a clause's data-name-n operand is not an integer literal. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"), and the clause then identifies one data item whose location is fixed when the program is compiled — a record key's location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), a control's prior control has the same data description as its data item ([§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)). Write each subscript as an integer literal. This is an implementor choice, recorded in docs/conformance/3/D-CLAUSE-SUBSCRIPT.md.
+A subscript written on a clause's data-name-n operand is not an integer literal. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"), and the clause then identifies one data item whose location is fixed when the program is compiled — a record key's location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), a control's prior control has the same data description as its data item ([§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)). Write each subscript as an integer literal. This is an implementor choice.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -96,7 +96,7 @@ element and leave the first as the program set it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -- 00
 ```
 <!-- /hand:example -->

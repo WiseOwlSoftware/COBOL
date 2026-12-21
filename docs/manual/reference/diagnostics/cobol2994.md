@@ -120,7 +120,7 @@ The corrected program omits the parentheses. The method returns `HELLO`, which t
        END CLASS GREETER.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

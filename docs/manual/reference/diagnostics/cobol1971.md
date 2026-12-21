@@ -80,7 +80,7 @@ edited item shows a comma as the decimal point, and the value 12.50 with its lea
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  12,50
 ```
 <!-- /hand:example -->

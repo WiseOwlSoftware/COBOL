@@ -25,7 +25,7 @@ between double bars.
 
 ### Nucleus module ([§1985:VI.4.4.2](../../../../standard/1985/section-vi-4/#vi-4-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>OBJECT-COMPUTER</u>. [ computer-name
 
 ┌                       ╭ <u>WORDS</u>      ╮ ┐
@@ -39,7 +39,7 @@ between double bars.
 
 ### Segmentation module ([§1985:XVI.2.2.2](../../../../standard/1985/section-xvi/#xvi-2-2-2))
 
-<pre style="line-height:1">
+<pre>
 ╔ <u>OBJECT-COMPUTER</u>. [ computer-name                  ╗
 ║                                                   ║
 ║ ┌                       ╭ <u>WORDS</u>      ╮ ┐          ║
@@ -155,7 +155,7 @@ DIGIT. In the native collating sequence the digits come before the letters, and 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 Z COLLATES BEFORE 1
 ```
 <!-- /hand:examples -->

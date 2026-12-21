@@ -109,7 +109,7 @@ The corrected program writes the line numbers in ascending order:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

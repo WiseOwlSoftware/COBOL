@@ -91,7 +91,7 @@ The corrected program declares `BALANCE` as a property of the instances of a cla
        END PROGRAM PROPUSE.
 ```
 
-```text
+```text title="Output"
 00250
 ```
 <!-- /hand:example -->

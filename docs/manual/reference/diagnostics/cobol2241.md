@@ -71,7 +71,7 @@ The corrected program uses the device-name CONSOLE and displays upon its mnemoni
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READY
 ```
 <!-- /hand:example -->

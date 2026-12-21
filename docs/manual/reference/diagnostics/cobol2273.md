@@ -103,7 +103,7 @@ The corrected file puts the prototype first. The program activates the function,
        END FUNCTION DOUBLE-IT.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

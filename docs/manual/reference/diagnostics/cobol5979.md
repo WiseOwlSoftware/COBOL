@@ -88,7 +88,7 @@ The corrected program receives the ANY LENGTH item as its BY REFERENCE parameter
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 BOSTON
 ```
 <!-- /hand:example -->

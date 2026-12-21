@@ -119,7 +119,7 @@ RESUME NEXT STATEMENT continues after the OPEN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FILE ERROR
 AFTER OPEN
 ```
@@ -151,7 +151,7 @@ At COBOL-85 the declarative ends without RESUME. Control returns to the statemen
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FILE ERROR
 AFTER OPEN
 ```

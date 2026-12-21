@@ -69,7 +69,7 @@ The corrected program displays the two characters from position 4, the last two 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DE
 ```
 <!-- /hand:example -->

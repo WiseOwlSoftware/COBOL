@@ -111,7 +111,7 @@ are terminated, so no exception is raised and the program reaches its last DISPL
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOTH REPORTS WRITTEN
 ```
 <!-- /hand:example -->

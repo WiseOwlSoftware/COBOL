@@ -87,7 +87,7 @@ the computer's character set may appear, and lowercase letters keep their case
            stop run.
 ```
 
-```text
+```text title="Output"
 Hello
 lowercase {kept} ~ #1
 ```

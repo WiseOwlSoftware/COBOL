@@ -65,7 +65,7 @@ The corrected program writes one modifier. Positions 5 and 6 of `AB-1234-XY` are
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 23
 ```
 <!-- /hand:example -->
