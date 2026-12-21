@@ -9713,6 +9713,28 @@ public static class DiagnosticCatalog
         "ISO §2023:14.8.2; §2023:14.9.23",
         No1985Rule: No1985Oo);
 
+    /// <summary>COBOL9508 — an INVOKE through a typed object reference, SELF, SUPER or a class-name whose arguments conform to
+    /// the method's formal parameters (§2023:14.9.23.3 SR5c, so the source is legal) but whose BY REFERENCE argument does not
+    /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
+    /// formal, or the reverse, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s clause identity does not. The method is
+    /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), every method of that name has the formal parameters the
+    /// compiler sees, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491). An advisory, never a refusal:
+    /// the source conforms and does what the standard says.</summary>
+    public static readonly DiagnosticDescriptor InvokeArgumentNeverMatches = new(
+        "COBOL9508", "invoke-argument-never-matches", DiagnosticSeverity.Warning,
+        "An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the "
+        + "statement is legal, but it does not match that formal parameter under the method resolution rules: \"For each "
+        + "parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked "
+        + "method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and "
+        + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
+        + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
+        + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
+        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Describe the "
+        + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
+        + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
+        "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
+        No1985Rule: No1985Oo);
+
     /// <summary>COBOL0834 — initialize category repeated.</summary>
     public static readonly DiagnosticDescriptor InitializeCategoryRepeated = new(
         "COBOL0834", "initialize-category-repeated", DiagnosticSeverity.Error,

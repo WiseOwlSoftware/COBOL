@@ -722,7 +722,7 @@ public enum DialectBehavior
     /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
     /// typed receiver). The consumers are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch) and
-    /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
+    /// <c>OoBinder.ByReferenceArgumentVerdict</c> (the typed lane).</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
     /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and

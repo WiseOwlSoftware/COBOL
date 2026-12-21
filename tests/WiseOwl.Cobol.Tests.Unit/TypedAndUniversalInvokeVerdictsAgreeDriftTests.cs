@@ -20,8 +20,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
 /// at two times. The universal switch asks <see cref="ActivationMatch.Matches"/> and
 /// <see cref="ArgumentConformance.ParameterViolation"/> at run time; the typed binder
-/// (<c>OoBinder.ByReferenceArgumentReason</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
-/// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>). A typed
+/// (<c>OoBinder.ByReferenceArgumentVerdict</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
+/// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>), so the typed lane RUNS the
+/// method exactly when the universal lane does. What it REFUSES is SR5c's conformance alone: a conforming argument that
+/// does not match compiles and raises EC-OO-METHOD, the universal lane's answer (kb/Work PB7491). A typed
 /// lane with its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
 /// — would give the two lanes opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> would run on one and raise
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
@@ -69,14 +71,20 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
-                    ObjectReferenceSet.Rules2023, 2023, ConformanceClauses.Iso2023) is null;
+                var verdict = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
+                    ObjectReferenceSet.Rules2023, 2023, ConformanceClauses.Iso2023);
+                bool binder = verdict.Refusal is null && verdict.NoMatch is null;
                 pairs++;
                 if (binder) matched++;
                 Assert.True(binder == relation,
                     $"formal PIC {formal.PictureText}{(formal.IsAnyLength ? " ANY LENGTH" : "")} vs argument "
                     + $"{(argument is RefModPlace ? "slice of " : "")}PIC {argument.Item.PictureText}: the typed binder says "
-                    + $"{(binder ? "conforms" : "refused")}, the universal relation {(relation ? "conforms" : "refused")}");
+                    + $"{(binder ? "runs the method" : "does not")}, the universal relation {(relation ? "conforms" : "refused")}");
+                // §2023:14.8.2.1: two elementary items take the elementary rules, which are the match's identities, so an
+                // elementary pair that does not match is refused, never compiled to EC-OO-METHOD.
+                Assert.True(binder || verdict.Refusal is not null,
+                    $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText}: an elementary pair that does not "
+                    + "match was not refused");
                 if (argument is RefModPlace)
                     Assert.False(binder, $"a slice of PIC {argument.Item.PictureText} matched the elementary formal PIC "
                         + $"{formal.PictureText}: the unique data item has no PICTURE clause (ISO §2023:8.4.3.3.4 GR6; §2023:9.3.6 3 e))");
@@ -105,8 +113,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
-                    "§2002:14.8.35.2", 2002, ConformanceClauses.Iso2002) is null;
+                bool binder = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
+                    "§2002:14.8.35.2", 2002, ConformanceClauses.Iso2002).Refusal is null;
                 pairs++;
                 Assert.True(binder == relation,
                     $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText} at 2002: the typed binder says "
@@ -117,7 +125,9 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private static bool TypedLaneAccepts(string formal, string argument) => TypedLaneErrors(formal, argument).Count == 0;
 
-    private static IReadOnlyList<string> TypedLaneErrors(string formal, string argument)
+    private static IReadOnlyList<string> TypedLaneErrors(string formal, string argument) => TypedLaneCompile(formal, argument).Errors;
+
+    private static CompilerDriver.Result TypedLaneCompile(string formal, string argument)
     {
         string source = string.Join("\n",
             "       IDENTIFICATION DIVISION.",
@@ -169,7 +179,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "pb2077.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Errors.All(e => e.Contains("COBOL0828", StringComparison.Ordinal)),
                 "the probe program drew an error other than the verdict under test:\n" + string.Join("\n", r.Errors));
-            return r.Errors;
+            return r;
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -187,7 +197,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData(Group4, "X(1:N)", true)]                               // rule 1 on the maximum extent, 10
     [InlineData(Group4, "X(7:N)", true)]                               // maximum extent 4 = 4
     [InlineData(Group4, "X(8:N)", false)]                              // maximum extent 3 < 4
-    [InlineData(Group4, "X", false)]                                   // 3 e): a PICTURE on one side only
+    [InlineData(Group4, "X", true)]                                    // 3 e) no match, but SR1 conforms: legal, EC-OO-METHOD (PB7491)
     [InlineData("       01 LF PIC X(5).", "BY CONTENT X(1:5)", true)] // 4 d): a valid MOVE
     [InlineData(Group4, "BY CONTENT X(2:6)", true)]                    // 4 d): a MOVE into a group
     [InlineData("       01 LF PIC X ANY LENGTH.", "Y", true)]          // d): the length is considered to match
@@ -200,6 +210,31 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData(Group4, "G(1:3)", false)]                              // rule 1: 4 > 3
     public void PB3098sRows_CompileToTheirVerdicts(string formal, string argument, bool accepted) =>
         Assert.Equal(accepted, TypedLaneAccepts(formal, argument));
+
+    /// <summary>⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL AND ADVISED (kb/Work PB7491): §2023:14.8.2.1 sends a pair with a group
+    /// on either side to §2023:14.8.2.2, whose rule 1 admits an alphanumeric group opposite an elementary alphanumeric item of no fewer
+    /// bytes (SR5c holds), while §2023:9.3.6 match rule 3 e)'s clause identity never matches them, so the statement raises
+    /// EC-OO-METHOD each time it runs. The compile succeeds with COBOL9508, which names the clause 3 e) finds different; a pair
+    /// that matches draws no advisory.</summary>
+    [Theory]
+    [InlineData("       01 LF PIC X(10).", "G", true)]    // a 10-byte group into PIC X(10)
+    [InlineData("       01 LF PIC X ANY LENGTH.", "G", true)]
+    [InlineData(Group4, "Y", true)]                       // PIC X(4) into a 4-byte group
+    [InlineData(Group4, "G", false)]                      // two groups match
+    public void AConformingArgumentThatDoesNotMatch_CompilesWithItsAdvisory(string formal, string argument, bool advised)
+    {
+        var r = TypedLaneCompile(formal, argument);
+        Assert.Empty(r.Errors);
+        var advisories = r.Warnings.Where(w => w.Contains("COBOL9508", StringComparison.Ordinal)).ToArray();
+        if (!advised)
+        {
+            Assert.Empty(advisories);
+            return;
+        }
+        string advisory = Assert.Single(advisories);
+        Assert.Contains("EC-OO-METHOD", advisory);
+        Assert.Contains("match rule 3 e))", advisory);
+    }
 
     /// <summary>The refusal names the clause that differs, never the length §2023:14.8.2.3.2 "Additionally" d) relaxes
     /// — opposite an ANY LENGTH formal, a JUSTIFIED argument is refused for JUSTIFIED.</summary>
