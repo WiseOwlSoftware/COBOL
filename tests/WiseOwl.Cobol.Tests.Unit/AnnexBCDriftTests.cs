@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// edition. It also holds the two facts the
 /// fold's implementation relies on: every Annex C mapping keeps a character's UTF-16 width (so a word and its fold
 /// line up unit for unit), and every mapping Annex E.3.3 item 6 added at 2023 pairs a character the 2014 Annex B
-/// does not hold (so the ONE 2023 comparer is exact for those editions once the lexer has written E.2 item 14's two
-/// letters in their spelling).
+/// does not hold (so the ONE 2023 comparer is exact for those editions once the lexer has respelled E.2 item 14's final
+/// sigma, the one of its two pairs that is applied).
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class AnnexBCDriftTests

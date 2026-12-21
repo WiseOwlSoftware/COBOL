@@ -9,9 +9,8 @@
       *> word, so it is matched on the basic letters alone (8.1.3.2 3)
       *> a); the Annex C fold of 4) governs user-defined words only,
       *> owner decision 2026-10-31). FUNCTION İNTEGER, written with
-      *> U+0130, names no intrinsic function. It fails when the
-      *> function catalog is searched by the fold, which reads the
-      *> word as INTEGER and compiles the program.
+      *> U+0130, names no intrinsic function: the function catalog is
+      *> searched on basic letters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240F.
        DATA DIVISION.

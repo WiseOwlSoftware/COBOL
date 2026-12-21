@@ -349,7 +349,7 @@ public sealed class RunUnit
     /// (<see cref="Run"/>, <see cref="ProgramTable.RunMain"/>, <see cref="EndForHost"/>); the AMBIENT run unit that a host's
     /// activation outside <see cref="Run"/> joins has none, so its end is the process's: <see cref="EndAtProcessExit"/> ends
     /// every run unit still listed. A run unit is listed while its files owe an ending (a file open, a transaction standing,
-    /// <see cref="IO.FileRegistry"/>'s <c>Owing</c>) and leaves when a CLOSE, COMMIT or ROLLBACK settles it, so a host's
+    /// <see cref="IO.FileRegistry"/>'s <c>Owing</c>) and leaves when a CLOSE, COMMIT, ROLLBACK or an OPEN that opened nothing settles it, so a host's
     /// per-request ambient run units that closed their files are not pinned in memory.</summary>
     private static readonly HashSet<RunUnit> _openRunUnits = [];
 
