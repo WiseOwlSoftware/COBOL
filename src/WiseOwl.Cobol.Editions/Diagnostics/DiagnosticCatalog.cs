@@ -9064,7 +9064,8 @@ public static class DiagnosticCatalog
     // the user's own directive, so the refusal names it (CobolWordsMap.RemovedBy) and cites where it is written.
     public static readonly DiagnosticDescriptor IntrinsicRemovedByCobolWords = new(
         "COBOL5776", "intrinsic-removed-by-cobol-words", DiagnosticSeverity.Error,
-        "A FUNCTION names an intrinsic function that a >>COBOL-WORDS directive of the compilation group withdrew. "
+        "A FUNCTION reference, or a REPOSITORY FUNCTION … INTRINSIC specifier, names an intrinsic function that a >>COBOL-WORDS "
+        + "directive of the compilation group withdrew. "
         + "ISO §2023:7.3.10.4 GR3: when UNDEFINE is specified, the COBOL word that is the content of literal-3 \"shall no "
         + "longer be reserved or restricted in any way\" and any syntax requiring the use of that word \"shall not be "
         + "available for use in this compilation group\"; GR4 withdraws the word of SUBSTITUTE literal-4 from the group "
@@ -9998,16 +9999,18 @@ public static class DiagnosticCatalog
     /// <summary>COBOL1501 — intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
         "COBOL1501", "intrinsic-function-unknown", DiagnosticSeverity.Error,
-        "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989. §2023:15.6 summarizes the intrinsic "
-        + "functions; a user-defined function is named by a REPOSITORY entry instead.",
+        "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC "
+        + "specifier lists one (an intrinsic-function-name is a word of the 8.11 list, §2023:8.3.2.6). §2023:15.6 summarizes the "
+        + "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.",
         "ISO §2023:15.6",
         Rule1985: "§1989:A.2.4");
 
     /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(
         "COBOL1502", "intrinsic-function-not-yet-introduced", DiagnosticSeverity.Error,
-        "An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E). The "
-        + "edition is raised with --std, and a function the later edition added is not a word of the earlier one.",
+        "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the "
+        + "edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition "
+        + "added is not a word of the earlier one.",
         "ISO §15; Annex E");
 
     /// <summary>COBOL1503 — intrinsic function removed.</summary>

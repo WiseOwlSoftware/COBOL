@@ -1,6 +1,6 @@
 ---
 title: "COBOL1502"
-description: "An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E)."
+description: "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the edition that introduced it (ISO §15…"
 sidebar:
   order: 120
 ---
@@ -17,7 +17,7 @@ sidebar:
 - **Reported by:** the descriptor `intrinsic-function-not-yet-introduced`
 - **Rule:** ISO §15; Annex E
 
-An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition added is not a word of the earlier one.
+An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition added is not a word of the earlier one.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -27,7 +27,8 @@ The program calls an intrinsic function, or writes a form of one, that a later e
 compilation targets. Each edition's clause 15 lists the functions it defines, and a function that a later edition
 added is not a word of an earlier one. The message names the function and the edition that introduced it. For example,
 TRIM is COBOL-2014; COBOL-85 with its 1989 amendment has UPPER-CASE, REVERSE and the other functions of the
-amendment, but not TRIM.
+amendment, but not TRIM. A REPOSITORY `FUNCTION TRIM INTRINSIC` specifier at `--std 2002` is reported the same way,
+since the specifier lists functions of the edition the compilation targets.
 
 There are two fixes:
 
