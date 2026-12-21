@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.79",
+ "rule-digest": "11e5d118bf42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearch",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_79",
+ "notes": "§2002:14.8.34.3 GR4: no condition satisfied and index leaves the table -> EC-RANGE-SEARCH-NO-MATCH set (Table 14 row 79 NF); with no AT END the applicable declarative runs and control passes to the end of SEARCH (GR1 2). Case prints NOMATCH from the USE declarative then CONTINUED; NOMATCH appears only if the condition is raised. Passes at 2002."
+}

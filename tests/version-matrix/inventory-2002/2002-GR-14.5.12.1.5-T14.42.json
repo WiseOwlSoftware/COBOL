@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.42",
+ "rule-digest": "648dd9482a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FatalIfEnabled",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 42 (EC-LOCALE-MISSING, Fatal) with §2002:14.8.35.3 GR21. pb64t1_ec_locale_missing (accept 2002, MATCH at --std 2002) SET LOCALE to 'xx-NOWHERE' and a relation under an ALPHABET bound to it: the USE declarative runs with EC-LOCALE-MISSING each time, the statement is unsuccessful, the available locale ES raises nothing. Which locales exist is implementor-defined, an unnamed-anywhere locale is the portable choice. The cited T14_42 does not witness (never reaches a locale)."
+}

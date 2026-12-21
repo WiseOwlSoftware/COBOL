@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.91",
+ "rule-digest": "fcead7cc6c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#VaryingInteger; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportVaryingError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_91",
+ "notes": "§2002:13.16.62.3 GR5 (checked): a non-integer VARYING expression in a report description entry sets EC-REPORT-VARYING and the GENERATE is unsuccessful; Table 14 row 91 Fatal. Case run at 2002 with .out: MATCH (VARYING FROM WS-HALF = 0.5; START, then the declarative prints EC-REPORT-VARYING, exit 1, NOT REACHED never printed). Code raises fatal when the value has a fraction."
+}

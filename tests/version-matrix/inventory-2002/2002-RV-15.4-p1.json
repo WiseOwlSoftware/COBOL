@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.4-p1",
+ "rule-digest": "777e378c1f45",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#IsLeapYear; src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#DaysInMonth",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_4-p1",
+ "notes": "§2002:15.4 p1: Gregorian leap-year method. The case passes at 2002: 2000 is leap (2 days from 0228 to 0301), 1900 is not (1), 2004-02-28 + 1 = 20040229, 2100-02-28 + 1 = 21000301. IsLeapYear is the 4/100/400 rule, so dropping the century rule would change the 1900 and 2100 lines."
+}

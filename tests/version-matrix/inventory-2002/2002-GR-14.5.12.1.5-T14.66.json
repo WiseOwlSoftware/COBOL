@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.66",
+ "rule-digest": "9de0dcac30a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_66",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 66 (Fatal), §2002:14.8.4.3 GR3e (active non-recursive program: EC-PROGRAM-RECURSIVE-CALL set to exist, not called) and §2002:14.5.12.1.2 GR4. Case matches at 2002: P2 CALLs active P1, output stops after IN P2 (no NOT REACHED, no second START); a compiler ignoring the rule would re-enter P1. Code CallProgram raises it when n.Active>0 and not Recursive."
+}

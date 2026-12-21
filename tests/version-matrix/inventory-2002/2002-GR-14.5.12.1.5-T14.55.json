@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.55",
+ "rule-digest": "21e146944987",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_55",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 55 (EC-OVERFLOW, level-2 overflow group) with §2002:14.5.12.1.5 level hierarchy (checked): USE AFTER EXCEPTION CONDITION EC-OVERFLOW covers level-3 EC-OVERFLOW-STRING raised by STRING overflow (§2002:14.8.39.3 GR8b). Case run MATCH: 'EC-OVERFLOW RAISED' then ABC; the declarative line appears only if the level-2 name selects the level-3 raise. Non-fatal continuation shown by ABC."
+}
