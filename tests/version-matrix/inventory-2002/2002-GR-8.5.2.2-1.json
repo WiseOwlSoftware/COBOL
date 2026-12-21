@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.2-1",
+ "rule-digest": "8e44e9c2114a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.AnalyzeCharacterString",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-1",
+ "notes": "§2002:8.5.2.2 GR1: an elementary item described as alphanumeric by its PICTURE is category alphanumeric. The case passes at 2002: PIC X(5) and the mixed PIC AX9 behave as alphanumeric receivers (left-justified, space-filled, right-truncated: [AB   ], [123  ], [Q  ], [ABCDE]); a numeric or edited reading of PIC AX9 would change the MOVE results. Code: AnalyzeCharacterString resolves a picture with alphabetic or X symbols to PicCategory.Alphanumeric."
+}

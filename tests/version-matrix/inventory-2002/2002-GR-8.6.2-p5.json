@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.2-p5",
+ "rule-digest": "8d5205dc8db9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRule.ResidenceFault; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p5-legal; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p5",
+ "notes": "§2002:8.6.2 p5 (local-storage, linkage, communication, report and screen data are always internal). 2002-GR-8_6_2-p5-legal passes at --std 2002: LS-ITEM in MAINPROG stays MAIN after SUBPROG's own LS-ITEM is set to SUBX, and linkage L-NUM is associated with the argument (15). 2002-GR-8_6_2-p5 (sidecar refuse-at 2002) is refused at 2002 with COBOL2404 for EXTERNAL on a LOCAL-STORAGE item, which §2002:13.16.20.2 SR1 allows only in file description entries and working-storage records. The reader's probes refuse the same clause in linkage and under a CD. Report and screen sections are not shown at 2002 (the screen section is declined at 2002 per the reader's probe)."
+}

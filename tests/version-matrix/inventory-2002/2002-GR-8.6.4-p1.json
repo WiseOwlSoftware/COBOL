@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.4-p1",
+ "rule-digest": "7f60fc1c8c0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p1",
+ "notes": "§2002:8.6.4 p1: a BASED entry is associated with actual data when its implicit data-address pointer is assigned ADDRESS OF an existing item. Case ran at --std 2002 with MATCH: after SET ADDRESS OF WS-BASED TO ADDRESS OF WS-REAL, reading WS-BASED gives HELLO and a MOVE through it changes WS-REAL; the ADDRESS OF comparison holds. It would fail if the association were not made. The ALLOCATE route and the not-initially-associated sentence are not exercised by this case."
+}

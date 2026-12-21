@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.4-p3",
+ "rule-digest": "ec1c0771cd1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr; src/WiseOwl.Cobol.Runtime/Control/StorageEnd.cs#StorageEnd",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p3; conformance:cases/13.18.5-BASED/pb1216_ls_and_cancel_pointer_lifetime",
+ "notes": "§2002:8.6.4 p3 bullets 1 and 2. 8_6_4-p3 (MATCH at 2002): after SET ADDRESS OF X TO ADDRESS OF B the association with A ends; X reads BBB and a MOVE changes B while A stays AAA. pb1216_ls_and_cancel_pointer_lifetime (accept 2002, MATCH): the association ends with the local-storage activation and after CANCEL of the working-storage owner (EC-BOUND-PTR on the reference), while a live item stays associated. Bullet 3 (linkage based entry, end of execution of the runtime element) is not isolated by any 2002 case I ran."
+}

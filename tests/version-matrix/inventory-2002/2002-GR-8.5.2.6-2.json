@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.6-2",
+ "rule-digest": "426521d6af06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ResultCategory; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2-legal; conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2",
+ "notes": "§2002:8.5.2.6 GR2: an index function is category index. 6-2-legal passes at 2002 (SET IX TO FUNCTION GETIX(K) gives C then E); 6-2 (diagnostics sidecar refuse-at 2002) is refused at 2002 with COBOL0844 for FUNCTION IDXF + 1 because an index function is not a numeric operand (§2002:8.8.1)."
+}

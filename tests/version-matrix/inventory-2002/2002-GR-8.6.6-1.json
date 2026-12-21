@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.6-1",
+ "rule-digest": "8ea08b64ff47",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-1",
+ "notes": "§2002:8.6.6 GR1: an EXTERNAL record can be referenced from any runtime element that describes it. Case (MATCH at 2002): MAINPROG moves ALPHA to SHARED-VAL; SUBPROG, describing the same EXTERNAL record under a different item name, displays ALPHA and moves OMEGA into it; MAINPROG then displays OMEGA. Both outputs show one shared storage. Methods and functions as describers are not exercised."
+}

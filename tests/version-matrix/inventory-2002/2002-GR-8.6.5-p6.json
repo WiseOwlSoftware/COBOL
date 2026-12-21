@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.5-p6",
+ "rule-digest": "9d3a1c9d6e6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p6; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2rcr01_recursive_attribute",
+ "notes": "§2002:8.6.5 p6, both sentences. 8_6_5-p6 (MATCH at 2002): a program with neither INITIAL nor RECURSIVE keeps WORKING-STORAGE across calls (prints 1 then 2; reinitialising would print 1,1). g2rcr01_recursive_attribute (accept 2002, MATCH): a CALL of a non-RECURSIVE program that is active (N2 calls the active N1) takes ON EXCEPTION ('N2 EXCEPTION'), so it cannot be activated while active. Code: ProgramTable.Activate throws EC-PROGRAM-RECURSIVE-CALL when Active>0 and not Recursive."
+}

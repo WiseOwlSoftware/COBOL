@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.2-3",
+ "rule-digest": "bb58edd199ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfItem",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-3",
+ "notes": "§2002:8.5.2.2 GR3: an alphanumeric group item is of category alphanumeric. The case passes at 2002: a group of two PIC X(3) items is accepted by UPPER-CASE and REVERSE ([AB 123], [321 ba]), whose argument rule needs class alphabetic, alphanumeric or national; a group classed numeric or boolean would be refused. Code: ClassOfItem answers Alphanumeric for a group without a national or bit as-if picture."
+}

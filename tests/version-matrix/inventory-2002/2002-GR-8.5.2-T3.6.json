@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2-T3.6",
+ "rule-digest": "16962f8bd332",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic",
+ "test-ref": "conformance:cases/15.6@2002-ABS-FUNCTION/g2-abs-class-numeric-shapes",
+ "notes": "§2002:8.5.2 Table 3 row 6: class numeric holds category numeric. §2002:15.6.2 AR1 'Argument-1 shall be of class numeric.' The case passes at 2002: ABS accepts and evaluates literal, signed display, scaled, packed-decimal, expression and PIC S9(3) USAGE NATIONAL numeric items, while g2-abs-alphanumeric-argument is refused COBOL1627 at 2002 (class alphanumeric). Breaking the numeric row would refuse a leg. Code: ClassOfCategory maps PicCategory.Numeric to CobolClass.Numeric. The cited case 2002-GR-8_5_2-T3_6 passes but an equality compare needs no class (not named)."
+}

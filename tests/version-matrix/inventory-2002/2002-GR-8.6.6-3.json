@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.6-3",
+ "rule-digest": "8681377c6603",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ActivatedFormalEmitter",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-3",
+ "notes": "§2002:8.6.6 GR3: an argument passed by reference establishes a common data item that the two units may name differently. Case (MATCH at 2002): WS-VAL passed BY REFERENCE is seen as LK-ITEM (AAAAA) and SUBPROG's MOVE of BBBBB is visible in WS-VAL afterwards. It would fail under copy semantics. INVOKE and function by-reference arguments are not exercised."
+}

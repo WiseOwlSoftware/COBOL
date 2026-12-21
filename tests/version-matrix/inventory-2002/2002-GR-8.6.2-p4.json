@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.2-p4",
+ "rule-digest": "9f26fe314fbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p4",
+ "notes": "§2002:8.6.2 p4. Case run at --std 2002: record IR of internal file IF1 stays AAA after the contained INNERP writes its own IR (BBB), and record XR of FD XF IS EXTERNAL becomes BBB, so a record of an EXTERNAL file is external and of a non-EXTERNAL file internal. The sort-merge (SD) half is not shown (an SD takes no EXTERNAL clause, §2002:13.16.20.2 SR1). HasExternalAttribute includes root.RecordOfFile.IsExternal."
+}
