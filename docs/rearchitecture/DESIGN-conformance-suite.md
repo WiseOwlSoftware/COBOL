@@ -1001,6 +1001,9 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (landed at S10, §3.5; S11 and S12 extend it), `formats.py`, `points.py` and
   `coverage.py` (the format-point catalog and its credit, S14 and S15; landed at Stage 0 for the 1985 catalog, §3.4),
   `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
+  A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
+  runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
+  build-local hold every sibling to its cases (kb/Work PB7497).
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
   row neither FMT- nor identified-as a syntax rule; a conformance flag outside 14.8.2, 14.8.3 and 9.3.8.2.3; a test
   accepted and flagged at one edition whose kind does not allow it; an `id` shared or equal to a file's name; a file of
