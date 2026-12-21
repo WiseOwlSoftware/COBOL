@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -314,7 +315,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             string later = $"§2023:14.9.28.3 {rule}: \"{quoted}\"";
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
                 $"the PERFORM VARYING {phrase} operand '{operand}' violates "
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later));
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
         }
     }
 }

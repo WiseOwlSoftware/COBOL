@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
+
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ ONE NUMBERED SYNTAX RULE OF THE COBOL-85 TEXT, and THE ONE PLACE a clause-rule citation chooses between the
@@ -21,5 +23,5 @@ internal readonly record struct Rule1985(string Clause, int Ordinal, string Rule
     /// <summary>The citation at <paramref name="edition"/>: this rule's below COBOL-2002, and <paramref name="citation2023"/>
     /// (the same obligation as the 2023 text prints it, which 2002 and 2014 share) from COBOL-2002 on.</summary>
     public string CitationAt(EditionContext edition, string citation2023) =>
-        edition.Edition.Cite(Citation, citation2023);
+        edition.Edition.Cite(Citation, citation2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 }

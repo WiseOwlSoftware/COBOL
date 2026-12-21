@@ -783,7 +783,11 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                     "phrase of exactly two general formats — IF (§1985:VI.6.16.2), as the whole of the THEN or "
                     + "ELSE phrase, and both SEARCH formats (§1985:VI.6.22.2), as the whole of a WHEN phrase's body",
                     "phrase of exactly three general formats — IF Format 2 (§2023:14.9.19.2), as the whole of the THEN or "
-                    + "ELSE phrase, and both SEARCH formats (§2023:14.9.37.2), as the whole of a WHEN phrase's body")
+                    + "ELSE phrase, and both SEARCH formats (§2023:14.9.37.2), as the whole of a WHEN phrase's body",
+                    y2002: "phrase of exactly three general formats — IF Format 2 (§2002:14.8.18.1), as the whole of the THEN or "
+                    + "ELSE phrase, and both SEARCH formats (§2002:14.8.34.1), as the whole of a WHEN phrase's body",
+                    y2014: "phrase of exactly three general formats — IF Format 2 (§2014:14.9.18.1), as the whole of the THEN or "
+                    + "ELSE phrase, and both SEARCH formats (§2014:14.9.34.1), as the whole of a WHEN phrase's body")
                 + " — and "
                 + "this position is none of them: not an AT END or other conditional phrase, not an inline PERFORM "
                 + "or EVALUATE body, not a sentence of its own, and never beside another statement in the same "
@@ -801,7 +805,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // warning and a run-time abort), which would be a promise to build something the standard does not contain.
         _ when s.entryStatement() is not null => BoundRejected.Report(data.Edition, DiagnosticCatalog.StatementFormatShape, "ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and "
             + "this implementation admits none ("
-            + data.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:4.2.2") + "). Make the entry point a separate program, or a "
+            + data.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:4.2.2",
+                y2002: "§2002:3.1.1",
+                y2014: "§2014:3.2.1") + "). Make the entry point a separate program, or a "
             + "nested program, and CALL it"),
         // ENTER language-name [routine-name] (X3.23-1985 Nucleus, deleted by ISO 2002 — 0902-gated >=2002 by the
         // version-conformance pass's parse arm, VCR Table 7 row 7.16): not provided at 85, refused by name.

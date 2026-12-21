@@ -73,7 +73,7 @@ internal static class ExternalRecordDescriptionRules
                     + edition.Edition.Cite(
                         "the records must define the same number of standard data format characters",
                         "the VALUE clause specification, if any, for each record name shall be identical and the records shall define "
-                        + "the same number of bytes")
+                        + "the same number of bytes", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
                     + $" ({edition.Edition.CiteRule("§1985:X.4.5.4 GR2", "§2023:13.18.22.4 GR6", y2002: "§2002:13.16.20.3 GR4", y2014: "§2014:13.18.22.3 GR4")})");
             }
         }
@@ -94,7 +94,7 @@ internal static class ExternalRecordDescriptionRules
         return a.Disagreement(b, compared) switch
         {
             ExternalRecordFacts.Size =>
-                $"their size ({b.ByteCount} {edition.Edition.Cite("character positions", "bytes")} against {a.ByteCount})",   // each text's own unit
+                $"their size ({b.ByteCount} {edition.Edition.Cite("character positions", "bytes", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)} against {a.ByteCount})",   // each text's own unit
             ExternalRecordFacts.ValueClause => $"the VALUE clause of the record name ({Shown(b.ValueImage)} against {Shown(a.ValueImage)})",
             ExternalRecordFacts.None => null,
             var fact => throw new InvalidOperationException($"ExternalRecordDescriptionRules: {fact} is not a fact this rule compares"),

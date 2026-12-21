@@ -26,7 +26,7 @@ internal static class UniqueReferenceRule
                 ? "In order to use a resource, a statement in a COBOL program must contain a reference which uniquely identifies that resource"
                 : "a statement in a COBOL program must contain a reference which uniquely identifies that resource",
             inOrderTo ? "In order to use a resource, a statement shall contain a reference that uniquely identifies that resource"
-                      : "a statement shall contain a reference that uniquely identifies that resource");
+                      : "a statement shall contain a reference that uniquely identifies that resource", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary><c>ISO §2023:8.4.2.1: "a statement shall contain …"</c>, the colon form every message of the colon arm uses.</summary>
     public static string Quoted(this EditionInfo edition) => $"{EditionInfo.Designated(edition.Citation())}: \"{edition.Quote()}\"";

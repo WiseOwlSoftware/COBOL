@@ -633,9 +633,11 @@ public sealed partial class FileControlBinder
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{written}: '{name}' is not a file specified in the FILE-CONTROL paragraph of this source element "
                     + "(" + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR1" : "§1985:VII.2.13.3 SR1",
-                        "§2023:12.4.6.4.3 SR2") + ": "
+                        "§2023:12.4.6.4.3 SR2",
+                        y2002: "§2002:12.3.6.2 SR2",
+                        y2014: "§2014:12.4.6.2 SR2") + ": "
                     + Edition.Edition.Cite("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
-                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"")
+                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
                     + ")");
                 continue;
             }
@@ -644,9 +646,11 @@ public sealed partial class FileControlBinder
                 complete = false;
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{written}: file '{name}' references an external file connector ("
-                    + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR2" : "§1985:VII.2.13.3 SR2", "§2023:12.4.6.4.3 SR3") + ": "
+                    + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR2" : "§1985:VII.2.13.3 SR2", "§2023:12.4.6.4.3 SR3",
+                        y2002: "§2002:12.3.6.2 SR3",
+                        y2014: "§2014:12.4.6.2 SR3") + ": "
                     + Edition.Edition.Cite("\"File-name-1 and file-name-2 may not reference an external file connector.\"",
-                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"") + ")");
+                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
                 continue;
             }
             if (!members.Contains(file)) members.Add(file);
@@ -657,10 +661,12 @@ public sealed partial class FileControlBinder
             Edition.Error(DiagnosticCatalog.SameClauseRule,
                 $"{written} names {(distinct == 0 ? "no file" : "only one file")}: every SAME format prints "
                 + "\"file-name-1 { file-name-2 } …\" ("
-                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.2" : "§1985:VII.2.13.2", "§2023:12.4.6.4.2")
+                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.2" : "§1985:VII.2.13.2", "§2023:12.4.6.4.2",
+                    y2002: "§2002:12.3.6.1",
+                    y2014: "§2014:12.4.6.1")
                 + ") and the clause is defined over \"two or more "
                 + "files referenced by file-name-1, file-name-2\" ("
-                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2") + ")");
+                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
         }
         return (members, complete);
     }
@@ -816,10 +822,10 @@ public sealed partial class FileControlBinder
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: the {where} of file '{f.DisplayName}' includes the GLOBAL clause ("
-                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2")
+                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2", y2002: "§2002:13.16.25.2 SR2", y2014: "§2014:13.18.27.2 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
-                    + Edition.Edition.Cite("must", "shall") + " not include the GLOBAL clause.\")");
+                    + Edition.Edition.Cite("must", "shall", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + " not include the GLOBAL clause.\")");
             }
 
         foreach (var site in sites)
@@ -832,6 +838,10 @@ public sealed partial class FileControlBinder
                 + Edition.Edition.CiteRule("§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one "
                         + "of the file-names must represent a sort or merge file.\"",
                     "§2023:12.4.6.4.3 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
+                        + "a sort or merge file.\"",
+                    y2002: "§2002:12.3.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
+                        + "a sort or merge file.\"",
+                    y2014: "§2014:12.4.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
                         + "a sort or merge file.\"") + ")");
         }
 
@@ -846,6 +856,12 @@ public sealed partial class FileControlBinder
                     + "(" + Edition.Edition.CiteRule("§1985:VII.2.13.3 SR3c: \"If one or more file-names of a SAME AREA clause appear in a "
                             + "SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause.\"",
                         "§2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause "
+                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
+                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
+                        y2002: "§2002:12.3.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause "
+                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
+                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
+                        y2014: "§2014:12.4.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause "
                             + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
                             + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"") + ")");
             }
@@ -868,6 +884,14 @@ public sealed partial class FileControlBinder
                                 + "a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of "
                                 + "the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"",
                             "§2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other "
+                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
+                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
+                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
+                            y2002: "§2002:12.3.6.2 SR10: \"If a file-name that represents a file other "
+                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
+                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
+                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
+                            y2014: "§2014:12.4.6.2 SR10: \"If a file-name that represents a file other "
                                 + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
                                 + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
                                 + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"") + ")");
