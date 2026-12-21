@@ -31,9 +31,9 @@ statement is refused. The message names the part of the operand. The cases are:
 
 - a variable-length group (one that holds a dynamic-length item or a dynamic-capacity table) whose description carries a
   DESTINATION clause, as in the example;
-- a GLOBAL record of a containing program, validated in a contained program, when one of its clauses evaluates a
-  function or a method at each use, or writes a condition that the contained program does not yet evaluate (some
-  PRESENT WHEN, INVALID and level-88 VALID or INVALID entries);
+- a GLOBAL record of a containing program, validated in a contained program, when one of its clauses or conditions
+  evaluates a user-defined function or a method at each use;
+- a condition that reads an element with a default value through a table(ALL) function argument;
 - an element whose storage, number of occurrences or default value is in a form the VALIDATE statement cannot reach.
 
 The message cites [§2023:14.9.50.4 GR7](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr7), which sets how a VALIDATE
