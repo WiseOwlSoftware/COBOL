@@ -373,6 +373,17 @@ public sealed class OoClassSymbol
         ? [new(ClrName, StandardClass.Base), new(FactoryClrName, StandardClass.BaseFactory)]
         : [new(ClrName), new(FactoryClrName)];
 
+    /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
+    /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported, whether it is carried and
+    /// whether it is the standard class BASE (§2023:16.1), whose types are the runtime's: every reader of the description
+    /// (its emitted type, <see cref="ObjectRefDescriptor.Class"/>; the class table's lookups) sees the class it was resolved
+    /// to. A declared item (<c>OoDataBinder</c>), the result of <c>INVOKE class-name "NEW"</c> and the factory object a SET
+    /// sends are each described here, so none names BASE as a module type (kb/Work PB7270).</summary>
+    public ObjectRefDescriptor Described(bool factory, bool only) =>
+        ObjectRefDescriptor.ObjectClass(Name, factory, only)
+            .Resolved(ExternalizedName, Origin is OoSymbolOrigin.Imported ? ClrName : null)
+            with { Carried = IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName };
+
     /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
     /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
