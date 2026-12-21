@@ -67,6 +67,9 @@ internal sealed partial class PlaceTree
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
+
+    /// <summary>The renderer of a <see cref="PositionEvaluated"/> (<c>ClauseSubscriptMembers.Call</c>), wired by the unit's emitters.</summary>
+    internal Func<PositionEvaluated, EmitExpr>? EvaluatedPosition { get; set; }
     private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
@@ -964,6 +967,9 @@ internal sealed partial class PlaceTree
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
+        // a clause operand's subscript whose steps run each time its clause reads it: the call of the member that runs them (ClauseSubscriptMembers)
+        PositionEvaluated e => EvaluatedPosition?.Invoke(e)
+            ?? throw new UnbuiltPlaceException("a clause operand's evaluated subscript where no member can evaluate it"),
         // origin + Σ (index − 1) × stride, outermost level first: the one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
         // C# promotes it (an int loop counter's term stays an int until it meets a long)
         PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,

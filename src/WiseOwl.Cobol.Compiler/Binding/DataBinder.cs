@@ -1420,11 +1420,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), or names only a description
     /// (<see cref="SubscriptedClauseOperand.DescribesOnly"/>), a subscript of any other form (§2002:8.4.1.2.1:
     /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
-    /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form that needs a run-time temporary,
-    /// which only a statement holds, is not yet built here, and is refused so (COBOL0899 reference-shape-not-implemented).
-    /// Null having reported: the clause then resolves to no item. <paramref name="written"/> is the operand as written.</summary>
+    /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form the data phase cannot read (one that
+    /// needs the §2023:15.4 temporary, or reads an item of a record held in a storage cell) is left
+    /// <see cref="ClauseOccurrence.Pending"/>, and the procedure phase binds it (<c>StatementBinder.BindClauseOccurrences</c>).
+    /// Null having reported: the clause then resolves to no item. <paramref name="written"/> is the operand as written;
+    /// <paramref name="table"/> is the occurs-depending table whose data-name-1 the operand is, null for any other clause; <paramref name="report"/>
+    /// the report whose description writes the operand, null outside the report section.</summary>
     internal ClauseOccurrence? ResolveClauseOccurrence(DataItem? item, SubscriptedClauseOperand row, Core.DataReferenceContext written,
-        string face, WrittenDataName operand, Editions.DiagnosticCursor at)
+        string face, WrittenDataName operand, Editions.DiagnosticCursor at, DataItem? table = null, ReportModel? report = null)
     {
         if (item is null || !row.AdmitsAt(Edition.Edition)) return ClauseOccurrence.None;
         var suffixes = RefModBinder.ReadOperandSuffixes(written);
@@ -1436,41 +1439,71 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
         if (failure is null)
         {
-            var occurrence = new ClauseOccurrence(positions);
+            var occurrence = new ClauseOccurrence(positions) { WrittenSubscripts = SubscriptBinder.WrittenIdentity(written) };
             // Read again over the settled storage when the procedure phase begins (ClauseOccurrence's remarks); a description is never read.
-            if (!row.DescribesOnly && occurrence.Constants is null) _runTimeOccurrences.Add((occurrence, item, written, face, at));
+            if (!row.DescribesOnly && occurrence.Constants is null) _runTimeOccurrences.Add(new(occurrence, item, written, face, at, table, report));
             return occurrence;
         }
+        if (failure.Outcome != RefOutcome.Deferred) return null;
         // A description names no occurrence (SubscriptedClauseOperand.DescribesOnly): the subscript is never evaluated, so no temporary is needed.
-        if (failure.Outcome == RefOutcome.Deferred && row.DescribesOnly) return ClauseOccurrence.None;
-        if (failure.Outcome == RefOutcome.Deferred) ReportClauseSubscriptNeedsTemporary(face, written);
-        return null;
+        if (row.DescribesOnly) return ClauseOccurrence.None;
+        var pending = ClauseOccurrence.Pending(SubscriptBinder.SubscriptGroupOf(written)?.subscriptList()?.subscriptItem().Length ?? 0,
+            SubscriptBinder.WrittenIdentity(written));
+        _runTimeOccurrences.Add(new(pending, item, written, face, at, table, report));
+        return pending;
     }
 
-    /// <summary>The clause-operand occurrences whose subscripts are read at run time, each with what reads it again
-    /// (<see cref="RebindClauseOccurrences"/>).</summary>
-    private readonly List<(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written, string Face, Editions.DiagnosticCursor At)>
-        _runTimeOccurrences = [];
+    /// <summary>A clause-operand occurrence whose subscripts are read at run time, with what the procedure phase reads it from
+    /// (<c>StatementBinder.BindClauseOccurrences</c>): the item, the operand as written, its clause's face, where it is written, and
+    /// the occurs-depending table whose data-name-1 it is (null for any other clause), and the report whose description writes it (null outside
+    /// the report section).</summary>
+    internal sealed record RunTimeOccurrence(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written, string Face,
+        Editions.DiagnosticCursor At, DataItem? Table, ReportModel? Report);
 
-    /// <summary>⛔ THE PROCEDURE PHASE OF A CLAUSE OPERAND'S RUN-TIME SUBSCRIPTS: each is read again by the one subscript reader over the
-    /// storage the data-phase passes settled (<see cref="ClauseOccurrence"/>'s remarks), before any statement or place reads it. A subscript
-    /// whose item's record became a storage cell after the clause was resolved may now need a temporary only a statement holds, and is then
-    /// refused as one written so would have been (COBOL0899). Asked once, as the unit's procedure phase begins (<c>StatementBinder</c>).</summary>
-    internal void RebindClauseOccurrences()
+    private readonly List<RunTimeOccurrence> _runTimeOccurrences = [];
+
+    /// <summary>The occurrences registered since the last take, handed to the procedure phase once, as it begins.</summary>
+    internal IReadOnlyList<RunTimeOccurrence> TakeRunTimeOccurrences()
     {
-        var refs = new ReferenceResolver(this, site: null);
-        foreach (var (occurrence, item, written, face, at) in _runTimeOccurrences)
-        {
-            using var _ = Edition.At(at);
-            var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
-            if (failure is null) occurrence.Rebind(positions);
-            else if (failure.Outcome == RefOutcome.Deferred) ReportClauseSubscriptNeedsTemporary(face, written);
-        }
+        var taken = _runTimeOccurrences.ToList();
         _runTimeOccurrences.Clear();
+        return taken;
     }
+
+    /// <summary>⛔ THE DATA ITEMS A REFERENCE TO WHICH READS AN EVALUATED OCCURS DEPENDING ON SUBSCRIPT: each occurs-depending table
+    /// whose data-name-1 carries a <see cref="PositionEvaluated"/> position, its ancestors (a group holding it is variable-length,
+    /// §2002:13.16.36.3 GR8) and its descendants (a table element is located through the count, GR7). A statement that references one
+    /// evaluates operands it did not write and takes the activation site (<c>ReferenceResolver</c>'s chokepoint). Filled by the
+    /// procedure phase of the clause operands.</summary>
+    internal HashSet<DataItem> EvaluatedOdoItems { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The occurs-depending table <paramref name="item"/> lies under or over (or is) when the table is described in a containing
+    /// program and its data-name-1 subscript is one the procedure phase reads (<see cref="ClauseOccurrence.ReadByProcedurePhase"/>); null
+    /// otherwise. A reference to such an item from this program is not yet built (<see cref="ReportContainedEvaluatedSubscript"/>).</summary>
+    internal DataItem? ContainerTableEvaluatedAtReference(DataItem item)
+    {
+        if (!IsDescribedInContainer(item)) return null;
+        for (var n = item; n is not null; n = n.Parent)
+            if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return n;
+        return DataItem.SelfAndDescendantsOf(item).FirstOrDefault(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
+    }
+
+    /// <summary>⛔ COBOL0899 FOR A CONTAINED PROGRAM'S REFERENCE TO A CONTAINER'S CLAUSE WHOSE SUBSCRIPT THE PROCEDURE PHASE READS (kb/Work
+    /// PB7670). Such a subscript (a function, a division, a power, or an item of a record held in a storage cell) is evaluated by a member of
+    /// the class of the program that declares the clause (<c>Lowering.Emit.ClauseSubscriptMembers</c>), and a contained program's class
+    /// cannot call it. <paramref name="subject"/> is the reference as written, <paramref name="what"/> the GLOBAL entry it reaches,
+    /// <paramref name="kind"/> what the containing program declares.</summary>
+    internal void ReportContainedEvaluatedSubscript(string subject, string what, string kind) =>
+        Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
+            $"{subject}: {what} is GLOBAL in a containing program, and its clause subscripts an operand with a function, a division, "
+            + "a power, or an item of a record held in a storage cell; WiseOwl COBOL evaluates such a subscript in the program that declares "
+            + $"the {kind}, and not yet from a contained program (kb/Work PB7670). The reference is legal ("
+            + Edition.Edition.CiteRule("§1985:X.1.3.8.2 GR3", "§2023:8.4.2.3.2", y2002: "§2002:8.4.1.2.1", y2014: "§2014:8.4.1.2.1")
+            + "). Compute the subscript into a data item and subscript the operand with it, or make the reference in the program that "
+            + $"declares the {kind}.");
 
     /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
-    private void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>
+    internal void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>
         Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
             $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
             + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "

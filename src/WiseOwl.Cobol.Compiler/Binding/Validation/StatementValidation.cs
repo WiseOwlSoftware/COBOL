@@ -295,6 +295,30 @@ internal sealed class StatementValidation(DataBinder data)
 
     private readonly HashSet<object> _fileOperandScreened = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>⛔ AN INPUT-OUTPUT STATEMENT EVALUATES ITS FILE'S CLAUSE SUBSCRIPTS. A clause operand's subscript is evaluated where the
+    /// statement identifies the operand (§2002:14.5.4; a LINAGE operand at the page the WRITE reaches, §2002:13.16.32.3 GR6b), so a subscript that
+    /// runs steps (<see cref="PositionEvaluated"/>: a function activation, the §2023:15.4 temporary's store) runs them as operand evaluations of
+    /// this statement, which then takes the activation site a RESUME from a condition they raise lands after (§2023:14.9.33.4 GR2 a)). A record
+    /// of the file under such an occurs-depending table is read the same way (<see cref="DataBinder.EvaluatedOdoItems"/>).
+    /// <para>The steps are a member of the program class that declares the file (<c>Lowering.Emit.ClauseSubscriptMembers</c>), which a contained
+    /// program's class cannot call. A GLOBAL file whose clause holds such a subscript, referenced from a contained program, is therefore refused
+    /// (COBOL0899, kb/Work PB7670): the reference is legal (§2002:8.4.1.2.1, §2002:8.4.5.1.1), and not yet built.</para></summary>
+    /// <returns>true unless the statement was refused (reported).</returns>
+    private bool ScreenEvaluatedClauseOccurrences(FileModel file, string verb, Antlr4.Runtime.ParserRuleContext written)
+    {
+        bool procedurePhase = file.ClauseOccurrences.Any(o => o.WrittenSubscripts is not null && o.ReadByProcedurePhase);
+        if (procedurePhase && !data.Symbols.Files.OwnFiles.Contains(file))
+        {
+            if (!_fileOperandScreened.Add(written)) return false;
+            using var _ = data.Edition.At(written);
+            data.ReportContainedEvaluatedSubscript($"{verb} '{file.DisplayName}'", "the file", "file");
+            return false;
+        }
+        if (file.ClauseOccurrences.Any(o => o.Evaluates) || file.Records.Any(data.EvaluatedOdoItems.Contains))
+            data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current + 1);
+        return true;
+    }
+
     /// <summary>⛔ THE IMPLICIT REFERENCES AN INPUT-OUTPUT STATEMENT MAKES THROUGH ITS FILE'S CLAUSES. Every statement that names the
     /// file (or its record) reads or updates the data items the file's own clauses name — the FILE STATUS item
     /// "is always updated to contain the value of the I-O status whenever the I-O status is updated" (§1985:VII.2.5.4 GR1), the
@@ -305,6 +329,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>true when the statement may reference every clause operand of <paramref name="file"/>; false after reporting.</returns>
     public bool ScreenImplicitLinkageFileOperands(FileModel file, string verb, Antlr4.Runtime.ParserRuleContext written)
     {
+        if (!ScreenEvaluatedClauseOccurrences(file, verb, written)) return false;
         if (!data.Linkage.HasUnreferenceableLinkage) return true;
         foreach (var item in file.ClauseOperandItems)
         {

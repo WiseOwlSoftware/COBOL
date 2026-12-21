@@ -252,6 +252,8 @@ internal sealed class ProgramClassEmitter
             members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
             // the held CONTROL subscripts the report construction named (ReportSectionEmitter.Control)
             members.AddRange(_owner.Current.ReportSection.TakeHeldControlFields(b));
+            // the members that evaluate the clause operands' subscripts the class's code named (ClauseSubscriptMembers)
+            members.AddRange(_owner.Current.ClauseSubscripts.TakeMembers(b));
 
             // the contained programs, each beginning its own unit, so after this class's members are recorded
             foreach (var child in unit.Children) members.Add(EmitProgramClass(child));

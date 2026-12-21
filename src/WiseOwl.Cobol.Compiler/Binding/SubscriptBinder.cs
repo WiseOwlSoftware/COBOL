@@ -345,6 +345,20 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     internal static Core.SubscriptPartContext? SubscriptGroupOf(Core.DataReferenceContext dref) =>
         ReferenceResolver.ReadWritten(dref).SubscriptGroup;
 
+    /// <summary>⛔ THE WRITTEN SUBSCRIPTS AS AN IDENTITY: the words of <paramref name="dref"/>'s subscript group, upper-cased (§2002:8.1.2)
+    /// and separated by one space, a comma dropped as the separator it is (§2002:8.1.3.4); empty when none is written. Where a rule
+    /// asks whether two references name the same element and a subscript is evaluated at run time, two references written with the same
+    /// subscripts in the same words name the same element (the CONTROL footing's operand, §2002:13.16.55.2 SR10; the START key,
+    /// §2002:14.8.37.2 SR5).</summary>
+    internal static string WrittenIdentity(Core.DataReferenceContext dref)
+    {
+        if (SubscriptGroupOf(dref) is not { } group) return "";
+        var words = ParseTreeWalk.Descendants(group).OfType<Antlr4.Runtime.Tree.ITerminalNode>()
+            .Select(t => t.GetText()).Where(t => t != ",").ToList();
+        if (words is ["(", .., ")"]) words = words[1..^1];
+        return string.Join(" ", words.Select(w => w.ToUpperInvariant()));
+    }
+
     /// <summary>The reference's subscript list AS WRITTEN — one token segment per subscript position, outermost
     /// first, read by the ONE <see cref="WrittenListReader.SegmentsOf"/> with the same declaration-informed '(' rule
     /// <see cref="InterpretSubscripts"/> uses, or <see langword="null"/> when the reference carries

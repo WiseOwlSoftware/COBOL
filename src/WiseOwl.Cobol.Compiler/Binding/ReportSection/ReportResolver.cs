@@ -155,7 +155,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         if (spec.DependingWritten is { } runTime)
         {
             // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader, read where the count is.
-            if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt) is not { } occurrence)
+            if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt, report: model) is not { } occurrence)
                 return false;
             spec.DependingOccurrence = occurrence;
             return true;
@@ -575,7 +575,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     {
         if (op.Written is not { } written) return true;
         if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Control, written, $"RD '{model.DisplayName}': CONTROL operand",
-                op.Operand, WiseOwl.Cobol.Frontend.Common.ExpansionToken.CursorOf(written.Start)) is not { } occurrence)
+                op.Operand, WiseOwl.Cobol.Frontend.Common.ExpansionToken.CursorOf(written.Start), report: model) is not { } occurrence)
             return false;
         ctl.Occurrence = occurrence;
         return true;

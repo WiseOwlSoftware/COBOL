@@ -236,7 +236,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private void BindDeclaredDataClauses()
     {
         // The clause operands' run-time subscripts, read again over the settled storage before anything reads them.
-        Ctx.Data.RebindClauseOccurrences();
+        BindClauseOccurrences();
         if (Ctx.Data.State.Reports.Declared.Count > 0) Rw.BindReportGroupClauses();
         // The DEFAULT and DESTINATION clauses' syntax rules: their operands are data references this phase resolves, asked
         // once per entry beside the report clauses, whether or not a VALIDATE statement reaches the entry.

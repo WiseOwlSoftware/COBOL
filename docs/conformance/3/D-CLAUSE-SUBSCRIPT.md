@@ -46,9 +46,8 @@
     I-O status into, and reads and sets the relative key in, the element the subscript names when the statement executes, and a
     subscript out of range sets EC-BOUND-SUBSCRIPT there (§2002:8.4.1.2.3 GR2). A START statement's data-name-1 on a relative file
     "shall be the data item specified in the RELATIVE KEY clause" (§2002:14.8.37.2 SR5): written with the same subscripts, compared
-    structurally (`PlaceIdentity.Same`). Not yet built: a subscript the compiler evaluates through a temporary (one that activates a
-    function, divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed
-    18 digits) is refused with COBOL0899 (reference-shape-not-implemented), since only a statement holds such a temporary. A
+    structurally (`PlaceIdentity.Same`), or by the same written words where the subscript is evaluated through the expression
+    temporary (`SubscriptBinder.WrittenIdentity`); every subscript form is built (the bullet "Every subscript form" below). A
     variable subscript of an EXTERNAL file's status or key compares, between programs, by external record and width alone.
   - RECORD KEY, ALTERNATE RECORD KEY, the key-level COLLATING SEQUENCE and a READ or START KEY phrase that names a record key
     (COBOL-2002): **each subscript is an integer literal** (COBOL7354). A record key names one place in the record: its "relative
@@ -97,9 +96,19 @@
     outside the record (`RepositoryCodec.Table`, `OccursRecord.OutsideTheRecord`).
   - Every clause above reads a run-time subscript's item through the item's access path, which a later data-phase pass may still move
     into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
-    subscript again over the settled storage (`DataBinder.RebindClauseOccurrences`, `ClauseOccurrence.Rebind`). A subscript item held
-    in a storage cell needs a temporary that only a statement holds, and is refused with COBOL0899 for now, as the function,
-    division and power forms are (kb/Work PB7522).
+    subscript again over the settled storage, with the statement binder as its materializer (`StatementBinder.BindClauseOccurrences`,
+    `ClauseOccurrence.Rebind`); a form the data phase cannot read at all waits for that read (`ClauseOccurrence.Pending`).
+  - **Every subscript form, on every clause above and on FILE STATUS and RELATIVE KEY** (kb/Work PB7522): a subscript is an arithmetic
+    expression (§2002:8.4.1.2.1) and "the subscript is the result of the evaluation of arithmetic-expression-1" (§2002:8.4.1.2.3 GR1b),
+    so a function, a division or a power is evaluated where the clause identifies its operand, each time. Such a subscript binds into
+    the §2023:15.4 temporary through the one expression binder; its steps (the temporary's store and any activation) are kept beside the
+    position that reads the temporary (`PositionEvaluated`) and run in a generated member, `__ClauseSubscript_n()`, or an OO method's
+    local function (`Lowering.Emit.ClauseSubscriptMembers`), as operand evaluations of the statement that reads the position. That
+    statement takes the activation site a RESUME needs (§2023:14.9.33.4 GR2 a)): an input-output statement on the file
+    (`StatementValidation.ScreenEvaluatedClauseOccurrences`), a GENERATE or TERMINATE of the report, and a reference under or over the
+    occurs-depending table (`ReferenceResolver`, `DataBinder.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
+    in that statement. Not yet built: a contained program's reference to a GLOBAL file or table whose clause holds such a subscript is
+    refused with COBOL0899 (kb/Work PB7670).
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
@@ -116,6 +125,28 @@
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-subscript-bound-2002`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-record-varying-subscript-2002`,
   `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-report-odo-varying-subscript-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7522-file-status-function-subscript-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7522-file-status-division-subscript-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7522-file-status-cell-subscript-2002`,
+  `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7522-clause-subscript-resume-2002`,
+  `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb7522-relative-key-function-subscript-2002`,
+  `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb7522-relative-key-division-subscript-2002`,
+  `conformance:cases/12.4.5-File-control/pb7522-assign-using-function-subscript`,
+  `conformance:cases/12.4.5-File-control/pb7522-assign-using-division-subscript`,
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-function-subscript`,
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-division-subscript`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-function-subscript-2002`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb7522-linage-division-subscript-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-function-subscript-2002`,
+  `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-division-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-function-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-division-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-record-function-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-record-division-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-report-odo-function-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-report-odo-division-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-cell-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-method-odo-subscript-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-varying-subscript-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-bound-2002`,
