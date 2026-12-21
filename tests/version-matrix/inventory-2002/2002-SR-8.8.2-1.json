@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.2-1",
+ "rule-digest": "3a65d05eb856",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-1",
+ "notes": "§2002:8.8.2 SR1. The citing case uses only legal beginnings. booleanFactor admits only B-NOT, '(' or an operand first, so 'COMPUTE BR = B-AND B1' is refused at line 8 (COBOL0901) at --std 2002; the control with B-NOT compiles and runs (DONE)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.3-p1",
+ "rule-digest": "f7dfedef0411",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_3-p1",
+ "notes": "§2002:8.8.1.3.3 p1. The citing case (-2.5 - -4.0 = 1.5) is the same under any arithmetic; this one depends on the 32-digit truncation of the subtraction. NumericRenderer.DecBinary takes '-' at TRUNCATION through CobolDec.ToSidi. MATCH at --std 2002."
+}

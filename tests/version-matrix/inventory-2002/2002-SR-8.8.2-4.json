@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.2-4",
+ "rule-digest": "2a9c5f04081c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#MakeBoolBinary",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-4",
+ "notes": "§2002:8.8.2 SR4, the bare form only: the refuter's question whether SR4 reaches a parenthesized ALL operand stays open and this case does not decide it. MakeBoolBinary reports COBOL1511 when both operands are ALL literals; refused at line 8 at --std 2002; the control with one ALL operand runs (DONE). The message cites §2023 at --std 2002 (wording only)."
+}

@@ -3,35 +3,34 @@
       *> rules: [2002-GR-8.8.1.3.1-p1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:8.8.1.3.1 p1 (Standard arithmetic). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STDARITH.
+       PROGRAM-ID. PNEGZ.
        OPTIONS.
            ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R  PIC S9V9.
-       01 RE PIC -9.9.
-       01 W  PIC S9V9(5).
-       01 WE PIC -9.99999.
+       01 M5   PIC S9 VALUE -5.
+       01 Z    PIC S9 VALUE 0.
+       01 R    PIC S9V9 SIGN LEADING SEPARATE.
+       01 RE   PIC -9.9.
        PROCEDURE DIVISION.
-           COMPUTE R = (2 - 5) * 1.5
+       MAIN-PARA.
+           COMPUTE R = M5 * 0
+           DISPLAY "MULZ=" R
+           COMPUTE R = Z / M5
+           DISPLAY "DIVZ=" R
+           COMPUTE R = - Z
+           DISPLAY "NEGZ=" R
+           COMPUTE R = M5 + 5
+           DISPLAY "ADDZ=" R
+           COMPUTE R = - Z * 3
            MOVE R TO RE
-           DISPLAY RE
-           COMPUTE R = 3 - 3
-           MOVE R TO RE
-           DISPLAY RE
-           COMPUTE W = (0.1 + 0.2) * 10 - 3
-           MOVE W TO WE
-           DISPLAY WE
-           IF (0.1 + 0.2) * 10 - 3 = 0
-               DISPLAY "ZERO"
-           ELSE
-               DISPLAY "NONZERO"
-           END-IF
+           DISPLAY "EDZ=" RE
            STOP RUN.

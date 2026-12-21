@@ -8,23 +8,30 @@
       *> §2002:8.8.4.1.1.5 p1 (Relation conditions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RELCMP.
+       PROGRAM-ID. ANNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS REV.
+       SPECIAL-NAMES.
+           ALPHABET REV IS "B" "A".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-AN PIC X(3) VALUE "ABC".
-       01 WS-NA PIC N(5) VALUE N"ABC".
+       01 XA PIC X VALUE "A".
+       01 XB PIC X VALUE "B".
+       01 NB PIC N VALUE N"B".
        PROCEDURE DIVISION.
-           IF WS-AN = WS-NA
-               DISPLAY "EQUAL"
+           IF XA < XB
+               DISPLAY "AN A<B"
            ELSE
-               DISPLAY "NOT EQUAL"
+               DISPLAY "AN A>B"
            END-IF
-           IF WS-AN < N"ABD"
-               DISPLAY "LESS"
+           IF XA < NB
+               DISPLAY "MIXED A<B"
            ELSE
-               DISPLAY "NOT LESS"
+               DISPLAY "MIXED A>B"
            END-IF
            STOP RUN.
