@@ -3,6 +3,6 @@
  "rule-digest": "82fa1b2df811",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; conformance:cases/13.18.40-PICTURE/GR-13_18_40_4-17",
  "editions": "2002,2014,2023"
 }

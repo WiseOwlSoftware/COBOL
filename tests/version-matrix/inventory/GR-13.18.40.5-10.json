@@ -3,6 +3,6 @@
  "rule-digest": "4cded38bc74d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; unit:CobolLocaleEditTests.Format_BlankWhenZero_TakesPrecedenceOverLocaleEditing",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; unit:CobolLocaleEditTests.Format_BlankWhenZero_TakesPrecedenceOverLocaleEditing; conformance:cases/13.18.40-PICTURE/GR-13_18_40_5-10",
  "editions": "2002,2014,2023"
 }

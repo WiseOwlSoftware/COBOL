@@ -3,7 +3,7 @@
  "rule-digest": "a54b5d04432d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
- "test-ref": "conformance-test:ParameterizedClassTests.ExpandsInsideParameterizedDefinition_2239",
+ "test-ref": "conformance-test:ParameterizedClassTests.ExpandsInsideParameterizedDefinition_2239; conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-3",
  "editions": "2002,2014,2023",
  "notes": "kb/Work/PB759.md landed w46i3. An EXPANDS phrase in the REPOSITORY of a definition with a USING clause -> COBOL2239; the entry is inert (creates nothing).",
  "restricts": "yes",
