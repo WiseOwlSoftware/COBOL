@@ -578,7 +578,7 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordSelector(string! name, Syste
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistry.SelectedRecordIsNational(string! name, string! internalImage) -> bool
-WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
+WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistryKey
 WiseOwl.Cobol.Runtime.IO.HostFaultClassifier
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
@@ -1778,7 +1778,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.TerminateOnRefusalWithoutStatusItem(string! name, string! statement) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.UseSelected(string! name) -> WiseOwl.Cobol.Runtime.IO.UseSelection
-static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
+static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolReport.NumericControlEqual(string! a, string! b, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterActivationReturn() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterUseProcedure(object! useScope, int action) -> int
@@ -1953,6 +1953,37 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! s
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
 WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords.Words(this WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.Open(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.Open(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.Write(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.Write(string! name, string! image, int length, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteAdvancing(string! name, string! image, int lines, bool before, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteAdvancing(string! name, string! image, int lines, bool before, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.SequentialConnector.Write(string! image, int length, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false) -> string!
+WiseOwl.Cobol.Runtime.IO.SequentialConnector.Write(string! image, int length, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.SequentialConnector.WriteAdvancing(string! image, int lines, bool before, WiseOwl.Cobol.Runtime.IO.LinagePage? page, int length = -1, bool nationalRecord = false, WiseOwl.Cobol.Runtime.RecordExtents? extents = null) -> string!
+WiseOwl.Cobol.Runtime.IO.SequentialConnector.WriteAdvancing(string! image, int lines, bool before, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, int length = -1, bool nationalRecord = false, WiseOwl.Cobol.Runtime.RecordExtents? extents = null) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenExtend(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenExtend(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenIO(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenIO(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenInput(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenInput(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenOutput(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenOutput(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.Write(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.Write(string! name, string! image, int length, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteAdvancing(string! name, string! image, int lines, bool before, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteAdvancing(string! name, string! image, int lines, bool before, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.SetControlIdentification(System.Action! identify) -> void
 static WiseOwl.Cobol.Runtime.CobolLocale.HeldCollate(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!
 static WiseOwl.Cobol.Runtime.CobolLocale.HeldTime(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void

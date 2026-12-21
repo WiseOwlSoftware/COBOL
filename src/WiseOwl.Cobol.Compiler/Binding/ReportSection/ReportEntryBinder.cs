@@ -879,15 +879,21 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // data-name-n capture the data-division OCCURS clause, the FD clauses and the file-control keys share.
         WrittenDataName? dn = null;
         IReadOnlyList<int> dSubscripts = [];
+        Core.DataReferenceContext? dWritten = null;
         Editions.DiagnosticCursor dAt = default;
         if (depending is not null)
         {
             (dn, dSubscripts) = _d.ClauseDataNameSubscripted(depending, $"{where}: OCCURS DEPENDING ON", SubscriptedClauseOperand.OccursDependingOn,
                 _d.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            dWritten = _d.RunTimeSubscripted(depending, SubscriptedClauseOperand.OccursDependingOn);
             using var _at = Edition.At(depending);
             dAt = Edition.Cursor;
         }
-        return new ReportOccursSpec(min, max, dn, step) { Axis = axis, DependingAt = dAt, DependingSubscripts = dSubscripts };
+        return new ReportOccursSpec(min, max, dn, step)
+        {
+            Axis = axis, DependingAt = dAt, DependingWritten = dWritten,
+            DependingOccurrence = dWritten is null ? ClauseOccurrence.Of(dSubscripts) : ClauseOccurrence.None,
+        };
     }
 
     /// <summary>The rule that a report OCCURS clause subordinate to another has no DEPENDING ON phrase, by edition: 2002's SR9 (and

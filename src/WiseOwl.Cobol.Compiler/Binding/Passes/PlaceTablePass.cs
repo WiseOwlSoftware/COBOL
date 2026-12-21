@@ -51,12 +51,34 @@ internal static class PlaceTablePass
         // A report's CONTROL operand is saved and compared as it is written (§2023:13.18.16.4 GR3): a reference-modified
         // operand as its slice (§2023:8.4.3.3.4 GR5), the others as the item. The positions are integer literals (SR4), so the
         // view is the ONE reference-modification view builder reached by item.
+        // A subscript read at run time is held: the place reads a variable each GENERATE and TERMINATE assigns as its first act
+        // (ReportControlModel.Held, §2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3).
         foreach (var report in data.State.Reports.Declared)
-            foreach (var control in report.Controls)
-                if (control.Item is { } item)
+            for (int level = 0; level < report.Controls.Count; level++)
+                if (report.Controls[level] is { Item: { } item } control)
+                {
+                    var occurrence = Held(report, level, control);
                     control.Place = control.Operand?.RefModStart is { } start
-                        ? refs.RefMods.ResolveItemRefMod(item, control.Operand.Subscripts, start, control.Operand.RefModLength)
-                        : table.OccurrenceOf(item, control.Operand?.Subscripts ?? []);
+                        ? refs.RefMods.ResolveItemRefMod(item, occurrence, start, control.Operand.RefModLength)
+                        : table.OccurrenceOf(item, occurrence);
+                }
         return table;
+    }
+
+    /// <summary>The control's occurrence with each subscript that is not a literal replaced by the variable it is held in
+    /// (<see cref="HeldControlPosition"/>), recorded as <see cref="ReportControlModel.Held"/>.</summary>
+    private static ClauseOccurrence Held(ReportModel report, int level, ReportControlModel control)
+    {
+        if (control.Occurrence.Constants is not null) return control.Occurrence;
+        var held = new List<(HeldControlPosition, Position)>();
+        var positions = control.Occurrence.Positions.Select((p, i) =>
+        {
+            if (p.Int32Literal is not null) return p;
+            var local = new HeldControlPosition(report.CsIndex, level, i);
+            held.Add((local, p));
+            return (Position)new PositionLocal(local);
+        }).ToList();
+        control.Held = held;
+        return new ClauseOccurrence(positions);
     }
 }

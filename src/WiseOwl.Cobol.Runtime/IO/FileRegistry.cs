@@ -316,7 +316,7 @@ public sealed class FileRegistry
     /// <summary>OPEN in <paramref name="mode"/> (ISO §2023:14.9.27), with no sharing or retry phrase on the statement
     /// — <see cref="OpenCore"/> arbitrates it against the physical-file registry exactly like the phrase-bearing
     /// <see cref="OpenShared"/>, one polymorphic dispatch for all three organizations.</summary>
-    public void Open(string name, FileOpenMode mode, string assign, bool assignDynamic, LinagePage? page)
+    public void Open(string name, FileOpenMode mode, string assign, bool assignDynamic, Func<LinagePage>? page)
         => OpenCore(name, mode, null, FileRetryKind.None, 0, OpenTapePhrase.None, assign, assignDynamic, page);
 
     /// <summary>OPEN … WITH NO REWIND (ISO §2023:14.9.27) — the same arbitrated <see cref="OpenCore"/> with the
@@ -325,7 +325,7 @@ public sealed class FileRegistry
     /// (§2023:9.1.13.2 GR6). The phrase is bound, never parsed and dropped: an OPEN … WITH NO REWIND
     /// reports '07' as its CLOSE spelling does.</summary>
     public void OpenTape(string name, FileOpenMode mode, OpenTapePhrase tape, string assign, bool assignDynamic,
-        LinagePage? page)
+        Func<LinagePage>? page)
         => OpenCore(name, mode, null, FileRetryKind.None, 0, tape, assign, assignDynamic, page);
 
     /// <summary>⛔ THE ONE SITE for the OPEN statement's NO REWIND phrase — §2023:14.9.27.4 GR11 and GR12, keyed on
@@ -614,11 +614,11 @@ public sealed class FileRegistry
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51); <paramref name="length"/> is the varying-record length
     /// (§2023:13.18.43.4 GR13a), -1 = the record's own size.</summary>
-    public void Write(string name, string image, int length, LinagePage? page) =>
+    public void Write(string name, string image, int length, Func<LinagePage>? page) =>
         SequentialOf(name, "WRITE").Write(image, length, page);
 
     /// <summary><c>WRITE record {BEFORE|AFTER} ADVANCING {n LINES | PAGE}</c>; <paramref name="lines"/> = -1 is PAGE.</summary>
-    public void WriteAdvancing(string name, string image, int lines, bool before, LinagePage? page) =>
+    public void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page) =>
         SequentialOf(name, "WRITE ADVANCING").WriteAdvancing(image, lines, before, page);
 
     /// <summary>Make <paramref name="drain"/> the holder of the connector's one held-back print line (see
@@ -1415,7 +1415,7 @@ public sealed class FileRegistry
     /// point when the OPEN statement itself carries a sharing/retry phrase.</summary>
     public void OpenShared(string name, FileOpenMode mode, bool hasSharingOverride, FileSharing sharingOverride,
         FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic,
-        LinagePage? page)
+        Func<LinagePage>? page)
         => OpenCore(name, mode, hasSharingOverride ? sharingOverride : null, retryKind, retryAmount, tape,
             assign, assignDynamic, page);
 
@@ -1494,7 +1494,7 @@ public sealed class FileRegistry
     /// <see cref="NoRewindPhraseEffect"/> writes '07' only over a status whose first digit is '0'.</para></summary>
     private void OpenCore(string name, FileOpenMode mode, FileSharing? sharingOverride,
         FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic,
-        LinagePage? page)
+        Func<LinagePage>? page)
     {
         DrainPendingObjectCloses();   // reclaim any GC-finalized per-object connectors on this (mutator) thread first
         NoteOwing();
@@ -1504,7 +1504,7 @@ public sealed class FileRegistry
 
     private void OpenArbitrated(string name, FileOpenMode mode, FileSharing? sharingOverride,
         FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic,
-        LinagePage? page)
+        Func<LinagePage>? page)
     {
         if (RefusedAsAlreadyOpen(name, mode)) return;   // §2023:14.9.27.4 GR2 — before anything below touches the connector
         // §2023:14.9.27.4 GR26 → §2023:12.4.5.3 GR3, and BEFORE the Table-19 arbitration: a sharing conflict is defined
@@ -1544,7 +1544,7 @@ public sealed class FileRegistry
     /// <summary>The arbitrated OPEN body — one attempt under the RETRY discipline. Returns the resulting I-O status
     /// and who holds a conflict; on a Table-19 conflict returns 61 without opening the connector, leaving the file
     /// <i>"not affected"</i> (§2023:14.9.27.4 GR25).</summary>
-    private RetryAttempt SharedOpenAttempt(string name, FileOpenMode mode, FileSharing? sharingOverride, LinagePage? page)
+    private RetryAttempt SharedOpenAttempt(string name, FileOpenMode mode, FileSharing? sharingOverride, Func<LinagePage>? page)
     {
         var c = Require(name);   // an unregistered name is a COMPILER defect and LOUD
         // ⛔ THE STATE OF THE PHYSICAL FILE THE PATH NAMES AT THIS INSTANT: a file removed or renamed away outside
@@ -1616,9 +1616,13 @@ public sealed class FileRegistry
         // the '90' it answers is an unsuccessful statement of §1985:VII.1.3.5 GR5, so no open mode results (§1985:VII.4.3.4 GR1) and the
         // connector is never opened. RefusedAsAlreadyOpen answered '41' above, so the connector is not open here. From 2002 the
         // OPEN succeeds and the page model below reports the violation with the connector open.
+        // The operands are read once per OPEN, through the statement's delegate (LinagePage.cs): at --std 85 before the open
+        // the refusal decides, otherwise at its completion and only when it succeeded (§2002:13.16.32.3 GR6b 1).
+        LinagePage? read = null;
+        LinagePage Page(Func<LinagePage> evaluate) => read ??= evaluate();
         string? linageRefusal = mode == FileOpenMode.Output && page is { } linage && c is SequentialConnector refused
             && !DialectBehaviors.IsActive(DialectBehavior.LinageViolatingOpenLeavesFileOpen, c.Edition)
-            ? refused.RefuseOpenForLinage(linage) : null;
+            ? refused.RefuseOpenForLinage(Page(linage)) : null;
         string status = linageRefusal ?? c.Open(mode);
         if (status[0] == '0')   // the success family '00'/'05'/'07' — §2023:9.1.13.2
         {
@@ -1644,7 +1648,7 @@ public sealed class FileRegistry
             // referencing the file" both presuppose an open file connector — so this replaces only the status,
             // after every piece of successful-open bookkeeping above has run.
             if (mode == FileOpenMode.Output && page is { } pg && c is SequentialConnector sq
-                && sq.BeginLinagePage(pg) is { } linageStatus)
+                && sq.BeginLinagePage(Page(pg)) is { } linageStatus)
                 status = linageStatus;
         }
         // A '61' from the connector's own OPEN is the host refusing the handle (FileConnector.Open's
@@ -2255,7 +2259,7 @@ public sealed class FileRegistry
     /// ceiling is judged by <see cref="RetryLoop"/> like every other conflict. Returns the I-O
     /// status.</summary>
     public string WriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, LinagePage? page, WriteAdvance advance = default,
+        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
         RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
     {
         using var statement = EnterGoverned(name, retryKind, retryAmount);
@@ -2264,7 +2268,7 @@ public sealed class FileRegistry
 
     /// <summary>The body of <see cref="WriteShared"/>, inside its connector's store statement.</summary>
     private string WriteSharedInStatement(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, LinagePage? page, WriteAdvance advance,
+        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance,
         RecordExtents? extents, bool nationalRecord, int namedEntry)
     {
         var c = Require(name);   // unregistered = compiler defect, never an invented '30'
@@ -2416,7 +2420,7 @@ public sealed class FileRegistry
     /// <para><paramref name="nationalRecord"/> — the category of record-name-1 (§2023:14.9.51.4 GR21 / GR22) — reaches the
     /// sequential arm alone: it is the only organization with a rule keyed on it (a line sequential file's trailing
     /// spaces and its character set).</para>
-    private static string WriteAnyOrg(FileConnector c, string image, int length, LinagePage? page,
+    private static string WriteAnyOrg(FileConnector c, string image, int length, Func<LinagePage>? page,
         WriteAdvance advance, RecordExtents? extents, bool nationalRecord) => c switch
     {
         SequentialConnector f => advance.Kind is WriteAdvanceKind.None
