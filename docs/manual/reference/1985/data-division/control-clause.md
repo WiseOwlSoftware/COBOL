@@ -58,7 +58,7 @@ inequality test ([§1985:XIII.3.7.4 GR3](../../../../standard/1985/section-xiii/
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 

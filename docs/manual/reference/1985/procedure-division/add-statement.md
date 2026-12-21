@@ -102,7 +102,7 @@ See [Common phrases and rules for statements](../common-phrases/) and
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CORR85** (determination): when a CORRESPONDING statement's group-operand subscripts are evaluated
 

@@ -200,7 +200,7 @@ may have either procedures wholly in non-independent segments or procedures whol
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-VARYING-AFTER-ORDER** (determination): PERFORM VARYING … AFTER under TEST BEFORE — the reset/augment ORDER ([§2023:14.9.28.4 GR13e](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13) 2 from 2002; [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 at 1985 orders it the other way, per edition)
 

@@ -13,8 +13,12 @@ paragraphs its edition prints; then the contents. The text between the Preface a
 FRONT MATTER page. Each 1985 section (I to XVIII, the appendices) and each ISO clause or annex is a page; a page larger
 than `LIMIT` is split into a page per subclause, recursively, its own text before the first subclause staying on the
 parent page. The 1985 transcription's two amendments are the pages `amendment-1` (X3.23a-1989, cited `§1989:`) and
-`amendment-2` (X3.23b-1993, cited `§1993:`). The text itself is the transcription's, unchanged but for its `## Page N`
-headings, which become a page marker (`id="page-N"`) so they do not crowd the table of contents.
+`amendment-2` (X3.23b-1993, cited `§1993:`), and the Errata it appends (the transcription's own record of its departures
+from the printed page, no part of the standard) is the page `errata` (`TAIL_85`). The text itself is the transcription's,
+unchanged but for its `## Page N` headings, which become a page marker (`id="page-N"`) so they do not crowd the table of
+contents, and its same-document links (`](#id)`), each pointed at the page that carries `id` once the document is split
+(`Plan.ids`, `relink`). A page whose table of contents would list more than `TOC_LIMIT` headings lists its level-2
+headings only (the Errata: the table that opens it lists its 338 entries).
 
 THE ANCHOR SCHEME. Every citable region of an edition (`citation.regions`: a clause, a 1985 paragraph, a printed page)
 and every rule its rule book anchors (`cite.rule_book`: a catalog's rules, or the numbered labels of an edition with no
@@ -33,8 +37,9 @@ page links a citation through it.
 WHY THE PAGES ARE NOT COMMITTED. They are a pure function of the transcriptions, about 10 MB that would duplicate
 specs/ in the tree and change with every transcription repair. The bundle step of DESIGN-USER-DOCUMENTATION section 3
 runs `--write` before it packs the manual, and docs/manual/standard/ is ignored by git. What other pages need of
-them, the anchor of every citation they link, is computed here from the transcriptions (`plan`), so a link check needs no
-rendered page.
+them, the anchor of every citation they link, is computed here from the transcriptions (`plan`), and `rendered` gives
+the pages in memory, so the link check (scripts/docchecks/reference.py) judges the pages the bundle publishes, every
+link on them included, without writing them.
 """
 from __future__ import annotations
 
@@ -57,15 +62,26 @@ import ref_pages  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = "docs/manual/standard"
+#: The appendix's place in the manual: its pages' paths and URLs start with it.
+OUT_URL = "standard"
 #: The editions published, each with the document it is.
 EDITIONS = {1985: "ANSI X3.23-1985", 2002: "ISO/IEC 1989:2002", 2014: "ISO/IEC 1989:2014", 2023: "ISO/IEC 1989:2023"}
 #: A page larger than this many characters is split into its subclauses.
 LIMIT = 256 * 1024
-#: The amendments the 1985 transcription prints after the standard: their heading and their page.
-AMENDMENTS_85 = (("# AMENDMENT 1:", "amendment-1", "Amendment 1 (ANSI X3.23a-1989): Intrinsic Function module"),
-                 ("# AMENDMENT 2:", "amendment-2", "Amendment 2 (ANSI X3.23b-1993): Correction amendment"))
+#: What the 1985 transcription prints after the standard, each on a page of its own: its heading, its page, its title.
+#: The two amendments, then the transcription's Errata, which is no part of the standard or its amendments.
+TAIL_85 = (("# AMENDMENT 1:", "amendment-1", "Amendment 1 (ANSI X3.23a-1989): Intrinsic Function module"),
+           ("# AMENDMENT 2:", "amendment-2", "Amendment 2 (ANSI X3.23b-1993): Correction amendment"),
+           ("# Errata — ", "errata", "Errata: the corrections applied to this transcription"))
+#: A page whose table of contents (its level-2 and level-3 headings, Starlight's default) would list more entries than
+#: this lists its level-2 headings only.
+TOC_LIMIT = 200
 PAGE_HEADING = re.compile(r"^## Page (\d+)\s*$")
 _MARKUP = re.compile(r"<[^>]+>|[║*]")
+#: An HTML id the transcription writes (`<a id="section-6-2-3-1"></a>`).
+_ID = re.compile(r'\bid="([^"]+)"')
+#: A same-document link of the transcription: `](#id)`.
+_SAME_DOC_LINK = re.compile(r"\]\(#([^)\s]+)\)")
 
 
 def anchor(locator: str, designator: str | None = None) -> str:
@@ -102,11 +118,13 @@ class Page:
 
 @dataclasses.dataclass
 class Plan:
-    """An edition's pages and where each anchor lies: `anchors[(token, id)]` is (page slug, line)."""
+    """An edition's pages and where each anchor lies: `anchors[(token, id)]` is (page slug, line); `ids[id]` is the page
+    that carries `id`, for every id of the published pages: the anchors, the page markers and the transcription's own."""
     edition: int
     lines: list[str]
     pages: list[Page]
     anchors: dict[tuple[int, str], tuple[str, int]]
+    ids: dict[str, str]
 
     def page(self, slug: str) -> Page:
         return next(p for p in self.pages if p.slug == slug)
@@ -176,7 +194,7 @@ def plan(edition: int, repo: Path = REPO) -> Plan:
     tail = len(lines)
     if edition == 1985:
         heads = [(next(i for i, l in enumerate(lines) if l.startswith(prefix)), slug, title)
-                 for prefix, slug, title in AMENDMENTS_85]
+                 for prefix, slug, title in TAIL_85]
         tail = heads[0][0]
     ordered = sorted(top, key=lambda t: t[1])
     for k, (loc, s, _e) in enumerate(ordered):
@@ -212,7 +230,15 @@ def plan(edition: int, repo: Path = REPO) -> Plan:
         for loc, rules in book.rules.items():
             for r in rules:
                 place(token, anchor(loc, r.designator), r.lines[0] if r.lines else starts.get(loc, -1))
-    return Plan(edition, lines, pages, anchors)
+    ids: dict[str, str] = {}
+    for i, line in enumerate(lines):
+        if owner[i]:
+            m = PAGE_HEADING.match(line)
+            for aid in ([f"page-{m[1]}"] if m else []) + _ID.findall(line):
+                ids.setdefault(aid, owner[i])
+    for (_token, aid), (slug, _line) in anchors.items():
+        ids.setdefault(aid, slug)
+    return Plan(edition, lines, pages, anchors, ids)
 
 
 def target(c: citation.Citation, repo: Path = REPO) -> tuple[int, str, str] | None:
@@ -234,7 +260,7 @@ def url(c: citation.Citation | str, repo: Path = REPO) -> str | None:
     if isinstance(c, str):
         c = citation.parse(c)
     t = target(c, repo)
-    return None if t is None else f"standard/{t[0]}/{t[1]}/#{t[2]}"
+    return None if t is None else f"{OUT_URL}/{t[0]}/{t[1]}/#{t[2]}"
 
 
 def relative(from_url: str, to_url: str) -> str:
@@ -351,6 +377,30 @@ def render_lines(lines: list[str], s: int, e: int, at: dict[int, list[str]]) -> 
     return out
 
 
+def relink(line: str, page: Page, ids: dict[str, str]) -> str:
+    """`line` with each same-document link `](#id)` pointed at the page that carries `id` (`Plan.ids`), relative to
+    `page`: the transcription is one document, and its links are its own until it is split into pages. A link whose id
+    is on `page`, or on no page, is left as written (the link check reports the second)."""
+    def to(m: re.Match) -> str:
+        owner = ids.get(m[1])
+        if owner is None or owner == page.slug:
+            return m[0]
+        up = "" if page.kind == "index" else "../"
+        return f"]({up}{'' if owner == 'index' else owner + '/'}#{m[1]})"
+    return _SAME_DOC_LINK.sub(to, line) if "](#" in line else line
+
+
+def toc_entries(body: list[str]) -> int:
+    """The headings Starlight's default table of contents lists (levels 2 and 3), outside fenced code."""
+    n, fenced = 0, False
+    for line in body:
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced and re.match(r"^#{2,3}\s", line):
+            n += 1
+    return n
+
+
 def page_text(p: Plan, page: Page, order: int) -> str:
     """The Markdown of one page of the appendix."""
     at: dict[int, list[str]] = {}
@@ -360,12 +410,13 @@ def page_text(p: Plan, page: Page, order: int) -> str:
     doc = EDITIONS[p.edition]
     description = (f"The transcription of {doc}, published as an appendix of the WiseOwl COBOL manual."
                    if page.kind == "index" else f"{page.title}: the transcription of {doc}.")
-    head = ref_pages.frontmatter(page.title, description, order)
     note = (f"<!-- GENERATED by scripts/docs/ref_standard.py from {_source_name(p.edition)}: never edit this page; "
             "repair the transcription. -->\n\n")
     body: list[str] = []
     for s, e in page.ranges:
-        body += render_lines(p.lines, s, e, at)
+        body += [relink(line, page, p.ids) for line in render_lines(p.lines, s, e, at)]
+    toc = [("tableOfContents", "{ minHeadingLevel: 2, maxHeadingLevel: 2 }")] if toc_entries(body) > TOC_LIMIT else []
+    head = ref_pages.frontmatter(page.title, description, order, toc)
     if page.kind == "index":
         body += ["", "## Contents", ""]
         body += [f"- [{q.title}]({q.slug}/)" for q in p.pages if q.kind != "index" and q.parent is None]
@@ -379,19 +430,24 @@ def _source_name(edition: int) -> str:
     return {1985: "specs/ANSI_COBOL_1985.md"}.get(edition, f"specs/ISO_COBOL_{edition}.md")
 
 
-def write(edition: int, root: Path = REPO) -> int:
+def rendered(edition: int, root: Path = REPO) -> dict[str, str]:
+    """THE PAGES of `edition`'s appendix, what `write` writes, in memory: each page's Markdown by its path under
+    docs/manual/ (`standard/1985/errata.md`)."""
     p = plan(edition, root)
+    return {f"{OUT_URL}/{edition}/{page.slug}.md": page_text(p, page, order) for order, page in enumerate(p.pages)}
+
+
+def write(edition: int, root: Path = REPO) -> int:
     target_dir = root / OUT / str(edition)
+    pages = rendered(edition, root)
     wrote = 0
-    keep = set()
-    for order, page in enumerate(p.pages):
-        path = target_dir / f"{page.slug}.md"
-        keep.add(path.name)
-        wrote += ref_pages.write_if_changed(path, page_text(p, page, order))
+    for rel, text in pages.items():
+        wrote += ref_pages.write_if_changed(target_dir / Path(rel).name, text)
+    keep = {Path(rel).name for rel in pages}
     for old in target_dir.glob("*.md"):
         if old.name not in keep:
             old.unlink()
-    print(f"standard {edition}: {len(p.pages)} pages ({wrote} written), {len(p.anchors)} anchors")
+    print(f"standard {edition}: {len(pages)} pages ({wrote} written), {len(plan(edition, root).anchors)} anchors")
     return 0
 
 
@@ -428,6 +484,24 @@ def self_test() -> list[str]:
     arm("an amendment's rule is on the amendment page", (url("§1989:A.2.5.3 AR1") or "").startswith("standard/1985/amendment-1/"), True)
     covered = sorted(i for page in p.pages for s, e in page.ranges for i in range(s, e))
     arm("the 1985 pages partition the transcription", covered == list(range(len(p.lines))), True)
+    arm("the Errata is a page of its own, after the amendments", [q.slug for q in p.pages][-3:],
+        ["amendment-1", "amendment-2", "errata"])
+    arm("an Errata entry's anchor is on the Errata page", p.ids.get("errata-c1"), "errata")
+    pages = rendered(1985)
+    arm("Amendment 2's page does not carry the Errata", "# Errata" in pages["standard/1985/amendment-2.md"], False)
+    arm("a page with more headings than TOC_LIMIT lists its level-2 headings only",
+        "maxHeadingLevel: 2" in pages["standard/1985/errata.md"].split("---")[1], True)
+    page, index = Page("clause-7", "", [], "unit"), Page("index", "", [], "index")
+    ids = {"section-6-2-3-1": "clause-6", "addendum": "annex-g", "front": "index", "here": "clause-7"}
+    arm("a same-document link goes to the page that carries its target",
+        relink("see [6.2.3.1](#section-6-2-3-1).", page, ids), "see [6.2.3.1](../clause-6/#section-6-2-3-1).")
+    arm("a link from the index page climbs no level", relink("[A](#addendum)", index, ids), "[A](annex-g/#addendum)")
+    arm("a link to the index page names no page", relink("[F](#front)", page, ids), "[F](../#front)")
+    arm("a link to the page itself is kept", relink("[H](#here)", page, ids), "[H](#here)")
+    arm("a link to no id is kept, for the link check to report", relink("[N](#nothing)", page, ids), "[N](#nothing)")
+    clause7 = rendered(2023)["standard/2023/clause-7.md"]
+    arm("the 2023 transcription's cross-reference from clause 7 reaches clause 6's page",
+        "](../clause-6/#section-6-2-3-1)" in clause7 and "](#section-6-2-3-1)" not in clause7, True)
     return failures
 
 

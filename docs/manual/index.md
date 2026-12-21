@@ -20,6 +20,8 @@ answered.
 | install the compiler | [Install](install/) |
 | compile and run a first program | [Getting started](getting-started/) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
+| look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
+| understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
 | call a COBOL program from C#, F# or Visual Basic | [.NET interoperability](dotnet-interop/) |
 | call a program or function compiled in another compilation | [Separately compiled units](separately-compiled-units/) |
@@ -32,19 +34,23 @@ answered.
 |---|---|---|
 | 4.2.3 | Interaction with non-COBOL runtime modules | [.NET interoperability](dotnet-interop/) |
 | 4.2.4 | Interaction between COBOL implementations | [Migrating](migrating/#interaction-between-cobol-implementations-clause-424) |
-| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register) |
+| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/1985/) entry's *WiseOwl COBOL specifics* |
 | 4.2.6 | Processor-dependent language elements | the conformance statement, sections 2 and 4 |
 | 4.2.10 | Nonstandard extensions | the conformance statement, section 3.2; [Editions](user-guide/editions/) for `--flag-extensions` |
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Editions](user-guide/editions/) |
 
-The conformance statement is `docs/CONFORMANCE.md`: every WiseOwl COBOL package carries it at that path, rendered when
-the package is built from its sources in the source repository's `docs/conformance/` (one file per entry). The release
-pipeline will publish it, with the generated reference chapters (command line, diagnostics, edition matrix), as part of
-this manual.
+The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
+with it. It is not yet a chapter of this manual; it will be published here, and in every WiseOwl COBOL package, with
+the generated command-line reference and edition matrix. Until then, each entry of the
+[COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
+specifics*, and each page of the [diagnostics reference](reference/diagnostics/) names the rule its diagnostic
+enforces.
 
 ## How this manual is built
 
-Every page here is written by hand and versioned with the compiler: the manual you read for a release is the one that
-was in the source tree when that release was built. A statement about behavior cites the clause of ISO/IEC 1989:2023
+The manual is versioned with the compiler: the manual you read for a release is the one that was in the source tree
+when that release was built. The guides are written by hand. The language and diagnostics references are generated
+from the standard and the compiler's own diagnostics, with hand-written explanations and examples, and the appendices
+reproduce the four editions of the standard. A statement about behavior cites the clause of ISO/IEC 1989:2023
 that defines it, or the determination in the conformance statement where the standard leaves the choice to the
 implementor.

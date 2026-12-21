@@ -124,7 +124,7 @@ always replaces ([§1985:XIV.3.6.4 GR18](../../../../standard/1985/section-xiv/#
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-XIV.3.6.4-16** (signed derivation): [§1985:XIV.3.6.4 GR16](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr16)
 - **DRV-1985-GR-XIV.3.6.4-17** (signed derivation): [§1985:XIV.3.6.4 GR17](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr17)

@@ -26,7 +26,7 @@ An AS phrase's literal has leading or trailing spaces. ISO [§2023:8.3.2.2](../.
 <!-- hand:cause -->
 The AS phrase of a PROGRAM-ID, FUNCTION-ID, CLASS-ID or other definition gives the externalized name in a literal,
 and the literal starts or ends with spaces. [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) leaves the
-formation of externalized names to the implementor. WiseOwl COBOL removes the leading and trailing spaces (docs/CONFORMANCE.md
+formation of externalized names to the implementor. WiseOwl COBOL removes the leading and trailing spaces (the conformance statement,
 DOC-A.1-68), so `AS " SHOWNAME "` makes the program known as `SHOWNAME`. The program compiles, and the warning tells you
 that the name differs from the literal as written. A CALL, CANCEL or INVOKE that names the entity has its spaces
 removed the same way, so it still finds it.
