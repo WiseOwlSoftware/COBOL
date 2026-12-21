@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.2-3",
+ "rule-digest": "63aa6a72049c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-3",
+ "notes": "§2002:8.8.2 SR3. The citing case exercises arithmetic and condition parentheses only. booleanFactor's LPAREN booleanExpression RPAREN pairs each parenthesis; the unclosed one is refused at line 9 (COBOL5506, expected ')') at --std 2002; the control runs (DONE). The violation is closed by a period on the same line so the parser reports it at that line."
+}
