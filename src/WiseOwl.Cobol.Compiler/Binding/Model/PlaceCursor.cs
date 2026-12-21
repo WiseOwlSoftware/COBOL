@@ -48,17 +48,24 @@ internal closed record PlaceCursor(DataItem Item)
     /// subscript … for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted
     /// reference to the subject of the entry would be specified" — the order the access path lays its table segments down in). The switch asks the
     /// UNDECORATED place: a reference modifier, an ODO extent or a group-image view decorates WHERE the members are read, never where they
-    /// live. Null for a storage form with no structural path (the Tier-B window cursor), which the caller decides on. INITIALIZE keys a Format-2 VALUE
+    /// live. A Tier-B window answers the occurrence numbers it carries (<see cref="RedefViewPlace.Occurrences"/>); null for a window that does not
+    /// know them and a storage form with no structural path, which the caller decides on. INITIALIZE keys a Format-2 VALUE
     /// plan by these and VALIDATE addresses a REDEFINES view by them (<c>PlaceBuilder.PlaceForItem</c>).</summary>
     public static IReadOnlyList<Position>? OccurrencePositions(Place place)
     {
+        if (place.Undecorated is RedefViewPlace rv) return rv.Occurrences;
         AccessPath? path = place.Undecorated switch
         {
             MemberPlace mp => mp.Path,
             DynTablePlace dp => dp.Path,
             _ => null,
         };
-        if (path is null) return null;
+        return path is null ? null : PathOccurrences(path);
+    }
+
+    /// <summary>The occurrence numbers the table segments of <paramref name="path"/> select, outermost first.</summary>
+    internal static List<Position> PathOccurrences(AccessPath path)
+    {
         var positions = new List<Position>();
         foreach (var segment in path.Segments)
             switch (segment)
@@ -96,7 +103,8 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
     {
         if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
             return new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
-                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null));
+                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null)
+                    { Occurrences = PathOccurrences(Path) });
         if (!child.IsPlainMember) return null;
         return new MemberCursor(Path.Add(new MemberSegment(child)), child);
     }
@@ -152,7 +160,8 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     public static ViewCursor Over(RedefViewPlace rv)
     {
         var item = rv.ViewItem;
-        var scope = new WindowScope(rv.Cell, rv.Backing, OrdinalBase: null, Entry: null, ScopeTable: item.IsDynamicTable ? item : null);
+        var scope = new WindowScope(rv.Cell, rv.Backing, OrdinalBase: null, Entry: null, ScopeTable: item.IsDynamicTable ? item : null)
+            { Occurrences = rv.Occurrences };
         if (rv.DynOrdinal is { } o) scope = scope with { Entry = new OrdinalEntry(o, scope.StaticOrdinalOf(item)) };
         return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope);
     }
@@ -188,7 +197,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     public static ViewCursor? AtCellTable(DataItem table) =>
         PlaceBuilder.BuildCellPath(table.Class) is { } cell
             ? new ViewCursor(new PositionConstant(0), 0, table,
-                new WindowScope(cell, cell, PlaceBuilder.CellOrdinalBase(table.Class!), Entry: null, ScopeTable: null))
+                new WindowScope(cell, cell, PlaceBuilder.CellOrdinalBase(table.Class!), Entry: null, ScopeTable: null) { Occurrences = null })
             : null;
 
     /// <summary>The cursor at an occurrence of the cell-backed dynamic-capacity table <paramref name="table"/> whose
@@ -200,7 +209,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     {
         var cell = new AccessPath([LocalRootSegment.ForCell(cellLocal)]);
         return new ViewCursor(new PositionConstant(0), 0, table,
-            new WindowScope(cell, cell.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: table));
+            new WindowScope(cell, cell.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: table) { Occurrences = null });
     }
 
     /// <inheritdoc/>

@@ -804,6 +804,8 @@ internal sealed class BinderDriver
         // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
+        // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).
+        InheritStep.BridgeScreenTemps(unit, session.Binders);
         unit.Bound = binder.Bind(session.Sources.Of(unit));
         // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
         // shares with the synthetic unit context its binder is built over (Reparent adopts the children).

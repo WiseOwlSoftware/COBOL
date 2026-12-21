@@ -376,6 +376,14 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// bit runs in both shapes, so a group holding one is compared by the same walk.</summary>
     private EmitExpr VariableLengthGroupRelational(BoundRelational r)
     {
+        // The test of a variable-length group's containing all spaces that a VALIDATE statement asks (§2023:13.18.17.4 GR1 b, c; GR4), which no
+        // relation a program writes is (§2023:8.5.1.12.1 refuses one): the group compared with the empty carrier of its own shape, every part
+        // of which compares as spaces (VarGroupComparison.Compare), in the native sequence, since a space is a character and not a weight.
+        if (r is { Left: BoundFieldOperand { Place: var only }, Right: BoundFigurative { Kind: 'S' }, Op: RelationalOperator.Equal })
+            return VarGroupOperand(only, "a variable-length group tested for spaces", "a fixed-length group tested for spaces") is var (gc, gs)
+                ? K.Against0(r.Op, K.VarGroupCompare(gc, ctx.Atoms.RefNode(K.B, gs), K.B.Load(K.B.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
+                    ctx.Atoms.RefNode(K.B, gs), null))
+                : K.Loud(new PrimitiveType(Primitive.Boolean), TierCIsland.Reason(only.Item, "the §2023:13.18.17.4 GR1 spaces test of"));
         if (r.Left is not BoundFieldOperand { Place: var lp } || r.Right is not BoundFieldOperand { Place: var rp })
             return K.Loud(new PrimitiveType(Primitive.Boolean), "a variable-length group compared with an operand that is not a group");
         var left = VarGroupOperand(lp, "a compared variable-length group",
