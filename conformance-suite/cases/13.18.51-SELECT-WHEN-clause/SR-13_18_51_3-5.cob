@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.51.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.51.3 SR5 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -32,6 +31,7 @@
            05 B-NUM    PIC 9(5).
        WORKING-STORAGE SECTION.
        01  WS-EOF      PIC X VALUE "N".
+       01  B-NUM-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT TFILE
@@ -51,7 +51,8 @@
                        IF TYPE-A
                            DISPLAY "A " A-DATA
                        ELSE
-                           DISPLAY "B " B-NUM
+                           MOVE B-NUM TO B-NUM-E
+                           DISPLAY "B " B-NUM-E
                        END-IF
                END-READ
            END-PERFORM

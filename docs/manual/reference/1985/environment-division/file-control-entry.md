@@ -20,32 +20,31 @@ in the Data Division. The clauses an entry may contain depend on the file's orga
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (pages VII-7, VIII-8, IX-8, XI-2 and XIII-3). The parts between double bars (║) are
-boxed in the printed standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The printed Indexed I-O
+Checked against the printed pages (pages VII-7, VIII-8, IX-8, XI-2 and XIII-3). The highlighted parts are boxed in the printed standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The printed Indexed I-O
 format shows a stray mark after file-name-1, and the printed Report Writer format a second period after its last
 clause; neither is part of the format, and they are left out here.
 
 ### Sequential I-O module ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2))
 
 <pre>
-<u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
+<u>SELECT</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>OPTIONAL</u> ] <span class="l2b">║</span></span> file-name-1
 
               ╭ implementor-name-1 ╮
     <u>ASSIGN</u> TO ┤                    ├ …
               ╰ literal-1          ╯
 
     ╔ ┌                   ┌ AREA  ┐ ┐ ╗
-    ║ │ <u>RESERVE</u> integer-1 │       │ │ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>RESERVE</u> integer-1 │       │ │ <span class="l2b">║</span></span>
     ╚ └                   └ AREAS ┘ ┘ ╝
 
     [ [ <u>ORGANIZATION</u> IS ] <u>SEQUENTIAL</u> ]
 
     ╔ ┌                      ╭ data-name-1        ╮ ┐ ╗
-    ║ │ <u>PADDING</u> CHARACTER IS ┤                    ├ │ ║
-    ║ └                      ╰ literal-2          ╯ ┘ ║
-    ║                                                 ║
-    ║ ┌                      ╭ <u>STANDARD-1</u>         ╮ ┐ ║
-    ║ │ <u>RECORD</u> <u>DELIMITER</u> IS  ┤                    ├ │ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>PADDING</u> CHARACTER IS ┤                    ├ │ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> └                      ╰ literal-2          ╯ ┘ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                 <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌                      ╭ <u>STANDARD-1</u>         ╮ ┐ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>RECORD</u> <u>DELIMITER</u> IS  ┤                    ├ │ <span class="l2b">║</span></span>
     ╚ └                      ╰ implementor-name-2 ╯ ┘ ╝
 
     [ <u>ACCESS</u> MODE IS <u>SEQUENTIAL</u> ]
@@ -56,14 +55,14 @@ clause; neither is part of the format, and they are left out here.
 ### Relative I-O module ([§1985:VIII.2.3.2](../../../../standard/1985/section-viii/#viii-2-3-2))
 
 <pre>
-<u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
+<u>SELECT</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>OPTIONAL</u> ] <span class="l2b">║</span></span> file-name-1
 
               ╭ implementor-name-1 ╮
     <u>ASSIGN</u> TO ┤                    ├ …
               ╰ literal-1          ╯
 
     ╔ ┌                   ┌ AREA  ┐ ┐ ╗
-    ║ │ <u>RESERVE</u> integer-1 │       │ │ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>RESERVE</u> integer-1 │       │ │ <span class="l2b">║</span></span>
     ╚ └                   └ AREAS ┘ ┘ ╝
 
     [ <u>ORGANIZATION</u> IS ] <u>RELATIVE</u>
@@ -72,7 +71,7 @@ clause; neither is part of the format, and they are left out here.
     │                │                                             │ │
     │ <u>ACCESS</u> MODE IS ┤ ╭ <u>RANDOM</u>      ╮                               ├ │
     │                │ ┤             ├ <u>RELATIVE</u> KEY IS data-name-1   │ │
-    └                ╰ ╰ ║<u>DYNAMIC</u>║ ╯                               ╯ ┘
+    └                ╰ ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>DYNAMIC</u><span class="l2b">║</span></span> ╯                               ╯ ┘
 
     [ FILE <u>STATUS</u> IS data-name-2 ] .
 </pre>
@@ -80,25 +79,25 @@ clause; neither is part of the format, and they are left out here.
 ### Indexed I-O module ([§1985:IX.2.3.2](../../../../standard/1985/section-ix/#ix-2-3-2))
 
 <pre>
-<u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
+<u>SELECT</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>OPTIONAL</u> ] <span class="l2b">║</span></span> file-name-1
 
               ╭ implementor-name-1 ╮
     <u>ASSIGN</u> TO ┤                    ├ …
               ╰ literal-1          ╯
 
     ╔ ┌                   ┌ AREA  ┐ ┐ ╗
-    ║ │ <u>RESERVE</u> integer-1 │       │ │ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>RESERVE</u> integer-1 │       │ │ <span class="l2b">║</span></span>
     ╚ └                   └ AREAS ┘ ┘ ╝
 
     [ <u>ORGANIZATION</u> IS ] <u>INDEXED</u>
 
     ┌                ╭ <u>SEQUENTIAL</u> ╮ ┐
     │ <u>ACCESS</u> MODE IS ┤ <u>RANDOM</u>     ├ │
-    └                ╰ ║<u>DYNAMIC</u>║  ╯ ┘
+    └                ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>DYNAMIC</u><span class="l2b">║</span></span>  ╯ ┘
 
     <u>RECORD</u> KEY IS data-name-1
 
-    ║ [ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-2 [ WITH <u>DUPLICATES</u> ] ] … ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-2 [ WITH <u>DUPLICATES</u> ] ] … <span class="l2b">║</span></span>
 
     [ FILE <u>STATUS</u> IS data-name-3 ] .
 </pre>

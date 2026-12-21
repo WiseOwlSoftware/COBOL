@@ -3,7 +3,6 @@
       *> rules: [GR-11.4.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.4.4 GR1 (FACTORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -64,10 +63,12 @@
        WORKING-STORAGE SECTION.
        01 REF USAGE OBJECT REFERENCE I1.
        01 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE C1 "GETSELF" RETURNING REF
            INVOKE REF "GETVAL" RETURNING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY "FACTORY IMPLEMENTS I1"
            STOP RUN.
        END PROGRAM MAINPROG.

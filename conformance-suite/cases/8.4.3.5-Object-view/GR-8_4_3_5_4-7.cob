@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.5.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.5.4 GR7 (Object-view). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -42,6 +41,7 @@
        WORKING-STORAGE SECTION.
        01 R USAGE OBJECT REFERENCE BASE.
        01 N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        >>TURN EC-OO-CONFORMANCE CHECKING ON
            INVOKE CNT "New" RETURNING R
@@ -51,6 +51,7 @@
            ELSE
                DISPLAY "EXCEPTION"
            END-IF
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            GOBACK.
        END PROGRAM MAINP.

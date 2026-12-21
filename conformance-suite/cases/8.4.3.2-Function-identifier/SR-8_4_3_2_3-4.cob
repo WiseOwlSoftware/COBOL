@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.2.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.3 SR4 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -31,9 +30,11 @@
        01 FP USAGE FUNCTION-POINTER TO DOUBLEIT.
        01 V PIC 9(4) VALUE 21.
        01 RES PIC 9(4) VALUE 0.
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            SET FP TO ADDRESS OF FUNCTION DOUBLEIT
            MOVE FP (V) TO RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.
        END PROGRAM MAINP.

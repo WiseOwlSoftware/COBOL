@@ -8,7 +8,7 @@
 *> literal-4 shall be a reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)): the existing
 *> word is a keyword, matched on the basic letters alone (8.1.3.2 3) a); the Annex C fold of 4) governs user-defined words
 *> only, owner decision 2026-10-31). DİSPLAY, written with U+0130, is no reserved word, so UNDEFINE names no word to
-*> undefine. It fails when the literal is read by the fold, which makes it DISPLAY and accepts the directive.
+*> undefine: the literal is compared on basic letters, and no extended letter folds to a basic one.
        >>COBOL-WORDS UNDEFINE "DİSPLAY"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240W.

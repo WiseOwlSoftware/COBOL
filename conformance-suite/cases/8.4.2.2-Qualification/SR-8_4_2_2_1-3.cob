@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.1-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.2.2.1 SR3 (Qualification). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        FD  RPT REPORT IS R.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9(3).
+       01  WS-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R.
        01  DL1 TYPE DETAIL LINE PLUS 1.
@@ -35,7 +35,8 @@
            GENERATE DL1
            GENERATE DL2
            MOVE LINE-COUNTER OF R TO WS-LC
-           DISPLAY "LINE " WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LINE " WS-LC-E
            TERMINATE R
            CLOSE RPT
            DISPLAY "DONE"

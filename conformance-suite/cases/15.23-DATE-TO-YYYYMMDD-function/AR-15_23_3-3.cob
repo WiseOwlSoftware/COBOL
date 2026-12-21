@@ -3,7 +3,6 @@
       *> rules: [AR-15.23.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.23.3 AR3 (DATE-TO-YYYYMMDD function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -19,6 +18,9 @@
        01 WS-D50 PIC 999 VALUE 0.
        01 WS-D49 PIC 999 VALUE 0.
        01 WS-D51 PIC 999 VALUE 0.
+       01  WS-D50-E PIC ZZ9.
+       01  WS-D49-E PIC ZZ9.
+       01  WS-D51-E PIC ZZ9.
        PROCEDURE DIVISION.
            PERFORM VARYING WS-I FROM 0 BY 1 UNTIL WS-I > 99
              COMPUTE WS-ARG = WS-I * 10000 + 1231
@@ -35,7 +37,10 @@
                 ADD 1 TO WS-D51
              END-IF
            END-PERFORM
-           DISPLAY "D50 " WS-D50
-           DISPLAY "D49 " WS-D49
-           DISPLAY "D51 " WS-D51
+           MOVE WS-D50 TO WS-D50-E
+           DISPLAY "D50 " WS-D50-E
+           MOVE WS-D49 TO WS-D49-E
+           DISPLAY "D49 " WS-D49-E
+           MOVE WS-D51 TO WS-D51-E
+           DISPLAY "D51 " WS-D51-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.20.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.20.4 GR10 (INITIALIZE statement). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -21,6 +20,9 @@
              10 T-N PIC 99.
        01 WS-CAP PIC 99.
        01 IX PIC 99.
+       01  WS-CAP-E PIC Z9.
+       01  IX-E PIC Z9.
+       01  T-N-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "NAME" TO G-NAME
@@ -31,12 +33,16 @@
            MOVE "CCC" TO T-A (3)
            MOVE 33 TO T-N (3)
            MOVE TBL-CAP TO WS-CAP
-           DISPLAY "BEFORE CAP=" WS-CAP
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "BEFORE CAP=" WS-CAP-E
            INITIALIZE GRP
            MOVE TBL-CAP TO WS-CAP
-           DISPLAY "AFTER CAP=" WS-CAP
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "AFTER CAP=" WS-CAP-E
            DISPLAY "NAME=[" G-NAME "]"
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > WS-CAP
-              DISPLAY "E" IX "=[" T-A (IX) "]" T-N (IX)
+              MOVE IX TO IX-E
+              MOVE T-N (IX) TO T-N-E1
+              DISPLAY "E" IX-E "=[" T-A (IX) "]" T-N-E1
            END-PERFORM
            STOP RUN.

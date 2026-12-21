@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.11.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.11.4 GR2 (Data-address-identifier). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -22,6 +21,7 @@
        01  REC TYPE T-REC.
        01  PTR TYPE P-T.
        01  BREC TYPE T-REC BASED.
+       01  T-N-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABC" TO T-A OF REC
@@ -29,7 +29,8 @@
            SET PTR TO ADDRESS OF REC
            SET ADDRESS OF BREC TO PTR
            DISPLAY T-A OF BREC
-           DISPLAY T-N OF BREC
+           MOVE T-N OF BREC TO T-N-E1
+           DISPLAY T-N-E1
            IF PTR = ADDRESS OF REC
                DISPLAY "EQUAL"
            ELSE

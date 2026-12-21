@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.3.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.3.3 SR1 (ALLOCATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,13 +18,15 @@
        01 B-REC BASED.
           05 B-NAME PIC X(5).
           05 B-NUM PIC 9(3).
+       01  B-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE B-REC INITIALIZED RETURNING WS-PTR
            IF WS-PTR = NULL
               DISPLAY "NULL"
            ELSE
               DISPLAY "ALLOCATED"
-              DISPLAY "[" B-NAME "]" B-NUM
+              MOVE B-NUM TO B-NUM-E
+              DISPLAY "[" B-NAME "]" B-NUM-E
               MOVE "HELLO" TO B-NAME
               MOVE 42 TO B-NUM
               DISPLAY B-REC

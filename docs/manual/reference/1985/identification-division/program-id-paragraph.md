@@ -37,7 +37,7 @@ IS and PROGRAM are optional words.
 
 <pre>
 ╔                          ┌    ╭ │ <u>COMMON</u>  │ ╮         ┐   ╗
-║ <u>PROGRAM-ID</u>. program-name │ IS ┤ │         │ ├ PROGRAM │ . ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>PROGRAM-ID</u>. program-name │ IS ┤ │         │ ├ PROGRAM │ . <span class="l2b">║</span></span>
 ╚                          └    ╰ │ <u>INITIAL</u> │ ╯         ┘   ╝
 </pre>
 <!-- /hand:syntax -->

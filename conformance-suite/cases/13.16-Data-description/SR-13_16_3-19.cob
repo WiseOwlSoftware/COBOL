@@ -3,7 +3,6 @@
       *> rules: [SR-13.16.3-19]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.16.3 SR19 (Data description entry). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -17,8 +16,10 @@
        WORKING-STORAGE SECTION.
        01 WS-AMT   PIC 9(3).99 LOCALE SIZE IS 12.
        01 WS-LEAD  PIC S9(3) SIGN IS LEADING SEPARATE.
+       01  WS-LEAD-E PIC +999.
        PROCEDURE DIVISION.
            MOVE -12 TO WS-LEAD
-           DISPLAY WS-LEAD
+           MOVE WS-LEAD TO WS-LEAD-E
+           DISPLAY WS-LEAD-E
            DISPLAY "OK"
            STOP RUN.

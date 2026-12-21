@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.60.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR2 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,14 +19,20 @@
        01 R1 PIC 9(4).
        01 R2 PIC 9(4).
        01 R3 PIC 9(4).
+       01  R1-E PIC ZZZ9.
+       01  R2-E PIC ZZZ9.
+       01  R3-E PIC ZZZ9.
        PROCEDURE DIVISION.
            ADD 1 TO A-DISP A-BIN A-PACK
            MOVE A-DISP TO R1
            MOVE A-BIN TO R2
            MOVE A-PACK TO R3
-           DISPLAY R1
-           DISPLAY R2
-           DISPLAY R3
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
            IF A-DISP = A-BIN AND A-BIN = A-PACK
                DISPLAY "EQUAL"
            ELSE

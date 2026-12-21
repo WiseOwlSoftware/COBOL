@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.1.13.4 GR2 (I-O status). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -35,6 +34,7 @@
        01 WS-ST2 PIC XX.
        01 WS-KEY PIC 9.
        01 WS-N PIC 99.
+       01  WS-KEY-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT OUT-F
            PERFORM VARYING WS-N FROM 1 BY 1 UNTIL WS-N > 10
@@ -49,7 +49,8 @@
                    AT END CONTINUE
                END-READ
            END-PERFORM
-           DISPLAY WS-ST2 " " WS-KEY " " IN-REC
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-ST2 " " WS-KEY-E " " IN-REC
            READ IN-F
                AT END CONTINUE
            END-READ

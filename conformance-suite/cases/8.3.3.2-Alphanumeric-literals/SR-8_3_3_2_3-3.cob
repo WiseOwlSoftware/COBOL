@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.2.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.3.2.3 SR3 (Alphanumeric literals). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -16,11 +15,13 @@
        WORKING-STORAGE SECTION.
        01 X PIC X(3) VALUE "A""B".
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY "A""B"
            DISPLAY 'IT''S'
            DISPLAY "[" X "]"
            MOVE FUNCTION LENGTH("A""B") TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY 'SAY "HI"'
            STOP RUN.

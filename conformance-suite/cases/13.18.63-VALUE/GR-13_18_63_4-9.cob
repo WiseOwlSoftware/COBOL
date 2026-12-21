@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.4 GR9 (VALUE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,8 +19,10 @@
            05 G OCCURS 2 TIMES.
               10 N PIC 9(2) VALUE 42.
               10 C PIC X VALUE "Z".
+       01  N-E1 PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY T1
            DISPLAY T2
-           DISPLAY E1(3) N(2) C(1)
+           MOVE N (2) TO N-E1
+           DISPLAY E1(3) N-E1 C(1)
            STOP RUN.

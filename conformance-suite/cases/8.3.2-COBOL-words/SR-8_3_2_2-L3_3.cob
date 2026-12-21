@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-L3.3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.2.2 SRL3.3 (COBOL words). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -15,9 +14,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-VAL PIC 9(2) VALUE 5.
+       01  WS-VAL-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "SUBPROG" USING WS-VAL
-           DISPLAY "VAL=" WS-VAL
+           MOVE WS-VAL TO WS-VAL-E
+           DISPLAY "VAL=" WS-VAL-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.

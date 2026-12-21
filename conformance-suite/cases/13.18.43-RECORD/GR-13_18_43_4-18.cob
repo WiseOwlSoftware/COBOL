@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-18]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR18 (RECORD clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -25,11 +24,14 @@
        01 R-LONG PIC X(20).
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(R-SHORT) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION LENGTH(R-LONG) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            OPEN OUTPUT F
            MOVE "SHORTREC10" TO R-SHORT
            WRITE R-SHORT

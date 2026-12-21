@@ -22,6 +22,8 @@
        01  A2 TYPE AMOUNT-T.
        01  R1 TYPE GROUP-T.
        01  R2 TYPE GROUP-T.
+       01  G-B-E1 PIC Z9.
+       01  G-B-E2 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 42 TO A1
            MOVE 1000 TO A2
@@ -30,7 +32,9 @@
            DISPLAY A2
            MOVE "ABC" TO G-A OF R1
            MOVE 7 TO G-B OF R1
-           DISPLAY G-A OF R1 G-B OF R1
+           MOVE G-B OF R1 TO G-B-E1
+           DISPLAY G-A OF R1 G-B-E1
            MOVE R1 TO R2
-           DISPLAY G-A OF R2 G-B OF R2
+           MOVE G-B OF R2 TO G-B-E2
+           DISPLAY G-A OF R2 G-B-E2
            STOP RUN.

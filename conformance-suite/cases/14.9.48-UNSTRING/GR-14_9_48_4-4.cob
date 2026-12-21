@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR4 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,12 +18,16 @@
        01 WS-B   PIC X(5).
        01 WS-CA  PIC 99 VALUE 0.
        01 WS-CB  PIC 99 VALUE 0.
+       01  WS-CA-E PIC Z9.
+       01  WS-CB-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-A COUNT IN WS-CA
                     WS-B COUNT IN WS-CB
            END-UNSTRING
            DISPLAY WS-A
-           DISPLAY WS-CA
-           DISPLAY WS-CB
+           MOVE WS-CA TO WS-CA-E
+           DISPLAY WS-CA-E
+           MOVE WS-CB TO WS-CB-E
+           DISPLAY WS-CB-E
            STOP RUN.

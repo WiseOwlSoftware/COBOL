@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.6.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.6.4 GR4 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -33,6 +32,7 @@
        01  WS-STAT PIC XX.
        01  WS-CNT  PIC 9 VALUE 0.
        01  WS-EOF  PIC X VALUE "N".
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT IFILE
            MOVE "K001" TO R-KEY
@@ -74,6 +74,7 @@
                        END-IF
                END-READ
            END-PERFORM
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            CLOSE IFILE
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [FMT-13.6.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.6.2 (Local-storage section). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -13,6 +12,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LSDEMO.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LS-COUNT-E PIC Z9.
+       01  LS-NUM-E PIC ZZ9.
        LOCAL-STORAGE SECTION.
        77  LS-COUNT PIC 9(2) VALUE 3.
        01  LS-MAX CONSTANT AS 7.
@@ -22,8 +24,10 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD LS-MAX TO LS-COUNT
-           DISPLAY LS-COUNT
+           MOVE LS-COUNT TO LS-COUNT-E
+           DISPLAY LS-COUNT-E
            DISPLAY LS-NAME
-           DISPLAY LS-NUM
+           MOVE LS-NUM TO LS-NUM-E
+           DISPLAY LS-NUM-E
            DISPLAY LS-REC
            STOP RUN.

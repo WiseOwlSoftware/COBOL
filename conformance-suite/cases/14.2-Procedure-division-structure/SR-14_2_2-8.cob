@@ -3,7 +3,6 @@
       *> rules: [SR-14.2.2-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.2.2 SR8 (Procedure division structure). An output
       *> test: the program must translate and run at 2023 and DISPLAY

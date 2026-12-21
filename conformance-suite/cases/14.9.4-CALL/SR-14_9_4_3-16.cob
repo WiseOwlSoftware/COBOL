@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.4.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.4.3 SR16 (CALL statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -27,18 +26,23 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WX PIC 9(4) VALUE 5.
+       01  WX-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL SUBPROTO USING BY REFERENCE WX
-           DISPLAY "MAIN " WX
+           MOVE WX TO WX-E
+           DISPLAY "MAIN " WX-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LX-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LX PIC 9(4).
        PROCEDURE DIVISION USING BY REFERENCE LX.
-           DISPLAY "SUBP " LX
+           MOVE LX TO LX-E
+           DISPLAY "SUBP " LX-E
            ADD 10 TO LX
            GOBACK.
        END PROGRAM SUBP.

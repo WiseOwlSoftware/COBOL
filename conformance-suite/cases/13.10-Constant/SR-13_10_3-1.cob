@@ -22,9 +22,11 @@
        01  W-PRICE PIC 99V99 VALUE C-PRICE.
        01  E-PRICE PIC 99.99.
        01  E-N     PIC 9.
+       01  E-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE W-PRICE TO E-PRICE
            DISPLAY E-PRICE
            MOVE C-N TO E-N
-           DISPLAY E-N
+           MOVE E-N TO E-N-E
+           DISPLAY E-N-E
            STOP RUN.

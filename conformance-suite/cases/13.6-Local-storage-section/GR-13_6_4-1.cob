@@ -3,7 +3,6 @@
       *> rules: [GR-13.6.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.6.4 GR1 (Local-storage section). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,12 +21,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
+       01  LS-CNT-E PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-CNT PIC 9 VALUE 0.
        PROCEDURE DIVISION.
            ADD 1 TO WS-CNT
            ADD 1 TO LS-CNT
-           DISPLAY "WS=" WS-CNT " LS=" LS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           MOVE LS-CNT TO LS-CNT-E
+           DISPLAY "WS=" WS-CNT-E " LS=" LS-CNT-E
            GOBACK.
        END PROGRAM SUBP.
        END PROGRAM MAINP.

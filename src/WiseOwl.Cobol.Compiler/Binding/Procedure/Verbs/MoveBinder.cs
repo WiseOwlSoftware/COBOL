@@ -568,7 +568,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
                 $"{rules.Statement} {WrittenSource.Of(send)}: literal-1 shall be an alphanumeric, boolean, or national literal and "
-                + "shall not be a figurative constant (§2023:14.9.51.3 SR7 b), §2023:14.9.35.3 SR10 b))");
+                + $"shall not be a figurative constant ({ctx.Edition.Edition.Cite("§2023:14.9.51.3 SR7", "§2023:14.9.51.3 SR7", y2002: "§2002:14.8.47.2 SR7", y2014: "§2014:14.9.47.2 SR7")} b), {ctx.Edition.Edition.Cite("§2023:14.9.35.3 SR10", "§2023:14.9.35.3 SR10", y2002: "§2002:14.8.33.2 SR10", y2014: "§2014:14.9.33.2 SR9")} b))");
             return null;
         }
         // identifier-1 "shall not contain a data item described with a USAGE OBJECT REFERENCE clause" (SR8, SR12): asked before
@@ -577,8 +577,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
                 $"{rules.Statement} {WrittenSource.Of(send)}: the description of identifier-1, including its subordinate data "
-                + "items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause (§2023:14.9.51.3 SR8, "
-                + "§2023:14.9.35.3 SR12)");
+                + $"items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause ({ctx.Edition.Edition.Cite("§2023:14.9.51.3 SR8", "§2023:14.9.51.3 SR8", y2002: "§2002:14.8.47.2 SR8", y2014: "§2014:14.9.47.2 SR8")}, "
+                + $"{ctx.Edition.Edition.Cite("§2023:14.9.35.3 SR12", "§2023:14.9.35.3 SR12", y2002: "§2002:14.8.33.2 SR12", y2014: "§2014:14.9.33.2 SR11")})");
             return null;
         }
         if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)

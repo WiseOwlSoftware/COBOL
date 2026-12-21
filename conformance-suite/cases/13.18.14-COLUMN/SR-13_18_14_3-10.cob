@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.14.3-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.14.3 SR10 (COLUMN clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9(3).
+       01  WS-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 5 LINES.
@@ -35,7 +35,8 @@
            INITIATE RPT
            GENERATE DET-LINE
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "LINE " WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LINE " WS-LC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            DISPLAY "DONE"

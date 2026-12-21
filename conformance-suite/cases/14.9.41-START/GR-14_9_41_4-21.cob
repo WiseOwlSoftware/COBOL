@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-21]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.41.4 GR21 (START statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
        01  WS-FS  PIC XX.
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RELF
@@ -48,7 +48,9 @@
            END-START
            READ RELF NEXT RECORD
                AT END DISPLAY "AT END"
-               NOT AT END DISPLAY REL-REC " " WS-KEY
+               NOT AT END
+               MOVE WS-KEY TO WS-KEY-E
+               DISPLAY REL-REC " " WS-KEY-E
            END-READ
            CLOSE RELF
            OPEN OUTPUT RELF

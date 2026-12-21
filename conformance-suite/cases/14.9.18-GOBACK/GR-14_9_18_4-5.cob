@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.18.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.18.4 GR5 (GOBACK statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -34,9 +33,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(3) VALUE 21.
        01 Y PIC 9(4) VALUE 0.
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DBL(N) TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            DISPLAY "AFTER"
            STOP RUN.
        END PROGRAM MAINPGM.

@@ -12,6 +12,10 @@
       *> indirectly contained within that source element" (cite.py
       *> --check "§2023:8.4.6.2.1 p2" -> OK; §2002:8.4.5.1 p2). It was
       *> refused with COBOL1547 "the data-name is not defined".
+      *> Beside pb7498_constant_length_of_container_global, this test
+      *> covers BYTE-LENGTH OF a GLOBAL group, a qualified and
+      *> subscripted operand, and a GLOBAL item two containment levels
+      *> out.
       *> An entry of the contained program of the same name is the
       *> referenced item even when it is described after the constant:
       *> "If the name is declared in source element B, the item in

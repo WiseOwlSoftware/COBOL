@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.48.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.3 SR4 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,11 +17,13 @@
        01 N   PIC 9(4).
        01 X   PIC X(4).
        01 Y   PIC A(3).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            UNSTRING SRC DELIMITED BY ","
                INTO N X Y
            END-UNSTRING
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY "[" X "]"
            DISPLAY "[" Y "]"
            STOP RUN.

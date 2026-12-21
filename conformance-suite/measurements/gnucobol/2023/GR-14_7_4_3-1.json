@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.4.3 GR1"}

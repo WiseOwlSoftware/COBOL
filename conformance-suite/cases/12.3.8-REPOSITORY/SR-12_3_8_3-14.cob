@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.3 SR14 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -28,11 +27,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 41.
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL ADDONE USING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            CALL ADDONE USING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINPROG.
       * ACTUAL ADDONE

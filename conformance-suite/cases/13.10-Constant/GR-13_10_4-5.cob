@@ -3,7 +3,6 @@
       *> rules: [GR-13.10.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.4 GR5 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -21,11 +20,15 @@
        01  CG      CONSTANT AS BYTE-LENGTH OF G.
        01  CW      CONSTANT AS BYTE-LENGTH OF W.
        01  D       PIC 99.
+       01  D-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE CG TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE CW TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            COMPUTE D = CG + CW
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

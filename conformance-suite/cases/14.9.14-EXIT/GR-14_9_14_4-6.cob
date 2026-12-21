@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.14.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.14.4 GR6 (EXIT statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -15,12 +14,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM P1
-           DISPLAY "AFTER P1 " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "AFTER P1 " WS-N-E
            PERFORM P1 THRU P2
-           DISPLAY "AFTER THRU " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "AFTER THRU " WS-N-E
            STOP RUN.
        P1.
            ADD 1 TO WS-N
@@ -30,4 +32,5 @@
            DISPLAY "NOT REACHED".
        P2.
            ADD 1 TO WS-N
-           DISPLAY "IN P2 " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "IN P2 " WS-N-E.

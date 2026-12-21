@@ -3,7 +3,6 @@
       *> rules: [GR-13.10.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.4 GR3 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -20,13 +19,18 @@
        01 WS-T.
           05 WS-E PIC X OCCURS C1 TIMES.
        01 WS-N PIC 99.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE C1 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE C2 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            COMPUTE WS-N = C1 + C2
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION LENGTH(WS-T) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR5 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -21,6 +20,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-NUM PIC 9(4).
+       01  WS-NUM-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 60 LINES.
        01  DETL TYPE IS DETAIL LINE PLUS 1.
@@ -30,7 +30,8 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            MOVE PAGE-COUNTER TO WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            ADD 4 TO PAGE-COUNTER
            IF PAGE-COUNTER = 5
                DISPLAY "NUMERIC COMPARE OK"
@@ -38,7 +39,8 @@
                DISPLAY "NUMERIC COMPARE BAD"
            END-IF
            COMPUTE WS-NUM = PAGE-COUNTER * 2
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

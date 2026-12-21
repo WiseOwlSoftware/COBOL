@@ -343,7 +343,7 @@ public sealed class FileRegistry
     ///
     /// <para>GR12 governs the OTHER medium: <i>"If the storage medium for the file permits rewinding …"</i>,
     /// i.e. the unit-structured categories (b)/(c). No supported medium is in either — the same closure
-    /// <c>CloseByFormat</c>'s <c>UnitStructuredOnly</c> guard rests on — so reaching GR12 b) here would mean a
+    /// <c>CloseCell</c>'s <c>UnitStructuredOnly</c> guard rests on — so reaching GR12 b) here would mean a
     /// new medium had been added without implementing its suppress-the-repositioning arm, and that is LOUD
     /// rather than a silent plain open. Category (d) is unreachable from the other side: §2023:14.9.27.3 SR5 rejects
     /// the phrase on a non-sequential file at bind time (COBOL1802).</para>
@@ -1457,8 +1457,9 @@ public sealed class FileRegistry
         Owing?.Invoke(true);
     }
 
-    /// <summary>After a CLOSE, COMMIT or ROLLBACK: a registry with nothing left to end gives its run unit back to the garbage
-    /// collector, so a host's per-request ambient run units that opened and closed their files are not pinned until exit.</summary>
+    /// <summary>After a CLOSE, a COMMIT, a ROLLBACK or an OPEN that opened nothing (<c>OpenCore</c>): a registry with nothing
+    /// left to end gives its run unit back to the garbage collector, so a host's per-request ambient run units that opened
+    /// and closed their files are not pinned until exit.</summary>
     internal void SettleOwing()
     {
         if (!_owing || OwesAnEnding()) return;

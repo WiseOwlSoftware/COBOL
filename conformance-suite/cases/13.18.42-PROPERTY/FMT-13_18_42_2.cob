@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.42.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.42.2 (PROPERTY clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -36,9 +35,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE PCLS.
        01 W PIC 9(3).
+       01  W-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PCLS "NEW" RETURNING OBJ
            MOVE CNT OF OBJ TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM PMAIN.

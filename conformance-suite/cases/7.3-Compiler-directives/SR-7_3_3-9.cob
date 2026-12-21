@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.3 SR9 (Compiler directives). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        WORKING-STORAGE SECTION.
        01 IMP PIC X(5) VALUE "HELLO".
        01 IMP-COUNT PIC 9 VALUE 3.
+       01  IMP-COUNT-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY IMP
            ADD 1 TO IMP-COUNT
-           DISPLAY IMP-COUNT
+           MOVE IMP-COUNT TO IMP-COUNT-E
+           DISPLAY IMP-COUNT-E
            STOP RUN.

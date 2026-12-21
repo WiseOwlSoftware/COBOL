@@ -22,9 +22,9 @@ disabled.
 <!-- hand:syntax -->
 <pre>
 ╔        ╭ <u>INPUT</u> [ <u>TERMINAL</u> ] ╮                                         ╗
-║        │                    │           ┌          ╭ identifier-1 ╮ ┐ ║
-║ <u>ENABLE</u> ┤ <u>I-O</u> <u>TERMINAL</u>       ├ cd-name-1 │ WITH <u>KEY</u> ┤              ├ │ ║
-║        │                    │           └          ╰ literal-1    ╯ ┘ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        │                    │           ┌          ╭ identifier-1 ╮ ┐ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>ENABLE</u> ┤ <u>I-O</u> <u>TERMINAL</u>       ├ cd-name-1 │ WITH <u>KEY</u> ┤              ├ │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        │                    │           └          ╰ literal-1    ╯ ┘ <span class="l2b">║</span></span>
 ╚        ╰ <u>OUTPUT</u>             ╯                                         ╝
 </pre>
 

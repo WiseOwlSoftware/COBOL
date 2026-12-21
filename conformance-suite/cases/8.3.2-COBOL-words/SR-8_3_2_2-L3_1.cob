@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-L3.1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.2.2 SRL3.1 (COBOL words). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -31,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4).
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION TWICE(X) TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR5 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,11 +16,13 @@
        01 SRC PIC X(11) VALUE "ABC,DEF,GHI".
        01 A   PIC X(3).
        01 P   PIC 99 VALUE 5.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING SRC DELIMITED BY ","
                INTO A
                WITH POINTER P
            END-UNSTRING
            DISPLAY A
-           DISPLAY P
+           MOVE P TO P-E
+           DISPLAY P-E
            STOP RUN.

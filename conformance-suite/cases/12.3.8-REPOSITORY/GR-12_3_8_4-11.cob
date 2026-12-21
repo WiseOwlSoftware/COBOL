@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.8.4-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.4 GR11 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -30,11 +29,14 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLE-IT(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            MOVE 500 TO N
            MOVE FUNCTION DOUBLE-IT(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

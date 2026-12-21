@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.44.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.44.4 GR3 (SUBTRACT statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,11 +21,21 @@
           05 A PIC 99 VALUE 25.
           05 B PIC 99 VALUE 8.
           05 Y PIC 99 VALUE 40.
+       01  A-E1 PIC Z9.
+       01  B-E1 PIC Z9.
+       01  Y-E1 PIC Z9.
+       01  A-E2 PIC Z9.
+       01  X-E1 PIC Z9.
        PROCEDURE DIVISION.
            SUBTRACT CORRESPONDING G1 FROM G2.
-           DISPLAY A OF G2.
-           DISPLAY B OF G2.
-           DISPLAY Y OF G2.
-           DISPLAY A OF G1.
-           DISPLAY X OF G1.
+           MOVE A OF G2 TO A-E1
+           DISPLAY A-E1.
+           MOVE B OF G2 TO B-E1
+           DISPLAY B-E1.
+           MOVE Y OF G2 TO Y-E1
+           DISPLAY Y-E1.
+           MOVE A OF G1 TO A-E2
+           DISPLAY A-E2.
+           MOVE X OF G1 TO X-E1
+           DISPLAY X-E1.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.35.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.35.4 GR7 (LINE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 60 LINES.
@@ -38,7 +38,8 @@
            INITIATE RPT
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

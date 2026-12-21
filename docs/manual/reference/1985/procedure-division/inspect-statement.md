@@ -28,11 +28,11 @@ another throughout a field, or to translate lowercase letters to uppercase.
 <pre>
 <u>INSPECT</u> identifier-1 <u>TALLYING</u>
 ╭                  ╭            ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮       ╮
-│                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │       │
+│                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>                             │       │
 │                  │            └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                                   │       │
-┤ identifier-2 <u>FOR</u> ┤                                                                                      ├ ║ … ║ ├ ║ … ║
+┤ identifier-2 <u>FOR</u> ┤                                                                                      ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>
 │                  │ ╭ <u>ALL</u>     ╮ ╭ ╭ identifier-3 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐       ╮       │       │
-│                  │ ┤         ├ ┤ ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║ ├ ║ … ║ │       │
+│                  │ ┤         ├ ┤ ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> │       │
 ╰                  ╰ ╰ <u>LEADING</u> ╯ ╰ ╰ literal-1    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘       ╯       ╯       ╯
 </pre>
 
@@ -41,11 +41,11 @@ another throughout a field, or to translate lowercase letters to uppercase.
 <pre>
 <u>INSPECT</u> identifier-1 <u>REPLACING</u>
 ╭               ╭ identifier-5 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮
-│ <u>CHARACTERS</u> <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │
+│ <u>CHARACTERS</u> <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>                             │
 │               ╰ literal-3    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                                   │
-┤                                                                                                          ├ ║ … ║
+┤                                                                                                          ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>
 │ ╭ <u>ALL</u>     ╮ ╭ ╭ identifier-3 ╮    ╭ identifier-5 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐       ╮       │
-│ ┤ <u>LEADING</u> ├ ┤ ┤              ├ <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║ ├ ║ … ║ │
+│ ┤ <u>LEADING</u> ├ ┤ ┤              ├ <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> │
 ╰ ╰ <u>FIRST</u>   ╯ ╰ ╰ literal-1    ╯    ╰ literal-3    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘       ╯       ╯
 </pre>
 
@@ -54,35 +54,35 @@ another throughout a field, or to translate lowercase letters to uppercase.
 <pre>
 <u>INSPECT</u> identifier-1 <u>TALLYING</u>
 ╭                  ╭            ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮       ╮
-│                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │       │
+│                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>                             │       │
 │                  │            └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                                   │       │
-┤ identifier-2 <u>FOR</u> ┤                                                                                      ├ ║ … ║ ├ ║ … ║
+┤ identifier-2 <u>FOR</u> ┤                                                                                      ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>
 │                  │ ╭ <u>ALL</u>     ╮ ╭ ╭ identifier-3 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐       ╮       │       │
-│                  │ ┤         ├ ┤ ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║ ├ ║ … ║ │       │
+│                  │ ┤         ├ ┤ ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> │       │
 ╰                  ╰ ╰ <u>LEADING</u> ╯ ╰ ╰ literal-1    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘       ╯       ╯       ╯
 <u>REPLACING</u>
 ╭               ╭ identifier-5 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮
-│ <u>CHARACTERS</u> <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │
+│ <u>CHARACTERS</u> <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>                             │
 │               ╰ literal-3    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                                   │
-┤                                                                                                          ├ ║ … ║
+┤                                                                                                          ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>
 │ ╭ <u>ALL</u>     ╮ ╭ ╭ identifier-3 ╮    ╭ identifier-5 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐       ╮       │
-│ ┤ <u>LEADING</u> ├ ┤ ┤              ├ <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║ ├ ║ … ║ │
+│ ┤ <u>LEADING</u> ├ ┤ ┤              ├ <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span> │
 ╰ ╰ <u>FIRST</u>   ╯ ╰ ╰ literal-1    ╯    ╰ literal-3    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘       ╯       ╯
 </pre>
 
 <pre>
 ╔<u>Format</u> <u>4</u>:                                                              ╗
-║                                                                       ║
-║                                  ╭ identifier-6 ╮    ╭ identifier-7 ╮ ║
-║<u>INSPECT</u> identifier-1 <u>CONVERTING</u>   ┤              ├ <u>TO</u> ┤              ├ ║
-║                                  ╰ literal-4    ╯    ╰ literal-5    ╯ ║
-║                                                                       ║
-║    ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                            ║
-║    │ ┤        ├ INITIAL ┤              ├ │ …                          ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                  ╭ identifier-6 ╮    ╭ identifier-7 ╮ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>INSPECT</u> identifier-1 <u>CONVERTING</u>   ┤              ├ <u>TO</u> ┤              ├ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                  ╰ literal-4    ╯    ╰ literal-5    ╯ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                            <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    │ ┤        ├ INITIAL ┤              ├ │ …                          <span class="l2b">║</span></span>
 ╚    └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘                            ╝
 </pre>
 
-The parts in boxes, the ellipses marked ║ … ║ and the whole of format 4, belong to the standard's high level
+The highlighted parts, the highlighted ellipses and the whole of format 4, belong to the standard's high level
 ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 

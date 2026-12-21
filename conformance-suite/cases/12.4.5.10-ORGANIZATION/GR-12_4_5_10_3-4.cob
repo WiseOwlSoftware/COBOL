@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.10.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.10.3 GR4 (ORGANIZATION clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -26,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
        01  WS-EOF PIC X VALUE "N".
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
@@ -47,7 +47,8 @@
                        MOVE "Y" TO WS-EOF
                        DISPLAY "END"
                    NOT AT END
-                       DISPLAY "KEY " WS-KEY " " REL-REC
+                       MOVE WS-KEY TO WS-KEY-E
+                       DISPLAY "KEY " WS-KEY-E " " REL-REC
                END-READ
            END-PERFORM
            MOVE 2 TO WS-KEY

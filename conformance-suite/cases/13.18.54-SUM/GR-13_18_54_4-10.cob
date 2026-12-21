@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR10 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -26,6 +25,7 @@
        01  WS-AMT  PIC 999 VALUE 0.
        01  WS-SHOW PIC X VALUE "N".
        01  WS-OUT  PIC 9(4) VALUE 0.
+       01  WS-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS WS-KEY.
@@ -49,13 +49,15 @@
            MOVE 5 TO WS-AMT
            GENERATE DL
            MOVE CF-TOT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            MOVE "Y" TO WS-SHOW
            MOVE 3 TO WS-KEY
            MOVE 1 TO WS-AMT
            GENERATE DL
            MOVE CF-TOT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

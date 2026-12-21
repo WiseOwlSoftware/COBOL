@@ -3,7 +3,6 @@
       *> rules: [AR-15.25.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.25.3 AR5 (DAY-TO-YYYYDDD function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -19,6 +18,7 @@
        01 R1 PIC 9(7).
        01 R2 PIC 9(7).
        01 D  PIC 9(3).
+       01  D-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION CURRENT-DATE (1:4) TO Y
            COMPUTE R1 = FUNCTION DAY-TO-YYYYDDD (1001, 50)
@@ -29,5 +29,6 @@
               DISPLAY "DIFF"
            END-IF
            COMPUTE D = FUNCTION MOD (R1, 1000)
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

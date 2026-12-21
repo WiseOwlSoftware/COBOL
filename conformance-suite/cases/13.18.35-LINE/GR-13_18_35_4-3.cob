@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.35.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.35.4 GR3 (LINE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -23,6 +22,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DET TYPE DETAIL.
@@ -49,5 +49,6 @@
            ELSE
                DISPLAY "TERMINATE EXCEPTION"
            END-IF
-           DISPLAY "GROUPS " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "GROUPS " WS-N-E
            STOP RUN.

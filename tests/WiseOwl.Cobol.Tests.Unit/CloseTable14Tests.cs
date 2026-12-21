@@ -175,7 +175,7 @@ public sealed class CloseTable14Tests
 
     /// <summary>The determination's consequence, stated as the invariant the dispatch relies on: no category a
     /// connector can report carries a symbol that needs a reel/unit-structured medium (a, b, d or f), so
-    /// <c>FileRegistry.CloseByFormat</c>'s loud arm for those is genuinely unreachable today.</summary>
+    /// <c>FileRegistry.CloseCell</c>'s loud arm for those is genuinely unreachable today.</summary>
     [Fact]
     public void ReachableCategories_NeedNoUnitStructuredSymbol()
     {

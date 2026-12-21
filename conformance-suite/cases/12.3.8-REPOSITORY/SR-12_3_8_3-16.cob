@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.3 SR16 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -33,12 +32,15 @@
        WORKING-STORAGE SECTION.
        01 Obj USAGE OBJECT REFERENCE Counter.
        01 W PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING Obj
            MOVE Total OF Obj TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE 42 TO Total OF Obj
            MOVE Total OF Obj TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM PropDemo.

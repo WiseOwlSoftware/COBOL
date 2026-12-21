@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-30]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.39.4 GR30 (SET statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,17 +21,22 @@
                 FROM 2 TO 20.
        01 OUT-N PIC 99.
        01 N     PIC 99 VALUE 1.
+       01  OUT-N-E PIC Z9.
        PROCEDURE DIVISION.
            SET CAP-T TO 5
            MOVE CAP-T TO OUT-N
-           DISPLAY OUT-N
+           MOVE OUT-N TO OUT-N-E
+           DISPLAY OUT-N-E
            SET CAP-T UP BY N + 2
            MOVE CAP-T TO OUT-N
-           DISPLAY OUT-N
+           MOVE OUT-N TO OUT-N-E
+           DISPLAY OUT-N-E
            SET CAP-T DOWN BY 2
            MOVE CAP-T TO OUT-N
-           DISPLAY OUT-N
+           MOVE OUT-N TO OUT-N-E
+           DISPLAY OUT-N-E
            SET CAP-T DOWN BY 50
            MOVE CAP-T TO OUT-N
-           DISPLAY OUT-N
+           MOVE OUT-N TO OUT-N-E
+           DISPLAY OUT-N-E
            STOP RUN.

@@ -22,6 +22,8 @@
           05 TGT SAME AS SRC.
           05 TAIL PIC X.
        01 LEN PIC 9(2).
+       01  C-E1 PIC Z9.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO A OF SRC
            MOVE 12 TO C OF B OF SRC
@@ -29,10 +31,12 @@
            MOVE 34 TO C OF B OF TGT
            MOVE "*" TO TAIL
            DISPLAY A OF TGT
-           DISPLAY C OF B OF TGT
+           MOVE C OF B OF TGT TO C-E1
+           DISPLAY C-E1
            DISPLAY B OF TGT
            DISPLAY WRAP
            DISPLAY SRC
            MOVE FUNCTION LENGTH(TGT) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            STOP RUN.

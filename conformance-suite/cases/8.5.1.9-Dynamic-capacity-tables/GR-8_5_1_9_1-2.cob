@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.9.1-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.9.1 GR2 (Dynamic-capacity tables). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -18,6 +17,7 @@
            05  ELEM PIC X(3) OCCURS DYNAMIC CAPACITY IN TCAP
                     FROM 1.
        01  WCAP PIC 9(4).
+       01  WCAP-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "AAA" TO ELEM (1)
            MOVE "BBB" TO ELEM (2)
@@ -25,5 +25,6 @@
            MOVE TCAP TO WCAP
            DISPLAY ELEM (1)
            DISPLAY ELEM (3)
-           DISPLAY WCAP
+           MOVE WCAP TO WCAP-E
+           DISPLAY WCAP-E
            STOP RUN.

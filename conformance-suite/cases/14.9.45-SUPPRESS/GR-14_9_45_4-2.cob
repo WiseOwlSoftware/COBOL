@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.45.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.45.4 GR2 (SUPPRESS statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,7 @@
        WORKING-STORAGE SECTION.
        01  WS-FLAG PIC 9 VALUE 0.
        01  WS-N    PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DETAIL LINE PLUS 1.
@@ -44,13 +44,16 @@
            MOVE 1 TO WS-FLAG
            GENERATE D1
            MOVE LINE-COUNTER OF R1 TO WS-N
-           DISPLAY "LC1=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LC1=" WS-N-E
            GENERATE D1
            MOVE LINE-COUNTER OF R1 TO WS-N
-           DISPLAY "LC2=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LC2=" WS-N-E
            GENERATE D1
            MOVE LINE-COUNTER OF R1 TO WS-N
-           DISPLAY "LC3=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LC3=" WS-N-E
            TERMINATE R1
            CLOSE RPT-FILE
            STOP RUN.

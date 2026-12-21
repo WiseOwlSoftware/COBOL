@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-15]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.28.4 GR15 (PERFORM statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,15 +15,19 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM
                ADD 1 TO N
-               DISPLAY "A " N
+               MOVE N TO N-E
+               DISPLAY "A " N-E
                ADD 1 TO N
-               DISPLAY "B " N
+               MOVE N TO N-E
+               DISPLAY "B " N-E
            WHEN EC-SIZE
                DISPLAY "EXC"
            END-PERFORM
-           DISPLAY "END " N
+           MOVE N TO N-E
+           DISPLAY "END " N-E
            STOP RUN.

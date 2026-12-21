@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR6 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -17,9 +16,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 99.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE X = FUNCTION MAX(3 7 5) + 1
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            IF FUNCTION MAX(3 7 5) > 6
                DISPLAY "NUMERIC"
            ELSE

@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.9.1-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.9.1 GR1 (Dynamic-capacity tables). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -18,11 +17,14 @@
            05  ELEM PIC X OCCURS DYNAMIC CAPACITY IN TCAP
                     FROM 1 TO 10 INITIALIZED.
        01  SHOW-CAP PIC 99.
+       01  SHOW-CAP-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE TCAP TO SHOW-CAP
-           DISPLAY SHOW-CAP
+           MOVE SHOW-CAP TO SHOW-CAP-E
+           DISPLAY SHOW-CAP-E
            MOVE "A" TO ELEM (3)
            MOVE TCAP TO SHOW-CAP
-           DISPLAY SHOW-CAP
+           MOVE SHOW-CAP TO SHOW-CAP-E
+           DISPLAY SHOW-CAP-E
            DISPLAY ELEM (3)
            STOP RUN.

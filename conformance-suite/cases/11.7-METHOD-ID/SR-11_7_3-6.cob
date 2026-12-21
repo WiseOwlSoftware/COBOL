@@ -3,7 +3,6 @@
       *> rules: [SR-11.7.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.7.3 SR6 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -45,9 +44,11 @@
        WORKING-STORAGE SECTION.
        01 obj USAGE OBJECT REFERENCE Counter.
        01 val PIC 9(3).
+       01  VAL-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "New" RETURNING obj
            MOVE Amount OF obj TO val
-           DISPLAY val
+           MOVE VAL TO VAL-E
+           DISPLAY VAL-E
            STOP RUN.
        END PROGRAM Main.

@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.5.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.5.4 GR4 (Object-view). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -42,11 +41,13 @@
        01 X USAGE OBJECT REFERENCE.
        01 Y USAGE OBJECT REFERENCE C ONLY.
        01 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE C "NEW" RETURNING X.
            SET Y TO X AS C ONLY.
            INVOKE Y "GETV" RETURNING N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            IF Y = X
                DISPLAY "SAME"
            ELSE

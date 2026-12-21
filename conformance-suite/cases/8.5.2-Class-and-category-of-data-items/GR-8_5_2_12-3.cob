@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12 GR3 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -21,6 +20,7 @@
        FD  RFILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  W PIC 99.
+       01  W-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 20 LINES.
        01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -29,7 +29,8 @@
            OPEN OUTPUT RFILE
            INITIATE RPT
            COMPUTE W = LINE-COUNTER + 7
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

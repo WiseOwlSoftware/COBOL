@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.24.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.24.3 SR3 (FORMAT clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

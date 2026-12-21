@@ -3,7 +3,6 @@
       *> rules: [AR-15.85.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.85.3 AR6 (STANDARD-COMPARE function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

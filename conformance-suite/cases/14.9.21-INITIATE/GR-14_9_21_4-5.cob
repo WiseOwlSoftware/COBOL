@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.21.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.21.4 GR5 (INITIATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  W-PC PIC 9.
        01  W-LC PIC 99.
+       01  W-PC-E PIC X.
+       01  W-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT IS 20 LINES.
@@ -37,13 +38,17 @@
            OPEN OUTPUT RPT-FILE
            INITIATE R1 R2
            MOVE PAGE-COUNTER OF R1 TO W-PC
-           DISPLAY "R1 PAGE " W-PC
+           MOVE W-PC TO W-PC-E
+           DISPLAY "R1 PAGE " W-PC-E
            MOVE LINE-COUNTER OF R1 TO W-LC
-           DISPLAY "R1 LINE " W-LC
+           MOVE W-LC TO W-LC-E
+           DISPLAY "R1 LINE " W-LC-E
            MOVE PAGE-COUNTER OF R2 TO W-PC
-           DISPLAY "R2 PAGE " W-PC
+           MOVE W-PC TO W-PC-E
+           DISPLAY "R2 PAGE " W-PC-E
            MOVE LINE-COUNTER OF R2 TO W-LC
-           DISPLAY "R2 LINE " W-LC
+           MOVE W-LC TO W-LC-E
+           DISPLAY "R2 LINE " W-LC-E
            TERMINATE R1 R2
            CLOSE RPT-FILE
            STOP RUN.

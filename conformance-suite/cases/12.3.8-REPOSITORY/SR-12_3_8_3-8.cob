@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.8.3 SR8 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -57,10 +56,12 @@
        WORKING-STORAGE SECTION.
        01 OR1 USAGE OBJECT REFERENCE I1.
        01 V PIC 99.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
            INVOKE C1 "NEW" RETURNING OR1.
            INVOKE OR1 "GETV" RETURNING V.
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
            DISPLAY "SELF-INTERFACE OK".
            STOP RUN.
        END PROGRAM MAINP.

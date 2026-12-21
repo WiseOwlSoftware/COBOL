@@ -3,7 +3,6 @@
       *> rules: [RV-15.78.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.78.4 RV1 (REVERSE function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,11 +16,13 @@
        01 WS-A PIC X(5) VALUE "ABCDE".
        01 WS-B PIC X(5).
        01 WS-N PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION REVERSE(WS-A) TO WS-B
            DISPLAY WS-B
            DISPLAY "[" FUNCTION REVERSE("AB  ") "]"
            DISPLAY FUNCTION REVERSE("XY Z")
            MOVE FUNCTION LENGTH(FUNCTION REVERSE(WS-A)) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

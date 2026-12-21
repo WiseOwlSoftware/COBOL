@@ -2824,8 +2824,8 @@ lowercase with Annex C. Three pieces, each in one place:
   user-defined words only. Three Annex C pairs run from an extended letter to a BASIC one — U+0130 → i, the Kelvin sign
   U+212A → k, and before 2023 the dotless i U+0131 → i (E.2 item 14) — and a word holding one is never the keyword it
   resembles: `DİSPLAY "HI"` is no DISPLAY statement (COBOL0001), `>>İF` heads no directive, `DEFİNED` is no defined
-  condition (COBOL1619). Nor is it a user-defined word that FOLDS to one: since kb/Work PB4420 the fold applies none of the
-  three (above), so `01 DİSPLAY PIC X.` is a user-defined word of its own, legal (§2023:8.3.2.1 SR1 forbids only the reserved word
+  condition (COBOL1619). Nor is it a user-defined word that FOLDS to one: the fold applies none of the
+  three (above, kb/Work PB4420), so `01 DİSPLAY PIC X.` is a user-defined word of its own, legal (§2023:8.3.2.1 SR1 forbids only the reserved word
   DISPLAY) and a name no basic spelling reaches. Because no extended letter folds to a basic one, the fold-keyed word tables
   (`ReservedWords`, `ContextSensitiveWords`, `ImplementorNames`) and the compiler's ~30 direct comparisons of a reserved
   word, system-name or implementor-name with a keyword literal through `CobolNames.Same` / `UpperFold` (e.g. FILLER,

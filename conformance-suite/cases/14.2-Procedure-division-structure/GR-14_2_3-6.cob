@@ -3,7 +3,6 @@
       *> rules: [GR-14.2.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.2.3 GR6 (Procedure division structure). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -30,8 +29,10 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(3) VALUE 21.
        01 B PIC 9(4).
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER(A) TO B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.
        END PROGRAM MAINP.

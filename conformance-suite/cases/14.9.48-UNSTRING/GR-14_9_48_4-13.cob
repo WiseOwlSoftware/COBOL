@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-13]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR13 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,6 +17,7 @@
        01 WS-A    PIC XX.
        01 WS-B    PIC XXX.
        01 WS-P    PIC 99.
+       01  WS-P-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO WS-P
@@ -27,12 +27,14 @@
            END-UNSTRING
            DISPLAY WS-A
            DISPLAY WS-B
-           DISPLAY WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY WS-P-E
            MOVE 4 TO WS-P
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-B
                WITH POINTER WS-P
            END-UNSTRING
            DISPLAY WS-B
-           DISPLAY WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY WS-P-E
            STOP RUN.

@@ -26,7 +26,7 @@ that form is obsolete in COBOL-85 (see the [ALTER statement](../alter-statement/
 <u>Format 1</u>:
 
 <pre>
-<u>GO</u> TO ║ [ ║ procedure-name-1 ║ ] ║
+<u>GO</u> TO <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <span class="l2b">║</span></span> procedure-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ] <span class="l2b">║</span></span>
 </pre>
 
 <u>Format 2</u>:
@@ -35,8 +35,8 @@ that form is obsolete in COBOL-85 (see the [ALTER statement](../alter-statement/
 <u>GO</u> TO { procedure-name-1 } … <u>DEPENDING</u> ON identifier-1
 </pre>
 
-The boxed parts (║) are the standard's high level ([notation](../../concepts/notation/)): here, the brackets that make
-procedure-name-1 optional in format 1. WiseOwl COBOL implements the high level, so the boxed parts are available.
+The highlighted parts are the standard's high level ([notation](../../concepts/notation/)): here, the brackets that make
+procedure-name-1 optional in format 1. WiseOwl COBOL implements the high level, so the highlighted parts are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -87,7 +87,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 ### Changed in 2023
 
-- [§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2): 1985: "GO TO ║ [ ║ procedure-name-1 ║ ] ║"; 2023: "GO TO procedure-name-1". 1985 lets format 1 omit procedure-name-1 (the boxed optional brackets, for ALTER). 2023 makes procedure-name-1 required, so GO TO alone is refused. Format 2 is unchanged. Now [§2023:14.9.17.2](../../../../standard/2023/clause-14-9-17/#14-9-17-2).
+- [§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2): 1985: "GO TO <span class="l2" title="Level 2 (high level)"> [ </span> procedure-name-1 <span class="l2" title="Level 2 (high level)"> ] </span>"; 2023: "GO TO procedure-name-1". 1985 lets format 1 omit procedure-name-1 (the boxed optional brackets, for ALTER). 2023 makes procedure-name-1 required, so GO TO alone is refused. Format 2 is unchanged. Now [§2023:14.9.17.2](../../../../standard/2023/clause-14-9-17/#14-9-17-2).
 - [§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3): 1985: "If the value of identifier-1 is anything other than the positive or unsigned integers 1, 2, ... , n, then no transfer occurs"; 2023: "If the content of identifier-1 is not numeric, the EC-DATA-INCOMPATIBLE exception condition is set to exist. If checking ... is enabled, processing occurs". 2023 keeps the 1..n transfer and the no-transfer fallback. Non-numeric content now sets EC-DATA-INCOMPATIBLE, and with checking enabled exception processing replaces no-transfer. Now [§2023:14.9.17.4 GR2](../../../../standard/2023/clause-14-9-17/#14-9-17-4-gr2).
 
 ### Removed in 2023

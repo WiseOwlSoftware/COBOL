@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.4 GR11 (VALUE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -24,8 +23,14 @@
        01  T3.
            05  J   PIC X(3) JUSTIFIED RIGHT OCCURS 2 TIMES
                    VALUE "Z" FROM (1).
+       01  N-E1 PIC ZZ9.
+       01  N-E2 PIC ZZ9.
+       01  N-E3 PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY "[" E (1) "][" E (2) "][" E (3) "]"
-           DISPLAY N (1) " " N (2) " " N (3)
+           MOVE N (1) TO N-E1
+           MOVE N (2) TO N-E2
+           MOVE N (3) TO N-E3
+           DISPLAY N-E1 " " N-E2 " " N-E3
            DISPLAY "[" J (1) "][" J (2) "]"
            STOP RUN.

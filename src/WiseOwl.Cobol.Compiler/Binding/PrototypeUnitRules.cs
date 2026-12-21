@@ -51,7 +51,7 @@ internal static class PrototypeUnitRules
         {
             using var _ = edition.At(at);
             edition.Error(DiagnosticCatalog.PrototypeBody,
-                $"{what}: {requirement} (ISO §2023:10.6.2 SR4 {rule})");
+                $"{what}: {requirement} ({edition.Edition.CiteRule("§2023:10.6.2 SR4", "§2023:10.6.2 SR4", y2002: "§2002:10.5.2 SR5", y2014: "§2014:10.6.2 SR4")} {rule})");
         }
 
         // a) "The identification division shall not contain an ARITHMETIC clause."

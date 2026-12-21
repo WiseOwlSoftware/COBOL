@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.9.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.3 SR3 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -41,10 +40,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(3).
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE Val OF Counter TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            ADD 1 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        END PROGRAM MAINPROG.

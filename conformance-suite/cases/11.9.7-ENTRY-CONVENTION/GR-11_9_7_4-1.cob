@@ -3,7 +3,6 @@
       *> rules: [GR-11.9.7.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.7.4 GR1 (ENTRY-CONVENTION clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -18,9 +17,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9(3) VALUE 5.
+       01  WS-A-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBPROG" USING WS-A
-           DISPLAY "A=" WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

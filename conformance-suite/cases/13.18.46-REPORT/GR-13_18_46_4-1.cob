@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.46.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.46.4 GR1 (REPORT clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  WS-C1 PIC 9.
        01  WS-C2 PIC 9.
+       01  WS-C1-E PIC X.
+       01  WS-C2-E PIC X.
        REPORT SECTION.
        RD  R1.
        01  R1-DET TYPE DETAIL LINE PLUS 1.
@@ -41,6 +42,8 @@
            MOVE LINE-COUNTER OF R2 TO WS-C2
            TERMINATE R1 R2
            CLOSE RPT-FILE
-           DISPLAY "R1 LINES " WS-C1
-           DISPLAY "R2 LINES " WS-C2
+           MOVE WS-C1 TO WS-C1-E
+           DISPLAY "R1 LINES " WS-C1-E
+           MOVE WS-C2 TO WS-C2-E
+           DISPLAY "R2 LINES " WS-C2-E
            STOP RUN.

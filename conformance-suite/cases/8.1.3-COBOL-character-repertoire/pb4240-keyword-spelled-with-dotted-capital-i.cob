@@ -10,11 +10,10 @@
       *> user-defined words are subject to the following rules": the
       *> Annex C fold of an extended letter governs user-defined words
       *> only (owner decision 2026-10-31; U+0130, capital I with dot
-      *> above, folds to no letter at all since kb/Work PB4420). So DİSPLAY
+      *> above, folds to no letter at all, kb/Work PB4420). So DİSPLAY
       *> is not the DISPLAY verb, and a user word in a statement's place
       *> is no statement: COBOL0001 at every edition with extended
-      *> letters. It fails when a keyword is matched by the fold, which
-      *> makes the line a DISPLAY statement that compiles and runs.
+      *> letters. A keyword is matched on basic letters alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4240V.
        PROCEDURE DIVISION.

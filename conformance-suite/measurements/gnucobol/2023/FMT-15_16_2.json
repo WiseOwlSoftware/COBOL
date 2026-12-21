@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.16-CHAR-NATIONAL-function", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.16-CHAR-NATIONAL-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.16.2 Format 1"}

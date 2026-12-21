@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.9.2-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.9.2 GR2 (Operations on dynamic-capacity tables). An
       *> output test: the program must translate and run at 2023 and

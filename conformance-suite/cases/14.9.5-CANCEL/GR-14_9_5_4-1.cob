@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.5.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.5.4 GR1 (CANCEL statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,19 +15,25 @@
        WORKING-STORAGE SECTION.
        01 PNAME PIC X(4) VALUE "SUBP".
        01 RESULT PIC 9 VALUE 0.
+       01  RESULT-E PIC X.
        PROCEDURE DIVISION.
            CALL "SUBP" USING RESULT
-           DISPLAY "COUNT=" RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY "COUNT=" RESULT-E
            CALL "SUBP" USING RESULT
-           DISPLAY "COUNT=" RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY "COUNT=" RESULT-E
            CANCEL PNAME
            CALL "SUBP" USING RESULT
-           DISPLAY "COUNT=" RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY "COUNT=" RESULT-E
            CALL "SUBP" USING RESULT
-           DISPLAY "COUNT=" RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY "COUNT=" RESULT-E
            CANCEL "SUBP"
            CALL "SUBP" USING RESULT
-           DISPLAY "COUNT=" RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY "COUNT=" RESULT-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
