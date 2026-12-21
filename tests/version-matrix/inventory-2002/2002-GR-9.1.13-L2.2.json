@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.13-L2.2",
+ "rule-digest": "fec1119a2cc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
+ "notes": "Own verdict from the read lineage-reads-2002/x-27.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.14-L2.2, witnessed at 2002 by the cases test-ref names. The read: The 1985 rule restated: 'no exception condition exists' becomes 'the I-O status indicates a successful completion'; in both, the 0x statuses are successful and are not exception conditions, and 2002 has no EC-I-O-WARNING (2023's, which the compiler refuses below 2023). Both 1985 records are KEPT to GR-9.1.14-L2.2, and its test runs clean at --std 2002. Cited: §2002:9.1.13 GRL2.2."
+}

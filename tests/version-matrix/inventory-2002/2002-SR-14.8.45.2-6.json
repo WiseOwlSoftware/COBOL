@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.45.2-6",
+ "rule-digest": "524e352c4942",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_error_exception_synonym",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.49.3-6"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "SR-14.9.49.3-6": "524e352c4942"
+  }
+ }
+}

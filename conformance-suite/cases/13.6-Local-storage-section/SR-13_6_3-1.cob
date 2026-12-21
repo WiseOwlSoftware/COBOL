@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_6_3-1
       *> rules: [SR-13.6.3-1]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:13.6.3 SR1 (Local-storage section). An output test: the

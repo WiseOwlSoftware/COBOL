@@ -4264,7 +4264,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// program the file of a global record under a non-GLOBAL FD only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses
     /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
-    /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b):
+    /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b), and the items its conditions read
+    /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d):
     /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element; and the items its VARYING
     /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
     /// rule either (§2002:13.16.62.2).</item>
@@ -4297,8 +4298,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return roots;
     }
 
-    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers or VARYING arithmetic expressions
-    /// names - an identifier itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions or
+    /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) names - an identifier itself, every data-name or index-name
+    /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified in this element's own
     /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
     /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
@@ -4307,6 +4309,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (clauses.Default?.dataReference() is { } d) references.Add(d);
         if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
         if (clauses.Varying is { } varying) references.AddRange(varying.validateVaryingSpec().SelectMany(s => s.arithmeticExpression()));
+        if (clauses.PresentWhen is { } present) references.Add(present);
+        references.AddRange(clauses.Invalid);
+        references.AddRange(clauses.ContentEntries.Select(e => e.When).OfType<Antlr4.Runtime.Tree.IParseTree>());
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
@@ -4317,6 +4322,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
                 else if (Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
                     yield return index.Table;
+                else if (Symbols.IdentifyConditionName(written, report: false) is [var condition])
+                    yield return condition.Parent;   // a condition-name tests its conditional variable
                 i = last;
             }
         }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.33.2-3",
+ "rule-digest": "0c4e03d1dc80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
+ "test-ref": "conformance:cases/13.18.35-LINE/SR-13_18_35_3-3",
+ "notes": "Own verdict from the read lineage-reads-2002/u-15.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-13.18.35.3-3, witnessed at 2002 by the cases test-ref names. The read: Identical but for the PAGE clause's number (2002 13.16.37, 2023 13.18.39); the two PAGE clauses' rules match word for word (only the format figure's transcription differs). Format 1 is the same in both. Report-writer only, no CD reach. Cited: §2002:13.16.33.2 SR3."
+}

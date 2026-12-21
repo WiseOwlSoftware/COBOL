@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_5_1_3_2-3
       *> rules: [GR-8.5.1.3.2-3]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.3.2 GR3 (Levels). An output test: the program must

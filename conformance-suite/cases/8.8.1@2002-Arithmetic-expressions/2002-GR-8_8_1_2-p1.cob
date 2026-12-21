@@ -3,38 +3,32 @@
       *> rules: [2002-GR-8.8.1.2-p1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:8.8.1.2 p1 (Arithmetic expressions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: Native arithmetic is an implementor-defined method
-      *> of evaluating an arithmetic expression, an arithmetic
-      *> statement; it is in effect when ARITHMETIC IS NATIVE is
-      *> specified; what the text leaves to the implementor, which this
-      *> test does not show: "Native arithmetic is an
-      *> implementor-defined method ... The implementor shall specify
-      *> techniques used for native arithmetic." Intermediate precision
-      *> and technique are open. Only the clause's acceptance and exact
-      *> small-integer results are portable; by
+      *> lines its .out holds, the outcome the rule requires. Its
+      *> expected outcome rests on the implementor's determination
+      *> DOC-A.1-123 (a nested native quotient carries its operands'
+      *> precision plus 14 guard digits, truncated), not on the rule
+      *> alone. Placed from written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. NATARITH.
+       PROGRAM-ID. MODESTANDARD.
        OPTIONS.
-           ARITHMETIC IS NATIVE.
+           ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC 99 VALUE 7.
-       01 B PIC 99 VALUE 5.
-       01 R PIC 999 VALUE 0.
-       01 E PIC Z9.
+       01 ONE  PIC 9 VALUE 1.
+       01 BL   USAGE BINARY-LONG VALUE 1.
+       01 W    PIC 9V99.
+       01 R    PIC 9.99.
        PROCEDURE DIVISION.
-           COMPUTE R = A + B * 2
-           MOVE R TO E
-           DISPLAY E
-           ADD A TO B
-           MOVE B TO E
-           DISPLAY E
-           DISPLAY "NATIVE OK"
+       MAIN-PARA.
+           COMPUTE W = ONE / 3 * 3
+           MOVE W TO R
+           DISPLAY "DEC=" R
+           COMPUTE W = BL / 3 * 3
+           MOVE W TO R
+           DISPLAY "BL=" R
            STOP RUN.

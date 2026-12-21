@@ -1,32 +1,22 @@
       *>--- conformance-case
       *> id: 2002-SR-8_8_2-3
       *> rules: [2002-SR-8.8.2-3]
-      *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:8.8.2 SR3 (Expressions). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:8.8.2 SR3 (Expressions). A refusal: the rule forbids line
+      *> 9 of the program below, and WiseOwl refuses it at 2002 with
+      *> COBOL5506 there; a compiler that accepts it fails. Placed from
+      *> written and run by inventory-2002 pilot by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PARENS.
+       PROGRAM-ID. BSR3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 9(3).
-       01 Y PIC 9(3).
-       01  X-E PIC ZZ9.
-       01  Y-E PIC ZZ9.
+       01 B1 PIC 1(4) VALUE B"1100".
+       01 B2 PIC 1(4) VALUE B"1010".
+       01 BR PIC 1(4) VALUE B"0000".
        PROCEDURE DIVISION.
-           COMPUTE X = (2 + 3) * 4
-           MOVE X TO X-E
-           DISPLAY X-E
-           COMPUTE Y = ((1 + 2) * (3 + 4)) - (10 - (2 + 3))
-           MOVE Y TO Y-E
-           DISPLAY Y-E
-           IF NOT (X = 20 AND Y = 0)
-               DISPLAY "COND OK"
-           ELSE
-               DISPLAY "COND BAD"
-           END-IF
+           COMPUTE BR = (B1 B-AND B2.
+           DISPLAY "DONE"
            STOP RUN.

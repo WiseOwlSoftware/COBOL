@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_8_4_12_3-2
       *> rules: [SR-8.8.4.12.3-2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.12.3 SR2 (Abbreviated combined relation

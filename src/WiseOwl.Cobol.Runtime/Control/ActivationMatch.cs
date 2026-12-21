@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -16,9 +18,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// and refuses a larger one. Every argument here comes from <see cref="ActivationDescription"/>s the compiler built
 /// in one place (<c>ActivationDescriptions</c>).
 /// <para>⛔ THE TYPED INVOKE LANE ASKS THE SAME RELATIONS AT COMPILE TIME: a typed receiver's
-/// descriptions are all static, so <c>OoBinder.ByReferenceArgumentReason</c> asks <see cref="MatchViolation"/> (the match's
+/// descriptions are all static, so <c>OoBinder.ByReferenceArgumentVerdict</c> asks <see cref="MatchViolation"/> (the match's
 /// description half) and <see cref="ArgumentConformance.ParameterViolation"/> without GR7 c)'s universal-only ANY LENGTH
-/// ban — one relation, read at two times, so the two lanes cannot answer one argument differently.</para>
+/// ban — one relation, read at two times, so the two lanes cannot answer one argument differently. What the typed lane REFUSES
+/// is decided by §2023:14.9.23.3 SR5c's conformance alone: a conforming argument that does not match is legal source, and the
+/// typed statement raises EC-OO-METHOD when it runs (<see cref="NoMatchingMethod"/>), the answer the universal switch gives
+/// (kb/Work PB7491).</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class ActivationMatch
@@ -83,6 +88,17 @@ public static class ActivationMatch
               + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
               + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, ConformanceClauses.Iso2023);
     }
+
+    /// <summary>⛔ THE TYPED LANE'S RUN-TIME ANSWER TO A STATIC NON-MATCH (kb/Work PB7491): an INVOKE whose arguments conform to the method the
+    /// compiler sees (§2023:14.9.23.3 SR5c — legal source) but one of which does not match its formal under <see cref="MatchViolation"/>. Every
+    /// method of the name has that formal, so §2023:9.3.6 locates none: "otherwise, the EC-OO-METHOD exception condition is set to exist"
+    /// (§2023:9.3.6 6); §2023:14.9.23.4 GR7b "the method invocation is not successful"). Raised when checking for it is enabled at the INVOKE;
+    /// unchecked, the run unit terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>), as the universal
+    /// switch's root (<see cref="CobolObject.__CobolInvoke"/>) answers the same pair. It never returns.</summary>
+    [GeneratedCodeCallable]
+    public static void NoMatchingMethod(string method, string reason) =>
+        throw ExceptionState.OoMethodViolation(
+            $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b): {reason}");
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
     /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object

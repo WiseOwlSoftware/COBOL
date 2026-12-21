@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-13_18_52_2
       *> rules: [FMT-13.18.52.2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:13.18.52.2 (SIGN clause). An output test: the program

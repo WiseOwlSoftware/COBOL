@@ -26,8 +26,8 @@
       *> (OK 9.3.6 6)). A slice whose length is a run-time value takes rule 1 on its MAXIMUM extent at
       *> compile time (docs/CONFORMANCE.md D-RM1 a)): the typed lane binds X(3:N) and its formal holds the
       *> slice padded to the formal, written back through the slice; the universal lane measures the
-      *> evaluated length. The typed refusals are the negatives pb2077-refmod-into-elementary-by-reference,
-      *> pb2077-refmod-shorter-than-group-formal and pb2077-elementary-into-group-formal.
+      *> evaluated length. The typed refusals are the negatives pb2077-refmod-into-elementary-by-reference
+      *> and pb2077-refmod-shorter-than-group-formal.
       *> DERIVATION (X = "ABCDEFGHIJ" before each leg; TG's formal LG is a 4-character group, TP's LP is
       *> PIC X(5), TA's LA is PIC X ANY LENGTH; T is typed, U universal):
       *>   T TG X(1:6)             group, 4 <= 6          -> TG:ABCD|  x=wxyzEFGHIJ

@@ -1,56 +1,45 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_6_2-5
       *> rules: [2002-SR-12.3.4.6.2-5]
-      *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:12.3.4.6.2 SR5 (COLLATING SEQUENCE clause). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.3.4.6.2 SR5 (COLLATING SEQUENCE clause). A refusal:
+      *> the rule forbids line 16 of the program below, and WiseOwl
+      *> refuses it at 2002 with COBOL1582 there; a compiler that
+      *> accepts it fails. Placed from written and run by inventory-2002
+      *> pilot by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CSEQKEY.
+       PROGRAM-ID. SR5NEG.
+      *> §2002:12.3.4.6.2 SR5: record-key-name-1 shall be a
+      *> record-key-name of THIS file control entry. GK is G's key,
+      *> not F's: the key-level clause on F must be refused.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET ASC IS STANDARD-1.
+           ALPHABET REV IS "ZYXWVUTSRQPONMLKJIHGFEDCBA".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IDX-FILE ASSIGN TO "CSEQIDX"
+           SELECT F ASSIGN TO "SR5NEGF.DAT"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
-               RECORD KEY IS REC-KEY
-               COLLATING SEQUENCE OF REC-KEY IS ASC.
+               RECORD KEY IS FK SOURCE IS F1 F2
+               COLLATING SEQUENCE OF GK IS REV.
+           SELECT G ASSIGN TO "SR5NEGG.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS GK SOURCE IS G1 G2.
        DATA DIVISION.
        FILE SECTION.
-       FD  IDX-FILE.
-       01  IDX-REC.
-           05 REC-KEY  PIC X(2).
-           05 REC-DATA PIC X(4).
-       WORKING-STORAGE SECTION.
-       01  WS-EOF PIC X VALUE "N".
+       FD F.
+       01 FR.
+          05 F1 PIC X.
+          05 F2 PIC X.
+       FD G.
+       01 GR.
+          05 G1 PIC X.
+          05 G2 PIC X.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IDX-FILE
-           MOVE "B1" TO REC-KEY
-           MOVE "RECB" TO REC-DATA
-           WRITE IDX-REC
-           MOVE "A2" TO REC-KEY
-           MOVE "RECA" TO REC-DATA
-           WRITE IDX-REC
-           MOVE "12" TO REC-KEY
-           MOVE "REC1" TO REC-DATA
-           WRITE IDX-REC
-           CLOSE IDX-FILE
-           OPEN INPUT IDX-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IDX-FILE NEXT RECORD
-                   AT END
-                       MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       DISPLAY REC-KEY " " REC-DATA
-               END-READ
-           END-PERFORM
-           CLOSE IDX-FILE
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

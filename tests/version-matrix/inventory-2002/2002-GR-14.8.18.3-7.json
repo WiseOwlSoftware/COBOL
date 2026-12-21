@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.8.18.3-7",
+ "rule-digest": "08c404699767",
+ "test-ref": "conformance:cases/14.9.19-IF/l1_if_format2_arms",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.9.19.4-7"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-08.json",
+  "digests": {
+   "GR-14.9.19.4-7": "08c404699767"
+  }
+ }
+}

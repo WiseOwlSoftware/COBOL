@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.50.1",
+ "rule-digest": "c33a102180bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#signClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
+ "test-ref": "conformance:cases/13.18.52-SIGN/FMT-13_18_52_2",
+ "notes": "Own verdict from the read lineage-reads-2002/w-05.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-13.18.52.2, witnessed at 2002 by the cases test-ref names. The read: The printed format is the 1985 one phrase for phrase. The entries it may be written in grew only through facilities new in 2002 (national usage, screen entries, strongly-typed groups), which are SR1/SR2 rows of their own. An earlier 2002-vs-2023 read was overturned because no row witness ACCEPTS any SIGN form; signforms.cob supplies that at 2002. Cited: §2002:13.16.50.2 SR2."
+}

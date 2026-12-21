@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.5-p1",
+ "rule-digest": "f41b8618d96c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundAlterSwitches.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/pb400_evaluate_condition_subject_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/pb1464_parenthesized_bare_conditions",
+ "notes": "Own verdict from the read lineage-reads-2002/x-21.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-8.8.4.6.2, GR-8.8.4.6.3-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 paragraph restated: 1985's 'implementor-name' is 2002's switch-name (a system-name for an implementor-defined external switch), 'must' becomes 'shall'. The 2023 sentence is word for word (8.8.4.6.1, uncatalogued prose); the pointers are the same clause's format and general rule, whose tests and the 1985 twin's test match at --std 2002. Cited: §2002:8.8.4.1.5 p1; §2002:8.3.1.1.2.9."
+}

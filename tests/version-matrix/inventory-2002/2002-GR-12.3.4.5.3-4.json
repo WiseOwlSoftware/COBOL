@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.5.3-4",
+ "rule-digest": "1ec81e6d91c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Duplicates; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/2002-GR-12_3_4_5_3-4",
+ "notes": "§2002:12.3.4.5.3 GR4: with DUPLICATES an alternate key value may repeat; without it 'the value of the associated alternate record key shall not be equal to the value of the same alternate record key in another record'. The case matches at --std 2002: AK1 WITH DUPLICATES repeats ('W2 0'). The third WRITE repeats AK2 (no DUPLICATES) and is refused with status 22 ('W3 22'), so START/READ NEXT counts 2 'AAA' records. AddAlternateKey carries the duplicates flag to the connector, and Duplicates checks it at WRITE under the key's collation."
+}

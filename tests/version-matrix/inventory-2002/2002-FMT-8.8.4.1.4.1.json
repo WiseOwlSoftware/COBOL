@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-8.8.4.1.4.1",
+ "rule-digest": "311962fb5450",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.1.4@2002-Condition-name-condition-conditional-variable/2002-FMT-8_8_4_1_4_1",
+ "notes": "§2002:8.8.4.1.4.1 'condition-name-1' alone is a condition; §2002:8.8.4.1.4.2 GR3 'The result of the test is true if one of the values corresponding to condition-name-1 equals the value of its associated conditional variable.' Case run at --std 2002: MATCH (OK / NOT BAD: CODE-OK VALUE 1 THRU 3 true at 2, CODE-BAD VALUE 9 false). ConditionOf resolves the bare (qualifiable) condition-name; BoundCondition88 renders through MembershipRenderer.Condition88. The read's refuter probed the 2002-only CD-record conditional variable (88 under a CD, A.1.1.2) correct at 2002."
+}

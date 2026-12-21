@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.1-6",
+ "rule-digest": "b0a598051024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#Classify",
+ "test-ref": "conformance:cases/8.8.1@2002-Arithmetic-expressions/2002-GR-8_8_1_1-6",
+ "notes": "§2002:8.8.1.1 GR6. The case reaches the GR6a and GR6c size-error arms that the citing case 2002-GR-8_8_1_1-6 never reaches (it shows only non-error results). CobolPower.ScreenRule6 refuses a zero base with exponent <= 0 and a negative base with a non-integer exponent and raises the size error. MATCH at --std 2002 on the pinned build."
+}

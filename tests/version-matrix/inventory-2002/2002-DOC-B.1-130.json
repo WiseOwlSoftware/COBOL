@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-130",
+ "rule-digest": "5e6ab8b31be5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-130; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase",
+ "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-163, witnessed at 2002 by the cases test-ref names. The read: Both editions have the AS phrase on the same five specifiers (2002 numbers the literals 1-5 class/interface/function/program/property, 2023 renumbers them); the determination 'never required' covers all five. Witness runs at 2002. Cited: §2002:B.1; §2002:12.2.7.3 GR2."
+}

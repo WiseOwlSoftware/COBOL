@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.11-2",
+ "rule-digest": "ba1b00617050",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OptionalAbsent; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
+ "test-ref": "conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46",
+ "notes": "Own verdict from the read lineage-reads-2002/x-25.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.11-2, witnessed at 2002 by the cases test-ref names. The read: 2002 drops 'input', but the file position indicator exists only for a connector open in input or I-O mode (9.1.11 p1), and an optional file opened I-O is created (9.1.12.1 GR4), so the condition reaches only the input case: the same requirement as the 1985 definition's clause and the 2023 item. The 2023 row's test matches at --std 2002. Cited: §2002:9.1.11 GR2."
+}

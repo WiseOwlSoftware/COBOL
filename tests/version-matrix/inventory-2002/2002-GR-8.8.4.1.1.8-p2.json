@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.8-p2",
+ "rule-digest": "f144454e603a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#CollationField; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_8-p2",
+ "notes": "§2002:8.8.4.1.1.8 p2. The citing case never puts a locale national sequence in effect. apple < Zebra holds under every CLDR locale (letters outrank case), so the run does not depend on the host locale. MATCH at --std 2002."
+}

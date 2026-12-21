@@ -108,6 +108,17 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
+        // ⛔ NO METHOD MATCHES (kb/Work PB7491): the arguments conform (§2023:14.9.23.3 SR5c) and one does not match its formal (§2023:9.3.6 rule 3), so the method
+        // is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)). The operands were identified ahead of this node (GR7a); a null identifier-1 is still GR5's
+        // EC-OO-NULL, which terminates the statement first; then EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.
+        if (inv.NoMatch is { } noMatch)
+        {
+            if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable)
+                body.Add(b.Commented(b.Do(RequireNonNull(b, tree.Places.Read(nullable), ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.NoMatchingMethod, null, b.Constant(Str, m.DisplayName), b.Constant(Str, noMatch))),
+                "§2023:9.3.6 6); §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
+            return body.ToImmutable();
+        }
         int id = Ctx.Names.Ordinal(NameSequence.Invoke);
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
         var args = inv.Args ?? [];

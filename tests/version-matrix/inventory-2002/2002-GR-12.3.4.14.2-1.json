@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-12.3.4.14.2-1",
+ "rule-digest": "6496e82bc134",
+ "test-ref": "conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_visibility",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-12.4.5.14.3-1"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-03.json",
+  "digests": {
+   "GR-12.4.5.14.3-1": "6496e82bc134"
+  }
+ }
+}

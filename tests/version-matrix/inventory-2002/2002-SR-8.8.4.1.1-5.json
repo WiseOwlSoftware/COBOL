@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.1-5",
+ "rule-digest": "0cd4e3f20299",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-5",
+ "notes": "§2002:8.8.4.1.1 SR5 defines comparison of two class-national operands. The case compares PIC N(3) items (EQUAL, NOT EQUAL), MATCH at --std 2002. RelationComparability.Breach admits the national pair; CollatingModel.ForComparison picks the national comparison."
+}

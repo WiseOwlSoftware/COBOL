@@ -81,6 +81,11 @@ public sealed record BoundInvoke(
     /// <summary>The interface the method was resolved in (§2023:14.9.23.3 SR4e): the receiver's interface for an INVOKE through a reference described with an interface-name, null
     /// otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
     public OoInterfaceSymbol? ReceiverInterface { get; init; }
+
+    /// <summary>Why no method is located for this invocation when it runs (§2023:14.9.23.4 GR7b; §2023:9.3.6 6)), or null when the method the binder selected
+    /// matches it: the first argument's <see cref="BoundInvokeArg.NoMatch"/>. The statement is legal (its arguments conform, §2023:14.9.23.3 SR5c), so it compiles and
+    /// raises EC-OO-METHOD in place of the activation (kb/Work PB7491).</summary>
+    public string? NoMatch => Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
@@ -152,6 +157,11 @@ public sealed record BoundInvokeArg(
     /// which the containing method runs, passed BY CONTENT into an object-reference formal — no
     /// <see cref="Source"/>, never written back (§2023:8.4.3.8.3 bars SELF as a receiving operand).</summary>
     public bool SelfObject { get; init; }
+
+    /// <summary>Why this BY REFERENCE argument, which conforms to <see cref="Formal"/> (§2023:14.8.2), does not MATCH it under §2023:9.3.6 match rule 3 — an
+    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. Every method of the name has this formal, so the invocation never
+    /// locates a method (<see cref="BoundInvoke.NoMatch"/>).</summary>
+    public string? NoMatch { get; init; }
 }
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE (deep-dive D10/D-U5): there is NO formal roster at compile

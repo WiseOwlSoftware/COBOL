@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-13.3.4.2-4",
+ "rule-digest": "98e48aad5011",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb5810_record_depending_elementary_relative",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-13.4.5.3-5"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-04.json",
+  "digests": {
+   "SR-13.4.5.3-5": "98e48aad5011"
+  }
+ }
+}

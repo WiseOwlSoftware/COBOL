@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6-p1",
+ "rule-digest": "4b2fc2e8816e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ProgramWeights; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p1",
+ "notes": "§2002:8.8.4.1.1.6 p1 'the current alphanumeric program collating sequence' (checked). The case (PROGRAM COLLATING SEQUENCE ALT, ALPHABET ALT IS \"B\" \"A\") MATCHes at 2002: A AFTER B, B BEFORE ZERO. The native sequence gives the opposite on both lines, so only the program collating sequence gives this output. This case is not the WEAK STANDARD-1 draft the audit judged. ProgramWeights hands the configured sequence to the alphanumeric comparison."
+}

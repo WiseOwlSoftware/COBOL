@@ -3,25 +3,58 @@
       *> rules: [2002-GR-8.8.1.3.1-2]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:8.8.1.3.1 GR2 (Standard arithmetic). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SZUNDER.
+       PROGRAM-ID. SIDIRNG.
        OPTIONS.
            ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 9 VALUE 5.
-       01  X-E PIC X.
+       01 T  PIC V9(27) VALUE .000000000000000000000000001.
+       01 U  PIC 9(28)  VALUE 1000000000000000000000000000.
+       01 R  PIC 9      VALUE 7.
+       01 RE PIC 9.
+       >>TURN EC-SIZE CHECKING ON
        PROCEDURE DIVISION.
-           COMPUTE X = 10 ** -99999999
-               ON SIZE ERROR DISPLAY "UNDERFLOW SIZE ERROR"
-               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
+       DECLARATIVES.
+       SEC1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       SEC1-P.
+           DISPLAY "DECL=" FUNCTION EXCEPTION-STATUS
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
+       MAIN-PARA.
+      *> 10**-999 is in range: back to 1
+           COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T
+               * ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U
+           MOVE R TO RE DISPLAY "LOW-OK R=" RE
+           MOVE 7 TO R
+      *> 10**-1026 is below the range: underflow, not zero
+           COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T * T
+               ON SIZE ERROR DISPLAY "LOW SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "LOW NO SIZE ERROR"
            END-COMPUTE
-           MOVE X TO X-E
-           DISPLAY X-E
+           MOVE R TO RE DISPLAY "LOW R=" RE
+           COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T * T
+      *> 10**999 is in range: back to 1
+           MOVE 7 TO R
+           COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U
+               * ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T
+           MOVE R TO RE DISPLAY "HIGH-OK R=" RE
+           MOVE 7 TO R
+      *> 10**1000 exceeds 10**1000 - 10**968: overflow
+           COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
+               ON SIZE ERROR DISPLAY "HIGH SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "HIGH NO SIZE ERROR"
+           END-COMPUTE
+           MOVE R TO RE DISPLAY "HIGH R=" RE
+           COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
+           DISPLAY "END"
            STOP RUN.
