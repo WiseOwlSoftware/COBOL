@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.64",
+ "rule-digest": "424354d15d31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_64",
+ "notes": "§2002:15.5 Table 22 row 64 + §2002:15.69.3 RV6 (checked): result is one alphanumeric character '<' '=' '>' (RV7 length 1). pb101_standard_compare (accept 2002) passes at --std 2002: its <,=,> results change with the ordering level and ordering-name, so a compiler ignoring them fails; its LEN line shows length 1. Argument classes (§2002:15.69.2 AR1 checked): the T22_64 refusal case (sidecar refuse-at 2002, COBOL1627) refuses numeric argument-1. The cited T22_64-legal case only shows DONE through the EC-ORDER-NOT-SUPPORTED declarative and is not the witness. My draft drafts/w3s04/2002-RV-15.5-T22.64.cob also passes (<,>,=,< with an N literal, LEN1). Code: runtime method CobolIntrinsics.StandardCompare."
+}

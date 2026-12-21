@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-p3",
+ "rule-digest": "1f62b43f0e05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-p3-2",
+ "notes": "§2002:14.5.12.1.5 p3; §2002:14.5.12.1.2 GR2. Witness case: The placed case passes and shows the NF half (level-2 EC-I-O checking, level-3 EC-I-O-AT-END is NF so READ continues). The Fatal half (level-2 inherits a fatal level-3) is shown by no passing case whose declarative falls off normally (T14_98 STOPs RUN inside the declarative). Draft: TURN EC-SIZE, ADD overflow, declarative DISPLAYs and ends normally, run unit ends abnormally (fatal), 'NOT REACHED' not printed. Passes on the pin. Add it beside the placed case. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.88",
+ "rule-digest": "355af9fa5523",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportPageLimitError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_88-2",
+ "notes": "§2002:13.16.33.3 GR2. Witness case: CONFORMS by reading (ReportGroupPresentation.PresentLine raises nonfatal EC-REPORT-PAGE-LIMIT when a line of a paged report lies past the page limit; group abandoned, resume at next group). The cited case passes at 2002 (MATCH) but only RAISEs the name and shows the NF continuation; it never splits a report group over a page, so the condition's raising is unwitnessed. Draft (PAGE LIMIT 3 LINES with a 4-line relative group, declarative counts and checks EXCEPTION-STATUS) passes at 2002: DECL PAGE-LIMIT, AFTER GENERATE, COUNT 1. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

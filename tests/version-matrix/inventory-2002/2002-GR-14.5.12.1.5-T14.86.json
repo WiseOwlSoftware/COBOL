@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.86",
+ "rule-digest": "c43d31614f50",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_86-2",
+ "notes": "§2002:13.16.33.3 GR3. Witness case: CONFORMS by reading (code raises nonfatal EC-REPORT-LINE-OVERLAP in ReportGroupPresentation.PresentLine when a line is on or above a device line already printed and is not a relative zero line; a declarative that completes lets execution continue per §2002:14.5.12.1.3 GR2). The cited case 2002-GR-14_5_12_1_5-T14_86 passes at 2002 (MATCH) but no line overlaps, so NO OVERLAP prints whatever the compiler does; it does not reach the rule. Draft (two lines of one group both at absolute LINE 5, each with a different PRESENT WHEN that is true, §2002:13.16.33.2 SR6b permits it) passes at 2002 and prints DECL LINE-OVERLAP, AFTER GENERATE, COUNT 1; control draft ctl86 with one PRESENT WHEN false prints COUNT 0 and no declarative. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.73",
+ "rule-digest": "1bb9b642fcc3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#Augment",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_73-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 73; §2002:13.16.36.3 GR2. Witness case: Compiler agrees (CobolIndex.Augment raises EC-RANGE-INDEX outside the documented signed 64-bit index range, §2002:13.16.36.3 GR2). Case T14_73 stays inside the minimum range (1 - 3 .. 2 * 3) and never raises; it passes with the rule absent. Draft: SET IX UP BY 999999999999999999 ten times from 1 raises it; declarative displays EC-RANGE-INDEX and the run ends before NOT RAISED. Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}
