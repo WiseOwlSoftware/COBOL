@@ -22,7 +22,7 @@ output operation then converts between that code and the native character set.
 <!-- hand:syntax -->
 Checked against the printed page (page VII-24).
 
-<pre style="line-height:1">
+<pre>
 <u>CODE-SET</u> IS alphabet-name-1
 </pre>
 <!-- /hand:syntax -->
@@ -158,7 +158,7 @@ ordinal position of the character in the program collating sequence, which is th
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 201
 ```

@@ -96,7 +96,7 @@ The corrected program places the five-character item at column 36, so it ends in
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES USED: 02
 ```
 <!-- /hand:example -->

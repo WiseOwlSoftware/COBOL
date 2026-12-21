@@ -132,7 +132,7 @@ file back one character at a time and displays each print line in brackets. 12.2
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [  36.75]
 ```
 <!-- /hand:example -->

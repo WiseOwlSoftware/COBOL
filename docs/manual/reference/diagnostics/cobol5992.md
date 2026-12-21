@@ -72,7 +72,7 @@ The corrected program drops the RENAMES entry and qualifies the subordinate item
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00012
 ```
 <!-- /hand:example -->

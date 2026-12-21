@@ -22,7 +22,7 @@ reads and writes.
 <!-- hand:syntax -->
 Checked against the printed page (page VII-23).
 
-<pre style="line-height:1">
+<pre>
                                               ╭ <u>RECORDS</u>    ╮
 <u>BLOCK</u> CONTAINS ║ [ integer-1 <u>TO</u> ] ║ integer-2 ┤            ├
                                               ╰ CHARACTERS ╯
@@ -126,7 +126,7 @@ The clause describes the medium, so a program that writes and reads records sees
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 SECOND NOTE
 ```

@@ -273,7 +273,7 @@ internal static class OperandClassScreen
 
     private static void Report(EditionContext edition, OperandPosition pos, string text, string what) =>
         edition.Error(pos.Diagnostic,
-            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.Requirement} ({edition.Edition.CiteRule(pos.Rule1985 ?? pos.Rule, pos.Rule)}); "
+            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.Requirement} ({edition.Edition.CiteRule(pos.Rule1985 ?? pos.Rule, pos.Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)}); "
             + $"'{text}' is {what}");
 
     /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own

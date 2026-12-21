@@ -95,7 +95,7 @@ The corrected program declares ACCOUNT in its REPOSITORY paragraph:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 NO ACCOUNT YET
 ```
 <!-- /hand:example -->

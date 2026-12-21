@@ -61,7 +61,7 @@ The corrected program writes the comment on its own line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE FIRST PART OF THE MESSAGE AND THE SECOND
 ```
 <!-- /hand:example -->

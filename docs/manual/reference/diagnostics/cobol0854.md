@@ -81,7 +81,7 @@ four characters:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [ABCD]
 ```
 <!-- /hand:example -->

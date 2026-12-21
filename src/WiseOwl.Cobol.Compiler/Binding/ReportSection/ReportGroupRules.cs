@@ -224,7 +224,7 @@ internal static class ReportGroupRules
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.DisplayNameOrMember}': data-name-1 shall "
-                + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted")} "
+                + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted", y2002: EditionInfo.Unswept)} "
                 + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: "§2002:13.16.15.2 SR3", y2014: "§2014:13.18.16.2 SR3")})");
         if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,

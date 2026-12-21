@@ -74,7 +74,7 @@ The corrected program declares `MAX-ITEMS` as a data item with an initial value,
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 20
 ```
 
@@ -117,7 +117,7 @@ character set, the asterisk:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 *
 ```
 <!-- /hand:example -->

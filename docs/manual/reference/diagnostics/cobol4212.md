@@ -130,7 +130,7 @@ reference of the interface, and the class `ENGLISH` runs its method:
        END CLASS ENGLISH.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

@@ -72,7 +72,7 @@ The corrected program renames the paragraph:
            DISPLAY "TOTALS " TOTALS.
 ```
 
-```text
+```text title="Output"
 TOTALS 005
 ```
 <!-- /hand:example -->

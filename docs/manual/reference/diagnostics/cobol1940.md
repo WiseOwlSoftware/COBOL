@@ -71,7 +71,7 @@ The corrected program declares the item FLOAT-BINARY-64, sets it to infinity and
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READING IS INFINITE
 ```
 <!-- /hand:example -->

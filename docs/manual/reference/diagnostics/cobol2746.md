@@ -78,7 +78,7 @@ statement, and the called program displays it:
        END PROGRAM LINKMAIN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

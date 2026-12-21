@@ -117,7 +117,7 @@ The corrected program gives the entry two column numbers, 1 and 7, so `NORTH` pr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NORTH SOUTH
 ```
 <!-- /hand:example -->

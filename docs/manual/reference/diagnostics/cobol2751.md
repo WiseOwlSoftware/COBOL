@@ -113,7 +113,7 @@ The corrected program subscripts with a working-storage item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

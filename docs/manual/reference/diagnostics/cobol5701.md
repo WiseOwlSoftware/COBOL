@@ -101,7 +101,7 @@ The corrected program assigns the file to `NOTES.DAT`. It writes one record, rea
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

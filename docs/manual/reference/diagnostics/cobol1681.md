@@ -75,7 +75,7 @@ The corrected program holds the name in an alphanumeric item and calls the conta
        END PROGRAM CALLNUM.
 ```
 
-```text
+```text title="Output"
 HELLO FROM GREETER
 ```
 <!-- /hand:example -->

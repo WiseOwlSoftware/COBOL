@@ -87,7 +87,7 @@ named `PRICESRV` runs, so the SEND is unsuccessful and runs its ON EXCEPTION phr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SEND FAILED
 ```
 <!-- /hand:example -->

@@ -94,7 +94,7 @@ COBOL-85 a WRITE of a relative file carries INVALID KEY unless a USE procedure a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOLTS
 ```
 <!-- /hand:example -->

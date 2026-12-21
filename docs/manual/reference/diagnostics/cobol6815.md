@@ -126,7 +126,7 @@ files, merges them, and reads the merged file back. The MERGE statement merges a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 BAKER
 CLARK

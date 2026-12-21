@@ -19,7 +19,7 @@ numeric function, so it appears in an arithmetic expression.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MEDIAN</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -79,7 +79,7 @@ Sorted, the three values 7, 1 and 4 are 1, 4, 7, and the middle one is 4. Sorted
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  4.00
  5.50
 ```

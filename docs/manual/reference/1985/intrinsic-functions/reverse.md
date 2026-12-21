@@ -20,7 +20,7 @@ looking for the first nonspace character of its reverse.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>REVERSE</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -83,7 +83,7 @@ brackets show where the value starts and ends.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EDCBA
 [    BA]
 ```

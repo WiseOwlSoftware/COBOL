@@ -20,7 +20,7 @@ function, so it appears in an arithmetic expression.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>LENGTH</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -110,7 +110,7 @@ count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendme
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 05
 10
 04

@@ -83,7 +83,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 $"'{item.DisplayNameOrMember}' REDEFINES '{target.DisplayNameOrMember}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
                 + "data-name-2 shall not contain an OCCURS clause ("
-                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
+                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
+                    y2002: "§2002:13.16.42.2 SR6",
+                    y2014: "§2014:13.18.44.2 SR5") + ") — data-name-2 may be "
                 + "SUBORDINATE to an item that has one, but shall not carry one itself");
     }
 
@@ -202,7 +204,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 {
                     tier = RedefinesTier.Rejected;
                     reject = $"REDEFINES over '{occTarget.DisplayNameOrMember}', whose data "
-                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})";
+                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
+                            y2002: "§2002:13.16.42.2 SR6",
+                            y2014: "§2014:13.18.44.2 SR5")})";
                 }
             // The SR12/SR14 TIER verdict for a retained class (the DIAGNOSTIC fired per written entry in the
             // grouping loop above, before dissolution — no second diagnostic here): the class rejects with

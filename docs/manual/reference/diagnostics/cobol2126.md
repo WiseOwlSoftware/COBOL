@@ -84,7 +84,7 @@ and the register holds the current capacity, 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CITIES: 2
 ```
 <!-- /hand:example -->

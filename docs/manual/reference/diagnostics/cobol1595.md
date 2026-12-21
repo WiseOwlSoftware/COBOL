@@ -72,7 +72,7 @@ a positive value shows the spaces (Table 8 of §2023:13.18.40.5):
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [ 12.50CR]
 [  7.00  ]
 ```

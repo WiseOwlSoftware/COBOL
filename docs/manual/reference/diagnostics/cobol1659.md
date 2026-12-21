@@ -67,7 +67,7 @@ The corrected program writes the value as a fixed-point literal, which is edited
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  12.50
 ```
 <!-- /hand:example -->

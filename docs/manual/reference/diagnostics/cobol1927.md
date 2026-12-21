@@ -76,7 +76,7 @@ digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0012
 AB12
 ```

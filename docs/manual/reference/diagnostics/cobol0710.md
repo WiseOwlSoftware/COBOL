@@ -76,7 +76,7 @@ handler ([§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3)):
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SIZE CONDITION
 DONE
 ```

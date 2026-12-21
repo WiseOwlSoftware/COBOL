@@ -75,7 +75,7 @@ The corrected program writes the name without spaces. The CALL finds the program
        END PROGRAM SHOW-NAME.
 ```
 
-```text
+```text title="Output"
 CALLED SHOWNAME
 ```
 <!-- /hand:example -->

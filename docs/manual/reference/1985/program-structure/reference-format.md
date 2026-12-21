@@ -159,7 +159,7 @@ RF0150         "SECOND"
 RF0160     STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABCDEFGHIJKLMNOPQRSTUVWXYZ
 FIRSTSECOND
 ```

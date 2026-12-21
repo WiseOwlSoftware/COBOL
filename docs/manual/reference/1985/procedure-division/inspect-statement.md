@@ -25,7 +25,7 @@ another throughout a field, or to translate lowercase letters to uppercase.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>INSPECT</u> identifier-1 <u>TALLYING</u>
 ╭                  ╭            ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮       ╮
 │                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │       │
@@ -38,7 +38,7 @@ another throughout a field, or to translate lowercase letters to uppercase.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>INSPECT</u> identifier-1 <u>REPLACING</u>
 ╭               ╭ identifier-5 ╮ ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮
 │ <u>CHARACTERS</u> <u>BY</u> ┤              ├ │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │
@@ -51,7 +51,7 @@ another throughout a field, or to translate lowercase letters to uppercase.
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>INSPECT</u> identifier-1 <u>TALLYING</u>
 ╭                  ╭            ┌ ╭ <u>BEFORE</u> ╮         ╭ identifier-4 ╮ ┐                                   ╮       ╮
 │                  │ <u>CHARACTERS</u> │ ┤        ├ INITIAL ┤              ├ │ ║ … ║                             │       │
@@ -70,7 +70,7 @@ another throughout a field, or to translate lowercase letters to uppercase.
 ╰ ╰ <u>FIRST</u>   ╯ ╰ ╰ literal-1    ╯    ╰ literal-3    ╯ └ ╰ <u>AFTER</u>  ╯         ╰ literal-2    ╯ ┘       ╯       ╯
 </pre>
 
-<pre style="line-height:1">
+<pre>
 ╔<u>Format</u> <u>4</u>:                                                              ╗
 ║                                                                       ║
 ║                                  ╭ identifier-6 ╮    ╭ identifier-7 ╮ ║
@@ -309,7 +309,7 @@ same matches, and the two FIRST "G" phrases replace the first G each finds: the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3 1 1 0 5
 TUXYXVWRXYZZPZ
 ```
@@ -344,7 +344,7 @@ literal is written as two.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1 ABABXYABC
 AC"XEYXFYZX#AB"D
 ```

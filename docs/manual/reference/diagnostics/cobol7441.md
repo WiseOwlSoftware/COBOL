@@ -98,7 +98,7 @@ writes to the file is `SRX`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

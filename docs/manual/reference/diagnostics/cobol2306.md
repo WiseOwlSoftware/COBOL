@@ -78,7 +78,7 @@ space:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ANNA-LEE
 ```
 <!-- /hand:example -->

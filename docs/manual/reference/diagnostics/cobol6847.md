@@ -128,7 +128,7 @@ contained program reads the record the containing program wrote:
        END PROGRAM EXTMAIN.
 ```
 
-```text
+```text title="Output"
 EXTSUB READ: ENTRY 1
 ```
 <!-- /hand:example -->

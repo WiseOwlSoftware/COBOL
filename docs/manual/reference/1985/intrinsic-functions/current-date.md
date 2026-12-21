@@ -20,7 +20,7 @@ four-digit year.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>CURRENT-DATE</u>
 </pre>
 <!-- /hand:syntax -->
@@ -138,7 +138,7 @@ group whose subordinate items name the positions.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 21
 DIGITS WHERE DIGITS BELONG
 MONTH IN RANGE

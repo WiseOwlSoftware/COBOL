@@ -121,6 +121,6 @@ public sealed partial class DataBinder
                         + $"{DataClauseKinds.Name(clauses[0].Kind())} but shall immediately follow the entry-name clause"
                         + (kind == DataClauseKind.Redefines
                             ? ", or the level-number when the entry-name clause is not specified" : "")
-                        + $" ({Edition.Edition.CiteRule(rule1985, rule)})");
+                        + $" ({Edition.Edition.CiteRule(rule1985, rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
     }
 }

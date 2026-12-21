@@ -75,7 +75,7 @@ The corrected program sends an integer item. The index then points at the second
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 B
 ```
 <!-- /hand:example -->

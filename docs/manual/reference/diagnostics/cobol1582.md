@@ -151,7 +151,7 @@ order returns `ABCDE` before `12345`, the reverse of the native order (§2023:12
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABCDE LETTERS
 12345 NUMBERS
 ```

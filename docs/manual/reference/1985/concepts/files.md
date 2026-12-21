@@ -352,7 +352,7 @@ critical status does not end the run (DOC-A.1-103 above). The values come from t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 OPEN INPUT, NO FILE   35
 OPEN OUTPUT           00
 WRITE                 00

@@ -143,7 +143,7 @@ The corrected program removes FINAL from the ANIMAL method, so DOG can override 
        END CLASS DOG.
 ```
 
-```text
+```text title="Output"
 WOOF
 ```
 <!-- /hand:example -->

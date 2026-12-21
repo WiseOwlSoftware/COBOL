@@ -21,7 +21,7 @@ appears in an arithmetic expression; with alphabetic or alphanumeric arguments i
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MIN</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -96,7 +96,7 @@ it. The nonnumeric arguments compare in the collating sequence, and the result i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  -7.0
 [APPLE]
 ```

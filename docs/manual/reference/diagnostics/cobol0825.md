@@ -112,7 +112,7 @@ The corrected program spells the method as its METHOD-ID does:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 BALANCE 100
 ```
 <!-- /hand:example -->

@@ -82,7 +82,7 @@ CANCEL, the next call finds it in its initial state, so the count starts again a
        END PROGRAM CANCNAME.
 ```
 
-```text
+```text title="Output"
 1
 2
 1

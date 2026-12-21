@@ -68,7 +68,7 @@ shows its four digits:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 0300
 ```
 <!-- /hand:example -->

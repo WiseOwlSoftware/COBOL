@@ -95,7 +95,7 @@ five-digit picture:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00125
 ```
 <!-- /hand:example -->

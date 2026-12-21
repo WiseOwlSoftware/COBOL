@@ -58,7 +58,7 @@ The corrected program writes it once:
            GOBACK.
 ```
 
-```text
+```text title="Output"
 RECURSIVE ONCE
 ```
 <!-- /hand:example -->

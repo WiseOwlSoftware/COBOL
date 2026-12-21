@@ -21,7 +21,7 @@ of COBOL-85: the standard marks it to be deleted from the next revision ([§1985
 <!-- hand:syntax -->
 Checked against the printed page (page VII-33).
 
-<pre style="line-height:1">
+<pre>
          ╭                       ╭ ║ data-name-1 ║ ╮ ╮
 <u>VALUE</u> <u>OF</u> ┤ implementor-name-1 IS ┤                 ├ ├ …
          │                       │                 │ │
@@ -127,7 +127,7 @@ the program's record ([§1985:VII.3.9.4 GR1](../../../../standard/1985/section-v
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO LABEL
 ```
 <!-- /hand:examples -->

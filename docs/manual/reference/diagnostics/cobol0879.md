@@ -77,7 +77,7 @@ The same program compiles at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EXCEPTION CLEARED
 ```
 <!-- /hand:example -->

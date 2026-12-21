@@ -67,7 +67,7 @@ The corrected program repeats a hyphen across the six character positions:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ------
 ```
 <!-- /hand:example -->

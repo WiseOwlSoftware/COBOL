@@ -78,7 +78,7 @@ had changed both:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 AUTO 03
 ```
 <!-- /hand:example -->

@@ -84,7 +84,7 @@ paragraphs:
            DISPLAY "SECOND".
 ```
 
-```text
+```text title="Output"
 FIRST
 SECOND
 ```

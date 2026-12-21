@@ -162,7 +162,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 var subjectPic = GroupSubjectPic(item);
                 var groupSubject = ValueSubject.ForGroup(item, subjectPic.Length);
                 string groupWhere = $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item, "
-                    + binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13") + ")";
+                    + binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13",
+                        y2002: "§2002:13.16.61.2 SR11",
+                        y2014: "§2014:13.18.63.2 SR12") + ")";
                 if (item.RawValue is { } literal)
                     item.RawValue = binder.ValueLiterals.ValidateValueCategory(subjectPic, literal, groupWhere, groupSubject);
                 if (item.TableValues is { Count: > 0 } tableSpecs)
@@ -214,7 +216,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
                         + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
                         + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14",
+                            y2002: "§2002:13.16.61.2 SR12",
+                            y2014: "§2014:13.18.63.2 SR13")})");
 
                 // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
                 // the AREA "without consideration for the individual elementary or group items contained
@@ -224,7 +228,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.GroupValueSubordinate, $"data item '{name}' specifies a VALUE "
                         + $"clause and is subordinate to '{subject}', which specifies a group-level VALUE clause — "
                         + "the VALUE clause shall not be specified at subordinate levels within this group "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13")})");
+                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13",
+                            y2002: "§2002:13.16.61.2 SR11",
+                            y2014: "§2014:13.18.63.2 SR12")})");
 
                 // SR14 conjunct 2 — every data item subordinate to an ALPHANUMERIC group item carrying a VALUE
                 // shall be explicitly or implicitly usage DISPLAY. "Implicitly" is why this pass runs after
@@ -239,7 +245,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
                     + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
                     + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
+                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14",
+                        y2002: "§2002:13.16.61.2 SR12",
+                        y2014: "§2014:13.18.63.2 SR13")})");
             }
         }
     }

@@ -20,7 +20,7 @@ the rules need characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>LOWER-CASE</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -92,7 +92,7 @@ Only the uppercase letters change; the digits, the comma and the spaces are retu
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 hello, world 85
 15
 ```

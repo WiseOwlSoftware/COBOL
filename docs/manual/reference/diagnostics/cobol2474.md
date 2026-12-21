@@ -68,7 +68,7 @@ The corrected program concatenates two literals. The class `MARK-CHAR` holds `#`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MARK
 ```
 <!-- /hand:example -->

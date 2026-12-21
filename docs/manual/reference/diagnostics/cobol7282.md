@@ -72,7 +72,7 @@ The corrected program renames the subordinate item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST OTHER
 ```
 <!-- /hand:example -->

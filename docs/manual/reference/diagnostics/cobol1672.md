@@ -107,7 +107,7 @@ The corrected program names an alphabet defined by STANDARD-1. It writes one rec
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

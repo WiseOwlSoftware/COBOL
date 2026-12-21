@@ -71,7 +71,7 @@ it, so the DISPLAY statement shows the item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 042
 ```
 <!-- /hand:example -->

@@ -91,7 +91,7 @@ The corrected group names the second class LEDGER:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

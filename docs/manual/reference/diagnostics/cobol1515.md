@@ -69,7 +69,7 @@ program" ([§2023:15.65.4 RV8](../../../standard/2023/clause-15/#15-65-4-rv8)):
        END PROGRAM SHOWNAME.
 ```
 
-```text
+```text title="Output"
 INNER
 ```
 <!-- /hand:example -->

@@ -99,7 +99,7 @@ internal static class ParseErrorDiagnoses
         bool isSynonym = !CobolKeywords.Same(written, reserved);
         var synonymBy = isSynonym && recognizer is CobolParserCoreBase { CobolWords: { IsEmpty: false } words }
             ? words.SynonymBy(written) : null;
-        string rule = EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10");
+        string rule = EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9");
         return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; WiseOwl COBOL's conformance statement, D-RW1)"
             + (synonymBy is { Action: WiseOwl.Cobol.Editions.CobolWordsAction.Substitute }
                 ? $"; {synonymBy.AsWritten} replaces it with '{Truncate(written, 40)}' (ISO §2023:7.3.10.4 GR4), so '{Truncate(written, 40)}' is that reserved word and no user-defined word"
@@ -267,12 +267,16 @@ internal static class ParseErrorDiagnoses
                         + "general format brackets it as a single phrase FOLLOWING the repeated WHEN group, and an "
                         + "ellipsis applies only to the portion between the delimiters immediately to its left "
                         + CiteAt(recognizer, "(§1985:VI.6.13.2, with §1985:IV.2.1.5).",
-                            "(ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3, with ISO §2023:5.2.7).")])
+                            "(ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3, with ISO §2023:5.2.7).",
+                            // PERFORM's exception-checking format, the other WHEN OTHER, is 2023's: 2002 and 2014 print it in EVALUATE alone.
+                            y2002: "(ISO §2002:14.8.12.1, with ISO §2002:5.1.6).",
+                            y2014: "(ISO §2014:14.9.12.1, with ISO §2014:5.2.6).")])
                     : new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural,
                         ["The WHEN OTHER phrase carries an imperative-statement INSIDE its bracket, so writing the "
                         + "phrase obliges the statement: brackets license omitting the whole phrase, never emptying "
                         + "it (" + EditionOf(recognizer).CiteRule("§1985:IV.2.1.4, with §1985:VI.6.13.2",
-                            "§2023:5.2.6.2, with §2023:14.9.13.2 / §2023:14.9.28.2 Format 3") + ")."]));
+                            "§2023:5.2.6.2, with §2023:14.9.13.2 / §2023:14.9.28.2 Format 3",
+                            y2002: "§2002:5.1.5.1, with §2002:14.8.12.1", y2014: "§2014:5.2.5.1, with §2014:14.9.12.1") + ")."]));
         }
     }
 
@@ -348,7 +352,7 @@ internal static class ParseErrorDiagnoses
         var token = fault.Token;
         var stream = fault.Stream;
         if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token, EditionOf(recognizer),
-                (y1985, later) => CiteAt(recognizer, y1985, later)) is { } phraseMsg)
+                (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
     }
 
@@ -429,7 +433,11 @@ internal static class ParseErrorDiagnoses
                     "is 'MOVE { CORRESPONDING | CORR } identifier-1 TO identifier-2' — so no format admits a "
                     + "CORRESPONDING phrase after a sending operand (§1985:VI.6.19.2).",
                     "is 'MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4' — so no format admits a "
-                    + "CORRESPONDING phrase after a sending operand (ISO §2023:14.9.25.2).")]));
+                    + "CORRESPONDING phrase after a sending operand (ISO §2023:14.9.25.2).",
+                    y2002: "is 'MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4' — so no format admits a "
+                    + "CORRESPONDING phrase after a sending operand (ISO §2002:14.8.24.1).",
+                    y2014: "is 'MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4' — so no format admits a "
+                    + "CORRESPONDING phrase after a sending operand (ISO §2014:14.9.24.1).")]));
     }
 
     // ⛔ 0c'. A SECOND RECEIVER OF A CORRESPONDING STATEMENT. Read from the statement the parser
@@ -470,7 +478,8 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural,
                 [$"The {endedStatement} statement ends before this token: no general format of {endedStatement} "
                 + "prints it after what is written, and no missing period would let it begin the next sentence. "
-                + CiteAt(recognizer,
+                // The later sentence is word for word the 2002 and 2014 one (§2002:5.1, §2014:5.2); its citation is chosen inside.
+                + EditionOf(recognizer).Choose(
                     "Clauses must be written in the sequence given in the general formats (§1985:IV.2.1).",
                     "The words, phrases, clauses, punctuation, and operands in each general format shall be written in the "
                     + $"compilation group in the sequence given in the general format ({EditionInfo.Designated(EditionOf(recognizer).FormatSequenceRule)}).")]));
@@ -871,7 +880,7 @@ internal static class ParseErrorDiagnoses
                 if (verb is not null && d.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                     return $"{verb} CORRESPONDING names exactly one receiving item: Format "
                         + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
-                        + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!) + "), so "
+                        + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + "), so "
                         + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{Truncate(token.Text ?? "", 40)}' is not")
                         + $" a second receiver; write one {verb} CORRESPONDING statement per receiving group. "
                         + "Where the word begins the next sentence, the period before it is missing.";
@@ -900,13 +909,16 @@ internal static class ParseErrorDiagnoses
     /// </list></summary>
     private static string? SearchFormatShapeMessage(Parser recognizer, IToken token, ITokenStream stream, IntervalSet? expected)
     {
-        string formats = " " + CiteRuleAt(recognizer, "§1985:VI.6.22.2", "§2023:14.9.37.2") + " prints two SEARCH formats and ";
+        string formats = " " + CiteRuleAt(recognizer, "§1985:VI.6.22.2", "§2023:14.9.37.2",
+            y2002: "§2002:14.8.34.1", y2014: "§2014:14.9.34.1") + " prints two SEARCH formats and ";
         var ctx = recognizer.Context;
         if (token.Type == CobolLexer.KEY && NearestSearchBeforeWhen(ctx) is { } keyed)
             return (keyed is CobolParserCore.SearchAllStatementContext ? "SEARCH ALL" : "SEARCH")
                 + " KEY:" + formats + "neither has a KEY phrase — the key of a SEARCH ALL is declared by the "
                 + "ASCENDING/DESCENDING KEY phrase of identifier-1's OCCURS clause ("
-                + EditionOf(recognizer).CiteByChain("§2023:14.9.37.3 SR7") + "), and the "
+                + EditionOf(recognizer).CiteByChain("§2023:14.9.37.3 SR7",
+                    y2002: "§2002:14.8.34.2 SR5",
+                    y2014: "§2014:14.9.34.2 SR5") + "), and the "
                 + "Format-2 WHEN phrase names it. Remove the phrase.";
 
         bool notAtEnd = token.Type == CobolLexer.NOT ? IsAtEndAhead(stream, token.TokenIndex + 1)
@@ -940,7 +952,8 @@ internal static class ParseErrorDiagnoses
                         && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                         return "SEARCH ALL with a second WHEN phrase: Format 2 prints exactly ONE WHEN phrase — its "
                             + "ellipsis sits on the [ AND … ] bracket, not on the WHEN brace ("
-                            + CiteRuleAt(recognizer, "§1985:VI.6.22.2, with §1985:IV.2.1.5", "§2023:14.9.37.2, with §2023:5.2.7")
+                            + CiteRuleAt(recognizer, "§1985:VI.6.22.2, with §1985:IV.2.1.5", "§2023:14.9.37.2, with §2023:5.2.7",
+                                y2002: "§2002:14.8.34.1, with §2002:5.1.6", y2014: "§2014:14.9.34.1, with §2014:5.2.6")
                             + "), so a further key condition is written as an AND phrase of the one WHEN.";
         return null;
     }
@@ -987,7 +1000,7 @@ internal static class ParseErrorDiagnoses
                     };
                     if (word?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                         return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format.Item1, format.Item2,
-                            (y1985, later) => CiteAt(recognizer, y1985, later));
+                            (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
                 }
 
         for (RuleContext? c = recognizer.Context; c is not null; c = c.Parent)
@@ -1001,7 +1014,7 @@ internal static class ParseErrorDiagnoses
                     if (t.Type == CobolLexer.TO)
                         return suffixed is not null && TokenSpan.NextDefault(stream, t.TokenIndex)?.Type is CobolLexer.ON or CobolLexer.OFF
                             ? MnemonicNameSlot.SuffixMessage("SET … TO ON/OFF", WrittenSource.Of(suffixed), "§1985:VI.6.23.2 Format 3",
-                                "§2023:14.9.39.2 Format 3", (y1985, later) => CiteAt(recognizer, y1985, later))
+                                "§2023:14.9.39.2 Format 3", (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept))
                             : null;
                     if (suffixed is null && IsMnemonicSuffixStart(t.Type))
                         suffixed = TokenSpan.PreviousDefault(stream, t.TokenIndex);
@@ -1079,12 +1092,14 @@ internal static class ParseErrorDiagnoses
         return PhrasePlacement.None;
     }
 
-    /// <summary>The words of the edition in force: <paramref name="y1985"/> at COBOL-85, <paramref name="later"/> from 2002 (kb/Work PB4950,
-    /// <see cref="EditionInfo.Cite"/>), so a syntax diagnostic cites the rule of the edition the program is compiled under.</summary>
-    private static string CiteAt(Parser recognizer, string y1985, string later) => EditionOf(recognizer).Cite(y1985, later);
+    /// <summary>The words of the edition in force, <see cref="EditionInfo.Cite"/>'s choice (kb/Work PB4950, PB7495): every edition's
+    /// arm is required, so a syntax diagnostic cites the rule of the edition the program is compiled under.</summary>
+    private static string CiteAt(Parser recognizer, string y1985, string later, string? y2002, string? y2014) =>
+        EditionOf(recognizer).Cite(y1985, later, y2002, y2014);
 
     /// <summary><see cref="CiteAt"/> as a message prints it, the standard named by <c>EditionInfo.Designated</c>.</summary>
-    private static string CiteRuleAt(Parser recognizer, string y1985, string later) => EditionOf(recognizer).CiteRule(y1985, later);
+    private static string CiteRuleAt(Parser recognizer, string y1985, string later, string? y2002, string? y2014) =>
+        EditionOf(recognizer).CiteRule(y1985, later, y2002, y2014);
 
     /// <summary>⛔ THE ONE EDITION READ OF THE ERROR STRATEGY (kb/Work PB4950): the edition the parse is diagnosed for,
     /// through <see cref="CobolParserCoreBase.EditionInForce"/>. This strategy is installed only on a COBOL parser, so a recognizer
@@ -1115,7 +1130,13 @@ internal static class ParseErrorDiagnoses
                 + "format is required as printed (§1985:IV.2.1.2).",
                 "different reserved word (ISO §2023:8.9): the spellings of a figurative constant are interchangeable only "
                 + "where the figurative constant itself is written (ISO §2023:8.3.3.6.2), and a keyword underlined in a "
-                + "general format is required as printed (ISO §2023:5.2.2).");
+                + "general format is required as printed (ISO §2023:5.2.2).",
+                y2002: "different reserved word (ISO §2002:8.9): the spellings of a figurative constant are interchangeable only "
+                + "where the figurative constant itself is written (ISO §2002:8.3.1.2.5.1), and a keyword underlined in a "
+                + "general format is required as printed (ISO §2002:5.1.1).",
+                y2014: "different reserved word (ISO §2014:8.9): the spellings of a figurative constant are interchangeable only "
+                + "where the figurative constant itself is written (ISO §2014:8.3.1.2.5.1), and a keyword underlined in a "
+                + "general format is required as printed (ISO §2014:5.2.1).");
     }
 
     /// <summary>The one keyword position the expected-set test above cannot see: the SIGN CONDITION
@@ -1150,7 +1171,11 @@ internal static class ParseErrorDiagnoses
                 "(§1985:IV.4.2.2.2.3): its format is 'IS [NOT] { POSITIVE | NEGATIVE | ZERO }' (§1985:VI.6.3.1.5), and the "
                 + "singular and plural forms of a figurative constant are interchangeable only where the figurative constant itself is written.",
                 "(ISO §2023:8.9): its format is 'IS [NOT] { POSITIVE | NEGATIVE | ZERO }' (ISO §2023:8.8.4.7.2), and the spellings of a "
-                + "figurative constant are interchangeable only where the figurative constant itself is written (ISO §2023:8.3.3.6.2).")
+                + "figurative constant are interchangeable only where the figurative constant itself is written (ISO §2023:8.3.3.6.2).",
+                y2002: "(ISO §2002:8.9): its format is 'IS [NOT] { POSITIVE | NEGATIVE | ZERO }' (ISO §2002:8.8.4.1.6.1), and the spellings of a "
+                + "figurative constant are interchangeable only where the figurative constant itself is written (ISO §2002:8.3.1.2.5.1).",
+                y2014: "(ISO §2014:8.9): its format is 'IS [NOT] { POSITIVE | NEGATIVE | ZERO }' (ISO §2014:8.8.4.1.6.1), and the spellings of a "
+                + "figurative constant are interchangeable only where the figurative constant itself is written (ISO §2014:8.3.1.2.5.1).")
             + " To compare against the figurative constant, write a relation condition: '= ZEROS'.";
     }
 

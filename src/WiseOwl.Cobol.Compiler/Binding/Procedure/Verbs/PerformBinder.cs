@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -27,7 +28,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
             + $"in which the PERFORM statement is specified\" (ISO §2023:14.9.28.3 {rule})";
         return ctx.Edition.Edition.Cite(
             "\"Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in the run unit\" "
-            + "(§1985:VI.6.21.4 GR13)", later);
+            + "(§1985:VI.6.21.4 GR13)", later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
     }
 
     public BoundStatement BindPerform(Core.PerformStatementContext p)

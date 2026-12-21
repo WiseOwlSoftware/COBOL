@@ -92,7 +92,7 @@ into another item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 ```
 <!-- /hand:example -->

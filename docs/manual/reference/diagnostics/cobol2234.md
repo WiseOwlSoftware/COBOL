@@ -94,7 +94,7 @@ The corrected program writes an empty argument list. The function returns 42:
        END PROGRAM FPTRCALL.
 ```
 
-```text
+```text title="Output"
 42
 ```
 <!-- /hand:example -->

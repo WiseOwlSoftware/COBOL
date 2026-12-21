@@ -119,7 +119,7 @@ it reads the reference back as an `ACCOUNT`:
        END PROGRAM VIEWDEMO.
 ```
 
-```text
+```text title="Output"
 AN ACCOUNT
 ```
 <!-- /hand:example -->

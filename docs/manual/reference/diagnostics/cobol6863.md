@@ -73,7 +73,7 @@ The corrected program gives each table its own index-name and uses both. `PRICE 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 20 06
 ```
 <!-- /hand:example -->

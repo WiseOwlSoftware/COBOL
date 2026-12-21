@@ -72,7 +72,7 @@ The corrected program writes 1.5E+3, which is 1500:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 01500
 ```
 <!-- /hand:example -->

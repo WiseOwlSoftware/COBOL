@@ -80,7 +80,7 @@ occurrence number, 3, in the numeric item:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 03
 ```
 <!-- /hand:example -->

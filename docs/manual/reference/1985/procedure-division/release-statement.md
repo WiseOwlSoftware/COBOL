@@ -22,7 +22,7 @@ ends.
 <!-- hand:syntax -->
 Checked against the printed page (page XI-13).
 
-<pre style="line-height:1">
+<pre>
 <u>RELEASE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 </pre>
 <!-- /hand:syntax -->
@@ -154,7 +154,7 @@ order ([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2)
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 LAST RELEASED: BRAVO
 100 ALPHA
 200 BRAVO

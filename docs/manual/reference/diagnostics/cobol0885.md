@@ -75,7 +75,7 @@ The same program compiles at `--std 2002`. Each activation displays `N` and decr
            EXIT PROGRAM.
 ```
 
-```text
+```text title="Output"
 3
 2
 1
@@ -98,7 +98,7 @@ At COBOL-85 a loop does the same work without the recursive CALL:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3
 2
 1

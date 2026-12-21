@@ -101,7 +101,7 @@ The corrected program writes one record from a data item and one from a literal,
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTED
 STOPPED
 ```

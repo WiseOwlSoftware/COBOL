@@ -79,7 +79,7 @@ The corrected program adds the FD for `LOG-FILE` and writes a record to it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LOGGED: RUN STARTED
 ```
 <!-- /hand:example -->

@@ -75,7 +75,7 @@ register to a one-digit item shows the new capacity:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CAPACITY 3
 ENTRY 3 WIDGET
 ```

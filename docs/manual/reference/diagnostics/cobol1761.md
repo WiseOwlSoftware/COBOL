@@ -114,7 +114,7 @@ The corrected program specifies `GREETER` once, with its externalized name:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 HELLO FROM GREETER
 ```
 <!-- /hand:example -->

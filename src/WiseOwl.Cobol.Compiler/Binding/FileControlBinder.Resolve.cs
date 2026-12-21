@@ -211,7 +211,7 @@ public sealed partial class FileControlBinder
                     "is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and "
                       + $"data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})",
                     "is subject to an OCCURS clause; data-name-1 shall not be subject to any OCCURS clauses "
-                      + "(ISO §2023:12.4.5.8.3 SR1)")
+                      + "(ISO §2023:12.4.5.8.3 SR1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
             : SubjectToBased(item)
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
@@ -224,7 +224,11 @@ public sealed partial class FileControlBinder
                       + "alphanumeric and must not be defined in the File Section, Report Section, or the Communication Section "
                       + $"({ClauseOperandRules1985.FileStatusItem.Citation})",
                     $"is {shape}; data-name-1 shall reference a two-character data item of the category alphanumeric, "
-                      + "defined in the working-storage, local-storage, or linkage section (ISO §2023:12.4.5.8.3 SR2)")
+                      + "defined in the working-storage, local-storage, or linkage section (ISO §2023:12.4.5.8.3 SR2)",
+                    y2002: $"is {shape}; data-name-1 shall reference a two-character data item of the category alphanumeric, "
+                      + "defined in the working-storage, local-storage, or linkage section (ISO §2002:12.3.4.7.2 SR2)",
+                    y2014: $"is {shape}; data-name-1 shall reference a two-character data item of the category alphanumeric, "
+                      + "defined in the working-storage, local-storage, or linkage section (ISO §2014:12.4.4.7.2 SR2)")
             : null;
         if (fault is not null)
             Edition.Error(DiagnosticCatalog.FileStatusItemRule, $"file '{file.SelectName}': FILE STATUS '{face}' {fault}");
@@ -362,7 +366,7 @@ public sealed partial class FileControlBinder
                           + $"({ClauseOperandRules1985.TableElementSubscripted.Citation})",
                         $"LINAGE clause operand '{name}' is subject to an OCCURS clause; data-name-1, data-name-2, "
                           + "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses "
-                          + "(ISO §2023:13.18.34.3 SR1)"));
+                          + "(ISO §2023:13.18.34.3 SR1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
             else if (LinageOperandShapeFault(item) is { } fault)
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                     $"LINAGE clause operand '{name}' is {fault}; data-name-1, data-name-2, data-name-3, and "

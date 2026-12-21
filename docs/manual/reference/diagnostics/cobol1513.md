@@ -102,7 +102,7 @@ REPOSITORY entry. The function returns 21 times 2 in its five-digit returning it
        END PROGRAM USEDBL.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

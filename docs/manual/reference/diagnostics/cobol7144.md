@@ -105,7 +105,7 @@ to the number of the record it read:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1 BOLTS
 ```
 <!-- /hand:example -->

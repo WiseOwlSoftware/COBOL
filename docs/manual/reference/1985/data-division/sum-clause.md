@@ -20,7 +20,7 @@ program uses SUM for the subtotals and grand totals of a report without writing 
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 { <u>SUM</u> { identifier-1 } … [ <u>UPON</u> { data-name-1 } … ] } …
 
     ┌          ╭ data-name-2 ╮ ┐
@@ -230,7 +230,7 @@ report has no PAGE clause, so each line follows the one before.
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|N   10
 02|N   20
 03|     30
@@ -325,7 +325,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|SALE    10
 02|RETURN       3
 03|SALE    20

@@ -90,7 +90,7 @@ has ended:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIVIDE BY ZERO
 ```
 <!-- /hand:example -->

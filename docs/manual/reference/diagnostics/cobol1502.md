@@ -68,7 +68,7 @@ The same program compiles at `--std 2014`. TRIM drops the four trailing spaces:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [BOSTON]
 ```
 
@@ -91,7 +91,7 @@ displays the item without them by reference modification:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [BOSTON]
 ```
 <!-- /hand:example -->

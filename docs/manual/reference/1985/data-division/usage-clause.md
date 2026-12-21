@@ -24,7 +24,7 @@ not change what the item means: a `PIC S9(4)` item holds the same values whateve
 <!-- hand:syntax -->
 ### Nucleus module ([§1985:VI.5.14.2](../../../../standard/1985/section-vi-5/#vi-5-14-2))
 
-<pre style="line-height:1">
+<pre>
              ╭ <u>BINARY</u>         ╮
              │ <u>COMPUTATIONAL</u>  │
 [ <u>USAGE</u> IS ] ┤ <u>COMP</u>           ├
@@ -35,7 +35,7 @@ not change what the item means: a `PIC S9(4)` item holds the same values whateve
 
 ### Report Writer module ([§1985:XIII.3.21.2](../../../../standard/1985/section-xiii/#xiii-3-21-2))
 
-<pre style="line-height:1">
+<pre>
 [ <u>USAGE</u> IS ] <u>DISPLAY</u>
 </pre>
 <!-- /hand:syntax -->
@@ -214,7 +214,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -1233
 -2466
 423

@@ -75,7 +75,7 @@ The corrected program writes WHEN OTHER last. `CODE-IN` is 1, so the WHEN 1 phra
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ONE
 ```
 <!-- /hand:example -->

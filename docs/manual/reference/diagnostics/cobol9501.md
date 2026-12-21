@@ -116,7 +116,7 @@ line on line 3. It writes the report to `SALESRPT.TXT` and then displays its mes
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

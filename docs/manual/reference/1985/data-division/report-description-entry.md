@@ -25,7 +25,7 @@ level 2 of that module (the double bars mark it).
 
 ### Inter-Program Communication module ([§1985:X.4.4.2](../../../../standard/1985/section-x/#x-4-4-2))
 
-<pre style="line-height:1">
+<pre>
 <u>RD</u> report-name-1
 
     ║ [ IS <u>GLOBAL</u> ] ║
@@ -47,7 +47,7 @@ level 2 of that module (the double bars mark it).
 
 ### Report Writer module ([§1985:XIII.3.5.2](../../../../standard/1985/section-xiii/#xiii-3-5-2))
 
-<pre style="line-height:1">
+<pre>
 <u>RD</u> report-name-1
 
     [ <u>CODE</u> literal-1 ]
@@ -244,7 +244,7 @@ line 2 of each page is not shown.
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 PAGE-COUNTER 0000000002 LINE-COUNTER 0000000003
 PAGE  1
   100

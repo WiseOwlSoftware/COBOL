@@ -94,7 +94,7 @@ The corrected program names a GIVING item for each statement. 40 plus 5 is 45, a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 045 010
 ```
 <!-- /hand:example -->

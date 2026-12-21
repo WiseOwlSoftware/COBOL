@@ -19,7 +19,7 @@ in an arithmetic expression. The [LOG function](../log/) returns the natural log
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>LOG10</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -81,7 +81,7 @@ decimal places in a numeric edited item, so the output does not depend on the pr
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  3.0000
 -2.0000
  0.3010

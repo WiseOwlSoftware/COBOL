@@ -193,11 +193,11 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// wording.</summary>
     private string BraceOf(Row row) =>
         !InEdition(row) ? $"{row.Brace} (a format first printed in COBOL-{row.IntroducedIn}, absent from this edition)"
-        : row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Brace, row.Brace) : row.Brace;
+        : row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Brace, row.Brace, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) : row.Brace;
 
     /// <summary>The row's governing rule in the governing edition's words (a row the edition lacks keeps the 2023
     /// rule, which <see cref="BraceOf"/> has already labelled).</summary>
-    private string RuleOf(Row row) => InEdition(row) && row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Rule, row.Rule) : row.Rule;
+    private string RuleOf(Row row) => InEdition(row) && row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Rule, row.Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) : row.Rule;
 
     /// <summary>The kinds as a bit set — one bit per <see cref="SetOperandKind"/> member.</summary>
     private static uint Bits(IEnumerable<SetOperandKind> kinds)

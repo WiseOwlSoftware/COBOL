@@ -23,7 +23,7 @@ DELETE to drop records while it updates a file in place.
 Checked against the printed pages (page VIII-19, Relative I-O module, and page IX-21, Indexed I-O module). The two
 modules print the same general format.
 
-<pre style="line-height:1">
+<pre>
 <u>DELETE</u> file-name-1 RECORD
     [ <u>INVALID</u> KEY imperative-statement-1 ]
     [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
@@ -170,7 +170,7 @@ Reading the file afterwards finds the two records that remain, in ascending key 
            END-DELETE.
 ```
 
-```text
+```text title="Output"
 DELETED B02, STATUS 00
 NO RECORD B02, STATUS 23
 REMAINS A01ADAMS

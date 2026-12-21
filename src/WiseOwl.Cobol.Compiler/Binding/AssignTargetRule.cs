@@ -106,7 +106,9 @@ internal static class AssignTargetRule
             return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
         void Refuse(string why, bool zeroLength = false) =>
             Report(edition, nn, $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 {why} ("
-                + EditionInfo.Designated(zeroLength ? edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.4.5.2 SR4") : Sr4(edition, Rule1985Of(file))) + ")");
+                + EditionInfo.Designated(zeroLength ? edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.4.5.2 SR4",
+                    y2002: "§2002:12.3.4.2 SR4",
+                    y2014: "§2014:12.4.4.2 SR4") : Sr4(edition, Rule1985Of(file))) + ")");
         string value;
         if (nn.concatenationExpression() is { } ce)
         {
@@ -183,7 +185,7 @@ internal static class AssignTargetRule
     /// control entry the file's is (<see cref="Rule1985Of(FileOrganization)"/>) — "Literal-1 must be a nonnumeric literal and must
     /// not be a figurative constant".</summary>
     private static string Sr4(EditionContext edition, string rule1985) =>
-        edition.Edition.Cite(rule1985, Sr4Later);
+        edition.Edition.Cite(rule1985, Sr4Later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     private const string Sr4Later = "§2023:12.4.5.2 SR4";
 

@@ -22,7 +22,7 @@ element of COBOL-85: the standard says it is to be deleted from the next revisio
 <!-- hand:syntax -->
 Checked against the printed page (page VII-17).
 
-<pre style="line-height:1">
+<pre>
                                           ╭ ╭ [<u>END</u> OF] ╭<u>REEL</u>╮   ╮                 ╮
                                           │ │          ┤    ├   │                 │
                                           │ ┤          ╰<u>UNIT</u>╯   ├ OF file-name-2  │
@@ -159,7 +159,7 @@ does not change what the program displays.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RECORDS WRITTEN: 004
 ```
 <!-- /hand:examples -->

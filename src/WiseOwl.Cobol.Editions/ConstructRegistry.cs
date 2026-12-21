@@ -73,7 +73,7 @@ public static partial class ConstructRegistry
         var c = Find(id)!;
         // A relaxation row cites, at COBOL-85, the 1985 rule the program breaks (ConstructDialectStatus.Rule1985).
         string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
-            ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation) : c.Citation;
+            ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) : c.Citation;
         string message = verdict.Availability switch
         {
             ConstructAvailability.NotYetIntroduced =>
@@ -83,7 +83,7 @@ public static partial class ConstructRegistry
             // An archaic element is named so: each edition's text keeps the archaic list apart from the obsolete one
             // (§2002:3.1.10, §2023:4.2.12 against §2023:4.2.13). COBOL-85 has only the obsolete list.
             ConstructAvailability.Archaic => $"{c.Display} is archaic as of COBOL-{c.ArchaicIn} — {where} ({citation})",
-            _ => $"{c.Display} is obsolete as of COBOL-{c.ObsoleteIn} — {where} ({citation}{edition.Cite("; §1985:I.1.5.2.3", "")})",
+            _ => $"{c.Display} is obsolete as of COBOL-{c.ObsoleteIn} — {where} ({citation}{edition.Cite("; §1985:I.1.5.2.3", "", y2002: "", y2014: "")})",
         };
         sink.Report(new EditionDiagnostic(verdict.Code, verdict.Severity, c.Id, message, where, citation, verdict.Flag));
     }

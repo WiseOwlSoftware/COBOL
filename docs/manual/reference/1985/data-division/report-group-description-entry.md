@@ -23,7 +23,7 @@ Checked against the printed pages.
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 01 [ data-name-1 ]
 
 ┌                ╭ integer-1 [ ON <u>NEXT</u> <u>PAGE</u> ] ╮ ┐
@@ -69,7 +69,7 @@ Checked against the printed pages.
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
 level-number [ data-name-1 ]
 
 ┌                ╭ integer-1 [ ON <u>NEXT</u> <u>PAGE</u> ] ╮ ┐
@@ -81,7 +81,7 @@ level-number [ data-name-1 ]
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
 level-number  [data-name-1]
 
     ╭<u>PICTURE</u>╮
@@ -316,7 +316,7 @@ detail of the report and the first detail after each control break
                MOVE 0 TO LINE-LENGTH.
 ```
 
-```text
+```text title="Output"
 N  100
    250
 TOTAL  350

@@ -75,7 +75,7 @@ The corrected program begins the level-number in column 8:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 
@@ -93,7 +93,7 @@ The original program compiles unchanged at `--std 2002`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

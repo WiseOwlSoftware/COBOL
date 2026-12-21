@@ -81,7 +81,7 @@ five spaces trail it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 05
 ```
 <!-- /hand:example -->

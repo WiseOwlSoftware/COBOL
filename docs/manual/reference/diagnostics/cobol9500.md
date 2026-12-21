@@ -91,7 +91,7 @@ and displays it:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 5
 ```
 <!-- /hand:example -->

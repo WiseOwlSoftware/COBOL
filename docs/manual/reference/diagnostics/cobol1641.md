@@ -61,7 +61,7 @@ statement before the program is compiled:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 GOODBYE
 ```
 <!-- /hand:example -->

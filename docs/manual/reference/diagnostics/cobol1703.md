@@ -75,7 +75,7 @@ The corrected program writes the initial values in the type declaration, and `PR
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 USD
 00125
 ```

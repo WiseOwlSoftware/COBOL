@@ -162,7 +162,7 @@ method runs:
        END CLASS DOG.
 ```
 
-```text
+```text title="Output"
 WOOF 2
 ```
 <!-- /hand:example -->

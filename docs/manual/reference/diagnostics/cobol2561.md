@@ -75,7 +75,7 @@ The corrected program renames the two fixed items ahead of the table:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A001851231
 ```
 <!-- /hand:example -->

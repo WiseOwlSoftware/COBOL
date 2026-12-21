@@ -73,7 +73,7 @@ to it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SHIPPED|PAID|
 ```
 <!-- /hand:example -->

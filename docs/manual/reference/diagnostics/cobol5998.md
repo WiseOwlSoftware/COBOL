@@ -88,7 +88,7 @@ The corrected program names the declared file. The statements succeed, so no WHE
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WRITTEN
 ```
 <!-- /hand:example -->

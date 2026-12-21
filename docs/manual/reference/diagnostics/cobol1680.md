@@ -88,7 +88,7 @@ length:
        END PROGRAM DYNCALL.
 ```
 
-```text
+```text title="Output"
 ADAMS
 ```
 <!-- /hand:example -->

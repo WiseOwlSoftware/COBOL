@@ -84,7 +84,7 @@ The corrected program holds the path in a data item and selects it with GO TO DE
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SECOND
 ```
 <!-- /hand:example -->

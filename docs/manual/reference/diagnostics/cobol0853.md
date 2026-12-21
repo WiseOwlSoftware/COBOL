@@ -83,7 +83,7 @@ then holds two entries:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [PENSINK ]
 ```
 <!-- /hand:example -->

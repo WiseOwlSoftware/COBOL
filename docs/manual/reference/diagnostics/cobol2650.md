@@ -65,7 +65,7 @@ The corrected program names the variable `SOURCE-LEVEL` and tests it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LEVEL 2
 ```
 <!-- /hand:example -->

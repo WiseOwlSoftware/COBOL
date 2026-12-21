@@ -83,7 +83,9 @@ public sealed partial class FileControlBinder
                     + "SELECT clause; "
                     + Edition.Edition.CiteRule(
                         "§1985:VII.2.3.3 SR2: \"Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
-                        "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
+                        "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                        y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                        y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
                 continue;
             }
             var file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(grp.fileName(), name), HasSelect = true, Optional = grp.OPTIONAL() is not null };
@@ -217,7 +219,9 @@ public sealed partial class FileControlBinder
                             $"file '{name}': RESERVE {file.ReserveAreas} AREAS exceeds this implementation's limit of "
                             + $"{WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
-                                "§2023:4.2.15") + ")");
+                                "§2023:4.2.15",
+                                y2002: "§2002:3.1.13",
+                                y2014: "§2014:3.2.14") + ")");
                         file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
@@ -290,7 +294,9 @@ public sealed partial class FileControlBinder
                     + file.OrganizationFace(Edition.Edition)
                     + " (" + Edition.Edition.CiteRule(
                         "§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone",
-                        "§2023:12.4.5.5.2 SR2") + ")");
+                        "§2023:12.4.5.5.2 SR2",
+                        y2002: "§2002:12.3.4.4.2 SR2",
+                        y2014: "§2014:12.4.4.4.2 SR2") + ")");
             }
             // §2023:12.4.5.2 SR12 — "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE
             // clause shall not be specified". A clause-pair exclusion decidable from the entry alone,

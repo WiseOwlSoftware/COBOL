@@ -89,7 +89,7 @@ The corrected program stores the address in the program-pointer, and calls the p
        END PROGRAM GREETER.
 ```
 
-```text
+```text title="Output"
 HELLO FROM GREETER
 ```
 <!-- /hand:example -->

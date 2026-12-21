@@ -60,7 +60,7 @@ The corrected program sets a pointer to NULL and tests it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO RECORD
 ```
 <!-- /hand:example -->

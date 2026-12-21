@@ -69,7 +69,7 @@ The corrected program varies `I` by 2. The loop runs for 1, 3 and 5, and stops w
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 01
 03
 05

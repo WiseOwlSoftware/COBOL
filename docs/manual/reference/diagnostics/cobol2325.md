@@ -84,7 +84,7 @@ adds one to `POSITION-NUMBER` with it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FOUND AT 2
 ```
 <!-- /hand:example -->

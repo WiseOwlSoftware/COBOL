@@ -350,7 +350,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': not a mnemonic-name declared in SPECIAL-NAMES "
                 + "(" + ctx.Edition.Edition.CiteRule(
                     $"{rule1985} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device, §1985:VI.4.5.3 SR2",
-                    $"§2023:{sr2} SR2 — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'")
+                    $"§2023:{sr2} SR2 — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
                 + ")");
             return null;
         }
@@ -359,7 +359,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': '{name}' is the mnemonic-name of the "
                 + $"{ImplementorNames.KindWord(row.Kind)} '{row.Name}', not of a device-name — only a device-name's "
                 + "mnemonic-name-3 may be specified in the ACCEPT and DISPLAY statements ("
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.4.5.3 SR2; {rule1985}", $"§2023:12.3.7.3 SR7; §2023:{sr2} SR2") + ")");
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.4.5.3 SR2; {rule1985}", $"§2023:12.3.7.3 SR7; §2023:{sr2} SR2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
             return null;
         }
         if (!row.Device.HasFlag(need))
@@ -367,7 +367,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': device '{row.Name}' is not {capable} ("
                 + ctx.Edition.Edition.CiteRule($"{rule1985}; the available device-names and their capabilities are this implementation's "
                     + "specification of the hardware devices",
-                    $"§2023:{sr2} SR2; the available device-names and their capabilities are this implementation's §2023:12.3.7.3 SR7/SR8 specification")
+                    $"§2023:{sr2} SR2; the available device-names and their capabilities are this implementation's §2023:12.3.7.3 SR7/SR8 specification", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
                 + $": {ImplementorNames.DescribeDevices()})");
             return null;
         }

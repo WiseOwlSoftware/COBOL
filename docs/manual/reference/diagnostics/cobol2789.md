@@ -73,7 +73,7 @@ The corrected program names the item that holds the number of elements:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABCDEF
 ```
 <!-- /hand:example -->

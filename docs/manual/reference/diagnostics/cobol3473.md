@@ -83,7 +83,7 @@ literal. The continuation line follows the continued line directly, so the liter
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 2026
 DEBUGGING
 ```

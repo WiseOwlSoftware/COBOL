@@ -70,7 +70,7 @@ condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 IN RANGE
 ```
 <!-- /hand:example -->

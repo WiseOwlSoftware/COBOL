@@ -94,7 +94,7 @@ The same program compiles at `--std 2002`. It writes the record, reads it back a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 
@@ -127,7 +127,7 @@ At COBOL-85 the value goes into a working-storage item, and the WRITE sends that
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST NOTE
 ```
 <!-- /hand:example -->

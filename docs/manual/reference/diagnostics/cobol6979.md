@@ -86,7 +86,7 @@ the integer to MAX. The saved position is 3, the larger of 3 and 2 is 3, and `PR
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 3 30
 ```
 <!-- /hand:example -->

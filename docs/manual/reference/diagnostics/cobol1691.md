@@ -68,7 +68,7 @@ The corrected program gives the item a fixed length of eight. `FROM DATE YYYYMMD
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DATE ACCEPTED
 ```
 <!-- /hand:example -->

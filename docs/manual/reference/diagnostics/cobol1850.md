@@ -104,7 +104,7 @@ their key:
            END-PERFORM.
 ```
 
-```text
+```text title="Output"
 APPLE
 PEAR
 ```

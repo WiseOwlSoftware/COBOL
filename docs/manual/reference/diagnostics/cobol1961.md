@@ -75,7 +75,7 @@ The corrected program sets and uses `P-IDX`, the index-name of `PRICE`'s own tab
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

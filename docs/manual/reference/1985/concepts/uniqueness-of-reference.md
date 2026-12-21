@@ -28,7 +28,7 @@ The general formats for qualification are:
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
                      ╭ ╭ ╭ <u>IN</u> ╮ data-name-2  ╮ …   ┌ ╭ <u>IN</u> ╮ ╭ file-name-1 ╮ ┐ ╮
                      │ ┤ ┤    ├              ├     │ ┤    ├ ┤             ├ │ │
 ╭ data-name-1      ╮ ┤ ╰ ╰ <u>OF</u> ╯              ╯     └ ╰ <u>OF</u> ╯ ╰ cd-name-1   ╯ ┘ ├
@@ -40,7 +40,7 @@ The general formats for qualification are:
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
                  ╭ <u>IN</u> ╮
                  ┤    ├
 paragraph-name-1 ╰ <u>OF</u> ╯ section-name-1
@@ -48,7 +48,7 @@ paragraph-name-1 ╰ <u>OF</u> ╯ section-name-1
 
 <u>Format 3</u>:
 
-<pre style="line-height:1">
+<pre>
             ╭ <u>IN</u> ╮
 text-name-1 ┤    ├ library-name-1
             ╰ <u>OF</u> ╯
@@ -56,7 +56,7 @@ text-name-1 ┤    ├ library-name-1
 
 <u>Format 4</u>:
 
-<pre style="line-height:1">
+<pre>
                ╭ <u>IN</u> ╮
 <u>LINAGE-COUNTER</u> ┤    ├ file-name-2
                ╰ <u>OF</u> ╯
@@ -64,7 +64,7 @@ text-name-1 ┤    ├ library-name-1
 
 <u>Format 5</u>:
 
-<pre style="line-height:1">
+<pre>
 ╭ <u>PAGE-COUNTER</u> ╮ ╭ <u>IN</u> ╮
 ┤              ├ ┤    ├ report-name-1
 ╰ <u>LINE-COUNTER</u> ╯ ╰ <u>OF</u> ╯
@@ -72,7 +72,7 @@ text-name-1 ┤    ├ library-name-1
 
 <u>Format 6</u>:
 
-<pre style="line-height:1">
+<pre>
             ╭ ╭ <u>IN</u> ╮             ┌ ╭ <u>IN</u> ╮               ┐ ╮
             │ ┤    ├ data-name-4 │ ┤    ├ report-name-2 │ │
             │ ╰ <u>OF</u> ╯             └ ╰ <u>OF</u> ╯               ┘ │
@@ -244,7 +244,7 @@ named SHOW-IT; the PERFORM statements qualify it by section-name, without the wo
            DISPLAY "SECOND".
 ```
 
-```text
+```text title="Output"
 PARIS
 OSLO
 CUSTOMER IS LOCAL

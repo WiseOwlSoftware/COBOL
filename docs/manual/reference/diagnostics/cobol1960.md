@@ -102,7 +102,7 @@ address, so it is not NULL:
        END PROGRAM FUNCADDR.
 ```
 
-```text
+```text title="Output"
 FUNCTION FOUND
 ```
 <!-- /hand:example -->

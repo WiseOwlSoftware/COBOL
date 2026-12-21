@@ -75,7 +75,7 @@ The corrected program adds `DEPENDING ON CHOICE`. `CHOICE` is 2, so control goes
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PART TWO
 ```
 <!-- /hand:example -->

@@ -99,7 +99,7 @@ The corrected program keeps the strongly-typed record alone under its FD. It wri
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00012.50
 ```
 <!-- /hand:example -->

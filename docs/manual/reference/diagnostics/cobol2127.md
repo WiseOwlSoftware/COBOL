@@ -83,7 +83,7 @@ created, so the capacity is 1:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CITIES: 1
 ```
 <!-- /hand:example -->

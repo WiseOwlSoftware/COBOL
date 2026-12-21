@@ -178,17 +178,28 @@ public readonly record struct EditionInfo
     };
 
     /// <summary>⛔ THE ONE CHOICE OF A RULE'S CITATION BY EDITION (kb/Work PB4950, the owner's decision: "a
-    /// diagnostic cite the rule of the edition the program was compiled under"): <paramref name="y1985"/> at COBOL-85 and
-    /// <paramref name="later"/> from COBOL-2002 on, each text written once. Where an edition's own text differs it overrides:
-    /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/>
-    /// at COBOL-2014; <paramref name="later"/> is always COBOL-2023's. So a message sends the reader to the text of the edition they
+    /// diagnostic cite the rule of the edition the program was compiled under"): <paramref name="y1985"/> at COBOL-85,
+    /// <paramref name="y2002"/> at COBOL-2002, <paramref name="y2014"/> at COBOL-2014 and <paramref name="later"/> (COBOL-2023's) at
+    /// COBOL-2023. EVERY ARM IS REQUIRED (kb/Work PB6488): each edition stands on its own text, so a call names the clause of each
+    /// edition, checked with <c>scripts/spec/cite.py --check</c> in that edition, and a call that leaves an edition out does not
+    /// compile. Clause numbers move between editions (a statement is §2002:14.8.n but §2014:14.9.n; a syntax rule list is
+    /// subclause .2 in 2002 and 2014 and .3 in 2023), so a 2023 clause is never the 2002 or 2014 one by default. Where an edition has
+    /// no counterpart rule the site follows <c>docs/VERSION_TEST_MATRIX_DESIGN.md</c> P2.3a ("An edition with no such rule").
+    /// <see cref="Unswept"/> marks an arm the PB6488 sweep has not yet written: that edition prints <paramref name="later"/> (or,
+    /// at COBOL-2014, <paramref name="y2002"/> when it is written). So a message sends the reader to the text of the edition they
     /// compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
     /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001), and a 2002 or 2014 citation
     /// belongs in the argument chosen at that edition, never in <paramref name="y1985"/> alone (EditionCiteSlotAnalyzer, WOCA0004).
     /// A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
     /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit). Each citation is in the
     /// edition form of (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
-    public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) => Choose(y1985, later, y2002, y2014);
+    public string Cite(string y1985, string later, string? y2002, string? y2014) => Choose(y1985, later, y2002, y2014);
+
+    /// <summary>⛔ AN EDITION'S ARM THE kb/Work PB6488 SWEEP HAS NOT WRITTEN YET, passed as <see cref="Cite"/>'s (or a sibling's)
+    /// <c>y2002</c> or <c>y2014</c>: at that edition the message prints the 2023 text, which names a clause of another edition. It is
+    /// debt, never a choice: a new call writes each edition's clause, and the sweep replaces every <see cref="Unswept"/> with one
+    /// (PB6488 records how many remain).</summary>
+    public const string? Unswept = null;
 
     /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at
@@ -200,21 +211,21 @@ public readonly record struct EditionInfo
 
     /// <summary>The rule <see cref="Cite"/> chooses, as a message prints it: through <see cref="Designated"/>, so <c>ISO §2023:14.9.37.3 SR7</c>
     /// from COBOL-2002 on and the bare <c>§1985:VI.6.22.3 SR1</c> at COBOL-85.</summary>
-    public string CiteRule(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
+    public string CiteRule(string y1985, string later, string? y2002, string? y2014) =>
         Designated(Cite(y1985, later, y2002, y2014));
 
     /// <summary>⛔ THE CITATION OF A 2023 RULE AT THE EDITION IN FORCE, ITS 1985 COUNTERPART READ FROM THE RULE LINEAGE (
     /// PB4950): at COBOL-85 the one 1985 rule whose change record carries into <paramref name="rule2023"/>, or <paramref name="rule2023"/>
     /// itself where the lineage records it NEW (<see cref="RuleChains.At1985"/>); from COBOL-2002 on <paramref name="y2002"/> and
     /// <paramref name="y2014"/>, each the site's own rule of that edition (the lineage links no 2002 or 2014 rule yet, kb/Work PB5256),
-    /// else <paramref name="rule2023"/>. The call is <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule
+    /// both required as <see cref="Cite"/>'s are. The call is <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule
     /// several 1985 rules carry into names the one it violates with <see cref="Cite"/> (the RULE CHAINS audit,
     /// <c>scripts/spec/rule_chains.py --check</c>, refuses the other way round as well: a hand pair the chain derives).</summary>
-    public string CiteByChain(string rule2023, string? y2002 = null, string? y2014 = null) =>
+    public string CiteByChain(string rule2023, string? y2002, string? y2014) =>
         Cite(RuleChains.At1985(rule2023), rule2023, y2002, y2014);
 
     /// <summary>The rule <see cref="CiteByChain"/> chooses, as a message prints it (through <see cref="Designated"/>).</summary>
-    public string CiteRuleByChain(string rule2023, string? y2002 = null, string? y2014 = null) =>
+    public string CiteRuleByChain(string rule2023, string? y2002, string? y2014) =>
         Designated(CiteByChain(rule2023, y2002, y2014));
 
     /// <summary>⛔ THE DESCRIPTION-TECHNIQUE RULES (how a general format is read), each cited at the edition in force: clause 5
@@ -252,11 +263,11 @@ public readonly record struct EditionInfo
     /// construct (COBOL0876/0879/0880, COBOL0900), and a message that also speaks there sends the reader to the rule of the
     /// edition that introduced it, <paramref name="y2002"/>, never to an empty citation or to COBOL-2023's text. A caller
     /// writes no empty edition argument to <see cref="CiteRule"/>.</summary>
-    public string CiteRuleFrom2002(string y2002, string later, string? y2014 = null) => Designated(CiteFrom2002(y2002, later, y2014));
+    public string CiteRuleFrom2002(string y2002, string later, string? y2014) => Designated(CiteFrom2002(y2002, later, y2014));
 
     /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2002 introduced: <paramref name="y2002"/> stands for
     /// COBOL-85 too, the edition that lacks the construct (<see cref="CiteRuleFrom2002"/>).</summary>
-    public string CiteFrom2002(string y2002, string later, string? y2014 = null) => Cite(y2002, later, y2002, y2014);
+    public string CiteFrom2002(string y2002, string later, string? y2014) => Cite(y2002, later, y2002, y2014);
 
     /// <summary>⛔ THE RULE COBOL-2014 INTRODUCED: the rule as <see cref="CiteRule"/> prints it, where COBOL-85 and
     /// COBOL-2002 have no such rule (a repeated parameter-name in a USING clause, §2014:11.3.2 SR9), so the

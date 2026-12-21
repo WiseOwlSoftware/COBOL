@@ -21,7 +21,7 @@ The GLOBAL clause is an element of level 2 of the Inter-Program Communication mo
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ║ IS <u>GLOBAL</u> ║
 </pre>
 <!-- /hand:syntax -->
@@ -104,7 +104,7 @@ is not global: COUNTER describes its own and uses it. The first call finds LINE-
        END PROGRAM GLOBDEMO.
 ```
 
-```text
+```text title="Output"
 FIRST CALL INNER
 LINES 002
 ```

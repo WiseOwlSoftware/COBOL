@@ -101,7 +101,7 @@ The corrected program names the 01 item `ACCOUNT`. ROLLBACK restores the record 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A001 00175
 A001 00150
 ```

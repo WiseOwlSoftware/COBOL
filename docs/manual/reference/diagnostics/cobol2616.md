@@ -55,7 +55,7 @@ The corrected program makes the line a comment with `*`, and starts the DISPLAY 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

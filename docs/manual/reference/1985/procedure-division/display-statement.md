@@ -21,7 +21,7 @@ A program uses DISPLAY for messages, short reports and tracing. Files are for la
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
         ╭ identifier-1 ╮
 <u>DISPLAY</u> ┤              ├ … ║ [ <u>UPON</u> mnemonic-name-1 ] [ WITH <u>NO</u> <u>ADVANCING</u> ] ║
         ╰ literal-1    ╯
@@ -156,7 +156,7 @@ the mnemonic-name REPORT-DEVICE names, standard output
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TOTAL: 007 ITEMS
 A B
 -

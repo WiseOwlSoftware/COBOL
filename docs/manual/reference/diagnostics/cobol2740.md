@@ -72,7 +72,7 @@ The corrected program renames `YEAR-NUMBER`, which is not in the table:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2024
 ```
 <!-- /hand:example -->

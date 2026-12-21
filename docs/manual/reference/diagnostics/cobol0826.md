@@ -151,7 +151,7 @@ The corrected program calls NEW with no arguments and receives the object in AN-
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 BALANCE 100
 ```
 <!-- /hand:example -->

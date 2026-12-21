@@ -21,7 +21,7 @@ measured from.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>STANDARD-DEVIATION</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -92,7 +92,7 @@ is 1.5, each squared difference is 0.25, the quotient is 0.25 and its root is 0.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2.00
 0.50
 0.00

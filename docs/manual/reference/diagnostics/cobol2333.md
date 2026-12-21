@@ -115,7 +115,7 @@ displays it:
        END PROGRAM USEACCT.
 ```
 
-```text
+```text title="Output"
 00250
 ```
 <!-- /hand:example -->

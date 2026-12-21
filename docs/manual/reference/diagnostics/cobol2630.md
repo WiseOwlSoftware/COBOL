@@ -60,7 +60,7 @@ The corrected program writes `X"41"`, the code of the letter A:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 A
 ```
 <!-- /hand:example -->

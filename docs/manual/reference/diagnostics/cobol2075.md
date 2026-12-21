@@ -86,7 +86,7 @@ The corrected program indexes the table by `COLOR-IX`, starts the search at occu
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FOUND AT 2
 ```
 <!-- /hand:example -->

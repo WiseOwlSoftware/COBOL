@@ -97,7 +97,7 @@ working storage. It writes one record from the table and reads it back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOLT  NUT   WASHER
 ```
 <!-- /hand:example -->

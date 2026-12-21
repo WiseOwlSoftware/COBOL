@@ -72,7 +72,7 @@ The corrected program tests the item with NUMERIC. `ZIP-CODE` holds five digits,
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIGITS
 ```
 <!-- /hand:example -->

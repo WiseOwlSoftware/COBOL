@@ -78,7 +78,7 @@ The corrected program moves the last 45 characters to their own part of `BANNER`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CCCCCDDDDD
 ```
 
@@ -101,7 +101,7 @@ The original program compiles unchanged at `--std 2014`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 CCCCCDDDDD
 ```
 <!-- /hand:example -->

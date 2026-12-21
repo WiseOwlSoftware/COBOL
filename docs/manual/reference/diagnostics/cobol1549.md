@@ -80,7 +80,7 @@ The corrected program makes the constant record a level-01 entry. Its items hold
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1234
 ```
 <!-- /hand:example -->

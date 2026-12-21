@@ -105,7 +105,7 @@ The corrected program passes a numeric item. `DOUBLE-IT` returns 42, which `TOTA
        END PROGRAM FNCALLER.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

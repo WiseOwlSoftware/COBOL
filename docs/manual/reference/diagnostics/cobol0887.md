@@ -75,7 +75,7 @@ it only because it is common:
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 CALLED FROM A SIBLING
 ```
 <!-- /hand:example -->

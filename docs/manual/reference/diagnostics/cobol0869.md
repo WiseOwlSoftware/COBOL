@@ -82,7 +82,7 @@ A pointer with no VALUE clause starts as NULL:
            GOBACK.
 ```
 
-```text
+```text title="Output"
 POINTER IS NULL
 ADAMS
 ```

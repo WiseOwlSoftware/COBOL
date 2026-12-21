@@ -68,7 +68,7 @@ The corrected program moves the DISPLAY ahead of the GO TO, which now ends the s
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 STARTING
 DONE
 ```

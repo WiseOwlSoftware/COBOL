@@ -62,7 +62,7 @@ MAIN-PARAGRAPH.
     STOP RUN.
 ```
 
-```text
+```text title="Output"
 THE FIRST PART OF A LONG MESSAGE, AND THE SECOND PART
 ```
 <!-- /hand:example -->

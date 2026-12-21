@@ -56,7 +56,7 @@ public sealed class EditionInfoTests
         Assert.Throws<InvalidOperationException>(() => none.Year);
         Assert.Throws<InvalidOperationException>(() => none.Has(2002));
         Assert.Throws<InvalidOperationException>(() => none.MaxDigits);
-        Assert.Throws<InvalidOperationException>(() => none.Cite("§1985:X.5.4.3 SR2", "§2023:14.9.14.3 SR2"));
+        Assert.Throws<InvalidOperationException>(() => none.Cite("§1985:X.5.4.3 SR2", "§2023:14.9.14.3 SR2", y2002: "§2002:14.8.13.2 SR2", y2014: "§2014:14.9.13.2 SR2"));
         Assert.Equal("EditionInfo { Year = 0, Permissive = False }", none.ToString());
     }
 

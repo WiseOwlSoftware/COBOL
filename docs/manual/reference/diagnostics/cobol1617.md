@@ -90,7 +90,7 @@ A table SORT is allowed in the body of the PERFORM. This program sorts three nam
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMSBAKERDAVIS
 ```
 <!-- /hand:example -->

@@ -87,7 +87,7 @@ period as the grouping separator and the comma as the decimal point:
        END PROGRAM OUTER.
 ```
 
-```text
+```text title="Output"
 1.234,50
 ```
 <!-- /hand:example -->

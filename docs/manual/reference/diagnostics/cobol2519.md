@@ -105,7 +105,7 @@ The corrected program writes GROUP INDICATE on the region field of the detail li
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->
