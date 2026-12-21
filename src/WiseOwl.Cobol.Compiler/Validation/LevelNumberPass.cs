@@ -86,10 +86,10 @@ internal static class LevelNumberRules
         string? Citation1985 = null, string? Requirement1985 = null)
     {
         /// <summary>The citation of the edition in force: the 1985 rule at COBOL-85, the later rule otherwise.</summary>
-        internal string CitationIn(EditionInfo edition) => edition.Cite(Citation1985 ?? Citation, Citation);
+        internal string CitationIn(EditionInfo edition) => edition.Cite(Citation1985 ?? Citation, Citation, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
         /// <summary>The requirement sentence of the edition in force.</summary>
-        internal string RequirementIn(EditionInfo edition) => edition.Cite(Requirement1985 ?? Requirement, Requirement);
+        internal string RequirementIn(EditionInfo edition) => edition.Cite(Requirement1985 ?? Requirement, Requirement, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
         /// <summary>§2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item
         /// within the hierarchical structure … In addition, level numbers 66, 77, and 88 are used to identify
@@ -203,22 +203,22 @@ internal static class LevelNumberRules
                 "a data-name is one of the data clauses required in each level-77 data description entry — a noncontiguous "
                 + "item cannot be FILLER, explicitly or by omission (§1985:VI.5.2.1; §1985:X.4.1.1 in the Linkage Section)",
                 "the data-name format of the entry-name clause shall be specified if level-number is 77 — a "
-                + "noncontiguous item cannot be FILLER, explicitly or by omission (ISO §2023:13.16.3 SR2, SR4)"),
+                + "noncontiguous item cannot be FILLER, explicitly or by omission (ISO §2023:13.16.3 SR2, SR4)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
             66 when name is null || isFiller =>
                 "the renames format of the data description entry is written `66 data-name-1 RENAMES …` and "
                 + "names data-name-1 unconditionally; it carries no entry-name clause, so the entry can be "
-                + $"neither unnamed nor FILLER ({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 format 2, §2023:13.18.45.2, §2023:13.18.33.4 GR2b")})",
+                + $"neither unnamed nor FILLER ({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 format 2, §2023:13.18.45.2, §2023:13.18.33.4 GR2b", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})",
             88 when isFiller =>
                 "a condition-name entry names a condition-name — `88 condition-name-1 value-clause .` or "
                 + "`88 [condition-name-2] value-clause .` — and carries no entry-name clause, so FILLER, the "
                 + "entry-name clause's filler format, is not a name either format admits "
-                + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.20.2 format 3, §2023:13.16.3 SR24")})",
+                + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.20.2 format 3, §2023:13.16.3 SR24", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})",
             88 when name is null && ContentValidationEntry.PhraseOf(entry) is null =>   // format 4 brackets the name only with format 5's VALID or INVALID phrase
                 "the condition-name format of the data description entry is written `88 condition-name-1 "
                 + "value-clause .` and names condition-name-1 unconditionally; only the validation format, "
                 + "`88 [condition-name-2] value-clause .`, may omit it, and its value clause requires the "
                 + "INVALID or VALID phrase, which this entry has not got — so this entry is neither format "
-                + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.63.2 format 5, §2023:13.16.3 SR24")})",
+                + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.63.2 format 5, §2023:13.16.3 SR24", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})",
             _ => null,
         };
     }
@@ -321,7 +321,11 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
                         "a level-number is expressed as a one or two digit number, and a level-number in the "
                         + "range of 1 through 9 may be written either as a single digit or as a zero followed by a significant digit (§1985:III.2)",
                         "a level-number is expressed as a one-digit or two-digit number, and a level-number in the "
-                        + "range of 1 through 9 may be specified as 01 through 09 (ISO §2023:8.3.2.2.13, §2023:13.18.33.3 SR3)"));
+                        + "range of 1 through 9 may be specified as 01 through 09 (ISO §2023:8.3.2.2.13, §2023:13.18.33.3 SR3)",
+                        y2002: "a level-number is expressed as a one-digit or two-digit number, and a level-number in the "
+                        + "range of 1 through 9 may be specified as 01 through 09 (ISO §2002:8.3.1.1.1.13, §2002:13.16.31.2 SR3)",
+                        y2014: "a level-number is expressed as a one-digit or two-digit number, and a level-number in the "
+                        + "range of 1 through 9 may be specified as 01 through 09 (ISO §2014:8.3.1.1.1.13, §2014:13.18.33.2 SR3)"));
             else if (!known || !arm.Permits(level))
                 Report(ctx, DiagnosticCatalog.LevelNumberOutOfRange, text,
                     $"{arm.RequirementIn(edition)} ({arm.CitationIn(edition)})");
@@ -354,7 +358,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
                 Report(ctx, DiagnosticCatalog.LevelNumberEntryFormat, text,
                     "level-number 66 is assigned to identify RENAMES entries and may be used only as described "
                     + "by the renames format of the data description entry, which is written `66 data-name-1 "
-                    + $"RENAMES …` ({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2b, §2023:13.16.2 format 2")})");
+                    + $"RENAMES …` ({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2b, §2023:13.16.2 format 2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
                 break;
 
             // §2023:13.18.33.4 GR2b again, the other direction: a level-66 entry that is not a renames entry is a
@@ -364,7 +368,9 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
                     "level-number 66 is assigned to identify RENAMES entries and may be used only as described "
                     + "by the renames format of the data description entry; this entry has no RENAMES clause, so "
                     + "it is a format-1 entry, whose level-number may be 77 or 1 through 49 "
-                    + $"({edition.CiteRule("§1985:VI.5.3.3 SR1", "§2023:13.18.33.4 GR2b, §2023:13.16.3 SR1")})");
+                    + $"({edition.CiteRule("§1985:VI.5.3.3 SR1", "§2023:13.18.33.4 GR2b, §2023:13.16.3 SR1",
+                        y2002: "§2002:13.16.31.3 GR2b, §2002:13.14.2 SR1",
+                        y2014: "§2014:13.18.33.3 GR2b, §2014:13.16.2 SR1")})");
                 break;
 
             // §2023:13.18.33.4 GR2c: "Level-number 88 … may be used only as described by the condition-name format or
@@ -376,7 +382,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
                     + "validation format of the data description entry, and both are written `88 "
                     + "[condition-name] value-clause .`; this entry's body is not a value clause alone, so it is "
                     + "a format-1 entry, whose level-number may be 77 or 1 through 49 "
-                    + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2c, §2023:13.16.2 formats 3 and 4, §2023:13.16.3 SR1")})");
+                    + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2c, §2023:13.16.2 formats 3 and 4, §2023:13.16.3 SR1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
                 break;
 
             // §2023:13.16.2 Format 3, THE OTHER HALF OF THE ARM ABOVE. That arm asks whether the body

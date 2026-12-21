@@ -80,7 +80,7 @@ caller. `ROOT-OUT` suppresses the leading zero of 012:
        END PROGRAM ENTERST.
 ```
 
-```text
+```text title="Output"
 ROOT IS  12
 ```
 <!-- /hand:example -->

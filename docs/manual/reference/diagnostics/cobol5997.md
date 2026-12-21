@@ -120,7 +120,7 @@ many digits as the integer of the LINAGE clause, two here:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINE 02
 ```
 
@@ -152,7 +152,7 @@ With two LINAGE files, qualify the register by the file-name:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINE 02
 ```
 <!-- /hand:example -->

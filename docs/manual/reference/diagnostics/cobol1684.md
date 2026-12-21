@@ -88,7 +88,7 @@ spaces:
        END PROGRAM CALLCNT.
 ```
 
-```text
+```text title="Output"
 HELLO ADA  LOVELACE
 ```
 <!-- /hand:example -->

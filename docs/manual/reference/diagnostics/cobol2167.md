@@ -70,7 +70,7 @@ lies in the range, so the condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 GRADE B PASSES
 ```
 <!-- /hand:example -->

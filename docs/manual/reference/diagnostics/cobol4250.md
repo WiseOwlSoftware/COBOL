@@ -84,7 +84,7 @@ The corrected program names the second class `VALID-DIGIT` and tests that class.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DIGIT
 ```
 <!-- /hand:example -->

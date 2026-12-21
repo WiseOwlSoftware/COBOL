@@ -107,7 +107,7 @@ the pointer to it. The pointer is set to NULL, so the test is true:
        END PROGRAM FUNCPTR.
 ```
 
-```text
+```text title="Output"
 NO HANDLER
 ```
 <!-- /hand:example -->

@@ -75,7 +75,7 @@ to ten characters and the number takes leading zeros:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NONE      /0005
 ```
 <!-- /hand:example -->

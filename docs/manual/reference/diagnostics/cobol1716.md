@@ -73,7 +73,7 @@ so the edited item shows it unchanged:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.25
 ```
 <!-- /hand:example -->

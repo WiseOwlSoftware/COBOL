@@ -183,7 +183,7 @@ and after the last it goes on to the next statement
            DISPLAY "PASS " N.
 ```
 
-```text
+```text title="Output"
 1: ELSE TAKEN
 PASS 1
 PASS 2

@@ -64,7 +64,7 @@ The corrected program separates the delimiter from `BY`. The REPLACE statement t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 007
 ```
 <!-- /hand:example -->

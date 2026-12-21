@@ -118,7 +118,7 @@ The corrected program tests both keys, in the order of the KEY phrase. The entry
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 060
 ```
 <!-- /hand:example -->

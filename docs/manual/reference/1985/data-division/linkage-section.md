@@ -21,7 +21,7 @@ caller, and the called program then works on that data through the Linkage Secti
 <!-- hand:syntax -->
 The section's text gives its format ([§1985:X.4.1](../../../../standard/1985/section-x/#x-4-1)):
 
-<pre style="line-height:1">
+<pre>
 <u>LINKAGE</u> <u>SECTION</u>.
 
 ┌ 77-level-description-entry ┐
@@ -124,7 +124,7 @@ stores 6 times 12 in RESULT. Back in the caller, ORDER-QTY shows 006 and AMOUNT 
        END PROGRAM LINKDEMO.
 ```
 
-```text
+```text title="Output"
 BOLTS 006 00072
 ```
 <!-- /hand:examples -->

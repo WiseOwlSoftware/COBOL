@@ -20,7 +20,7 @@ values that are not integers.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>INTEGER-PART</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -84,7 +84,7 @@ leading minus sign, so a positive value or zero displays with a space in the sig
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1
 -1
  0

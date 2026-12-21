@@ -117,7 +117,7 @@ The corrected program releases the object where the reference is held: after the
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 ACCOUNT CLOSED
 REFERENCE RELEASED
 ```

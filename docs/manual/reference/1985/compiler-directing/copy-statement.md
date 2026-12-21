@@ -21,7 +21,7 @@ different names.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
                  ╔ ┌ ╭ <u>OF</u> ╮                ┐ ╗
 <u>COPY</u> text-name-1 ║ │ ┤    ├ library-name-1 │ ║
                  ╚ └ ╰ <u>IN</u> ╯                ┘ ╝
@@ -216,7 +216,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ([§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4),
 [§1985:IV.4.3.6 GR1](../../../../standard/1985/section-iv/#iv-4-3-6-gr1)). The program displays:
 
-```text
+```text title="Output"
 12345678
 345678
 ```

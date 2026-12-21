@@ -67,7 +67,7 @@ The corrected program uses `K` for the hyphen and `J` for the slash. Each letter
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12-345/67
 ```
 <!-- /hand:example -->

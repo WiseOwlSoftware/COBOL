@@ -119,7 +119,7 @@ object itself:
        END CLASS NODE.
 ```
 
-```text
+```text title="Output"
 KEPT A REFERENCE TO ITSELF
 ```
 <!-- /hand:example -->

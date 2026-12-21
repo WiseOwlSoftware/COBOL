@@ -84,7 +84,7 @@ The corrected function returns its result in `N-OUT`, and the program that activ
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 0042
 ```
 <!-- /hand:example -->

@@ -67,7 +67,7 @@ The corrected program passes the two values it has. MAX returns the greater, 12:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 012
 ```
 <!-- /hand:example -->

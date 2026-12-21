@@ -68,7 +68,7 @@ The corrected program writes the qualifier before the subscript:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 125
 ```
 <!-- /hand:example -->

@@ -129,7 +129,9 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             : $"{where}: {what} '{word}' is not an integer literal — an integer-n position admits an integer literal "
               + edition.Edition.Cite(
                   "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
-                  "(ISO §2023:5.5 1)), and COBOL-85 has no constant-name to stand for one"));
+                  "(ISO §2023:5.5 1)), and COBOL-85 has no constant-name to stand for one",
+                  y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
+                  y2014: "(ISO §2014:5.5 item 1), and COBOL-85 has no constant-name to stand for one"));
         return null;
     }
 

@@ -24,7 +24,7 @@ internal static partial class DiagnosticHelp
     internal const string ExplainName = "--explain";
 
     /// <summary>THE ONE BASE of every diagnostic page's address: the preview documentation's diagnostics reference.</summary>
-    internal const string BaseUrl = "https://wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/";
+    internal const string BaseUrl = "https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/";
 
     /// <summary>The exit status of <c>--explain</c> given no code, or a code with no page: POSIX sysexits EX_USAGE.</summary>
     internal const int UsageExitCode = 64;

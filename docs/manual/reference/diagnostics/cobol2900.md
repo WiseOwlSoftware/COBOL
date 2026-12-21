@@ -126,7 +126,7 @@ the same object:
        END PROGRAM SUPERDEMO.
 ```
 
-```text
+```text title="Output"
 SAME OBJECT
 ```
 <!-- /hand:example -->

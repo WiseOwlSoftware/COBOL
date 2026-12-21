@@ -108,7 +108,7 @@ The corrected program gives the report the control FINAL. It writes the report a
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

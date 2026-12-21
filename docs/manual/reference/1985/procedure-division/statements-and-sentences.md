@@ -230,7 +230,7 @@ phrase runs and Y keeps its value
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 X ONLY
 STILL IN OUTER IF
 Y OVERFLOWS

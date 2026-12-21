@@ -89,7 +89,7 @@ The corrected program writes the report with the report writer statements:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

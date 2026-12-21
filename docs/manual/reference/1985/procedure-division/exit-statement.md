@@ -19,7 +19,7 @@ it to end the range early.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>EXIT</u>
 </pre>
 <!-- /hand:syntax -->
@@ -98,7 +98,7 @@ second skips the DISPLAY.
            EXIT.
 ```
 
-```text
+```text title="Output"
 N IS 5
 DONE
 ```

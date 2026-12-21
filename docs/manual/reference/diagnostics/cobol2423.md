@@ -63,7 +63,7 @@ The corrected program keeps one:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 005
 ```
 <!-- /hand:example -->

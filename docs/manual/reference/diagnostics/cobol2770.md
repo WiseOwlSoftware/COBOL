@@ -112,7 +112,7 @@ The corrected program gives the printable item an alphanumeric picture:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 REPORT WRITTEN
 ```
 <!-- /hand:example -->

@@ -20,7 +20,7 @@ differ only for negative values that are not integers.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>INTEGER</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -81,7 +81,7 @@ value displays with a space in the sign position.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -2
  1
 -2

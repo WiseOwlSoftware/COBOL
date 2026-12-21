@@ -76,7 +76,7 @@ The same program compiles at `--std 2002`. The string `EUR` takes the place of `
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EUR250.00
 ```
 
@@ -95,7 +95,7 @@ At COBOL-85 the program displays the string as a literal beside the edited amoun
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EUR250.00
 ```
 <!-- /hand:example -->

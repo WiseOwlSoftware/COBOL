@@ -88,7 +88,7 @@ The corrected program selects the file it describes. It writes one record, reads
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FIRST
 ```
 <!-- /hand:example -->

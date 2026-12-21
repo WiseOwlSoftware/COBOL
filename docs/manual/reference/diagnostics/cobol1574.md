@@ -88,7 +88,7 @@ file-name as the SELECT clause spells it
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 00LOG-FILE
 ```
 <!-- /hand:example -->

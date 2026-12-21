@@ -105,7 +105,7 @@ The corrected program writes the relative operand without RIGHT, so the second i
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES USED: 02
 ```
 <!-- /hand:example -->

@@ -97,7 +97,7 @@ subordinate items then hold the two halves.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [JOHN SMITH]
 [SMITH]
 ```

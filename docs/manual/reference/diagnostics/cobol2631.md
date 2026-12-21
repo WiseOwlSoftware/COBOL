@@ -62,7 +62,7 @@ The corrected program writes a space after the semicolon. DISPLAY shows the two 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12
 ```
 <!-- /hand:example -->

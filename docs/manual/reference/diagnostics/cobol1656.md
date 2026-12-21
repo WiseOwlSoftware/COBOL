@@ -71,7 +71,7 @@ The corrected program has both redefinitions name `DATE-NUMBER`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2026
 20261219
 ```

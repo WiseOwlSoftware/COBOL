@@ -137,7 +137,7 @@ The corrected program uses the record's own `CUSTOMER-CODE` field as the record 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 C002 BAKER
 ```
 <!-- /hand:example -->

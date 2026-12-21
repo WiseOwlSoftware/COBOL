@@ -26,13 +26,13 @@ that statement.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 function-identifier-1
 </pre>
 
 <u>Format 2</u>:
 
-<pre style="line-height:1">
+<pre>
             ┌╭<u>IN</u>╮             ┐     ┌╭<u>IN</u>╮ ╭cd-name-1     ╮ ┐
 data-name-1 │┤  ├ data-name-2 │ …   │┤  ├ ┤file-name-1   ├ │
             └╰<u>OF</u>╯             ┘     └╰<u>OF</u>╯ ╰report-name-1 ╯ ┘
@@ -118,7 +118,7 @@ occurrence. The third DISPLAY uses a function-identifier, format 1.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 APPLE
 PEA
 DONE

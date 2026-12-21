@@ -64,7 +64,7 @@ The corrected program moves the DISPLAY ahead of STOP RUN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WORKING
 FINISHED
 ```

@@ -148,7 +148,7 @@ other:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SAME
 ```
 <!-- /hand:example -->

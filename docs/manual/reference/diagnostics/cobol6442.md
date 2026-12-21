@@ -84,7 +84,7 @@ its own:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PRICE CHANGED
 LAST NAME PRICE
 ```

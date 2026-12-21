@@ -124,7 +124,7 @@ processed ([§1985:XIII.3.19.4 GR12](../../../standard/1985/section-xiii/#xiii-3
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 RUNNING TOTAL:   35
 ```
 <!-- /hand:example -->

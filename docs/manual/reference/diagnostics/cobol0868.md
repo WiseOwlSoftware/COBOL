@@ -144,7 +144,7 @@ created by NEW is not equal to the first; and a reference that holds an object i
        END PROGRAM OBJEQUAL.
 ```
 
-```text
+```text title="Output"
 SAME OBJECT
 DIFFERENT OBJECTS
 NOT NULL

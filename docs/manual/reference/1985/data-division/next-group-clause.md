@@ -19,7 +19,7 @@ A program uses it to leave space after a control footing or to start each contro
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
               ╭ integer-1      ╮
               │                │
 <u>NEXT</u> <u>GROUP</u> IS ┤ <u>PLUS</u> integer-2 ├
@@ -190,7 +190,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|SALES BY REGION
 02|
 03|N   10

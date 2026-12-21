@@ -69,7 +69,7 @@ The corrected program names `DATE-NUMBER`, so `DATE-YEAR` is its first four digi
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2026
 ```
 <!-- /hand:example -->

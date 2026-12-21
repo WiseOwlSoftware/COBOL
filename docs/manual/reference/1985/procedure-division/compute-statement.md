@@ -22,7 +22,7 @@ result does not fit its receiving item.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔ <u>COMPUTE</u> { identifier-1 [ <u>ROUNDED</u> ] } … = arithmetic-expression-1 ╗
 ║                                                                 ║
 ║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                        ║
@@ -107,7 +107,7 @@ holds 6 ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EXACT= 6.67 WHOLE= 6
 ```
 <!-- /hand:examples -->

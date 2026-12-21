@@ -85,7 +85,7 @@ The corrected program writes Format 1 alone. No message server named `ORDER-SERV
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO SERVER
 ```
 <!-- /hand:example -->

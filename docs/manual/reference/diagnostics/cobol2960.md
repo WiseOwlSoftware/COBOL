@@ -141,7 +141,7 @@ reference stays in `CURRENT-ENTRY` in working-storage:
        END PROGRAM TYPEFILE.
 ```
 
-```text
+```text title="Output"
 A00001
 AN ACCOUNT
 ```

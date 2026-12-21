@@ -88,7 +88,7 @@ The corrected program writes the literal in the VALUE clause and copies the othe
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 15
 15
 ```

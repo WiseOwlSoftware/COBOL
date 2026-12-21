@@ -20,7 +20,7 @@ the base 10.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>LOG</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -82,7 +82,7 @@ item, so the output does not depend on the precision of the approximation ([§19
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  2.3026
  2.0000
 ```

@@ -113,7 +113,7 @@ digits:
        END CLASS COUNTER.
 ```
 
-```text
+```text title="Output"
 N=0007
 ```
 <!-- /hand:example -->

@@ -91,7 +91,7 @@ The corrected program associates `TOP-OF-PAGE` with the feature C01 and advances
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 TITLE WRITTEN
 ```
 <!-- /hand:example -->

@@ -76,7 +76,7 @@ VALIDATE statement outside any PERFORM. Both values are valid:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 VALIDATED
 ```
 <!-- /hand:example -->

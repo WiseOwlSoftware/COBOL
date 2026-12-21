@@ -20,7 +20,7 @@ date. The integer date form counts days: day 1 is January 1, 1601, the day after
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>DATE-OF-INTEGER</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -88,7 +88,7 @@ and adding 60 days to it gives March 1, 2001 (2001 is not a leap year, so Januar
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 16010101
 20001231
 20010301

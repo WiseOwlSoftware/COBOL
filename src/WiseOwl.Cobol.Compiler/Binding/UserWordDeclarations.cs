@@ -158,7 +158,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
             $"the {kind.Spelling()} '{word}' contains no letter — with the exception of section-names, paragraph-names "
             + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
-            + $"({data.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2")})");
+            + $"({data.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2", y2002: "§2002:8.3.1.1.1", y2014: "§2014:8.3.1.1.1")})");
     }
 
     /// <summary>Declare the unit's OWN name — the program-name of a PROGRAM-ID paragraph or the user-function-name of

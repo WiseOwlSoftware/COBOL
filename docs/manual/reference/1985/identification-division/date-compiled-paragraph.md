@@ -26,7 +26,7 @@ deletion from the next revision of Standard COBOL
 <!-- hand:syntax -->
 The printed standard boxes the whole paragraph: it belongs to level 2 of the Nucleus module.
 
-<pre style="line-height:1">
+<pre>
 ║ <u>DATE-COMPILED</u>. [ comment-entry ] … ║
 </pre>
 <!-- /hand:syntax -->
@@ -93,7 +93,7 @@ The comment-entry below runs over two lines without a hyphen in the indicator ar
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DATECOMP RAN
 ```
 <!-- /hand:examples -->

@@ -68,7 +68,7 @@ the literal in the text that follows:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 HELLO
 ```
 <!-- /hand:example -->

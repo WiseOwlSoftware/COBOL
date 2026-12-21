@@ -24,7 +24,7 @@ shares the first or last digit position.
 <!-- hand:syntax -->
 ### Nucleus module ([§1985:VI.5.12.2](../../../../standard/1985/section-vi-5/#vi-5-12-2))
 
-<pre style="line-height:1">
+<pre>
             ╭ <u>LEADING</u>  ╮
 [ <u>SIGN</u> IS ] ┤          ├ [ <u>SEPARATE</u> CHARACTER ]
             ╰ <u>TRAILING</u> ╯
@@ -32,7 +32,7 @@ shares the first or last digit position.
 
 ### Report Writer module ([§1985:XIII.3.17.2](../../../../standard/1985/section-xiii/#xiii-3-17-2))
 
-<pre style="line-height:1">
+<pre>
             ╭ <u>LEADING</u>  ╮
 [ <u>SIGN</u> IS ] ┤          ├ <u>SEPARATE</u> CHARACTER
             ╰ <u>TRAILING</u> ╯
@@ -187,7 +187,7 @@ DISPLAY of the group `AMOUNTS` shows the characters as stored. The ADD converts 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -012/045+
 +0033
 ```
@@ -215,7 +215,7 @@ last digit, and `LEADING-S` carries it on the first.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12LJ23
 12CA23
 ```

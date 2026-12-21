@@ -109,7 +109,7 @@ and rollback. It writes a record, commits it, and reads it back:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 READ BACK: ENTRY 1
 ```
 <!-- /hand:example -->

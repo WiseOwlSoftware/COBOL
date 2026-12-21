@@ -81,7 +81,7 @@ without describing it:
        END PROGRAM GLOBDUP.
 ```
 
-```text
+```text title="Output"
 TOTAL: 042
 SAVED: 007
 ```

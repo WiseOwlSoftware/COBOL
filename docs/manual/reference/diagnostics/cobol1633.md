@@ -63,7 +63,7 @@ midnight is 01:00:00, and an offset of -300 minutes is shown as `-0500`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 010000-0500
 010000
 ```

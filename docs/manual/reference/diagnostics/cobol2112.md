@@ -78,7 +78,7 @@ integer item to display it:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 2 1
 ```
 <!-- /hand:example -->

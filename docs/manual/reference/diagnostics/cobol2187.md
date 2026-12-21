@@ -86,7 +86,7 @@ statement in it ([§2023:14.9.28.4 GR20](../../../standard/2023/clause-14-9-28/#
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SIZE ERROR
 DONE
 ```

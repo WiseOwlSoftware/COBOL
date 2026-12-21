@@ -132,7 +132,7 @@ column 10, each edited by `ZZZ9.99`; the program reads the report file back and 
            END-EVALUATE.
 ```
 
-```text
+```text title="Output"
 [  36.75    12.25]
 ```
 <!-- /hand:example -->

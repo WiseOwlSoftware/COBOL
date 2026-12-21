@@ -76,7 +76,7 @@ The corrected program removes the AS phrase and calls `HELPER` by its program-na
        END PROGRAM MAINPROG.
 ```
 
-```text
+```text title="Output"
 HELPER CALLED
 ```
 <!-- /hand:example -->

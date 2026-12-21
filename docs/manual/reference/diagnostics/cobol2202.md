@@ -80,7 +80,7 @@ The corrected program tests an item of usage display. Each of its four character
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LETTERS
 ```
 <!-- /hand:example -->

@@ -75,7 +75,7 @@ raises the capacity to 3 (§2023:8.5.1.9.3):
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ROWS: 003
 ```
 <!-- /hand:example -->

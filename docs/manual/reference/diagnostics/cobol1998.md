@@ -80,7 +80,7 @@ The corrected program drops the IN phrase. 42 lies in the range 0 through 49:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BELOW HALF
 ```
 <!-- /hand:example -->

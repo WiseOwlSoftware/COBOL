@@ -69,7 +69,7 @@ uppercase letter:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOSTON
 ```
 <!-- /hand:example -->

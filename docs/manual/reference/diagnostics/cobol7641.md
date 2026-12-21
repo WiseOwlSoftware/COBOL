@@ -79,7 +79,7 @@ The corrected program keeps the elements within the limit:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LOADED
 ```
 <!-- /hand:example -->

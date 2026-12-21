@@ -68,7 +68,7 @@ its place in the edited value:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 12-345
 ```
 <!-- /hand:example -->

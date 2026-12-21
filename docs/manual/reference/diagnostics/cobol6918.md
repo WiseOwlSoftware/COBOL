@@ -71,7 +71,7 @@ The corrected program describes the item with usage DISPLAY. It holds the digits
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 VALID
 ```
 <!-- /hand:example -->

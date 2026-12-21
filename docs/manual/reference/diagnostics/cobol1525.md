@@ -74,7 +74,7 @@ characters 4 to 6 of `CODE-TEXT`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DEF
 ```
 <!-- /hand:example -->

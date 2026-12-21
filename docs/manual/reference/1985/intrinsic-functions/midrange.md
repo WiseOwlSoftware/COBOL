@@ -19,7 +19,7 @@ readings. MIDRANGE is a numeric function, so it appears in an arithmetic express
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>MIDRANGE</u> ( { argument-1 } … )
 </pre>
 <!-- /hand:syntax -->
@@ -80,7 +80,7 @@ The least of 7, 1, 4 and 10 is 1 and the greatest is 10, so the result is (1 + 1
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  5.50
  1.00
 ```

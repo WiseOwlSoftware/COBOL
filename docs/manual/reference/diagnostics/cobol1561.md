@@ -72,7 +72,7 @@ that of the value moved ([§2023:8.5.1.10.4](../../../standard/2023/clause-8-5/#
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SHIPPED|
 OK|
 ```

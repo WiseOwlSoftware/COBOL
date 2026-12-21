@@ -76,7 +76,7 @@ shows the value with its point:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 1.25
 ```
 <!-- /hand:example -->

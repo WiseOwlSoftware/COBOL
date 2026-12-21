@@ -83,7 +83,7 @@ the entry whose key is `B`:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 Y
 ```
 <!-- /hand:example -->

@@ -44,7 +44,7 @@ internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement
     /// <summary>The rule and its words in the edition in force: COBOL-85 states what the processed text may not contain in
     /// XII.2.4 GR12 (COPY) and XII.3.4 GR5 (REPLACE), which name the statements and no directive, comment or blank line.</summary>
     public (string Rule, string Quoted) In(EditionInfo edition) =>
-        (edition.Cite(Rule1985, Rule), edition.Cite(Quoted1985, Quoted));
+        (edition.Cite(Rule1985, Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), edition.Cite(Quoted1985, Quoted, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
 }
 
 /// <summary>The replacing action of a COPY REPLACING phrase (§2023:7.2.3.4 GR9) and of a REPLACE statement

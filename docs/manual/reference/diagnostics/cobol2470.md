@@ -90,7 +90,7 @@ The corrected program defines the function and passes a numeric item described a
        END PROGRAM CALLER.
 ```
 
-```text
+```text title="Output"
 00042
 ```
 <!-- /hand:example -->

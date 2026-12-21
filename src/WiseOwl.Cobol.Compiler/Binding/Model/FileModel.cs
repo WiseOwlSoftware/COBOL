@@ -364,7 +364,9 @@ public sealed class FileModel
         : LineSequentialByDelimiter ? "LINE SEQUENTIAL, by its RECORD DELIMITER IS LINE-SEQUENTIAL clause"
         : !OrganizationWritten ? edition.Cite(
             "sequential by default, the ORGANIZATION clause being omitted (ANSI §1985:VII.2.6.3 GR3)",
-            "record sequential by default, the ORGANIZATION clause being omitted (ISO §2023:12.4.5.10.3 GR6)")
+            "record sequential by default, the ORGANIZATION clause being omitted (ISO §2023:12.4.5.10.3 GR6)",
+            y2002: "record sequential by default, the ORGANIZATION clause being omitted (ISO §2002:12.3.4.9.2 GR5)",
+            y2014: "record sequential by default, the ORGANIZATION clause being omitted (ISO §2014:12.4.4.9.2 GR5)")
         : Organization switch
         {
             FileOrganization.LineSequential => "LINE SEQUENTIAL",

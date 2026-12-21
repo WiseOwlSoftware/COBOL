@@ -92,7 +92,7 @@ so the report's LINE-COUNTER ends at 2:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES USED: 02
 ```
 <!-- /hand:example -->

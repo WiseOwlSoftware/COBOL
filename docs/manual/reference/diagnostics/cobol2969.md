@@ -121,7 +121,7 @@ function externalized `"RATE"`, which returns 12, and `FUNCTION OLDRATE` the oth
        END PROGRAM SHOWRATE.
 ```
 
-```text
+```text title="Output"
 12
 10
 ```

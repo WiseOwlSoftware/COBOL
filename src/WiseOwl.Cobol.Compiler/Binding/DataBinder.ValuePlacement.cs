@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -54,7 +55,7 @@ public sealed partial class DataBinder
                 ? "in a data description entry that contains a REDEFINES clause"
                 : $"in an entry subordinate to '{redefining.DisplayName}', which contains a REDEFINES clause")
             + " (" + Edition.Edition.CiteRule("§1985:VI.5.10.3 SR9",
-                $"§2023:13.18.63.3 SR12{(format2 ? ", applied to format 2 by SR16" : "")}") + ") — the redefined entry "
+                $"§2023:13.18.63.3 SR12{(format2 ? ", applied to format 2 by SR16" : "")}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ") — the redefined entry "
             + $"'{redefining.RedefinesTargetDisplayName}' is the one that may carry an initial value");
     }
 

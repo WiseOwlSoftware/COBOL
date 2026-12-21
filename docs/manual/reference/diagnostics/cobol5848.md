@@ -81,7 +81,7 @@ compiles with no diagnostic:
            DISPLAY "WORK".
 ```
 
-```text
+```text title="Output"
 TRACE WORK-PARA
 WORK
 ```

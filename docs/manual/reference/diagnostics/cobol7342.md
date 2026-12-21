@@ -128,7 +128,7 @@ returns intact:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SALE RECORD RESTORED
 NOTE RECORD RESTORED
 ```

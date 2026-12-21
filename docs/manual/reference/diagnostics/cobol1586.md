@@ -70,7 +70,7 @@ The corrected program starts them at element 1, and the three literals fill the 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 10 20 30
 ```
 <!-- /hand:example -->

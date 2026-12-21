@@ -74,7 +74,7 @@ after the RAISE statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BAD INPUT
 AFTER RAISE
 DONE

@@ -32,7 +32,9 @@ A language reference page has these hand regions:
 - **Syntax**: the general format. The generator seeds it from the transcription and marks it as not yet checked. Check
   it against the printed page (see "Verify" below), correct it where the transcription is wrong, then delete the caution
   block and the TODO line. If the transcription itself is wrong, file the defect too (see "When the compiler or the
-  transcription is wrong").
+  transcription is wrong"). A general format is a bare `<pre>` block (the site sets its line height), the standard's
+  high-level boxes drawn in it with double bars (║); a line of running text the standard boxes says so in words
+  (`<u>Format 3</u> (high level):`), never with bars. The check refuses a styled `<pre>` and a boxed line of text.
 - **Rules**: the generator seeds the list of every rule of the standard that belongs to this element, with its id, its
   citation and its text. Rewrite the list as plain prose that a programmer can follow. Group the rules, order them as a
   reader needs them, and merge rules that say one thing. **Every rule must still be named**, by its id
@@ -79,7 +81,8 @@ compiler is fixed, which is the point. A transcription error is filed the same w
 ## Examples
 
 An example is a complete program in a fenced block whose info string states the edition and the reference format,
-followed directly by a `text` block of exactly what it displays:
+followed directly by a `text` block titled "Output" (`text title="Output"`, which the published page prints over the
+block) of exactly what it displays:
 
     ```cobol edition=85 format=fixed
            IDENTIFICATION DIVISION.
@@ -87,7 +90,7 @@ followed directly by a `text` block of exactly what it displays:
            ...
     ```
 
-    ```text
+    ```text title="Output"
     $ 1,234.50
     ```
 
@@ -126,9 +129,9 @@ over at another edition, link that code's page by its relative address, `../cobo
      when all are warnings it must still succeed.
    - On a diagnostics page, every `expect=` names the page's own code: `expect=COBOL1640` on `cobol1639.md` is a
      finding.
-2. **The corrected form**: an ordinary example, with its `text` block of what it displays (see "Examples"). On a
+2. **The corrected form**: an ordinary example, with its Output block of what it displays (see "Examples"). On a
    diagnostics page it must also compile with **no diagnostic at all**, not even a warning. Give it a DISPLAY so that
-   it shows the fix working; an empty `text` block is allowed only for a program that has nothing to show.
+   it shows the fix working; an empty Output block is allowed only for a program that has nothing to show.
    An edition gate may show the same program at the later edition as a corrected form (`edition=2002`).
 
 You may show more than one drawing program (the misspelled name, and the ambiguous one) and more than one corrected

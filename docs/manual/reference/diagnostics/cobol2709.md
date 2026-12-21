@@ -97,7 +97,7 @@ line, 3, and the next one line below it (§2023:13.18.35.4 GR5b), so LINE-COUNTE
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES USED: 04
 ```
 <!-- /hand:example -->

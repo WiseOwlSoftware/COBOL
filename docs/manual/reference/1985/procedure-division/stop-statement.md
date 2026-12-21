@@ -22,7 +22,7 @@ it.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>STOP</u> ╭ <u>RUN</u>       ╮
      ┤           ├
      ╰ literal-1 ╯
@@ -83,7 +83,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ### Changed in 2023
 
 - [§1985:VI.6.24.2](../../../../standard/1985/section-vi-6/#vi-6-24-2): 1985: "STOP { RUN \| literal-1 }"; 2023: "STOP RUN [ WITH { ERROR / NORMAL } STATUS [ identifier-1 / literal-1 ] ]". The STOP literal-1 alternative without RUN is gone, so RUN is always required. 2023 adds an optional WITH ERROR/NORMAL STATUS phrase with an identifier or literal. Now [§2023:14.9.42.2](../../../../standard/2023/clause-14-9-42/#14-9-42-2).
-- [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2): 1985: 'If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence.' [§2023:14.9.42.3 SR1](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1): 'The STOP statement shall be specified only as the last statement in any discreet block of code.' The scope words differ: 2023 drops 'consecutive sequence of imperative statements within a sentence', which the same standard keeps verbatim for GO TO ([§2023:14.9.17.3 SR2](../../../../standard/2023/clause-14-9-17/#14-9-17-3-sr2)), for an undefined 'discreet block of code'. Whether STOP RUN may precede a conditional statement in the same sentence (permitted by the 1985 wording) is no longer stated, so the requirement differs; a project reading (docs/CONFORMANCE.md) is not the standard. Now [§2023:14.9.42.3 SR1](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1).
+- [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2): 1985: 'If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence.' [§2023:14.9.42.3 SR1](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1): 'The STOP statement shall be specified only as the last statement in any discreet block of code.' The scope words differ: 2023 drops 'consecutive sequence of imperative statements within a sentence', which the same standard keeps verbatim for GO TO ([§2023:14.9.17.3 SR2](../../../../standard/2023/clause-14-9-17/#14-9-17-3-sr2)), for an undefined 'discreet block of code'. Whether STOP RUN may precede a conditional statement in the same sentence (permitted by the 1985 wording) is no longer stated, so the requirement differs; a project reading (the conformance statement) is not the standard. Now [§2023:14.9.42.3 SR1](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1).
 
 ### Removed in 2023
 
@@ -111,7 +111,7 @@ paragraph, so control never returns to the statement after the PERFORM.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ENDING THE RUN
 ```
 
@@ -131,7 +131,7 @@ COBOL0903 for the obsolete statement.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BEFORE
 AFTER
 ```

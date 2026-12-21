@@ -72,7 +72,7 @@ The corrected program writes the integer unsigned:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 SUN
 ```
 <!-- /hand:example -->

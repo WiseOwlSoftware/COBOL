@@ -69,7 +69,7 @@ The corrected program names the called program with an alphanumeric literal, and
        END PROGRAM SUBPROG.
 ```
 
-```text
+```text title="Output"
 IN SUBPROG
 ```
 <!-- /hand:example -->

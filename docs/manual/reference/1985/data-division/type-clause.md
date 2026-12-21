@@ -25,7 +25,7 @@ The licensed copy of the standard lacks folios XIII-54 and XIII-55, where this g
 transcription takes it from a public scan of X3.23-1985, and the format has not been checked against that scan's image.
 :::
 
-<pre style="line-height:1">
+<pre>
         ╭ ╭ <u>REPORT</u> <u>HEADING</u> ╮                  ╮
         │ ┤                ├                  │
         │ ╰ <u>RH</u>             ╯                  │
@@ -280,7 +280,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
            MOVE 0 TO LINE-SIZE.
 ```
 
-```text
+```text title="Output"
 01|REPORT HEADING
 02|PAGE HEADING
 03|

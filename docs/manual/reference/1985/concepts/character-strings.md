@@ -82,7 +82,7 @@ written immediately to the left of the first nonzero digit
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PRICE IS  $4.50
 ```
 <!-- /hand:examples -->

@@ -63,7 +63,7 @@ it compiles the program; the program itself displays only its own line:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

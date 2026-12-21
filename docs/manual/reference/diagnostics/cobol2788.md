@@ -76,7 +76,7 @@ The corrected program makes the counter global too. With `ITEM-COUNT` at 2 the t
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ABCDEF
 ```
 <!-- /hand:example -->

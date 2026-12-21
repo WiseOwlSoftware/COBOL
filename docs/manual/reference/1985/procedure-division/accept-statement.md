@@ -24,13 +24,13 @@ date and time. Files are for large volumes of data.
 <!-- hand:syntax -->
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>ACCEPT</u> identifier-1 ║ [ <u>FROM</u> mnemonic-name-1 ] ║
 </pre>
 
-║<u>Format 2</u>:║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔                          ╭ <u>DATE</u>        ╮ ╗
 ║                          │             │ ║
 ║                          │ <u>DAY</u>         │ ║
@@ -169,7 +169,7 @@ group TODAY with year, month and day, so TODAY-MM holds the month
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 MONTH OK
 WEEKDAY OK
 TIME OK

@@ -26,13 +26,13 @@ condition-name.
 
 <u>Format 1</u>:
 
-<pre style="line-height:1">
+<pre>
 <u>VALUE</u> IS literal-1
 </pre>
 
-║<u>Format 2</u>:║
+<u>Format 2</u> (high level):
 
-<pre style="line-height:1">
+<pre>
 ╔╭ <u>VALUE</u> IS   ╮ ╭             ┌ ╭ <u>THROUGH</u> ╮           ┐ ╮      ╗
 ║┤            ├ ┤ literal-2   │ ┤         ├ literal-3 │ ├ …    ║
 ╚╰ <u>VALUES</u> ARE ╯ ╰             └ ╰ <u>THRU</u>    ╯           ┘ ╯      ╝
@@ -40,7 +40,7 @@ condition-name.
 
 ### Report Writer module ([§1985:XIII.3.22.2](../../../../standard/1985/section-xiii/#xiii-3-22-2))
 
-<pre style="line-height:1">
+<pre>
 <u>VALUE</u> IS literal-1
 </pre>
 <!-- /hand:syntax -->
@@ -210,7 +210,7 @@ occurrence of `SLOT` gets the value `NO`
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 005
 [SALES   ]
 $ 12.50
@@ -242,7 +242,7 @@ conditional variable holds one of the values, or a value within one of the range
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 70 PASSING
 70 NOT PERFECT
 70 ODD-TEN

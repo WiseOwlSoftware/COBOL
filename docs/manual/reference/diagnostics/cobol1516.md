@@ -75,7 +75,7 @@ The corrected program passes a data item described `PIC S9(3)V9`. The highest va
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  999.9
 -999.9
 ```

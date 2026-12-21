@@ -96,7 +96,7 @@ RESUME NEXT STATEMENT continues after the OPEN statement:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 FILE ERROR
 DONE
 ```

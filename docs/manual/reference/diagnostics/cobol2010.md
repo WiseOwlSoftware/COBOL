@@ -99,7 +99,7 @@ The corrected program states the record's own size:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PAID
 ```
 <!-- /hand:example -->

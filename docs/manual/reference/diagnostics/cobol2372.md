@@ -108,7 +108,7 @@ second record after the first, and reads both back in order:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 BAKER
 ```

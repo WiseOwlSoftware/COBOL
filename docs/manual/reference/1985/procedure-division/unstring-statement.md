@@ -23,7 +23,7 @@ resume there.
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 ╔<u>UNSTRING</u> identifier-1                                                              ╗
 ║                                                                                   ║
 ║ ┌                      ╭ identifier-2 ╮ ┌            ╭ identifier-3 ╮ ┐   ┐       ║
@@ -247,7 +247,7 @@ at 1 + 16 = 17 and the tally at 4
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NO OVERFLOW
 [AB  ] 2
 [CDE ] [,]

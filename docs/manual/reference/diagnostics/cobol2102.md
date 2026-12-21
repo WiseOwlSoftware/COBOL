@@ -103,7 +103,7 @@ after the READ:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ADAMS
 END OF FILE REACHED
 ```

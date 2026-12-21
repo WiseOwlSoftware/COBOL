@@ -67,7 +67,7 @@ The corrected program describes the count as an integer, so the in-line PERFORM 
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASS
 PASS
 ```

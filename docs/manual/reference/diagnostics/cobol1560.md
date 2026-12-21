@@ -92,7 +92,7 @@ The corrected program writes the same text with a line-oriented DISPLAY:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 NAME: ADAMS
 ```
 <!-- /hand:example -->

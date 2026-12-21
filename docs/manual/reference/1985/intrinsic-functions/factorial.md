@@ -18,7 +18,7 @@ argument. A program uses it in counting arrangements and in statistical formulas
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>FACTORIAL</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -81,7 +81,7 @@ statement, and the edited receiving item suppresses the leading zeros.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
       1
     120
 3628800

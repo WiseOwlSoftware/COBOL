@@ -71,7 +71,7 @@ The corrected program puts a space on both sides of the operator:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LARGE ORDER
 ```
 <!-- /hand:example -->

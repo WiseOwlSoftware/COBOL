@@ -59,7 +59,7 @@ The same program compiles at `--std 2002`. Nothing called it, so GOBACK ends the
            GOBACK.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 
@@ -74,7 +74,7 @@ At COBOL-85 the main program ends with STOP RUN:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 DONE
 ```
 <!-- /hand:example -->

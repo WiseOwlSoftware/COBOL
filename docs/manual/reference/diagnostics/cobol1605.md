@@ -111,7 +111,7 @@ no exception is raised and the program reaches its last DISPLAY:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 BOTH REPORTS WRITTEN
 ```
 <!-- /hand:example -->

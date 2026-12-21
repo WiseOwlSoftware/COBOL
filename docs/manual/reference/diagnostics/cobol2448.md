@@ -99,7 +99,7 @@ The corrected class inherits from BASE, so New creates the object:
        END PROGRAM MAKECTR.
 ```
 
-```text
+```text title="Output"
 MADE
 ```
 <!-- /hand:example -->

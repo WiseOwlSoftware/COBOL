@@ -19,7 +19,7 @@ degrees must first be converted to radians (multiplied by pi/180). The [ACOS fun
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>COS</u> ( argument-1 )
 </pre>
 <!-- /hand:syntax -->
@@ -76,7 +76,7 @@ The approximation's precision is the implementor's, so the program rounds each r
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1.0000
  0.5403
 ```

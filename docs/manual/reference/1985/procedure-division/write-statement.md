@@ -27,7 +27,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 ### Sequential I-O module ([§1985:VII.4.7.2](../../../../standard/1985/section-vii/#vii-4-7-2))
 
-<pre style="line-height:1">
+<pre>
 <u>WRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 
 ┌                      ╭ ╭   identifier-2 ╮ ┌ LINE  ┐ ╮ ┐
@@ -52,7 +52,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 ### Relative I-O module ([§1985:VIII.4.9.2](../../../../standard/1985/section-viii/#viii-4-9-2))
 
-<pre style="line-height:1">
+<pre>
 <u>WRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 [ <u>INVALID</u> KEY imperative-statement-1 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
@@ -61,7 +61,7 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 
 ### Indexed I-O module ([§1985:IX.4.9.2](../../../../standard/1985/section-ix/#ix-4-9-2))
 
-<pre style="line-height:1">
+<pre>
 <u>WRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
 [ <u>INVALID</u> KEY imperative-statement-1 ]
 [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
@@ -371,7 +371,7 @@ that order.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 WROTE ALPHA STATUS 00
 ALPHA
 BRAVO
@@ -419,7 +419,7 @@ area keeps the record that was not written ([§1985:IX.4.9.4 GR18](../../../../s
            END-WRITE.
 ```
 
-```text
+```text title="Output"
 00 WRITTEN 100 ALPHA
 22 DUPLICATE 100 BRAVO
 ```
@@ -458,7 +458,7 @@ number into the relative key data item: 1, then 2 ([§1985:VIII.4.9.4 GR11](../.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 ALPHA IS RECORD 0001
 BRAVO IS RECORD 0002
 ```

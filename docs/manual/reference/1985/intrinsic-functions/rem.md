@@ -20,7 +20,7 @@ should follow the sign of the value divided, as the remainder of a long division
 ## Syntax
 
 <!-- hand:syntax -->
-<pre style="line-height:1">
+<pre>
 <u>FUNCTION</u> <u>REM</u> ( argument-1 argument-2 )
 </pre>
 <!-- /hand:syntax -->
@@ -87,7 +87,7 @@ is 1.5. The receiving item is numeric edited with a leading minus sign.
            STOP RUN.
 ```
 
-```text
+```text title="Output"
  1.0
 -1.0
  1.0

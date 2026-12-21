@@ -80,7 +80,7 @@ occurrences 2 and 3, so the capacity rises to 3
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 LINES:  1
 LINES:  3
 WIDGET

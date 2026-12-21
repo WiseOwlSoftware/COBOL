@@ -80,7 +80,7 @@ is replaced by a space:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 # 12.50
 ```
 
@@ -103,7 +103,7 @@ From COBOL-2002 the PICTURE SYMBOL phrase makes `U` stand for the three-characte
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 EUR 12.50
 ```
 <!-- /hand:example -->

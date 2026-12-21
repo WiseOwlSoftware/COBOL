@@ -105,7 +105,7 @@ the method. A client program invokes the factory method:
        END CLASS GREETER.
 ```
 
-```text
+```text title="Output"
 SHOW-IT RUNS
 ```
 <!-- /hand:example -->

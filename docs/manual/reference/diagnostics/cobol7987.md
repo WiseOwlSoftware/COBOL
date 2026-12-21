@@ -79,7 +79,7 @@ condition is true:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 PASS
 ```
 <!-- /hand:example -->

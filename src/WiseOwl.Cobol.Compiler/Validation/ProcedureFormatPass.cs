@@ -60,7 +60,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
 
     /// <summary>The procedure division's two body formats, in the edition in force (kb/Work PB4950): §2023:14.2.1 prints
     /// the with-sections and the without-sections formats; §1985:IV.6.4.1.4.2 prints the same two as Format 1 and Format 2.</summary>
-    private string Formats => edition.Cite("§1985:IV.6.4.1.4.2", "§2023:14.2.1");
+    private string Formats => edition.Cite("§1985:IV.6.4.1.4.2", "§2023:14.2.1", y2002: "§2002:14.1.1", y2014: "§2014:14.2.1");
 
     // ── §2023:14.5.1: an imperative-statement operand ───────────────────────────────────────────────────────────
 
@@ -86,7 +86,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
               + edition.CiteRule(
                   "§1985:IV.6.4.3: \"any optional conditional phrase encountered is considered to be the next phrase of the nearest "
                   + "preceding unterminated statement with which that phrase is permitted to be associated\".",
-                  AssociationRule2023)
+                  AssociationRule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
             : "";
         using var _ = Sink.At(s);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ConditionalStatementAsImperative.Code,
@@ -97,7 +97,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                 $"§1985:IV.6.4.2.1.1 {ConditionalStatementRule1985(name)}: a {name} statement is one of the conditional statements; an "
                 + "imperative statement \"specifies an unconditional action to be taken by the object program or is a conditional "
                 + "statement that is delimited by its explicit scope terminator\" (§1985:IV.6.4.2.3.1)",
-                ConditionalOperandRule2023)
+                ConditionalOperandRule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
             + $".{association} Write END-{name} to close it.",
             name, DiagnosticCatalog.ConditionalStatementAsImperative.IsoSection));
     }
@@ -199,7 +199,9 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
             ReportFormat(portion,
                 "a DECLARATIVES portion that follows a nondeclarative section, paragraph or sentence — "
                 + edition.Cite("§1985:IV.6.4.1.1: \"Declarative sections must be grouped at the beginning of the Procedure Division\"",
-                    "§2023:14.3: \"Declarative sections shall be grouped at the beginning of the procedure division\"")
+                    "§2023:14.3: \"Declarative sections shall be grouped at the beginning of the procedure division\"",
+                    y2002: "§2002:14.2: \"Declarative sections shall be grouped at the beginning of the procedure division\"",
+                    y2014: "§2014:14.3: \"Declarative sections shall be grouped at the beginning of the procedure division\"")
                 + $", so {Formats} Format 1 prints the DECLARATIVES … END DECLARATIVES portion immediately after the procedure division header");
         }
         if (leading.Count > 1)
@@ -225,7 +227,9 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                     + (paragraphs.Length > 1 ? $" (nor are {paragraphs.Length - 1} more paragraphs after it)" : "")
                     + $" — {why}, and "
                     + edition.Cite("§1985:IV.6.4.1.2: \"If one paragraph is in a section, all paragraphs must be in sections\"",
-                        "§2023:14.4.1: \"If one paragraph is in a section, all paragraphs shall be in sections\""));
+                        "§2023:14.4.1: \"If one paragraph is in a section, all paragraphs shall be in sections\"",
+                        y2002: "§2002:14.3: \"If one paragraph is in a section, all paragraphs shall be in sections\"",
+                        y2014: "§2014:14.4: \"If one paragraph is in a section, all paragraphs shall be in sections\""));
         }
         return true;
     }

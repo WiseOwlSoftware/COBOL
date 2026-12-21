@@ -71,7 +71,7 @@ the right and fills the left with spaces:
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 [   SMITH]
 ```
 <!-- /hand:example -->

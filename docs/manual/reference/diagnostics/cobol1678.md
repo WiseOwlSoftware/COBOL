@@ -106,7 +106,7 @@ The corrected source passes `BALANCE` BY CONTENT. A main program creates an acco
        END CLASS ACCOUNT.
 ```
 
-```text
+```text title="Output"
 BALANCE 00100
 ```
 <!-- /hand:example -->

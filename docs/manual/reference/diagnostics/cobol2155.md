@@ -68,7 +68,7 @@ The corrected program writes `-5` as one literal. The edited item shows the minu
            STOP RUN.
 ```
 
-```text
+```text title="Output"
 -  5
 ```
 <!-- /hand:example -->

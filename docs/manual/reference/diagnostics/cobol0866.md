@@ -164,7 +164,7 @@ The corrected program passes the argument BY REFERENCE. The method displays the 
        END PROGRAM INVUNIV.
 ```
 
-```text
+```text title="Output"
 AMOUNT 005
 ```
 <!-- /hand:example -->

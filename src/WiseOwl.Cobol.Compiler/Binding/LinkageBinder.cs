@@ -579,7 +579,7 @@ internal sealed class LinkageBinder(DataBinder data)
                         + "which includes the EXTERNAL clause\" (§1985:X.4.5.3 SR2). The record named by the data-name is the "
                         + "run unit's one external record, which every program describing it shares (§1985:X.4.5.4 GR1), so two "
                         + "subjects claiming one name would share one storage area.",
-                        Rule2023));
+                        Rule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
                 return;
             }
             seen[externalized] = where;
