@@ -577,7 +577,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // A construct the targeted edition's text defines is no extension there (NonstandardExtension.StandardFrom).
         if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
-            + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)} does not define it "
+            + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: "ISO/IEC 1989", y2014: "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.Standard} "
             + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
     }
@@ -701,7 +701,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         else
             Error(excess, $"{what} has {digits} digit positions; COBOL-85 limits fixed-point items and "
                 + $"literals to 18 digits — 19–31 digits require --std 2002 or later (targeting COBOL-{DialectLevel})"
-                + Edition.Cite("; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                + Edition.Cite("; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "", y2002: "", y2014: ""));
         return true;
     }
 }

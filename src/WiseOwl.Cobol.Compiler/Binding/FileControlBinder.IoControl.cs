@@ -825,7 +825,7 @@ public sealed partial class FileControlBinder
                     + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2", y2002: "§2002:13.16.25.2 SR2", y2014: "§2014:13.18.27.2 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
-                    + Edition.Edition.Cite("must", "shall", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + " not include the GLOBAL clause.\")");
+                    + Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall") + " not include the GLOBAL clause.\")");
             }
 
         foreach (var site in sites)

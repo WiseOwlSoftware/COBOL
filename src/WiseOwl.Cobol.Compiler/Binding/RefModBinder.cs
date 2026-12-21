@@ -230,7 +230,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 underStrong ? "a numeric item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric } p =>
                 $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} (SR1 admits usage "
-                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")",
+                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only") + ")",
             { Category: PicCategory.ObjectReference } => "an object reference",
             { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => "a pointer",
             { } p => $"an item of category {ItemCategory.CategoryName(p)}",
