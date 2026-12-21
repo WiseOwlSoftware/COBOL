@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.25",
+ "rule-digest": "4d15deeda259",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_25-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 25 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and by the draft; the citing case T14_25 (audit WEAK) prints FS(1:1) and DONE, which come from the file status rules, not from EC-I-O-AT-END existing. Draft: READ past end with no AT END phrase under a USE AFTER EXCEPTION CONDITION EC-I-O-AT-END declarative that displays FUNCTION EXCEPTION-STATUS; passes at 2002 (DECL EC-I-O-AT-END, FS 10, DONE). Per §2002:9.1.12 a status 1x sets the condition and with no AT END phrase the USE procedure runs; non-fatal, so execution continues. Refuter: Draft MATCH at 2002 (DECL EC-I-O-AT-END / FS 10 / DONE). §2002:9.1.12 (spec line 7165): status 1x sets EC-I-O-AT-END and, with no AT END phrase, the applicable USE runs; NF so execution continues. Right."
+}

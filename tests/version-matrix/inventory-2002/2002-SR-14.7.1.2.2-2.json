@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.2-2",
+ "rule-digest": "665a445aae8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-2; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb1112-active-class-content-invocation",
+ "notes": "§2002:14.7.1.2.2 SR2 (BY CONTENT, ACTIVE-CLASS formal, method invoked with a class-name or a C ONLY reference): the SET of the argument into a 'C ONLY' receiver must be valid (§2002:14.8.35.2 SR12 a 1.: an ONLY receiver takes an ONLY sender). 2002-SR-14_7_1_2_2-2 (accept 2002) passes with ONLY arguments (prints OBJ, NUL). pb1112-active-class-content-invocation (refuse-at 2002) is refused COBOL0828 at --std 2002: the argument O is described C without ONLY while the method is invoked with a C ONLY reference, so the SET is invalid and the call is refused; a compiler ignoring the clause would accept it."
+}

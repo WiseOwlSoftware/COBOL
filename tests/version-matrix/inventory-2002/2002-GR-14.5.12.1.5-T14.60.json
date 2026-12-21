@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.60",
+ "rule-digest": "c95b07e6e6fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_60",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 60 (Fatal, Parameter mismatch; cite checked) with §2002:14.7.1 (argument count shall equal formal count). Case run MATCH: CALL with 1 argument against 2 formals prints BEFORE only, SUBP never runs, run unit ends exit 1 with EC-PROGRAM-ARG-MISMATCH (fatal). Ignoring the rule would print IN SUBP and AFTER."
+}

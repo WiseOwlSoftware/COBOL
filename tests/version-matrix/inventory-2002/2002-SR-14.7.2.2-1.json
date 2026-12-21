@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.2.2-1",
+ "rule-digest": "4a78ab7036e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1164_call_returning_set_rule; conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass",
+ "notes": "§2002:14.7.2.2 SR1: a returning item without ACTIVE-CLASS conforms as a SET with the activated item as sender and the activating item as receiver. Same witness pair as 14.7.2 p2: subclass into superclass accepted and passing; superclass into subclass refused at 2002 with COBOL1736 citing §2002:14.8.35.2 SR12a.2 and 'rule 1 - ... SET statement from the activated returning item into the activating one' (single violating CALL line). The placed 2002-SR-14_7_2_2-1 (INVOKE RETURNING into an untyped receiver) passes at 2002 but would pass with the rule ignored. Code: PairViolation sends the activated ObjectOperand and the receiving one through ObjectReferenceSet.Refusal with the edition's SET rules."
+}

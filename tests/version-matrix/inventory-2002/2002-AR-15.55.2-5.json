@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.55.2-5",
+ "rule-digest": "5dcf5dec3c71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-5",
+ "notes": "§2002:15.55.2 AR5 (checked). Case passes at 2002: \" $ 1,234.56 cR\" gives -1234.56 (mixed-case CR, grouping comma, period decimal), \"+$12.5\" 12.50, \".5\" 0.50, \"1,234 Db\" -1234. Extra: DECIMAL-POINT IS COMMA item c) also matches at 2002 in drafts/w4s06/2002-AR-15.55.2-5-comma.cob (-1234,56 and 12,50); that draft is not placed."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.43",
+ "rule-digest": "78e30042485a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs",
+ "test-ref": "conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_43",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 43 (EC-LOCALE-SIZE, Fatal) with §2002:13.16.38.4 GR14b. pb64t6_locale_size_ec (accept 2002, MATCH at --std 2002): MOVE into a locale-edited item truncating only spaces/zero (SIZE 8, 11) raises nothing, truncating a nonzero digit or separator (SIZE 7, 10) raises EC-LOCALE-SIZE to the declarative. T14_43 shows the name accepted in >>TURN."
+}

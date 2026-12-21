@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.28.1",
+ "rule-digest": "62bcd8e61563",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15.28@2002-EXCEPTION-STATUS-function/2002-FMT-15_28_1-legal; conformance:cases/15.28@2002-EXCEPTION-STATUS-function/2002-FMT-15_28_1",
+ "notes": "§2002:15.28.1 gives FUNCTION EXCEPTION-STATUS with no argument list. The -legal case (MOVE FUNCTION EXCEPTION-STATUS TO X(31)) passes; the refusal case 'FUNCTION EXCEPTION-STATUS (1)' is refused COBOL1504 at 2002 and its sidecar has refuse-at [2002]. Catalog arity is 0..0."
+}

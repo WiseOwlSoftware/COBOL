@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.21",
+ "rule-digest": "40f637ace6e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_21-legal-2",
+ "notes": "§2002:15.26.2 RV2b (Table 22 row 21, EXCEPTION-LOCATION-N). Same raise as T22.20 (DIVIDE by zero, EC-SIZE declarative, no SIZE ERROR phrase) read through the national function; first 27 national characters compared with the national literal. EcFunctions.LocationN is NationalOf(Location())."
+}

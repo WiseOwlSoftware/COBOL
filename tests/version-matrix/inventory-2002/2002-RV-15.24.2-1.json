@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.24.2-1",
+ "rule-digest": "3d134748f9c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN",
+ "test-ref": "conformance:cases/15.24@2002-EXCEPTION-FILE-N-function/2002-RV-15_24_2-1-2",
+ "notes": "§2002:15.24.2 RV1 (EXCEPTION-FILE-N): the length is based on the contents: 2 national characters before any I-O exception (national zeros) and 8 for status 35 plus INFILE after OPEN INPUT of a missing file. The existing cases compare in a way that pads, so they do not fix the length."
+}

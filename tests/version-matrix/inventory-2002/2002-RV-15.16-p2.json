@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.16-p2",
+ "rule-digest": "327acfafb145",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_16-p2",
+ "notes": "§2002:15.16 p2 (checked): type alphanumeric. Case passes at 2002: result moved to PIC X(25), positions 22-25 are spaces, positions 1-16 IS NUMERIC, LENGTH 21. Catalog row CURRENT-DATE is IntrinsicType.Alphanumeric."
+}

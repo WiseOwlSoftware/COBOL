@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.7-1",
+ "rule-digest": "409cfe257b05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#NumericMembershipTest",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-1",
+ "notes": "§2002:14.6.7 GR1 (cite.py OK). Case 2002-GR-14_6_7-1 passes at 2002: EVALUATE X (PIC 9V9) WHEN 1 THROUGH 2 gives OUT for 0.9, IN for 1.0, 1.5 and 2.0, OUT for 2.1: both ends included and the algebraic 1.5 between them; an integer-only or exclusive range would flip a line. Code: the EVALUATE range lowers to subject >= lo AND subject <= hi over numeric relations, the level-88 range to the same pair in NumericMembershipTest."
+}

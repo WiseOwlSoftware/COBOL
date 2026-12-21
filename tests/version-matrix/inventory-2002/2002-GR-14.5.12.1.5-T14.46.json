@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.46",
+ "rule-digest": "93b5c733dcda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#OoException",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_46",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 46 (EC-OO-EXCEPTION, Fatal) with §2002:14.5.12.1.4 p3 item 4. T14_46: the method THROW announces ERRCLS and raises an ERRCLS object by EXIT METHOD RAISING; the activating program has no USE for the class and no PROPAGATE ON, so it is as if EC-OO-EXCEPTION were raised and the EC-OO-EXCEPTION declarative runs (MATCH at 2002; NOT RAISED otherwise). This reaches the row's 'object not handled' cause (the audit's WEAK was on the earlier RAISE-by-name draft)."
+}

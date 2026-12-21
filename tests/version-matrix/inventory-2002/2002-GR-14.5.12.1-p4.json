@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1-p4",
+ "rule-digest": "f945c842814f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#TurnState",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p4; conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled",
+ "notes": "§2002:14.5.12.1 p4 (cites OK). Case p4 (TURN EC-SIZE-ZERO-DIVIDE ON; DIVIDE by zero; the declarative runs and EXCEPTION-STATUS there is EC-SIZE-ZERO-DIVIDE; NOT REACHED not shown) passes at 2002; its output changes if the condition were not raised or the status not set. pb867_raise_checking_not_enabled (accept [2002], passes) shows that unenabled checking raises nothing and leaves the status, and that a raise sets the status and nulls EXCEPTION-OBJECT (C3 EO-NULL). Extra drafts passing at 2002: p4-exobj-null.cob (exception object raised, then an EC-SIZE condition: EXCEPTION-OBJECT null) and p4-notenabled.cob (unchecked STRING overflow: no declarative, status spaces). Code: ExceptionEngine.Set nulls ExceptionObject and sets LastName; the raise sites are gated by TurnState."
+}

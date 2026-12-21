@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.1-4",
+ "rule-digest": "b255668c6144",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ActiveClassFormalViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-4-legal; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-4; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112-active-class-ref-invocation; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112_active_class_invocation",
+ "notes": "§2002:14.7.1.2.1 SR4 (a and b). Run at --std 2002: 2002-SR-14_7_1_2_1-4-legal (accept 2002) passes: arm b), argument C ONLY, method invoked with a C ONLY reference. 2002-SR-14_7_1_2_1-4 (sidecar refuse-at 2002) is refused COBOL0828: argument A described C without ONLY, so b) fails. pb1112-active-class-ref-invocation (refuse-at 2002) is refused COBOL0828: an ACTIVE-CLASS argument but the method is invoked with a plain C reference, so a)'s invocation condition fails. pb1112_active_class_invocation (accept 2002) passes with SELF, ACTIVE-CLASS and ONLY invocations, by reference and by content. Over-refusal and under-refusal both change an output. Not witnessed: the FACTORY presence/absence sub-clause. Minor: the COBOL0828 text cites §2023:14.8.2.3.2 rule 4 under --std 2002."
+}

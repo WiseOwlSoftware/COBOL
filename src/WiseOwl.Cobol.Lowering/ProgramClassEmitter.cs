@@ -340,8 +340,11 @@ internal sealed class ProgramClassEmitter
         EmitPlace target = property
             ? b.DerefAt(b.Call(new MethodRef(declaring, "get_" + name, [], byRef, isStatic, 0, MethodRole.Getter, [], false), receiver))
             : b.FieldAt(receiver, new FieldRef(declaring, name, type, isStatic));
-        var nullability = bridge.Kind == CallBridgeKind.ArgumentArea ? Nullability.Nullable : Nullability.Oblivious;
-        return b.Stamp(new PropertyDecl(name, byRef, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
+        // a declaration carries a reference type's possibly-null annotation as its nullability, never inside its type (D10): an object-reference field (held as possibly null,
+        // StorageTypes.ElementTreeType) is aliased as `ref T?` the way RecordStructEmitter declares the field itself
+        var (declared, nullability) = type is NullableType { Inner: var reference } ? (new ByRefType(reference, EmitRefKind.Ref), Nullability.Nullable)
+            : (byRef, bridge.Kind == CallBridgeKind.ArgumentArea ? Nullability.Nullable : Nullability.Oblivious);
+        return b.Stamp(new PropertyDecl(name, declared, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
     }
 
     /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, its

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.80",
+ "rule-digest": "914288cb1e5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_80",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 80 defines level-2 EC-REPORT and the text says all exception-names may be given in TURN. Case turns EC-REPORT checking on and runs (OK). Discrimination checked: >>TURN EC-REPORT-BOGUS is refused (COBOL0711, exit 65), so acceptance of the Table 14 name is what lets the case pass. Passes at 2002."
+}

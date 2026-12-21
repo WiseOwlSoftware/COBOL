@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.78-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_78-T1_2-2",
+ "notes": "§2002:15.78 Table 1 row 2: UPPER-CASE of an alphanumeric argument is an alphanumeric function. NATIONAL-OF(UPPER-CASE(PIC X item)) compiles and prints [AB1  ]; DISPLAY-OF of it is refused COBOL1546. The cited case passes for any result type. Code: the catalog row."
+}

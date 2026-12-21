@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.14.2-2",
+ "rule-digest": "72e4f2d6249f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational",
+ "test-ref": "conformance:cases/15.14@2002-CHAR-NATIONAL-FUNCTION/2002-AR-15_14_2-2-2",
+ "notes": "§2002:15.14.2 AR2 (CHAR-NATIONAL): the argument shall be at least 1 and not exceed the number of positions in the national collating sequence. With EC-ARGUMENT-FUNCTION checking on, arguments 0 and 9999999 raise the condition (the declarative displays RAISED and resumes); the existing case uses only in-range arguments. CobolIntrinsics.CharNational raises outside 1..65536."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.99",
+ "rule-digest": "bdd2d333316a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/SetAmount.cs#Land; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_99-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 99; §2002:14.8.35.3 GR16. Witness case: CONFORMS by reading (catalog L3 EC-SIZE-ADDRESS Fatal; SetAmount.Land tests integrality; SET format 9 GR16 raises it) but the placed case only does integer pointer arithmetic, so it passes for a compiler that never raises it. Draft raises it with a non-integer amount (H PIC 9V9 = 2.5): prints INTEGER OK, RAISED, then abnormal termination (fatal); passes on the pin (exit 1, stderr names EC-SIZE-ADDRESS). Replace the placed case with the draft. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

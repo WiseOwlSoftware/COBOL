@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.2-L2.2",
+ "rule-digest": "f2ff548e9561",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByContentViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-L2_2-2",
+ "notes": "§2002:14.7.1.2.2 SRL2.2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (ArgumentConformance.ByContentViolation applies rule 2 b) index/SET, a) numeric/COMPUTE, c) ANY LENGTH, d) MOVE). Existing cases witness only a) and d) at 2002: the placed refusal 2002-SR-14_7_1_2_2-L2_2 (COBOL2470, nonnumeric literal \"12\" into a numeric formal, cited rule 2 a)) and pb165_repository_prototype_description_check (accept 2002, EXPECT MATCH: X4->94 CONTENT EXC, 94->93 OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 OK). The placed -legal case passes identifiers BY REFERENCE, so it reaches §2002:14.7.1.2.1 'Additionally' d), not this subclause's c). Refuter: index-refuse is right by §2002:14.8.35.2 SR2: identifier-2 of a SET into an index data item shall be class index. It is refused COBOL1688; index-control and anylength-content MATCH. (The BY REFERENCE index lead is a defect of 14.7.1.2.1 SRL2.2: see that row.) Refused at 2002 as COBOL1688 at line 18; the control runs clean."
+}

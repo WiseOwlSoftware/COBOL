@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.1-2",
+ "rule-digest": "2a7bedf6068d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ImplicitUsageOf",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-2",
+ "notes": "§2002:15.1 GR2 'Boolean functions. These are of the class and category boolean ... Boolean functions have an implicit usage bit.' BOOLEAN-OF-INTEGER (type boolean, 15.11) maps to PicCategory.Boolean / Usage.Bit. Case passes at 2002 (EXPECT MATCH): BOOLEAN-OF-INTEGER(5 4) B-AND B\"0110\" = 0100, which holds only if the function result is a 4-position boolean operand of B-AND (a numeric or longer result would be refused or give another value). An extra probe (8-position result with B-OR, 4-position truncated on the left with B-XOR) was also right."
+}

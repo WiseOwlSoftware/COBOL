@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.1-5",
+ "rule-digest": "58b2f2e219dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.CategoryOf",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-5-2",
+ "notes": "§2002:15.1 GR5. Witness case: CONFORMS by reading. Citing case 2002-GR-15_1-5 passes (sign: INTEGER(-3.7) = -4, INTEGER(-0.5) < 0) but 'no digits to the right of the decimal point' is not reached: a numeric-typed INTEGER would print the same values. Draft: BOOLEAN-OF-INTEGER(FUNCTION INTEGER(5.7) 4) = 0101 compiles only because an integer function is admitted where argument-1 must be an integer (15.11.2 AR1), and INTEGER(-5.5) = -6 keeps its sign. Control (probe int2.cob): BOOLEAN-OF-INTEGER(FUNCTION SQRT(16) 4) is refused COBOL1627 at 2002 (a numeric function is barred from an integer operand, 8.4.2.2.2 SR9). Draft run at 2002: MATCH. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

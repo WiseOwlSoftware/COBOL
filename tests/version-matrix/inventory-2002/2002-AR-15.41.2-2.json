@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.41.2-2",
+ "rule-digest": "4512e4fa5467",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Date",
+ "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/2002-AR-15_41_2-2-2",
+ "notes": "§2002:15.41.2 AR2 with §2002:15.2 (an incorrect argument value sets EC-ARGUMENT-FUNCTION): argument-1 shall be a valid date (a month 13 is not). With checking on, LOCALE-DATE(\"20021231\") runs (GOOD-OK) and LOCALE-DATE(\"20021301\") raises the exception (the declarative prints ARG-ERROR) and execution resumes (AFTER-BAD). The cited case passes a valid date only. Code: CobolLocale.Date raises EC-ARGUMENT-FUNCTION for a non-calendar argument."
+}

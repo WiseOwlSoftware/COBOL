@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.76",
+ "rule-digest": "21d362f8543f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#RangeCheckedFrom; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#PerformVaryingIndexError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_76-2",
+ "notes": "§2002:14.8.27.3 GR1. Witness case: The placed case does not reach the rule: §2002:14.8.27.3 GR1 raises EC-RANGE-PERFORM-VARYING only when an INDEX-NAME is varied, an identifier is in FROM, and that item is not positive (zero counts). The case varies a data-name I PIC 9 BY -1, so no condition can occur and no declarative observes it. This also answers the audit's UNDECIDED question from the text: the GR limits the condition to an index-name initialised from a non-positive FROM identifier; a signed data-name varied item holding -1 does not raise it (Table 14's 'Setting of varied item in PERFORM is negative' is only the brief description). Probes on the pinned build agree: index-name FROM -1 and FROM 0 raise (declarative CAUGHT), data-name FROM -1 does not, positive FROM runs the body. Draft written, passes at 2002 (CAUGHT, AFTER NEG, BODY, BODY, DONE). Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

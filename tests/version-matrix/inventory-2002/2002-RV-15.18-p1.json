@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.18-p1",
+ "rule-digest": "1db1f8d7deee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_18-p1",
+ "notes": "§2002:15.18 p1: argument-2 added to the year at execution (argument-3) ends a 100-year sliding window. Case at --std 2002 MATCHes: (850315 50 2000)=19850315, (100101 50 2000)=20100101, (500704 50 2000)=20500704, (510704 50 2000)=19510704; a compiler ignoring the window or argument-3 (clock year 2026) would print other values. Code: DateToYyyymmddAt delegates to YearToYyyyAt (maximum year = argument-2 + argument-3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.51-T1.6",
+ "rule-digest": "14a4c9e70184",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_6-2",
+ "notes": "§2002:15.51 Table 1 row 6: MIN with a non-integer argument is a numeric function. FACTORIAL(MIN(4 WS-V)) with WS-V PIC 9V9 is refused COBOL1627 citing §2002:8.4.2.2.2 SR9; the control MOVE MIN(4 WS-V) runs. The cited case would pass if the result were integer typed. Code: IntrinsicResultType.UniformArgumentType."
+}

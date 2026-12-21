@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.55.3-1",
+ "rule-digest": "0c183bcb0fa3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-RV-15_55_3-1-2",
+ "notes": "§2002:15.55.3 RV1: NUMVAL-C returns the numeric value of its argument with up to 31 digits. The case converts a 31-digit integer and a 25.6-digit value and prints both exactly. The existing case checks only short values. Code: CobolIntrinsics.NumvalCDec."
+}
