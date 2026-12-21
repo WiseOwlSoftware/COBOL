@@ -95,7 +95,7 @@ public sealed class WrittenKindRefusalTests
         "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-E PIC 9(3).\n       01 W-G.\n"
         + "          05 W-C PIC 9(3) OCCURS 0 TO TIMES DEPENDING ON W-E.\n" + Proc,
         "COBOL5506: cannot parse construct near 'TIMES'. The word TIMES is not expected here: expected a user-defined word or an "
-        + "integer literal (ISO §2023:5.2.1).")]
+        + "integer literal (ISO §2002:5.1).")]
     // The control: at COBOL-85 a position whose word is a DATA-NAME (ADD's first operand) still names the word.
     [InlineData("add-operand-before-to-85", 85,
         Table + "       PROCEDURE DIVISION.\n       MAIN-P.\n           ADD TO W-N.\n           STOP RUN.\n",
@@ -122,13 +122,13 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, BINARY-CHAR, BINARY-DOUBLE, "
         + "BINARY-LONG, BINARY-SHORT, BIT, COMP, COMP-1, COMP-2, COMP-3, COMP-4, COMP-5, COMPUTATIONAL, COMPUTATIONAL-1, "
         + "COMPUTATIONAL-2, COMPUTATIONAL-3, COMPUTATIONAL-4, COMPUTATIONAL-5, DISPLAY, FLOAT-EXTENDED, FLOAT-LONG, "
-        + "FLOAT-SHORT, INDEX, NATIONAL, OBJECT, PACKED-DECIMAL, POINTER or PROGRAM-POINTER (ISO §2023:5.2.1).")]
+        + "FLOAT-SHORT, INDEX, NATIONAL, OBJECT, PACKED-DECIMAL, POINTER or PROGRAM-POINTER (ISO §2002:5.1).")]
     [InlineData("usage-literal-2014", 2014, "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X USAGE 5.\n" + Proc,
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, BINARY-CHAR, BINARY-DOUBLE, "
         + "BINARY-LONG, BINARY-SHORT, BIT, COMP, COMP-1, COMP-2, COMP-3, COMP-4, COMP-5, COMPUTATIONAL, COMPUTATIONAL-1, "
         + "COMPUTATIONAL-2, COMPUTATIONAL-3, COMPUTATIONAL-4, COMPUTATIONAL-5, DISPLAY, FLOAT-BINARY-128, FLOAT-BINARY-32, "
         + "FLOAT-BINARY-64, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34, FLOAT-EXTENDED, FLOAT-LONG, FLOAT-SHORT, FUNCTION-POINTER, "
-        + "INDEX, NATIONAL, OBJECT, PACKED-DECIMAL, POINTER or PROGRAM-POINTER (ISO §2023:5.2.1).")]
+        + "INDEX, NATIONAL, OBJECT, PACKED-DECIMAL, POINTER or PROGRAM-POINTER (ISO §2014:5.2).")]
     [InlineData("usage-literal-2023", 2023, "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X USAGE 5.\n" + Proc,
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, BINARY-CHAR, BINARY-DOUBLE, "
         + "BINARY-LONG, BINARY-SHORT, BIT, COMP, COMP-1, COMP-2, COMP-3, COMP-4, COMP-5, COMPUTATIONAL, COMPUTATIONAL-1, "
@@ -230,26 +230,26 @@ public sealed class WrittenKindRefusalTests
     [InlineData("paren-85", 85, Head + Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = (W-N + 1.\n           STOP RUN.\n",
         "expected '**', ')', '+', '-', '*' or '/' (§1985:IV.2.1)", "B-")]
     [InlineData("paren-2002", 2002, Head + Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = (W-N + 1.\n           STOP RUN.\n",
-        "expected B-AND, B-OR, B-XOR, '**', ')', '+', '-', '*' or '/' (ISO §2023:5.2.1)", "B-SHIFT")]
+        "expected B-AND, B-OR, B-XOR, '**', ')', '+', '-', '*' or '/' (ISO §2002:5.1)", "B-SHIFT")]
     [InlineData("paren-2014", 2014, Head + Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = (W-N + 1.\n           STOP RUN.\n",
-        "expected B-AND, B-OR, B-XOR, '**', ')', '+', '-', '*' or '/' (ISO §2023:5.2.1)", "B-SHIFT")]
+        "expected B-AND, B-OR, B-XOR, '**', ')', '+', '-', '*' or '/' (ISO §2014:5.2)", "B-SHIFT")]
     [InlineData("paren-2023", 2023, Head + Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = (W-N + 1.\n           STOP RUN.\n",
         "expected B-AND, B-OR, B-SHIFT-L, B-SHIFT-LC, B-SHIFT-R, B-SHIFT-RC, B-XOR, '**', ')', '+', '-', '*' or '/' (ISO §2023:5.2.1)", null)]
     [InlineData("program-id-attribute-85", 85, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4174G IS GLOBAL.\n" + Proc,
         "expected COMMON or INITIAL (§1985:IV.2.1)", "PROTOTYPE")]   // RECURSIVE is in the 2002 list of §2002:8.10, PROTOTYPE a 2002 §2002:8.9 word
     [InlineData("program-id-attribute-2002", 2002, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4174G IS GLOBAL.\n" + Proc,
-        "expected COMMON, INITIAL, PROTOTYPE or RECURSIVE (ISO §2023:5.2.1)", null)]
+        "expected COMMON, INITIAL, PROTOTYPE or RECURSIVE (ISO §2002:5.1)", null)]
     [InlineData("use-85", 85, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, ERROR, EXCEPTION", "EC, EO")]   // USE [FOR] DEBUGGING: FOR is an optional word
     [InlineData("use-2002", 2002, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, EC, EO, ERROR, EXCEPTION", null)]
     // The §2023:8.10 context-sensitive words follow the same rule, from the edition of their first listing
     // (ContextSensitiveWordEntry.Introduced): STANDARD-BINARY and STANDARD-DECIMAL are 2014's, NATIVE and STANDARD 2002's
     // (ISO §2023:8.10, whose 2002 list this repository records, and the 2014 words that Annex E.3.3 item 13 does not call new).
-    [InlineData("arithmetic-2002", 2002, Head + Options, "expected NATIVE or STANDARD (ISO §2023:5.2.1)", "STANDARD-")]
-    [InlineData("arithmetic-2014", 2014, Head + Options, "expected NATIVE, STANDARD, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2023:5.2.1)", null)]
+    [InlineData("arithmetic-2002", 2002, Head + Options, "expected NATIVE or STANDARD (ISO §2002:5.1)", "STANDARD-")]
+    [InlineData("arithmetic-2014", 2014, Head + Options, "expected NATIVE, STANDARD, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2014:5.2)", null)]
     [InlineData("arithmetic-2023", 2023, Head + Options, "expected NATIVE, STANDARD, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2023:5.2.1)", null)]
     // ROUNDED MODE is a 2014 phrase: its mode names are named from 2014 (§2023:14.7.4; the construct registry's rounded-mode-is-2014).
     [InlineData("rounded-mode-2014", 2014, Head + RoundedMode,
-        "expected AWAY-FROM-ZERO, NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, NEAREST-TOWARD-ZERO, PROHIBITED, TOWARD-GREATER, TOWARD-LESSER or TRUNCATION (ISO §2023:5.2.1)", null)]
+        "expected AWAY-FROM-ZERO, NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, NEAREST-TOWARD-ZERO, PROHIBITED, TOWARD-GREATER, TOWARD-LESSER or TRUNCATION (ISO §2014:5.2)", null)]
     public void TheWordsNamedAreTheOnesTheEditionHas(string name, int edition, string source, string expected, string? absent)
     {
         var errors = Compile(source, edition).Where(e => e.Contains("COBOL5506", StringComparison.Ordinal)).ToList();
