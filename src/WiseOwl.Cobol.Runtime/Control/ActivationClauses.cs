@@ -203,9 +203,10 @@ internal static class ActivationClauses
     {
         if (SetClass(sending) is not null)                                                                    // SR1
             return $"the sending operand is of class index, object or pointer, which no MOVE sends (ISO {c.MoveClass})";
+        // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
+        // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.
         if (receiving.Shape is ActivationShape.StrongGroup
-            && (sending.Shape is not ActivationShape.StrongGroup
-                || !string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal)))
+            && !string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal))
             return $"the sending operand shall be a group item of the same type (ISO {c.MoveStrongType})"; // SR2
         if (FigurativeSenderOf(sending) is { } figurative                                                     // SR5-SR7
             && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, c.Move) is { } figurativeWhy)

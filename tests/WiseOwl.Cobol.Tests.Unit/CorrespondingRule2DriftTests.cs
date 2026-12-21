@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -57,7 +58,7 @@ public sealed class CorrespondingRule2DriftTests
                 "CorrespondingBinder.CorrRule2MoveValid is gone — ISO §2023:14.7.6 rule 2 still has to be answered by "
                 + "MoveTable16 and by nothing else. Re-point this test at whatever asks the table; do NOT delete "
                 + "the assertion (kb/Work PB391)."))
-            .Invoke(null, [s, d])!;
+            .Invoke(null, [s, d, EditionInfo.Latest])!;
 
     private static DataItem Elem(string name, PicInfo pic) =>
         new() { Level = 5, CobolName = name, ClrName = name, Pic = pic };
@@ -136,7 +137,7 @@ public sealed class CorrespondingRule2DriftTests
         foreach (string receiver in AllPositions)
         {
             DataItem d = At(receiver);
-            bool moveRules = MoveTable16.DataItemRefusal(s, d, MoveCitations.Iso2023) is null;
+            bool moveRules = MoveTable16.DataItemRefusal(s, d, EditionInfo.Latest) is null;
             Assert.True(moveRules == CorrRule2MoveValid(s, d),
                 $"ISO §2023:14.7.6 rule 2 and the §2023:14.9.25.3 MOVE rules disagree for {sender} -> {receiver}: the MOVE "
                 + $"rules say {(moveRules ? "Yes" : "No")} and the CORRESPONDING filter says "
@@ -161,8 +162,8 @@ public sealed class CorrespondingRule2DriftTests
         foreach (string receiver in AllPositions)
         {
             DataItem d = At(receiver);
-            Assert.Equal(MoveTable16.DataItemRefusal(s, d, MoveCitations.Iso2023),
-                         MoveTable16.Validity(bound, new MemberPlace(new AccessPath([]), d), MoveCitations.Iso2023)?.Reason);
+            Assert.Equal(MoveTable16.DataItemRefusal(s, d, EditionInfo.Latest),
+                         MoveTable16.Validity(bound, new MemberPlace(new AccessPath([]), d), EditionInfo.Latest)?.Reason);
         }
     }
 
