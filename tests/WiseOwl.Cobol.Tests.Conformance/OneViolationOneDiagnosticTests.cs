@@ -145,11 +145,13 @@ public sealed partial class OneViolationOneDiagnosticTests
     /// <summary>§2023:12.3.7.3 SR11: "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall
     /// specify neither a symbolic-character figurative constant nor a zero-length literal." A symbolic-character as
     /// literal-9 (ORDER TABLE) is COBOL5988, never "names no constant entry" (COBOL5987), whichever clause is written
-    /// first (the paragraph's clauses are in any order from COBOL-2002).</summary>
+    /// first. §2023:12.3.7.2 prints the symbolic-characters-clause before ORDER TABLE and §2023:5.2.1 binds that sequence,
+    /// so the reverse order draws COBOL2987 too, at the clause written late (kb/Work PB7482), and still COBOL5988.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ASymbolicCharacterAsTheOrderingTableLiteral_IsSr11(bool orderTableFirst) => AssertOnly($"""
+    public void ASymbolicCharacterAsTheOrderingTableLiteral_IsSr11(bool orderTableFirst) => Assert.Equal(
+        orderTableFirst ? new[] { "COBOL2987", "COBOL5988" } : new[] { "COBOL5988" }, ErrorCodes($"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. ORDSYM.
         ENVIRONMENT DIVISION.
@@ -160,11 +162,12 @@ public sealed partial class OneViolationOneDiagnosticTests
         PROCEDURE DIVISION.
             DISPLAY "DONE"
             STOP RUN.
-        """, 2023, "COBOL5988");
+        """, 2023).Order(StringComparer.Ordinal));
 
     /// <summary>§2023:12.3.7.3 SR18: "Literal-7 shall be an alphanumeric or national literal that is not a figurative
     /// constant", and a symbolic-character is one (§2023:8.3.3.6.2 Format 7): the CURRENCY SIGN clause's COBOL0892 under
-    /// that rule, not "names no constant entry".</summary>
+    /// that rule, not "names no constant entry". The clauses are in §2023:12.3.7.2's sequence (CURRENCY SIGN before the
+    /// symbolic-characters-clause, §2023:5.2.1), so the currency string names a symbolic-character declared after it.</summary>
     [Fact]
     public void ASymbolicCharacterAsTheCurrencyString_IsTheFigurativeRule()
     {
@@ -174,8 +177,8 @@ public sealed partial class OneViolationOneDiagnosticTests
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             SPECIAL-NAMES.
-                SYMBOLIC CHARACTERS LETTER-A IS 66
-                CURRENCY SIGN IS LETTER-A.
+                CURRENCY SIGN IS LETTER-A
+                SYMBOLIC CHARACTERS LETTER-A IS 66.
             PROCEDURE DIVISION.
                 DISPLAY "DONE"
                 STOP RUN.

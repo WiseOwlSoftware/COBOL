@@ -95,15 +95,16 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         "       CONFIGURATION SECTION.",
         "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS ALPHA-A.",
         "       SPECIAL-NAMES.",
+        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds (kb/Work PB7482).
+        "           ALPHABET ALPHA-A IS NATIVE",
+        "           ALPHABET NAT-A FOR NATIONAL IS UTF-16",
+        "           CLASS HEXDIG IS \"0\" THRU \"9\" \"A\" THRU \"F\"",
+        "           DYNAMIC LENGTH STRUCTURE DLS IS DELIMITED",
+        "           LOCALE LOC-A IS \"en_US\"",
         "           CONSOLE IS CONS-OUT",
         "           SWITCH-1 IS SW1 ON STATUS IS SW-ON",
-        "           CLASS HEXDIG IS \"0\" THRU \"9\" \"A\" THRU \"F\"",
-        "           ALPHABET ALPHA-A IS NATIVE",
         "           SYMBOLIC CHARACTERS BELL IS 8",
-        "           ALPHABET NAT-A FOR NATIONAL IS UTF-16",
-        "           LOCALE LOC-A IS \"en_US\"",
-        "           ORDER TABLE ORD-T IS \"ISO14651_2001_TABLE1\"",
-        "           DYNAMIC LENGTH STRUCTURE DLS IS DELIMITED.",
+        "           ORDER TABLE ORD-T IS \"ISO14651_2001_TABLE1\".",
         "       REPOSITORY.",
         "           FUNCTION TWICE",
         "           PROGRAM SUBP.",
@@ -180,15 +181,15 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertEntry(symbols, Program2023, NameClass.Program, "TWICE", line: 1, word: "IDENTIFICATION");   // a unit's entry: its first token
         AssertEntry(symbols, Program2023, NameClass.Program, "SUBP", line: 11, word: "IDENTIFICATION");
         AssertEntry(symbols, Program2023, NameClass.Program, "ENTRIES", line: 16, word: "IDENTIFICATION");
-        AssertEntry(symbols, Program2023, NameClass.Mnemonic, "CONS-OUT", line: 22);
-        AssertEntry(symbols, Program2023, NameClass.SwitchCondition, "SW-ON", line: 23);
+        AssertEntry(symbols, Program2023, NameClass.Mnemonic, "CONS-OUT", line: 27);
+        AssertEntry(symbols, Program2023, NameClass.SwitchCondition, "SW-ON", line: 28);
         AssertEntry(symbols, Program2023, NameClass.ClassName, "HEXDIG", line: 24);
-        AssertEntry(symbols, Program2023, NameClass.Alphabet, "ALPHA-A", line: 25);
-        AssertEntry(symbols, Program2023, NameClass.SymbolicCharacter, "BELL", line: 26);
-        AssertEntry(symbols, Program2023, NameClass.NationalAlphabet, "NAT-A", line: 27);
-        AssertEntry(symbols, Program2023, NameClass.Locale, "LOC-A", line: 28);
-        AssertEntry(symbols, Program2023, NameClass.OrderingName, "ORD-T", line: 29);
-        AssertEntry(symbols, Program2023, NameClass.DynamicLengthStructure, "DLS", line: 30);
+        AssertEntry(symbols, Program2023, NameClass.Alphabet, "ALPHA-A", line: 22);
+        AssertEntry(symbols, Program2023, NameClass.SymbolicCharacter, "BELL", line: 29);
+        AssertEntry(symbols, Program2023, NameClass.NationalAlphabet, "NAT-A", line: 23);
+        AssertEntry(symbols, Program2023, NameClass.Locale, "LOC-A", line: 26);
+        AssertEntry(symbols, Program2023, NameClass.OrderingName, "ORD-T", line: 30);
+        AssertEntry(symbols, Program2023, NameClass.DynamicLengthStructure, "DLS", line: 25);
         AssertEntry(symbols, Program2023, NameClass.FunctionPrototype, "TWICE", line: 32);
         AssertEntry(symbols, Program2023, NameClass.ProgramPrototype, "SUBP", line: 33);
         AssertEntry(symbols, Program2023, NameClass.File, "INFILE", line: 36, word: "SELECT");   // the file control entry (section 6.6)
@@ -351,13 +352,13 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var bind = BindLive(Program2023, 2023);
         var entries = bind.Table("ENTRIES");
         var main = new ProcedureSite(null, null);
-        AssertAnswers(bind, Answer(entries, Word(bind, 20, "ALPHA-A"), NameClasses.Alphabet), NameClass.Alphabet, "ALPHA-A", 25);
-        AssertAnswers(bind, Answer(entries, Word(bind, 55, "SW-ON"), NameClasses.SwitchCondition), NameClass.SwitchCondition, "SW-ON", 23);
+        AssertAnswers(bind, Answer(entries, Word(bind, 20, "ALPHA-A"), NameClasses.Alphabet), NameClass.Alphabet, "ALPHA-A", 22);
+        AssertAnswers(bind, Answer(entries, Word(bind, 55, "SW-ON"), NameClasses.SwitchCondition), NameClass.SwitchCondition, "SW-ON", 28);
         AssertAnswers(bind, Answer(entries, Word(bind, 56, "HEXDIG"), NameClasses.ClassName), NameClass.ClassName, "HEXDIG", 24);
-        AssertAnswers(bind, Answer(entries, Word(bind, 57, "BELL"), NameClasses.SymbolicCharacter), NameClass.SymbolicCharacter, "BELL", 26);
-        AssertAnswers(bind, Answer(entries, Word(bind, 62, "CONS-OUT"), NameClasses.Mnemonic), NameClass.Mnemonic, "CONS-OUT", 22);
-        foreach (var (line, name, @class) in new (int, string, NameClassOf)[] { (27, "NAT-A", NameClasses.NationalAlphabet),
-                     (28, "LOC-A", NameClasses.Locale), (29, "ORD-T", NameClasses.OrderingName), (30, "DLS", NameClasses.DynamicLengthStructure) })
+        AssertAnswers(bind, Answer(entries, Word(bind, 57, "BELL"), NameClasses.SymbolicCharacter), NameClass.SymbolicCharacter, "BELL", 29);
+        AssertAnswers(bind, Answer(entries, Word(bind, 62, "CONS-OUT"), NameClasses.Mnemonic), NameClass.Mnemonic, "CONS-OUT", 27);
+        foreach (var (line, name, @class) in new (int, string, NameClassOf)[] { (23, "NAT-A", NameClasses.NationalAlphabet),
+                     (26, "LOC-A", NameClasses.Locale), (30, "ORD-T", NameClasses.OrderingName), (25, "DLS", NameClasses.DynamicLengthStructure) })
             AssertAnswers(bind, UntypedAnswer(entries, Word(bind, line, name), @class), @class.Class, name, line);   // its declaring word
         AssertAnswers(bind, Answer(entries, Word(bind, 39, "INFILE"), NameClasses.File), NameClass.File, "INFILE", 36, "SELECT");
         AssertAnswers(bind, Answer(entries, Word(bind, 58, "K"), NameClasses.Constant), NameClass.Constant, "K", 42, "01");

@@ -77,6 +77,15 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// or a RESUME NEXT STATEMENT out of stage five's declarative (<see cref="EmitStageFive"/>); so the label is placed.</summary>
     private bool _endReached;
 
+    /// <summary>Whether the statement being emitted raises EC-VALIDATE-VARYING: its checking is enabled and a VARYING counter has an expression (<see cref="Emit"/>).</summary>
+    private bool _raisesVarying;
+
+    /// <summary>⛔ WHETHER A LOOP'S COUNTERS MUST BE EVALUATED EVEN WHEN NO OCCURRENCE HAS A STEP: data-name-1 is established "for each repetition of the associated data item
+    /// during each stage" (§2023:13.18.64.4 GR3), and that evaluation is observable when an expression activates a function (§2023:8.4.3.2.4 GR1) or can raise
+    /// EC-VALIDATE-VARYING (GR6) — a noninteger value ends the statement unsuccessfully whatever the elements' own checks.</summary>
+    private bool EvaluatesCounters(ValidateLoop l) =>
+        l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr || _raisesVarying && (c.From is not null || c.By is not null));
+
     /// <summary>The statement that puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement
     /// can read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
     private Func<EmitStmt>? _restoreRecord;
@@ -126,12 +135,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // (§2023:8.4.3.2.4 GR1), which is an effect whatever the checking, or a noninteger VARYING value. With none, stages one, three and four
         // change nothing (GR5) and are left out.
         // A VALIDATE-STATUS clause naming an element is an effect of its own (§2023:13.18.62.4 GR4, GR6), whatever the checking.
+        _raisesVarying = raisesVarying;
         bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates || v.Statuses.Count > 0;
         // No exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause: no stage has an
         // effect (ISO §2023:14.9.50.4 GR5, GR6 e), and the statement builds nothing.
         if (!checks && !distributes) return [];
-        // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4).
-        if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0) return [];
+        // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4) — except a VARYING counter's noninteger value, which the
+        // processing of a table's occurrences raises whatever its elements' checks (§2023:13.18.64.4 GR3, GR6).
+        if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0 && !raisesVarying) return [];
 
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
@@ -814,8 +825,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             // §2023:14.9.50.4 GR7c: the DEPENDING item is evaluated as soon as the format validation stage meets the table; the count every stage
             // reads (l.Count) is that hold.
             if (first && l.Hold.Count > 0) run.AddRange(owner.Steps(l.Hold));
-            // A loop the binder kept for its hold alone: no occurrence has a step, and no counter's expression activates a function.
-            if (l.Body.Count == 0 && (!first || l.Establishes.Count == 0) && !l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+            // A loop the binder kept for its hold alone: no occurrence has a step, and no counter's evaluation is observable.
+            if (l.Body.Count == 0 && (!first || l.Establishes.Count == 0) && !owner.EvaluatesCounters(l))
                 return run.ToImmutable();
             EmitExpr count = owner.Tree.OccurrenceCount(l.Count);
             if (plan.Counts.TryGetValue(l, out var held))

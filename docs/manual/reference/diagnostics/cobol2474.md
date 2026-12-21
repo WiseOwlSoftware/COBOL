@@ -40,8 +40,8 @@ This program builds a CLASS clause's literal from a literal and a symbolic-chara
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SYMBOLIC CHARACTERS STAR IS 43
-           CLASS MARK-CHAR IS "#" & STAR.
+           CLASS MARK-CHAR IS "#" & STAR
+           SYMBOLIC CHARACTERS STAR IS 43.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            DISPLAY "HELLO"

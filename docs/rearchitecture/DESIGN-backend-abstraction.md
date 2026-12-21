@@ -420,8 +420,14 @@ A writer implements one method:
 An `IlFinishedModule` comes only from `IlModule.Finish()`, which runs `IlModuleValidator` (the one copy of every rule a
 writer would otherwise refuse: generic parameters bound only where a reference binds them, a base type exactly when the
 type is no interface, value-ness by the core library's own `System.ValueType`/`System.Enum`, no built-in type spelled as
-a TypeRef, a generic method called only as an instance, the body and debug-data rules) and then freezes the module:
-every mutator of it and of what it defines throws. Validation therefore runs in exactly one place, and the module a
+a TypeRef, a generic method called only as an instance, the body and debug-data rules, and last the type-load rules of
+`IlTypeLoadRules`: no abstract method in a class that is not abstract, every inherited abstract method overridden, every
+member of every implemented interface mapped to a method by a MethodImpl row or by name and exact signature, every
+MethodImpl row well formed; ECMA-335 II.10.1.4, II.10.3, II.12.2, II.22.27, kb/Work PB7483). The type-load rules read the classes and interfaces the module
+references from the compilation's reference assemblies (`IlModule.ReferencedTypes`, `ReferencedTypeShapes`), so a
+lowering defect that would make a type the CLR refuses to load fails the compile on both writers (CIL0003), as Roslyn's
+CS0535/CS0534/CS0738 fails it on the C# back end, and never as a program that dies before its first statement. Then
+`Finish` freezes the module: every mutator of it and of what it defines throws. Validation therefore runs in exactly one place, and the module a
 writer reads is the one that was checked. The PDB's name in the debug directory is the model's
 (`IlModule.PdbFileName`, the assembly name with `.pdb`), and so is each body's header form (`IlBody.TinyHeader`,
 ECMA-335 II.25.4.2); a writer whose library chose another header form throws (Mono.Cecil recomputes max stack and picks

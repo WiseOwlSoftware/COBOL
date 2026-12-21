@@ -236,17 +236,18 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ── SPECIAL-NAMES §2023:12.3.7.2, the post-85 words ───────────────────────────────────────────────────────────
     // The FOR that introduces ALPHANUMERIC/NATIONAL is plain wherever the paragraph prints it (CLASS on folio
     // 290, ALPHABET on 291, SYMBOLIC CHARACTERS on 292) — one grammar rule serves all three — and
-    // the WITH of `[ WITH PICTURE SYMBOL literal-8 ]` is plain too.
+    // the WITH of `[ WITH PICTURE SYMBOL literal-8 ]` is plain too. The clauses are written in the figure's printed
+    // sequence (ALPHABET, CLASS, CURRENCY SIGN, SYMBOLIC CHARACTERS), which §2023:5.2.1 binds (COBOL2987 otherwise).
     private const string SpecialNamesFor = """
            IDENTIFICATION DIVISION.
            PROGRAM-ID. OPWF.
            ENVIRONMENT DIVISION.
            CONFIGURATION SECTION.
            SPECIAL-NAMES.
-               CLASS HEXDIG {0} ALPHANUMERIC IS "0" THRU "9"
-               SYMBOLIC CHARACTERS {1} ALPHANUMERIC SC-ORD66 IS 66
-               ALPHABET AL-ALNUM {2} ALPHANUMERIC IS NATIVE
-               CURRENCY SIGN IS "@" {3} PICTURE SYMBOL "#".
+               ALPHABET AL-ALNUM {0} ALPHANUMERIC IS NATIVE
+               CLASS HEXDIG {1} ALPHANUMERIC IS "0" THRU "9"
+               CURRENCY SIGN IS "@" {2} PICTURE SYMBOL "#"
+               SYMBOLIC CHARACTERS {3} ALPHANUMERIC SC-ORD66 IS 66.
            DATA DIVISION.
            WORKING-STORAGE SECTION.
            01 D5  PIC X VALUE "5".
@@ -924,7 +925,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
         new("start-with-length", "14.9.41.2", 2002, ["WITH"], "OPWD", StartWithLength),
         new("special-names-85", "12.3.7.2 (COBOL-85 clauses)", 85,
             ["IS", "IS", "CHARACTERS", "IS", "SIGN", "IS", "IS"], "OPWE", SpecialNames85),
-        new("special-names-for", "12.3.7.2 (FOR / WITH)", 2023, ["FOR", "FOR", "FOR", "WITH"], "OPWF",
+        new("special-names-for", "12.3.7.2 (FOR / WITH)", 2023, ["FOR", "FOR", "WITH", "FOR"], "OPWF",
             SpecialNamesFor),
         new("special-names-switch", "12.3.7.2 (switch entry)", 85, ["IS", "STATUS", "IS", "STATUS", "IS"], "OPWG",
             SpecialNamesSwitch),

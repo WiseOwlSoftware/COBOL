@@ -788,6 +788,9 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
 /// width); writing stores the value at the span's width and distributes the slices back into the leaves left to
 /// right — so a write through the alias is visible through every renamed item and vice versa (no second storage,
 /// SR/GR — RENAMES adds no data item). Rendered by <c>Lowering.Roslyn.PlaceTree</c>.
+/// <para>⛔ In a record that holds a USAGE BIT item the one leaf is a byte window of the record's storage image
+/// (<c>PlaceBuilder.PlaceForRenames</c>): §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so no leaf's
+/// carrier is a piece of the storage the alias renames.</para>
 /// </summary>
 public sealed record RenamesPlace(IReadOnlyList<Place> Leaves, DataItem AliasItem, IReadOnlyList<int> Widths) : Place
 {

@@ -54,11 +54,19 @@ A cell is *green* when the actual outcome equals `f(case, V)`.
 ## 3. The three correctness invariants (as property tests)
 
 - **INV-1 — Continuity.** ∀ COBOL-85 program P (the NIST CCVS85 corpus) and ∀ V ≥ 85: P **compiles** at V, *unless* P
-  hits one of **two** legitimate-breakage classes documented in the reference doc: **(a)** P uses a construct with
-  `removedIn ≤ V` (a removed/obsoleted feature); or **(b)** P uses, as a user-defined word, a word that became a
+  hits one of **three** legitimate-breakage classes: **(a)** P uses a construct with
+  `removedIn ≤ V` (a removed/obsoleted feature); **(b)** P uses, as a user-defined word, a word that became a
   **reserved word** at some edition ≤ V (Annex E.3.2 — "changes possibly affecting because of the addition of new
-  words/names"). A compile failure at a later edition is conformant **only if it traces to a reference-doc removal row
-  (a) or new-reserved-word row (b)**; any other failure is a **regression**, not conformance. (Owner's rule: "the ones
+  words/names"); or **(c)** V's own general format prints elements P writes in another order, and V's sequence rule
+  binds it (§2014:5.2, §2023:5.2.1). A compile failure at a later edition is conformant **only if it traces to a
+  reference-doc removal row (a), a new-reserved-word row (b) or a row of `tests/version-matrix/continuity-refusals.json`
+  (c)**; any other failure is a **regression**, not conformance. A class (c) row names the program, the editions that
+  refuse it, the one code of the refusal and both editions' formats; at those editions the continuity theory
+  asserts that the permissive compile draws that code and no other error, and that every strict error is that code or
+  an edition-band code (a strict removal error can end the compile before the sequence check runs), and the INV-1-strong golden run asserts it when its edition is one of them.
+  The rows today are NC108M, NC174A, NC254A and NC401M at 2014 and 2023 (COBOL2987): they write the switch entry first,
+  as §1985:VI.4.5.2 and §2002:12.2.6.1 print it, where §2014:12.3.6.1 and §2023:12.3.7.2 print it after CLASS,
+  ALPHABET and CURRENCY SIGN (kb/Work PB7482). (Owner's rule: "the ones
   that do not [work later] must have been deprecated by that later version for the failure to be correct.")
   > **Why class (b) matters:** a program using a word newly reserved in 2023 (Row 32 —
   > B-SHIFT-*, COMMIT, RECEIVE, SEND, XOR, …) as a user-defined name must compile pre-2023 and be **rejected at 2023**;

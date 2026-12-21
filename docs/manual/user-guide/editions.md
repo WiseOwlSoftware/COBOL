@@ -43,6 +43,31 @@ With `--permissive` the removed construct compiles at every edition and the erro
 code (`STOP "pause"`, removed by COBOL 2002, is COBOL0902 as an error and as a warning). `--permissive` is the
 migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It is orthogonal to `--std`.
 
+## A paragraph whose clause order changed
+
+Every edition requires the clauses of a general format in the order the format prints them, unless a rule of that
+format says otherwise, and the SPECIAL-NAMES paragraph has no such rule. The editions print its clauses in different
+orders:
+
+| `--std` | Order of the SPECIAL-NAMES clauses |
+|---|---|
+| `85` | switch entries (implementor-name `IS` ...), `ALPHABET`, `SYMBOLIC CHARACTERS`, `CLASS`, `CURRENCY SIGN`, `DECIMAL-POINT` |
+| `2002` | switch entries, `ALPHABET`, `SYMBOLIC CHARACTERS`, `LOCALE`, `ORDER TABLE`, `CLASS`, `CURRENCY SIGN`, `DECIMAL-POINT`, `CURSOR`, `CRT STATUS` |
+| `2014`, `2023` | `ALPHABET`, `CLASS`, `CRT STATUS`, `CURRENCY SIGN`, `CURSOR`, `DECIMAL-POINT`, dynamic-length structures, `LOCALE`, switch entries, `SYMBOLIC CHARACTERS`, `ORDER TABLE` |
+
+A clause written after one the edition prints later is error COBOL2987, once for each misplaced clause. A COBOL-85
+program that writes a switch entry before `ALPHABET`, `CLASS` or `CURRENCY SIGN` therefore compiles at `--std 85`
+and `--std 2002` and is refused at `--std 2014` and `--std 2023`:
+
+```text
+  nc108m.cob(55,12): error COBOL2987: SPECIAL-NAMES paragraph: 'CURRENCY "<"' is written after 'SWITCH-1 IS ABBREV-SWITCH ON ON-…', but ISO §2023:12.3.7.2's general format prints it before — no rule of that format frees the order, so the elements shall be written in the sequence the format gives (§2023:5.2.1)
+```
+
+`--permissive` does not change this: nothing was removed, the edition orders the clauses otherwise. Compile the program
+with the `--std` it was written for, or move the clauses into the order of the edition you compile it under. 2002 puts
+`SYMBOLIC CHARACTERS` before `CLASS` and 2014 and 2023 put it after, so a paragraph that has both is in order at one of
+those editions only.
+
 ## An archaic or obsolete construct
 
 Each edition lists its archaic and obsolete elements: ISO/IEC 1989:2023 in Annex F.1 and F.2 (clauses 4.2.12 and 4.2.13),

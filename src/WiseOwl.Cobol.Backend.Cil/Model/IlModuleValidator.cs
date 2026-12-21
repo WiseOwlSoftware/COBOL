@@ -20,7 +20,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// <c>System.Enum</c>); every body (ECMA-335 II.25.4, III.1.2: offsets that are the forms' sizes, operands that fit their
 /// forms, branch and switch targets in the body, macro forms that state their own operand, clauses in bounds and ordered
 /// inner first, max stack); every body's debug data (the portable PDB's limits on sequence points; local scopes in its
-/// order, root first, each inside its parent, naming named locals of the body); every custom attribute (ECMA-335 II.23.3).
+/// order, root first, each inside its parent, naming named locals of the body); every custom attribute (ECMA-335 II.23.3);
+/// and, last, every type the runtime's loader must accept (<see cref="IlTypeLoadRules"/>: abstract methods only in an abstract class, every inherited abstract
+/// method overridden, every interface method mapped to an implementation, every MethodImpl row well formed; kb/Work PB7483).
 /// <see cref="IlBodyBuilder.Build"/> produces bodies that satisfy the body rules; the rules are checked here as well
 /// because a finished <see cref="IlBody"/> is a datum a writer receives, and only this check stands between it and an
 /// image.</para>
@@ -99,6 +101,9 @@ public static class IlModuleValidator
             foreach (IlDocument document in module.Documents)
                 if (!_pointed.Contains(document))
                     throw new IlModelException($"the document {document.Name} is named by no sequence point");
+
+            // last, over definitions and references the walk has checked: whether the runtime would load each type (kb/Work PB7483)
+            IlTypeLoadRules.Check(module);
         }
 
         /// <summary>An import of an import scope: a namespace by a name, an alias by a name and a type the PE names by a token

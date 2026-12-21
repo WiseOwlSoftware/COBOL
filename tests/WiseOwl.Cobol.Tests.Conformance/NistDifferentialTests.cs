@@ -45,6 +45,17 @@ public abstract class NistDifferentialTestsBase<TSlot>
         string goldenPath = CorpusManifest.GoldenPath(testName, CorpusManifest.GoldenRunEdition);
         Assert.True(File.Exists(goldenPath), $"golden not found: {goldenPath}");
 
+        // A program a later edition's own general format refuses (INV-1 class (c), tests/version-matrix/
+        // continuity-refusals.json) has no run at that edition: the golden run there asserts the refusal.
+        if (VersionMatrixCatalogue.RefusalAt(testName, CorpusManifest.GoldenRunEdition) is { } refusal)
+        {
+            var (ok, errors) = EditionHarness.CompileNist(testName, CorpusManifest.GoldenRunEdition,
+                permissive: CorpusManifest.GoldenRunPermissive, checkOnly: true);
+            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, CorpusManifest.GoldenRunEdition, ok, errors,
+                CorpusManifest.GoldenRunPermissive);
+            return;
+        }
+
         // A row that declares TERMINATES asserts the abnormal termination itself, not the report golden: the golden
         // records a run that continued past a fatal I-O status nothing covers, which Annex A.1 item 103 now ends.
         // ⛔ The files the run left at that end ARE graded (the requirement of kb/Work PB3353 that the

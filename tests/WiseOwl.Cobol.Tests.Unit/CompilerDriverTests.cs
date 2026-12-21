@@ -96,6 +96,54 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         }
     }
 
+    /// <summary>kb/Work PB827: an output operand that names a directory (`-o outdir`, which died with an unhandled IOException
+    /// and later waited out ten rename attempts before blaming "another process"; `-o outdir/`, which reached the back end
+    /// as an assembly with an empty name and exited 70, the status of a compiler defect), or whose directory cannot be
+    /// created because a FILE stands at that path, is refused before the source is compiled: OutputNotWritable (exit 73),
+    /// one error naming the operand and the reason, and nothing written.</summary>
+    [Fact]
+    public void CompilerDriver_RefusesAnOutputThatNamesADirectoryOrSitsUnderAFile()
+    {
+        string root = Path.Combine(TempDir, "pb827");
+        Directory.CreateDirectory(root);
+        string source = Path.Combine(root, "pb827.cob");
+        File.WriteAllText(source, """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB827.
+                   PROCEDURE DIVISION.
+                   MAIN-PARA.
+                       STOP RUN.
+            """);
+        string directory = Path.Combine(root, "outdir");
+        Directory.CreateDirectory(directory);
+        string file = Path.Combine(root, "afile");
+        File.WriteAllText(file, "x");
+        foreach (var (output, reason) in new[]
+        {
+            (directory, "names a directory, not a file"),
+            (directory + Path.DirectorySeparatorChar, "names a directory, not a file"),
+            (Path.Combine(root, "missing") + Path.DirectorySeparatorChar, "names a directory, not a file"),
+            (Path.Combine(file, "out.dll"), $"'{file}' is a file"),
+            (Path.Combine(file, "deeper", "out.dll"), $"'{file}' is a file"),
+        })
+        {
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, output, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+            string error = Assert.Single(result.Errors);
+            Assert.StartsWith($"output path '{output}' ", error, StringComparison.Ordinal);
+            Assert.Contains(reason, error, StringComparison.Ordinal);
+            Assert.Empty(result.OutputFiles);
+        }
+        Assert.Empty(Directory.GetFileSystemEntries(directory));
+        Assert.False(Directory.Exists(Path.Combine(root, "missing")));
+
+        // A missing parent directory is no fault: the compilation creates it.
+        string nested = Path.Combine(root, "nosuch", "deeper", "out.dll");
+        var created = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, nested, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+        Assert.True(created.Success, string.Join("\n", created.Errors));
+        Assert.True(File.Exists(nested));
+    }
+
     /// <summary>An output the file system refuses AFTER the path checks pass is OutputNotWritable
     /// with the host's message, not an unhandled exception. A directory standing where the `.g.cs` is written makes the
     /// write fail the same way on every host (`-o /dev/null` on Linux fails at that write for the same reason).</summary>
