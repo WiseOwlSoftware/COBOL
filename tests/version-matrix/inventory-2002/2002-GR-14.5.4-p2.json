@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.4-p2",
+ "rule-digest": "10e9296750cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p2",
+ "notes": "§2002:14.5.4 p2: 'the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that statement'. The case (MATCH at 2002): STRING \"AB\" INTO B(I) WITH POINTER I, starting with I=1, puts AB*** in B(1), leaves B(2) as *****, and ends with I=3. Re-identifying B(I) as the pointer advanced would write into B(2). PlaceIdentification declares the receiver's identification at the start of the statement (for STRING, through StringEmitter)."
+}

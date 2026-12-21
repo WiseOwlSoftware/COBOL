@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.36.2-17",
+ "rule-digest": "f0c10260932e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#DependingAttributeFault",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-17; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-17-legal; conformance:cases/13.18.38-OCCURS/pb1261-report-depending-not-global",
+ "notes": "§2002:13.16.36.2 SR17: under a GLOBAL entry 'data-name-1, if specified, shall be a global name'. 2002-SR-13_16_36_2-17 (refuse-at [2002]) refused at --std 2002 with COBOL2788 citing §2002 SR17; the -legal control (global CNT2) MATCH; the report format-3 variant pb1261-report-depending-not-global (refuse-at includes 2002) refused COBOL2788 at 2002 (its message cites §2023:13.18.38.3 SR18, message only). DependingAttributeFault checks the GLOBAL attribute of the DEPENDING object against the table's record."
+}

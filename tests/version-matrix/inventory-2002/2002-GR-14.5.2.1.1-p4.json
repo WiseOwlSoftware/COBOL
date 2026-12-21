@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.1-p4",
+ "rule-digest": "88900390d256",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback",
+ "test-ref": "conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p4",
+ "notes": "§2002:14.5.2.1.1 p4 a program remains active until STOP, 'in a called program, an implicit or explicit program format of an EXIT statement within that program', or GOBACK. The case turns EC-PROGRAM-RECURSIVE-CALL checking on (§2002:14.8.4.3 GR3e) and calls non-recursive SUBP twice, SUBP ending by EXIT PROGRAM: SUB 1/BACK 1/SUB 2/BACK 2, EXPECT: MATCH at --std 2002. The audit's WEAK objection (the EC might never fire) is answered by the control probe E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s05/probe-p4-recursive-ec.cob: SUBP calling the still-active MAINP raises EC-PROGRAM-RECURSIVE-CALL into SUBP's declarative ('STILL ACTIVE', EXPECT: MATCH at --std 2002), so a SUBP left active after EXIT PROGRAM would print STILL ACTIVE in the case. ProgramTable.Activate increments n.Active and decrements it in the finally that the EXIT PROGRAM/GOBACK return reaches."
+}

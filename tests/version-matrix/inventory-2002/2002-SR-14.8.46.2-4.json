@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.46.2-4",
+ "rule-digest": "a8aa99431cbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-66-level-operand",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.2 SR4 'Identifier-1 shall not reference a 66-level entry.' The refusal case (diagnostics sidecar refuse-at includes 2002, expect COBOL4779) is refused at --std 2002 with COBOL4779 at VALIDATE R where R is a 66 RENAMES; ScreenValidateOperand reports it. The placed citing case 2002-SR-14_8_46_2-4 is a legal program that never VALIDATEs the 66 item, so it does not witness the rule."
+}

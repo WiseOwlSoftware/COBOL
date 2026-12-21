@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.16.1",
+ "rule-digest": "63cbdaff4cfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/GoToFormat.cs#GoToFormats.Of; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoTo; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoToDepending",
+ "test-ref": "conformance:cases/14.8.16@2002-GO-TO-STATEMENT/2002-FMT-14_8_16_1; conformance:cases/14.8.16@2002-GO-TO-STATEMENT/g2goto01_cd_depending_integer",
+ "notes": "§2002:14.8.16.1 Format 1 GO TO procedure-name-1 and Format 2 GO TO {procedure-name-1}... DEPENDING ON identifier-1; §2002:14.8.16.3 GR2 'depending on the value of identifier-1 being 1, 2'. 2002-FMT-14_8_16_1 writes both formats (P2 END, MATCH). g2goto01_cd_depending_integer covers the refuter's 2002-only scope: identifier-1 a CD DESTINATION COUNT and a numeric item of an input CD's record (G1 P2 / G2 Q3 / G3 FELL, MATCH at --std 2002, COBOL0903 obsolete warning only); §2002:14.8.16.2 SR1 is met by both. GoToFormats.Of classifies the two formats; EmitGoTo / EmitGoToDepending emit the transfers."
+}

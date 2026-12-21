@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.37.2-6",
+ "rule-digest": "cfce8cfea96d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral",
+ "test-ref": "conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-SR-13_16_37_2-6; conformance:cases/13.18.39-PAGE/pb1270-page-heading-after-first-detail; conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-SR-13_16_37_2-6-legal",
+ "notes": "§2002:13.16.37.2 SR6: integers 'shall be greater than zero. Wherever specified, they shall be in ascending order, with equality allowed.' 2002-SR-13_16_37_2-6 (HEADING IS 0, refuse-at [2002]) refused at 2002 with COBOL2386; pb1270-page-heading-after-first-detail (HEADING 5 > FIRST DETAIL 3, refuse-at includes 2002) refused with COBOL2744 citing §2002:13.16.37.2 SR6; the -legal control (2<=3<=8<=8<=10, equality) MATCH. ScreenReportPageIntegers compares the written phrases pairwise in HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, limit order, skipping omitted ones."
+}

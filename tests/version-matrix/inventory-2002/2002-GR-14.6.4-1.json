@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-1",
+ "rule-digest": "74be33ca0751",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#Rule6Error; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-1; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb5186_negative_base_integer_exponent_2002",
+ "notes": "§2002:14.6.4 GR1 (size error 'if the rules for evaluation of exponentiation are violated'); the rules are §2002:8.8.1.1 GR6a (zero base needs exponent > 0) and GR6c (negative base needs an integer exponent, the 2002 change). 2002-GR-14_6_4-1: 0 ** -1 takes ON SIZE ERROR, R stays 7 (ignoring the rule would store or fault). pb5186 (from 2002): negative base ** 0.2, ** EX, ** 0.6 each take SIZE ERROR with R unchanged, ** 1.0 gives -32. Both MATCH at --std 2002. CobolPower's rule-6 screen raises CobolSizeError.Exponentiation for both legs; EmitArith routes it to the phrase."
+}

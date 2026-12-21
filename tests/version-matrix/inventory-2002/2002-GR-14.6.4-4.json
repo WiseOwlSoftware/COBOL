@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-4",
+ "rule-digest": "96cdf8c76d4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Overflow; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Underflow; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4",
+ "notes": "§2002:14.6.4 GR4 (standard arithmetic specified: an operation taking the intermediate out of its allowed range is a size error). 2002-GR-14_6_4-4 (the redraft, not the WEAK original) MATCH at 2002: under ARITHMETIC IS STANDARD, COMPUTE X = 10 ** 999 * 10 / 10 ** 999 shows SIZE ERROR with X unchanged 0. The final value is 10, which fits PIC 9(4), so only the intermediate-range check makes the output right (ignoring it would print NO SIZE ERROR, X=10). CobolDec's standard-intermediate normalization throws Overflow/Underflow past the 2002 range. The implementor-defined native-range leg is not exercised (latitude)."
+}

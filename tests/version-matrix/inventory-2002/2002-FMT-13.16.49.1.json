@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.49.1",
+ "rule-digest": "33508f415119",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#selectWhenClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SelectWhen.cs#BindSelectWhen",
+ "test-ref": "conformance:cases/13.16.49@2002-SELECT-WHEN-CLAUSE/2002-FMT-13_16_49_1; conformance:cases/13.16.49@2002-SELECT-WHEN-CLAUSE/g2sw02_select_when_storage_sections_no_effect",
+ "notes": "§2002:13.16.49.1 SELECT WHEN { condition-name-1 | OTHER }. The read's defect (COBOL1705 refusal, PB5578) is fixed on the pinned build. Citing case (accept 2002) MATCH at --std 2002: SELECT WHEN IS-A and SELECT WHEN OTHER in an FD, written and read back; g2sw02 (accept 2002, MATCH) takes the clause in the storage sections. A compiler refusing either form fails the case. The grammar rule is exactly the two alternatives."
+}

@@ -13,7 +13,9 @@ widen --apply`, a witness placed or replaced by `place_witnesses.py`) leaves bot
    `status_reads.py --edition E --record` (WiseOwl's build, `--cobol`). A reading that says the run unit goes on past a
    critical status is a finding about the test, not a stale record: it is left for `generate.py --check` to report.
 2. THE SECOND COMPILER'S VERDICTS (`measurements.py`, section 5): each test of a complete edition's population needs
-   GnuCOBOL's verdict. The suites are generated to `DIR/suites`, the tests with no verdict are run under GnuCOBOL
+   GnuCOBOL's verdict, and a recorded verdict is of the program it ran, with no digest of it, so a case the working tree
+   changes against HEAD (`changed_tests`: run this before committing what the caller wrote) is measured again. The suites
+   are generated to `DIR/suites`, those tests are run under GnuCOBOL
    (`run.py --compiler gnucobol --population --test ...`; on Windows inside WSL, where `cobc` is installed by
    scripts/wsl/setup-wsl.sh), and `measurements.py record` writes them; an edition with only entries for tests that left
    the population is recorded from an empty run, which drops them (and their baseline entries).
@@ -71,10 +73,12 @@ def stale_readings(cases: list[Any], editions: list[str], root: pathlib.Path = S
     return out
 
 
-def unmeasured(measured: Any, populations: dict[str, set[str]]) -> dict[str, dict[str, set[str]]]:
+def unmeasured(measured: Any, populations: dict[str, set[str]], changed: set[str] = frozenset()) -> dict[str, dict[str, set[str]]]:
     """`{compiler: {edition: tests}}`: per compiler that records every verdict, the tests of each complete edition's
-    population with no verdict (`measurements.unrecorded_verdicts`), and an empty set for an edition whose only fault is
-    entries for tests that left it (`measurements.stale_records`): what each edition's run must cover."""
+    population with no verdict (`measurements.unrecorded_verdicts`) or whose case the working tree `changed` (a verdict
+    is of a program, and a recorded one names no digest of it, so a placed or rewritten case is measured again), and an
+    empty set for an edition whose only fault is entries for tests that left it (`measurements.stale_records`): what each
+    edition's run must cover."""
     out: dict[str, dict[str, set[str]]] = {}
     for compiler, (raw, _) in measured.items():
         if compiler in measurements.FAILURES_ONLY:
@@ -83,9 +87,21 @@ def unmeasured(measured: Any, populations: dict[str, set[str]]) -> dict[str, dic
             if edition not in populations:
                 continue
             missing = populations[edition] - set(body["verdicts"]) if body.get(measurements.COMPLETE) else set()
+            missing |= populations[edition] & set(changed) & set(body["verdicts"])
             if missing or set(body["verdicts"]) - populations[edition]:
                 out.setdefault(compiler, {})[edition] = missing
     return out
+
+
+def changed_tests(cases: list[Any], root: pathlib.Path = REPO) -> set[str]:
+    """The ids of the tests whose program or expected output the working tree changes or adds against HEAD (git's status):
+    the cases this run's caller just wrote, whose recorded verdicts are of the programs they replaced."""
+    r = subprocess.run(["git", "-C", str(root), "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all",
+                        "--", "conformance-suite/cases"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        raise SystemExit(f"{TOOL}: git status failed, so no changed case can be told: {r.stderr.strip()}")
+    dirty = {pathlib.PurePosixPath(item[3:]).with_suffix("").as_posix() for item in r.stdout.split("\0") if len(item) > 3}
+    return {c.test_id for c in cases if pathlib.PurePosixPath("conformance-suite", c.path.as_posix()).with_suffix("").as_posix() in dirty}
 
 
 def wsl_path(path: pathlib.Path) -> str:
@@ -132,7 +148,7 @@ def main(argv: list[str]) -> int:
             subprocess.run([sys.executable, str(HERE / "status_reads.py"), "--edition", e, "--record", "--jobs", str(a.jobs),
                             *(["--cobol", a.cobol] if a.cobol else [])], check=True)
     measured = measurements.load_all(SUITE)
-    owed = unmeasured(measured, measurements.populations(reader.cases, inputs.schema))
+    owed = unmeasured(measured, measurements.populations(reader.cases, inputs.schema), changed_tests(reader.cases))
     for compiler, by in owed.items():
         print(f"{TOOL}: {compiler} verdicts owed: " + "; ".join(f"{e}: {len(t)} test(s)" for e, t in sorted(by.items())))
     if a.dry_run:

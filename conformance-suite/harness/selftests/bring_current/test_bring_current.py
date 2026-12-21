@@ -61,6 +61,9 @@ def case_02_a_complete_edition_owes_the_verdict_of_each_new_test_and_drops_each_
     expect.equal("the new test of a complete edition is owed; a stale entry is an empty run; an incomplete edition owes "
                  "nothing; a failures-only compiler is not measured here",
                  owed, {"gnucobol": {"85": {"t2"}, "2002": set()}})
+    owed = T.unmeasured({"gnucobol": (raw, [])}, pops, changed={"t1", "t3"})
+    expect.equal("a changed test of a complete edition is measured again; a changed test of an incomplete edition with no "
+                 "verdict is not owed", owed, {"gnucobol": {"85": {"t1", "t2"}, "2002": {"t1"}}})
     if sys.platform == "win32":
         expect.equal("a Windows path as WSL mounts it", T.wsl_path(Path("E:/COBOL/x")), "/mnt/e/COBOL/x")
 

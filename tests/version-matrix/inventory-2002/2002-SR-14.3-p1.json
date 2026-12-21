@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.3-p1",
+ "rule-digest": "aa4dd5aaab62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#Identified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-before-section; conformance:cases/14@2002-Procedure-division/2002-SR-14_3-p1",
+ "notes": "§2002:14.3: 'If one paragraph is in a section, all paragraphs shall be in sections.' and a procedure-name 'consists of a paragraph-name (that may be qualified) or a section-name'. pb1146-paragraph-before-section is refused at --std 2002 (COBOL2797 citing §2002:14.3, sidecar refuse-at includes 2002). 2002-SR-14_3-p1 MATCH at 2002: two WORK-PARA paragraphs in SEC-A and SEC-B, PERFORM WORK-PARA OF SEC-A / IN SEC-B select each (A-WORK, B-WORK), PERFORM SEC-A and SEC-A THRU SEC-B use section-names; ignoring qualification would refuse as ambiguous or run the wrong paragraph. ProcedureTableBuilder.Identified resolves qualified names; ProcedureFormatPass refuses the unsectioned paragraph."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-9",
+ "rule-digest": "ca6efd5e9fa5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#DynTableNew",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-9",
+ "notes": "§2002:13.16.61.3 GR9: \"causes every occurrence of the associated data item to be assigned the specified value\". The case MATCHes at --std 2002: ELEM PIC X(3) VALUE \"ABC\" OCCURS 3 gives ABCABCABC, and SUB VALUE 42, subordinate to GRP OCCURS 2, gives 4242. A compiler that initialized only the first occurrence would print spaces or zeros for occurrences 2 and 3. The initializer builds each table element from the element's VALUE recipe for every occurrence."
+}

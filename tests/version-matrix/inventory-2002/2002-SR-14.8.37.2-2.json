@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.37.2-2",
+ "rule-digest": "81c1e627c830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb352-start-sequential-key-phrase; conformance:cases/14.9.41-START/pb352-start-sequential-no-phrase",
+ "notes": "§2002:14.8.37.2 SR2 \"If the organization of the file referenced by file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified.\" Both pb352 refusal cases carry refuse-at [85,2002,2014,2023]; at --std 2002 each is refused COBOL0862 citing §2002:14.8.37.2 SR2 (KEY phrase form and bare START). BindStart rejects every non-FIRST/LAST form when file.IsSequential, after the FIRST/LAST arm accepts. The cited case 2002-SR-14_8_37_2-2 (START FIRST on a sequential file, MATCH) is only the conforming control: it would pass if the rule were ignored. Confirming drafts: drafts/w2s02/2002-SR-14.8.37.2-2.cob and 2002-SR-14.8.37.2-2-bare.cob (both refused)."
+}

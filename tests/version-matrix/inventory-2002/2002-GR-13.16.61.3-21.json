@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-21",
+ "rule-digest": "36a4b47fc650",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2002:13.16.61.3 GR21: 'the content validation entries take effect only if the conditional variable's associated internal indicator indicates that the item is valid on format'. The case passes at --std 2002: '15 [  ]', '05 [ E]', 'AB [E ]'. For AB (invalid on format for PIC 99), the content status stays blank even though AB is outside 10 THRU 20 VALID. A compiler that ran the content check regardless would print 'AB [EE]'. ContentCheck guards the content test with the element's format test (FormatValid AndAlso not content)."
+}

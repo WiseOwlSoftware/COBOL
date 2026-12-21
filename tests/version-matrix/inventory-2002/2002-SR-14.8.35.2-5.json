@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-5",
+ "rule-digest": "7ed59c1086a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet",
+ "test-ref": "conformance:cases/14.9.39-SET/pb454-set-option2-switch-name",
+ "notes": "§2002:14.8.35.2 SR5 (checked). pb454 (refuse-at 2002): SET SWITCH-1 TO ON where SWITCH-1 is a switch-name with no mnemonic is refused COBOL1757 at --std 2002, citing §2002:14.8.35.2 SR5. Supplementary draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/SR5-device-mnemonic.cob: SET CONS TO ON with CONS the mnemonic of device CONSOLE is refused COBOL1757 (SR5) at 2002, while its control SR5-control.cob (SET SW1 TO ON, SW1 the mnemonic of SWITCH-1) MATCHes 'SW1 ON'. SwitchBindSet reads the one mnemonic registry and refuses a mnemonic not bound to a switch. SR5's second sentence (which switches are settable) is implementor-defined (docs/CONFORMANCE.md row 2002-DOC-B.1-140). The citing case 2002-SR-14_8_35_2-5 uses level-88 items only and does not reach SR5."
+}

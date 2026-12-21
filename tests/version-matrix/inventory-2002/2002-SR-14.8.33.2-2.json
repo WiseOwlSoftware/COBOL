@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.33.2-2",
+ "rule-digest": "cdf892acf77d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveRewriteRecord",
+ "test-ref": "conformance:cases/_unassigned/pb600-rewrite-record-of-no-file; conformance:cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item; conformance:cases/14.9.35-REWRITE/pb347-rewrite-refmod-record",
+ "notes": "§2002:14.8.33.2 SR2 'Record-name-1 is the name of a logical record in the file section of the data division and may be qualified.' This is a refusal obligation. pb600-rewrite-record-of-no-file (REWRITE WS-REC) and pb347-rewrite-subordinate-item (a subordinate item) have sidecars with refuse-at including 2002, and both are refused at --std 2002 with COBOL1757 citing §2002:14.8.33.2 SR2. pb347-rewrite-refmod-record is also refused with COBOL1757. ResolveRewriteRecord requires a level-01 record of an FD. No suite case covers the 'may be qualified' arm. Draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s08/2002-SR-14.8.33.2-2-legal.cob (REWRITE REC IN F1, where F1 and F2 both declare REC) MATCHes at 2002 and should be placed as the conforming control. The refusal draft 2002-SR-14.8.33.2-2.cob is refused with COBOL1757."
+}

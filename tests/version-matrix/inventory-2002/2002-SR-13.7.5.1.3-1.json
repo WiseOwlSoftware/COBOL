@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.7.5.1.3-1",
+ "rule-digest": "ee9bcb0a7dc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
+ "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity; conformance:cases/13.8.6.2.3-Report-Items/pb1271_report_sum_counter_occurrences",
+ "notes": "§2002:13.7.5.1.3 SR1: \"Sum counters may be inspected or altered in the procedure division.\" pb882_report_sum_counter_identity (accept [85, 2002]) MOVEs 500 to the sum counter CF-U after INITIATE; the control footing read back from the report file prints 0511 (500 + 11), and the counter is read after TERMINATE: MATCH at --std 2002. pb1271 (accept [2002]) inspects sum-counter occurrences through FUNCTION INTEGER / SUM: MATCH at --std 2002. The code: SumCounterFor identifies a procedure reference to a sum counter, and ReportEntryReferenceRefused admits it while refusing every other report item (COBOL5092). A compiler refusing the references, or not storing into the counter, changes the output."
+}

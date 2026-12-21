@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.36.3-1",
+ "rule-digest": "c80110c16934",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-key-significance; conformance:cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04",
+ "notes": "§2002:14.8.36.3 GR1: ASCENDING and DESCENDING 'are transitive across all occurrences of data-name-1 until another word ASCENDING or DESCENDING is encountered.' Both cases pass at --std 2002. In g2-sort-key-significance, T3 is a table SORT with ASCENDING KEY J2 J1 and expects A1B1A2B2; if J1 lost the ASCENDING it would read B1A1B2A2. In g85_f27_04 (accept 85, 2002), a file SORT with DESCENDING KEY K1 K2 gives K2 the DESCENDING. Both binders read the direction once per KEY phrase (phrase.DESCENDING()) and apply it to every data-name of that phrase."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-22",
+ "rule-digest": "80676dcc1120",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecks.On; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindWhen",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-22",
+ "notes": "§2002:13.16.61.3 GR22: if condition-1 is false, 'that content validation entry is ignored for the purpose of the current VALIDATE statement'. The case passes at --std 2002: 'OFF [ ]' and 'ON [E]' for CODE-X 7 under VALUE 5 THRU 9 IS INVALID WHEN FLAG-ON. Ignoring the WHEN would give 'OFF [E]'. The blank (not 'N') on OFF follows from the VALIDATE-STATUS implicit initialization when no phrase takes effect. ContentChecks.On ANDs each entry's set membership with its WHEN condition, so an entry whose WHEN is false drops out."
+}

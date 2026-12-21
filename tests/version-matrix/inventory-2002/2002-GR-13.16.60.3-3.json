@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.60.3-3",
+ "rule-digest": "cc0fd4f69ab7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Effect",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-3",
+ "notes": "§2002:13.16.60.3 GR3: NO ERROR takes effect a) without ON when the indicator 'is still set to its initial valid value'; b) with ON when it is not set to a value of the named stage. Case at --std 2002: F-A valid -> S-A=Y (a); F-B format-invalid, NO ERROR ON CONTENT -> S-B=C (b); NO ERROR without ON on invalid F-B does not take effect and the subject is initialized per §2002:13.16.60.3 GR6 -> S-N=[ ]; MATCH."
+}

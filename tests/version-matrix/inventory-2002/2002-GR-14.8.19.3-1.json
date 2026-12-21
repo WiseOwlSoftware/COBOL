@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.19.3-1",
+ "rule-digest": "c9f4f6d5fe87",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/2002-GR-14_8_19_3-1",
+ "notes": "§2002:14.8.19.3 GR1. The first sentence (identifier-1 a national group) is witnessed by 2002-GR-14_8_19_3-1; this case witnesses the second (identifier-2 a national group in REPLACING, processed as elementary). INITIALIZE R REPLACING NATIONAL DATA BY NG prints RN AB+NSPACES and [QQ]. ReplacingPhraseBinder.Bind binds identifier-2 as a MOVE sender; InitializeBinder.ExpandInitialize walks identifier-1. MATCH at --std 2002."
+}

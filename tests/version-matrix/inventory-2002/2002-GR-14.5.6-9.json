@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-9",
+ "rule-digest": "c9b54c882d82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return",
+ "notes": "§2002:14.5.6 GR9 'the locale in effect for each locale category at the time of exit from the returning runtime element becomes the current locale for that category'. pb64t1_locale_scope_and_return (accept [2002]) MATCH at --std 2002: the contained program does SET LOCALE LC_COLLATE TO ES and returns, and the caller's next comparison, with no SET of its own, is Spanish (OUTER-1=> then OUTER-2=<). A compiler that restored the caller's locale on return would print OUTER-2=>. Code: LocaleState is one per run unit (RunUnit.Locale), with no per-activation save or restore. The cited 2002-GR-14_5_6-9 prints only fixed text, so it witnesses nothing."
+}

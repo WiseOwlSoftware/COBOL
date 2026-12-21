@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.15.2-1",
+ "rule-digest": "e2830eee4d43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-SR-13_16_15_2-1; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-GR-13_16_15_3-6",
+ "notes": "§2002:13.16.15.2 SR1 'CONTROL and CONTROLS are synonyms.' 2002-SR-13_16_15_2-1 writes CONTROLS ARE WS-DEPT and passes at 2002 with the break totals 30 and 5. 2002-GR-13_16_15_3-6 writes CONTROL IS CTL-GRP and passes with 2 footings. The two spellings drive the same control-break output. The grammar's (CONTROL IS? | CONTROLS ARE?) alternatives feed one binder path, which does not distinguish them."
+}

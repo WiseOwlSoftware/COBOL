@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.62.2-2",
+ "rule-digest": "2d4b66c4541f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportVaryingClauses",
+ "test-ref": "conformance:cases/13.18.64-VARYING/pb5577-validate-varying-defined-elsewhere; conformance:cases/13.18.64-VARYING/pb1306-varying-name-reused-in-subordinate; conformance:cases/13.16.62@2002-VARYING-clause/2002-SR-13_16_62_2-2",
+ "notes": "§2002:13.16.62.2 SR2: \"Data-name-1 shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry\". VALIDATE leg: pb5577-validate-varying-defined-elsewhere (refuse-at 2002) is refused COBOL9097 twice at 2002, once for J reused in a subordinate entry and once for X, a working-storage data-name. The sibling reuse ROW2 VARYING J is not reported. Report leg: pb1306-varying-name-reused-in-subordinate (refuse-at 2002) is refused COBOL1559. Legal control: 2002-SR-13_16_62_2-2 (K in two sibling report entries, independent counters) MATCH, 1 2 3 / 5 7. The read's VALIDATE-leg defect no longer reproduces."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-11",
+ "rule-digest": "be8537724c53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release",
+ "notes": "§2002:14.8.33.3 GR11a1 'that lock is released at completion unless the WITH LOCK phrase is specified', with a)2, b) and c). l1c25_rewrite_record_lock_release (accept [2002]) MATCHes at --std 2002, and a second connector observes every arm. S1: single locking without a phrase releases (51 before, 00 after). S2: WITH LOCK keeps the lock (51). S3/S4: a lock on another record is released at the beginning, even when the REWRITE fails (23). S5: multiple locking without a phrase keeps the lock. S6: WITH NO LOCK releases. S7: WITH LOCK sets a lock. The citing case 2002-GR-14_8_33_3-11 has no second connector and would pass with locking ignored, so it is not the witness."
+}

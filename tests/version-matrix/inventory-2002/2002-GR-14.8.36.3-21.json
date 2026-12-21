@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.36.3-21",
+ "rule-digest": "3301ed87cbc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-21",
+ "notes": "§2002:14.8.36.3 GR21 'If the KEY phrase is specified, it overrides any KEY phrase specified in the data description entry of the table referenced by data-name-2.' The table is declared OCCURS ... ASCENDING KEY IS T-K and the statement says DESCENDING KEY T-K. At --std 2002 the case passes with 321 then 3 2 1; if the declared key had won, the output would be 123. SortBindTable reads OccursSpec.Keys only when no KEY phrase is written, so the statement's phrases replace them."
+}

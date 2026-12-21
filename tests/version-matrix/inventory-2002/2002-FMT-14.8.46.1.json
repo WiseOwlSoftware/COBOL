@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.46.1",
+ "rule-digest": "12a681c09eb1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-FMT-14_8_46_1; conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage",
+ "notes": "§2002:14.8.46.1 VALIDATE { identifier-1 } ...; §2002:14.8.46 \"The VALIDATE statement invokes data validation, input distribution, and error indication for a data item\". The read's defect (VALIDATE declined inert with COBOL1580, kb/Work PB5577) is FIXED: PB5577 has status landed and COBOL1580 is retired. 2002-FMT-14_8_46_1 (PASS at 2002, no diagnostic): VALIDATE REC-A REC-B compiles and runs. pb5577-validate-format-stage (accept {from: 2002}, PASS at 2002) runs the format stage, including VALIDATE REC-A REC-B, and its output depends on the validation being performed."
+}

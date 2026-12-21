@@ -3,31 +3,31 @@
       *> rules: [2002-GR-14.8.2.3-1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.2.3 GR1 (ADD statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by inventory-2002 w1 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. ADDF1.
+       PROGRAM-ID. ADDF1STD.
+      *> §2002:14.8.2.3 GR1 under ARITHMETIC IS STANDARD: the initial
+      *> evaluation is (10**30 + H + ... + H), each partial sum the
+      *> exact sum truncated to 32 significant digits (§2002:8.8.1.3.2):
+      *> 10**30 + .05 has 33 digits, so every .05 is lost and C + 10**30
+      *> ends 0. A 34-digit (or exact) model gives 1.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC 99 VALUE 1.
-       01 B PIC 99 VALUE 2.
-       01 C PIC 99 VALUE 10.
-       01 D PIC 99 VALUE 7.
-       01  A-E PIC Z9.
-       01  C-E PIC Z9.
-       01  D-E PIC Z9.
+       01 C PIC S9(31) VALUE -1000000000000000000000000000000.
+       01 H PIC SV99 VALUE .05.
+       01 C-E PIC -(31)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           ADD A B TO A C
-           MOVE A TO A-E
-           DISPLAY A-E
+           ADD 1000000000000000000000000000000 H H H H H H H H H H
+               H H H H H H H H H H TO C
            MOVE C TO C-E
-           DISPLAY C-E
-           ADD 5 TO D
-           MOVE D TO D-E
-           DISPLAY D-E
+           DISPLAY "C=" C-E
            STOP RUN.

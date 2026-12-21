@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.7-p1",
+ "rule-digest": "77e8ffb7340d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindCompute; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindComputeBoolean",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_7-p1; conformance:cases/8.8.4.2-Simple-relation-conditions/boolean_ops",
+ "notes": "§2002:14.8.7 p1: 'The COMPUTE statement assigns to one or more data items the value of an arithmetic or boolean expression.' 2002-GR-14_8_7-p1 (COMPUTE X Y = A * B + 1) prints 13 twice at --std 2002 (MATCH): both receivers get the arithmetic value. boolean_ops (accept [2002]) MATCHes at 2002 with Format-2 COMPUTE R = A B-AND B / B-OR / B-XOR / B-NOT (the boolean-expression leg, §2002:14.8.7.3 GR3). BindCompute routes the boolean format to BindComputeBoolean; every receiver is stored."
+}

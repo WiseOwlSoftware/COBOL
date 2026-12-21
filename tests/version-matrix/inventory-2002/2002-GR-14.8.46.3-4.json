@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.46.3-4",
+ "rule-digest": "fc31949d9192",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Stage",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-4",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.3 GR4 'Each stage is executed for all the elements of the operand before each next stage.' pb5577-validate-content-order (accept from 2002) passes at --std 2002: the content check of Q reads RCV, which stage two filled from S by DESTINATION, so 'RCV Y' and the content EC show stage two complete before stage three. The citing case shows format (stage one) feeding the VALIDATE-STATUS update (stage five): NE. ValidateEmitter.Emit lays the stages out in order, each a walk over all elements (Stage)."
+}

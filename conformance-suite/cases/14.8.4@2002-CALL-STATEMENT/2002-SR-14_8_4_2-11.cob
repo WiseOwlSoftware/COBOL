@@ -1,44 +1,38 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_4_2-11
       *> rules: [2002-SR-14.8.4.2-11]
-      *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:14.8.4.2 SR11 (CALL statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> §2002:14.8.4.2 SR11 (CALL statement). A refusal: the rule
+      *> forbids line 12 of the program below, and WiseOwl refuses it at
+      *> 2002 with COBOL1679 there; a compiler that accepts it fails.
+      *> Placed from written and run by inventory-2002 w1 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.4.2 SR11: an identifier-2 passed BY REFERENCE shall
+      *> be neither a strongly-typed group item nor a data item of class
+      *> object or pointer. P is USAGE POINTER (class pointer).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
+       PROGRAM-ID. SR11C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-GRP.
-          05 WS-A PIC X(3) VALUE "ABC".
-          05 WS-B PIC 9(3) VALUE 7.
-       01 WS-C PIC 9(3) VALUE 5.
-       01  WS-B-E PIC ZZ9.
-       01  WS-C-E PIC ZZ9.
+       01 P USAGE POINTER.
+       01 X PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
-           CALL "SUBPROG" USING BY REFERENCE WS-GRP WS-C
-           DISPLAY WS-A
-           MOVE WS-B TO WS-B-E
-           DISPLAY WS-B-E
-           MOVE WS-C TO WS-C-E
-           DISPLAY WS-C-E
+           SET P TO ADDRESS OF X
+           CALL "SR11S" USING BY REFERENCE P
+           IF P = ADDRESS OF X DISPLAY "P KEPT" END-IF
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPROG.
+       PROGRAM-ID. SR11S.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L-GRP.
-          05 L-A PIC X(3).
-          05 L-B PIC 9(3).
-       01 L-C PIC 9(3).
-       PROCEDURE DIVISION USING L-GRP L-C.
-           MOVE "XYZ" TO L-A
-           ADD 1 TO L-B
-           ADD 10 TO L-C
+       01 LP USAGE POINTER.
+       01 LX PIC X(4) BASED.
+       PROCEDURE DIVISION USING LP.
+           SET ADDRESS OF LX TO LP
+           DISPLAY "LX=" LX
+           SET LP TO NULL
            GOBACK.
-       END PROGRAM SUBPROG.
-       END PROGRAM MAINPROG.
+       END PROGRAM SR11S.
+       END PROGRAM SR11C.

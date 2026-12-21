@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.2-11",
+ "rule-digest": "8fe7d3903dfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeCharacterString",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb528_picture_composition_comma_85; conformance:cases/13.18.40-PICTURE/pb528-picture-composition-decimal-comma",
+ "notes": "§2002:13.16.38.2 SR11: under DECIMAL-POINT IS COMMA 'the symbol comma is the decimal separator and the symbol period is the grouping separator', rules exchanged. pb528_picture_composition_comma_85 (accept 85, 2002) MATCH at 2002: PIC 9.999.999,99 / ZZ.ZZZ.ZZZ,99 / 99,99 are accepted (several periods are legal only as grouping) and edit 1.234.567,89 etc.; pb528-picture-composition-decimal-comma (refuse-at includes 2002) is refused at 2002 with COBOL1934 for V with comma, P with comma, and two commas (the period's once-only rule moved to the comma). The analyzer takes the decimal/grouping roles as a parameter. Observation: COBOL1934 cites §2023 at --std 2002 (message only). The communication-reach flag does not change the rule."
+}

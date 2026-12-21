@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.16.3-2",
+ "rule-digest": "0f1a0db47a20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultFill; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryHoldDefault; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "test-ref": "conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-2",
+ "notes": "§2002:13.16.16.3 GR2: 'If literal-1 is specified, the default value used is the value of literal-1. If identifier-1 is specified, the default value used is the value of the data item referenced by identifier-1.' The case makes IN-A (DEFAULT 999) and then IN-B (DEFAULT WS-DEF=555) invalid on format. It passes at 2002 with 999/777/888/555 at the destinations (§2002:13.16.17.3 GR3). With GR2 ignored, the implicit-INITIALIZE zero would show instead. DefaultFill moves the clause's sender into the held default; TryHoldDefault holds it; BindElement makes stage two move it."
+}

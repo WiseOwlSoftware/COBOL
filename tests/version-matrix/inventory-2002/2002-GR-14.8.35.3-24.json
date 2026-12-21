@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.35.3-24",
+ "rule-digest": "0bf176c58210",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Save; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-24",
+ "notes": "§2002:14.8.35.3 GR24 (checked). pb64t1_save_restore_locale (accept 2002) MATCHes at 2002: with current LC_COLLATE Spanish, SET P3 TO LOCALE USER-DEFAULT then SET LOCALE LC_COLLATE TO P3 gives the root order (UDSAVE=>); saving the current locale instead would print '<'. 2002-GR-14_8_35_3-24 (MATCH) shows the pointer becomes non-NULL. LocaleState.Save(userDefault: true) snapshots UserDefault, not the current locale."
+}

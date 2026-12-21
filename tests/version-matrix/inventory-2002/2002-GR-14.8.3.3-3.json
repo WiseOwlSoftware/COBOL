@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.3.3-3",
+ "rule-digest": "880701466958",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-3",
+ "notes": "§2002:14.8.3.3 GR3: 'If a data description entry subordinate to data-name-1 contains an OCCURS DEPENDING ON clause, the maximum length of the record is allocated.' 2002-GR-14_8_3_3-3 MATCHES at --std 2002: REC (4 + 3 x 1..10 ODO) is ALLOCATEd twice with WS-N = 1; WS-N is then raised to 10 and all ten entries of each cell written and read back ('001010', 'BBBBBB') with HDR1/HDR2 intact, which an allocation of the current 7-byte length could not hold. EmitAllocate passes the based class's template width (the maximum, cls.Width) to CobolPtr.Allocate."
+}

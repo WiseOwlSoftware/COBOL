@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-23",
+ "rule-digest": "85876b0cf01d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteSucceeded; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#EndOfPage",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-23; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5620_write_eop_before_lock_2002; conformance:cases/14.9.51-WRITE/pb854_write_eop_exception_conditions; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_eop_overflow",
+ "notes": "§2002:14.8.47.3 GR23 a) \"the EC-I-O-EOP-OVERFLOW exception condition is set to exist\" (EC-I-O-EOP for 22b) and b) control to imperative-statement-1 with NOT END-OF-PAGE ignored. The read's defect (2002 Format 1 order, END-OF-PAGE before retry-phrase / WITH LOCK, refused at 2002) is fixed on the pinned build: pb5620_write_eop_before_lock_2002 (every WRITE in the 2002 order, one reaching AT EOP with NOT AT EOP ignored) MATCH at 2002. b): 2002-GR-14_8_47_3-23 (FOOTING AT 4; EOP at write 3, NOT EOP twice, control continues after each WRITE) MATCH. a): pb854_write_eop_exception_conditions (>>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON; declaratives show which condition was set) and pb578_advancing_page_eop_overflow MATCH at 2002."
+}

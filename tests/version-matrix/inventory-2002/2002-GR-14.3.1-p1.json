@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.3.1-p1",
+ "rule-digest": "ad0308d57a3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectSectionBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#OpenSection",
+ "test-ref": "conformance:cases/14.3@2002-Procedures/2002-GR-14_3_1-p1",
+ "notes": "§2002:14.3.1: 'A section consists of a section header followed by zero, one, or more successive paragraphs. A section ends immediately before the next section or at the end of the procedure division'. 2002-GR-14_3_1-p1 MATCH at --std 2002: PERFORM EMPTY-SEC (zero paragraphs) does nothing, PERFORM S1 runs P1A and P1B and stops before S2's P2A. Running past the section end would DISPLAY P2A; refusing a zero-paragraph section would fail the compile. The grammar's sectionDefinition owns the paragraphs after its header; ProcedureTableBuilder.CollectSectionBody gives an empty section an empty PcRange."
+}

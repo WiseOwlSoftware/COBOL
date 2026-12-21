@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.61.1",
+ "rule-digest": "e0715e0fe1a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClauseTablePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClauseFalsePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueClauseRange",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-FMT-13_16_61_1; conformance:cases/13.18.63-VALUE/pb1722_table_value_runs; conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-22",
+ "notes": "§2002:13.16.61.1 prints five formats. All cases MATCH at --std 2002 on the pinned build: formats 1 and 3 (VALUE IS ... WHEN SET TO FALSE, VALUES ARE ... THRU) in 2002-FMT-13_16_61_1; format 2 (VALUE ... FROM (..) TO (..)) in pb1722_table_value_runs (accept [2002]); format 4 (three-operand report-section VALUE) in pb565_report_vertical_repetition (accept [2002]); format 5 (VALUES 10 THRU 20 ARE VALID; VALUE 5 THRU 9 IS INVALID WHEN condition) in 2002-GR-13_16_61_3-21 and -22. Each would fail to compile without its format. The read's format-5 defect (COBOL1708, PB5577) no longer reproduces; draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s10/fmt-2-5.cob also runs MATCH."
+}

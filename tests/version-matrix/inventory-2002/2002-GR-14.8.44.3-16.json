@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.44.3-16",
+ "rule-digest": "81123de7c2f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+ "test-ref": "conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/2002-GR-14_8_44_3-16; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/g2_unstring_overflow_conditions",
+ "notes": "§2002:14.8.44.3 GR16: a) the UNSTRING terminates, c) ON OVERFLOW is taken, e) \"The NOT ON OVERFLOW phrase, if specified, is ignored\". 2002-GR-14_8_44_3-16 (PASS at 2002) unstrings \"AB,CD,EF\" into two receivers. It prints OVERFLOW (not NO OVERFLOW), then AB and CD, with EF left unexamined. g2_unstring_overflow_conditions (PASS at 2002) shows the ON/NOT ON split and the terminated state across six legs. d) defers to §2002:14.5.12.1.3 (\"If execution of the declarative completes normally, execution continues as specified in the statement for normal execution\"). The draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w2/drafts/w2s04/2002-GR-14.8.45.3-3.cob shows it at 2002: TIER-F, then AFTER-UNS=[AB][CD], with no NOT-OVF line. The refuter raised a reach through EXIT METHOD or EXIT FUNCTION in the declarative (abnormal completion, §2002:14.5.12.1.1); the refuter's own probe (r5) found it correct, and that obligation belongs to §2002:14.5.12.1.1, not this rule. EmitUnstring computes the overflow flag, and EmitOverflow routes it to ON OVERFLOW or EC-OVERFLOW-UNSTRING (GR16b) and skips NOT ON OVERFLOW."
+}

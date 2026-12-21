@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.3.3-5",
+ "rule-digest": "7634811320c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#StorageNotAvail; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#AllocateDec",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate-standard-sdidi-amount; conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-5",
+ "notes": "§2002:14.8.3.3 GR5 a) RETURNING data-name-2 set to NULL, b) the based data-name-1's address set to NULL, c) 'the EC-STORAGE-NOT-AVAIL exception condition is set to exist'. allocate-standard-sdidi-amount (accept [2002]) MATCHES at --std 2002: ALLOCATE 10 ** 40 CHARACTERS RETURNING P gives 'HANDLED=EC-STORAGE-NOT-AVAIL' then 'T2 NULL' (a and c); 2002-GR-14_8_3_3-5 MATCHES (P, previously ADDRESS OF W, is changed). The refuter's CD-record leg of a) now works: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s01/alloc5-cd.cob (CP USAGE POINTER in a CD record) MATCHES at 2002 (HANDLED=EC-STORAGE-NOT-AVAIL, CP=NULL), and g2-allocate-restricted-cd-record MATCHES. Item b) is coded (CobolPtr.Allocate returns NULL with notAvail on a size past int.MaxValue or an OutOfMemoryException, stored into the based pointer, then StorageNotAvail raises c) but no conforming program reaches it short of memory exhaustion: a based item is capped at 134,217,728 positions (COBOL7641/COBOL2148, implementation limits), so b) is not separately witnessed."
+}

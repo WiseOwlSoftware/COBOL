@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.35.3-18",
+ "rule-digest": "5928783df555",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromSaved; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#TryResolveSaved; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale",
+ "notes": "§2002:14.8.35.3 GR18 (checked). pb64t1_save_restore_locale (accept 2002) MATCHes at 2002: SET LOCALE LC_COLLATE TO a NULL pointer and SET LOCALE LC_ALL TO an ADDRESS OF pointer each raise EC-LOCALE-INVALID-PTR (HANDLED= lines) and leave the Spanish collation unchanged (NULL=<, ADDR=<: 'the SET statement is unsuccessful'); BACK=> shows a real saved locale is accepted. TryResolveSaved accepts only a SavedLocalePointer owned by this run unit and raises LocaleInvalidPtrError otherwise. The citing case 2002-GR-14_8_35_3-18 exercises only the valid path. The refuter's CD shape is witnessed by draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/cd-ptr9.cob (save/restore through an output-CD pointer record, then an ADDRESS OF pointer raising EC-LOCALE-INVALID-PTR), MATCH at 2002."
+}

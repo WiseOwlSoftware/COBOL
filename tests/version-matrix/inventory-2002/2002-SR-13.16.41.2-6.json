@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.41.2-6",
+ "rule-digest": "d605569effe6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-varying-negative-minimum; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-SR-13_16_41_2-6",
+ "notes": "§2002:13.16.41.2 SR6: \"Integer-2 shall be greater than or equal to zero.\" pb721-record-varying-negative-minimum (FROM -1, sidecar refuse-at includes 2002) is refused at --std 2002 with COBOL7737 (the integer operand shall be unsigned); the citing case 2002-SR-13_16_41_2-6 (FROM 0 TO 80) MATCH at 2002 shows zero is accepted, the rule's other half. The integer operand screen refuses the sign; zero passes because SR6 overrides the nonzero default."
+}

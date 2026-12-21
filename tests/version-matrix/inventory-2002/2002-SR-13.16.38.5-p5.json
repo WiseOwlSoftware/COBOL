@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.5-p5",
+ "rule-digest": "fbe7495005ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p5",
+ "notes": "§2002:13.16.38.5 p5: for non-floating '+'/'-', 'The rightmost column and the lowermost row for these symbols represent their use as the last symbol in character-string-1' (the leftmost and uppermost are the first symbol). Precedence makes a non-floating sign ambiguous between SignLeading and SignTrailing and searches the assignment. The leading-sign row is empty (nothing may precede it), and only the leading-cs row admits the leading sign. Case p5 (+999, 999-, -999, 999+, both signs) MATCHES at --std 2002. 999- and 999+ are accepted only through the trailing role."
+}

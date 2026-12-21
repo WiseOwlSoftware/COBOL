@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.15.3-1",
+ "rule-digest": "f7b3b662deac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/14.8.15@2002-GENERATE-STATEMENT/2002-GR-14_8_15_3-1",
+ "notes": "§2002:14.8.15.3 GR1: a GENERATE data-name 'causes one instance of the specified detail to be printed'. The case (placed redraft, not the WEAK original) reads LINE-COUNTER after each GENERATE of a one-line LINE PLUS 1 detail: LINE 1 then LINE 2 (MATCH at --std 2002). Printing the detail twice gives 2/4, printing none gives 0/0, so the count is what the output shows. The control-break, page-fit and WITH RESET parts the rule defers to ('as detailed below') are GR3-GR6's own rows. BindGenerate binds the detail; ReportWriter.Generate runs the GR4/GR5 sequence and prints the detail once."
+}

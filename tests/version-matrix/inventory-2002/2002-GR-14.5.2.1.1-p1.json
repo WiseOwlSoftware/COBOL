@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.1-p1",
+ "rule-digest": "29f6bef0de26",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p1",
+ "notes": "§2002:14.5.2.1.1 p1 'several instances of a function, method, or program may be active at once'. RECSUB RECURSIVE calls itself to depth 3, each instance keeping its own LOCAL-STORAGE LS-MY: LEVEL 3/2/1/DONE, EXPECT: MATCH at --std 2002. A compiler sharing one instance across activations would print LEVEL 3 three times. ProgramTable.Activate creates a fresh instance per activation for a RECURSIVE program or a function (automatic data per activation, WS static and shared), and refuses re-entry of a non-recursive active program (n.Active > 0 && !n.Recursive)."
+}

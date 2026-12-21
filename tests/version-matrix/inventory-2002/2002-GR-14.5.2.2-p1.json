@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.2-p1",
+ "rule-digest": "52441ba7c8dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__New",
+ "test-ref": "conformance:cases/14.5.2@2002-State-of-a-function-method-object/2002-GR-14_5_2_2-p1",
+ "notes": "§2002:14.5.2.2 p1 'The initial state of an object is the state of the object immediately after it is created.' Object WORKING-STORAGE CNT VALUE 5: calling BUMP twice on OBJ1 prints 6, 7, and a new OBJ2 prints 6. Shared or uninitialized object data would print 8 or something else. MATCH at --std 2002. Object file connectors and screen items are not shown."
+}

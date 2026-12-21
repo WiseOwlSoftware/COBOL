@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.46.3-1",
+ "rule-digest": "a72280b3c589",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultApplies; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-1",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.3 GR1 'format validation is performed on each elementary item within the bit group or national group'; clauses apply to the item on which written. The citing case (GROUP-USAGE NATIONAL record, DESTINATION on each elementary member) passes at 2002: each member is processed and distributed (NAME/NUM DISTRIBUTED; a validator treating the national group as one item would not distribute). Supplementary bit-group probe E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w2/drafts/w2s05/2002-GR-14.8.46.3-1-bit.cob passes (1010). ExpandMembers walks the members of a GROUP-USAGE group; DefaultApplies distinguishes national and bit groups."
+}

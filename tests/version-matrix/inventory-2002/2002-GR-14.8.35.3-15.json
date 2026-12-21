@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.35.3-15",
+ "rule-digest": "9dfd72c4ea71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpBy; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindSetUpDown",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-15",
+ "notes": "§2002:14.8.35.3 GR15 (checked). 2002-GR-14_8_35_3-15 MATCHes at 2002: with EC-DATA-PTR-NULL checking on, SET P2 UP BY 1 on a NULL pointer runs the USE declarative (EC-DATA-PTR-NULL) and 'NOT RAISED' never prints; ignoring GR15 would change the output. CobolPtr.UpBy raises DataPtrNullError on a NULL operand. The refuter's CD half is now witnessed: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/cd-ptr9.cob (output-CD USAGE POINTER record set to NULL, SET UP BY 1) prints HANDLED=EC-DATA-PTR-NULL and MATCHes at 2002 (kb/Work PB5604 landed)."
+}

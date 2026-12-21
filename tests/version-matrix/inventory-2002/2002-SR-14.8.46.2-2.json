@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.46.2-2",
+ "rule-digest": "40662b23be5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ValidateIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-index-operand; conformance:cases/14.9.50-VALIDATE/pb3568-validate-object-operand; conformance:cases/14.9.50-VALIDATE/pb3568-validate-pointer-operand; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-SR-14_8_46_2-2",
+ "notes": "§2002:14.8.46.2 SR2 \"Identifier-1 shall not reference a data item of class index, object, or pointer.\" The three refusal cases' sidecars include 2002 in refuse-at, and each is refused with COBOL4778 at 2002. The message also names message-tag, a 2023 class that no 2002 program can declare, so no 2002 program sees a difference. The conforming control 2002-SR-14_8_46_2-2 PASSES at 2002 (VALIDATE of a group, a numeric item and an alphanumeric item). The statement-declined defect (PB5577) is fixed."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.60.3-8",
+ "rule-digest": "b8cc69fe63fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-8",
+ "notes": "§2002:13.16.60.3 GR8: the processing \"applies to each occurrence of the subject of the entry and each corresponding occurrence of the data item referenced by identifier-2\". Case (MATCH at 2002): S OCCURS 3 against D OCCURS 3 gives KEK for '1X3' and EKE for 'X2X', per-occurrence results a whole-table treatment could not give. EmitStatuses loops each occurrence dimension of the subject and reads the indicator at the corresponding occurrence. The read's defect D1 (VALIDATE inert, VALIDATE-STATUS refused COBOL1708 at 2002) no longer reproduces on the pinned build: the case compiles and runs at --std 2002."
+}

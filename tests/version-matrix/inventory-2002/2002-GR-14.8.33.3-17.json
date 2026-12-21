@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-17",
+ "rule-digest": "2e708c5a8b73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002",
+ "notes": "§2002:14.8.33.3 GR17 \"may differ from the number of bytes in the record being replaced\" (relative and indexed; the sequential GR16 '44' does not apply). l1c23 (accept 85,2002) rewrites a 5-byte indexed record at 15 bytes: RW 00, then reads back L=15. pb5579_relative_write_rewrite_2002 rewrites a 4-byte relative record at 3 bytes: V4 00, and V5 reads 3 bytes back. Both MATCH at --std 2002. Applying the sequential equal-length rule would print 44 instead. RelativeConnector.Rewrite and IndexedConnector.Rewrite bound the size only by GR19's RECORD VARYING limits. The supplementary draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s09/2002-GR-14.8.33.3-17.cob (relative 20->5, indexed 6->18) also MATCHes."
+}

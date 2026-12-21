@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.16.2-1",
+ "rule-digest": "8556311eacd5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#SubjectClassAdmits",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb5577-default-pointer-subject",
+ "notes": "§2002:13.16.16.2 SR1 'The subject of the entry shall not be of class index, object, or pointer.' pb5577-default-pointer-subject (sidecar refuse-at 2002, expect COBOL9097) is refused at 2002 with COBOL9097 citing §2002:13.16.16.2 SR1. The same case also draws COBOL1724, because its level-05 POINTER item breaks the 2002 USAGE rule that a POINTER item be level 1. A cleaner refusal draft, E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s01/2002-SR-13.16.16.2-1.cob (level-01 POINTER and INDEX items with DEFAULT NONE), draws only COBOL9097 twice at 2002. Its control, 2002-SR-13.16.16.2-1-control.cob, passes. Placing that draft would give the rule an uncontaminated witness. The citing output case 2002-SR-13_16_16_2-1 does not reach SR1. SubjectClassAdmits refuses index/object/pointer (and message-tag, which only 2023 defines)."
+}

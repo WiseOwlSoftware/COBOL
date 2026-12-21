@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "FAIL", "bucket": "output: 14.8.25@2002-MULTIPLY-STATEMENT", "cause": "unclassified"}

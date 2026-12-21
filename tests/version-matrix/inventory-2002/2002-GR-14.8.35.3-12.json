@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.35.3-12",
+ "rule-digest": "3f6a0ed288d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#BindSet",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-12",
+ "notes": "§2002:14.8.35.3 GR12 (checked). 2002-GR-14_8_35_3-12 MATCHes at 2002: SET ADDRESS OF B TO ADDRESS OF W1 makes B show HELLO, a MOVE through B changes W1 to JELLO, re-addressing to W2 shows WORLD; every line depends on the address being assigned to the based item. Supplementary draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/GR12-multi.cob (SET ADDRESS OF B1 ADDRESS OF B2 TO P1, 'each based item') MATCHes at 2002. BindSetPointer builds one receiver list for the ADDRESS OF data-name-1 and identifier-5 routes (GR11/GR12 one loop)."
+}

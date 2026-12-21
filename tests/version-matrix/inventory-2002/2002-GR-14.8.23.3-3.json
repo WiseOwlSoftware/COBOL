@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.23.3-3",
+ "rule-digest": "04585200f7ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#MergeCore; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "notes": "§2002:14.8.23.3 GR3: keys left to right in decreasing significance whatever the KEY-phrase division; ASCENDING low-to-high, DESCENDING high-to-low by relation-condition comparison; 'The words ASCENDING and DESCENDING are transitive across all occurrences of data-name-1'. l1c18_merge_key_order_ties (accept 85, 2002) MATCHes at 2002: MERGE ... ASCENDING KEY S-A DESCENDING KEY S-B S-C (S-C descending by transitivity) and the same keys split into three KEY phrases give the same 11 lines, with a signed key ordered algebraically (-3 after 1). A compiler that ignored transitivity, minor-key order or the phrase division would print a different sequence. SortKeyColumns.Compare walks keys major to minor and negates for Descending."
+}

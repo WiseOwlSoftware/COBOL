@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.2.3-1",
+ "rule-digest": "f36d73a5f18c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#Add",
+ "test-ref": "conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-GR-14_8_2_3-1",
+ "notes": "§2002:14.8.2.3 GR1, the standard-arithmetic sentence for format 1, which the native citing case 2002-GR-14_8_2_3-1 does not reach. With ARITHMETIC IS STANDARD, ADD 10**30 and twenty H (.05) TO C (-10**30) prints C=0, because each partial sum is truncated to 32 significant digits (§2002:8.8.1.3.2). DecArithmetic.Add applies the 32-digit truncation (CobolDec.ToSidi). MATCH at --std 2002 on the pinned build; PB5575 is fixed there."
+}

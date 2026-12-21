@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.10.1",
+ "rule-digest": "7f9ab3f5c8cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplayUpon; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-FMT-14_8_10_1; conformance:cases/14.9.11-DISPLAY/l1_display_format1_elements; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp01_upon_device_mnemonic",
+ "notes": "§2002:14.8.10.1 Format 1 '[ UPON mnemonic-name-1 ] [ WITH NO ADVANCING ] [ END-DISPLAY ]' with repeated identifier-1/literal-1 operands. All three cases pass at --std 2002 on the pinned build: 2002-FMT-14_8_10_1 (mixed literal and identifier operands, END-DISPLAY: ABXYZCD), l1_display_format1_elements (WITH NO ADVANCING, and NO ADVANCING without WITH: N1N2!), g2dsp01 (UPON CONSOLE/SYSOUT/SYSERR mnemonics, END-DISPLAY). A wrong format would refuse these programs or put the NO ADVANCING output on separate lines. Format 2 (screen) is processor-dependent (§2002:B.3 item 1) and not claimed. BindDisplay refuses it at 2002 with COBOL1707 (a42-display-screen-minimal, run now; its sidecar refuse-at includes 2002). §2002:3.1.5 permits this: 'Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.' The refusal also serves as the warning mechanism 3.1.5 requires."
+}
