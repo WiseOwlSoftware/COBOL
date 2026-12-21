@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.69",
+ "rule-digest": "7647420b7f22",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#TestDayYyyyddd",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_69-2",
+ "notes": "§2002:15.74.3 RV1 (Table 22 row 69, TEST-DAY-YYYYDDD). 0 for 2004366 (leap year day 366), 1 for year 1600, 2 for 2003366 and 2003000 (invalid day of year); the existing case separates only zero from nonzero. CobolDate.TestDayYyyyddd."
+}

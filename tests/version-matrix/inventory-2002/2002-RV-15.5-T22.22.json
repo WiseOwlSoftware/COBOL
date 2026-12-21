@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.22",
+ "rule-digest": "13fb9128adfa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_22-legal-2",
+ "notes": "§2002:15.27.2 RV2 (Table 22 row 22, EXCEPTION-STATEMENT). Under TURN ... WITH LOCATION a DIVIDE raising EC-SIZE (no SIZE ERROR phrase, USE declarative) gives the statement name DIVIDE padded with spaces, 31 characters. The existing -legal case has no WITH LOCATION and RV1 lets an implementor return spaces there, so only this case reaches RV2. EcFunctions.Statement."
+}
