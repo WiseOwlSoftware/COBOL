@@ -1,0 +1,107 @@
+      *>--- conformance-case
+      *> id: GR-12_3_8_4-4
+      *> rules: [GR-12.3.8.4-4]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:12.3.8.4 GR4 (REPOSITORY paragraph). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:12.3.8.4 GR4) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IFACE2.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. TAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD TAG.
+       END INTERFACE IFACE2.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. PIFACE USING T.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE T.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 OBJ USAGE OBJECT REFERENCE T.
+       PROCEDURE DIVISION USING OBJ.
+       END METHOD SHOW.
+       END INTERFACE PIFACE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ELEM INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IFACE2.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+           IMPLEMENTS IFACE2.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. TAG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE "ELEM" TO R.
+       END METHOD TAG.
+       END OBJECT.
+       END CLASS ELEM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SHOWER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IFACE2
+           INTERFACE PIFACE
+           INTERFACE XIFACE EXPANDS PIFACE USING IFACE2.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+           IMPLEMENTS XIFACE.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W PIC X(4).
+       LINKAGE SECTION.
+       01 OBJ USAGE OBJECT REFERENCE IFACE2.
+       PROCEDURE DIVISION USING OBJ.
+           INVOKE OBJ "TAG" RETURNING W
+           DISPLAY "SHOW:" W.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS SHOWER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ELEM
+           CLASS SHOWER
+           INTERFACE IFACE2
+           INTERFACE PIFACE
+           INTERFACE XIFACE EXPANDS PIFACE USING IFACE2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S USAGE OBJECT REFERENCE XIFACE.
+       01 E USAGE OBJECT REFERENCE IFACE2.
+       PROCEDURE DIVISION.
+           INVOKE ELEM "New" RETURNING E
+           INVOKE SHOWER "New" RETURNING S
+           INVOKE S "SHOW" USING E
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.

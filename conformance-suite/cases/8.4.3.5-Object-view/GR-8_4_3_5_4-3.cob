@@ -7,9 +7,10 @@
       *>---
       *> §2023:8.4.3.5.4 GR3 (Object-view). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:8.4.3.5.4 GR3) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter.
        FACTORY.
@@ -40,7 +41,7 @@
        01 WS-REF USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            INVOKE Counter "GetSelf" RETURNING WS-REF
-           INVOKE WS-REF AS Counter FACTORY "Tell"
+           INVOKE WS-REF AS FACTORY OF Counter "Tell"
            DISPLAY "DONE"
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -8,8 +8,9 @@
       *> §2023:14.6.9.2 GR2 (Operations on dynamic-capacity tables). An
       *> output test: the program must translate and run at 2023 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> requires. Placed from written and run by the 2023 hand audit of
+      *> the API drafts (corrected against the 2023 text, §2023:14.6.9.2
+      *> GR2) by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNMOVE.
        DATA DIVISION.
@@ -17,14 +18,14 @@
        01  GA.
            05  TA OCCURS DYNAMIC FROM 0 TO 10 PIC X(3).
        01  GB.
-           05  TB OCCURS DYNAMIC FROM 0 TO 10 PIC X(3).
+           05  TB OCCURS 3 PIC X(3).
        PROCEDURE DIVISION.
            MOVE "AAA" TO TA(1)
            MOVE "BBB" TO TA(2)
            MOVE "XXX" TO TB(1)
            MOVE "YYY" TO TB(2)
            MOVE "ZZZ" TO TB(3)
-           MOVE TA TO TB
+           MOVE GA TO GB
            DISPLAY "[" TB(1) "]"
            DISPLAY "[" TB(2) "]"
            DISPLAY "[" TB(3) "]"

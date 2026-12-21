@@ -8,14 +8,15 @@
       *> §2023:14.9.39.3 SR12 (SET statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:12.3.8.2) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       CLASS-ID. Widget INHERITS FROM BaseCls.
+       CLASS-ID. Widget INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS BaseCls IS "BASE".
+           CLASS BASE.
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.

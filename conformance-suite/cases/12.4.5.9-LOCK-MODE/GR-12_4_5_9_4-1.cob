@@ -8,7 +8,8 @@
       *> §2023:12.4.5.9.4 GR1 (LOCK MODE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:14.9.27.3 SR8) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCKNO.
@@ -17,10 +18,11 @@
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "LOCKNO.DAT"
                ORGANIZATION IS SEQUENTIAL
-               SHARING WITH ALL OTHER
+               SHARING WITH READ ONLY
                FILE STATUS IS FS1.
            SELECT F2 ASSIGN TO "LOCKNO.DAT"
                ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS MANUAL
                SHARING WITH ALL OTHER
                FILE STATUS IS FS2.
        DATA DIVISION.
@@ -42,7 +44,7 @@
            CLOSE F1
            OPEN I-O F1
            DISPLAY "OPEN1 " FS1
-           OPEN I-O F2
+           OPEN INPUT F2
            DISPLAY "OPEN2 " FS2
            READ F1
            DISPLAY "READ1 " FS1 " " R1

@@ -8,7 +8,8 @@
       *> §2023:13.18.40.5 GR11 (PICTURE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:14.9.11.4 GR1) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCPIC.
@@ -17,6 +18,7 @@
        01 WS-ED  PIC 9(5).99 LOCALE SIZE IS 20.
        01 WS-SRC PIC 9(5)V99 VALUE 1234.56.
        01 WS-DST PIC 9(5)V99 VALUE 0.
+       01 WS-OUT PIC 9(5).99.
        PROCEDURE DIVISION.
            MOVE WS-SRC TO WS-ED
            MOVE WS-ED TO WS-DST
@@ -25,5 +27,6 @@
            ELSE
                DISPLAY "ROUNDTRIP BAD"
            END-IF
-           DISPLAY WS-DST
+           MOVE WS-DST TO WS-OUT
+           DISPLAY WS-OUT
            STOP RUN.

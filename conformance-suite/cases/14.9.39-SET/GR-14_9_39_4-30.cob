@@ -8,9 +8,10 @@
       *> §2023:14.9.39.4 GR30 (SET statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:14.9.39.3 SR29) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * Exercises SET ... CAPACITY: TO, UP BY, DOWN BY, and the
+      * Exercises SET capacity-name: TO, UP BY, DOWN BY, and the
       * rule that a capacity below the OCCURS minimum becomes the minimum.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNCAP.
@@ -22,16 +23,16 @@
        01 OUT-N PIC 99.
        01 N     PIC 99 VALUE 1.
        PROCEDURE DIVISION.
-           SET ELEM CAPACITY TO 5
+           SET CAP-T TO 5
            MOVE CAP-T TO OUT-N
            DISPLAY OUT-N
-           SET ELEM CAPACITY UP BY N + 2
+           SET CAP-T UP BY N + 2
            MOVE CAP-T TO OUT-N
            DISPLAY OUT-N
-           SET ELEM CAPACITY DOWN BY 2
+           SET CAP-T DOWN BY 2
            MOVE CAP-T TO OUT-N
            DISPLAY OUT-N
-           SET ELEM CAPACITY DOWN BY 50
+           SET CAP-T DOWN BY 50
            MOVE CAP-T TO OUT-N
            DISPLAY OUT-N
            STOP RUN.

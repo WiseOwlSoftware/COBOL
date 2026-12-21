@@ -8,8 +8,15 @@
       *> §2023:12.3.8.4 GR10 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:12.3.8.4 GR10) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       PROCEDURE DIVISION.
+           CALL "MIDP"
+           STOP RUN.
+       END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
@@ -20,7 +27,7 @@
            GOBACK.
        END PROGRAM SUBP.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
+       PROGRAM-ID. MIDP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -31,5 +38,5 @@
        PROCEDURE DIVISION.
            CALL SUBP USING W
            DISPLAY W
-           STOP RUN.
-       END PROGRAM MAINP.
+           GOBACK.
+       END PROGRAM MIDP.

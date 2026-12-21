@@ -7,9 +7,10 @@
       *>---
       *> §2023:8.4.3.5.4 GR5 (Object-view). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:8.4.3.5.4 GR5) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Greeter.
        ENVIRONMENT DIVISION.
@@ -48,7 +49,7 @@
        01 fref USAGE OBJECT REFERENCE FACTORY OF Greeter ONLY.
        PROCEDURE DIVISION.
            INVOKE Greeter "GetSelf" RETURNING uref
-           SET fref TO uref AS Greeter FACTORY ONLY
+           SET fref TO uref AS FACTORY OF Greeter ONLY
            INVOKE fref "Hello"
            IF fref = uref
                DISPLAY "SAME"

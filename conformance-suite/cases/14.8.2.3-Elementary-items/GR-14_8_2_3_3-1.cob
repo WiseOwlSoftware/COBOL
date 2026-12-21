@@ -8,7 +8,8 @@
       *> §2023:14.8.2.3.3 GR1 (Elementary items). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:13.5.3 SR1) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. PET INHERITS FROM BASE.
@@ -32,18 +33,18 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 LS-OTHER USAGE OBJECT REFERENCE ACTIVE-CLASS.
-       PROCEDURE DIVISION USING LS-OTHER.
+       PROCEDURE DIVISION USING BY VALUE LS-OTHER.
            DISPLAY "GREET"
            INVOKE LS-OTHER "SPEAK".
        END METHOD GREET.
        IDENTIFICATION DIVISION.
        METHOD-ID. TEST-IT.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 WS-ME USAGE OBJECT REFERENCE ACTIVE-CLASS.
        PROCEDURE DIVISION.
            SET WS-ME TO SELF
-           INVOKE SELF "GREET" USING WS-ME.
+           INVOKE SELF "GREET" USING BY VALUE WS-ME.
        END METHOD TEST-IT.
        END OBJECT.
        END CLASS PET.

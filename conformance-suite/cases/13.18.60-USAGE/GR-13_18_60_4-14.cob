@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: GR-13_18_60_4-14
+      *> rules: [GR-13.18.60.4-14]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.60.4 GR14 (USAGE clause). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (checked against the 2023 text, §2023:13.18.60.4 GR14) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FB32TEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  F32          USAGE FLOAT-BINARY-32.
+       01  N8           PIC 9(8).
+       PROCEDURE DIVISION.
+           MOVE 16777215 TO F32
+           MOVE F32 TO N8
+           DISPLAY N8
+           MOVE 16777217 TO F32
+           MOVE F32 TO N8
+           DISPLAY N8
+           STOP RUN.

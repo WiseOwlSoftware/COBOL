@@ -1,0 +1,38 @@
+      *>--- conformance-case
+      *> id: SR-14_9_4_3-21
+      *> rules: [SR-14.9.4.3-21]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.4.3 SR21 (CALL statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (checked against the 2023 text, §2023:14.9.4.3 SR21) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-N USAGE BINARY-LONG VALUE 42.
+       01 WS-D PIC 9(3).
+       PROCEDURE DIVISION.
+           CALL "SUBV" AS NESTED USING BY VALUE WS-N
+           MOVE WS-N TO WS-D
+           DISPLAY "CALLER " WS-D
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S-D PIC 9(3).
+       LINKAGE SECTION.
+       01 P USAGE BINARY-LONG.
+       PROCEDURE DIVISION USING BY VALUE P.
+           ADD 1 TO P
+           MOVE P TO S-D
+           DISPLAY "SUBV " S-D
+           GOBACK.
+       END PROGRAM SUBV.
+       END PROGRAM CALLER.

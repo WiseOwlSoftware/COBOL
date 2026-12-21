@@ -8,13 +8,14 @@
       *> §2023:14.9.39.4 GR27 (SET statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the 2023 hand audit of the API drafts
+      *> (corrected against the 2023 text, §2023:13.18.63.4 GR4) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SETLOC.
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
-000500 01 P USAGE POINTER VALUE NULL.
+000500 01 P USAGE POINTER.
 000600 PROCEDURE DIVISION.
 000700     IF P = NULL
 000800         DISPLAY "BEFORE NULL"

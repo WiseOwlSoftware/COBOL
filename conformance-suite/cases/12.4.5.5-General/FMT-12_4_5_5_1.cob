@@ -1,0 +1,55 @@
+      *>--- conformance-case
+      *> id: FMT-12_4_5_5_1
+      *> rules: [FMT-12.4.5.5.1]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:12.4.5.5.1 (General). An output test: the program must
+      *> translate and run at 2023 and DISPLAY exactly the lines its
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the 2023 hand audit of the API drafts (checked
+      *> against the 2023 text, §2023:12.4.5.5.3 GR1) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. ACCMOD2.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT SFILE ASSIGN TO "ACCSEQ.DAT"
+000700         ACCESS SEQUENTIAL.
+000800     SELECT RFILE ASSIGN TO "ACCREL.DAT"
+000900         ORGANIZATION RELATIVE
+001000         ACCESS MODE RANDOM
+001100         RELATIVE KEY WS-KEY.
+001200 DATA DIVISION.
+001300 FILE SECTION.
+001400 FD  SFILE.
+001500 01  SREC PIC X(5).
+001600 FD  RFILE.
+001700 01  RREC PIC X(5).
+001800 WORKING-STORAGE SECTION.
+001900 01  WS-KEY PIC 9(4).
+002000 PROCEDURE DIVISION.
+002100     OPEN OUTPUT SFILE
+002200     MOVE "SEQ01" TO SREC
+002300     WRITE SREC
+002400     CLOSE SFILE
+002500     OPEN INPUT SFILE
+002600     READ SFILE
+002700     DISPLAY SREC
+002800     CLOSE SFILE
+002900     OPEN OUTPUT RFILE
+003000     MOVE 2 TO WS-KEY
+003100     MOVE "RAN02" TO RREC
+003200     WRITE RREC
+003300     MOVE 1 TO WS-KEY
+003400     MOVE "RAN01" TO RREC
+003500     WRITE RREC
+003600     CLOSE RFILE
+003700     OPEN INPUT RFILE
+003800     MOVE 2 TO WS-KEY
+003900     READ RFILE
+004000     DISPLAY RREC
+004100     CLOSE RFILE
+004200     STOP RUN.
