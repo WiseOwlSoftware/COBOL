@@ -814,7 +814,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.8.3.3 rule 2 b) 1.: a method invoked with an object-class-name is invoked through "that same
             // object-class-name and an ONLY phrase" — and §2023:16.2.1.2 GR1 agrees for New: invoked on the factory object
             // NAMED here it creates an instance object of EXACTLY cls, so the result is described ONLY.
-            var classView = ObjectRefDescriptor.ObjectClass(cls.Name, factory: false, only: true);
+            var classView = cls.Described(factory: false, only: true);
             if (fm.Standard is not StandardMethod.None)
                 return OoBindStandardInvoke(site, fm, InvokeForm.New, receiver: null, cls, classView);
             var bound = OoBindResolvedInvoke(site, fm, InvokeForm.Factory, null, classView);
@@ -2101,7 +2101,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // of each expansion's actual, described the same way — the FACTORY and ONLY axes are asked here, which
                 // class it is in the expansion.
                 var scls = named.Class;
-                var senderDesc = scls is not null ? ObjectRefDescriptor.ObjectClass(scls.Name, factory: true, only: true)
+                var senderDesc = scls is not null ? scls.Described(factory: true, only: true)
                     : ObjectRefDescriptor.FormalParameter(sname, isInterface: false, factory: true, only: true);
                 foreach (var tp in targets)
                 {
