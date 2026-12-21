@@ -1,6 +1,6 @@
 ---
 title: "COBOL7933"
-description: "A SUM not preceded by the word FUNCTION is written in a report description entry where an operand is owed."
+description: "A SUM not preceded by the word FUNCTION is written in a report description entry as a function call."
 sidebar:
   order: 805
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.54.3 SR9](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr9); ISO/IEC 1989:2014 §13.18.54.2 SR9
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A SUM not preceded by the word FUNCTION is written in a report description entry where an operand is owed. [§2023:13.18.54.3 SR9](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr9): "Within a report description entry, if the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function. Otherwise, SUM refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph." Write FUNCTION SUM.
+A SUM not preceded by the word FUNCTION is written in a report description entry as a function call. [§2023:13.18.54.3 SR9](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr9): "Within a report description entry, if the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function. Otherwise, SUM refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph." Write FUNCTION SUM.
 <!-- /generated:summary -->
 
 ## Cause and fix

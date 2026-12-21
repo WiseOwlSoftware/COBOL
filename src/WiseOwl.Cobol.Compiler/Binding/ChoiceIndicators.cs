@@ -56,9 +56,10 @@ internal static class ChoiceIndicators
         return occurrences.Length > 0 ? occurrences[0] : null;
     }
 
-    /// <summary>The sentence the "only once" message ends with at COBOL-2002 and later.</summary>
-    private const string ChoiceOnceSentence =
-        "format encloses it in choice indicators, and §2023:5.2.6.4 admits any single alternative only once (in any order, but once)";
+    /// <summary>The sentence the "only once" message ends with at COBOL-2002 and later, the choice-indicator rule cited at the
+    /// edition in force.</summary>
+    private static string ChoiceOnceSentence(EditionInfo edition) =>
+        $"format encloses it in choice indicators, and {edition.ChoiceIndicatorRule} admits any single alternative only once (in any order, but once)";
 
     /// <summary>⛔ THE ONE DIAGNOSTIC OF §2023:5.2.6.4's "only once" half (COBOL2104), for a reader that has already
     /// COUNTED the alternative: <see cref="AtMostOnce{T}"/> counts a parsed array and calls this, and
@@ -83,7 +84,7 @@ internal static class ChoiceIndicators
                 $"{statement}: {alternative} is specified {count} times; {format}'s general "
                 + edition.Edition.Cite(
                     "format admits one option of its braces, and §1985:IV.2.1.4 admits a single option only once",
-                    ChoiceOnceSentence));
+                    ChoiceOnceSentence(edition.Edition)));
     }
 
     /// <summary>⛔ THE ONE READER of the FOR ALPHANUMERIC / FOR NATIONAL choice pair. Five general

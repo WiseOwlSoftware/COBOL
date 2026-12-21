@@ -105,8 +105,10 @@ public closed class CobolLexerBase : Lexer
     // word FUNCTION in a report entry as anywhere (`SOURCE WA + SUM(WB WC)` is legal 2002); from 2014
     // (§2014:13.18.54.2 SR9) the same tree is the SUM clause written where no clause can stand, which the binder
     // refuses by name (IntrinsicBinder, COBOL7933) rather than leaving a raw parse error. Where SUM CAN begin the
-    // clause — after a complete operand, `SUM A SUM (B * C)` — the clause reading stays at every edition: SR9's
-    // reading, and the one 2002's repeated-SUM format (§2002:13.16.52.2 SR1) leaves open.
+    // clause — after a complete operand, `SUM A SUM (B * C)` — the lexer gives the clause reading at every edition: SR9's
+    // reading, and the one 2002's repeated-SUM format (§2002:13.16.52.1) leaves open where both readings parse. Where the
+    // clause reading cannot parse (`SUM A SUM (B C)`, no arithmetic expression in the paren) the parse itself takes the
+    // function reading (ReportSumReading), the only one 2002 leaves the text; from 2014 the binder refuses it as above.
     private bool _inReportSection;
     private bool IsReportSumClauseKeyword() =>
         _inReportSection && _lastNonWsTokenType == SUM
