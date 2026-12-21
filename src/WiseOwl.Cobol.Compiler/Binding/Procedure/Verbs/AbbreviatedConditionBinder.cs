@@ -375,7 +375,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         _ = bindObject();
         ctx.Edition.Error(DiagnosticCatalog.AbbreviatedRelationAfterBooleanRelation,
             $"'{written}' abbreviates a relation after a boolean relation condition, and the first relation condition of "
-            + "an abbreviated combined relation condition shall not be a boolean relation condition (ISO §2023:8.8.4.12.3 SR1; "
+            + $"an abbreviated combined relation condition shall not be a boolean relation condition ({ctx.Edition.Edition.CiteRule("§2023:8.8.4.12.3 SR1", "§2023:8.8.4.12.3 SR1", y2002: "§2002:8.8.4.2.4.2 SR1", y2014: "§2014:8.8.4.2.4.2 SR1")}; "
             + "a relation involving operands of class boolean is a boolean relation, §2023:8.8.4.2.1)");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"abbreviated relation '{written}' after a boolean relation");
     }

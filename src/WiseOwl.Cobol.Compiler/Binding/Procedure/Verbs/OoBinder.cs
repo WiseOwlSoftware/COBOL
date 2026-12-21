@@ -109,7 +109,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (op.Set is null)
                     ctx.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                         $"the object-property reference {where} is a RECEIVING operand but the class has no "
-                        + "SET property method (ISO §2023:8.4.3.9.3 SR4 — WITH NO SET, or no accessor defined)");
+                        + $"SET property method ({ctx.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", y2002: "§2002:8.4.2.9.2 SR4", y2014: "§2014:8.4.2.9.2 SR4")} — WITH NO SET, or no accessor defined)");
                 else
                     close.AddRange(IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
@@ -150,7 +150,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                 $"the object-property reference '{op.PropName}' OF '{op.ReceiverName}' is a SENDING operand but the "
-                + "class has no GET property method (ISO §2023:8.4.3.9.3 SR3 — WITH NO GET, or no accessor defined)");
+                + $"class has no GET property method ({ctx.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR3", "§2023:8.4.3.9.3 SR3", y2002: "§2002:8.4.2.9.2 SR3", y2014: "§2014:8.4.2.9.2 SR3")} — WITH NO GET, or no accessor defined)");
             return null;
         }
         return GetInvoke(op, op.Get, receiver);

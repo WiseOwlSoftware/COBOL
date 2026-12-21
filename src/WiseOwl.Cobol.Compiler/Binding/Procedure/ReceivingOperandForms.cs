@@ -73,12 +73,12 @@ internal static class ReceivingOperandForms
         [NonReceivableForm.Null] = new(DiagnosticCatalog.NullReceiving, (w, _) =>
             $"'{w}' is written as a receiving operand: NULL shall not be specified as a receiving operand (ISO "
             + "§2023:8.4.3.7.3 SR1); write the item that is to receive NULL as the receiver (SET item TO NULL)"),
-        [NonReceivableForm.Self] = new(DiagnosticCatalog.SelfSuperReceiving, (w, _) =>
+        [NonReceivableForm.Self] = new(DiagnosticCatalog.SelfSuperReceiving, (w, ed) =>
             $"'{w}' is written as a receiving operand: SELF is an identifier format that shall not be specified as a "
-            + "receiving operand (ISO §2023:8.4.3.8.3 SR2)"),
-        [NonReceivableForm.Super] = new(DiagnosticCatalog.SelfSuperReceiving, (w, _) =>
+            + $"receiving operand ({ed.CiteRule("§2023:8.4.3.8.3 SR2", "§2023:8.4.3.8.3 SR2", y2002: "§2002:8.4.2.8.2 SR2", y2014: "§2014:8.4.2.8.2 SR2")})"),
+        [NonReceivableForm.Super] = new(DiagnosticCatalog.SelfSuperReceiving, (w, ed) =>
             $"'{w}' is written as a receiving operand: SUPER is an identifier format that shall not be specified as a "
-            + "receiving operand (ISO §2023:8.4.3.8.3 SR2)"),
+            + $"receiving operand ({ed.CiteRule("§2023:8.4.3.8.3 SR2", "§2023:8.4.3.8.3 SR2", y2002: "§2002:8.4.2.8.2 SR2", y2014: "§2014:8.4.2.8.2 SR2")})"),
         [NonReceivableForm.DataAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, _) =>
             $"'{w}' is written as a receiving operand: a data-address-identifier shall not be specified as a "
             + "receiving operand (ISO §2023:8.4.3.11.3 SR5); only SET's own Format-7 receiver ADDRESS OF data-name-1 "
