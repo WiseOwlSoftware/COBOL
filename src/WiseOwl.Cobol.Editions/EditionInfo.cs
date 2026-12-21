@@ -195,6 +195,15 @@ public readonly record struct EditionInfo
     /// edition form of (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
     public string Cite(string y1985, string later, string? y2002, string? y2014) => Choose(y1985, later, y2002, y2014);
 
+    /// <summary>⛔ A DIAGNOSTIC'S MESSAGE IN THE EDITION IN FORCE, asked by every place a diagnostic record is made (the binder's
+    /// <c>EditionContext</c>, the front end's <c>DiagnosticBag</c>): at COBOL-2002 and COBOL-2014, each §2023 citation the message
+    /// still carries becomes that edition's citation of the same rule (the same words under the same subject) or of the same
+    /// clause (the same headings), read from the transcriptions (<c>RuleChains.Iso.g.cs</c>, kb/Work PB7540). A message whose
+    /// 2023 citations are not all derivable, or that numbers anything else in 2023's terms, is returned unchanged: its site
+    /// chooses its words with <see cref="Cite"/> (P2.3a(d): the edition's own rule, in its own words), and the conformance
+    /// suite's citation net refuses it until it does. COBOL-85's and COBOL-2023's messages are never rewritten.</summary>
+    public string CitingInForce(string message) => Year is 2002 or 2014 ? RuleChains.InForce(Year, message) : message;
+
     /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at
     /// COBOL-2014, and <paramref name="later"/> (COBOL-2023's) wherever an edition gives none. A table of one edition's clause

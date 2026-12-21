@@ -175,6 +175,14 @@ public static class DiagnosticCatalog
         "The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
 
     /// <summary>The reason a Screen rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
+    /// <summary>COBOL-2002's posture on screen handling, which that edition does not make optional: §2002:3.1 requires every
+    /// normative element of its clauses 6 through 16, and its only optional module is Annex A's communications facility
+    /// (screen handling first becomes optional in COBOL-2014, §2014:3.2.6 and Annex A.4.1).</summary>
+    private const string ScreenRequiredIn2002 =
+        "standard element of ISO/IEC 1989:2002, which a conforming implementation shall provide (§2002:3.1); WiseOwl COBOL "
+        + "does not provide it, which at COBOL-2002 is a nonconformance of this implementation (from COBOL-2014 on, screen "
+        + "handling is an optional element)";
+
     private const string No1985Screen =
         "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
     /// <summary>The reason a SetContent rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
@@ -4402,7 +4410,17 @@ public static class DiagnosticCatalog
         No1985Rule: "The screen facility (SCREEN SECTION, screen description entries, SPECIAL-NAMES CURSOR and CRT STATUS) is not in "
             + "ANSI X3.23-1985: its Data Division has no Screen Section and its SPECIAL-NAMES paragraph no CURSOR or CRT STATUS "
             + "clause (§1985:VI.4.5.2), so there is no 1985 rule to cite; the message names the edition where the facility begins "
-            + "(COBOL-2002).");
+            + "(COBOL-2002).",
+        Title2002: "A SCREEN SECTION construct (the section header §2002:13.8, a screen description entry §2002:13.15, one of its "
+            + "clauses §2002:13.16.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2002:12.2.6) is screen handling, a "
+            + ScreenRequiredIn2002 + ", so it is refused by name rather than silently accepted and dropped. "
+            + "WiseOwl COBOL's conformance statement records the facility as not claimed (section 5).",
+        Title2014: "A SCREEN SECTION construct (the section header §2014:13.9, a screen description entry §2014:13.17, one of its "
+            + "clauses §2014:13.18.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2014:12.3.6) is part of the OPTIONAL "
+            + "screen handling module (§2014:3.2.6; Annex A.4.1), for which WiseOwl COBOL claims no support — Annex A.4 admits "
+            + "an optional element's syntax only when support is claimed, so it is refused by name rather than "
+            + "silently accepted and dropped. The facility exists from COBOL-2002. WiseOwl COBOL's conformance statement "
+            + "records the facility as not claimed (section 5).");
     /// <summary>COBOL1707 — the A.4.2 PROCEDURE-division surface: ACCEPT format 3 (screen, §2023:14.9.1), DISPLAY
     /// format 2 (screen, §2023:14.9.11 — A.4.2 item 9 misprints the cross-reference as 14.9.10, which is DELETE),
     /// SET format 6 (attribute, §2023:14.9.39), and the EC-SCREEN exception-names in the six contexts A.4.2 item 10
@@ -4420,7 +4438,20 @@ public static class DiagnosticCatalog
         + "See the conformance statement, section 5.",
         "ISO §2023:4.2.7 / Annex A.4.1 / Annex A.4.2 items 1, 9, 10, 24 / §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39",
         Annex: DeclinedAnnex.A4,
-        No1985Rule: No1985Screen);
+        No1985Rule: No1985Screen,
+        Title2002: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2002:14.8.1), DISPLAY format 2 (§2002:14.8.10), "
+            + "SET format 6 ATTRIBUTE (§2002:14.8.35), or an EC-SCREEN exception-name — is screen handling, a "
+            + ScreenRequiredIn2002 + ". A screen ACCEPT or DISPLAY silently re-read as its device format would transfer the "
+            + "wrong data, and a catalogued EC-SCREEN name with no raise site reads as implemented to every consumer that can see "
+            + "it, so each is refused by name. See the conformance statement, section 5.",
+        Title2014: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2014:14.9.1), DISPLAY format 2 (§2014:14.9.10), "
+            + "SET format 6 ATTRIBUTE (§2014:14.9.35), or an EC-SCREEN exception-name in a RAISING phrase, a USE "
+            + "statement, a RAISE statement or a >>TURN directive — is part of the OPTIONAL "
+            + "screen handling module (§2014:3.2.6; Annex A.4.1 items 1, 9, 10, 23), for which WiseOwl COBOL claims no "
+            + "support. Annex A.4 admits an optional element's syntax only when support is claimed; a screen ACCEPT or "
+            + "DISPLAY silently re-read as its device format would transfer the wrong data, and a catalogued "
+            + "EC-SCREEN name with no raise site reads as implemented to every consumer that can see it. "
+            + "See the conformance statement, section 5.");
 
     // ── THE THREE BAND CODES THAT HAD NO DESCRIPTOR AT ALL ────────────────────────────
     //    COBOL0869 / 0881 / 1529 were emitted from 38 BARE STRING LITERALS across five binders and from
@@ -9716,7 +9747,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL9508 — an INVOKE through a typed object reference, SELF, SUPER or a class-name whose arguments conform to
     /// the method's formal parameters (§2023:14.9.23.3 SR5c, so the source is legal) but whose BY REFERENCE argument does not
     /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
-    /// formal, or the reverse, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s clause identity does not. The method is
+    /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
     /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), every method of that name has the formal parameters the
     /// compiler sees, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>

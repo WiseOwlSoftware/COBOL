@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:13.18.54.3 SR4d)"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2730: RD 'R': SUM addend 'CELL' names 'CELL': its maximum number of repetitions at level 1 counted from the innermost (3) differs from the subject's (4):"}

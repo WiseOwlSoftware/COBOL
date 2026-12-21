@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:11.7.3 SR7)"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2790: METHOD-ID SET PROPERTY BAL: a set property method shall have a single USING parameter specified in the procedure division header and no RETURNING"}

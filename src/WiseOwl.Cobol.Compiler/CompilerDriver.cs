@@ -317,7 +317,7 @@ public static class CompilerDriver
 
         // Phase 1 — front-end: preprocess + parse.
         var suppression = WarningSuppression.Of(options.Suppress ?? []);
-        var diagnostics = new DiagnosticBag { Suppression = suppression };
+        var diagnostics = new DiagnosticBag { Suppression = suppression, Edition = options.Edition };
         var frontend = NewFrontend(options, inputs, recordsListing: listing is not null);
         var parsed = frontend.Parse(options.SourcePath, diagnostics);
         var tree = parsed.Tree;

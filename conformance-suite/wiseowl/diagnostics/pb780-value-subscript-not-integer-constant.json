@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "§2023:13.18.63.3 SR19"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "the subscript 'KX' is not an integer constant-name — subscript-1 and subscript-2 shall be integer numeric literals"}

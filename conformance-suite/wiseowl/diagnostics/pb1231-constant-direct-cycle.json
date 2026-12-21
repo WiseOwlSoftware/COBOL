@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "§2023:13.10.3 SR5"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1547: constant entry 'J': circular dependence (J → J) — its value depends, directly or indirectly, on the value of 'J' itself"}

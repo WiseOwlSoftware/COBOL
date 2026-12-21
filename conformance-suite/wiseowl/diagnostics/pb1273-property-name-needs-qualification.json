@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:13.18.42.3 SR3)"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2563: class 'PB1273NQC': property subject 'N': the name 'N' is not unique in the object data, so a reference to it requires qualification; the PROPERTY"}

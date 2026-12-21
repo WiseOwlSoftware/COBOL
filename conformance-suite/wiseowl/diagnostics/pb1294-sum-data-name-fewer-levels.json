@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:13.18.54.3 SR4 c))"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2730: RD 'R': SUM addend 'CELL' names 'CELL': it is in a different report group description and is a repeating item, so it shall be subject to at least"}

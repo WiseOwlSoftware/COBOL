@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "(ISO §2023:11.7.3 SR5)"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2790: class 'PB1503D': METHOD-ID GET PROPERTY BAL names a data-name of the object working-storage section that carries the PROPERTY clause; if"}

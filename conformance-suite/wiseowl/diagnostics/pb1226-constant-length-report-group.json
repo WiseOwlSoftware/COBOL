@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "§2023:13.10.3 SR11"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1547: constant entry 'KG': LENGTH OF 'DL' — 'DL' is a report group description entry of report 'RP' with subordinate entries; data-name-1 and data-name-2,"}

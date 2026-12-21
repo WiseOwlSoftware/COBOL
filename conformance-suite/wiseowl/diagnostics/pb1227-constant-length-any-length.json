@@ -1,1 +1,1 @@
-{"refuse-at": ["2014", "2023"], "expect": "§2023:13.10.3 SR10"}
+{"refuse-at": ["2014", "2023"], "expect": "COBOL1547: constant entry 'K': the LENGTH OF operand shall not be described with the ANY LENGTH clause"}
