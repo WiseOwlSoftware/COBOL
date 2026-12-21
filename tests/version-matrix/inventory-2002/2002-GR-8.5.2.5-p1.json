@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.5-p1",
+ "rule-digest": "e8a4a014ac1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_5-p1-2",
+ "notes": "§2002:8.5.2.5 p1: a USAGE POINTER item is category data-pointer. P0 = 5 is refused (COBOL0869, 8.8.4.1.1.2 SR5 admits pointer operands only against pointer or NULL), where a numeric or alphanumeric item would be accepted; P0 = NULL is the conforming control."
+}

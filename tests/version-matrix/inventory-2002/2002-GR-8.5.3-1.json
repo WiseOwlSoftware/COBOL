@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-1",
+ "rule-digest": "40d110d9e58b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameAnalyzedProfile",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-1-2",
+ "notes": "§2002:8.5.3 GR1: equivalence compares the currency string, not its picture symbol. The refused program differs only in EUR vs USD under one symbol (COBOL1688 at the CALL); the control declares EUR with symbols U and W and runs, printing [EUR042]. SameAnalyzedProfile compares the string, which agrees."
+}

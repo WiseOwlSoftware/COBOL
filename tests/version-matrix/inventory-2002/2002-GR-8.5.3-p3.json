@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-p3",
+ "rule-digest": "e8a09b017ada",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p3-2",
+ "notes": "§2002:8.5.3 p3: a group subordinate to a strong group is strong. MOVE W TO SUB OF A is refused (COBOL1533) where SUB is subordinate to a TYPEDEF STRONG, and accepted with a weak TYPEDEF, printing AB. IsStrongGroup tests the item or an ancestor, which agrees."
+}
