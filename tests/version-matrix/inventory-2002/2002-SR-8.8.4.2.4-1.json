@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.2.4-1",
+ "rule-digest": "5a20e307a489",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390-abbreviated-relation-without-subject",
+ "notes": "Own verdict from the read lineage-reads-2002/x-21.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.8.4.12.1-1, witnessed at 2002 by the cases test-ref names. The read: Word for word in all three editions; the 1985 twin is KEPT to SR-8.8.4.12.1-1, whose test matches at --std 2002. 2002 changed the abbreviated format's NOT and operator interpretation (8.8.4.2.4.3 GR2, extended relational operators), but that is the subject of other rules; the omission of the subject is the same. Cited: §2002:8.8.4.2.4 SR1."
+}

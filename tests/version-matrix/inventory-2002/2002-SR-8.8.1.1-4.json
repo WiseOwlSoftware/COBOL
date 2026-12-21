@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.1.1-4",
+ "rule-digest": "4231d9ec8970",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnarySign; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine",
+ "notes": "Own verdict from the read lineage-reads-2002/x-17.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.1.2-4, witnessed at 2002 by the cases test-ref names. The read: The same table in all three editions (cell for cell: identifier/literal, binary operator, unary operator, '(' and ')'); the 1985 twin is KEPT to GR-8.8.1.2-4. The 2023 row's tests behave the same at --std 2002. Cited: §2002:8.8.1.1 SR4."
+}

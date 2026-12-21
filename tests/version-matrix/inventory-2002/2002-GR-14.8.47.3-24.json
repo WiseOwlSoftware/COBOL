@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-24",
+ "rule-digest": "3c3e804d4eff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85",
+ "notes": "Own verdict from the read lineage-reads-2002/w-10.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.9.51.4-28, witnessed at 2002 by the cases test-ref names. The read: The first sentence is the 1985 rule, word for word (GR9 as replaced by Amendment 2). The added sentences restate the general rule for statements in a conditional phrase, plus \"The END-OF-PAGE phrase, if specified, is ignored\", which follows from the condition not occurring. \"Imperative-statement-1\" in the second sentence is a misprint for imperative-statement-2: the sentence is about the statement entered in the first sentence. The 2002 phrase order and the FILE form are shown at 2002. Cited: §2002:14.8.47.3 GR24."
+}

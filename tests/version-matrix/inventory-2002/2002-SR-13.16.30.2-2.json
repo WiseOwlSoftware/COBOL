@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-13.16.30.2-2",
+ "rule-digest": "c93749e00004",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-13.18.32.3-2"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-05.json",
+  "digests": {
+   "SR-13.18.32.3-2": "c93749e00004"
+  }
+ }
+}

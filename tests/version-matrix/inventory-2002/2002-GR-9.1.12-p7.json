@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-p7",
+ "rule-digest": "3ba57aaa7b35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
+ "notes": "Own verdict from the read lineage-reads-2002/x-26.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-104, witnessed at 2002 by the cases test-ref names. The read: The choice sentence is word for word in all three editions; DOC-A.1-104 is the 2023 row for it and its test matches at --std 2002. The enumeration differs (1985 per organization, 2023 adds 9.1.13.10), which does not change the choice rule. Cited: §2002:9.1.12 p7."
+}
