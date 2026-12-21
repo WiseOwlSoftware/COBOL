@@ -1200,7 +1200,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         // Stage three's test (§2002:14.8.46.3 GR6c), over the default value where GR1's circumstance holds and stage three reads it.
         BoundCondition? contentValid = content.On(place);
-        if (contentReadsDefault && held is not null && contentValid is not null && DefaultApplies(place, item, format, none: false) is { } established)
+        if (contentReadsDefault && held is not null && contentValid is not null && DefaultApplies(place, item, format, none: false, operand) is { } established)
             contentValid = new BoundLogical(LogicalOperator.Or,
                 [new BoundLogical(LogicalOperator.And, [established, content.On(held)!]), new BoundLogical(LogicalOperator.And, [new BoundNot(established), contentValid])]);
 
@@ -1216,7 +1216,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        element = new ValidateElement(place, format, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid, relation);
+        element = new ValidateElement(place, format, DefaultApplies(place, item, format, none, operand), fromActual, fromDefault, contentValid, relation);
         return true;
     }
 
@@ -1367,7 +1367,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         bool fromClause = declared?.Default is { } d && !IsNone(d);
         var format = item.IsElementary ? FormatTest(read, item) : null;
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
-        if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
+        if (DefaultApplies(read, item, format, none: false, operand) is not { } established) return ReferenceRead.Content;
         BoundCondition? inOperand = null;
         if (operandItem.SubscriptArity > 0)
         {
@@ -1659,25 +1659,24 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>§2002:13.16.16.3 GR1's circumstance, the test stage two reads per occurrence (the operand's content does not change between the two
-    /// stages, GR9): a) an elementary item that is invalid on format, or of usage display or national and all spaces; b) an alphanumeric or
+    /// stages, GR9): a) an elementary item that is invalid on format, or "of usage display or national and contains all spaces" whatever its
+    /// category (an all-spaces <c>PIC ZZZ</c> is valid on format, §2002:13.16.38.4 GR15b, and still takes its default); b) an alphanumeric or
     /// strongly-typed group whose subordinate elementary items are all of usage display, all spaces and none invalid on format; c) a national group
-    /// whose subordinate elementary items all contain spaces. A space is valid on format for an alphanumeric or alphabetic item and invalid for a
-    /// numeric or boolean one, so b) holds exactly for a group of alphanumeric and alphabetic display items that contains all spaces. With DEFAULT
-    /// NONE (<paramref name="none"/>) the circumstance is GR4's own: "if the data item contains all spaces or the data item is elementary and is
-    /// found to be invalid on format, any DESTINATION clause specified for the data item is ignored", so a group that contains all spaces whatever its
-    /// subordinates. Null when the circumstance cannot arise.</summary>
-    private static BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none)
+    /// whose subordinate elementary items all contain spaces. With DEFAULT NONE (<paramref name="none"/>) the circumstance is GR4's own: "if the
+    /// data item contains all spaces or the data item is elementary and is found to be invalid on format, any DESTINATION clause specified for the
+    /// data item is ignored", so a group that contains all spaces whatever its subordinates. Null when the circumstance cannot arise.</summary>
+    private BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none, Operand operand)
     {
         BoundCondition AllSpaces() => new BoundRelational(new BoundFieldOperand(place), RelationalOperator.Equal, new BoundFigurative('S'));
         if (item.IsGroup)
         {
             if (item.GroupUsage is GroupUsage.Bit) return null;
             if (none || item.GroupUsage is GroupUsage.National) return AllSpaces();   // GR4; c)
-            return Elementaries(item).All(e => e.Pic is { Usage: Usage.Display, Category: PicCategory.Alphanumeric }) ? AllSpaces() : null;   // b)
+            if (!SpacesValidOnFormat(place, item, operand, out var editedValid)) return null;   // b)
+            return editedValid.Count == 0 ? AllSpaces() : new BoundLogical(LogicalOperator.And, [AllSpaces(), .. editedValid]);
         }
         BoundCondition? invalid = format is null ? null : new BoundNot(format);
-        BoundCondition? spaces = item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National, Usage: Usage.Display or Usage.National }
-            ? AllSpaces() : null;   // a), for the categories a space is valid in; a numeric or boolean all-spaces item is invalid on format
+        BoundCondition? spaces = item.Pic is { Usage: Usage.Display or Usage.National } ? AllSpaces() : null;   // a)
         return (invalid, spaces) switch
         {
             (null, null) => null,
@@ -1685,6 +1684,34 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             (null, { } sp) => sp,
             ({ } i, { } sp) => new BoundLogical(LogicalOperator.Or, [i, sp]),
         };
+    }
+
+    /// <summary>GR1 b)'s condition on the subordinates of the group at <paramref name="group"/> once the group holds all spaces: every subordinate
+    /// elementary item is of usage display, and none is invalid on format with the spaces it then holds. A space is valid on format for an
+    /// alphanumeric or alphabetic item and invalid for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
+    /// valid exactly when its PICTURE admits it, which its own format test decides at run time, asked of its first occurrence (every occurrence
+    /// holds the same spaces), each such test in <paramref name="edited"/>. False when b) cannot hold.</summary>
+    private bool SpacesValidOnFormat(Place group, DataItem item, Operand operand, out List<BoundCondition> edited)
+    {
+        edited = [];
+        foreach (var e in Elementaries(item))
+        {
+            if (e.Pic is not { Usage: Usage.Display } pic) return false;
+            if (!ItemCategory.IsEditedCategory(pic))
+            {
+                if (pic.Category is PicCategory.Alphanumeric) continue;
+                return false;
+            }
+            if (PlaceCursor.OccurrencePositions(group) is not { } positions
+                || ctx.Refs.Places.PlaceForItem(e, [.. positions, .. Enumerable.Repeat<Position>(new PositionConstant(1), e.SubscriptArity - positions.Count)]) is not { } at)
+            {
+                Unbuilt(operand.Written, $"whether the group '{item.DisplayName}' takes its default depends on the edited item '{e.DisplayName}', which this "
+                    + "stage cannot address");
+                return false;
+            }
+            edited.Add(FormatTest(at, e)!);
+        }
+        return true;
     }
 
     private static IEnumerable<DataItem> Elementaries(DataItem group) =>
