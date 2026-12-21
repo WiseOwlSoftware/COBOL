@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.72",
+ "rule-digest": "0e3c3e260f1c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalF; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NvfScan",
+ "test-ref": "conformance:cases/15.77@2002-TEST-NUMVAL-F-FUNCTION/pb7654_testnumvalf_lone_point_2002; conformance:cases/15.77@2002-TEST-NUMVAL-F-FUNCTION/pb7481_testnumvalf_exponent_space_2002",
+ "notes": "§2002:15.5 Table 22 row 72 (TEST-NUMVAL-F: 0 if argument-1 conforms to the NUMVAL-F requirements, otherwise identifies the character in error), with §2002:15.77.3 RV1 and §2002:15.56.2 AR1. NvfScan reads the 2002 figure alone (the emitter passes exponentDigits 3 and embeddedSpacesIgnored false at 2002): a space after a decimal point no digit precedes is the character in error, as the figure's '. digit' alternative puts the digit straight after the point. With the argument in a PIC X(12) item ' . 5' is 3, ' +.' and '+ .' are 4, the literal ' +.' is LENGTH+1 (4), '. E+1' is 2, and ' .5 ' and '+ .5E+1' conform (kb/Work PB7654). The cited cases pass."
+}

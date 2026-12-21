@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.9-6",
+ "rule-digest": "e43eed0d4921",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-6",
+ "notes": "§2002:8.5.2.9 GR6 'A numeric function.' Case passes at 2002: MOVE FUNCTION NUMVAL(\"12.5\") to a numeric-edited item gives [12.5] and COMPUTE N = FUNCTION MAX(1.5 2.5) * 2 gives 5. Code types the result Numeric."
+}

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 using Fault = WiseOwl.Cobol.Compiler.Binding.Model.StrongTypeModel.DataPointerStoreFault;
 using Restriction = WiseOwl.Cobol.Compiler.Binding.Model.StrongTypeModel.TypeRestriction;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
@@ -32,10 +33,10 @@ public sealed class DataPointerStoreDriftTests
     public void TheVerdict_IsSr19s_AndAgreesWithTheArgumentRule(string receiver, string sender, Fault expected)
     {
         Restriction r = Of(receiver), s = Of(sender);
-        var fault = StrongTypeModel.DataPointerStore(r, s);
+        var fault = StrongTypeModel.DataPointerStore(r, s, EditionInfo.Latest);
         Assert.Equal(expected, fault);
         // §2023:14.8.2.3.2's wording of the same relation: either restricted, and not both restricted to the same type.
-        bool argumentRule = (r.IsRestricted || s.IsRestricted) && !StrongTypeModel.SameRestriction(r, s);
+        bool argumentRule = (r.IsRestricted || s.IsRestricted) && !StrongTypeModel.SameRestriction(r, s, EditionInfo.Latest);
         Assert.Equal(argumentRule, fault is not Fault.None);
     }
 

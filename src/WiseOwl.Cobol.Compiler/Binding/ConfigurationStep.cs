@@ -116,7 +116,7 @@ internal static class ConfigurationStep
         into.DollarSpecified = from.DollarSpecified;
         // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (§2023:12.3.6.4 GR9–GR11) and CHARACTER CLASSIFICATION (GR1 — every
         // OBJECT-COMPUTER clause applies to the contained units)
-        into.Collating = from.Collating;
+        into.CollatingSequence = from.CollatingSequence;
         into.Classification = from.Classification;
         into.NationalCollating = from.NationalCollating;
         // REPOSITORY (§2023:12.3.8). The containee's OWN specifier wins on a name clash — TryAdd, the sibling posture, and the one

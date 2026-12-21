@@ -149,7 +149,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         // ⛔ WHICH COMPARISON THE PAIR IS, asked of the ONE classifier the screens above also ask:
         // two same-type strongly-typed groups compare ELEMENT BY ELEMENT (ISO §2023:8.8.4.2.12), which is lowered here
         // to the relations between their elementary items — never the whole-group image a Flat pair compares.
-        if (RelationPair.Classify(left, right) is RelationPairShape.StrongElementOrder
+        if (RelationPair.Classify(left, right, ctx.Edition.Edition) is RelationPairShape.StrongElementOrder
             && left is BoundFieldOperand { Place: var lp } && right is BoundFieldOperand { Place: var rp })
         {
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;

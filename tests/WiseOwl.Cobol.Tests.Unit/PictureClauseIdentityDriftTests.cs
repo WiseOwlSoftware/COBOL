@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -112,8 +113,8 @@ public sealed class PictureClauseIdentityDriftTests
         foreach (var formal in items)
             foreach (var arg in items)
             {
-                var df = ActivationDescriptions.Of(formal, classes: null)!;
-                var da = ActivationDescriptions.Of(arg, classes: null)!;
+                var df = ActivationDescriptions.Of(formal, classes: null, EditionInfo.Latest)!;
+                var da = ActivationDescriptions.Of(arg, classes: null, EditionInfo.Latest)!;
                 pairs++;
                 bool same = Difference(formal, arg) is null;
                 bool matches = ActivationMatch.Matches(da, null, df, null!)
@@ -163,5 +164,5 @@ public sealed class PictureClauseIdentityDriftTests
 
     /// <summary>The ONE pair-mode question, <see cref="OoConformance.SignatureDifference"/>.</summary>
     private static string? Difference(DataItem first, DataItem second) =>
-        OoConformance.SignatureDifference(first, second, "item", "corresponding item");
+        OoConformance.SignatureDifference(first, second, "item", "corresponding item", EditionInfo.Latest);
 }

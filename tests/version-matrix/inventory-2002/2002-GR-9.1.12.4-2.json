@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.4-2",
+ "rule-digest": "49a096fddbb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.Write",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-2-2",
+ "notes": "§2002:9.1.12.4 GR2 limbs b) and c) (the existing case witnesses limb a, the relative duplicate). Passes at --std 2002. Code: IndexedConnector.Write and Rewrite check the prime and the non-duplicate alternate keys and answer 22."
+}

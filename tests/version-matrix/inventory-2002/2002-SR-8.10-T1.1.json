@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.1",
+ "rule-digest": "f8a6c377c9dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticClause; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_1",
+ "notes": "§2002:8.10 Table 1 row 1 'ARITHMETIC | OPTIONS paragraph' (cite.py OK). The placed case is the redraft of the WEAK one: ARITHMETIC IS STANDARD in OPTIONS (keyword accepted) and ARITHMETIC as a PIC 9 data-name used in COMPUTE/MOVE elsewhere (user-defined), run --std 2002 EXPECT: MATCH (5). A compiler reserving it everywhere refuses the data-name; one not recognizing it in OPTIONS refuses the paragraph. arithmeticClause admits ARITHMETIC only in the OPTIONS paragraph."
+}

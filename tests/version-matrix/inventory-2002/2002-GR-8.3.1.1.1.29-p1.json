@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.29-p1",
+ "rule-digest": "431e9bbb75ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameClasses.cs#NameClasses.TypeName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeNames.TypeDeclarationNamed",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_29-p1",
+ "notes": "§2002:8.3.1.1.1.29 p1 checked. 01 AMT-T TYPEDEF PIC 9(3) and 01 NAME-T TYPEDEF (a group) are type declarations; WS-N TYPE AMT-T takes PIC 9(3) (MOVE 1234 truncates to 234) and WS-A TYPE NAME-T takes the 5-character group with FIRST-PART and SECOND-PART subordinates (ABCDE / ABC / DE). Run at --std 2002, EXPECT MATCH; a compiler that did not resolve the type-name to its declaration would refuse or give other output. The code resolves a type-name to the declaring data item."
+}

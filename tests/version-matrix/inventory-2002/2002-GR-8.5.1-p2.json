@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1-p2",
+ "rule-digest": "96c43fc0daeb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.DecodeHex",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_1-p2",
+ "notes": "§2002:8.5.1 p2 checked (last sentence). Case (MOVE BX\"41\" and BX\"FF\" to PIC 1(8), compared with B\"01000001\" and B\"11111111\") passes at 2002; a broken hexadecimal decode would print BAD. The first two sentences bite only when a different coded character set is in effect at run time than at compile time; the implementation has one (§2002:8.1.1), so the conversion arm is vacuous."
+}

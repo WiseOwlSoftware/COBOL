@@ -174,15 +174,19 @@ public static class DiagnosticCatalog
     private const string No1985SumRounded =
         "The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
 
-    /// <summary>The reason a Screen rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
-    /// <summary>COBOL-2002's posture on screen handling, which that edition does not make optional: §2002:3.1 requires every
-    /// normative element of its clauses 6 through 16, and its only optional module is Annex A's communications facility
-    /// (screen handling first becomes optional in COBOL-2014, §2014:3.2.6 and Annex A.4.1).</summary>
-    private const string ScreenRequiredIn2002 =
-        "standard element of ISO/IEC 1989:2002, which a conforming implementation shall provide (§2002:3.1); WiseOwl COBOL "
-        + "does not provide it, which at COBOL-2002 is a nonconformance of this implementation (from COBOL-2014 on, screen "
-        + "handling is an optional element)";
+    /// <summary>COBOL-2002's posture on screen handling (kb/Work PB7652). §2002:B.3 item 1 lists the CURSOR and CRT STATUS clauses,
+    /// the screen section and the screen formats of ACCEPT and DISPLAY as processor-dependent language elements, and §2002:3.1.5
+    /// lets an implementation decline one: "Language elements that pertain to specific processor-dependent elements for which
+    /// support is not claimed need not be implemented", the absence being documented (the conformance statement, section 5).
+    /// SET format 6 and the EC-SCREEN exception-names pertain to those elements and are declined with them. COBOL-2014 and
+    /// COBOL-2023 make screen handling an optional module instead (§2014:3.2.6, Annex A.4.1; §2023:4.2.7, Annex A.4.2).</summary>
+    private const string ScreenProcessorDependentIn2002 =
+        "processor-dependent language element of ISO/IEC 1989:2002 (§2002:B.3 item 1: the CURSOR and CRT STATUS clauses, the "
+        + "screen section and the screen formats of the ACCEPT and DISPLAY statements \"are dependent on the functionality of the "
+        + "processor\"), for which WiseOwl COBOL does not claim support; §2002:3.1.5 permits that: \"Language elements that "
+        + "pertain to specific processor-dependent elements for which support is not claimed need not be implemented\"";
 
+    /// <summary>The reason a Screen rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
     private const string No1985Screen =
         "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
     /// <summary>The reason a SetContent rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
@@ -4413,7 +4417,7 @@ public static class DiagnosticCatalog
             + "(COBOL-2002).",
         Title2002: "A SCREEN SECTION construct (the section header §2002:13.8, a screen description entry §2002:13.15, one of its "
             + "clauses §2002:13.16.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2002:12.2.6) is screen handling, a "
-            + ScreenRequiredIn2002 + ", so it is refused by name rather than silently accepted and dropped. "
+            + ScreenProcessorDependentIn2002 + ", so it is refused by name rather than silently accepted and dropped. "
             + "WiseOwl COBOL's conformance statement records the facility as not claimed (section 5).",
         Title2014: "A SCREEN SECTION construct (the section header §2014:13.9, a screen description entry §2014:13.17, one of its "
             + "clauses §2014:13.18.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2014:12.3.6) is part of the OPTIONAL "
@@ -4441,7 +4445,7 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Screen,
         Title2002: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2002:14.8.1), DISPLAY format 2 (§2002:14.8.10), "
             + "SET format 6 ATTRIBUTE (§2002:14.8.35), or an EC-SCREEN exception-name — is screen handling, a "
-            + ScreenRequiredIn2002 + ". A screen ACCEPT or DISPLAY silently re-read as its device format would transfer the "
+            + ScreenProcessorDependentIn2002 + ". A screen ACCEPT or DISPLAY silently re-read as its device format would transfer the "
             + "wrong data, and a catalogued EC-SCREEN name with no raise site reads as implemented to every consumer that can see "
             + "it, so each is refused by name. See the conformance statement, section 5.",
         Title2014: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2014:14.9.1), DISPLAY format 2 (§2014:14.9.10), "
@@ -9064,7 +9068,8 @@ public static class DiagnosticCatalog
     // the user's own directive, so the refusal names it (CobolWordsMap.RemovedBy) and cites where it is written.
     public static readonly DiagnosticDescriptor IntrinsicRemovedByCobolWords = new(
         "COBOL5776", "intrinsic-removed-by-cobol-words", DiagnosticSeverity.Error,
-        "A FUNCTION names an intrinsic function that a >>COBOL-WORDS directive of the compilation group withdrew. "
+        "A FUNCTION reference, or a REPOSITORY FUNCTION … INTRINSIC specifier, names an intrinsic function that a >>COBOL-WORDS "
+        + "directive of the compilation group withdrew. "
         + "ISO §2023:7.3.10.4 GR3: when UNDEFINE is specified, the COBOL word that is the content of literal-3 \"shall no "
         + "longer be reserved or restricted in any way\" and any syntax requiring the use of that word \"shall not be "
         + "available for use in this compilation group\"; GR4 withdraws the word of SUBSTITUTE literal-4 from the group "
@@ -9998,16 +10003,18 @@ public static class DiagnosticCatalog
     /// <summary>COBOL1501 — intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
         "COBOL1501", "intrinsic-function-unknown", DiagnosticSeverity.Error,
-        "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989. §2023:15.6 summarizes the intrinsic "
-        + "functions; a user-defined function is named by a REPOSITORY entry instead.",
+        "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC "
+        + "specifier lists one (an intrinsic-function-name is a word of the 8.11 list, §2023:8.3.2.6). §2023:15.6 summarizes the "
+        + "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.",
         "ISO §2023:15.6",
         Rule1985: "§1989:A.2.4");
 
     /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(
         "COBOL1502", "intrinsic-function-not-yet-introduced", DiagnosticSeverity.Error,
-        "An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E). The "
-        + "edition is raised with --std, and a function the later edition added is not a word of the earlier one.",
+        "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the "
+        + "edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition "
+        + "added is not a word of the earlier one.",
         "ISO §15; Annex E");
 
     /// <summary>COBOL1503 — intrinsic function removed.</summary>

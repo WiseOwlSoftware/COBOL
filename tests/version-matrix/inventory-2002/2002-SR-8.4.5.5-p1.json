@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.5-p1",
+ "rule-digest": "4307011cabc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresFunctionPrototype",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_5-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_5-p1-legal",
+ "notes": "§2002:8.4.5.5 p1 checked. Refusal case (FUNCTION DOUBLEIT in MAINP, no REPOSITORY entry) is refused at 2002, COBOL1501 citing §2002:12.2.7.3 GR12; the legal case (FUNCTION DOUBLER declared in REPOSITORY) passes at 2002 and prints 42. They differ in the REPOSITORY entry, so the declaration scope decides. BindFunctionResult dispatches a user function only through FunctionPrototypeWritten (REPOSITORY entry or the containing function's own name)."
+}

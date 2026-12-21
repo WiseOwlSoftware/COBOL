@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.3-p4",
+ "rule-digest": "245f4a5de410",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.Build",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p4; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p4-legal",
+ "notes": "§2002:8.4.5.3 p4: interface definitions in a compilation group have unique interface-names. Refusal case refused at --std 2002 with COBOL0820 (two INTERFACE-ID IFA); legal control with IFACE-A and IFACE-B ran and matched. Code-location corrected after the refuter found the named member did not implement the rule."
+}

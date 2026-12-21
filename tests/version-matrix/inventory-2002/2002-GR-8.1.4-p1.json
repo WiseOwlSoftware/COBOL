@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.4-p1",
+ "rule-digest": "3869ab376ed9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.ResolveProgramCollating",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_4-p1-2",
+ "notes": "§2002:8.1.4 p1: the program collating sequence for national orders national comparisons. The case sets PROGRAM COLLATING SEQUENCE FOR NATIONAL to an alphabet that puts B before A: N\"A\" > N\"B\" is true for PIC N items while the alphanumeric pair stays in the native order."
+}

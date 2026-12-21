@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2-p2",
+ "rule-digest": "58f0e36715bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.IsApostropheDelimited; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_2-p2; conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/g2002_boolean_literal_forms; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_forms",
+ "notes": "§2002:8.3.1.2 p2: apostrophes or quotation marks delimit alphanumeric, boolean and national literals, both in one source unit. Three cases pass at --std 2002: 2002-SR-8_3_1_2-p2 (\"ABC\" and 'DEF' in one program, alphanumeric); g2002_boolean_literal_forms (B\"1010\", B'1', BX\"A5\", BX'0F'); g2002_national_literal_forms (N'XY''' and N\"AB\" in one program). A compiler refusing apostrophe delimiters for any class would fail to compile each. Code: the lexer's STR_BODY takes either quote; CobolLiteral.IsApostropheDelimited and Decode unwrap either delimiter. The audit's WRONG (PROGRAM-ID QUOTES) concerned the earlier draft; the placed case uses QMIX. My own draft with all three classes plus X'..' in one unit also passed."
+}

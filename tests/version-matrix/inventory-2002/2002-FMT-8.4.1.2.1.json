@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-8.4.1.2.1",
+ "rule-digest": "ee158539281e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptBinder",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-FMT-8_4_1_2_1; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-cd-table-element",
+ "notes": "§2002:8.4.1.2.1 formats 1 and 2 and the subscript (ALL, arithmetic-expression, index-name with +/- integer). 2002-FMT-8_4_1_2_1 passes at 2002 (ELT (N + 1), ELT (IX + 2), ELT (IX - 1) print C, D, A). g2-subscript-all-function-and-sort passes (ALL). 2002-SR-8_4_1_2_2-7 passes (a subscripted condition-name, format 2). g2-subscript-cd-table-element passes (the CD reach the refuter found). All accept 2002."
+}

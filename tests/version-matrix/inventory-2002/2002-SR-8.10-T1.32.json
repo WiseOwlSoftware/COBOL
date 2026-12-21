@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.32",
+ "rule-digest": "40301455fd99",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_32",
+ "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 32 'LOWLIGHT | screen description entry and SET attribute statement' (checked). Case declares 01 LOWLIGHT, displays ABC. A compiler reserving the word everywhere would refuse the declaration; the case passes at --std 2002 with its .out, so the word is a user-defined word outside its context. The keyword-in-context half is carried by the construct's own rules. Screen section and SET attribute are declined by the compiler as an optional module, so the keyword half is not observable."
+}

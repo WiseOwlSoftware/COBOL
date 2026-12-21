@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.54",
+ "rule-digest": "1ef16a47b355",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_54",
+ "notes": "§2002:8.10 (\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word\"). Case runs at --std 2002 and matches: 01 UNSIGNED is a data-name (ABC) and BINARY-CHAR UNSIGNED VALUE 200 is a keyword (D-E prints 200; a signed 8-bit field could not hold 200), both halves exercised."
+}

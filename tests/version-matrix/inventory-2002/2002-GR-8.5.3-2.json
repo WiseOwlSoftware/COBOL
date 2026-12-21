@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-2",
+ "rule-digest": "358e43b7f023",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameAnalyzedProfile",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-2-2",
+ "notes": "§2002:8.5.3 GR2: DECIMAL-POINT IS COMMA is part of equivalence. The prototype without it and the caller with it give COBOL1688 at the CALL; both with it run and print 1.23 twice. SameAnalyzedProfile compares DecimalPointIsComma, which agrees."
+}

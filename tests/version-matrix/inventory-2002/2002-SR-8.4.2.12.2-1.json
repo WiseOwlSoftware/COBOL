@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.12.2-1",
+ "rule-digest": "f8bc53d72aa8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.ScreenAddressName",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/pb5615-program-address-alphabetic-name-2002; conformance:cases/8.4.3.13-Program-address-identifier/pb549-program-address-operand-shape; conformance:cases/8.4.3.13-Program-address-identifier/pb850-set-program-address-alphanumeric-edited",
+ "notes": "§2002:8.4.2.12.2 SR1: identifier-1 shall be alphanumeric or national. pb549-program-address-operand-shape (numeric NN) and pb850-set-program-address-alphanumeric-edited (alphanumeric-edited AE) are refused at 2002 with COBOL2157 citing §2002:8.4.2.12.2 SR1 (sidecars refuse-at 2002). pb5615-program-address-alphabetic-name-2002 passes at 2002 (a PIC A item is admitted wherever an alphanumeric operand is, per the 2002 text it quotes; no such program, so the output is NULL). ScreenAddressName asks ItemCategory.IsAlphanumericOrNational with the edition, which carries the edition-dependent alphabetic arm."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L2.1",
+ "rule-digest": "66f694724b83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L2_1",
+ "notes": "§2002:8.3.1.1.1 GRL2.1: the program-names of outermost programs are externalized. The case CALLs a separate outermost program GRL21SUB from GRL21MAIN by name and matches its .out at --std 2002 (OUTER/SUB/DONE); it would fail if an outermost program-name were not externalized. ProgramTable.CallProgram resolves the CALL through ExternalizedNames.Same. Adjudicated no-observable-obligation, overturned by the refuter on this witness."
+}

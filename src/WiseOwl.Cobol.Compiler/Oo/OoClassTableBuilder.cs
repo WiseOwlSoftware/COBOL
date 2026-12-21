@@ -332,8 +332,9 @@ internal static class OoClassTableBuilder
         }
 
         // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in ONE
-        // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (§2023:9.3.6: an instance
-        // method and a factory method may share a name). A factory METHOD-ID named NEW is an ordinary method:
+        // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (the factory and instance
+        // definitions each describe their own interface, §2002:11.6.2 SR9, so an instance method and a factory method may share a
+        // name: kb/Work PB7659). A factory METHOD-ID named NEW is an ordinary method:
         // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
         // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
         // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542

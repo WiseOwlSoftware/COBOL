@@ -97,6 +97,55 @@ public sealed partial class DataBinder
     /// is specified with.</summary>
     private const string IntrinsicKind = "FUNCTION … INTRINSIC";
 
+    // ── The §2023:12.3.8.2 function-specifier, intrinsic format ───────────────────────────────────
+    /// <summary>Bind ONE <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c> or <c>FUNCTION ALL INTRINSIC</c> entry of the
+    /// REPOSITORY paragraph (§2002:12.2.7.1 Format 2; §2014:12.3.7.1; §2023:12.3.8.2). Each intrinsic-function-name-1 is one
+    /// of the names §2023:12.3.8.3 SR1 compares, and each must BE an intrinsic-function-name: "a COBOL word that identifies a
+    /// specific intrinsic function. The list of intrinsic function names is given in 8.11" (§2002:8.3.1.1.5; §2014:8.3.1.1.5;
+    /// §2023:8.3.2.6) — the list of the edition in force, as the &gt;&gt;COBOL-WORDS directive left it, which is the one
+    /// membership <see cref="UserWordDeclarations.TryIntrinsicOfThisCompilation"/>. A word outside it is refused here, at the
+    /// specifier, by <see cref="ScreenIntrinsicFunctionName"/>. ALL names no word: GR14 makes it "as if each of the
+    /// intrinsic-function-names defined in 8.11 … were specified", the same edition's list, so it is screened by construction.
+    /// The members are recorded (<see cref="UserWordDeclarations.AddRepositoryIntrinsics"/>) whatever the screen said: the
+    /// membership asks the same question of every word it is handed, so a refused name is never a member.</summary>
+    private void BindIntrinsicSpecifier(Core.RepositoryEntryContext re)
+    {
+        foreach (var inf in re.functionName())
+            using (Edition.At(re))
+            {
+                RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
+                    inf.GetText());
+                ScreenIntrinsicFunctionName(inf);
+            }
+        Words.AddRepositoryIntrinsics(re);
+    }
+
+    /// <summary>Refuse an intrinsic-function-name-1 of the REPOSITORY paragraph that names no intrinsic function of this
+    /// compilation, by its cause, in the words the function-identifier uses for the same cause
+    /// (<see cref="IntrinsicAvailability"/>): COBOL5776 for a function a &gt;&gt;COBOL-WORDS directive withdrew, COBOL1502 /
+    /// COBOL1503 for a function outside the edition's window (TRIM at COBOL-2002), and COBOL1501 for a word that names no
+    /// intrinsic function of any edition.</summary>
+    private void ScreenIntrinsicFunctionName(Core.FunctionNameContext inf)
+    {
+        var word = FunctionWord.OfToken(inf.Start, CobolWords);
+        if (Words.TryIntrinsicOfThisCompilation(word, out _)) return;
+        string written = inf.GetText();
+        string upper = written.ToUpperInvariant();
+        string specifier = $"REPOSITORY FUNCTION {written} INTRINSIC";
+        if (word.RemovedByDirective && IntrinsicCatalog.TryGet(word.Written, out _) && CobolWords.RemovedBy(word.Written) is { } removedBy)
+            Edition.Error(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
+                $"{specifier}: {upper} is not an intrinsic-function-name in this compilation group: "
+                + IntrinsicAvailability.RemovalClause(removedBy, Edition));
+        else if (word.Canonical is { } canonical && IntrinsicCatalog.TryGet(canonical, out var sig))
+            IntrinsicAvailability.ReportOutsideWindow(sig, Edition, $"{specifier} names FUNCTION {sig.Name}, which");
+        else
+            Edition.Error(DiagnosticCatalog.IntrinsicFunctionUnknown,
+                $"{specifier}: {upper} is not an intrinsic-function-name — "
+                + Edition.Edition.CiteFrom2002("§2002:8.3.1.1.5", "§2023:8.3.2.6", y2014: "§2014:8.3.1.1.5")
+                + " defines one as \"a COBOL word that identifies a specific intrinsic function\", and the list of "
+                + Edition.Edition.CiteFrom2002("§2002:8.11", "§2023:8.11", y2014: "§2014:8.11") + " has no " + upper);
+    }
+
     /// <summary>The canonical text of an EXPANDS phrase — <c>EXPANDS target USING actual …</c>, each word
     /// upper-cased (§2023:8.3.2: a user-defined word is case-insensitive), so two spellings of one phrase compare equal.</summary>
     private static string? ExpandsText(Core.ExpandsPhraseContext? ep) => ep is null ? null

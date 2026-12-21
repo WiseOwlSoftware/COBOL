@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-3",
+ "rule-digest": "87d65ce16bdf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector.AccessedRecordRefusal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.RewriteRecord",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-3-2",
+ "notes": "§2002:9.1.12.6 GR3, the DELETE limb (the existing case witnesses the REWRITE limb on a sequential file). Passes at --std 2002. Code: KeyedConnector.AccessedRecordRefusal answers 43 for a keyed file in sequential access with no successful READ before."
+}

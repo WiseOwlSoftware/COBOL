@@ -354,7 +354,7 @@ internal sealed class BinderDriver
             : new Dictionary<OoInterfaceSymbol, RepositoryRecord>();
         // The answers the backend reads of the binder's rule families (the activation descriptions, the RAISING resolution, an
         // external file's entry identity), written over the finished bind, so no backend asks the class table.
-        BackendAnswers.Write(units, classes, table, entryUnits);
+        BackendAnswers.Write(units, classes, table, entryUnits, edition.Edition);
         return new BoundCompilation(units, groupClasses, table.Interfaces, interfaceData, ooAdapters,
             new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), turn, ecActive,
             anyFiles, edition.DialectLevel, edition.SignEncoding, expansions,

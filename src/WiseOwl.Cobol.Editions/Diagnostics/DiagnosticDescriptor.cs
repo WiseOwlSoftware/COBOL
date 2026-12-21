@@ -75,7 +75,7 @@ public enum DeclinedAnnex
 /// a later edition's (kb/Work PB4950). <see langword="null"/> when <see cref="Title"/> serves every edition.
 /// <c>EditionInfo.Cite</c> chooses between them, the one choice of a citation by edition.</param>
 /// <param name="Title2002">For a diagnostic whose <see cref="Title"/> IS its message, the message at <c>--std 2002</c> where that
-/// edition's ground differs from 2023's in more than its numbers (a facility 2023 makes optional that 2002 requires: P2.3a(d), the
+/// edition's ground differs from 2023's in more than its numbers (a facility 2023 makes optional that 2002 requires or lists as processor-dependent: P2.3a(d), the
 /// edition's own rule in its own words). <see langword="null"/> when <see cref="Title"/> serves COBOL-2002, its 2023 citations
 /// read there through <c>EditionInfo.CitingInForce</c>.</param>
 /// <param name="Title2014">The same, at <c>--std 2014</c>.</param>

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.5-2",
+ "rule-digest": "03a9a675cee8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.AssociationFailure",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-2-2",
+ "notes": "§2002:9.1.12.5 GR2 with §2002:12.3.4.3 GR3 and GR4. Implementor-specific witness (portable: unverified): this implementation treats a blank USING content as inconsistent. Passes at --std 2002 with BLANK=31, NAMED=00. Code: FileConnector.AssociationFailure answers 31 for an all-space USING name."
+}

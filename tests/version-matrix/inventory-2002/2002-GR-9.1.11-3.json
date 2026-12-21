@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.11-3",
+ "rule-digest": "766def595830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.AtEnd",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-3",
+ "notes": "§2002:9.1.11 GR3 'No next or previous logical record exists' is the third indicator condition; §2002:14.8.29.3 GR18 sets it when no record satisfies the READ rules and gives status 10 (§2002:9.1.12.3 GR1 a). Case passes at 2002: the second READ at end of file takes the AT END arm (EOF2) with status 10. Code: ReadRecord reaches AtEnd at end of file."
+}

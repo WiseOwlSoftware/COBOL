@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p2",
+ "rule-digest": "c712abbeb4eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.Register",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p2; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p1",
+ "notes": "§2002:8.6.3 p2 initial state of a file connector is not open; initial state of a data item depends on VALUE and section. Case p2: CLOSE of a never-opened F1 returns status 42 (an open-at-start connector would give 00). Case p1: VALUE 0 items in WS and LOCAL-STORAGE start at 0 (both 1 after first ADD). Both pass at 2002. Code: program initialization / CancelNode and FileRegistry.Register start connectors closed."
+}

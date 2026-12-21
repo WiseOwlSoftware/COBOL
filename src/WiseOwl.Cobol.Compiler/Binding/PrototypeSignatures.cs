@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -50,6 +51,17 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class PrototypeSignatures
 {
+    /// <summary>⛔ THE READING OF A TYPE DECLARATION IN A SIGNATURE: with its STRONG phrase and EXTERNAL clause, at every edition. A
+    /// signature compares DESCRIPTIONS ("the same description", §2023:13.7.3 SR2), not types, and its identity
+    /// (<see cref="Identity(bool, CalleeSignature)"/>) is the one canonical, group-independent text every compilation spells a
+    /// pointer's content restriction with (DESIGN-external-repository §6.4), whatever edition compiled it. So the type keys and
+    /// type relations a signature reads (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>, through the
+    /// descriptions and the elementary layouts) are asked under the 2023 equivalence (§2023:8.5.3.1), whose conjunct keeps a
+    /// strong and a weak declaration, or an external and a local one, two descriptions; the 2002 and 2014 equivalence, which lacks
+    /// it (§2002:8.5.3 p6, §2014:8.5.3), is the "same type" of the conformance rules, which the binder asks under the
+    /// compilation's own edition.</summary>
+    private static readonly EditionInfo DescriptionReading = EditionInfo.Latest;
+
     /// <summary>True when the two prototypes have the same signature (see the type remarks for the derivation). A formal
     /// that is itself a restricted program- or function-pointer is compared by the prototype its TO phrase names
     /// (<see cref="NamedRestriction(DataItem)"/>), never by that prototype's own signature, so the
@@ -169,9 +181,9 @@ internal static class PrototypeSignatures
     /// carry the same address there.</item>
     /// </list></summary>
     private static bool SameDescription(DataItem a, DataItem b) =>
-        OoConformance.SignatureDifference(a, b, "prototype's item", "definition's item") is null
+        OoConformance.SignatureDifference(a, b, "prototype's item", "definition's item", DescriptionReading) is null
         && string.Equals(PointerTypeOf(a), PointerTypeOf(b), StringComparison.Ordinal)
-        && (!DescribedBySubordinates(a) || !DescribedBySubordinates(b) || StrongTypeModel.SameElementaryLayout(a, b));
+        && (!DescribedBySubordinates(a) || !DescribedBySubordinates(b) || StrongTypeModel.SameElementaryLayout(a, b, DescriptionReading));
 
     /// <summary>⛔ THE SIGNATURE'S OWN HALF OF A TYPED RESTRICTED POINTER FORMAL: the
     /// §2023:8.5.3.1 type identity of the type declaration its TYPE clause references (<c>ActivationDescription.PointerType</c>),
@@ -184,7 +196,7 @@ internal static class PrototypeSignatures
     /// in the pair-mode relation (<see cref="OoConformance.SignatureDifference"/>), whose §2023:9.3.8.2.3 rules 3 / 6 list only
     /// the clauses; untyped opposite typed differs too, since a caller checked against an untyped formal may pass any
     /// type-name.</summary>
-    private static string? PointerTypeOf(DataItem item) => ActivationDescriptions.Of(item, classes: null)?.PointerType;
+    private static string? PointerTypeOf(DataItem item) => ActivationDescriptions.Of(item, classes: null, DescriptionReading)?.PointerType;
 
     /// <summary>A group whose description is its subordinate entries' — the "is this a group operation?" test
     /// (<see cref="DataItem.IsAsIfElementary"/>'s remarks): a group that is not a bit / national group.</summary>
@@ -294,7 +306,7 @@ internal static class PrototypeSignatures
     /// <see cref="StrongTypeModel.TypeIdentityKey"/> keys them.</summary>
     public static string DescriptionKey(DataItem item)
     {
-        if (ActivationDescriptions.Of(item, classes: null) is not { } d) return "UNDESCRIBED " + item.CobolName;
+        if (ActivationDescriptions.Of(item, classes: null, DescriptionReading) is not { } d) return "UNDESCRIBED " + item.CobolName;
         string own = d.Shape switch
         {
             ActivationShape.ObjectReference => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
@@ -315,6 +327,6 @@ internal static class PrototypeSignatures
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
                  + (d.LocaleExternal is { } locale ? (d.LocaleFromLiteral ? " LOCALE L:" + locale : " LOCALE W:" + CobolNames.Fold(locale)) : ""),
         };
-        return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item) : own;
+        return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item, DescriptionReading) : own;
     }
 }

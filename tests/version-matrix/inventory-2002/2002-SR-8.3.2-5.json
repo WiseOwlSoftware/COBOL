@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-5",
+ "rule-digest": "11a57475607e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule.Violations; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen",
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-5; conformance:cases/8.3.5-Separators/w73a-literal-delimiter-not-separated",
+ "notes": "§2002:8.3.2 SR5. Output case (accept 2002) run at --std 2002, MATCH: apostrophe and quotation-mark delimiters, X'..' and X\"..\", a closing delimiter followed by semicolon and by comma. Refusal case (refuse-at 2002, COBOL2633) run: DISPLAY \"AB\"N, MOVE\"AB\" and IF \"AB\"=A are each refused COBOL2633 citing §2002:8.3.2 SR5, for opening and closing delimiters."
+}

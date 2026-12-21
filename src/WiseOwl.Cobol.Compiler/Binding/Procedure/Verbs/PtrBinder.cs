@@ -175,7 +175,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         // group's type, or, for a restricted pointer, the pointer item's OWN type (the TYPEDEF it was declared with),
         // never the type its value addresses.
         var needed = StrongTypeModel.AddressOfRestriction(based);
-        if (needed.IsRestricted && !StrongTypeModel.SameRestriction(needed, senderRestriction))
+        if (needed.IsRestricted && !StrongTypeModel.SameRestriction(needed, senderRestriction, ctx.Edition.Edition))
         {
             host.PointerStore.RejectRestriction($"'{senderText}'",
                 $"the receiver of SET ADDRESS OF is restricted to type '{needed}', so the sender shall "
@@ -183,7 +183,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             return false;
         }
         if (senderRestriction.IsRestricted
-            && !StrongTypeModel.SameRestriction(StrongTypeModel.TypedItemType(based), senderRestriction))
+            && !StrongTypeModel.SameRestriction(StrongTypeModel.TypedItemType(based), senderRestriction, ctx.Edition.Edition))
         {
             host.PointerStore.RejectRestriction($"'{senderText}'",
                 $"the sender{(addressSender ? $" (ADDRESS OF a strongly-typed group — {ctx.Edition.Edition.CiteByChain("§2023:8.4.3.11.4 GR2", y2002: "§2002:8.4.2.11.3 GR2", y2014: "§2014:8.4.2.11.3 GR2")})" : "")} is a "
@@ -228,7 +228,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                     + $"), so the formal parameter shall be of category data-pointer ({ByReferenceRule(edition)} / {SendingRule(edition)})";
             var argR = StrongTypeModel.AddressOfRestriction(da.Item);
             var formalR = StrongTypeModel.PointerRestriction(formal);
-            return StrongTypeModel.DataPointerStore(formalR, argR) is not StrongTypeModel.DataPointerStoreFault.None
+            return StrongTypeModel.DataPointerStore(formalR, argR, ctx.Edition.Edition) is not StrongTypeModel.DataPointerStoreFault.None
                 ? $"one is a RESTRICTED data-pointer and the other is not restricted to the same type (argument: "
                   + $"{argR}; formal: {formalR}) — if either is a restricted pointer, both shall be restricted and "
                   + $"of the same type ({ByReferenceRule(edition)}; "
@@ -348,7 +348,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // type accessors: StrongGroupType for SR5, TypedItemType (the plain TYPE anchor) for SR4.
             var strongType = StrongTypeModel.StrongGroupType(based);
             var basedType = StrongTypeModel.TypedItemType(based);
-            if (strongType.IsRestricted && !StrongTypeModel.SameRestriction(strongType, returningRestriction))
+            if (strongType.IsRestricted && !StrongTypeModel.SameRestriction(strongType, returningRestriction, ctx.Edition.Edition))
             {
                 host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"'{WrittenSource.Of(basedRef)}' is a strongly-typed group item of type '{strongType}', so the "
@@ -356,7 +356,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);
             }
             if (returningRestriction.IsRestricted
-                && !StrongTypeModel.SameRestriction(returningRestriction, basedType))
+                && !StrongTypeModel.SameRestriction(returningRestriction, basedType, ctx.Edition.Edition))
             {
                 host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"the RETURNING data item is a data-pointer restricted to type '{returningRestriction}', so "

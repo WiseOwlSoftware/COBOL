@@ -5,6 +5,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -29,7 +30,7 @@ public static class ActivationDescriptions
     /// PICTURE-less elementary item. An object reference carries its class facts from <paramref name="classes"/>, the
     /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>), which §2023:9.3.6 match rule 6 and the
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
-    public static ActivationDescription? Of(DataItem item, OoClassTable? classes)
+    public static ActivationDescription? Of(DataItem item, OoClassTable? classes, EditionInfo edition)
     {
         if (StrongTypeModel.IsStrongGroup(item))
             // §2023:8.5.2.1: "Both the class and the category of a strongly-typed group item are the type-name specified in
@@ -40,7 +41,7 @@ public static class ActivationDescriptions
                 {
                     Shape = ActivationShape.StrongGroup,
                     Category = "type:" + CobolNames.Fold(StrongTypeModel.TypedItemType(item).Name ?? ""),
-                    StrongType = StrongTypeModel.TypeIdentityKey(item),
+                    StrongType = StrongTypeModel.TypeIdentityKey(item, edition),
                     Positions = item.IsImageCapable ? item.ImageWidth : 0,
                 }
                 : null;
@@ -84,6 +85,7 @@ public static class ActivationDescriptions
                     Shape = ActivationShape.VariableLengthGroup,
                     Category = ActivationCategory.Alphanumeric,
                     Atoms = VariableLengthCompatibility.GroupAtoms(item),
+                    StrongType = WeakTypeIdentity(item, edition),
                 };
             return item.IsImageCapable
                 ? new ActivationDescription
@@ -92,6 +94,7 @@ public static class ActivationDescriptions
                     Category = ActivationCategory.Alphanumeric,
                     Positions = item.ImageWidth,
                     Atoms = VariableLengthCompatibility.GroupAtoms(item),
+                    StrongType = WeakTypeIdentity(item, edition),
                 }
                 : null;
         }
@@ -119,7 +122,7 @@ public static class ActivationDescriptions
                 ObjectInterfaces = Folded(facts?.Interfaces),
             };
         }
-        var (clauses, phrases) = ElementaryClauses(item);
+        var (clauses, phrases) = ElementaryClauses(item, edition);
         return new ActivationDescription
         {
             Shape = ActivationShape.Elementary,
@@ -131,7 +134,7 @@ public static class ActivationDescriptions
             Clauses = clauses,
             ClausePhrases = phrases,
             ContentRestriction = ContentRestrictionOf(item, p, clauses),
-            PointerType = PointerTypeOf(item, p, clauses),
+            PointerType = PointerTypeOf(item, p, clauses, edition),
             AnyLength = item.IsAnyLength,
             AnyLengthClauses = AnyLengthClausesOf(item),
             Positions = p.Length,
@@ -143,6 +146,16 @@ public static class ActivationDescriptions
         };
     }
 
+    /// <summary>The type identity of a WEAKLY-typed group — one described with a TYPE clause, or subordinate to one, whose type
+    /// declaration is not strong (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>), null for an untyped
+    /// group. The sentences that need only ONE side strongly typed ("If either the formal parameter or the corresponding argument is
+    /// a strongly-typed group item, both shall be of the same type", §2002:14.7.1.1; the returning items', §2002:14.7.2.1; a MOVE
+    /// into a strongly-typed group, §2002:14.8.24.2 SR2) ask it of the other side: below COBOL-2023 a weak declaration and a STRONG
+    /// one of one type-name and layout are equivalent (§2002:8.5.3, §2014:8.5.3), so the weak item is of the strong one's type.
+    /// From COBOL-2023 the key carries the STRONG phrase (§2023:8.5.3.1), so it never equals a strongly-typed group's.</summary>
+    private static string? WeakTypeIdentity(DataItem item, EditionInfo edition) =>
+        item.Renames is null && StrongTypeModel.TypeAnchor(item) is not null ? StrongTypeModel.TypeIdentityKey(item, edition) : null;
+
     /// <summary>The description of <paramref name="item"/> as the conformance between two interfaces compares it (ISO
     /// §2023:9.3.8.2.3, §2002:9.3.7.1.2): "An alphanumeric group item that is not strongly typed is, for the purpose of
     /// conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length" — so a
@@ -152,9 +165,9 @@ public static class ActivationDescriptions
     /// descriptions. Only the §2023:9.3.8.2.3 askers read it (<c>OoConformance.MethodConformanceMismatches</c>: an override,
     /// IMPLEMENTS, interface to interface): the §2023:9.3.6 match keeps the group distinct from every elementary item (3 e)),
     /// and the "same description" askers (§2023:13.7.3 SR2, §2023:8.4.3.9.3 SR7) state no such equivalence.</summary>
-    public static ActivationDescription? OfInterfaceConformance(DataItem item)
+    public static ActivationDescription? OfInterfaceConformance(DataItem item, EditionInfo edition)
     {
-        var described = Of(item, classes: null);
+        var described = Of(item, classes: null, edition);
         if (described is not { Shape: ActivationShape.AlphanumericGroup }) return described;
         int length = described.Positions;
         var asIf = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false);
@@ -223,8 +236,8 @@ public static class ActivationDescriptions
     /// the item whose description it has (<see cref="Of"/> of <see cref="Place.DescribedItem"/>: a level-66 alias has the
     /// renamed item's, §2023:13.18.45.4 GR1). Null for a place that describes no item and is not
     /// reference-modified.</summary>
-    public static ActivationDescription? OfPlace(Place p, OoClassTable? classes) =>
-        p is RefModPlace r ? OfReferenceModification(r) : p.DescribedItem is { } item ? Of(item, classes) : null;
+    public static ActivationDescription? OfPlace(Place p, OoClassTable? classes, EditionInfo edition) =>
+        p is RefModPlace r ? OfReferenceModification(r) : p.DescribedItem is { } item ? Of(item, classes, edition) : null;
 
     /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time:
     /// what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
@@ -233,14 +246,15 @@ public static class ActivationDescriptions
     /// <paramref name="programRestriction"/> is a program-address-identifier's prototype's two restrictions), and a BY
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
     /// (<see cref="OfValue"/>). Null for an omitted argument (§2023:14.9.4.4 GR11), which has nothing to describe.</summary>
-    internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? programRestriction, OoClassTable? classes)
+    internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? programRestriction,
+        OoClassTable? classes, EditionInfo edition)
     {
         if (a.Omitted) return null;
         // §2023:14.9.4.2 Format 2's boolean-expression-1: a boolean value (§2023:8.8.2), with the character image of its bits.
         if (a.ContentBool is not null) return Value(ActivationShape.Literal, ActivationCategory.Boolean, Table16Category.Boolean);
-        if (a.DataAddress is { } data) return OfAddress(new BoundAddressOperand(data, null), null);
-        if (a.ProgramAddress is { } program) return OfAddress(new BoundAddressOperand(null, program), programRestriction);
-        if (a.Place is { } p) return OfPlace(p, classes);
+        if (a.DataAddress is { } data) return OfAddress(new BoundAddressOperand(data, null), null, edition);
+        if (a.ProgramAddress is { } program) return OfAddress(new BoundAddressOperand(null, program), programRestriction, edition);
+        if (a.Place is { } p) return OfPlace(p, classes, edition);
         return a.Value is { } v ? OfValue(v) : null;
     }
 
@@ -293,8 +307,8 @@ public static class ActivationDescriptions
 
     /// <summary>The description of a method's formal parameter: its item's, with the OPTIONAL phrase (§2023:9.3.6 match
     /// rules 1 and 3 b)) and the BY VALUE phrase (rule 3 a)). Null when the item has no crossing form.</summary>
-    public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes) =>
-        Of(formal.Item, classes) is { } d ? With(d, formal.Optional, formal.ByValue) : null;
+    public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes, EditionInfo edition) =>
+        Of(formal.Item, classes, edition) is { } d ? With(d, formal.Optional, formal.ByValue) : null;
 
     /// <summary>The description of an ADDRESS-IDENTIFIER argument: §2023:8.4.3.11.4 GR1 — "a unique data
     /// item of class pointer and category data-pointer", restricted to its operand's type when that is a
@@ -306,12 +320,13 @@ public static class ActivationDescriptions
     /// prototype table — null when it names none. The unique item has no TYPE clause, so it carries no
     /// <see cref="ActivationDescription.PointerType"/>: passed BY REFERENCE (an INVOKE argument, §2023:14.9.23.3 SR9) it is
     /// of the type its USAGE clause states (docs/CONFORMANCE.md D-RP1).</summary>
-    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? programRestriction)
+    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? programRestriction,
+        EditionInfo edition)
     {
         if (address.Data is { } data)
         {
             var type = StrongTypeModel.AddressOfRestriction(data.Item);
-            return Pointer(ActivationCategory.DataPointer, Restriction(type), Restriction(type),
+            return Pointer(ActivationCategory.DataPointer, Restriction(type, edition), Restriction(type, edition),
                 PointerPhrase(Usage.Pointer, TypePhrase(type)));
         }
         // The restrictions are IDENTITIES (the prototype's folded name, its signature class's); the
@@ -345,11 +360,11 @@ public static class ActivationDescriptions
     /// declaration its TYPE clause references (<see cref="StrongTypeModel.TypedItemType"/>), which §2023:14.8.2.3.2's "of the
     /// same type" compares (<see cref="ActivationDescription.PointerType"/>). Null for an untyped item, an
     /// unrestricted pointer and an item of another class.</summary>
-    private static string? PointerTypeOf(DataItem item, PicInfo p, string clauses) =>
+    private static string? PointerTypeOf(DataItem item, PicInfo p, string clauses, EditionInfo edition) =>
         p.Category is PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
         && clauses != ActivationDescription.Unrestricted
         && StrongTypeModel.TypedItemType(item) is { IsRestricted: true } type
-            ? type.Key
+            ? type.Key(edition)
             : null;
 
     /// <summary>A class pointer's USAGE clause as its entry spells it, with its TO phrase (<paramref name="to"/>, null
@@ -371,8 +386,8 @@ public static class ActivationDescriptions
     /// record's type. A program- or function-pointer's USAGE clause names its prototype
     /// (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), and what it may contain is the prototype's signature
     /// class (<see cref="PrototypeSignatures.SignatureRestriction"/>).</summary>
-    private static string Restriction(StrongTypeModel.TypeRestriction type) =>
-        type.IsRestricted ? "TO " + type.Key : ActivationDescription.Unrestricted;
+    private static string Restriction(StrongTypeModel.TypeRestriction type, EditionInfo edition) =>
+        type.IsRestricted ? "TO " + type.Key(edition) : ActivationDescription.Unrestricted;
 
     private static ActivationDescription With(ActivationDescription d, bool optional, bool byValue) =>
         d with { Optional = optional, ByValue = byValue };
@@ -387,13 +402,13 @@ public static class ActivationDescriptions
     /// <c>PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair</c>. A
     /// class pointer's USAGE clause carries its TO phrase, by what it names: a data-pointer's type identity, a program- or
     /// function-pointer's prototype.</summary>
-    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item)
+    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item, EditionInfo edition)
     {
         var p = item.Pic!;
         if (p.Category is PicCategory.Pointer)
         {
             var type = StrongTypeModel.PointerRestriction(item);
-            return (Restriction(type), [PointerPhrase(p.Usage, TypePhrase(type))]);
+            return (Restriction(type, edition), [PointerPhrase(p.Usage, TypePhrase(type))]);
         }
         if (p.Category is PicCategory.ProgramPointer or PicCategory.FunctionPointer)
             return (PrototypeSignatures.NamedRestriction(item) ?? ActivationDescription.Unrestricted,

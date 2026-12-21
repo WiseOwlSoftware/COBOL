@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.30",
+ "rule-digest": "9e702f8b5742",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_30; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 30 'LC_NUMERIC | SET statement' (checked). Case 30 declares 01 LC_NUMERIC (user-defined half); pb64t1_set_locale_categories (accept 2002) runs SET LOCALE LC_NUMERIC LC_TIME TO ES (keyword half); both pass. Draft with both in one program also passes."
+}

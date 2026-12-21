@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L4.1",
+ "rule-digest": "d13279f447f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.NormalizeMethodName",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L4_1-2",
+ "notes": "§2002:8.3.1.1.1 GRL4.1: the method-name literal of an INVOKE on a universal object reference is treated as a COBOL word. The case INVOKEs \"greet\" on a universal reference to an object whose METHOD-ID is Greet and gets HELLO. NormalizeMethodName folds the literal."
+}

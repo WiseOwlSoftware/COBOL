@@ -52,7 +52,14 @@ public sealed class ConfigurationSlice
     /// or a LOCALE sequence — or null when none is specified / the named alphabet is the native order. Drives
     /// relation, condition-name and SORT/MERGE-key comparisons (GR11/GR13), MAX/MIN, ORD/CHAR, and the HIGH-/LOW-VALUE
     /// characters (§2023:8.3.3.6.4 GR6/GR7). The emitter renders it ONCE as the program's <c>__COLLATE</c> carrier.</summary>
-    public AlphabetDef? Collating { get; internal set; }
+    public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
+
+    /// <summary>The alphabet the ALPHANUMERIC PROGRAM COLLATING SEQUENCE clause names, identity sequences included, or null
+    /// when none is specified. <see cref="Collating"/> is its comparison carrier; this is what the sequence's own extent
+    /// is read from where an identity sequence covers fewer characters than the native set (STANDARD-1 / STANDARD-2, the
+    /// ASCII code-name: <see cref="AlphabetDef.BoundedIdentityPositions"/>) — CHAR's domain (§2002:15.13.2 AR2) and
+    /// the HIGH-VALUE character (§2002:12.2.6.3 GR8).</summary>
+    public AlphabetDef? CollatingSequence { get; internal set; }
 
     /// <summary>The resolved NATIONAL PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9 — alphabet-name-2 / the FOR
     /// NATIONAL form), or null when none is specified / the named alphabet is an identity sequence (NATIVE, UCS-4 —
@@ -167,5 +174,5 @@ public sealed class ConfigurationSlice
     /// names, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
-        new(Options, Classification, Collating, NationalCollating, DecimalPointIsComma, programSpecifierNames);
+        new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames);
 }

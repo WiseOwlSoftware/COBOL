@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.2-1",
+ "rule-digest": "4716f22e2798",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.TryParse; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.IsFloatingPointForm",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-1",
+ "notes": "§2002:8.3.1.2.2.2 item 1: a floating-point literal is two fixed-point literals joined by 'E' with no spaces. 2002-SR-8_3_1_2_2_2-1 passes at 2002: COMPUTE E1 = 1.5E2 gives 150 and E2 = 25.0E-1 gives 2.5. Code: the lexer's FLOAT_BODY is DEC_BODY 'E' [-+]? INT_BODY; TryScan splits at E and reads each part as signed digits."
+}

@@ -797,9 +797,10 @@ public enum DialectBehavior
     /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
     /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION
     /// (VCR row 7.141). §2014:15.64.2 AR5 also makes a space inside `n` ignored ("Embedded spaces in argument-1 are ignored
-    /// except between the first numeric digit and the last digit that precedes a letter 'E'"), so "1E+1 234" conforms from 2014;
-    /// §2002:15.56.2 has no such rule, its figure admits spaces only around `n`, and at 2002 the space ends `n` and the '2' after
-    /// it is in error (6). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// except between the first numeric digit and the last digit that precedes a letter 'E'"), so "1E+1 234" conforms from 2014,
+    /// and so does " . 5", whose space after a lone decimal point comes before the first digit; §2002:15.56.2 has no such rule,
+    /// its figure admits spaces only around the significand and `n`, and at 2002 the space ends `n` and the '2' after it is in
+    /// error (6), and the space after the lone point is itself in error (3: the `. digit` alternative wants the digit at once). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
     /// <summary>§2014:15.39.3 RV1 — "When argument-1 is a floating-point numeric-edited item, the data description entry with which
@@ -845,6 +846,15 @@ public enum DialectBehavior
     /// B"1", zero-filled: 10000000 in a PIC 1(8) receiver, and the same inside a reference-modified one (VCR row 7.146). The
     /// consumer is <c>ArithmeticEmitter.EmitComputeBoolean</c>.</summary>
     BooleanComputeReplicatesPositionlessValue = 90,
+    /// <summary>§2014:15.62.2 AR2 — NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
+    /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3
+    /// AR1 have no such rule: the figure alone admits spaces, and its `. digit` alternative puts the digit straight after the
+    /// point. Every other space before the first digit the figure admits in every edition, so the one this decides is a space
+    /// after a lone decimal point: at <c>--std 2002</c> TEST-NUMVAL (" . 5") is 3 and NUMVAL of it raises EC-ARGUMENT-FUNCTION; from
+    /// 2014 it conforms and NUMVAL returns 0.5 (VCR row 7.147). NUMVAL-C has no embedded-space rule in any edition (§2023:15.68.3
+    /// AR4e), and NUMVAL-F's AR5 is <see cref="NumvalFExponentRules"/>'s. The consumer is <c>IntrinsicRenderer</c>'s NUMVAL and
+    /// TEST-NUMVAL arms.</summary>
+    NumvalSpacesBeforeFirstDigitIgnored = 91,
 }
 
 /// <summary>
@@ -1259,7 +1269,8 @@ public static class DialectBehaviors
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
             + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg; a space "
-            + "inside the exponent's digits is ignored only from COBOL-2014, and ends the exponent at COBOL-2002"),
+            + "inside the exponent's digits, or after a lone decimal point before the first digit, is ignored only from COBOL-2014, "
+            + "and is a character in error at COBOL-2002"),
         new(DialectBehavior.AlgebraicArgumentInArithmeticRange, "algebraic-argument-in-arithmetic-range", 2014,
             "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
             "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "
@@ -1283,6 +1294,10 @@ public static class DialectBehaviors
             "a boolean COMPUTE whose expression is a sole positionless value, figurative ZERO or B-NOT of it, fills every position "
             + "of the receiver only from COBOL-2014, which stores the value; COBOL-2002 moves it by the MOVE rules, so the one-position "
             + "value is zero-filled"),
+        new(DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored, "numval-spaces-before-first-digit-ignored", 2014,
+            "7.147", "§2014:15.62.2 AR2", "§2002:15.54.2 AR1",
+            "an embedded space before the first digit of a NUMVAL argument (after a lone decimal point, the one place the figure "
+            + "does not admit a space) is ignored only from COBOL-2014; at COBOL-2002 and COBOL-85 it is a character in error"),
     ];
 
     static DialectBehaviors()

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.2.2-11",
+ "rule-digest": "5fb06bdb7086",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder.UdfActivate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance.CheckArgument",
+ "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-11; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-11-legal",
+ "notes": "§2002:8.4.2.2.2 SR11 (checked) applies §2002:14.7.1.2.1 rule 2 (formal and argument have the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE and SIGN clauses) to a user-function reference. 2002-SR-8_4_2_2_2-11 passes PIC X(4) to a PIC 9(4) BY REFERENCE formal and is refused COBOL2470 at --std 2002 (sidecar refuse-at [2002]), the message citing §2002:14.7.1.2.1 rule 2 via SR11; the -legal twin (PIC 9(4) to PIC 9(4)) passes with 2469. The refusal is the witness the audit's WEAK verdict lacked: a compiler that skipped the 14.7 check would accept the mismatch and run."
+}

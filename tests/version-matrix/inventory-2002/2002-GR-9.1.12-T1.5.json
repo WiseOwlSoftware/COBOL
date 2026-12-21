@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-T1.5",
+ "rule-digest": "238abe802297",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.IoConditionName",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_5",
+ "notes": "§2002:9.1.12 p5 and Table 1 map first digit '5' to EC-I-O-RECORD-OPERATION; §2002:9.1.12.7 GR1 gives 51 for a record locked by another file connector. The case (redrafted for 2002: sharing phrase before the file-name) READs a record F1 holds locked through F2 with EC-I-O checking on, and the USE for F2 shows EXCEPTION-STATUS = EC-I-O-RECORD-OPERATION; ran at --std 2002, MATCH. A wrong mapping would change that line. Code maps '5' in IoEcOfStatus over the connector's program status."
+}

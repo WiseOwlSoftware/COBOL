@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.2-p2",
+ "rule-digest": "76dbff80a663",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsLetter",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-p2-2",
+ "notes": "§2002:8.1.2 p2: letters beyond the basic ones may form user-defined words. The case declares STRASSE-(sharp s) and CAFE-(e-acute) items and refers to the second in lowercase; both resolve (the fold applies to the extended letter). Code: IsLetter admits word characters from 0x80 up."
+}

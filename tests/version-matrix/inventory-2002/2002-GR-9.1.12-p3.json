@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-p3",
+ "rule-digest": "a2b72c699b72",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IsFatalIoStatus; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p3",
+ "notes": "§2002:9.1.12 p3: 4x is fatal, the USE runs, then the implementor chooses; if continuing, NOT AT END is ignored. The case READs an unopened file (47): START, USE 47, and no NOT AT END line; ran at --std 2002, MATCH. My draft 2002-GR-9.1.12-p3.cob (AFTER shown after the READ, NOT AT END not shown) also matches, so with checking off the compiler continues to the end of the statement; terminating is the implementor's documented option (Annex B item 79). The cited case shows NOT AT END ignored but not the transfer to the end of the statement."
+}

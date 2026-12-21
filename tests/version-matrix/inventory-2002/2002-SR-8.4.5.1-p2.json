@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.1-p2",
+ "rule-digest": "e4e7697aefe1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_1-p2; conformance:cases/8.4.5@2002-Scope-of-names/2002-GR-8_4_5_1-1",
+ "notes": "§2002:8.4.5.1 p2: a GLOBAL name is referenceable in its declaring element and in all directly or indirectly contained elements. 2002-SR-8_4_5_1-p2 (passes) has OUTER's GLOBAL G-ITEM read in OUTER, directly contained INNER and indirectly contained DEEP (HELLO, INNER HELLO, DEEP HELLO); 2002-GR-8_4_5_1-1 adds an intermediate-level GLOBAL. A compiler not honouring GLOBAL across levels fails with COBOL1639."
+}

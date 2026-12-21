@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.6-1",
+ "rule-digest": "c2427dcfdab9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-1-2",
+ "notes": "§2002:8.5.2.6 GR1: an item described USAGE INDEX is of class and category index. COMPUTE N = EXPL-IDX + 1 is refused (COBOL0844, 8.8.1 admits only numeric operands); a numeric item would be accepted. SET EXPL-IDX TO IX is the control."
+}

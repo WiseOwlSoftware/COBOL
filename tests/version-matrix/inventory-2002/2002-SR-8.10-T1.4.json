@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.4",
+ "rule-digest": "767a58ac669a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_4-2",
+ "notes": "§2002:8.10 (the context-sensitive words table row for AUTOMATIC: the LOCK MODE clause) with §2002:8.3.1.1 SR3. The case declares AUTOMATIC as a data-name and uses the keyword in LOCK MODE IS AUTOMATIC on a SELECT: a compiler that reserved the word everywhere refuses the declaration, one that stopped admitting the keyword refuses the clause, and either would change the output. Passes at --std 2002 with the output shown. Code: cobolWord admits the token as a user word and the context-sensitive table row (introduced 2002) lets the clause grammar take it as the keyword."
+}

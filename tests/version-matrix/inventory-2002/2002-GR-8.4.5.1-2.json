@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1-2",
+ "rule-digest": "80c205587275",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-GR-8_4_5_1-2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_1-p1",
+ "notes": "§2002:8.4.5.1 GR2: a single identified item is the referenced item. 2002-GR-8_4_5_1-2 (passes) has INNER1 reference GLOBAL X, the only X in its set. 2002-SR-8_4_5_1-p1 (passes) is the discriminating one: the set holds just OUTER's GLOBAL WS-X (A's local is excluded), and that item, not the nearer MIDDLE local, is the referenced one (GLOBL). The code resolves a one-item set to that item."
+}

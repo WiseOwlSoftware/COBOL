@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.4-p1",
+ "rule-digest": "d8a12b20f366",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.InvokedMethodOf",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p1-2",
+ "notes": "§2002:8.4.5.4 p1. The cited case shows only the permitted uses (INVOKE and the :: inline invocation) and would pass if a method-name were callable elsewhere; this case adds CALL naming the method."
+}

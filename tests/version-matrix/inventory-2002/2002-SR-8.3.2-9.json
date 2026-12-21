@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-9",
+ "rule-digest": "367f2757c342",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule",
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-9",
+ "notes": "§2002:8.3.2 SR9: a space after the opening delimiter of a literal is part of the literal. 2002-SR-8_3_2-9 passes at 2002: MOVE \" AB\" keeps the leading space ([ AB], LEADING SPACE KEPT, WS-X(2:2) = AB), which a compiler treating that space as a separator would lose."
+}
