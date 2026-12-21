@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.7-1",
+ "rule-digest": "b96a086f67de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_7-1",
+ "notes": "§2002:8.8.4.1.1.7 GR1 (checked: 'Two zero-length operands are equal'): positionwise comparison through the rightmost position. Case MATCH at --std 2002: B\"1010\" = B\"1010\" EQ1; B\"1010\" vs B\"1011\", differing only at the rightmost position, NE2; item = literal EQ3. RelationalCore routes CollatingClass.Boolean to a value compare (Weights.Boolean, pad '0'), never the alphanumeric PCS."
+}

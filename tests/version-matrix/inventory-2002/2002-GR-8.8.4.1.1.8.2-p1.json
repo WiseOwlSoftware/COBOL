@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.8.2-p1",
+ "rule-digest": "3896ac33a436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_2-p1",
+ "notes": "§2002:8.8.4.1.1.8.2 p1 (checked: 'an operand consisting of all spaces is truncated to a single space'). Case MATCH at --std 2002, under PROGRAM COLLATING SEQUENCE FOR NATIONAL IS an ALPHABET ... IS LOCALE: N(2) \"AB\" = N(5) \"AB   \" EQUAL; N(3) SPACES = N\" \" SPACES EQUAL. The audit called the original WEAK, but this redraft is locale-based. LocaleCollation.Compare runs TrimForLocale on both operands (trailing spaces off; all-space becomes one space; \"\" stays \"\") before the CLDR collator, whose NON-IGNORABLE variables (determination L11) weigh a space at level 1. Without the truncation, \"AB\" < \"AB   \" and the case would print UNEQUAL, so the rule decides the output."
+}

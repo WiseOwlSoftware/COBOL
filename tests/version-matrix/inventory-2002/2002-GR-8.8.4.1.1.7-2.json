@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.7-2",
+ "rule-digest": "c98f62d8a368",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_7-2",
+ "notes": "§2002:8.8.4.1.1.7 GR2 (checked: 'extended on the right by sufficient boolean zeros'). Case MATCH at --std 2002: B\"10\" = B\"1000\" EQUAL-1, but against B\"1001\" UNEQUAL-2, and in both operand orders UNEQUAL-3. Only right-extension with zeros gives this output. The boolean arm passes pad '0' (Weights.Boolean) to CobolString.Compare, which extends the shorter operand with it."
+}

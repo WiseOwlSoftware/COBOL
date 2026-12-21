@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.12.3-1",
+ "rule-digest": "ac0fa43f5979",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Duplicates; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration",
+ "test-ref": "conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/2002-GR-12_3_4_12_3-1; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/file_collating_seq",
+ "notes": "§2002:12.3.4.12.3 GR1: 'The value of the associated record key shall not be equal to the value of the same record key in another record in the file', equality judged by the file's collating sequence per the relation-condition rules. At --std 2002: 2002-GR-12_3_4_12_3-1 MATCH (the second WRITE of key A001 gets '22', the first record kept); file_collating_seq (accept [2002], free form) MATCH (key order and equality under the file's alphabet). IndexedConnector.Write returns DuplicateKey ('22') when the prime tree already holds the key; KeyedIoEmitter.Registration hands the file's collation to the connector. The read's 'flag unanswered: deferral: the rules for' is the relation-condition reference, which the collation-carrying key comparison realizes."
+}
