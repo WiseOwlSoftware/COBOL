@@ -2378,10 +2378,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + (pairedConnective
                 ? "the leading braces are a required choice between 'VALUE IS' and 'VALUES ARE', so VALUE pairs "
                   + "with IS and VALUES with ARE ("
-                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")"
+                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3",
+                      y2002: "§2002:13.16.61.1 formats 2/3/4, §2002:5.1.5.2", y2014: "§2014:13.18.63.1 formats 2/3/4, §2014:5.2.5.2") + ")"
                 : "format 1 (data-item) prints 'VALUE IS literal-1', and "
                   + Edition.Edition.Cite("the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
-                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)));
+                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)",
+                      y2002: "§2002:13.16.61.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2002:13.16.61.1 format 1)",
+                      y2014: "§2014:13.18.63.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2014:13.18.63.1 format 1)")));
     }
 
     /// <summary>The connectives of a content-validation entry, the VALUE clause's format 5. It prints <c>{ VALUE | VALUES }</c>
@@ -2823,7 +2826,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.ValueFormat1SingleLiteral, $"{entryWhere}: a data-item VALUE clause (Format 1) takes exactly one "
                 + Edition.Edition.Cite(
                     "literal; a list of literals is Format 2, which \"can be used only in connection with condition-names\"",
-                    "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                    "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
+                    y2002: "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
+                    y2014: "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase")
                 + $" ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.2",
                     y2002: "§2002:13.16.61.1",
                     y2014: "§2014:13.18.63.1")})");
@@ -3304,7 +3309,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
-            // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept).
+            // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job).
             else if (level is not 1)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{entryWhere}: the ANY LENGTH clause may be specified only in an "
@@ -3564,18 +3569,22 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (<see cref="RawValueOperandText"/>): the VALUE clause's literal-n, the PICTURE
     /// EDITING phrase's literal-1/-2/-3, and the ALTERNATE RECORD KEY clause's SUPPRESS WHEN
     /// literal-1. The screen, the substitutions and the diagnostic codes are one.</summary>
-    internal sealed record LiteralPosition(string Operand, string Words, string Cite1985, string Cite2023)
+    internal sealed record LiteralPosition(string Operand, string Words, string Cite1985, string Cite2023, string Cite2002,
+        string Cite2014)
     {
         public static readonly LiteralPosition Value = new("the VALUE operand",
-            "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2");
-        // The EDITING phrase and SUPPRESS WHEN begin after 1985: their one citation is the edition where each begins.
+            "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2", "§2002:13.16.61.1",
+            "§2014:13.18.63.1");
+        // The EDITING phrase and SUPPRESS WHEN begin at 2023: their one citation is the edition where each begins.
         public static readonly LiteralPosition Editing = new("the PICTURE EDITING operand",
-            "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1");
+            "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1",
+            "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1");
         public static readonly LiteralPosition SuppressWhen = new("the SUPPRESS WHEN operand",
-            "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1", "§2023:12.4.5.6.2", "§2023:12.4.5.6.2");
+            "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1", "§2023:12.4.5.6.2", "§2023:12.4.5.6.2",
+            "§2023:12.4.5.6.2", "§2023:12.4.5.6.2");
 
-        /// <summary>The format's words and its citation in the edition in force (kb/Work PB4950).</summary>
-        public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})";
+        /// <summary>The format's words and its citation in the edition in force (kb/Work PB4950, PB6488).</summary>
+        public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023, y2002: Cite2002, y2014: Cite2014)})";
     }
 
     /// <summary>The RAW single-literal text of a VALUE operand — the data path's currency (decoded at emit
@@ -3768,7 +3777,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 "A figurative constant, the symbolic-characters among them (§1985:IV.4.2.2.2.3: \"A figurative constant may be used "
                     + "whenever 'literal' appears in a format\"), stands where a literal stands, written ",
                 "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO §2023:13.10.3 SR2) "
-                    + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                    + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ",
+                y2002: "A figurative constant (ISO §2002:8.3.1.2.5.2 SR1), a constant-name (ISO §2002:13.9.2 SR2) "
+                    + "and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7) stand where a literal stands, each written ",
+                y2014: "A figurative constant (ISO §2014:8.3.1.2.5.2 SR1), a constant-name (ISO §2014:13.10.2 SR2) "
+                    + "and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7) stand where a literal stands, each written ")
             + "as a BARE word; an arithmetic expression, a function-identifier and a qualified, subscripted or "
             + "reference-modified reference do not.");
     }

@@ -1700,8 +1700,12 @@ internal sealed class StatementValidation(DataBinder data)
     /// carries no "note 2" that admits it. The binder recovers as ALL after this diagnostic, so one statement yields one message.</summary>
     public void CheckInitializeValueChoicePresent() =>
         data.Edition.Error(DiagnosticCatalog.InitializeValueChoiceMissing,
-            "INITIALIZE TO VALUE requires ALL or a category-name before VALUE (ISO §2023:14.9.20.2 — the braced "
-            + "choice is mandatory, §2023:5.2.6.3)");
+            "INITIALIZE TO VALUE requires ALL or a category-name before VALUE ("
+            // The VALUE phrase is COBOL-2002's: COBOL-85 names the edition that introduced it (P2.3a(a)).
+            + data.Edition.Edition.CiteFrom2002("ISO §2002:14.8.19.1 — the braced choice is mandatory, §2002:5.1.5.2",
+                "ISO §2023:14.9.20.2 — the braced choice is mandatory, §2023:5.2.6.3",
+                "ISO §2014:14.9.19.1 — the braced choice is mandatory, §2014:5.2.5.2")
+            + ")");
 
     /// <summary>ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or
     /// PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be

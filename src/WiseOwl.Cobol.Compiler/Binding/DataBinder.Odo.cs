@@ -189,7 +189,11 @@ public sealed partial class DataBinder
                     "§1985:VI.5.8.2: Format 1 is OCCURS integer-2 TIMES and Format 2 is OCCURS integer-1 TO integer-2 TIMES "
                     + "DEPENDING ON data-name-1, with no STEP phrase)",
                     "§2023:13.18.38.2 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
-                    + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                    + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])",
+                    y2002: "§2002:13.16.36.1 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
+                    + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])",
+                    y2014: "§2014:13.18.38.1 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
+                    + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])"));
         bool hasTo = occ.TO() is not null, depending = occ.DEPENDING() is not null;
         if (hasTo != depending)
             Refuse(occ, (hasTo ? "integer-1 TO integer-2 is written without DEPENDING ON data-name-1"

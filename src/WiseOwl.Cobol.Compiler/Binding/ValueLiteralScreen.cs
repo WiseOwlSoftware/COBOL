@@ -596,7 +596,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, edited
                 ? $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not representable in the numeric-edited "
-                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})"
+                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6",
+                        // The numeric literal on a numeric-edited item is COBOL-2023's (Annex E.3.3 item 43): below 2023 its
+                        // gate speaks first, and a message that also speaks names the rule of the edition that has it (P2.3a(a)).
+                        y2002: "§2023:13.18.63.3 SR6", y2014: "§2023:13.18.63.3 SR6")})"
                 : $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                     + "permissible value in the range the PICTURE indicates — it is not representable without truncation "
                     + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2",

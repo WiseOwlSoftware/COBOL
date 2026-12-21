@@ -88,13 +88,14 @@ internal static class EndMarkerPass
         if (unit.End is null && pid is not null && !isPrototype && (unit.Nested.Length > 0 || precedesAnother))
             Report(pid, "SR1", unit.Nested.Length > 0 ? "§1985:X.2.5.4 GR1" : "§1985:VI.2.3.3 GR2",
                 $"PROGRAM-ID '{name}' {(unit.Nested.Length > 0 ? "contains" : "precedes")} another source unit, so "
-                + $"its end marker END PROGRAM {name} shall be present — " + edition.Edition.Cite(
+                + $"its end marker END PROGRAM {name} shall be present — " + edition.Edition.Choose(
                     // At COBOL-85 the reason is the rule cited, worded as 1985 words it: two rules, where 2023 has one.
                     unit.Nested.Length > 0
                         ? "the end program header must be present in every program which either contains or is contained within another program"
                         : "all separately compiled source programs in a sequence of programs must be terminated by an end program header "
                           + "except for the last program in the sequence",
-                    "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
+                    // §2002:10.6.2 SR1 and §2014:10.7.2 SR1 print 2023's sentence.
+                    "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit"),
                 edition);
 
         var inner = containers.Append(declared).ToList();

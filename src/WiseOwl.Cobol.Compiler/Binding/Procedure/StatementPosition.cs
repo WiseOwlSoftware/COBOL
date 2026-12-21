@@ -142,15 +142,35 @@ internal static partial class PlacementRules
     /// where the row is not available the edition gate (COBOL0902) is the whole answer and the rule is not asked.</summary>
     private sealed record SequenceRule(
         DiagnosticDescriptor Descriptor, string Cite, string Shall, Func<StatementPosition, string?> Violation,
+        EditionRuleText? At2002, EditionRuleText? At2014,
         string? Construct = null, string? Cite1985 = null, string? Shall1985 = null)
     {
-        /// <summary>The rule's citation and words in the edition in force: the 1985 ones at COBOL-85 where the row carries them
-        /// (kb/Work PB4950).</summary>
-        public string CiteIn(EditionInfo edition) => edition.Cite(Cite1985 ?? Cite, Cite, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        /// <summary>The rule's citation in the edition in force: each edition's own (kb/Work PB4950, PB6488). A null
+        /// <see cref="At2002"/> or <see cref="At2014"/> is a row whose rule that edition does not have (the 1985-only row).</summary>
+        public string CiteIn(EditionInfo edition) =>
+            edition.Cite(Cite1985 ?? Cite, Cite, y2002: At2002?.Cite, y2014: At2014?.Cite);
 
         /// <summary>The rule's own words in the edition in force.</summary>
-        public string ShallIn(EditionInfo edition) => edition.Cite(Shall1985 ?? Shall, Shall, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        public string ShallIn(EditionInfo edition) =>
+            edition.Cite(Shall1985 ?? Shall, Shall, y2002: At2002?.Shall, y2014: At2014?.Shall);
     }
+
+    /// <summary>One edition's citation of a sequence rule and the rule's words in that edition.</summary>
+    private sealed record EditionRuleText(string Cite, string Shall);
+
+    /// <summary>§2002:14.8.13.2 SR1 and §2014:14.9.13.2 SR1, which have no section-without-paragraphs alternative.</summary>
+    private const string ExitAlone2002 =
+        "The EXIT statement shall appear in a sentence by itself that shall be the only sentence in the paragraph";
+
+    /// <summary>§2002:14.8.16.2 SR2 and §2014:14.9.16.2 SR2.</summary>
+    private const string GoToLast2002 =
+        "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within "
+        + "a sentence, it shall appear as the last statement in that sequence";
+
+    /// <summary>§2002:14.8.38.2 SR1 and §2014:14.9.38.2 SR1.</summary>
+    private const string StopLast2002 =
+        "If a STOP statement appears in a consecutive sequence of imperative statements within a sentence, it shall "
+        + "appear as the last statement in that sequence";
 
     /// <summary>§2023:14.9.14.3 SR1 — Format 1 only: a sentence by itself AND the only sentence of its paragraph.</summary>
     private static readonly SequenceRule ExitAlone = new(
@@ -164,6 +184,8 @@ internal static partial class PlacementRules
             : p.SentencesInParagraph != 1
                 ? $"is one of {p.SentencesInParagraph} sentences in its paragraph"
             : null,
+        At2002: new("ISO §2002:14.8.13.2 SR1", ExitAlone2002),
+        At2014: new("ISO §2014:14.9.13.2 SR1", ExitAlone2002),
         Cite1985: "§1985:VI.6.14.3 SR1",
         Shall1985: "The EXIT statement must appear only in a sentence by itself and comprise the only sentence in the paragraph");
 
@@ -173,6 +195,8 @@ internal static partial class PlacementRules
         "A Format 1 GO TO that appears in a consecutive sequence of imperative statements shall be the last "
         + "statement in that sequence",
         FollowedByAnImperative,
+        At2002: new("ISO §2002:14.8.16.2 SR2", GoToLast2002),
+        At2014: new("ISO §2014:14.9.16.2 SR2", GoToLast2002),
         Cite1985: "§1985:VI.6.15.3 SR4",
         Shall1985: "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
 
@@ -181,6 +205,8 @@ internal static partial class PlacementRules
         DiagnosticCatalog.StopNotLast, "ISO §2023:14.9.42.3 SR1",
         "The STOP statement shall be specified only as the last statement in any discreet block of code",
         FollowedByAnImperative,
+        At2002: new("ISO §2002:14.8.38.2 SR1", StopLast2002),
+        At2014: new("ISO §2014:14.9.38.2 SR1", StopLast2002),
         Cite1985: "§1985:VI.6.24.3 SR2",
         Shall1985: "If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
 
@@ -196,7 +222,8 @@ internal static partial class PlacementRules
             : p.SentencesInParagraph != 1
                 ? $"is one of {p.SentencesInParagraph} sentences in its paragraph"
             : null,
-        Constructs.BareGotoRemoved2002);
+        At2002: null, At2014: null,
+        Construct: Constructs.BareGotoRemoved2002);
 
     private static string? FollowedByAnImperative(StatementPosition p) =>
         p.EndsImperativeRun ? null

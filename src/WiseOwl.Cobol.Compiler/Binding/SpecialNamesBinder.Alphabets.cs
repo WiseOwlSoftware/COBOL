@@ -187,7 +187,8 @@ public sealed partial class SpecialNamesBinder
         if (a is null && n is null)
         {
             Edition.Error(DiagnosticCatalog.AlphabetNameNotDeclared, $"{site}: '{alphabetName}' is not an alphabet-name declared by a "
-                + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7",
+                    y2002: $"{rule}; §2002:12.2.6", y2014: $"{rule}; §2014:12.3.6") + ")");
             return null;
         }
         var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
@@ -195,7 +196,8 @@ public sealed partial class SpecialNamesBinder
         {
             Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"{site}: the alphabet '{alphabetName}' "
                 + $"is associated with a locale — an ALPHABET … IS LOCALE defines a collating sequence, not a coded "
-                + $"character set (§2023:12.3.7.4 GR7, Table 6), so it cannot be referenced here ({rule})");
+                + $"character set ({Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7, Table 7", "§2023:12.3.7.4 GR7, Table 6", "§2014:12.3.6.3 GR7, Table 7")}), "
+                + $"so it cannot be referenced here ({rule})");
             return null;
         }
         return set;
@@ -393,7 +395,7 @@ public sealed partial class SpecialNamesBinder
                 // sequence stays well-formed and the rest of the source still binds.
                 Edition.Error(DiagnosticCatalog.AlphabetClauseViolation, $"{what}: the character {DescribeChar(c)} is "
                     + "specified more than once — a given character shall not be specified more than once in that "
-                    + $"ALPHABET clause ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)})");
+                    + $"ALPHABET clause ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR3", "§2023:12.3.7.3 SR14 a", "§2002:12.2.6.2 SR14 a", "§2014:12.3.6.2 SR14 a")})");
                 return;
             }
             pos[c] = next;

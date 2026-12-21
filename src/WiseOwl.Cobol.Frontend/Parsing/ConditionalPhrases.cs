@@ -446,8 +446,12 @@ public static class ConditionalPhraseAssociation
     /// printed by no format beside the phrases already written, or printed by none of its formats at all.
     /// </summary>
     public static string? UnownedPhraseMessage(ParserRuleContext? context, ITokenStream stream, IToken offending,
-        EditionInfo edition, Func<string, string, string> cite)
+        EditionInfo edition, Func<string, string, string, string, string> cite)
     {
+        // §2023:14.5.3.3 (implicit scope termination) is §2014:14.5.2.2 and §2002:14.4.2.2, in the same words.
+        string scope = WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3", "§2002:14.4.2.2", "§2014:14.5.2.2"));
+        const string AlreadySpecified = ": \"If all permitted occurrences of a phrase have already been specified for a given statement, a "
+            + "subsequent occurrence of that phrase is not syntactically associated with that statement\"";
         if (KindAt(stream, offending.TokenIndex) is not { } kind) return null;
         var candidates = new List<Core.ConditionalPhrasesContext>();
         for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
@@ -471,24 +475,26 @@ public static class ConditionalPhraseAssociation
             .Select(s => s.Words).Distinct().ToList();
         string why = written.Contains(kind)
             ? $"this {name} statement already has its {kind.Words} phrase, and "
-              + cite("§1985:IV.2.1: its general format prints the phrase once",
-                  "ISO §2023:14.5.3.3: \"If all permitted "
-                  + "occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of "
-                  + "that phrase is not syntactically associated with that statement\"")
+              + cite("§1985:IV.2.1: its general format prints the phrase once", "ISO §2023:14.5.3.3" + AlreadySpecified,
+                  "ISO §2002:14.4.2.2" + AlreadySpecified, "ISO §2014:14.5.2.2" + AlreadySpecified)
             : selectors.Count > 0
                 ? $"this {name} statement specifies {string.Join(" and ", selectors)}, and no general format of the "
                   + $"{name} statement that prints it also prints the {kind.Words} phrase, so the phrase may not be "
-                  + "syntactically associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")"
+                  + $"syntactically associated with this statement ({scope})"
             : Prints(OwnerRule(owner), kind)
                 ? $"no general format of the {name} statement prints the {kind.Words} phrase beside the "
                   + string.Join(" and ", written.Select(w => w.Words)) + " phrase, so it may not be syntactically "
-                  + "associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")"
+                  + $"associated with this statement ({scope})"
                 : $"no general format of the {name} statement prints a {kind.Words} phrase, so it may not be "
-                  + "syntactically associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")";
+                  + $"syntactically associated with this statement ({scope})";
         return $"{name} {kind.Words}: {why}; and no other statement open here may take it. "
             + cite("A phrase belongs to the statement whose general format prints it (§1985:IV.2.1)",
                 "A phrase is the next phrase of the most-recently preceding unterminated statement with which it may be "
-                + "syntactically associated (ISO §2023:14.5.3.3)")
+                + "syntactically associated (ISO §2023:14.5.3.3)",
+                "A phrase is the next phrase of the most-recently preceding unterminated statement with which it may be "
+                + "syntactically associated (ISO §2002:14.4.2.2)",
+                "A phrase is the next phrase of the most-recently preceding unterminated statement with which it may be "
+                + "syntactically associated (ISO §2014:14.5.2.2)")
             + ", and its imperative-statement ends at the next phrase of any containing statement.";
     }
 

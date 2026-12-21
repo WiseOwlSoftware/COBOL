@@ -58,8 +58,15 @@ public enum ExtensionSupport
 /// comment line as any line of a compilation group (§2002:6.2.6.1 p1). Null for a construct no edition defines.</param>
 public sealed record NonstandardExtension(
     string Id, string Display, ExtensionSupport Support, string Origin, string Standard, bool Distinguishable,
-    IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords, int? StandardFrom = null)
+    IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords, int? StandardFrom = null,
+    string? Standard1985 = null, string? Standard2002 = null, string? Standard2014 = null)
 {
+    /// <summary><see cref="Standard"/> as the edition in force states it (kb/Work PB7495): a citation of 2023's text is the
+    /// 2002 or 2014 clause there, and at COBOL-85 the 1985 construct, or the edition that introduced one where 1985 has none
+    /// (VERSION_TEST_MATRIX_DESIGN P2.3a). A row whose form cites no edition's clause gives one text for all.</summary>
+    public string StandardAt(EditionInfo edition) =>
+        edition.Choose(Standard1985 ?? Standard2002 ?? Standard, Standard, Standard2002, Standard2014);
+
     /// <summary>Whether the construct is an extension at <paramref name="edition"/>: always, unless the edition's text defines
     /// it (<see cref="StandardFrom"/>).</summary>
     public bool IsExtensionAt(int edition) => StandardFrom is not { } from || edition < from;
@@ -96,36 +103,60 @@ public static class NonstandardExtensionRegister
 {
     private const string MainframeAndMicroFocusAndGnu = "IBM Enterprise COBOL, Micro Focus and GnuCOBOL";
 
-    private static NonstandardExtension Usage(string id, string display, string standard, string n) => new(
+    private static NonstandardExtension Usage(string id, string display, string standard, string n,
+        string standard1985, string standard2002, string standard2014) => new(
         id, display, ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu, standard, Distinguishable: true,
-        Spellings: [$"COMP-{n}", $"COMPUTATIONAL-{n}"], ReservedWords: [$"COMP-{n}", $"COMPUTATIONAL-{n}"]);
+        Spellings: [$"COMP-{n}", $"COMPUTATIONAL-{n}"], ReservedWords: [$"COMP-{n}", $"COMPUTATIONAL-{n}"],
+        Standard1985: standard1985, Standard2002: standard2002, Standard2014: standard2014);
 
     /// <summary>Every row, in the order <c>docs/CONFORMANCE.md</c> §3.2 lists them.</summary>
     public static readonly IReadOnlyList<NonstandardExtension> Entries =
     [
         Usage(ExtensionIds.UsageComp1, "USAGE COMP-1 / COMPUTATIONAL-1 (single-precision floating point)",
-            "USAGE FLOAT-SHORT (ISO §2023:13.18.60.4 GR13)", "1"),
+            "USAGE FLOAT-SHORT (ISO §2023:13.18.60.4 GR13)", "1",
+            "none in COBOL-85; COBOL-2002 adds USAGE FLOAT-SHORT (ISO §2002:13.16.58.3 GR12)",
+            "USAGE FLOAT-SHORT (ISO §2002:13.16.58.3 GR12)", "USAGE FLOAT-SHORT (ISO §2014:13.18.60.3 GR12)"),
         Usage(ExtensionIds.UsageComp2, "USAGE COMP-2 / COMPUTATIONAL-2 (double-precision floating point)",
-            "USAGE FLOAT-LONG (ISO §2023:13.18.60.4 GR13)", "2"),
+            "USAGE FLOAT-LONG (ISO §2023:13.18.60.4 GR13)", "2",
+            "none in COBOL-85; COBOL-2002 adds USAGE FLOAT-LONG (ISO §2002:13.16.58.3 GR12)",
+            "USAGE FLOAT-LONG (ISO §2002:13.16.58.3 GR12)", "USAGE FLOAT-LONG (ISO §2014:13.18.60.3 GR12)"),
         Usage(ExtensionIds.UsageComp3, "USAGE COMP-3 / COMPUTATIONAL-3 (packed decimal)",
-            "USAGE PACKED-DECIMAL (ISO §2023:13.18.60.4)", "3"),
+            "USAGE PACKED-DECIMAL (ISO §2023:13.18.60.4)", "3",
+            "USAGE PACKED-DECIMAL (§1985:VI.5.14)", "USAGE PACKED-DECIMAL (ISO §2002:13.16.58.3)",
+            "USAGE PACKED-DECIMAL (ISO §2014:13.18.60.3)"),
         Usage(ExtensionIds.UsageComp4, "USAGE COMP-4 / COMPUTATIONAL-4 (binary)",
-            "USAGE BINARY, or COMP / COMPUTATIONAL, which ISO §2023:13.18.60.3 SR6 defines as the abbreviation", "4"),
+            "USAGE BINARY, or COMP / COMPUTATIONAL, which ISO §2023:13.18.60.3 SR6 defines as the abbreviation", "4",
+            "USAGE BINARY (§1985:VI.5.14)",
+            "USAGE BINARY, or COMP / COMPUTATIONAL, which ISO §2002:13.16.58.2 SR5 defines as the abbreviation",
+            "USAGE BINARY, or COMP / COMPUTATIONAL, which ISO §2014:13.18.60.2 SR6 defines as the abbreviation"),
         Usage(ExtensionIds.UsageComp5, "USAGE COMP-5 / COMPUTATIONAL-5 (native binary)",
-            "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2023:13.18.60.4)", "5"),
+            "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2023:13.18.60.4)", "5",
+            "none in COBOL-85; COBOL-2002 adds the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE "
+            + "(ISO §2002:13.16.58.3)",
+            "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2002:13.16.58.3)",
+            "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2014:13.18.60.3)"),
         new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING identifier", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
             + "the value is the main program's exit status (ISO §2023:14.9.18.2 has no RETURNING phrase)",
-            Distinguishable: true, Spellings: [], ReservedWords: []),
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            // GOBACK is COBOL-2002's: COBOL-85 names the edition that introduced it.
+            Standard2002: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
+            + "the value is the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
+            Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
+            + "the value is the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
         new(ExtensionIds.SetProgramPointerToEntry, "SET program-pointer TO ENTRY literal-or-identifier",
             ExtensionSupport.Accepted, "IBM Enterprise COBOL and Micro Focus",
             "SET program-pointer TO ADDRESS OF PROGRAM program-name (ISO §2023:14.9.39.2 Format 9, §2023:8.4.3.13)",
-            Distinguishable: true, Spellings: [], ReservedWords: []),
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard2002: "SET program-pointer TO ADDRESS OF PROGRAM program-name (ISO §2002:14.8.35.1 Format 8, §2002:8.4.2.12)",
+            Standard2014: "SET program-pointer TO ADDRESS OF PROGRAM program-name (ISO §2014:14.9.35.1 Format 9, §2014:8.4.2.13)"),
         new(ExtensionIds.SourceFormatAuto, "--source-format auto (reference-format detection)",
             ExtensionSupport.Accepted, "this implementation",
             "state the format: --source-format fixed or free, or a >>SOURCE FORMAT directive (ISO §2023:7.3.24.3)",
-            Distinguishable: false, Spellings: [], ReservedWords: []),
+            Distinguishable: false, Spellings: [], ReservedWords: [],
+            Standard2002: "state the format: --source-format fixed or free, or a >>SOURCE FORMAT directive (ISO §2002:7.2.18.2)",
+            Standard2014: "state the format: --source-format fixed or free, or a >>SOURCE FORMAT directive (ISO §2014:7.3.19.2)"),
         new(ExtensionIds.CommentLineBeforeIdentificationHeader,
             "a comment line before the IDENTIFICATION DIVISION header (COBOL-85, where a comment line follows that header)",
             ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,

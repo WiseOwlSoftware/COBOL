@@ -376,6 +376,8 @@ public sealed class ArithmeticOperandClassTests
         // (whose 8.5.2.1 is "Alphabetic category"); the reference-modification rule is 2023's 8.4.3.3.4 GR6, 8.4.2.3.3 GR6 before.
         string classRule = edition == 2023 ? "§2023:8.5.2.1" : $"§{edition}:8.5.2";
         string refModRule = edition == 2023 ? "§2023:8.4.3.3.4 GR6" : $"§{edition}:8.4.2.3.3 GR6";
+        // The category-and-class table: 2023's Table 2 in 8.5.2.1, Table 3 of 8.5.2 in 2002 and 2014.
+        string classTable = edition == 2023 ? "§2023:8.5.2.1 Table 2" : $"§{edition}:8.5.2 Table 3";
         (string Stmt, string Reason)[] cases =
         [
             ("COMPUTE R = GB + 1.", $"group item 'GB' of class boolean (ISO {classRule})"),
@@ -386,7 +388,7 @@ public sealed class ArithmeticOperandClassTests
             ("COMPUTE R = SG + 1.", "group item 'SG' of class TT, the type-name of a strongly-typed group item"),
             ("COMPUTE R = NN(1:1) + 1.", $"a reference-modified operand of class national (ISO {refModRule})"),
             // The subscript route (ReferenceResolver) spells the class through the same Table-2 spelling.
-            ("MOVE TE (NE) TO R.", "item 'NE' of class alphanumeric (numeric-edited) (ISO §2023:8.5.2.1 Table 2)"),
+            ("MOVE TE (NE) TO R.", $"item 'NE' of class alphanumeric (numeric-edited) (ISO {classTable})"),
         ];
         foreach (var (stmt, reason) in cases)
         {

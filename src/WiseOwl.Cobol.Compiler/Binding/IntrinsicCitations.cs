@@ -205,9 +205,9 @@ internal static partial class IntrinsicCitations
     /// always-integral arithmetic expression" (§2023:15.3 AR6, §2014:15.3 AR5 and §2002:15.2 AR5: "An arithmetic expression that will always
     /// result in an integer value or an integer data item shall be specified"); at COBOL-85 the expression alone (§1989:A.2.2 AR4: "An
     /// arithmetic expression which will always result in an integer value must be specified", which names no integer data item).</summary>
-    public static string IntegerTypeAdmits(EditionInfo edition) => edition.Cite(
+    public static string IntegerTypeAdmits(EditionInfo edition) => edition.Choose(
         "an arithmetic expression that always results in an integer value",
-        "an integer data item or an always-integral arithmetic expression", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        "an integer data item or an always-integral arithmetic expression");
 
     /// <summary>Where a floating-point numeric data item is defined, as a message names it: §2023:14.6.8.3 at COBOL-2023, and at COBOL-2002 and
     /// COBOL-2014 the USAGE clause rule that defines the FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED usages; at COBOL-85 nowhere, because the

@@ -352,7 +352,7 @@ internal static class ParseErrorDiagnoses
         var token = fault.Token;
         var stream = fault.Stream;
         if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token, EditionOf(recognizer),
-                (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)) is { } phraseMsg)
+                (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
     }
 
@@ -363,12 +363,16 @@ internal static class ParseErrorDiagnoses
     {
         var token = fault.Token;
         var stream = fault.Stream;
+        // The inline method invocation is COBOL-2002's: COBOL-85 names the edition that introduced it (P2.3a(a)).
+        static string Sentence(string format, string braces) =>
+            $"An inline method invocation's parenthesis pair holds at least one argument: ISO {format} brackets "
+            + "the whole parenthesised group but encloses the argument forms in BRACES repeated by the ellipsis "
+            + "inside the one pair, and one alternative of a brace group shall be explicitly specified "
+            + $"(ISO {braces}). Omit the parentheses when the method is invoked without arguments.";
         if (IsEmptyInlineArgumentList(stream, token))
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2994, HintRank.Overriding,
-                ["An inline method invocation's parenthesis pair holds at least one argument: ISO §2023:8.4.3.4.2 brackets "
-                + "the whole parenthesised group but encloses the argument forms in BRACES repeated by the ellipsis "
-                + "inside the one pair, and one alternative of a brace group shall be explicitly specified "
-                + "(ISO §2023:5.2.6.3). Omit the parentheses when the method is invoked without arguments."]));
+                [CiteAt(fault.Recognizer, Sentence("§2002:8.4.2.4.1", "§2002:5.1.5.2"), Sentence("§2023:8.4.3.4.2", "§2023:5.2.6.3"),
+                    Sentence("§2002:8.4.2.4.1", "§2002:5.1.5.2"), Sentence("§2014:8.4.2.4.1", "§2014:5.2.5.2"))]));
     }
 
     // ⛔ 0g. A RESERVED WORD WHERE A CLOSED GENERAL FORMAT'S ERROR PRODUCTION STANDS. Ten closed
@@ -867,20 +871,20 @@ internal static class ParseErrorDiagnoses
         for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
             for (var d = ParseTreeTail.LastWrittenRuleChild(c); d is not null; d = ParseTreeTail.LastWrittenRuleChild(d))
             {
-                var (verb, joiner, y1985, later) = d switch
+                var (verb, joiner, y1985, later, y2002, y2014) = d switch
                 {
                     CobolParserCore.MoveStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("MOVE", "TO", "§1985:VI.6.19.2", "§2023:14.9.25.2"),
+                        => ("MOVE", "TO", "§1985:VI.6.19.2", "§2023:14.9.25.2", "§2002:14.8.24.1", "§2014:14.9.24.1"),
                     CobolParserCore.AddStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("ADD", "TO", "§1985:VI.6.6.2", "§2023:14.9.2.2"),
+                        => ("ADD", "TO", "§1985:VI.6.6.2", "§2023:14.9.2.2", "§2002:14.8.2.1", "§2014:14.9.2.1"),
                     CobolParserCore.SubtractStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("SUBTRACT", "FROM", "§1985:VI.6.26.2", "§2023:14.9.44.2"),
-                    _ => (null, null, null, null),
+                        => ("SUBTRACT", "FROM", "§1985:VI.6.26.2", "§2023:14.9.44.2", "§2002:14.8.40.1", "§2014:14.9.40.1"),
+                    _ => (null, null, null, null, null, null),
                 };
                 if (verb is not null && d.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                     return $"{verb} CORRESPONDING names exactly one receiving item: Format "
                         + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
-                        + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + "), so "
+                        + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002!, y2014!) + "), so "
                         + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{Truncate(token.Text ?? "", 40)}' is not")
                         + $" a second receiver; write one {verb} CORRESPONDING statement per receiving group. "
                         + "Where the word begins the next sentence, the period before it is missing.";
@@ -994,13 +998,13 @@ internal static class ParseErrorDiagnoses
                 {
                     var (slot, format, word) = d switch
                     {
-                        CobolParserCore.AcceptSourceContext a => ("ACCEPT … FROM", ("§1985:VI.6.5.2 Format 1", "§2023:14.9.1.2 Format 1"), a.cobolWord()),
-                        CobolParserCore.DisplayUponContext u => ("DISPLAY … UPON", ("§1985:VI.6.10.2", "§2023:14.9.11.2 Format 1"), u.cobolWord()),
+                        CobolParserCore.AcceptSourceContext a => ("ACCEPT … FROM", MnemonicNameSlot.SlotFormat.Accept, a.cobolWord()),
+                        CobolParserCore.DisplayUponContext u => ("DISPLAY … UPON", MnemonicNameSlot.SlotFormat.Display, u.cobolWord()),
                         _ => (null, default, null),
                     };
                     if (word?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
-                        return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format.Item1, format.Item2,
-                            (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                        return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format,
+                            (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014));
                 }
 
         for (RuleContext? c = recognizer.Context; c is not null; c = c.Parent)
@@ -1013,8 +1017,8 @@ internal static class ParseErrorDiagnoses
                     if (t.Type is CobolLexer.DOT or TokenConstants.EOF) return null;
                     if (t.Type == CobolLexer.TO)
                         return suffixed is not null && TokenSpan.NextDefault(stream, t.TokenIndex)?.Type is CobolLexer.ON or CobolLexer.OFF
-                            ? MnemonicNameSlot.SuffixMessage("SET … TO ON/OFF", WrittenSource.Of(suffixed), "§1985:VI.6.23.2 Format 3",
-                                "§2023:14.9.39.2 Format 3", (y1985, later) => CiteAt(recognizer, y1985, later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept))
+                            ? MnemonicNameSlot.SuffixMessage("SET … TO ON/OFF", WrittenSource.Of(suffixed), MnemonicNameSlot.SlotFormat.Set,
+                                (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014))
                             : null;
                     if (suffixed is null && IsMnemonicSuffixStart(t.Type))
                         suffixed = TokenSpan.PreviousDefault(stream, t.TokenIndex);

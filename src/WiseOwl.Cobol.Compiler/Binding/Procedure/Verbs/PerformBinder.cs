@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -22,13 +21,15 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>PERFORM's own procedure-name rule, quoted, for the operand diagnostic — ONE sentence with the
     /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 ARE one sentence written twice.</summary>
-    private string PerformNameRule(string operand, string rule)
+    private string PerformNameRule(string operand, int rule)
     {
-        string later = $"\"{operand} shall be the name of either a paragraph or a section in the same source element as that "
-            + $"in which the PERFORM statement is specified\" (ISO §2023:14.9.28.3 {rule})";
+        // §2002:14.8.27.2 and §2014:14.9.27.2 state the two rules as SR11 and SR12, one below 2023's SR12 and SR13.
+        string In(string clause, int number) => $"\"{operand} shall be the name of either a paragraph or a section in the same source "
+            + $"element as that in which the PERFORM statement is specified\" (ISO {clause} SR{number})";
         return ctx.Edition.Edition.Cite(
             "\"Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in the run unit\" "
-            + "(§1985:VI.6.21.4 GR13)", later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            + "(§1985:VI.6.21.4 GR13)", In("§2023:14.9.28.3", rule),
+            y2002: In("§2002:14.8.27.2", rule - 1), y2014: In("§2014:14.9.27.2", rule - 1));
     }
 
     public BoundStatement BindPerform(Core.PerformStatementContext p)
@@ -73,13 +74,13 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
         // abort blaming WiseOwl COBOL for a gap. Each arm names its OWN rule number; fixing one and not the other is
         // the two-arm defect this project keeps finding.
         CheckUntilExitPlacement(p);   // §2023:14.9.28.3 SR8 — a phrase rule, decided whether or not the names resolve
-        if (ctx.Table.ResolveProcedureOperand(names[0], "PERFORM", PerformNameRule("Procedure-name-1", "SR12"),
+        if (ctx.Table.ResolveProcedureOperand(names[0], "PERFORM", PerformNameRule("Procedure-name-1", 12),
                 ProcedureReferenceKind.Perform) is not { } first)
             return BoundRejected.Reported(ctx.Edition);
         var range = first.Range;
         if ((p.THRU() is not null || p.THROUGH() is not null) && names.Length >= 2)
         {
-            if (ctx.Table.ResolveProcedureOperand(names[1], "PERFORM THRU", PerformNameRule("Procedure-name-2", "SR13"),
+            if (ctx.Table.ResolveProcedureOperand(names[1], "PERFORM THRU", PerformNameRule("Procedure-name-2", 13),
                     ProcedureReferenceKind.Perform) is not { } thru)
                 return BoundRejected.Reported(ctx.Edition);
             // ⛔ SR11 — THE DECLARATIVES CONSTRAINT ON THE COMPOSED RANGE. It is checked HERE,

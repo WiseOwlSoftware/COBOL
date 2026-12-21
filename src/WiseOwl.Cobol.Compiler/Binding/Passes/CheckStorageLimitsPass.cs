@@ -3,7 +3,6 @@
 using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -74,7 +73,8 @@ internal sealed class CheckStorageLimitsPass : IBindPass
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.DataItemBeyondSizeLimit,
                 $"data item '{item.DisplayName}': {what} for one data item, elementary or group (WiseOwl COBOL's conformance statement, "
-                + $"D-ITEM-SIZE). {binder.Edition.Edition.Cite(LimitsOfAnImplementation1985, LimitsOfAnImplementation, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)}");
+                + $"D-ITEM-SIZE). {binder.Edition.Edition.Cite(LimitsOfAnImplementation1985, LimitsOfAnImplementation,
+                    y2002: LimitsOfAnImplementation2002, y2014: LimitsOfAnImplementation2014)}");
             return true;
         }
         bool refused = false;
@@ -89,6 +89,14 @@ internal sealed class CheckStorageLimitsPass : IBindPass
 
     private const string LimitsOfAnImplementation =
         "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" "
+        + "— the limits of an implementation";
+
+    /// <summary><see cref="LimitsOfAnImplementation"/>'s sentence, which 2002 and 2014 print in their clause 3.</summary>
+    private const string LimitsOfAnImplementation2002 =
+        "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" "
+        + "— the limits of an implementation",
+        LimitsOfAnImplementation2014 =
+        "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" "
         + "— the limits of an implementation";
 
     /// <summary>A size as the diagnostic prints it; a size past <see cref="long"/> (the saturated width) is said to be so.</summary>

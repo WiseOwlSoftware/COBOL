@@ -211,7 +211,9 @@ public sealed partial class FileControlBinder
                     "is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and "
                       + $"data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})",
                     "is subject to an OCCURS clause; data-name-1 shall not be subject to any OCCURS clauses "
-                      + "(ISO §2023:12.4.5.8.3 SR1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                      + "(ISO §2023:12.4.5.8.3 SR1)",
+                    // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.FileStatus).
+                    y2002: FileStatusUnsubscripted2014, y2014: FileStatusUnsubscripted2014)
             : SubjectToBased(item)
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
@@ -366,12 +368,14 @@ public sealed partial class FileControlBinder
                           + $"({ClauseOperandRules1985.TableElementSubscripted.Citation})",
                         $"LINAGE clause operand '{name}' is subject to an OCCURS clause; data-name-1, data-name-2, "
                           + "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses "
-                          + "(ISO §2023:13.18.34.3 SR1)", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                          + "(ISO §2023:13.18.34.3 SR1)",
+                        // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Linage).
+                        y2002: LinageUnsubscripted2014(name), y2014: LinageUnsubscripted2014(name)));
             else if (LinageOperandShapeFault(item) is { } fault)
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                     $"LINAGE clause operand '{name}' is {fault}; data-name-1, data-name-2, data-name-3, and "
                     + "data-name-4 shall reference elementary unsigned numeric integer data items "
-                    + $"({LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2")})");
+                    + $"({LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2", "ISO §2002:13.16.32.2 SR1", "ISO §2014:13.18.34.2 SR2")})");
         }
         // SR3 — both operands are literals, so the relation is known now and is a syntax rule.
         if (lin.Body.Literal is int page && lin.Footing is { Literal: int footing } foot && footing > page)
@@ -379,7 +383,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(foot.At);
             Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                 $"LINAGE clause: FOOTING AT {footing} is greater than the page size {page}; integer-2 shall not be "
-                + $"greater than integer-1 ({LinageClauseRules.Footing.CitationAt(Edition, "ISO §2023:13.18.34.3 SR3")})");
+                + $"greater than integer-1 ({LinageClauseRules.Footing.CitationAt(Edition, "ISO §2023:13.18.34.3 SR3", "ISO §2002:13.16.32.2 SR2", "ISO §2014:13.18.34.2 SR3")})");
         }
     }
 
@@ -448,4 +452,15 @@ public sealed partial class FileControlBinder
         }
         file.AssignUsingItem = item;
     }
+
+    /// <summary>§2014:12.4.4.7.2 SR1's FILE STATUS rule, which forbids the subscript a table element needs.</summary>
+    private const string FileStatusUnsubscripted2014 =
+        "is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and "
+        + "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)";
+
+    /// <summary>§2014:13.18.34.2 SR1's LINAGE rule, which forbids the subscript a table element needs.</summary>
+    private static string LinageUnsubscripted2014(string name) =>
+        $"LINAGE clause operand '{name}' is subject to an OCCURS clause, so naming it is a table element reference, which "
+        + "shall be subscripted, and \"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" "
+        + "(ISO §2014:13.18.34.2 SR1)";
 }

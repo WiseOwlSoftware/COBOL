@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -20,8 +19,8 @@ internal readonly record struct Rule1985(string Clause, int Ordinal, string Rule
     /// <summary>The citation as a diagnostic prints it, in the form of the 1985 rows of <see cref="FileControlKeyRules"/>.</summary>
     public string Citation => $"ANSI §1985:{Clause} SR{Ordinal}";
 
-    /// <summary>The citation at <paramref name="edition"/>: this rule's below COBOL-2002, and <paramref name="citation2023"/>
-    /// (the same obligation as the 2023 text prints it, which 2002 and 2014 share) from COBOL-2002 on.</summary>
-    public string CitationAt(EditionContext edition, string citation2023) =>
-        edition.Edition.Cite(Citation, citation2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+    /// <summary>The citation at <paramref name="edition"/>: this rule's below COBOL-2002, and from COBOL-2002 on the same
+    /// obligation as that edition's text numbers it.</summary>
+    public string CitationAt(EditionContext edition, string citation2023, string citation2002, string citation2014) =>
+        edition.Edition.Cite(Citation, citation2023, y2002: citation2002, y2014: citation2014);
 }

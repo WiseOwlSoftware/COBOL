@@ -26,17 +26,39 @@ public static class MnemonicNameSlot
     /// <c>§2023:14.9.1.2 Format 1</c>). Worded by POSITION ("stands in the mnemonic-name-1 position"), not by the
     /// word's declaration, because the parse layer cannot know what the word was declared as — only that a
     /// mnemonic-name is what the slot takes.</summary>
-    /// <param name="format1985">The statement's general format at COBOL-85 (<c>§1985:VI.6.5.2 Format 1</c>).</param>
-    /// <param name="format2023">The statement's general format from COBOL-2002 (<c>§2023:14.9.1.2 Format 1</c>).</param>
-    /// <param name="cite">Chooses a citation or its words by the edition in force (kb/Work PB4950): the first argument at
-    /// COBOL-85, the second at every later edition. Each caller binds it to the one decider, <c>EditionInfo.Cite</c>.</param>
-    public static string SuffixMessage(string statement, string name, string format1985, string format2023,
-        Func<string, string, string> cite)
+    /// <param name="format">The statement's general format in each edition (<see cref="SlotFormat"/>).</param>
+    /// <param name="cite">Chooses a citation or its words by the edition in force (kb/Work PB4950, PB6488): its arguments are
+    /// <c>EditionInfo.Cite</c>'s (y1985, later, y2002, y2014), and each caller binds it to that one decider.</param>
+    public static string SuffixMessage(string statement, string name, SlotFormat format,
+        Func<string, string, string, string, string> cite)
         => $"'{name}' stands in the mnemonic-name-1 position of {statement}, and a mnemonic-name "
            + cite("is associated with an implementor-name in the SPECIAL-NAMES paragraph (§1985:VI.4.5.3 SR2)",
-                "\"identifies an implementor-defined device-name, feature-name, or switch-name\" (ISO §2023:8.3.2.2.16)")
+                "\"identifies an implementor-defined device-name, feature-name, or switch-name\" (ISO §2023:8.3.2.2.16)",
+                "\"identifies an implementor-named device-name, feature-name, or switch-name\" (ISO §2002:8.3.1.1.1.16)",
+                "\"identifies an implementor-defined device-name, feature-name, or switch-name\" (ISO §2014:8.3.1.1.1.16)")
            + " — a word with no data "
            + "description, so it takes no subscript or reference modification, and no qualified format of "
-           + cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2") + " names one. "
-           + $"{WiseOwl.Cobol.Editions.EditionInfo.Designated(cite(format1985, format2023))} writes mnemonic-name-1 alone; write '{name}'.";
+           + cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2", "§2002:8.4.1.1.1", "§2014:8.4.1.1.1") + " names one. "
+           + $"{WiseOwl.Cobol.Editions.EditionInfo.Designated(cite(format.Y1985, format.Y2023, format.Y2002, format.Y2014))} "
+           + $"writes mnemonic-name-1 alone; write '{name}'.";
+
+    /// <summary>The general format of a statement that prints mnemonic-name-1, as each edition numbers it.</summary>
+    public readonly record struct SlotFormat(string Y1985, string Y2023, string Y2002, string Y2014)
+    {
+        /// <summary>ACCEPT Format 1: §2023:14.9.1.2, §2014:14.9.1.1, §2002:14.8.1.1, §1985:VI.6.5.2.</summary>
+        public static SlotFormat Accept { get; } =
+            new("§1985:VI.6.5.2 Format 1", "§2023:14.9.1.2 Format 1", "§2002:14.8.1.1 Format 1", "§2014:14.9.1.1 Format 1");
+
+        /// <summary>DISPLAY Format 1: §2023:14.9.11.2, §2014:14.9.10.1, §2002:14.8.10.1, §1985:VI.6.10.2.</summary>
+        public static SlotFormat Display { get; } =
+            new("§1985:VI.6.10.2", "§2023:14.9.11.2 Format 1", "§2002:14.8.10.1 Format 1", "§2014:14.9.10.1 Format 1");
+
+        /// <summary>SET Format 3: §2023:14.9.39.2, §2014:14.9.35.1, §2002:14.8.35.1, §1985:VI.6.23.2.</summary>
+        public static SlotFormat Set { get; } =
+            new("§1985:VI.6.23.2 Format 3", "§2023:14.9.39.2 Format 3", "§2002:14.8.35.1 Format 3", "§2014:14.9.35.1 Format 3");
+
+        /// <summary>WRITE Format 1: §2023:14.9.51.2, §2014:14.9.47.1, §2002:14.8.47.1, §1985:VII.4.7.2.</summary>
+        public static SlotFormat Write { get; } =
+            new("§1985:VII.4.7.2", "§2023:14.9.51.2 Format 1", "§2002:14.8.47.1 Format 1", "§2014:14.9.47.1 Format 1");
+    }
 }

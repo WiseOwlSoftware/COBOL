@@ -289,11 +289,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// and MERGE alike, in the ALPHABET clause (§1985:VI.4.5.4 GR4: when alphabet-name-1 is referenced "in the COLLATING
     /// SEQUENCE phrase of a SORT or MERGE statement", the clause "specifies a collating sequence"); its FOR NATIONAL half has
     /// no 1985 counterpart.</summary>
-    private (string Format, string Alphanumeric, string National) SortCollatingClauses(bool merge) => merge
-        ? ("14.9.24.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.24.3 SR5",
+    private (ChoiceIndicators.PairClause Format, string Alphanumeric, string National) SortCollatingClauses(bool merge) => merge
+        ? (new("14.9.24.2", "14.9.23.1", "14.8.23.1"), ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.24.3 SR5",
                 y2002: "ISO §2002:14.8.23.2 SR5", y2014: "ISO §2014:14.9.23.2 SR5"),
             ctx.Edition.Edition.CiteFrom2002("ISO §2002:14.8.23.2 SR6", "ISO §2023:14.9.24.3 SR6", "ISO §2014:14.9.23.2 SR6"))
-        : ("14.9.40.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.40.3 SR1",
+        : (new("14.9.40.2", "14.9.36.1", "14.8.36.1"), ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.40.3 SR1",
                 y2002: "ISO §2002:14.8.36.2 SR2", y2014: "ISO §2014:14.9.36.2 SR2"),
             ctx.Edition.Edition.CiteFrom2002("ISO §2002:14.8.36.2 SR3", "ISO §2023:14.9.40.3 SR2", "ISO §2014:14.9.36.2 SR3"));
 
