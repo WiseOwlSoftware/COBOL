@@ -11,6 +11,7 @@ review.md section 10.6).
     python scripts/spec/lineage_reads.py widen --edition YEAR [--state DIR] --out PLAN [--apply --compiler EXE --scratch DIR]
                                                     # widen the witnesses of the KEPT rows with none of their own
     python scripts/spec/lineage_reads.py witness-batch --edition YEAR --out BATCH  # the stored KEPT rows' own witnesses
+                                                    # (the COMMITTED suite: widen --apply, commit, then witness-batch)
 
 THE OWNER'S RULE: "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
 removes/adds/changes a clause." An older rule is judged on its own edition's text at its own `--std`; the next edition's
@@ -1925,7 +1926,11 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
     the record came from one), when it finds one of the kind the rule needs for EVERY rule the record carries into. Each
     record is witness-only (`{"rule-id", "test-ref"}`): it adds that field and restates nothing, so the batch is
     deterministic and a second run, once applied, writes no record. It prints how many rows have such a witness for
-    every rule, for some and for none: the rows it leaves stay GAP until a witness of their own exists."""
+    every rule, for some and for none: the rows it leaves stay GAP until a witness of their own exists.
+
+    It reads the COMMITTED suite only (`Witnesses.at`): a case the working tree changes is a band no gate has run, so
+    the flow is widen (or place), commit, witness-batch. It counts the rows left that wait on such a case and says so,
+    so a run before the commit is never read as "no witness" (kb/Work PB7511)."""
     ed = edition(year)
     if ed.newest:
         raise SystemExit(f"{TOOL}: witness-batch --edition {year}: the newest edition has no chained rows")
@@ -1934,7 +1939,7 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
     lic = licences(load(year))
     prefix = f"lineage-reads-{year}/"
     kept, bare = bare_kept(inventory_view.inventory(year, schema), schema)
-    records, some, none = [], 0, 0
+    records, some, none, waiting = [], 0, 0, 0
     for r in bare:
         to = r["next"].get("to") or []
         src = r["next"].get("source") or ""
@@ -1943,18 +1948,28 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
         if not missing and found:
             records.append({"rule-id": r["rule-id"],
                             "test-ref": schema.test_ref_sep.join(f"{lineage.SUITE_FORM}:{k}" for k in found)})
-        elif len(missing) < len(to):
-            some += 1
         else:
-            none += 1
+            some, none = (some + 1, none) if len(missing) < len(to) else (some, none + 1)
+            waiting += any(k in w.cases and not w.cases[k].committed and ed.spelling in w.cases[k].runs
+                           for t in to for k in w.suite_cases(t))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"batch": f"own-edition-witnesses-{year}", "records": records}, indent=1,
                               ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"witness-batch {year}: {kept} stored KEPT row(s), {kept - len(bare)} with a witness of their own; "
           f"of the {len(bare)} without one, a witness at {ed.spelling} of the kind the rule needs for every rule it "
           f"carries into: {len(records)} (written -> {out}); for some: {some}; for none: {none}\n"
-          f"  apply: python scripts/spec/record_verdicts.py --edition {year} {out}")
+          f"  apply: python scripts/spec/record_verdicts.py --edition {year} {out}"
+          + (f"\n  {waiting} of the rows left wait on a case the working tree changes at {ed.spelling}: commit it (the "
+             f"gate proves its band) and run witness-batch again" if waiting else ""))
     return 0
+
+
+def bring_current(compiler: pathlib.Path, scratch: pathlib.Path) -> int:
+    """The records a widening leaves out of date, brought up to date (conformance-suite/harness/bring_current.py: the
+    status readings at every edition a widened case now runs at, GnuCOBOL's verdict of each test it adds to a measured
+    population), so `--apply` leaves `generate.py --check` green with no hand step (kb/Work PB7511); its exit status."""
+    return subprocess.run([sys.executable, str(REPO / "conformance-suite" / "harness" / "bring_current.py"),
+                           "--scratch", str(scratch), "--cobol", str(compiler)]).returncode
 
 
 def widen_reads(year: int, state: pathlib.Path | None, tracked: pathlib.Path | None = None) -> list[Slice]:
@@ -1983,7 +1998,7 @@ def main(argv: list[str] | None = None) -> int:
     wd.add_argument("--state", help="the audit run import-reads wrote (its read records); required when the edition has "
                                     "read records, needless when it has none (its stored KEPT rows are planned either way)")
     wd.add_argument("--out", required=True, help="the plan (JSON) to write")
-    wd.add_argument("--apply", action="store_true", help="edit the suite's case headers, keeping what passes at the edition")
+    wd.add_argument("--apply", action="store_true", help="edit the suite's case headers, keeping what passes at the edition, then bring the records they invalidate up to date (bring_current.py)")
     wd.add_argument("--compiler", help="with --apply: the cobol executable the harness runs")
     wd.add_argument("--scratch", help="with --apply: an EMPTY scratch directory for the generated suites and the run")
     wb = sub.add_parser("witness-batch", help="the record_verdicts batch of the stored KEPT rows' own-edition witnesses")
@@ -2012,6 +2027,8 @@ def main(argv: list[str] | None = None) -> int:
             got = plan["applied"]
             print(f"  {'resumed an unfinished run: ' if got['resumed'] else ''}proven and written {len(got['widened'])} "
                   f"({len(got['already-written'])} written before), not proven {len(got['reverted'])} (never written)")
+            if got["widened"]:
+                return bring_current(pathlib.Path(a.compiler), pathlib.Path(a.scratch) / "current")
         return 0
     if a.check is None:
         ap.print_help()
