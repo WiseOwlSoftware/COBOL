@@ -648,7 +648,7 @@ implementor”) is a **required, required-to-be-documented** determination (Anne
 
 **The decision.** `PhysicalFileCategory` is an enum with GR2's four members and `FileConnector.Category` is
 an ABSTRACT property, so the placement is total by construction; `Table14.Cell(format, category)` returns
-the printed symbol set and `FileRegistry.CloseByFormat` is the ONE dispatch that executes it. The written
+the printed symbol set and `FileRegistry.CloseByFormat` is the ONE dispatch: `CloseCell` executes the cell, and `CloseByFormat` then settles the run unit's owing state (`SettleOwing`). The written
 forms (`Close`, `CloseNoRewind`, `CloseReelUnit`, `CloseReelUnitForRemoval`) are thin entries over it, and
 `CLOSE … WITH LOCK` layers the reopen prohibition over the plain form — it is not a Table 14 row.
 What the prohibition covers is per edition (`DialectBehavior.CloseWithLockLocksFileConnector`, VCR row 7.70):
@@ -688,7 +688,7 @@ no rewind of the current reel, unit removal, rewind — and symbol e's two unit-
 rather than missing, which is what the owner-signed determination in inventory row `GR-14.9.6.4-3`'s notes
 records (§2023:14.9.6.4 GR3e 1.). Adding a
 unit-structured medium is then a bounded change: give its connector a category, fill the cells
-`CloseByFormat`'s loud arm names, and implement §2023:14.9.27.4 GR12b where `NoRewindPhraseEffect` refuses.
+`CloseCell`'s loud arm names, and implement §2023:14.9.27.4 GR12b where `NoRewindPhraseEffect` refuses.
 `CloseTable14Tests` checks the 16 cells against the printed table, and that no connector answers (b) or (c), on
 the OPEN side (`OpenNoRewind_IsTheCloseArmsTwinOnTheSameMedium`) as well as the CLOSE side. Before this, each written form carried a hand-copied transcription of its own Non-unit
 cell, REEL/UNIT and REEL/UNIT FOR REMOVAL shared one bound kind so `FOR REMOVAL` had no consumer at all,
@@ -897,7 +897,7 @@ a claim that those route through `CobolFile.OpenInput`/`OpenOutput` → `Open` �
 how §2023:14.9.40.4 GR12a's READ ONLY and GR15 a)'s NO OTHER would go unrendered.
 Because every successful OPEN registers in `PhysicalFileTable`, every close
 path releases, and it does so by being the SAME close: `FileRegistry.CloseByFormat`, the Table-14 CLOSE dispatch,
-runs `SharedClose` (the deregistration and the §2023:9.1.16 record-lock release - except the record locks of a file in an APPLY COMMIT
+runs `CloseCell`, which runs `SharedClose` (the deregistration and the §2023:9.1.16 record-lock release - except the record locks of a file in an APPLY COMMIT
 clause, which its COMMIT or ROLLBACK releases, §2023:14.9.6.4 GR9) and is the only member that calls a
 connector's own `Close()`. The explicit CLOSE statement, a program's implicit CLOSE (a CANCEL's and an INITIAL
 program's return: the emitted CLOSE behind `CobolFile.IsOpen`, the ONE CLOSE of the paragraph after GR1 above), an object's `CloseAndDrop`, a
