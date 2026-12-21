@@ -862,7 +862,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     if (condVar.TypeRefName is not null)
                         Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"condition-name '{condName}': a data "
                             + "description entry that specifies a TYPE clause shall not be followed immediately by a "
-                            + "level-88 entry (ISO §2023:13.18.57.3 SR2)");
+                            + "level-88 entry " + Edition.Edition.Cite("", "(ISO §2023:13.18.57.3 SR2)", y2002: "(ISO §2002:13.16.55.2 SR2)",
+                                y2014: "(ISO §2014:13.18.57.2 SR2)"));
                     // A TYPEDEF template's condition-names are NOT globally referenceable (§2023:13.18.58.4 GR1) — bind
                     // them onto the item (so CloneItem can carry them into each TYPE reference) but keep them off
                     // the global by-name index; a non-template 88 registers globally as usual (D17 inc 3). Bound
@@ -1025,7 +1026,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (parent.TypeRefName is not null)
                     Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"'{item.DisplayName}': a data description entry that "
                         + "specifies a TYPE clause shall not be followed immediately by a subordinate entry "
-                        + "(ISO §2023:13.18.57.3 SR2)");
+                        + Edition.Edition.Cite("", "(ISO §2023:13.18.57.3 SR2)", y2002: "(ISO §2002:13.16.55.2 SR2)",
+                                y2014: "(ISO §2014:13.18.57.2 SR2)"));
                 // A member name need only be unique within its containing struct — AddMember allocates it there,
                 // clear of the struct's own members too.
                 item.Parent = parent;
