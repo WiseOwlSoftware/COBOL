@@ -37,6 +37,16 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// literal (COBOL7354).</summary>
     public bool IdentifiedAtReference { get; init; }
 
+    /// <summary>⛔ WHETHER THE OPERAND NAMES ONLY A DESCRIPTION, so its subscript is never evaluated: SAME AS copies "the data description
+    /// identified by data-name-1" (§2002:13.16.47.3 GR1), and every occurrence of a table element has the one description, so any subscript
+    /// form the operand admits is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.</summary>
+    public bool DescribesOnly { get; init; }
+
+    /// <summary>Whether an admitted subscript may take any form a subscript takes (§2002:8.4.1.2.1), not only an integer literal: the item
+    /// is identified when a statement references it (<see cref="IdentifiedAtReference"/>), or only its description is named
+    /// (<see cref="DescribesOnly"/>).</summary>
+    public bool AdmitsAnySubscriptForm => IdentifiedAtReference || DescribesOnly;
+
     /// <summary>Why a non-literal subscript is refused on this operand (COBOL7354's reason), for a row whose item is not
     /// <see cref="IdentifiedAtReference"/>: the rule that fixes the occurrence when the program is compiled, or the open note that
     /// builds the run-time occurrence.</summary>
@@ -108,17 +118,24 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
 
     /// <summary>ASSIGN USING data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.2 SR8); from COBOL-2014 the only operand
     /// rule is "Data-name-1 shall reference an alphanumeric data item and shall not be subordinate to the file description entry
-    /// for file-name-1." (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7), which refuses no subscript.</summary>
+    /// for file-name-1." (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7), which refuses no subscript. The item is identified at each OPEN,
+    /// SORT or MERGE: the file connector "is associated with a physical file identified by the content of the data item referenced
+    /// by data-name-1 in the runtime element that executes the OPEN, SORT, or MERGE statement" (§2002:12.3.4.3 GR3b,
+    /// §2014:12.4.4.3 GR3b, §2023:12.4.5.3 GR3b).</summary>
     public static readonly SubscriptedClauseOperand AssignUsing = new(
         new(true, "§2002:12.3.4.2 SR8"), new(true, "§2014:12.4.4.2 SR7"), new(true, "§2023:12.4.5.2 SR7"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>The RECORD clause's VARYING ... DEPENDING ON data-name-1 (FD and SD): "Data-name-1 shall describe an elementary
     /// unsigned integer in the working-storage, local-storage, or linkage section." (§2002:13.16.41.2 SR5, §2014:13.18.43.2 SR5,
-    /// §2023:13.18.43.3 SR6), which refuses no subscript.</summary>
+    /// §2023:13.18.43.3 SR6), which refuses no subscript. The item is identified at each input-output statement that reads or sets it:
+    /// "During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the record is determined ... by the
+    /// content of the data item referenced by data-name-1" (§2002:13.16.41.3 GR13a), and "after the successful execution of a READ or
+    /// RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of bytes in the
+    /// record just read" (§2002:13.16.41.3 GR15).</summary>
     public static readonly SubscriptedClauseOperand RecordDependingOn = new(
         new(true, "§2002:13.16.41.2 SR5"), new(true, "§2014:13.18.43.2 SR5"), new(true, "§2023:13.18.43.3 SR6"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 
     /// <summary>LINAGE data-name-1 through data-name-4: "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and
     /// shall reference elementary unsigned numeric integer data items." (§2002:13.16.32.2 SR1); "Data-name-1, data-name-2,
@@ -139,11 +156,12 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// subscripted." (§2014:13.18.49.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.49.3 SR1).</summary>
     public static readonly SubscriptedClauseOperand SameAs = new(
         new(true, "§2002:13.16.47.2 SR1"), new(false, "§2014:13.18.49.2 SR1"), new(false, "§2023:13.18.49.3 SR1"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { DescribesOnly = true };
 
     /// <summary>PADDING CHARACTER data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.10.2 SR2). COBOL-2014 deleted the
-    /// clause (§2014:E.2 item 19) and COBOL-2023 does not have it, so neither cell admits anything.</summary>
+    /// clause (§2014:E.2 item 19) and COBOL-2023 does not have it, so neither cell admits anything. The item is read "at the time the OPEN
+    /// statement that creates the file is executed" (§2002:12.3.4.10.3 GR3), so any subscript form is admitted.</summary>
     public static readonly SubscriptedClauseOperand PaddingCharacter = new(
         new(true, "§2002:12.3.4.10.2 SR2"), new(false, "§2014:E.2 item 19"), new(false, "§2014:E.2 item 19"))
-    { LiteralReason = "WiseOwl COBOL does not yet evaluate this clause's subscript at run time (docs/conformance, D-CLAUSE-SUBSCRIPT)" };
+    { IdentifiedAtReference = true };
 }
