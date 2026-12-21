@@ -210,6 +210,15 @@ FROM and BY, a relational word; the lexer's `ReportOperandFollows`), `SUM (` can
 the keyword-omitted call's reference paren. The lexer reads no edition for it: at COBOL 2002, which has no SR9,
 §2002:12.2.7.3 GR13 makes `SOURCE WA + SUM(WB WC)` the REPOSITORY-declared intrinsic, and from 2014
 (§2014:13.18.54.2 SR9) the binder refuses the same tree by name (`IntrinsicBinder.ReportSumClauseWord`, COBOL7933).
+Where a clause CAN begin (after a complete addend) the lexer's clause reading is a first answer, not the last: COBOL 2002's
+SUM clause repeats `SUM [OF] addend...` (§2002:13.16.52.1) and has no SR9, so `SUM WA SUM (WB WC)` is the function as a
+further addend, the one reading that parses (`(WB WC)` is no arithmetic expression). A pass that fails INSIDE the group
+paren right after such a SUM has shown it: `ReportSumReading.Revise`, asked by `ReservationGateRewriter.ParseToFixpoint`
+after the ZERO round and fed by the same offender witness, retypes that paren pair to `REF_LPAREN`/`REF_RPAREN` and the
+source is parsed again; if the function reading fails inside the paren too, the pair goes back and is never tried again,
+so source wrong either way reports the clause reading's error. From 2014 the tree it makes is the clause written as a
+call, COBOL7933 again. Where both readings parse (`SUM WA SUM (WB * WC) UPON DET2`) nothing fails and the clause reading
+stands, determination D-REPORT-SUM-KEYWORD (docs/conformance/3).
 
 The trigger has one POSITION exception besides: a word right after the invocation operator `::` is an
 inline method invocation's literal-1 spelled by a constant-name (§2023:8.4.3.4.2; §2023:13.10.3 SR2), never a data-name, so

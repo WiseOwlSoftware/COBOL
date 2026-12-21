@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -89,7 +90,7 @@ public sealed partial class DataBinder
 
         void Repeated(string words) =>
             Edition.Error(DiagnosticCatalog.UsageFloatFormatPhraseRepeated, $"{entryWhere}: the {words} is "
-                + "specified more than once on this USAGE clause (ISO §2023:5.2.6.4 — any single alternative may be "
+                + $"specified more than once on this USAGE clause ({EditionInfo.Designated(Edition.Edition.ChoiceIndicatorRule)} — any single alternative may be "
                 + "specified only once)");
     }
 }

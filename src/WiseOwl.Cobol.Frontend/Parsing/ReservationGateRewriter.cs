@@ -79,11 +79,14 @@ public static class ReservationGateRewriter
     /// program that declares no such word — nearly every program — parses exactly once. Only the LAST pass's
     /// diagnostics describe the source; they are copied into <paramref name="diagnostics"/>, and the decisions reach
     /// the tree as <c>TokenRetypes</c> so every fragment re-parse reads each word exactly as the tree does.</para>
-    /// <para>⭐ THE SAME LOOP SETTLES THE ONE OTHER TOKEN DECISION ONLY THE PARSE CAN MAKE: a figurative
+    /// <para>⭐ THE SAME LOOP SETTLES THE OTHER TOKEN DECISIONS ONLY THE PARSE CAN MAKE: a figurative
     /// ZERO followed by a sign touching its literal (<c>ZERO -1</c>) is read as an operand-list item before the parse
     /// (<see cref="ZeroTokenRewriter"/>); a pass that fails at that sign has found an arithmetic expression's slot, so
     /// <see cref="ZeroSignReading"/> makes the ZERO that expression's operand and the source is
-    /// parsed again. Every whole-group parse therefore gets both decisions from the one entry.</para>
+    /// parsed again. A report entry's <c>SUM (</c> after a complete operand is lexed as the SUM clause's keyword and a
+    /// parenthesized addend; a pass that fails inside that paren has found text only the SUM function's argument list reads
+    /// (<c>SUM WA SUM (WB WC)</c>), so <see cref="ReportSumReading"/> makes the paren that list and the source is parsed
+    /// again. Every whole-group parse therefore gets all three decisions from the one entry.</para>
     /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParsePass"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
@@ -104,6 +107,7 @@ public static class ReservationGateRewriter
         // later round's decisions ADD to them instead of replacing them.
         var freed = new HashSet<string>(retypes.FreedReservedWords, StringComparer.Ordinal);
         var zeroSigns = new ZeroSignReading(tokens);
+        var reportSums = new ReportSumReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has SEEN parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>();
@@ -135,6 +139,8 @@ public static class ReservationGateRewriter
             // Only a pass the gate accepts can say what a ZERO's sign is: a ZERO read as an operand-list item where the
             // grammar wanted an arithmetic expression.
             if (zeroSigns.Revise(witness.Offenders)) continue;
+            // And only such a pass can say a report entry's `SUM (` is the function: the clause reading failed inside the paren.
+            if (reportSums.Revise(witness.Offenders)) continue;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
             tree.TokenRetypes = retypes;
             return new GatedParse(tree, witness.Offenders);

@@ -2665,7 +2665,7 @@ internal sealed class VersionConformancePass
                     $"WRITE: '{WrittenSource.Of(pair)}' is written after the INVALID KEY phrases, but every edition's Format 2 "
                     + "prints the retry phrase and the WITH LOCK phrase before them (§2002:14.8.47.1, §2023:14.9.51.2), and no "
                     + "rule of that format frees the order, so the elements shall be written in the sequence the format "
-                    + "gives (§2023:5.2.1)", "WRITE", DiagnosticCatalog.FormatElementOutOfOrder.IsoSection));
+                    + $"gives ({_p._edition.FormatSequenceRule})", "WRITE", DiagnosticCatalog.FormatElementOutOfOrder.IsoSection));
         }
 
         private void GateFilePhrase(Antlr4.Runtime.Tree.ITerminalNode? file, string verb)

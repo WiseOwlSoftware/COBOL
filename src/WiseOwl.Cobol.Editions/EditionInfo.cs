@@ -217,6 +217,28 @@ public readonly record struct EditionInfo
     public string CiteRuleByChain(string rule2023, string? y2002 = null, string? y2014 = null) =>
         Designated(CiteByChain(rule2023, y2002, y2014));
 
+    /// <summary>⛔ THE DESCRIPTION-TECHNIQUE RULES (how a general format is read), each cited at the edition in force: clause 5
+    /// of each ISO edition numbers them differently (§2002:5.1, §2014:5.2, §2023:5.2), so a message that cites the 2023 number
+    /// at COBOL-2002 sends the reader to a clause that does not exist there. Every message that rests on one of them asks
+    /// here. <see cref="FormatSequenceRule"/>: the elements of a general format are written in the sequence it prints them.</summary>
+    public string FormatSequenceRule => Cite("§1985:IV.2.1", "§2023:5.2.1", y2002: "§2002:5.1", y2014: "§2014:5.2");
+
+    /// <summary>A keyword is required as the general format prints it (<see cref="FormatSequenceRule"/>'s family).</summary>
+    public string KeywordRule => Cite("§1985:IV.2.1.2", "§2023:5.2.2", y2002: "§2002:5.1.1", y2014: "§2014:5.2.1");
+
+    /// <summary>A bracket's portion of a general format may be omitted (<see cref="FormatSequenceRule"/>'s family).</summary>
+    public string BracketRule => Cite("§1985:IV.2.1.4", "§2023:5.2.6.2", y2002: "§2002:5.1.5.1", y2014: "§2014:5.2.5.1");
+
+    /// <summary>One alternative of a brace group is specified or implied (<see cref="FormatSequenceRule"/>'s family).</summary>
+    public string BraceRule => Cite("§1985:IV.2.1.4", "§2023:5.2.6.3", y2002: "§2002:5.1.5.2", y2014: "§2014:5.2.5.2");
+
+    /// <summary>Choice indicators: any single alternative only once. COBOL 2002 introduced them, so its rule stands for
+    /// COBOL-85 too (<see cref="CiteFrom2002"/>).</summary>
+    public string ChoiceIndicatorRule => CiteFrom2002("§2002:5.1.5.3", "§2023:5.2.6.4", y2014: "§2014:5.2.5.3");
+
+    /// <summary>An ellipsis repeats only the portion its delimiters enclose (<see cref="FormatSequenceRule"/>'s family).</summary>
+    public string EllipsisRule => Cite("§1985:IV.2.1.5", "§2023:5.2.7", y2002: "§2002:5.1.6", y2014: "§2014:5.2.6");
+
     /// <summary>⛔ THE ONE CITATION OF THE RULE THAT BARS A RESERVED WORD FROM A USER-DEFINED WORD OR SYSTEM-NAME:
     /// §2023:8.3.2.1 SR1, "Reserved words shall not be used as user-defined words or system-names", and its counterpart at each
     /// edition. The COBOL0901 sentence (<see cref="ReservedWordSet.UserWordViolationMessage"/>) and the diagnostic's Citation

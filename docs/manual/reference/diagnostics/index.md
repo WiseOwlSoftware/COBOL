@@ -814,7 +814,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7735](cobol7735/) | error | Two source elements of the compilation group describe the same external data record, and the descriptions differ in… |
 | [COBOL7736](cobol7736/) | error | The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. |
 | [COBOL7737](cobol7737/) | error | An integer-n operand is written with a sign. |
-| [COBOL7933](cobol7933/) | error | A SUM not preceded by the word FUNCTION is written in a report description entry where an operand is owed. |
+| [COBOL7933](cobol7933/) | error | A SUM not preceded by the word FUNCTION is written in a report description entry as a function call. |
 | [COBOL7987](cobol7987/) | error | A condition-name entry's VALUE clause is written in the table format. |
 | [COBOL8092](cobol8092/) | error | A compiler directive is written on a debugging line (indicator D, or the floating indicator &gt;&gt;D). |
 | [COBOL8990](cobol8990/) | error | SUPER in a method of a class that inherits from more than one class shall be qualified: object-class-name-1 OF SUPER… |
