@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.12.1",
+ "rule-digest": "fd1d5d0e5066",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindCodeClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.16.12@2002-CODE-clause/2002-FMT-13_16_12_1",
+ "notes": "§2002:13.16.12.1: the report file read back gives 'QDD '. Existing 2002 cases show only a working-storage identifier-1 (never reading the file) and literal-1. ReportResolver.ResolveReportCode resolves the identifier wherever it is declared."
+}

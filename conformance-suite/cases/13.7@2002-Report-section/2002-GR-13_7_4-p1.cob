@@ -3,48 +3,46 @@
       *> rules: [2002-GR-13.7.4-p1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:13.7.4 p1 (Report section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Portability rule: the test DISPLAYs WS-LC, an unedited numeric
-      *> PIC 99 item; 14.9.11.4 GR 1 leaves its device form to the
-      *> implementor; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> written and run by inventory-2002 w2 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RGTEST2.
+       PROGRAM-ID. RGEMPTY.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT REPFILE ASSIGN TO "REPOUT".
+           SELECT RPT-FILE ASSIGN TO "RGEMPTY.TXT".
        DATA DIVISION.
        FILE SECTION.
-       FD  REPFILE
-           REPORT IS REP1.
+       FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-NAME   PIC X(5) VALUE "WORLD".
-       01  WS-LC     PIC Z9.
+       01  WS-LC PIC Z9.
        REPORT SECTION.
-       RD  REP1.
-       01  DET-GRP TYPE DETAIL.
-           05  LINE PLUS 1.
-               10  COLUMN 1  PIC X(5) VALUE "HELLO".
-           05  LINE PLUS 1.
-               10  COLUMN 1  PIC X(5) SOURCE WS-NAME.
+       RD  RPT.
+       01  DET-0 TYPE DETAIL.
+       01  DET-1 TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(5) VALUE "HELLO".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT REPFILE
-           INITIATE REP1
+       DECLARATIVES.
+       D0 SECTION.
+           USE BEFORE REPORTING DET-0.
+       D0-P.
+           DISPLAY "DET-0".
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       M-P.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           GENERATE DET-0
            MOVE LINE-COUNTER TO WS-LC
-           DISPLAY "LC0=" WS-LC
-           GENERATE DET-GRP
+           DISPLAY "LC=" WS-LC
+           GENERATE DET-1
            MOVE LINE-COUNTER TO WS-LC
-           DISPLAY "LC1=" WS-LC
-           GENERATE DET-GRP
-           MOVE LINE-COUNTER TO WS-LC
-           DISPLAY "LC2=" WS-LC
-           TERMINATE REP1
-           CLOSE REPFILE
+           DISPLAY "LC=" WS-LC
+           TERMINATE RPT
+           CLOSE RPT-FILE
            STOP RUN.

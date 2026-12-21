@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.36.3-12",
+ "rule-digest": "41c7f91291f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#InitCore",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-12",
+ "notes": "§2002:14.8.36.3 GR12: the range of the output procedure includes statements reached by a transfer of control; a RELEASE there sets EC-SORT-MERGE-ACTIVE (fatal). Prints O=B / BEFORE-REL / CAUGHT, then the run unit ends abnormally. The citing case never reaches the exception sentence. CobolSort.ReleaseStatement raises it while the sort is in its output phase. The run-time message cites §2023 (cosmetic)."
+}

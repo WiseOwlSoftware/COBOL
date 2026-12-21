@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.36.3-13",
+ "rule-digest": "b8df68cf8e63",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DependingCount",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-GR-13_16_36_3-13-2",
+ "notes": "§2002:13.16.36.3 GR13. Same program as 2002-GR-13.16.33.3-4 (one case). ReportWriter.DependingCount returns the value when in range and integer-2 otherwise, used by the presence test and the page-fit trial. A subscripted DEPENDING object (gr13-subscripted) also MATCHes at 2002."
+}

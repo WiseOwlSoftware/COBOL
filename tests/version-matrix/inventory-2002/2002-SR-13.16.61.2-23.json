@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-23",
+ "rule-digest": "bfdae03433a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#TryResolveRangeAlphabet",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-23-2",
+ "notes": "§2002:13.16.61.2 SR23 (format 5 leg). Refused at 2002 with COBOL1998 at line 10; the format 3 legs are held by pb502-value-range-alphabet-numeric-operands and pb502-value-range-alphabet-class-mismatch. SpecialNamesBinder.Alphabets TryResolveRangeAlphabet. Message cites §2023 (message only)."
+}

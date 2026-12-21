@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-37",
+ "rule-digest": "343ea078dc3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-37",
+ "notes": "§2002:14.8.47.3 GR37 c): W1 OK 00 / W2 INVALID 22 / W3 OK 00 / R2 INVALID 23. a) and b) are held by existing 2002 cases; d) (24 beyond the file's boundaries) remains unwitnessed by a portable program. IndexedConnector.Write checks the no-duplicates alternate keys before writing."
+}

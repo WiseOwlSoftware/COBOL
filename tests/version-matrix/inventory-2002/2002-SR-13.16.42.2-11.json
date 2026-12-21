@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.42.2-11",
+ "rule-digest": "5c9e5d755778",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#FirstInterveningStorage; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-11",
+ "notes": "§2002:13.16.42.2 SR11 (communication section arm). Refused at 2002 with COBOL2739 at line 18 citing §2002:13.16.42.2 SR11; control runs. The working-storage arm is held by pb2518-redefines-past-intervening-storage. ResolveRedefinesPass.FirstInterveningStorage serves every section."
+}

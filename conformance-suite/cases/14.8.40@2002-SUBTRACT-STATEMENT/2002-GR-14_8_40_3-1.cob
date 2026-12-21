@@ -3,25 +3,31 @@
       *> rules: [2002-GR-14.8.40.3-1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.40.3 GR1 (SUBTRACT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. SUBT1.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 A PIC S999 SIGN LEADING SEPARATE VALUE 10.
-000600 01 B PIC S999 SIGN LEADING SEPARATE VALUE 5.
-000700 01 C PIC S999 SIGN LEADING SEPARATE VALUE 100.
-       01  A-E PIC +999.
-       01  C-E PIC +999.
-000800 PROCEDURE DIVISION.
-000900     SUBTRACT A B 3 FROM A C.
-           MOVE A TO A-E
-001000     DISPLAY A-E.
-           MOVE C TO C-E
-001100     DISPLAY C-E.
-001200     STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBSTD.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC 9(31) VALUE 1000000000000000000000000000000.
+       01 Y PIC V999 VALUE .001.
+       01 W PIC S9(31) VALUE -1000000000000000000000000000000.
+       01 Z PIC S9V999 VALUE 5.
+       01 V PIC S9V999 VALUE 5.
+       01 G PIC S9V999.
+       01 ZD PIC -9.999.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           SUBTRACT X Y W FROM Z.
+           MOVE Z TO ZD. DISPLAY "F1 Z=" ZD.
+           SUBTRACT X Y W FROM V GIVING G.
+           MOVE G TO ZD. DISPLAY "F2 G=" ZD.
+           STOP RUN.

@@ -3,28 +3,85 @@
       *> rules: [2002-GR-13.4.3-1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:13.4.3 GR1 (Working-storage section). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
-       PROCEDURE DIVISION.
-           CALL "SUBPROG"
-           CALL "SUBPROG"
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPROG.
+       FUNCTION-ID. FNCOUNT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
-       01  CNT-E PIC X.
-       PROCEDURE DIVISION.
+       LINKAGE SECTION.
+       01 RES PIC 9.
+       PROCEDURE DIVISION RETURNING RES.
            ADD 1 TO CNT
-           MOVE CNT TO CNT-E
-           DISPLAY CNT-E
-           EXIT PROGRAM.
-       END PROGRAM SUBPROG.
-       END PROGRAM MAINPROG.
+           MOVE CNT TO RES
+           GOBACK.
+       END FUNCTION FNCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CTR INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 FCNT PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. FBUMP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 9.
+       PROCEDURE DIVISION RETURNING R.
+           ADD 1 TO FCNT
+           MOVE FCNT TO R
+           GOBACK.
+       END METHOD FBUMP.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OCNT PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. OBUMP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 9.
+       PROCEDURE DIVISION RETURNING R.
+           ADD 1 TO OCNT
+           MOVE OCNT TO R
+           GOBACK.
+       END METHOD OBUMP.
+       END OBJECT.
+       END CLASS CTR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION FNCOUNT
+           CLASS CTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OBJ USAGE OBJECT REFERENCE CTR.
+       01 V PIC 9.
+       PROCEDURE DIVISION.
+           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
+           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
+           MOVE FUNCTION FNCOUNT TO V DISPLAY "FN " V
+           INVOKE CTR "FBUMP" RETURNING V DISPLAY "FACTORY " V
+           INVOKE CTR "FBUMP" RETURNING V DISPLAY "FACTORY " V
+           INVOKE CTR "NEW" RETURNING OBJ
+           INVOKE OBJ "OBUMP" RETURNING V DISPLAY "OBJECT " V
+           INVOKE OBJ "OBUMP" RETURNING V DISPLAY "OBJECT " V
+           STOP RUN.
+       END PROGRAM MAINP.

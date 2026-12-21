@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.11.1",
+ "rule-digest": "647bbe395568",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry",
+ "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-FMT-13_16_11_1",
+ "notes": "§2002:13.16.11.1: [EEEEE E] / [       ]. The citing case writes only ALPHABETIC and ALPHABETIC-UPPER and never VALIDATEs. ValidateBinder.ScreenEntry applies each class test."
+}

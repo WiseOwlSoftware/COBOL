@@ -5,21 +5,31 @@
       *> portable: unverified
       *>---
       *> §2002:14.8.47.2 SR12 (WRITE statement). A refusal: the rule
-      *> forbids line 13 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1692 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
+      *> forbids line 21 of the program below, and WiseOwl refuses it at
+      *> 2002 with COBOL2577 there; a compiler that accepts it fails.
+      *> Placed from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. WRSD.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT SFILE ASSIGN TO "SORTWK".
-000700 DATA DIVISION.
-000800 FILE SECTION.
-000900 SD  SFILE.
-001000 01  SREC PIC X(10).
-001100 PROCEDURE DIVISION.
-001200 MAIN-PARA.
-001300     WRITE SREC.
-001400     STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. F12R2.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPTF ASSIGN TO "F12RPT.OUT".
+           SELECT SEQF ASSIGN TO "F12SEQ.OUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPTF REPORT IS RPT.
+       FD  SEQF.
+       01  SEQ-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  WS PIC X(10) VALUE "ABC".
+       REPORT SECTION.
+       RD  RPT.
+       01  TYPE DETAIL.
+           05 LINE PLUS 1 COLUMN 1 PIC X(3) SOURCE WS.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT RPTF SEQF
+           WRITE FILE RPTF FROM WS
+           CLOSE RPTF SEQF
+           DISPLAY "DONE"
+           STOP RUN.

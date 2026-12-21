@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-20",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueClauseRange",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20",
+ "notes": "§2002:13.16.61.2 SR20 (format 5 THROUGH). Format 3 spellings are held by 2002-SR-13_16_61_2-24 and 2002-FMT-13_16_61_1. CobolExpressions.g4 valueClauseRange takes THROUGH or THRU for both formats."
+}

@@ -3,32 +3,54 @@
       *> rules: [2002-GR-14.8.39.3-3]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.39.3 GR3 (STRING statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STRTEST.
+       PROGRAM-ID. STRZL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A  PIC X(10) VALUE "ABC,DEF".
-       01 R1 PIC X(12) VALUE ALL "*".
-       01 R2 PIC X(5)  VALUE ALL "*".
-       01 R3 PIC X(12) VALUE ALL "*".
-       01 R4 PIC X(12) VALUE ALL "*".
+       01 N PIC 9 VALUE 0.
+       01 G.
+          05 GE PIC X OCCURS 0 TO 3 DEPENDING ON N.
+       01 S1 PIC X(6) VALUE "AB-C*D".
+       01 R PIC X(10).
        PROCEDURE DIVISION.
-           STRING A DELIMITED BY ","
-                  "XY" DELIMITED BY SIZE
-                  "12345" DELIMITED BY SIZE
-                  INTO R1.
-           DISPLAY "[" R1 "]".
-           STRING "HELLO" "WORLD" DELIMITED BY SIZE INTO R2.
-           DISPLAY "[" R2 "]".
-           STRING A DELIMITED BY "Z" INTO R3.
-           DISPLAY "[" R3 "]".
-           STRING A DELIMITED BY "DE" "!" DELIMITED BY SIZE
-                  INTO R4.
-           DISPLAY "[" R4 "]".
+      *> a) a zero-length sending operand is ignored
+           MOVE ALL "." TO R
+           STRING "<" G S1 ">" DELIMITED BY SIZE INTO R
+           DISPLAY "A[" R "]"
+      *> c) a zero-length delimiter: the whole sender moves
+           MOVE ALL "." TO R
+           STRING S1 DELIMITED BY G "|" DELIMITED BY SIZE INTO R
+           DISPLAY "C[" R "]"
+      *> b) a delimiter that is not zero-length stops the move
+           MOVE 1 TO N
+           MOVE "*" TO G
+           MOVE ALL "." TO R
+           STRING S1 DELIMITED BY G "|" DELIMITED BY SIZE INTO R
+           DISPLAY "B[" R "]"
+      *> a) via 8.5.4 item 3: ANY LENGTH bound to a zero-length
+      *> argument passed by content
+           MOVE 0 TO N
+           CALL "ALSUB" USING BY CONTENT G
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S2 PIC X(4) VALUE "AB-C".
+       01 R2 PIC X(8).
+       LINKAGE SECTION.
+       01 P PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING P.
+           MOVE ALL "." TO R2
+           STRING "<" P S2 ">" DELIMITED BY SIZE INTO R2
+           DISPLAY "P[" R2 "]"
+           EXIT PROGRAM.
+       END PROGRAM ALSUB.
+       END PROGRAM STRZL.

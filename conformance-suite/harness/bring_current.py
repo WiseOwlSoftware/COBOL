@@ -137,6 +137,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true", help="say what is out of date and do nothing")
     a = ap.parse_args(argv)
+    # its own lines and the in-process generator's interleave with the subprocesses' in the order they happen
+    sys.stdout.reconfigure(line_buffering=True)
     inputs, _ = generate.repository_inputs()
     reader = generate.Reader(generate.SUITE, inputs)
     reader.read_tree()

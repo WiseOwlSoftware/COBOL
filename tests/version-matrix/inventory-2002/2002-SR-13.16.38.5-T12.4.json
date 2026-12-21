@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.5-T12.4",
+ "rule-digest": "f76b857c6c69",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_4-2",
+ "notes": "§2002:13.16.38.5 p9 (Table 12). Refused at 2002 with COBOL1673 at line 9; 9+9 and $+9 likewise. PictureAnalyzer.AnalyzeLocaleEdited refuses '+' at any position but the first."
+}

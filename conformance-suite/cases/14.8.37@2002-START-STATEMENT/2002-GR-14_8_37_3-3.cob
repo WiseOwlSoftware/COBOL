@@ -3,54 +3,75 @@
       *> rules: [2002-GR-14.8.37.3-3]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.37.3 GR3 (START statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR3: "The execution of the START statement does
-      *> not detect, acquire, or release record locks." Showing this
-      *> needs a record lock held through a second connector; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 28: "The LOCK MODE clause in the file control entry
-      *> and all of the record locking phrases ... are dependent on the
-      *> capability of the processor." Item 24 does the same for
-      *> SHARING, so whether the lock exists is open (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * START IS ACCEPTED AND POSITIONS WITHOUT ANY LOCKING PHRASES
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STLOCK2.
+       PROGRAM-ID. STLOCK3.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "STFILE2"
-               ORGANIZATION IS INDEXED
+           SELECT FS ASSIGN TO "STLOCK3.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS ST0.
+           SELECT F3 ASSIGN TO "STLOCK3.DAT"
+               ORGANIZATION IS RELATIVE
                ACCESS MODE IS DYNAMIC
-               RECORD KEY IS F1-KEY
-               FILE STATUS IS FS1.
+               RELATIVE KEY IS K3
+               FILE STATUS IS ST3
+               SHARING WITH ALL OTHER
+               LOCK MODE IS AUTOMATIC.
+           SELECT F4 ASSIGN TO "STLOCK3.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS K4
+               FILE STATUS IS ST4
+               SHARING WITH ALL OTHER
+               LOCK MODE IS AUTOMATIC.
        DATA DIVISION.
        FILE SECTION.
-       FD  F1.
-       01  F1-REC.
-           05 F1-KEY  PIC X.
-           05 F1-DATA PIC X.
+       FD FS.
+       01 S-REC PIC X(4).
+       FD F3.
+       01 R3-REC PIC X(4).
+       FD F4.
+       01 R4-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01  FS1 PIC XX VALUE SPACES.
+       01 ST0 PIC XX.
+       01 ST3 PIC XX.
+       01 ST4 PIC XX.
+       01 K3  PIC 9(4).
+       01 K4  PIC 9(4).
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT F1
-           MOVE "A1" TO F1-REC
-           WRITE F1-REC
-           MOVE "B2" TO F1-REC
-           WRITE F1-REC
-           CLOSE F1
-           OPEN INPUT F1
-           MOVE "B" TO F1-KEY
-           START F1 KEY IS EQUAL TO F1-KEY
-           DISPLAY "START " FS1
-           READ F1 NEXT RECORD
-           DISPLAY "READ " F1-REC
-           CLOSE F1
+       MAIN-P.
+           OPEN OUTPUT FS.
+           MOVE "R001" TO S-REC.
+           WRITE S-REC.
+           MOVE "R002" TO S-REC.
+           WRITE S-REC.
+           CLOSE FS.
+           OPEN I-O F3.
+           OPEN I-O F4.
+           MOVE 1 TO K3.
+           READ F3.
+           DISPLAY "READ3=" ST3 " " R3-REC.
+           MOVE 1 TO K4.
+           START F4 KEY IS EQUAL TO K4.
+           DISPLAY "START4=" ST4.
+           MOVE 2 TO K3.
+           START F3 KEY IS EQUAL TO K3.
+           DISPLAY "START3=" ST3.
+           MOVE 1 TO K4.
+           READ F4.
+           DISPLAY "READ4-1=" ST4.
+           MOVE 2 TO K4.
+           READ F4.
+           DISPLAY "READ4-2=" ST4 " " R4-REC.
+           CLOSE F3.
+           CLOSE F4.
            STOP RUN.

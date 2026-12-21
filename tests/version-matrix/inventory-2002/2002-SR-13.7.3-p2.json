@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.7.3-p2",
+ "rule-digest": "12d03d788024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-SR-13_7_3-p2",
+ "notes": "§2002:13.7.3 p2, the active state: DETAIL 1 / DETAIL 2 / INACTIVE NOW / EXC EC-REPORT-INACTIVE, then an abnormal end. The citing case would pass if TERMINATE did not deactivate the report. ReportWriter's active state is set by Initiate and cleared by Terminate. The RD-needs-a-group sentence is held by pb1226-rd-without-report-group."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.17.3-6",
+ "rule-digest": "7129a36a9601",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindMoveOf",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-6-2",
+ "notes": "§2002:13.16.17.3 GR6. The case depends on the written order of DESTINATION receivers and on each receiver's subscript being evaluated at its own store. ValidateBinder.BindElement binds one MoveBinder.BindMoveOf per receiver in written order."
+}

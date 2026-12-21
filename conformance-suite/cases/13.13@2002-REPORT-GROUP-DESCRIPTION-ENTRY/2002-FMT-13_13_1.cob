@@ -3,41 +3,47 @@
       *> rules: [2002-FMT-13.13.1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:13.13.1 (Report group description entry). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RGDESC.
+       PROGRAM-ID. RGFMT2.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO "RPTOUT".
+           SELECT F1 ASSIGN TO "RGF1".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT-FILE
-           REPORT IS ITEM-RPT.
+       FD  F1 REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01  WS-AMT PIC 9(4) VALUE ZERO.
+       01  WS-AMT PIC S9(3) VALUE -12.
+       01  WS-N   PIC 9 VALUE 2.
+       01  WS-TXT PIC X(2) VALUE "AB".
+       01  WS-TAB.
+           05  WS-E PIC 9 OCCURS 3 VALUE 7.
        REPORT SECTION.
-       RD  ITEM-RPT
-           PAGE LIMIT IS 60 LINES.
-       01  DETAIL-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
-           05  COLUMN 1 PIC 9(4) USAGE IS DISPLAY
-               BLANK WHEN ZERO SOURCE WS-AMT
-               PRESENT WHEN WS-AMT > 0.
-           05  COLUMN 10 PIC X(4) VALUE "ITEM" GROUP INDICATE.
+       RD  R1 CONTROL IS FINAL PAGE LIMIT 50 LINES 80 COLUMNS.
+       01  DL TYPE DETAIL LINE PLUS 1 NEXT GROUP PLUS 1.
+           05  AMT COLUMN 1 PIC S9(3) SIGN LEADING SEPARATE
+               SOURCE WS-AMT.
+           05  COLUMN 6 PIC X(4) JUSTIFIED RIGHT SOURCE WS-TXT.
+           05  COLUMN 11 PIC N(2) USAGE NATIONAL VALUE N"NN".
+           05  COLUMN 14 PIC 9 OCCURS 3 STEP 2 VARYING I FROM 1 BY 1
+               SOURCE WS-E(I).
+           05  COLUMN 21 PIC 9 OCCURS 1 TO 3 DEPENDING ON WS-N STEP 1
+               SOURCE WS-N.
+       01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  COLUMN 1 PIC S9(4) SIGN TRAILING SEPARATE SUM WS-AMT.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT RPT-FILE
-           INITIATE ITEM-RPT
-           MOVE 10 TO WS-AMT
-           GENERATE DETAIL-LINE
-           MOVE 20 TO WS-AMT
-           GENERATE DETAIL-LINE
-           TERMINATE ITEM-RPT
-           CLOSE RPT-FILE
-           DISPLAY "GENERATED"
+           OPEN OUTPUT F1
+           INITIATE R1
+           GENERATE DL
+           TERMINATE R1
+           CLOSE F1
+           DISPLAY "RG FORMS OK"
            STOP RUN.

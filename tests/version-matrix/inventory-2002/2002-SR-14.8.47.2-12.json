@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.47.2-12",
+ "rule-digest": "562c8eeb5c94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenReportFileReference",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12",
+ "notes": "§2002:14.8.47.2 SR12, REPORT arm: refused at 2002 with COBOL2577 alone (the refuter's f12r2 probe, with a non-report file added for the control). The sort-merge arm is held by 2002-SR-14_8_47_2-12; the pb1171 report cases do not depend on SR12 (refuter). SequentialIoBinder.BindWrite screens the write file through ScreenReportFileReference."
+}
