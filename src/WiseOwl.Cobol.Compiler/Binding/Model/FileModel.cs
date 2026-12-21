@@ -145,10 +145,14 @@ public sealed class PaddingCharacterSpec
     public string? Literal { get; init; }
     public WrittenDataName? DataName { get; init; }
 
-    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>); empty when none is written. The clause
-    /// names the occurrence they select.</summary>
-    public IReadOnlyList<int> Subscripts { get; init; } = [];
+    /// <summary>data-name-1 as written, whose subscripts COBOL-2002 admits in any form
+    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>), bound into <see cref="Occurrence"/> once the operand resolves.</summary>
+    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext? Written { get; init; }
+
+    /// <summary>The occurrence data-name-1's subscripts name, none when no subscript is written: the item read "at the time the OPEN
+    /// statement that creates the file is executed" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL has no device to which padding characters are
+    /// applicable, so no padding character is created or recognized (GR2, docs/conformance §3.6) and the item is never read.</summary>
+    public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
     public DataItem? Item { get; set; }
@@ -326,10 +330,11 @@ public sealed class FileModel
     /// qualification exactly as a RECORD KEY reference can (§2023:8.4.2.2): the operand keeps its qualifiers.</para>
     public WrittenDataName? AssignUsingOperand { get; set; }
 
-    /// <summary>The integer-literal subscripts written on the USING data-name-1, outermost table level first: every edition that
-    /// has the phrase admits them, no rule of the clause refusing a subscript (<see cref="SubscriptedClauseOperand.AssignUsing"/>);
-    /// empty when none is written. The executing element's assignment reads the occurrence they select.</summary>
-    public IReadOnlyList<int> AssignUsingSubscripts { get; set; } = [];
+    /// <summary>The occurrence the USING data-name-1's subscripts name: every edition that has the phrase admits a subscript, no rule
+    /// of the clause refusing one (<see cref="SubscriptedClauseOperand.AssignUsing"/>), and any subscript form is read when the
+    /// executing element's OPEN, SORT or MERGE associates the file (§2002:12.3.4.3 GR3b, §2023:12.4.5.3 GR3b); none when no subscript
+    /// is written.</summary>
+    public ClauseOccurrence AssignUsingOccurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The resolved ASSIGN … USING data item (set post-build, the <see cref="FileStatusItem"/> pattern);
     /// null when the clause has no USING phrase or the name resolves to nothing.</summary>
@@ -729,8 +734,14 @@ public sealed class FileModel
 
     /// <summary>The resolved RECORD VARYING … DEPENDING ON data item (set post-build, like
     /// <see cref="FileStatusItem"/>); null when fixed-length or no DEPENDING phrase. The length register is the occurrence
-    /// <see cref="VaryingRecordInfo.DependingSubscripts"/> selects.</summary>
+    /// <see cref="VaryingDependingOccurrence"/> names.</summary>
     public DataItem? VaryingDependingItem { get; set; }
+
+    /// <summary>The occurrence the DEPENDING ON data-name's subscripts name: every edition from COBOL-2002 on admits a subscript, no rule of
+    /// the clause refusing one (<see cref="SubscriptedClauseOperand.RecordDependingOn"/>), and any subscript form is read where a
+    /// RELEASE, REWRITE or WRITE reads the record length (§2002:13.16.41.3 GR13a) and a READ or RETURN sets it (GR15); none when no
+    /// subscript is written.</summary>
+    public ClauseOccurrence VaryingDependingOccurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The report-names of the FD's REPORT(S) clause (ISO §2023:13.18.46), in written order — a report file
     /// is exactly an FD with a non-empty list (§2023:9.1.22; it legally has NO record description entries). The
@@ -865,8 +876,8 @@ public sealed class FileModel
 
     /// <summary>⛔ THE ONE LIST OF THE DATA ITEMS THIS FILE'S OWN CLAUSES NAME OUTSIDE ITS RECORD AREA:
     /// the ASSIGN … USING item (ISO §2023:12.4.5.3), the FILE STATUS item (§2023:12.4.5.8), the RELATIVE KEY item (§2023:12.4.5.13), the
-    /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43), the LINAGE operands' items (§2023:13.18.34), and the items a COBOL-2002 FILE
-    /// STATUS or RELATIVE KEY subscript reads (<see cref="ClauseOccurrence.ItemsRead"/>, identified with the item). Each is an operand
+    /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43), the LINAGE operands' items (§2023:13.18.34), and the items a subscript of
+    /// one of them reads (<see cref="ClauseOccurrence.ItemsRead"/>, identified with the item). Each is an operand
     /// of the FILE, not a name a statement writes, so every input-output statement on the file reads it - including a
     /// statement of a program CONTAINED in the one that declares a GLOBAL file, which may not name the item
     /// (§2023:13.18.27.4 GR2: only a global name is referenced without being described again) and still reaches its storage
@@ -879,7 +890,9 @@ public sealed class FileModel
             if (AssignUsingItem is { } assign) yield return assign;
             if (FileStatusItem is { } status) yield return status;
             if (RelativeKeyItem is { } relative) yield return relative;
-            foreach (var read in FileStatusOccurrence.ItemsRead.Concat(RelativeKeyOccurrence.ItemsRead)) yield return read;
+            foreach (var read in FileStatusOccurrence.ItemsRead.Concat(RelativeKeyOccurrence.ItemsRead)
+                         .Concat(AssignUsingOccurrence.ItemsRead).Concat(VaryingDependingOccurrence.ItemsRead))
+                yield return read;
             if (VaryingDependingItem is { } depending) yield return depending;
             foreach (var op in Linage?.Operands ?? [])
                 if (op.Item is { } linage) yield return linage;
@@ -1264,12 +1277,6 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// The RECORD clause is a FILE DESCRIPTION entry clause, so the file control entry's cursor would point at
     /// a different line of the program.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DependingAt { get; set; }
-
-    /// <summary>The integer-literal subscripts written on the DEPENDING ON data-name, outermost table level first: every edition
-    /// from COBOL-2002 on admits them, no rule of the clause refusing a subscript
-    /// (<see cref="Binding.SubscriptedClauseOperand.RecordDependingOn"/>); empty when none is written. The length
-    /// register is the occurrence they select.</summary>
-    public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
 }
 
 /// <summary>Which of the three general formats of ISO §2023:13.18.43.2 a RECORD clause was written in. The axis
