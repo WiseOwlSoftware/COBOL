@@ -25,11 +25,11 @@ Checked against the printed pages (pages VII-27 to VII-29).
 
 <pre>
 ╔           ╭ data-name-1 ╮       ┌                 ╭ data-name-2 ╮ ┐  ╗
-║ <u>LINAGE</u> IS ┤             ├ LINES │ WITH <u>FOOTING</u> AT ┤             ├ │  ║
-║           ╰ integer-1   ╯       └                 ╰ integer-2   ╯ ┘  ║
-║                                                                      ║
-║ ┌              ╭ data-name-3 ╮ ┐ ┌                 ╭ data-name-4 ╮ ┐ ║
-║ │ LINES AT <u>TOP</u> ┤             ├ │ │ LINES AT <u>BOTTOM</u> ┤             ├ │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>LINAGE</u> IS ┤             ├ LINES │ WITH <u>FOOTING</u> AT ┤             ├ │  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>           ╰ integer-1   ╯       └                 ╰ integer-2   ╯ ┘  <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                      <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌              ╭ data-name-3 ╮ ┐ ┌                 ╭ data-name-4 ╮ ┐ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ LINES AT <u>TOP</u> ┤             ├ │ │ LINES AT <u>BOTTOM</u> ┤             ├ │ <span class="l2b">║</span></span>
 ╚ └              ╰ integer-3   ╯ ┘ └                 ╰ integer-4   ╯ ┘ ╝
 </pre>
 

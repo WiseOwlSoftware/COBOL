@@ -50,16 +50,16 @@ level-number ┌data-name-1┐
 
     ┌ <u>OCCURS</u> integer-2 TIMES                                        ┐
     │╔      ┌╭<u>ASCENDING</u> ╮                         ┐                ╗│
-    │║      │┤          ├                         │                ║│
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>      │┤          ├                         │                <span class="l2b">║</span></span>│
     │╚      └╰<u>DESCENDING</u>╯ KEY IS {data-name-3} …  ┘ …              ╝│
     │                                                               │
     │        [<u>INDEXED</u> BY {index-name-1} …   ]                       │
     │                                                               │
     │╔<u>OCCURS</u> integer-1 <u>TO</u> integer-2 TIMES <u>DEPENDING</u> ON data-name-4 ╗│
-    │║      ┌╭<u>ASCENDING</u> ╮                         ┐                ║│
-    │║      │┤          ├                         │                ║│
-    │║      └╰<u>DESCENDING</u>╯ KEY IS {data-name-3} …  ┘ …              ║│
-    │║                                                             ║│
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>      ┌╭<u>ASCENDING</u> ╮                         ┐                <span class="l2b">║</span></span>│
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>      │┤          ├                         │                <span class="l2b">║</span></span>│
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>      └╰<u>DESCENDING</u>╯ KEY IS {data-name-3} …  ┘ …              <span class="l2b">║</span></span>│
+    │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                             <span class="l2b">║</span></span>│
     └╚       [<u>INDEXED</u> BY {index-name-1} …   ]                      ╝┘
 
     ┌╭<u>SYNCHRONIZED</u>╮ ┌<u>LEFT</u> ┐┐
@@ -77,15 +77,15 @@ level-number ┌data-name-1┐
 
 <pre>
 ╔ <u>Format</u> <u>2</u>:                                                                      ╗
-║                                                                                ║
-║                                    ┌ ╭ <u>THROUGH</u> ╮             ┐                 ║
-║ 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ .               ║
-║                                    └ ╰ <u>THRU</u>    ╯             ┘                 ║
-║                                                                                ║
-║ <u>Format</u> <u>3:</u>                                                                      ║
-║                                                                                ║
-║                     ╭ <u>VALUE</u> IS   ╮ ╭           ┌ ╭ <u>THROUGH</u> ╮           ┐ ╮     ║
-║ 88 condition-name-1 ┤            ├ ┤ literal-1 │ ┤         ├ literal-2 │ ├ … . ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                    ┌ ╭ <u>THROUGH</u> ╮             ┐                 <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> 66 data-name-1 <u>RENAMES</u> data-name-2 │ ┤         ├ data-name-3 │ .               <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                    └ ╰ <u>THRU</u>    ╯             ┘                 <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>Format</u> <u>3:</u>                                                                      <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                     ╭ <u>VALUE</u> IS   ╮ ╭           ┌ ╭ <u>THROUGH</u> ╮           ┐ ╮     <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> 88 condition-name-1 ┤            ├ ┤ literal-1 │ ┤         ├ literal-2 │ ├ … . <span class="l2b">║</span></span>
 ╚                     ╰ <u>VALUES</u> ARE ╯ ╰           └ ╰ <u>THRU</u>    ╯           ┘ ╯     ╝
 </pre>
 
@@ -101,7 +101,7 @@ The format above is the text as Amendment 1 (X3.23a-1989) corrected it: the prin
     [<u>REDEFINES</u> data-name-2]
 
     ╔ [ IS <u>EXTERNAL</u> ] ╗
-    ║                 ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                 <span class="l2b">║</span></span>
     ╚ [ IS <u>GLOBAL</u> ]   ╝
 
     ┌╭<u>PICTURE</u>╮                    ┐

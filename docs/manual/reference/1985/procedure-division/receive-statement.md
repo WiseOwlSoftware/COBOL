@@ -23,13 +23,13 @@ waiting.
 <pre>
                   ╭   <u>MESSAGE</u>   ╮
 <u>RECEIVE</u> cd-name-1 ┤             ├ <u>INTO</u> identifier-1
-                  ╰ ║ <u>SEGMENT</u> ║ ╯
+                  ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>SEGMENT</u> <span class="l2b">║</span></span> ╯
 [ <u>NO</u> <u>DATA</u> imperative-statement-1 ]
 [ WITH <u>DATA</u> imperative-statement-2 ]
 [ <u>END-RECEIVE</u> ]
 </pre>
 
-Checked against the printed page XIV-23. The SEGMENT phrase is a level 2 element (marked ║).
+Checked against the printed page XIV-23. The SEGMENT phrase is a level 2 element (highlighted).
 <!-- /hand:syntax -->
 
 ## Rules
