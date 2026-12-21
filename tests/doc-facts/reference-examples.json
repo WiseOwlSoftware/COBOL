@@ -16490,7 +16490,7 @@
       "page": "docs/manual/reference/diagnostics/cobol2474.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONCATSN.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SYMBOLIC CHARACTERS STAR IS 43\n           CLASS MARK-CHAR IS \"#\" & STAR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONCATSN.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CLASS MARK-CHAR IS \"#\" & STAR\n           SYMBOLIC CHARACTERS STAR IS 43.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\"\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL2474",

@@ -122,7 +122,7 @@ public static class CompilerDriver
         /// EXPANDS entry. Every other compilation reads its own source, all of it its own.</summary>
         internal ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
-        // The three below are METHODS, not properties: they are derived from the options, never options themselves, and every
+        // The four below are METHODS, not properties: they are derived from the options, never options themselves, and every
         // public property of this record is an input the compiled-program cache keys on and CompileStateDriftTests classifies.
 
         /// <summary>The assembly this compilation writes: <see cref="OutputPath"/>, else the source path with a <c>.dll</c>
@@ -135,6 +135,28 @@ public static class CompilerDriver
         /// <see cref="Compile"/> refuses such an output before anything else reads this.</summary>
         public string? OutputDirectory() =>
             OutputDll() is { } dll && !string.IsNullOrWhiteSpace(dll) ? Path.GetDirectoryName(Path.GetFullPath(dll)) : null;
+
+        /// <summary>⛔ THE ONE CHECK OF THE OUTPUT OPERAND before anything is compiled (kb/Work PB827): why <see cref="OutputDll"/>
+        /// cannot be a file the compilation writes, or null when it can be tried. It names no file in a directory (a device,
+        /// a volume root, an empty path); it names a directory (`-o outdir`, `-o outdir/`), which the write would meet only after
+        /// the whole compilation, as an access fault or an assembly with an empty name; or a directory it must be written in
+        /// cannot be created because a FILE stands at that path. A fault the host raises only at the write (a read-only
+        /// directory, a file another process holds) is still reported there, as <see cref="Outcome.OutputNotWritable"/>.</summary>
+        internal string? OutputPathFault()
+        {
+            string dll = OutputDll();
+            if (OutputDirectory() is not { } directory)
+                return $"output path '{dll}' names no file in a directory (a device such as NUL, or a volume root): "
+                    + "write the assembly to a file path (`cobol check-batch` checks sources without writing one)";
+            if (Path.EndsInDirectorySeparator(dll) || Directory.Exists(dll))
+                return $"output path '{dll}' names a directory, not a file: give the assembly's file path "
+                    + $"(-o {Path.Combine(Path.TrimEndingDirectorySeparator(dll), Path.GetFileNameWithoutExtension(SourcePath) + ".dll")})";
+            for (string? ancestor = directory; ancestor is not null && !Directory.Exists(ancestor); ancestor = Path.GetDirectoryName(ancestor))
+                if (File.Exists(ancestor))
+                    return $"output path '{dll}' cannot be written: '{ancestor}' is a file, so the directory the assembly "
+                        + "is written in cannot be created there";
+            return null;
+        }
 
         /// <summary>The external repository's directories in search order: <see cref="RepositoryPaths"/>, else the output
         /// directory (DESIGN-external-repository §9.3). The ONE place that default is written: the compilation and each
@@ -286,12 +308,11 @@ public static class CompilerDriver
             return new Result(Outcome.SourceNotFound, "", null, [$"source file not found: {options.SourcePath}"], [])
                 { Inputs = inputs, Diagnostics = [] };   // its line names no source, so it has no record
         // The output must be a file in a directory, since the runtime is deployed beside it and the default
-        // external repository is that directory. A device (`-o NUL`, or `/dev/null` from a POSIX shell on Windows) or a
-        // volume root names none, and is refused here as a fault of the command line rather than failing deep in the bind.
-        if (options.OutputDirectory() is null)
-            return new Result(Outcome.OutputNotWritable, "", null,
-                [$"output path '{options.OutputDll()}' names no file in a directory (a device such as NUL, or a volume root): "
-                 + "write the assembly to a file path (`cobol check-batch` checks sources without writing one)"], [])
+        // external repository is that directory. A device (`-o NUL`, or `/dev/null` from a POSIX shell on Windows), a
+        // volume root or a directory names none, and is refused here as a fault of the command line rather than failing deep
+        // in the bind or at the write, after the whole compilation (Options.OutputPathFault).
+        if (options.OutputPathFault() is { } fault)
+            return new Result(Outcome.OutputNotWritable, "", null, [fault], [])
                 { Inputs = inputs, Diagnostics = [] };   // a fault of the command line: no source position, no record
 
         // Phase 1 — front-end: preprocess + parse.

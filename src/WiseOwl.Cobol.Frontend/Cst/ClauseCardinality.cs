@@ -63,12 +63,11 @@ public sealed record ClauseList(GeneralFormat Format, ClauseFigure Figure, Earli
 /// words, phrases, clauses, punctuation, and operands in each general format shall be written in the compilation
 /// group in the sequence given in the general format, unless otherwise specified by the rules of that format." Null
 /// when a rule of the format DOES specify otherwise — the row's comment names that syntax rule (§2023:13.16.3 SR4 for the
-/// data description entry, §2023:13.4.5.3 SR2 for the FD, …), or when the order is an open decision the row's comment
-/// names (the 2002+ SPECIAL-NAMES paragraph). Otherwise every element of the figure, once-only and
+/// data description entry, §2023:13.4.5.3 SR2 for the FD, …). Otherwise every element of the figure, once-only and
 /// repeatable alike, in the sequence the figure prints them, and <c>ClosedFormatPass</c> refuses an element written
 /// after one the figure prints later (COBOL2987): the OPTIONS paragraph (§2023:11.9.2), the CONFIGURATION SECTION
-/// (§2023:12.3.2) and the identification division (§2023:11.2.1) print a fixed sequence of brackets, and none has a rule
-/// that frees it; the 1985 SPECIAL-NAMES paragraph fixes its sequence by §1985:IV.2.1.
+/// (§2023:12.3.2), the identification division (§2023:11.2.1) and the SPECIAL-NAMES paragraph (§2023:12.3.7.2, and
+/// each earlier edition's own figure) print a fixed sequence of brackets, and none has a rule that frees it.
 /// <c>ClauseCardinalityDriftTests</c> requires a sequence to hold exactly the list's alternatives outside
 /// <see cref="NotInFigure"/>, so a clause added to such a list cannot go unranked.</param>
 /// <param name="ChoiceIndicators">⛔ WHICH RULE A REPEAT BREAKS: true when the figure encloses its clauses in CHOICE
@@ -126,8 +125,8 @@ public sealed record EarlierFigure(int Until, ClauseFigure Figure, EarlierFigure
 /// fix the order too (<see cref="ClauseFigure.Sequence"/>). (The RD entry and its PAGE clause count
 /// their own elements through <c>UnrepeatedElements</c>.) The §2023:12.3.6.2 OBJECT-COMPUTER paragraph is a row too (its
 /// clauses sit in choice indicators, §2023:5.2.6.4, below 2002 in the 1985 figure's fixed sequence).
-/// The SPECIAL-NAMES paragraph is a row (§2023:12.3.7.2: four once-only clauses among repeatable ones; below 2002 the 1985
-/// figure's fixed sequence). The I-O-CONTROL list is not: its format repeats most elements. A row whose list an earlier edition printed differently carries that
+/// The SPECIAL-NAMES paragraph is a row (§2023:12.3.7.2: four once-only clauses among repeatable ones, in a fixed
+/// sequence; the 2002 and 1985 figures fix their own sequences). The I-O-CONTROL list is not: its format repeats most elements. A row whose list an earlier edition printed differently carries that
 /// figure too (<see cref="ClauseList.Earlier"/>), and <c>ClosedFormatPass</c> screens the figure of
 /// the edition it compiles for (<see cref="ClauseList.At"/>).</para>
 /// </summary>
@@ -280,11 +279,20 @@ public static class ClauseCardinalities
             // §2023:12.3.7.2 (RENDERED, PDF p320 / folio 290): each element in its own bracket; the alphabet-name-clause,
             // CLASS, CURRENCY SIGN, dynamic-length-structure-clause, LOCALE, the switch-name/feature-name/device-name
             // entry and the symbolic-characters-clause carry an ellipsis, and CRT STATUS, CURSOR, DECIMAL-POINT and ORDER
-            // TABLE do not, so each of those four is written at most once (§2023:5.2.6.2, §2023:5.2.7). The 2002
-            // (§2002:12.2.6.1) and 2014 (§2014:12.3.6.1) figures put the same ellipses on the same clauses (each prints
-            // a subset whose missing clauses their own gates refuse), so this figure serves every edition from 2002.
-            // ORDER: an open decision — 2002 prints the clauses in one sequence and 2014 and 2023 in
-            // another (alphabetical), so this row leaves the order free until that analysis decides it.
+            // TABLE do not, so each of those four is written at most once (§2023:5.2.6.2, §2023:5.2.7). §2014:12.3.6.1
+            // (RENDERED, PDF p255 / folio 231) prints the same figure, so it serves 2014 too.
+            // ORDER: §2023:5.2.1 (§2014:5.2) binds the printed sequence — "The words, phrases, clauses, punctuation, and
+            // operands in each general format shall be written in the compilation group in the sequence given in the
+            // general format, unless otherwise specified by the rules of that format" — and no syntax rule of
+            // §2023:12.3.7.3 (§2014:12.3.6.2) frees it; the standard says "may appear in any order" where it means it, as
+            // for the clauses after SELECT. The owner's decision (kb/Work PB7482): a strict refusal at every edition,
+            // COBOL2987 at each misplaced clause. In this figure the switch-name entry stands AFTER LOCALE.
+            //
+            // ⛔ EARLIER: THE COBOL-2002 FIGURE, in force below 2014: §2002:12.2.6.1 (RENDERED, PDF p216 / folio 194)
+            // prints the switch-name/feature-name/device-name entry FIRST, then the alphabet-name-clause, the
+            // symbolic-characters-clause, LOCALE, ORDER TABLE, CLASS, CURRENCY SIGN, DECIMAL-POINT, CURSOR and CRT STATUS,
+            // with the same ellipses, and §2002:5.1 binds that sequence in the same words. The dynamic-length-structure
+            // clause is a 2014 introduction its own gate refuses at 2002; it is not an element of this figure.
             //
             // ⛔ EARLIER: THE COBOL-85 FIGURE, in force below 2002: §1985:VI.4.5.2 prints the
             // implementor-name entries, then the ALPHABET, SYMBOLIC CHARACTERS and CLASS clauses, each with an
@@ -303,26 +311,54 @@ public static class ClauseCardinalities
                         typeof(Core.SymbolicCharactersClauseContext),
                     },
                     new HashSet<Type> { typeof(Core.UnrecognizedClauseContext) },
-                    Sequence: null),
-                    Earlier: new(2002,
+                    Sequence:
+                    [
+                        typeof(Core.AlphabetClauseContext), typeof(Core.ClassDefinitionClauseContext),
+                        typeof(Core.CrtStatusClauseContext), typeof(Core.CurrencySignClauseContext),
+                        typeof(Core.CursorClauseContext), typeof(Core.DecimalPointClauseContext),
+                        typeof(Core.DynamicLengthStructureClauseContext), typeof(Core.LocaleClauseContext),
+                        typeof(Core.ImplementorSwitchEntryContext), typeof(Core.SymbolicCharactersClauseContext),
+                        typeof(Core.OrderTableClauseContext),
+                    ]),
+                    Earlier: new(2014,
                         new(
                             new HashSet<Type>
                             {
                                 typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
-                                typeof(Core.SymbolicCharactersClauseContext), typeof(Core.ClassDefinitionClauseContext),
+                                typeof(Core.SymbolicCharactersClauseContext), typeof(Core.LocaleClauseContext),
+                                typeof(Core.ClassDefinitionClauseContext), typeof(Core.CurrencySignClauseContext),
                             },
                             new HashSet<Type>
                             {
-                                typeof(Core.CrtStatusClauseContext), typeof(Core.CursorClauseContext),
-                                typeof(Core.LocaleClauseContext), typeof(Core.OrderTableClauseContext),
                                 typeof(Core.DynamicLengthStructureClauseContext), typeof(Core.UnrecognizedClauseContext),
                             },
                             Sequence:
                             [
                                 typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
-                                typeof(Core.SymbolicCharactersClauseContext), typeof(Core.ClassDefinitionClauseContext),
+                                typeof(Core.SymbolicCharactersClauseContext), typeof(Core.LocaleClauseContext),
+                                typeof(Core.OrderTableClauseContext), typeof(Core.ClassDefinitionClauseContext),
                                 typeof(Core.CurrencySignClauseContext), typeof(Core.DecimalPointClauseContext),
-                            ]))),
+                                typeof(Core.CursorClauseContext), typeof(Core.CrtStatusClauseContext),
+                            ]),
+                        Earlier: new(2002,
+                            new(
+                                new HashSet<Type>
+                                {
+                                    typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
+                                    typeof(Core.SymbolicCharactersClauseContext), typeof(Core.ClassDefinitionClauseContext),
+                                },
+                                new HashSet<Type>
+                                {
+                                    typeof(Core.CrtStatusClauseContext), typeof(Core.CursorClauseContext),
+                                    typeof(Core.LocaleClauseContext), typeof(Core.OrderTableClauseContext),
+                                    typeof(Core.DynamicLengthStructureClauseContext), typeof(Core.UnrecognizedClauseContext),
+                                },
+                                Sequence:
+                                [
+                                    typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
+                                    typeof(Core.SymbolicCharactersClauseContext), typeof(Core.ClassDefinitionClauseContext),
+                                    typeof(Core.CurrencySignClauseContext), typeof(Core.DecimalPointClauseContext),
+                                ])))),
         }.ToFrozenDictionary();
 
     /// <summary>The figure element a written clause fills: its alternative's context type (every grammar alternative is ONE

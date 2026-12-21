@@ -113,6 +113,60 @@ internal static class VersionMatrixCatalogue
         from edition in new[] { 2002, 2014, 2023 }
         select new object[] { name, edition };
 
+    /// <summary>A COBOL-85 program that a later edition's own general format refuses (INV-1 class (c), a format whose
+    /// printed sequence changed): the editions that refuse it, the one code every error of the refusal carries, and
+    /// the rule. The rows are <c>tests/version-matrix/continuity-refusals.json</c>.</summary>
+    internal sealed record ContinuityRefusal(string Program, IReadOnlyList<int> Editions, string Code, string Rule);
+
+    internal static IReadOnlyDictionary<string, ContinuityRefusal> ContinuityRefusals { get; } = LoadContinuityRefusals();
+
+    /// <summary>The refusal <paramref name="program"/> is declared to draw at <paramref name="edition"/>, or null when
+    /// INV-1 requires it to compile there.</summary>
+    internal static ContinuityRefusal? RefusalAt(string program, int edition) =>
+        ContinuityRefusals.TryGetValue(program, out var r) && r.Editions.Contains(edition) ? r : null;
+
+    /// <summary>Asserts a declared refusal (<paramref name="errors"/> is the compile's error list). Permissive, where a
+    /// documented removal only warns, the compile fails with the declared code and no other error: that leg isolates
+    /// the refusal the row records. Strict, the compile fails with the declared code or an edition-band code
+    /// (<see cref="VersionMatrixTests.EditionBandCode"/>) on every error: a removal strict refuses (class (a)) can end
+    /// the compile before the sequence check runs, as the fixed-form word continuation removed by 2023 does in NC401M.
+    /// Any other error is not a refusal INV-1 allows and is reported as a regression.</summary>
+    internal static void AssertDeclaredRefusal(ContinuityRefusal refusal, int edition, bool ok, IReadOnlyList<string> errors, bool permissive)
+    {
+        string leg = permissive ? "permissive" : "strict";
+        Assert.False(ok, $"[INV-1 refusal] {refusal.Program} is declared refused at COBOL-{edition} ({refusal.Code}: "
+            + $"{refusal.Rule}) but compiled {leg}");
+        Assert.True(errors.Count > 0
+                    && (!permissive || errors.Any(e => e.Contains(refusal.Code, StringComparison.Ordinal)))
+                    && errors.All(e => e.Contains(refusal.Code, StringComparison.Ordinal)
+                                       || (!permissive && VersionMatrixTests.EditionBandCode.IsMatch(e))),
+            $"[INV-1 refusal] {refusal.Program} {leg} at COBOL-{edition} must be refused by {refusal.Code}"
+            + $"{(permissive ? " alone" : " or edition-band codes only")} ({refusal.Rule}):\n" + string.Join("\n", errors));
+    }
+
+    private static IReadOnlyDictionary<string, ContinuityRefusal> LoadContinuityRefusals()
+    {
+        string path = TestRepo.VersionMatrix("continuity-refusals.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var rows = new Dictionary<string, ContinuityRefusal>(StringComparer.Ordinal);
+        foreach (var e in doc.RootElement.GetProperty("refusals").EnumerateArray())
+        {
+            var row = new ContinuityRefusal(
+                e.GetProperty("program").GetString()!,
+                [.. e.GetProperty("editions").EnumerateArray().Select(v => v.GetInt32())],
+                e.GetProperty("code").GetString()!,
+                e.GetProperty("rule").GetString()!);
+            // A row names a continuity witness at the editions INV-1 sweeps; anything else is a broken row.
+            if (!CorpusManifest.Green().Any(r => r.Name == row.Program)
+                || row.Editions.Count == 0 || row.Editions.Any(v => v is not (2002 or 2014 or 2023))
+                || !rows.TryAdd(row.Program, row))
+                throw new InvalidOperationException($"{path}: {row.Program} is not one green corpus program refused at "
+                    + "editions among 2002, 2014 and 2023, written once");
+        }
+
+        return rows;
+    }
+
     private static IReadOnlyList<Construct> LoadCatalogue()
     {
         var list = new List<Construct>();
@@ -344,6 +398,17 @@ public abstract class VersionMatrixTestsBase<TSlot>
     [MemberData(nameof(ContinuityCells))]
     public void Cobol85Program_StillCompilesAtLaterEdition(string testName, int edition)
     {
+        // INV-1 class (c): a later edition whose own general format orders the same elements otherwise refuses the
+        // program, permissive and strict alike (tests/version-matrix/continuity-refusals.json).
+        if (VersionMatrixCatalogue.RefusalAt(testName, edition) is { } refusal)
+        {
+            var (pOk, pErr) = EditionHarness.CompileNist(testName, edition, permissive: true, checkOnly: true);
+            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, edition, pOk, pErr, permissive: true);
+            var (sOk, sErr) = EditionHarness.CompileNist(testName, edition, permissive: false, checkOnly: true);
+            VersionMatrixCatalogue.AssertDeclaredRefusal(refusal, edition, sOk, sErr, permissive: false);
+            return;
+        }
+
         // Permissive: the §10 #1 migration contract — a documented removal warns, never breaks.
         var (permOk, permDiag) = EditionHarness.CompileNist(testName, edition, permissive: true, checkOnly: true);
         Assert.True(permOk, $"[INV-1 continuity] {testName} (compiles at 85) failed PERMISSIVE at COBOL-{edition}; "

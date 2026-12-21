@@ -7837,9 +7837,11 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:IV.2.1.4 / §1985:IV.2.1.5 / §1985:IV.2.1");
 
     /// <summary>COBOL2987 — an element of a general format whose printed sequence binds is written after one the
-    /// figure prints later (§2023:5.2.1). Two emitters: the OPTIONS paragraph (§2023:11.9.2) and
-    /// the CONFIGURATION SECTION (§2023:12.3.2) print a fixed sequence of separate brackets and no rule of either frees the order,
-    /// so the grammar parses them order-free and <c>ClosedFormatPass</c> reads the sequence from <c>ClauseCardinalities</c>; and a
+    /// figure prints later (§2023:5.2.1). Two emitters. The OPTIONS paragraph (§2023:11.9.2),
+    /// the CONFIGURATION SECTION (§2023:12.3.2), the identification division (§2023:11.2.1) and the SPECIAL-NAMES paragraph
+    /// (§2023:12.3.7.2, and the 2002 and 1985 figures' own sequences) print a fixed sequence of separate brackets and no rule
+    /// of any frees the order, so the grammar parses them order-free and <c>ClosedFormatPass</c> reads the sequence from
+    /// <c>ClauseCardinalities</c>; and a
     /// WRITE whose retry phrase or WITH LOCK phrase follows its INVALID KEY phrases, which every edition's Format 2 prints after
     /// them (§2002:14.8.47.1, §2014:14.9.47.1, §2023:14.9.51.2), is refused by
     /// <c>VersionConformancePass.ParseArm.GateRetryLockPlace</c>.</summary>
@@ -7849,8 +7851,9 @@ public static class DiagnosticCatalog
         + "phrases, clauses, punctuation, and operands in each general format shall be written in the compilation "
         + "group in the sequence given in the general format, unless otherwise specified by the rules of that "
         + "format.\" Where no rule of the format licenses any order — the OPTIONS paragraph (§2023:11.9.2: ARITHMETIC, "
-        + "DEFAULT ROUNDED, ENTRY-CONVENTION, FLOAT-BINARY, FLOAT-DECIMAL, INITIALIZE, INTERMEDIATE ROUNDING) and the "
-        + "CONFIGURATION SECTION (§2023:12.3.2: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY), and the WRITE "
+        + "DEFAULT ROUNDED, ENTRY-CONVENTION, FLOAT-BINARY, FLOAT-DECIMAL, INITIALIZE, INTERMEDIATE ROUNDING), the "
+        + "CONFIGURATION SECTION (§2023:12.3.2: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY), the "
+        + "SPECIAL-NAMES paragraph (§2023:12.3.7.2, whose clauses follow the sequence that edition's figure prints), and the WRITE "
         + "statement's retry and WITH LOCK phrases, which its Format 2 prints before the INVALID KEY phrases (§2023:14.9.51.2) — "
         + "write the elements in the printed sequence.",
         "ISO §2023:5.2.1",
