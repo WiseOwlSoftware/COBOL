@@ -615,7 +615,7 @@ public static class PictureAnalyzer
             if (explicitUsage && usage is not Usage.National && !nationalGated)
             {
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a national PICTURE (symbol N) admits only USAGE "
-                    + $"NATIONAL, not {UsageFamilies.UsageWord(usage)} (ISO §2023:13.18.60.3 SR20; SR13a implies NATIONAL "
+                    + $"NATIONAL, not {UsageFamilies.UsageWord(usage)} ({edition.Edition.CiteRule("§2023:13.18.60.3 SR20", "§2023:13.18.60.3 SR20", y2002: "§2002:13.16.58.2 SR19", y2014: "§2014:13.18.60.2 SR20")}; SR13a implies NATIONAL "
                     + "when no USAGE clause is specified)");
                 return null;
             }
@@ -638,7 +638,7 @@ public static class PictureAnalyzer
                     if (booleanGated) return Usage.Display;
                     edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a boolean PICTURE (symbol 1) admits only USAGE "
                         + $"DISPLAY, BIT, or NATIONAL, not {UsageFamilies.UsageWord(usage)} "
-                        + "(ISO §2023:13.18.60.3 SR5/SR12/SR13b)");
+                        + $"({edition.Edition.CiteRule("§2023:13.18.60.3 SR5", "§2023:13.18.60.3 SR5", y2002: "§2002:13.16.58.2 SR4", y2014: "§2014:13.18.60.2 SR5")}/SR12/SR13b)");
                     return null;
             }
 
@@ -648,7 +648,7 @@ public static class PictureAnalyzer
         {
             if (booleanGated) return null;
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE BIT requires a boolean PICTURE (symbol 1 only) — "
-                + $"PICTURE {picture} is not boolean (ISO §2023:13.18.60.3 SR5)");
+                + $"PICTURE {picture} is not boolean ({edition.Edition.CiteRule("§2023:13.18.60.3 SR5", "§2023:13.18.60.3 SR5", y2002: "§2002:13.16.58.2 SR4", y2014: "§2014:13.18.60.2 SR5")})");
             return null;
         }
 
@@ -664,8 +664,8 @@ public static class PictureAnalyzer
                 if (nationalGated) return null;
                 edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE NATIONAL may not be specified with an "
                     + $"alphabetic or alphanumeric PICTURE ({picture}) — it admits boolean, national, "
-                    + "national-edited, numeric, and numeric-edited pictures only (ISO §2023:13.18.60.3 SR12; "
-                    + "§2023:13.18.40.3 SR30)");
+                    + $"national-edited, numeric, and numeric-edited pictures only ({edition.Edition.CiteRule("§2023:13.18.60.3 SR12", "§2023:13.18.60.3 SR12", y2002: "§2002:13.16.58.2 SR11", y2014: "§2014:13.18.60.2 SR12")}; "
+                    + $"{edition.Edition.Cite("§2023:13.18.40.3 SR30", "§2023:13.18.40.3 SR30", y2002: "§2002:13.16.38.2 SR27", y2014: "§2014:13.18.40.2 SR28")})");
                 return null;
             }
             // A national-form NUMERIC or NUMERIC-EDITED item. §2023:13.18.40.4 GR1 — "When the usage of the subject

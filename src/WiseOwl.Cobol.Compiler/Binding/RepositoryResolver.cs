@@ -113,7 +113,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
               + $"externalized \"{externalizedName}\"";
         edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
             $"REPOSITORY {kind.ToUpperInvariant()} {written} names no {kind}: {alternatives}, and no information exists for it in the "
-            + $"external repository ({External.Searched(family, externalizedName)}) — ISO §2023:12.3.8.3 {(function ? "SR10" : "SR14")}");
+            + $"external repository ({External.Searched(family, externalizedName)}) — {edition.Edition.CiteRule("§2023:12.3.8.3", "§2023:12.3.8.3", y2002: "§2002:12.2.7.2", y2014: "§2014:12.3.7.2")} {(function ? "SR10" : "SR14")}");
     }
 
     /// <summary>GR10 for a program-prototype whose externalized name is <paramref name="externalizedName"/>, as a source

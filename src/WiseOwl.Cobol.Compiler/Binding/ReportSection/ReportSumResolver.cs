@@ -226,8 +226,8 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 + "nothing to add): " + Edition.Edition.Cite(
                     "identifier-1 must reference a numeric data item and, defined in the Report Section, a sum counter (§1985:XIII.3.19.3 SR1), "
                     + "and no entry that is no sum counter has a value to add.",
-                    "data-name-1 shall be the name of a numeric data item in the report section (ISO §2023:13.18.54.3 SR4), and "
-                    + "§2023:13.18.54.4 GR6 adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
+                    $"data-name-1 shall be the name of a numeric data item in the report section ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")}), and "
+                    + $"{Edition.Edition.Cite("§2023:13.18.54.4 GR6", "§2023:13.18.54.4 GR6", y2002: "§2002:13.16.52.3 GR6", y2014: "§2014:13.18.54.3 GR6")} adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
                     + "VALUE clause — an entry with none of them has no value to add.",
                         y2002: "data-name-1 shall be the name of a numeric data item in the report section (ISO §2002:13.16.52.2 SR3), and "
                     + "§2002:13.16.52.3 GR6 adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
@@ -262,15 +262,15 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         if (addend.Reference is { } reference && RefModBinder.ReadOperandSuffixes(reference).Subscripts > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: if data-name-1 is associated with an "
-                + "OCCURS clause, it shall be specified without the subscripting normally required (ISO §2023:13.18.54.3 SR4) — "
-                + "§2023:13.18.54.4 GR8 adds each occurrence of a repeating addend into the corresponding occurrence of the counter.");
+                + $"OCCURS clause, it shall be specified without the subscripting normally required ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")}) — "
+                + $"{Edition.Edition.Cite("§2023:13.18.54.4 GR8", "§2023:13.18.54.4 GR8", y2002: "§2002:13.16.52.3 GR8", y2014: "§2014:13.18.54.3 GR8")} adds each occurrence of a repeating addend into the corresponding occurrence of the counter.");
             return null;
         }
         // SR4 a)
         if (term.Upon.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is data-name-1, and the SUM clause also writes an UPON "
-                + "phrase: when data-name-1 is specified the UPON phrase shall not be specified (ISO §2023:13.18.54.3 SR4 a)) — a "
+                + $"phrase: when data-name-1 is specified the UPON phrase shall not be specified ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")} a)) — a "
                 + "rolled total is added when the group that contains it is processed, not on a GENERATE.");
             return null;
         }
@@ -373,7 +373,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 using var cycleAt = Edition.At(firstAddend[f].Ctx);
                 Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, "a chain of SUM data-name-1 references never terminates: "
                     + $"{string.Join(" → ", cycle)} — any chain of reference shall terminate at an entry that does not contain a SUM "
-                    + "clause referring to a data-name-1 defined in the report section (ISO §2023:13.18.54.3 SR4e)");
+                    + $"clause referring to a data-name-1 defined in the report section ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4e", "§2023:13.18.54.3 SR4e", y2002: "§2002:13.16.52.2 SR3e", y2014: "§2014:13.18.54.2 SR4e")})");
                 return;
             }
             if (!done.Add(f)) return;
