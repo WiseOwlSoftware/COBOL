@@ -345,6 +345,10 @@ internal sealed partial class OoEmitter
             : throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function");
         if (a.ByContent && CallEmitter.IsMovedFormal(a.Formal) && (a.Source is { } gms ? new BoundFieldOperand(gms) : literal) is { } moved)
             return U.Records.RecordValue(moved, a.Formal);
+        // ⛔ AN ANY LENGTH FORMAL TAKES THE ARGUMENT'S LENGTH, never its one-symbol PICTURE's: n is "the length of the corresponding argument" (§2023:13.18.2.4 GR1b), its
+        // BY CONTENT record "a data item of the same category, usage, and length as the argument" (§2023:14.2.3 GR9) — an occurs-depending group's current extent
+        // (ContentImage, §2023:14.8.2.2), a zero-length item when that is zero (GR1a).
+        if (a.Formal is { IsGroup: false, IsAnyLength: true }) return read;
         return StringStore(b, read, b.Constant(Int, fw));
     }
 

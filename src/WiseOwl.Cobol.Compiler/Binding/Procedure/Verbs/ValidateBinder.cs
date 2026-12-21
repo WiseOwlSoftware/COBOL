@@ -1085,7 +1085,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             bool expanded = Expand(element, body, operand, inner, below);
             var establishes = _establishes.Pop();
             if (!expanded) return false;
-            if (body.Count > 0 || hold.Count > 0 || establishes.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+            // ⛔ A loop whose elements take part in no stage still EVALUATES its counters' expressions: data-name-1 is established "for each repetition of the
+            // associated data item during each stage" (§2023:13.18.64.4 GR3) — the table's occurrences are processed even when every content suits them —
+            // so a written FROM or BY can activate a function (§2023:8.4.3.2.4 GR1) or produce a noninteger value, EC-VALIDATE-VARYING (GR6). The emitter
+            // decides whether that evaluation is observable (its checking enabled, a function activated); the loop is kept for it to decide.
+            if (body.Count > 0 || hold.Count > 0 || establishes.Count > 0 || counters.Any(c => c.From is not null || c.By is not null))
                 steps.Add(new ValidateLoop(v, count, body, counters, establishes, hold));
         }
         return true;
