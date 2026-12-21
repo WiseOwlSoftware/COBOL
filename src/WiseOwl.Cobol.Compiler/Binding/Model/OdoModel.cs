@@ -56,10 +56,16 @@ public sealed class OccursSpec
     /// name <c>CNTOFG1</c> and reject legal source.</summary>
     public WrittenDataName? DependingOperand { get; init; }
 
-    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>), and the table's count is then the
-    /// occurrence they select (<see cref="PlaceBuilder.ResolveDepending"/>); empty when none is written.</summary>
-    public IReadOnlyList<int> DependingSubscripts { get; set; } = [];
+    /// <summary>The occurrence of data-name-1 its subscripts name, outermost table level first: COBOL-2002 admits a subscript of any form
+    /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>), and the table's count is then that occurrence, read at each
+    /// reference to the table (<see cref="PlaceBuilder.ResolveDepending"/>, §2002:13.16.36.3 GR7); <see cref="ClauseOccurrence.None"/> when
+    /// none is written. Integer literals are captured with the clause; any other form is bound when data-name-1 resolves
+    /// (<c>OdoResolvePass</c>, from <see cref="DependingWritten"/>).</summary>
+    public ClauseOccurrence DependingOccurrence { get; set; } = ClauseOccurrence.None;
+
+    /// <summary>data-name-1 as written, when it is written with a subscript that is not an integer literal: <c>OdoResolvePass</c> binds its
+    /// positions into <see cref="DependingOccurrence"/>. Null otherwise (and for a description decoded from a repository record).</summary>
+    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext? DependingWritten { get; set; }
 
     /// <summary>The resolved data-name-1 item — set by the post-build <c>OdoResolvePass</c> pass
     /// (data-name-1 may legally be declared anywhere outside the span the table starts, §2023:13.18.38.3 SR20, so

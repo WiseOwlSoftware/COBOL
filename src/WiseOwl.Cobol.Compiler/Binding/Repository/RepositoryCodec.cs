@@ -246,13 +246,15 @@ internal static class RepositoryCodec
 
         /// <summary>The OCCURS clause. The DEPENDING ON object is the entry the binder resolved (<c>OccursSpec.Depending</c>),
         /// recorded by its preorder index in <paramref name="root"/>'s tree beside its word: a word alone would make the decoder
-        /// resolve it again, unqualified (ISO §2023:8.4.2.2.3 SR1 qualifies a non-unique one).</summary>
+        /// resolve it again, unqualified (ISO §2023:8.4.2.2.3 SR1 qualifies a non-unique one). An object whose occurrence is read at run
+        /// time (a COBOL-2002 subscript that is not a literal, <c>OccursSpec.DependingOccurrence</c>) is one the record cannot name, so it is
+        /// published as outside the record, as one outside the description is.</summary>
         private static OccursRecord Table(OccursSpec spec, DataItem root)
         {
-            int? entry = spec.Depending is { } dep ? PreorderIndex(root, dep) : null;
+            int? entry = spec.Depending is { } dep && spec.DependingOccurrence.Constants is not null ? PreorderIndex(root, dep) : null;
             string? depending = spec.DependingOperand is null ? null : entry is not null ? spec.DependingOperand?.Name : OccursRecord.OutsideTheRecord;
             return new(spec.Min, spec.Max, depending, entry, spec.IsDynamic, spec.CapacityName, spec.InitialCap, spec.ExpectedMax,
-                spec.Initialized, entry is null ? RecordList<int>.Empty : new([.. spec.DependingSubscripts]));
+                spec.Initialized, entry is null ? RecordList<int>.Empty : new([.. spec.DependingOccurrence.Constants!]));
         }
 
         /// <summary>The index of <paramref name="item"/> in the preorder of <paramref name="root"/>'s tree (the root 0, the
@@ -411,7 +413,7 @@ internal static class RepositoryCodec
                 var dep = At(entries, entry, $"'{table.DisplayName}' DEPENDING ON entry");
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
                     throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.DisplayName}') is not");
-                spec.Depending = DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted ? dep
+                spec.Depending = DependingAdmission.Of(table, dep, spec.DependingOccurrence).Admitted ? dep
                     : throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
             }
             return root;
@@ -433,7 +435,7 @@ internal static class RepositoryCodec
                 OccursSpec = r.Table is { } t ? new OccursSpec
                 {
                     Min = t.Min, Max = t.Max, DependingOperand = t.Depending is { } depending ? new WrittenDataName(depending) : null,
-                    DependingSubscripts = [.. t.DependingSubscripts], IsDynamic = t.Dynamic, CapacityName = t.Capacity,
+                    DependingOccurrence = ClauseOccurrence.Of([.. t.DependingSubscripts]), IsDynamic = t.Dynamic, CapacityName = t.Capacity,
                     InitialCap = t.InitialCapacity, ExpectedMax = t.ExpectedMax, Initialized = t.Initialized,
                 } : null,
                 Parent = parent,

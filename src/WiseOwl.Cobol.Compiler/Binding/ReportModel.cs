@@ -589,12 +589,17 @@ public sealed record ReportOccursSpec(
     int Min, int Max, WrittenDataName? DependingOperand, int? Step)
 {
     /// <summary>data-name-1, resolved post-build (the SOURCE-operand pattern) — the §2023:13.18.38.4 GR13 count, read from the
-    /// occurrence <see cref="DependingSubscripts"/> selects.</summary>
+    /// occurrence <see cref="DependingOccurrence"/> selects.</summary>
     public DataItem? DependingItem { get; set; }
 
-    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>); empty when none is written.</summary>
-    public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
+    /// <summary>The occurrence of data-name-1 its subscripts name, outermost table level first: COBOL-2002 admits a subscript of any form
+    /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>), read where the count is (§2002:13.16.36.3 GR13);
+    /// <see cref="ClauseOccurrence.None"/> when none is written. Literals are captured with the clause, any other form bound at resolution
+    /// from <see cref="DependingWritten"/>.</summary>
+    public ClauseOccurrence DependingOccurrence { get; set; } = ClauseOccurrence.None;
+
+    /// <summary>data-name-1 as written, when a subscript on it is not an integer literal; null otherwise.</summary>
+    public Core.DataReferenceContext? DependingWritten { get; init; }
 
     /// <summary>⛔ THE AXIS DECIDES WHICH HALF OF GR10 AND GR12 APPLIES, AND A STEP DISPLACES ON THAT AXIS ONLY.
     /// §2023:13.18.38.4 GR10a/GR10b and GR12a/GR12b are the COLUMN (horizontal) arms; GR10c/GR10d and GR12c/GR12d are

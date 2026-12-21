@@ -284,12 +284,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>⛔ THE ONE PLACE OF AN OCCURS DEPENDING ON TABLE'S data-name-1: the admitted object
     /// (<see cref="OccursSpec.Depending"/>) at the occurrence its COBOL-2002 subscripts select
-    /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2), its own place when none is written.
-    /// Literal subscripts select every table level the object lies under, so the place is absolute: no operand's cursor
-    /// reaches it. Null for a table with no admitted object.</summary>
+    /// (<see cref="OccursSpec.DependingOccurrence"/>, §2002:13.16.36.2 SR2), its own place when none is written.
+    /// The subscripts select every table level the object lies under, so the place is absolute: no operand's cursor
+    /// reaches it; one that is not a literal is read wherever the count is (§2002:13.16.36.3 GR7). Null for a table with no admitted object.</summary>
     internal Place? ResolveDepending(OccursSpec spec) =>
         _heldCounts is not null && _heldCounts.TryGetValue(spec, out var held) ? held
-        : spec.Depending is { } dep ? ResolveOccurrence(dep, spec.DependingSubscripts) : null;
+        : spec.Depending is { } dep ? ResolveOccurrence(dep, spec.DependingOccurrence) : null;
 
     /// <summary>The counts a statement being bound fixes for its own execution (<see cref="HoldingCounts"/>), by the OCCURS clause that declares
     /// each; null outside such a statement.</summary>

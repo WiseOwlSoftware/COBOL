@@ -146,6 +146,24 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             : item.DisplayTextWidth;
     }
 
+    /// <summary>The occurrence of a report OCCURS DEPENDING ON object its subscripts name (COBOL-2002, §2002:13.16.36.2 SR2): literals
+    /// screened, any other form bound (<see cref="DataBinder.ResolveClauseOccurrence"/>) into <see cref="ReportOccursSpec.DependingOccurrence"/>.
+    /// False having reported.</summary>
+    private bool ResolveReportDependingOccurrence(ReportOccursSpec spec, DataItem item, ReportModel model, WrittenDataName operand)
+    {
+        string face = $"RD '{model.DisplayName}': OCCURS … DEPENDING ON";
+        if (spec.DependingWritten is { } runTime)
+        {
+            // A subscript of any other form (§2002:8.4.1.2.1) is bound by the one clause-operand reader, read where the count is.
+            if (_d.ResolveClauseOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, runTime, face, operand, spec.DependingAt) is not { } occurrence)
+                return false;
+            spec.DependingOccurrence = occurrence;
+            return true;
+        }
+        return spec.DependingOccurrence.Constants is not { } literal
+            || _d.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.OccursDependingOn, literal, face, operand, spec.DependingAt);
+    }
+
     /// <summary>Resolve one repeating entry's <c>DEPENDING ON data-name-1</c> (ISO §2023:13.18.38 Format 3) and apply
     /// §2023:13.18.38.3 SR17 — "Data-name-1 shall describe an integer". Reported once per repeating entry.</summary>
     private void ResolveReportOccursDepending(ReportOccursSpec spec, ReportModel model, HashSet<ReportOccursSpec> seen)
@@ -157,8 +175,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         if (spec.DependingItem is null) return;
         // Where the row admits a subscript (COBOL-2002, §2002:13.16.36.2 SR2), the count is the occurrence the subscripts select;
         // a refusal leaves no count, so the rules below stay silent.
-        if (!_d.ScreenClauseOperandOccurrence(spec.DependingItem, SubscriptedClauseOperand.OccursDependingOn, spec.DependingSubscripts,
-                $"RD '{model.DisplayName}': OCCURS … DEPENDING ON", operand, spec.DependingAt))
+        if (!ResolveReportDependingOccurrence(spec, spec.DependingItem, model, operand))
         {
             spec.DependingItem = null;
             return;

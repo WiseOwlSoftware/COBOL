@@ -86,10 +86,20 @@
     `GenerateCore` after the active check and in `TerminateCore` before GR3a. A TYPE CH/CF or RESET ON operand names the control by the
     same written words (§2002:13.16.55.2 SR10; `ReportControlRef.Subscript`). Across GENERATEs with different subscript values the prior
     control saved from one element is compared with another: that is GR3's literal reading, and no rule says otherwise.
-  - OCCURS DEPENDING ON (COBOL-2002): the text fixes no occurrence when the program is compiled, and the object is read at each
-    reference to the table (§2002:13.16.36.3 GR7). **WiseOwl COBOL does not yet evaluate a run-time subscript on this operand, and
-    refuses one with COBOL7354**. That is a known gap that refuses legal source, not a determination (kb/Work PB7522); an integer
-    literal works.
+  - OCCURS DEPENDING ON (COBOL-2002, the data division's Format 2 and the report writer's Format 3): **any subscript form, read at
+    each reference to the table** (kb/Work PB7522): "At the time the subject of entry is referenced or any data item subordinate or
+    superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall fall within the
+    bounds" (§2002:13.16.36.3 GR7), and a report entry's count is "evaluated just before the processing for the first LINE clause of
+    the report group" (GR13). The object's place reads the subscript wherever the count is read (`OccursSpec.DependingOccurrence`,
+    `PlaceBuilder.ResolveDepending`); a statement that fixes the count for its own execution still freezes it (`HoldingCounts`,
+    `SendingValueTemp`). SR18's byte range is tested over the counter table's whole extent (`DependingAdmission`), since any
+    occurrence may be the one read. A repository record cannot name the subscript's item, so the table is published with its object
+    outside the record (`RepositoryCodec.Table`, `OccursRecord.OutsideTheRecord`).
+  - Every clause above reads a run-time subscript's item through the item's access path, which a later data-phase pass may still move
+    into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
+    subscript again over the settled storage (`DataBinder.RebindClauseOccurrences`, `ClauseOccurrence.Rebind`). A subscript item held
+    in a storage cell needs a temporary that only a statement holds, and is refused with COBOL0899 for now, as the function,
+    division and power forms are (kb/Work PB7522).
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
@@ -101,6 +111,11 @@
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-2002`,
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-held-bound-2002`,
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb7522-control-footing-other-subscript`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-varying-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-count-bound-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-subscript-bound-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-odo-record-varying-subscript-2002`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb7522-report-odo-varying-subscript-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-varying-subscript-2002`,
   `conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7510-file-status-subscript-bound-2002`,

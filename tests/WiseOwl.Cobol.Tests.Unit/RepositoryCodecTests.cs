@@ -322,6 +322,48 @@ public sealed class RepositoryCodecTests
         Assert.Equal(["RTQUAL"], RoundTripAll(comp));
     }
 
+    // A COBOL-2002 DEPENDING ON object written with a subscript that is not a literal (§2002:13.16.36.2 SR2: "Data-name-1 and data-name-2
+    // may be qualified"; a subscript of any form, §2002:8.4.1.2.1): the table's count is the occurrence the subscript names when the table
+    // is referenced (§2002:13.16.36.3 GR7), which a record cannot name, though the counter table is in the record.
+    internal const string RunTimeDependingSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. RTODO.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N1 PIC 9 VALUE 1.
+               LINKAGE SECTION.
+               01 TBL.
+                  05 CNT PIC 9 OCCURS 2.
+                  05 E PIC X OCCURS 1 TO 5 DEPENDING ON CNT (N1).
+               PROCEDURE DIVISION USING TBL.
+                   GOBACK.
+               END PROGRAM RTODO.
+               """;
+
+    /// <summary>A DEPENDING ON object whose occurrence is read at run time is published as outside the record, with no entry and no
+    /// subscripts (<c>RepositoryCodec.Table</c>): the record cannot name the subscript's item. The decoded table has no DEPENDING ON link,
+    /// which is that publishing's one difference (the link test of <see cref="RoundTrip(BoundCompilation, BoundUnit)"/> sees it); the
+    /// signature comparators, the widths and the decoded signature are the bound unit's.</summary>
+    [Fact]
+    public void ARunTimeSubscriptedDependingOnObject_IsPublishedOutsideTheRecord()
+    {
+        var comp = Bind(RunTimeDependingSource, 2002);
+        var unit = comp.Units.Single(u => u.Name == "RTODO");
+        var record = RecordOf(comp, unit);
+        var table = record.Formals[0].Description.Children[1].Table!;
+        Assert.Equal(OccursRecord.OutsideTheRecord, table.Depending);
+        Assert.Null(table.DependingEntry);
+        Assert.Empty(table.DependingSubscripts);
+        var decoded = DecodeInOwnScope(comp, record);
+        var bound = unit.Data.Linkage.Formals[0].Item;
+        var twin = decoded.Formals[0].Item;
+        Assert.Null(OoConformance.SignatureDifference(bound, twin, "original", "decoded"));
+        Assert.Null(OoConformance.SignatureDifference(twin, bound, "decoded", "original"));
+        Assert.Equal(bound.ByteWidth, twin.ByteWidth);
+        Assert.Null(twin.Children[1].OccursSpec!.Depending);
+        Assert.True(PrototypeSignatures.Same(new CalleeSignature(unit.Data.Linkage.Formals, unit.Data.Linkage.Returning), decoded.Signature));
+    }
+
     /// <summary>A REDEFINES chain ISO §2023:13.18.44.3 SR7 forbids ("Multiple redefinitions of the same storage area shall each
     /// specify as data-name-2 the data-name of the entry that originally defined the area") is COBOL1656, an error strict
     /// and a warning under --permissive, where the binder links the nearest same-named candidate because every candidate is
