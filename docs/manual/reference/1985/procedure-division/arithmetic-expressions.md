@@ -101,7 +101,7 @@ evaluate them.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…

@@ -1,6 +1,6 @@
 ---
 name: land-a-fix
-description: Fixing a kb/Work defect or any spec-derived bug in WiseOwl COBOL and taking it to main - the spec citation, the root-cause fix and sibling sweep, the conformance-suite test, the register update, the gate and the pull request.
+description: Fixing a kb/Work defect or any spec-derived bug in WiseOwl COBOL and taking it to main - the spec citation, the root-cause fix and sibling sweep, the conformance-suite test, the register update, and landing with its chunk's integration branch.
 ---
 
 > **Generic base:** `brent-tools:engineering-standards`, `brent-tools:dotnet-engineering` and
@@ -66,7 +66,9 @@ the change makes untrue is corrected in the same change.
 
 ## Landing
 
-The `gate` skill covers the local gate and its verdict line. A pull request is
+A fix lands with its chunk, never as its own pull request: it is committed on the chunk's integration branch or on a
+sub-branch the lead merges into it (the `gate` skill, "Landing": one branch per conceptual chunk, one `build-local`,
+one pull request). The `gate` skill covers the local gate and its verdict line. The chunk's pull request is
 `gh pr create --base main --head <branch> --title "<subject>" --body-file <file>`, then `gh pr merge <n> --auto`. The
 merge queue runs CI (`ci-gate`) on the merged tree, and main moves only when it is green. A red merge group has a cause
 on the branch, fixed at its root; a blind retry tells nothing.

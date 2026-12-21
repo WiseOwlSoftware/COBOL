@@ -69,7 +69,7 @@ is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.3
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
 <!-- /generated:specifics -->

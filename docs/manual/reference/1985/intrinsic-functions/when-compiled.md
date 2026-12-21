@@ -56,7 +56,7 @@ the same time, although the representations and precisions may differ ([§1989:A
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **1989-RV-A.2.46.3-1** (a COBOL-85 rule not supported): [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)
 

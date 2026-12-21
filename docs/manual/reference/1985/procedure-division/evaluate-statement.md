@@ -137,7 +137,7 @@ After the comparisons ([§1985:VI.6.13.4 GR3](../../../../standard/1985/section-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-SPACE-CLASS** (determination): the class of the figurative constant SPACE outside MOVE at COBOL-85
 

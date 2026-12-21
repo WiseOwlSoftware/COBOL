@@ -14,7 +14,7 @@ field that holds characters that are not digits. Each has an exception-name that
 An exception status indicator is set only when checking for the condition is enabled, either by a TURN compiler directive
 or by a WHEN phrase in a PERFORM statement (ISO/IEC 1989:2023 section 14.6.13.1.1). The compiler turns nothing on by
 default, so a program that does not ask for checking is not checked, and the condition's effect is whatever the
-standard says it is when checking is off. The conformance statement (`docs/CONFORMANCE.md`, section 3) records, case
+standard says it is when checking is off. Section 3 of the conformance statement records, case
 by case, what WiseOwl COBOL does then.
 
 The TURN directive (section 7.3.25) enables checking from where it is written. This program checks subscripts:

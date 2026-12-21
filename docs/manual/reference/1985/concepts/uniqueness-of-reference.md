@@ -162,7 +162,7 @@ means a condition-name qualified or subscripted as necessary
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-COUNTER-QUAL** (determination): an unqualified LINE-COUNTER or PAGE-COUNTER in the Procedure Division at COBOL-85
 - **D-CORR85** (determination): when a CORRESPONDING statement's group-operand subscripts are evaluated

@@ -291,7 +291,7 @@ The standard illustrates these rules with four flowcharts, which do not dictate 
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING

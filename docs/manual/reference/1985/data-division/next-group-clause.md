@@ -55,7 +55,7 @@ ignores the NEXT GROUP clause of each control footing that is not at the highest
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85
 

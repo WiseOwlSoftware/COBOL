@@ -6,7 +6,9 @@ regions writers fill. These checks hold it true:
   * the generated pages are what their generator writes now, and every 1985 catalog rule is on exactly one page and
     mentioned there (the generators' own `findings`);
   * every link of a reference page reaches a page: another reference page, a hand-written manual page, or a rule's
-    anchor in the standard appendix (which `ref_standard.plan` derives, so the check needs no rendered appendix);
+    anchor in the standard appendix; and every link of an appendix page (its contents, and the transcription's own
+    cross-references, which ref_standard points at the page that carries their target) reaches a page and an anchor.
+    The appendix is judged as the bundle publishes it, rendered in memory (`ref_standard.rendered`), never from disk;
   * every §-citation anywhere in docs/manual resolves (`cite.resolve`, the citation checker's own judgment);
   * every example a reference page prints (a ```cobol block whose info string states its edition and reference format,
     followed by the ```text block of what it displays) is in tests/doc-facts/reference-examples.json, which the
@@ -19,6 +21,7 @@ regions writers fill. These checks hold it true:
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -100,23 +103,26 @@ def anchors_of(text: str) -> set[str]:
             | {m.group("id") for m in HTML_ID.finditer(text)})
 
 
-def standard_anchors(root: Path) -> dict[str, set[str]]:
-    """Every appendix page's URL (`standard/1985/section-vi-6/`) and the anchors on it, as ref_standard derives them."""
-    out: dict[str, set[str]] = {}
+def standard_pages(root: Path) -> dict[str, str]:
+    """Every appendix page, by path relative to docs/manual/, as the bundle publishes it (`ref_standard.rendered`)."""
+    out: dict[str, str] = {}
     for edition in ref_standard.EDITIONS:
-        plan = ref_standard.plan(edition, root)
-        for page in plan.pages:
-            out[f"standard/{edition}/{page.slug}/"] = set()
-        for (_token, anchor), (slug, _line) in plan.anchors.items():
-            out[f"standard/{edition}/{slug}/"].add(anchor)
+        out.update(ref_standard.rendered(edition, root))
     return out
 
 
-def link_findings(reference: dict[str, str], manual: dict[str, str], standard: dict[str, set[str]]) -> list[str]:
-    """Every relative link of a reference page reaches a page, and its fragment an anchor of that page."""
+def standard_anchors(pages: dict[str, str]) -> dict[str, set[str]]:
+    """Every appendix page's URL (`standard/1985/section-vi-6/`) and the anchors on it."""
+    return {url_of(page): anchors_of(text) for page, text in pages.items()}
+
+
+def link_findings(pages: dict[str, str], manual: dict[str, str], standard: dict[str, set[str]]) -> list[str]:
+    """Every relative link of a page (a reference page, or an appendix page: its contents, and the transcription's own
+    links, which ref_standard points at the page that carries their target) reaches a page, and its fragment an anchor
+    of that page."""
     by_url = {url_of(p): t for p, t in manual.items()}
     out: list[str] = []
-    for page, text in reference.items():
+    for page, text in pages.items():
         for m in LINK.finditer(text):
             target = m.group("target")
             if "://" in target or target.startswith("mailto:"):
@@ -314,6 +320,16 @@ def _diagnostic_findings(root: Path) -> list[str]:
     return ref_diagnostics.findings(root)
 
 
+@functools.lru_cache(maxsize=None)
+def _standard_pages(root: Path) -> dict[str, str]:
+    return standard_pages(root)
+
+
+@functools.lru_cache(maxsize=None)
+def _standard_anchors(root: Path) -> dict[str, set[str]]:
+    return standard_anchors(_standard_pages(root))
+
+
 def _citations(root: Path) -> list[str]:
     import cite
     return citation_findings(_manual_pages(root), cite.resolve)
@@ -323,7 +339,9 @@ CHECKS = (
     Check("REFERENCE 1985 PAGES are the generator's, every catalog rule on exactly one", _language_findings),
     Check("REFERENCE DIAGNOSTIC PAGES are the generator's, one per code", _diagnostic_findings),
     Check("REFERENCE LINKS reach a page and an anchor",
-          lambda r: link_findings(_reference_pages(r), _manual_pages(r), standard_anchors(r))),
+          lambda r: link_findings(_reference_pages(r), _manual_pages(r), _standard_anchors(r))),
+    Check("STANDARD APPENDIX LINKS reach a page and an anchor",
+          lambda r: link_findings(_standard_pages(r), _manual_pages(r), _standard_anchors(r))),
     Check("MANUAL CITATIONS resolve", _citations),
     Check("REFERENCE EXAMPLES the tests run are the pages' examples",
           lambda r: example_findings(_reference_pages(r), severities(r), _committed_examples(r))),
@@ -370,6 +388,16 @@ def self_test() -> list[str]:
         ("a link without its slash is a finding", len(link_findings({"x.md": "[a](gone)"}, manual, std)), 1),
         ("a missing heading is a finding", len(link_findings({"index.md": "[a](#nope)"}, manual, std)), 1),
         ("an HTML id is an anchor", anchors_of('<a id="vi-6-19"></a>x'), {"vi-6-19"}),
+        ("an appendix page's anchors are the ids and headings it carries",
+         standard_anchors({"standard/2023/index.md": "## Contents\n", "standard/2023/clause-6.md": '<a id="s-6"></a>x'}),
+         {"standard/2023/": {"contents"}, "standard/2023/clause-6/": {"s-6"}}),
+        ("an appendix cross-reference left pointing at its own page, whose target is on another, is a finding",
+         len(link_findings({"standard/2023/annex-g.md": "[6.2.3.1](#s-6)"}, manual,
+                           {"standard/2023/annex-g/": set(), "standard/2023/clause-6/": {"s-6"}})), 1),
+        ("an appendix cross-reference pointed at the page that carries its target is clean",
+         link_findings({"standard/2023/annex-g.md": "[6.2.3.1](../clause-6/#s-6)",
+                        "standard/2023/index.md": "[G](annex-g/) [6](clause-6/#s-6)"}, manual,
+                       {"standard/2023/": set(), "standard/2023/annex-g/": set(), "standard/2023/clause-6/": {"s-6"}}), []),
         ("an example is read with its edition, format and output",
          [(e["edition"], e["format"], e["source"], e["expected"]) for e in found], [(85, "fixed", "       DISPLAY 'A'.\n", "A\n")]),
         ("a well-formed example has no finding", problems, []),

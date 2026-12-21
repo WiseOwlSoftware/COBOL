@@ -220,7 +220,7 @@ END-WRITE ends the scope of the statement ([§1985:VII.4.7.4 GR11](../../../../s
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-ADVANCING-ZERO** (determination): the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85
 - **D-PRINT-CLOSE-ENDS-THE-LINE** (determination): the CLOSE of a record sequential print file ends the line a WRITE AFTER ADVANCING left open
