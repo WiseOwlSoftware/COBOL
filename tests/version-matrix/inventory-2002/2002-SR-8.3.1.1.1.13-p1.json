@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1.13-p1",
+ "rule-digest": "47d9b65bb071",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.EntryOrder.cs#DataBinder.EntryLevel",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-SR-8_3_1_1_1_13-p1",
+ "notes": "§2002:8.3.1.1.1.13 p1 checked. Case passes at 2002 (ABC/BC/FIVE): one-digit levels 1,5,7,2 and two-digit 01,05,07 give the same hierarchy (GRP=ABC, B1=BC) and level 88 under a 2-level item works; a compiler ignoring one-digit level-numbers or their position would change the output."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.2-T2.2",
+ "rule-digest": "578fd9457e33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-T2_2",
+ "notes": "§2002:8.1.2 Table 2 row 2: 0 through 9 are the basic digits. The case uses all ten digits in numeric literals (1234567890, 0987654321) and its COMPUTE result 246913569 is right, so every digit is read as a digit; it passes at 2002."
+}

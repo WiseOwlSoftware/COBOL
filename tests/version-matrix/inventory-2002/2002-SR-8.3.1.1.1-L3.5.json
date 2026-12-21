@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1-L3.5",
+ "rule-digest": "c0ce0df6feae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.EntryOf",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_5",
+ "notes": "§2002:8.3.1.1.1 SRL3.5: program-address-identifier takes an externalized program-name. SET PP TO ADDRESS OF PROGRAM \"SUBP\" (outermost SUBP) gives non-null, and CALL PP prints IN SUBP (passes at 2002); a failing lookup would print NULL."
+}

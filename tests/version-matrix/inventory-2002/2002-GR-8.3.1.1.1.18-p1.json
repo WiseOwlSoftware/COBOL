@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.18-p1",
+ "rule-digest": "d10abb402219",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.AddParagraph; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.ResolveProcedureOperand",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_18-p1",
+ "notes": "§2002:8.3.1.1.1.18 p1 checked. Case passes at 2002: PERFORM 123 and PERFORM 00123 reach different paragraphs (PARA 123 / PARA 00123 / PARA 123), the NOTE's rule that '00123' and '123' differ; treating names as numerically equal would change the output or raise a duplicate."
+}

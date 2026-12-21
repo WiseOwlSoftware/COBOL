@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.81-p1",
+ "rule-digest": "e0f02a55bf56",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyy; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_81-p1",
+ "notes": "§2002:15.81 p1 'Argument-2, when added to the year at the time of execution, defines the ending year of a 100-year interval'. The case runs at 2002 and matches: (45 50 2000)=2045, (60 50 2000)=1960, (50 50 2000)=2050, (51 50 2000)=1951; a window not ending at argument-2+argument-3 changes these (50/51 boundary). YearToYyyyAt computes maximum-year = off+b and applies 15.81.3 GR2a/2b. The omitted-argument-3 sliding form is exercised by the 2002-FMT-15.81.1 draft."
+}

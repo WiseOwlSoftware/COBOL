@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L5.2",
+ "rule-digest": "bf57ac71393f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L5_2",
+ "notes": "§2002:8.3.1.1.1 GRL5.2 a): with the COBOL convention implied, CALL \"SUBPROG\" is treated as a COBOL word, so it reaches PROGRAM-ID SubProg (case equivalence, §2002:8.1.2.1 GR3a); output IN SUBPROG / VAL 15 matches .out at 2002, and an exact-case lookup would fail the call. Arm b) (call-convention-name-1) maps in an implementor-defined way, so it has no portable observable."
+}

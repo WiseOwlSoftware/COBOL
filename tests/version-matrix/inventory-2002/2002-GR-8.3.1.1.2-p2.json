@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2-p2",
+ "rule-digest": "b181dacd22a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#EditionInfo.CopyNamesAreUserDefinedWords; src/WiseOwl.Cobol.Compiler/Binding/CopyNameCensus.cs#CopyNameCensus",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_2-p2",
+ "notes": "§2002:8.3.1.1.2 p2 checked: text-name and library-name are system-names, so §2002:8.3.1.1.1 p3 (a user-defined word is used as only one type) does not bind them; §2002:F.2 item 135 states the consequence (they do not have to differ from user-defined words). The case has 01 MYTEXT beside COPY MYTEXT and DISPLAYs TEXT, HELLO, 42; run at --std 2002 with MYTEXT.cpy staged, EXPECT MATCH. A compiler that treated the text-name as a user-defined word would refuse it (as it does at 1985). The code gates that refusal on edition before 2002. The rule fixes no library-name or text-name mapping; that part is implementor-defined and is not claimed."
+}

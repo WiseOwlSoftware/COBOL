@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1-p12",
+ "rule-digest": "ec0998aa7994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.Identify",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p12; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p12-legal",
+ "notes": "§2002:8.3.1.1.1 p12: other references use the user-defined word, not the externalized name. Refusal case p12 (sidecar refuse-at 2002, COBOL1639): 01 WS-ITEM EXTERNAL AS \"SHARED-ITEM\" then MOVE ... TO SHARED-ITEM is refused (run, exit 65). Control p12-legal references EXT-ITEM by its word and prints EXT REF OK. Externalized names are not entered in the data-name table."
+}

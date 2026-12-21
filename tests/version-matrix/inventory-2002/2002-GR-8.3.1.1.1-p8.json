@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-p8",
+ "rule-digest": "95426f3055ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p8",
+ "notes": "§2002:8.3.1.1.1 p8: the AS literal is the externalized name. PROGRAM-ID. SUBPROG AS \"XYZPROG\" is reached by CALL \"XYZPROG\" (case passes at 2002; ignoring AS would leave XYZPROG not found). MakeUnit takes the AS literal as the unit's externalized name; formation and mapping are the implementor-defined part (ExternalizedNames, DOC-A.1-68). Control: CALL \"SUB-PROG\" on PROGRAM-ID. SUB-PROG AS \"SUBX\" gives program not found."
+}

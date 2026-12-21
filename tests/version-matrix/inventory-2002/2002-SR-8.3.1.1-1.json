@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1-1",
+ "rule-digest": "d21d904ee7b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.ReportReservedWord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.ParseArm.FlagReservedUserWord",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-1; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-1-legal",
+ "notes": "§2002:8.3.1.1 SR1: reserved words shall not be user-defined words or system-names. The refusal case (01 MOVE) has sidecar refuse-at [2002] expect COBOL0901, and the pinned build refuses it at --std 2002 with COBOL0901 'MOVE' is a reserved word in COBOL-2002 (EXIT 65). The -legal control (ADD-VALUE, MOVE-TOTAL) matches its .out at 2002, so the refusal is by the reserved-word rule. The code tests the word against the edition's list through ReservedWordSet.RejectsAt."
+}
