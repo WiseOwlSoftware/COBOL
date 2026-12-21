@@ -57,7 +57,7 @@ describing it again, see the [GLOBAL clause](../global-clause/).
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
 

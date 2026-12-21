@@ -158,7 +158,7 @@ unterminated statement is one not yet ended, explicitly or implicitly
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-DEBUG-PROCEDURE** (determination): when a procedure-name or ALL PROCEDURES USE FOR DEBUGGING section runs, and what DEBUG-ITEM holds
 - **DRV-1985-GR-IV.6.4.2-p1** (signed derivation): definitional

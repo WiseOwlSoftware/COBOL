@@ -151,7 +151,7 @@ returned ([§1985:VII.4.6.4 GR7](../../../../standard/1985/section-vii/#vii-4-6-
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-USE-FILE-NAME-SCOPE** (determination): at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE statements of its own program only
 - **D-DEBUG-FILE** (determination): when a file-name USE FOR DEBUGGING section runs

@@ -72,7 +72,7 @@ except the last must end with an end program header ([§1985:VI.2.3.3 GR2](../..
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DRV-1985-GR-IV.7.4-p5** (signed derivation): definitional
 - **DRV-1985-GR-VI.2.1-p1** (signed derivation): definitional

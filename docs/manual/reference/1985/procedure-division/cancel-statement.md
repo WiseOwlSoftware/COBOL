@@ -68,7 +68,7 @@ A program cannot cancel a program that is still running.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-18** (Annex A.1, implementor-defined): CANCEL statement — result of canceling an active program when EC-PROGRAM-CANCEL-ACTIVE is not enabled
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent

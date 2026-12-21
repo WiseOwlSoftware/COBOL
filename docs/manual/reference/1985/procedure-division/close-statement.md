@@ -142,7 +142,7 @@ the order the files are written ([§1985:VII.4.2.4 GR8](../../../../standard/198
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-MEDIUM-85** (determination): the storage medium of a file at COBOL-85
 - **DRV-1985-GR-III.2-p204** (signed derivation): definitional

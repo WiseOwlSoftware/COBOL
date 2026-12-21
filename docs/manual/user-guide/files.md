@@ -5,8 +5,8 @@ sidebar:
   order: 7
 ---
 
-This page covers what every program with files needs to know. The conformance statement (`docs/CONFORMANCE.md`,
-section 7) records each determination the standard leaves to the implementor, one Annex A.1 row at a time, and names
+This page covers what every program with files needs to know. Section 7 of the conformance
+statement records each determination the standard leaves to the implementor, one Annex A.1 row at a time, and names
 the test that proves it.
 
 ## Where a file is found
