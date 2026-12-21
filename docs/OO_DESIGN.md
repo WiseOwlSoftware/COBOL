@@ -467,7 +467,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    Goldens: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation`, `conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb3101_content_one_relation`,
    `conformance:cases/_unassigned/pb3101_pair_mode_one_relation`; negatives `pb3101-prototype-call-refmod-by-reference`,
    `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`, `pb3127-nested-any-length-clause-differs`,
-   `pb3101-content-zero-into-alphabetic`, `pb3101-content-space-into-boolean`, `pb3101-override-group-for-elementary-formal`,
+   `pb3101-content-zero-into-alphabetic`, `pb3101-content-space-into-boolean`,
    `pb3101-property-accessors-group-and-elementary`; for the reduction, `conformance:cases/14.9.4-CALL/pb613_gr8_one_reduction` and
    negative `pb613-bare-literal-by-value-formal`.
 
