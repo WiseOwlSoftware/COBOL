@@ -112,6 +112,21 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
             : edition.CiteRuleFrom2002(y2002, later, y2014);
     }
 
+    /// <summary>This site's GENERAL FORMAT as the edition compiled at numbers it — the subclause before its syntax rules
+    /// (§2023:14.9.18.2, §2014:14.9.17.1, §2002:14.8.17.1 for GOBACK): the format that writes <c>EXCEPTION exception-name-1</c>
+    /// and <c>identifier-1</c> as two alternatives, so a message about which alternative a word stands in cites it. A
+    /// COBOL-85 compile cites COBOL-2002's, the edition that introduced the statement's RAISING form.</summary>
+    public string FormatCitation(EditionInfo edition) =>
+        edition.CiteRuleFrom2002($"§2002:{Preceding(Clause2002)}", $"§2023:{Preceding(Clause)}", $"§2014:{Preceding(Clause2014)}");
+
+    /// <summary>The subclause before <paramref name="clause"/> ("14.9.18.3" → "14.9.18.2").</summary>
+    private static string Preceding(string clause)
+    {
+        int dot = clause.LastIndexOf('.');
+        return clause[..(dot + 1)] + (int.Parse(clause[(dot + 1)..], System.Globalization.CultureInfo.InvariantCulture) - 1)
+            .ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>⛔ THE GENERAL RULE THAT identifier-1 BECOMES THE CURRENT EXCEPTION OBJECT IN THE ACTIVATING RUNTIME ELEMENT, AS THE
     /// EDITION COMPILED AT NUMBERS IT (kb/Work PB4950): §2023:14.9.18.4 GR1b.2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
     /// it once, in EXIT PROGRAM's (§2014:14.9.13.3 GR3b, §2002:14.8.13.3 GR3b), which GOBACK's RAISING phrase follows there. The
