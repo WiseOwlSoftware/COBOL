@@ -22,7 +22,6 @@ internal sealed partial class PlaceTree
         CapacityRegisterPlace c => Capacity(Walk(c.Table, AccessDir.Sending)),
         DebugRegisterPlace d => DebugRead(d.Member),
         ExceptionObjectPlace => _b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null),
-        RenamesPlace { BitWindow: { } window } => ReadRenamesBits(window),
         RenamesPlace n => n.Leaves.Count == 1 ? Read(n.Leaves[0]) : _b.Concat([.. n.Leaves.Select(Read)]),
         // an OdoGroupPlace read plainly is the struct lvalue, its inner member place
         OdoGroupPlace o => Read(o.Inner),

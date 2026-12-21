@@ -47,6 +47,10 @@ internal sealed class ReferenceImporter
         module.CoreLibrary = AssemblyOf(CoreLibraryReference);
     }
 
+    /// <summary>The file of each assembly the module may reference, by its simple name: the framework's reference assemblies, the runtime and the external
+    /// repository's assemblies.</summary>
+    public IReadOnlyDictionary<string, string> AssemblyPaths => _referencePaths;
+
     /// <summary>The module's reference to <paramref name="type"/>; a generic definition is instantiated over <paramref name="arguments"/>,
     /// exactly as many as the arity its text states (none for a non-generic type), else <see cref="IlModelException"/>.</summary>
     public IlType Type(TypeEntry type, params IlType[] arguments)

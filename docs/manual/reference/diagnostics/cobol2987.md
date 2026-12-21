@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1)
 - **At `--std 85`:** [§1985:IV.2.1](../../../standard/1985/section-iv/#iv-2-1)
 
-A clause or paragraph is written ahead of one its general format prints before it. ISO [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1): "The words, phrases, clauses, punctuation, and operands in each general format shall be written in the compilation group in the sequence given in the general format, unless otherwise specified by the rules of that format." Where no rule of the format licenses any order — the OPTIONS paragraph ([§2023:11.9.2](../../../standard/2023/clause-11/#11-9-2): ARITHMETIC, DEFAULT ROUNDED, ENTRY-CONVENTION, FLOAT-BINARY, FLOAT-DECIMAL, INITIALIZE, INTERMEDIATE ROUNDING) and the CONFIGURATION SECTION ([§2023:12.3.2](../../../standard/2023/clause-12/#12-3-2): SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY), and the WRITE statement's retry and WITH LOCK phrases, which its Format 2 prints before the INVALID KEY phrases ([§2023:14.9.51.2](../../../standard/2023/clause-14-9-51/#14-9-51-2)) — write the elements in the printed sequence.
+A clause or paragraph is written ahead of one its general format prints before it. ISO [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1): "The words, phrases, clauses, punctuation, and operands in each general format shall be written in the compilation group in the sequence given in the general format, unless otherwise specified by the rules of that format." Where no rule of the format licenses any order — the OPTIONS paragraph ([§2023:11.9.2](../../../standard/2023/clause-11/#11-9-2): ARITHMETIC, DEFAULT ROUNDED, ENTRY-CONVENTION, FLOAT-BINARY, FLOAT-DECIMAL, INITIALIZE, INTERMEDIATE ROUNDING), the CONFIGURATION SECTION ([§2023:12.3.2](../../../standard/2023/clause-12/#12-3-2): SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY), the SPECIAL-NAMES paragraph ([§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2), whose clauses follow the sequence that edition's figure prints), and the WRITE statement's retry and WITH LOCK phrases, which its Format 2 prints before the INVALID KEY phrases ([§2023:14.9.51.2](../../../standard/2023/clause-14-9-51/#14-9-51-2)) — write the elements in the printed sequence.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -35,6 +35,11 @@ clauses of a data description entry, for example); these do not:
   order;
 - the OPTIONS paragraph of COBOL-2002 and later, whose clauses follow the order printed in
   [§2023:11.9.2](../../../standard/2023/clause-11/#11-9-2);
+- the SPECIAL-NAMES paragraph, whose clauses follow the order its edition prints: COBOL-85 the switch entries, ALPHABET,
+  SYMBOLIC CHARACTERS, CLASS, CURRENCY SIGN, DECIMAL-POINT; COBOL-2002 the switch entries, ALPHABET, SYMBOLIC CHARACTERS,
+  LOCALE, ORDER TABLE, CLASS, CURRENCY SIGN, DECIMAL-POINT, CURSOR, CRT STATUS; COBOL-2014 and COBOL-2023 ALPHABET, CLASS,
+  CRT STATUS, CURRENCY SIGN, CURSOR, DECIMAL-POINT, DYNAMIC LENGTH STRUCTURE, LOCALE, the switch entries, SYMBOLIC
+  CHARACTERS, ORDER TABLE;
 - the WRITE statement's retry and WITH LOCK phrases, which come before its INVALID KEY phrases
   ([§2023:14.9.51.2](../../../standard/2023/clause-14-9-51/#14-9-51-2)).
 
