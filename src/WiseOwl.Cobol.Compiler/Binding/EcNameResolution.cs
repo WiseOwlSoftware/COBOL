@@ -83,8 +83,12 @@ internal static class EcNameResolution
     /// diagnostic needs. A record rather than three parallel arrays, and a TABLE rather than an if-chain,
     /// because the population is open — every A.3 or A.4 facility this compiler declines owns one (CLAUDE.md rule 5:
     /// prefer the shape that makes the NEXT case automatic).</summary>
+    /// <param name="Annex">Where the edition in force lists the facility and defines its statements, chosen by
+    /// <see cref="EditionInfo.Cite"/>: each edition's own text, never 2023's numbers read at an older edition (kb/Work PB7652).</param>
+    /// <param name="License">The edition's ground for raising nothing for such a name, in its own words.</param>
     private readonly record struct DeclinedEcFamily(string Prefix, DiagnosticDescriptor Descriptor,
-                                                   string Facility, string Annex, string Documentation);
+                                                   string Facility, Func<EditionInfo, string> Annex,
+                                                   Func<EditionInfo, string> License, string Documentation);
 
     /// <summary>⛔ THE DECLINED-MODULE EXCEPTION-NAME TABLE. The prefixes name DISJOINT families — a row matches only
     /// its prefix followed by a hyphen or the end of the name (<see cref="DeclinedModuleOf"/>) — so no row can
@@ -117,8 +121,18 @@ internal static class EcNameResolution
         // RAISE and the TURN directive. Covers the level-2 EC-SCREEN and all four level-3 names. Its
         // descriptor is the SCREEN STATEMENT code (1707), not 1710: the module owns a code per division
         // surface and this is its procedure surface.
+        // At COBOL-2002 the facility is no optional module but a processor-dependent element (§2002:B.3 item 1), which
+        // §2002:3.1.5 lets an implementation leave unimplemented when it does not claim it.
         new("EC-SCREEN", DiagnosticCatalog.ScreenStatementUnsupported, "the screen handling module",
-            "ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39", "WiseOwl COBOL's conformance statement, section 4 item 4"),
+            e => e.Cite("ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39",
+                "ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39",
+                y2002: "ISO §2002:B.3 item 1; §2002:14.8.1 / §2002:14.8.10 / §2002:14.8.35",
+                y2014: "ISO Annex A.4.1 item 10; §2014:14.9.1 / §2014:14.9.10 / §2014:14.9.35"),
+            e => e.Cite("§2023:14.6.13.1.1 licenses raising nothing for such a name",
+                "§2023:14.6.13.1.1 licenses raising nothing for such a name",
+                y2002: "§2002:3.1.5 lets a processor-dependent element whose support is not claimed go unimplemented",
+                y2014: "§2014:14.6.12.1 licenses raising nothing for such a name"),
+            "WiseOwl COBOL's conformance statement, section 4 item 4"),
     ];
 
     /// <summary>The declined module owning <paramref name="name"/>, or null. Prefix-matched so a family's
@@ -164,18 +178,18 @@ internal static class EcNameResolution
             if (edition.Refuses(declined.Descriptor))
             {
                 edition.Declined(declined.Descriptor,
-                    $"the exception-name {info.Name} of {declined.Facility} ({declined.Annex}), written in "
+                    $"the exception-name {info.Name} of {declined.Facility} ({declined.Annex(edition.Edition)}), written in "
                     + $"{where} — no statement in this implementation can set that condition, so checking for "
                     + "it, declaring a handler for it or matching it would be unreachable, and "
-                    + $"{declined.Documentation} records the decline. §2023:14.6.13.1.1 licenses raising nothing for "
-                    + "such a name, but not ACCEPTING it");
+                    + $"{declined.Documentation} records the decline. {declined.License(edition.Edition)}, but not "
+                    + "ACCEPTING it");
                 return false;
             }
             edition.Declined(declined.Descriptor,
-                $"the exception-name {info.Name} of {declined.Facility} ({declined.Annex}), written in "
+                $"the exception-name {info.Name} of {declined.Facility} ({declined.Annex(edition.Edition)}), written in "
                 + $"{where}, is accepted, but no statement of that facility sets the condition here, so it "
-                + "exists only when a RAISE statement raises it (§2023:14.6.13.1.1 licenses raising nothing for such "
-                + $"a name); {declined.Documentation} records the decline");
+                + $"exists only when a RAISE statement raises it ({declined.License(edition.Edition)}); "
+                + $"{declined.Documentation} records the decline");
         }
         if (info.Level != 3 || info.Name.Length <= 31) return true;
         if (edition.Records.Any(d =>

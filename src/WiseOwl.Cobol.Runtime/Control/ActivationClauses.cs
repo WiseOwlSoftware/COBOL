@@ -109,9 +109,16 @@ internal static class ActivationClauses
 
     /// <summary>Whether a description is an item treated as elementary (§2023:14.8.2.1: a bit or national group is one) that is
     /// neither of class object or pointer nor a value without storage — a side of a pair whose length the first rule of
-    /// §2023:14.8.2.3.2 and of §2023:14.8.2.3.3 measures, and of an elementary returning pair (§2023:14.8.3.3).</summary>
+    /// §2023:14.8.2.3.2 and of §2023:14.8.2.3.3 measures, and of an elementary returning pair (§2023:14.8.3.3).
+    /// <para>⛔ AN INDEX DATA ITEM IS ONE (kb/Work PB7650). It is a SET receiver (<see cref="SetClass"/>), but the paragraph that
+    /// sends a pair to rules 1 and 2 names only two classes: "If neither the formal parameter nor the argument is of class
+    /// object or pointer, the conformance rules are the following" (§2002:14.7.1.2.1; §2023:14.8.2.3.2 adds message-tag, and
+    /// index is still not named). So a BY REFERENCE
+    /// index formal meets rule 2's "same ... PICTURE, USAGE" clauses, and a PIC 9 argument, whose USAGE differs, does not
+    /// conform.</para></summary>
     internal static bool IsElementaryData(ActivationDescription d) =>
-        d.Shape is ActivationShape.Elementary or ActivationShape.AsIfElementaryGroup && SetClass(d) is null;
+        d.Shape is ActivationShape.Elementary or ActivationShape.AsIfElementaryGroup
+        && SetClass(d) is null or ActivationCategory.Index;
 
     /// <summary>The class a SET statement receives a description into (§2023:9.3.6 rule 6's "usage OBJECT REFERENCE,
     /// POINTER or INDEX"; POINTER read as the class, §2023:8.5.2.1 Table 2's three pointer categories, since a
