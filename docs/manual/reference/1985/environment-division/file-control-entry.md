@@ -222,6 +222,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
 - **DOC-A.1-10** (Annex A.1, implementor-defined): ASSIGN clause, USING phrase — consistency rules between data-name-1's content and device-name-1 / literal-1
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified

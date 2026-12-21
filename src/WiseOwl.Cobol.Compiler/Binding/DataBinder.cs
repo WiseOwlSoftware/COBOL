@@ -1298,7 +1298,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             // Where the clause's item is identified when a statement references it, any subscript form is admitted and bound
             // once the operand resolves (ResolveClauseOccurrence); elsewhere the occurrence is one integer literal per level.
-            bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.IdentifiedAtReference;
+            bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.AdmitsAnySubscriptForm;
             if (literalOnly)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's data-name-n may be "
@@ -1395,7 +1395,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>⛔ THE OCCURRENCE A RESOLVED data-name-n CLAUSE OPERAND NAMES, its subscripts screened and bound: no subscript is the
     /// item's own place (<see cref="ClauseOccurrence.None"/>), integer literals the occurrence they select, screened by
     /// <see cref="ScreenClauseOperandOccurrence"/>. Where the operand's <paramref name="row"/> identifies its item when a statement
-    /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), a subscript of any other form (§2002:8.4.1.2.1:
+    /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), or names only a description
+    /// (<see cref="SubscriptedClauseOperand.DescribesOnly"/>), a subscript of any other form (§2002:8.4.1.2.1:
     /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
     /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form that needs a run-time temporary,
     /// which only a statement holds, is not yet built here, and is refused so (COBOL0899 reference-shape-not-implemented).
@@ -1405,13 +1406,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (item is null || !row.AdmitsAt(Edition.Edition)) return ClauseOccurrence.None;
         var suffixes = RefModBinder.ReadOperandSuffixes(written);
-        if (suffixes.Subscripts == 0 || !suffixes.Subscript.NonLiteral || !row.IdentifiedAtReference)
+        if (suffixes.Subscripts == 0 || !suffixes.Subscript.NonLiteral || !row.AdmitsAnySubscriptForm)
             return ScreenClauseOperandOccurrence(item, row, suffixes.Subscript.Values, face, operand, at)
                 ? ClauseOccurrence.Of(suffixes.Subscript.Values) : null;
         using var _ = Edition.At(at);
         var refs = new ReferenceResolver(this, site: null);
         var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
         if (failure is null) return new ClauseOccurrence(positions);
+        // A description names no occurrence (SubscriptedClauseOperand.DescribesOnly): the subscript is never evaluated, so no temporary is needed.
+        if (failure.Outcome == RefOutcome.Deferred && row.DescribesOnly) return ClauseOccurrence.None;
         if (failure.Outcome == RefOutcome.Deferred)
             Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
                 $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
@@ -2548,7 +2551,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
-        IReadOnlyList<int> sameAsSubscripts = [];   // its COBOL-2002 integer-literal subscripts (SubscriptedClauseOperand.SameAs)
+        Core.DataReferenceContext? sameAsWritten = null;   // data-name-1 as written, its COBOL-2002 subscripts screened at expansion
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
         Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one)
@@ -2661,9 +2664,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // pattern).
                     // data-name-1 through the ONE data-name-n capture: its qualifiers kept, a special register, a reference-modifier
                     // and a subscript its edition's own rule refuses reported there (§2002:13.16.47.2 SR1; §2014:13.18.49.2 SR1).
-                    (sameAs, sameAsSubscripts) = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
+                {
+                    sameAs = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
                         OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
-                            "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)"));
+                            "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)")).Name;
+                    sameAsWritten = sat;
+                }
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
                 else if (clause.blankWhenZeroClause() is not null)
@@ -3243,8 +3249,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             TypeRefName = typeRefName,
             WrittenTypeName = typeRefName,
             SameAs = sameAs,
-            SameAsSubscripts = sameAsSubscripts,
         };
+        if (sameAsWritten is not null) State.Clauses.RecordSameAsWritten(item, sameAsWritten);
         if (occursClause is not null)
         {
             item.DeferTableBounds();

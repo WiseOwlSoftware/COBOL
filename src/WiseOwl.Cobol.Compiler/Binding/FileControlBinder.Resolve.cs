@@ -134,15 +134,20 @@ public sealed partial class FileControlBinder
             if (file.Varying?.DependingOperand is { } vn)
             {
                 file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _);
-                // A written subscript selects the occurrence (SubscriptedClauseOperand.RecordDependingOn); a table
-                // element written without one is SR5's unsubscripted reference.
-                var subscripts = file.Varying.DependingSubscripts;
-                if (file.VaryingDependingItem is { } depending
-                    && !(subscripts.Count > 0
-                        ? _host.ScreenClauseOperandOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, subscripts,
-                            "RECORD DEPENDING ON", vn, file.Varying.DependingAt)
-                        : ScreenRecordDependingOccurs(file, depending, vn.Name)))
-                    file.VaryingDependingItem = null;
+                // A written subscript names the occurrence, read at each statement that reads or sets the length
+                // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
+                if (file.VaryingDependingItem is { } depending)
+                {
+                    var written = DependingWritten[file];
+                    if (RefModBinder.ReadOperandSuffixes(written).Subscripts == 0)
+                    {
+                        if (!ScreenRecordDependingOccurs(file, depending, vn.Name)) file.VaryingDependingItem = null;
+                    }
+                    else if (_host.ResolveClauseOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, written,
+                                 "RECORD DEPENDING ON", vn, file.Varying.DependingAt) is { } occurrence)
+                        file.VaryingDependingOccurrence = occurrence;
+                    else file.VaryingDependingItem = null;
+                }
             }
             RecordClauseRules.Screen(file, Edition);
             ScreenRecordDelimiter(file);   // §2023:12.4.5.11.3 SR1 — over the records the RECORD clause rules just judged
@@ -429,10 +434,11 @@ public sealed partial class FileControlBinder
         var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
             clauseRuleReportsAbsence: true);
         if (refused) return;
-        // SR5's table element reference: the occurrence the written subscripts select, or a refusal.
-        if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
-                operand, file.AssignUsingAt))
+        // SR5's table element reference: the occurrence the written subscripts name, read at each OPEN, SORT or MERGE, or a refusal.
+        if (_host.ResolveClauseOccurrence(item, SubscriptedClauseOperand.AssignUsing, AssignUsingWritten[file], "ASSIGN USING",
+                operand, file.AssignUsingAt) is not { } occurrence)
             return;
+        file.AssignUsingOccurrence = occurrence;
         using var _ = Edition.At(file.AssignUsingAt);
         if (item is null || !ItemCategory.IsAlphanumeric(item, Edition.Edition))
         {

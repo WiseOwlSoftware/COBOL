@@ -204,7 +204,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **D-85-FILE-STATUS-SIZE** (determination): "two-character" for the FILE STATUS item is measured in character positions of its storage at COBOL-85
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
 - **D-CE1** (determination): where a FREE-form comment-entry ends
-- **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a FILE STATUS or RELATIVE KEY subscript is evaluated at…
+- **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
 - **D-SORT-RELEASE-SIZE-85** (determination): a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85
 - **DOC-A.1-23** (Annex A.1, implementor-defined): Characters prohibited from use in text-words in COPY … REPLACING and REPLACE
 - **DRV-1985-GR-III.2-p101** (signed derivation): definitional
