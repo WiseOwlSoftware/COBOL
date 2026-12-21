@@ -637,7 +637,7 @@ def main(edition: int = spec_pdf.DEFAULT_EDITION) -> int:
     if edition in reserved_word_order.LISTS:
         order = reserved_word_order.check(text, edition)
         print("\nreserved-word list — in the printed order:")
-        print("\n".join(f"  ✗ {finding}" for finding in order) or "  ✓ every adjacent pair, and the letter groups")
+        print("\n".join(f"  ✗ {finding}" for finding in order) or f"  ✓ {reserved_word_order.verified(edition)}")
         failures.extend(order)
     else:
         print(f"\nreserved-word list — the {edition} list is not swept (kb/Work PB5060), so its order is not checked")
