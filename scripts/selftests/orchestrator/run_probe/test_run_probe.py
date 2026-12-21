@@ -131,6 +131,23 @@ def case_030_with_files_compile_only_and_extra_arguments(expect):
                  next(l for l in printed.splitlines() if l.startswith("files ")), "files lib.cpy prog.cob")
 
 
+def case_031_the_source_format_is_the_case_header_s_unless_named(expect):
+    d = scratch_dir("run-probe-format-")
+    free = _plant(d, "free.cob", "# *> source-format: free\n" + COUNTER)
+    plain = _plant(d, "plain.cob", COUNTER)
+    args = lambda printed: next(l for l in printed.splitlines() if l.startswith("args "))  # noqa: E731
+    _, printed, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--compile-only", str(free))
+    expect.equal("a case header's `source-format: free` reaches the compiler", args(printed),
+                 "args --std 2002 --source-format free")
+    _, printed, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--compile-only", str(plain))
+    expect.equal("a program with no header line takes the compiler's default", args(printed), "args --std 2002")
+    _, printed, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--compile-only",
+                         "--source-format", "fixed", str(free))
+    expect.equal("--source-format overrides the header", args(printed), "args --std 2002 --source-format fixed")
+    status, _, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--source-format", "loose", str(plain))
+    expect.equal("a format the compiler does not take is refused", status, 2)
+
+
 def case_032_stdin_feeds_the_program_a_declared_file_and_is_closed_otherwise(expect):
     """A test's declared standard input (DESIGN-conformance-suite.md section 3.1) reaches the program with `--stdin`; without it the
     program reads end of file at once."""

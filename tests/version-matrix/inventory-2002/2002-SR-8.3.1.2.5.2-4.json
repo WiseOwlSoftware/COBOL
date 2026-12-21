@@ -1,7 +1,8 @@
 {
  "rule-id": "2002-SR-8.3.1.2.5.2-4",
  "rule-digest": "a2c7659f11e5",
- "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in_2002",
+ "notes": "retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

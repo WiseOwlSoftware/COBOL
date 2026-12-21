@@ -4,7 +4,8 @@ nothing.
 
     python scripts/orchestrator/run_probe.py --root <absolute run root> --std <85|2002|2014|2023>
         (--exe <cobol.exe> | --tree <checkout> [--configuration Debug|Release])
-        [--with [<place>=]<file> ...] [--stdin <file>] [--expect <file.out>] [--compile-only] [--timeout 120] <program.cob> [-- <compiler args>]
+        [--with [<place>=]<file> ...] [--stdin <file>] [--expect <file.out>] [--compile-only] [--timeout 120]
+        [--source-format fixed|free] <program.cob> [-- <compiler args>]
 
 --root          an absolute directory OUTSIDE every git working tree (created when absent), written LITERALLY by the
                 caller (a scratch directory of the caller's own). The run happens in
@@ -24,6 +25,10 @@ nothing.
                 (conformance-suite/harness/run.py `normalize`: CR LF is LF, each line's trailing spaces and the trailing
                 newlines dropped): `EXPECT: MATCH`, or `EXPECT: DIFFERS` and the differing lines with exit 1.
 --compile-only  compile without `--run` (a refusal probe): the diagnostics are the result.
+--source-format the reference format, passed to the compiler as `--source-format`. Without it, a conformance case's own
+                header line (`*> source-format: free`, DESIGN-conformance-suite.md section 3.1) decides, as the suite
+                runner's does; a program with no such line takes the compiler's default (kb/Work PB7511: a free-form
+                case run without it failed to compile, and agents copied cases to add `>>SOURCE FORMAT IS FREE`).
 --timeout       seconds before the whole process tree (compiler and program) is killed (exit 124).
 The run's environment is this process's with the suite's WiseOwl adapter's `environment` over it
 (conformance-suite/adapters/wiseowl.json: the USER and SYSTEM locales pinned, the message-control directory the run
@@ -50,6 +55,7 @@ import argparse
 import difflib
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -135,7 +141,23 @@ def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     ap.add_argument("--expect")
     ap.add_argument("--compile-only", action="store_true")
     ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("--source-format", choices=SOURCE_FORMATS)
     return ap.parse_args(argv), extra
+
+
+#: The reference formats a case header declares and the compiler takes as `--source-format`.
+SOURCE_FORMATS = ("fixed", "free")
+#: A conformance case's header line declaring its reference format (generate.py reads the same field).
+HEADER_FORMAT = re.compile(r"\*>\s*source-format:\s*(\S+)")
+
+
+def declared_format(program: pathlib.Path) -> str | None:
+    """The reference format the program's conformance-case header declares (its first 40 lines), or None."""
+    with open(program, encoding="utf-8", errors="replace") as f:
+        for _, line in zip(range(40), f):
+            if m := HEADER_FORMAT.search(line):
+                return m.group(1) if m.group(1) in SOURCE_FORMATS else None
+    return None
 
 
 def refusals(a: argparse.Namespace) -> tuple[list[str], dict]:
@@ -193,7 +215,9 @@ def main(argv: list[str]) -> int:
     for at, f in got["beside"]:
         (run / at).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, run / at)
-    cmd = [str(got["exe"]), program.name, "--std", a.std, *([] if a.compile_only else ["--run"]), *extra]
+    fmt = a.source_format or declared_format(program)
+    cmd = [str(got["exe"]), program.name, "--std", a.std, *(["--source-format", fmt] if fmt else []),
+           *([] if a.compile_only else ["--run"]), *extra]
     out_file, err_file = run / "stdout.txt", run / "stderr.txt"
     # files, never pipes, for the tree's output: a pipe an orphaned grandchild still holds blocks its reader (process_job);
     # stderr.txt also takes this tool's own timeout line after the tree's, so each of its opens is `open_shared_log`
