@@ -1540,21 +1540,30 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // item it windows, and there is no second comparator for it here.
             if (byReference)
             {
-                if (host.Params.ChecksConformance
-                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith,
+                var verdict = host.Params.ChecksConformance
+                    ? ByReferenceArgumentVerdict(place, oof, host.OoClasses, invokedWith,
                         OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
-                        ConformanceChapter.Of(ctx.Edition.Edition)) is { } why)
+                        ConformanceChapter.Of(ctx.Edition.Edition))
+                    : default;
+                if (verdict.Refusal is { } why)
                 {
-                    Err($"USING argument '{argText}' does not match or conform to formal parameter "
+                    Err($"USING argument '{argText}' does not conform to formal parameter "
                         + $"'{formal.DisplayName}' BY REFERENCE: {why}"
                         + (place is RefModPlace && !formal.IsGroup
                             ? " — a reference-modified argument has no PICTURE clause (ISO §2023:8.4.3.3.4 GR6), so BY "
-                              + "REFERENCE it matches only an alphanumeric group formal of no more bytes; pass it BY "
+                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes; pass it BY "
                               + "CONTENT (ISO §2023:9.3.6 match rule 4 d)) or describe the formal as a group"
                             : ""));
                     return null;
                 }
-                return new BoundInvokeArg(formal, place, null, null, WriteBack: true);
+                // ⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL SOURCE (kb/Work PB7491): the statement compiles, the
+                // method is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs.
+                if (verdict.NoMatch is { } noMatch)
+                    ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
+                        $"{verb} \"{methodName}\": USING argument '{argText}' conforms to formal parameter '{formal.DisplayName}' "
+                        + $"BY REFERENCE but does not match it, so no method is located and the statement raises EC-OO-METHOD "
+                        + $"each time it runs (ISO §2023:14.9.23.4 GR7b; §2023:9.3.6 6)): {noMatch}");
+                return new BoundInvokeArg(formal, place, null, null, WriteBack: true) { NoMatch = verdict.NoMatch };
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
@@ -2226,36 +2235,63 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE BY REFERENCE ARGUMENT — the universal switch's relations over the
-    /// SAME descriptions (decision PB3098; OO_DESIGN D6 item 6). §2023:14.9.23.4 GR7b locates the
-    /// method for every INVOKE by §2023:9.3.6, and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's conformance at compile time
-    /// of a typed receiver: so the MATCH (<see cref="ActivationMatch.MatchViolation"/>, §2023:9.3.6 rule 3) and then the
-    /// CONFORMANCE (<see cref="ArgumentConformance.ParameterViolation"/>, without GR7 c)'s universal-only ANY LENGTH
-    /// ban). An ACTIVE-CLASS formal's 3 d) 4./5. is a condition on the invocation, answered statically by §2023:14.8.2.3.2
-    /// rule 4 with <paramref name="invokedWith"/> (<see cref="OoConformance.ActiveClassFormalMismatch"/>), where the
-    /// universal switch asks it of the run-time object. Null when the argument matches and conforms, else the reason.
-    /// An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused with the
-    /// Tier-C reason, as the universal lane refuses it.</summary>
-    internal static string? ByReferenceArgumentReason(Place argument, OoFormal formal, OoClassTable? classes,
+    /// SAME descriptions (decision PB3098; OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are
+    /// all static. Two answers, under two different rules:
+    /// <list type="bullet">
+    /// <item><b>Legality</b> (<see cref="ByReferenceVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
+    /// CONFORMANCE of a typed receiver's argument at compile time, and that syntax rule alone decides whether the source is legal.
+    /// When the pair MATCHES, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="ArgumentConformance.ParameterViolation"/>,
+    /// without GR7 c)'s universal-only ANY LENGTH ban); when it does not, <see cref="ArgumentConformance.NonMatchingParameterViolation"/>:
+    /// an elementary pair's rules are the match's identities, a pair with a group on either side takes §2023:14.8.2.2.</item>
+    /// <item><b>Resolution</b> (<see cref="ByReferenceVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
+    /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A CONFORMING argument that does not match — an
+    /// alphanumeric group opposite an elementary alphanumeric formal, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s
+    /// clause identity does not (kb/Work PB7491) — is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)): every
+    /// method of the name has this formal (method names are unique per class, OO_DESIGN D9, and an override has its method's
+    /// signature), so it never matches, as the universal switch answers the same pair at run time.</item>
+    /// </list>
+    /// An ACTIVE-CLASS formal's 3 d) 4./5. is a condition on the invocation, answered statically by §2023:14.8.2.3.2 rule 4 with
+    /// <paramref name="invokedWith"/> (<see cref="OoConformance.ActiveClassFormalMismatch"/>), where the universal switch asks it of
+    /// the run-time object. An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused
+    /// with the Tier-C reason, as the universal lane refuses it.</summary>
+    internal static ByReferenceVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
         ObjectRefDescriptor invokedWith, string setRules, int dialectLevel, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
-            return ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
+            return ByReferenceVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
-            return ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter");
+            return ByReferenceVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
         // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, dialectLevel))
-            return formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
+            return ByReferenceVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
                 ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
                     argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
-                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f);
-        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch) return noMatch;
+                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f));
+        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch)
+        {
+            // SR5c's conformance decides legality: an elementary pair's rules are the identities the match compared, so its
+            // non-match is the refusal; a pair with a group on either side takes §2023:14.8.2.2, which may admit it.
+            return WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses) is { } why
+                ? ByReferenceVerdict.Refused(why)
+                : new ByReferenceVerdict(null, noMatch);
+        }
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
-            return OoConformance.ActiveClassFormalMismatch(null, activeClass,
+            return ByReferenceVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
-                setRules);
-        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses);
+                setRules));
+        return ByReferenceVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
+    }
+
+    /// <summary>The typed lane's two answers for one BY REFERENCE argument (<see cref="ByReferenceArgumentVerdict"/>):
+    /// <paramref name="Refusal"/>, the reason the source violates §2023:14.9.23.3 (null when it conforms), and
+    /// <paramref name="NoMatch"/>, the reason a conforming argument does not match its formal under §2023:9.3.6 match rule 3,
+    /// so the statement raises EC-OO-METHOD when it runs (null when it matches). At most one is set.</summary>
+    internal readonly record struct ByReferenceVerdict(string? Refusal, string? NoMatch)
+    {
+        /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
+        public static ByReferenceVerdict Refused(string? refusal) => new(refusal, null);
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

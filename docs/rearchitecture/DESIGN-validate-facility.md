@@ -137,8 +137,11 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    recorded answer (section 3), asks only the format test of a table element with no content check again, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
    level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
    A reference either condition makes to an element of the operand reads the default value (section 4a). An element whose content check's
-   WHEN phrase activates a function is built: the function runs once per check, in stage three. NOT YET, COBOL7363: a container's entry
-   validated in a contained program.
+   WHEN phrase activates a function is built: the function runs once per check, in stage three. A container's GLOBAL entry validated in a
+   contained program is checked by the condition the container's screen bound in its own scope (`ValidateBinder.ScreenCondition`,
+   `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
+   program's statement establishes. NOT YET, COBOL7363: such a condition that activates a function or a method (a staged evaluation the
+   screen cannot hand to another program).
 4a. **The default value a condition reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
    the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
@@ -163,7 +166,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    substitution is a policy over the generated `BoundOperandRewrite`, so every place the reference walk counts as a reference is
    substituted (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-position`,
    `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). NOT YET, COBOL7363: a reference through another view of
-   the item. When identifier-1 is a table element,
+   the item, a table(ALL) argument (`TableAllPlace`, §2023:15.3), whose selection would be a table of the element's occurrences. When identifier-1 is a table element,
    a reference to an occurrence outside the operand reads the content: `ReadOf` decides from the two extents where both occurrences are
    literal (`StorageExtent.OfStore`), and otherwise selects the default only while the model's run-time test holds
    (`StorageExtent.WithinAtRunTime`: each table step's occurrence position equal, level by level, and a window's byte offset inside the
@@ -225,7 +228,11 @@ OCCURS takes one status per occurrence (GR8).
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
-  (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
+  (`DataBinder.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
+  its screen binds each GLOBAL entry's condition once (`ValidateBinder.ScreenCondition`) and records it
+  (`ValidationClauseBindings.RecordCondition`), the items its words name, a condition-name's conditional variable included, are bridged
+  with the operands' roots (`DataBinder.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
+  through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
   evaluation the screen cannot hand to another program; COBOL7363), a variable-length group (a dynamic-length item or a dynamic-capacity
   table below it, §2023:8.5.1.12.1) with a DESTINATION clause (COBOL7363). A group above an OCCURS DEPENDING table is no variable-length
   group: its DESTINATION moves it at the length its held count gives.
@@ -238,8 +245,8 @@ OCCURS takes one status per occurrence (GR8).
   (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
-  format's connective pairing (SR29) COBOL2177. NOT in S3, COBOL7363: a container's entry with a WHEN phrase validated in a contained
-  program. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
+  format's connective pairing (SR29) COBOL2177. A container's entry with a WHEN phrase validated in a contained program is checked by the
+  condition the container bound (section 4); NOT in S3, COBOL7363: such a WHEN condition that activates a function or a method. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
   classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
   a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item
   of another usage, which holds no characters, only for NUMERIC over a numeric item, as the class condition over the item, and
