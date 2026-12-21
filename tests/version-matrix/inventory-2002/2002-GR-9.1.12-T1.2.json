@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-T1.2",
+ "rule-digest": "d63769e7b46a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_2",
+ "notes": "§2002:9.1.12 p5 table row EC-I-O-INVALID-KEY | '2'. Case passes at 2002: a random READ of a missing relative record gives status 2x and the USE declarative sees FUNCTION EXCEPTION-STATUS = EC-I-O-INVALID-KEY, which a wrong mapping would turn into OTHER. Also passes with >>TURN EC-I-O CHECKING ON added (my run), the form §2002:9.1.12 p4 requires for the condition to be raised."
+}

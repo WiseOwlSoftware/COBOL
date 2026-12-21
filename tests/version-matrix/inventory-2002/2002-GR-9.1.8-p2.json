@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.8-p2",
+ "rule-digest": "83db43fa9351",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.BindFileControl; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_8-p2-legal; conformance:cases/9.1@2002-Files/2002-GR-9_1_8-p2",
+ "notes": "§2002:9.1.8 p2 (checked). Legal case passes at 2002: a relative file created through sequential access is read through a dynamic-access connector (random READ key 3 and key 1, then READ NEXT). Refusal case 2002-GR-9_1_8-p2 (ORGANIZATION SEQUENTIAL with ACCESS MODE IS RANDOM) is refused at 2002 with COBOL1858 (run: exit 65), sidecar refuse-at [2002]; the legal control passes."
+}

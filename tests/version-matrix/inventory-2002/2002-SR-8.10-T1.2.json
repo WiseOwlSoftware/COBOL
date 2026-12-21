@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.2",
+ "rule-digest": "d59d4c8699f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setAttributeAhead; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_2",
+ "notes": "§2002:8.10 Table 1 row 2 lists ATTRIBUTE: context 'SET statement'. §2002:8.10 p1: 'If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word' (checked with cite.py); §2002:8.3.1.1 SR3 agrees. Cited case declares ATTRIBUTE as a WORKING-STORAGE data-name and DISPLAYs it; run at --std 2002 with its .out: MATCH. A compiler that reserved ATTRIBUTE outside its context would refuse the program, so the case reaches the rule's user-defined half. Code: the word is a cobolWord alternative (or a plain IDENTIFIER, never a lexer token), so it is accepted as a name. ATTRIBUTE is not a lexer token; setAttributeAhead reads it as text only after a SET receiver, so the data-name use outside SET parses. Keyword half not claimed: the SET attribute statement names a screen-name, and the screen section is declined (B.3 item 1)."
+}

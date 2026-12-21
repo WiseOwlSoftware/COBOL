@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.12-p2",
+ "rule-digest": "f0e9b193c67e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#ExceptionNameRule; src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_12-p2",
+ "notes": "§2002:8.12 p2 (all exception-names are compiler-directive words). The case writes >>TURN EC-SIZE CHECKING ON and the program is accepted and runs (EXPECT MATCH at --std 2002). Control E:/Temp/claude/s/863822338700/scratchpad/inv2002r4/waves/w4/drafts/w4s05/ctl-turn-bogus.cob with >>TURN EC-NOSUCH is refused (COBOL0711), so acceptance reflects recognition of the exception-name."
+}

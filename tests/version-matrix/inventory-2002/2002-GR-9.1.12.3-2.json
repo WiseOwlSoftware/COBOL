@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.3-2",
+ "rule-digest": "1996553a1757",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.RelativeKeyOverflow",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2002:9.1.12.3 GR2: 14 when the relative record number has more significant digits than the relative key item. g2_read_selection_fpi (accept 2002) reads record 10 into a PIC 9 relative key and shows REL10 14 Y (status 14, AT END taken) after REL09 00 9; ran at --std 2002, MATCH."
+}

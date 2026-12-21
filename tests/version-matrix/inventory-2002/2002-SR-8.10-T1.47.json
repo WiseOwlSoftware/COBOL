@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.47",
+ "rule-digest": "da6c8023784b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_47",
+ "notes": "§2002:8.10 (\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word\"). Case runs at --std 2002 and matches: 01 SIGNED is a data-name (ABC) and USAGE BINARY-CHAR SIGNED stays a keyword (B=-5, +2 = -3 prints OK), so both halves are exercised."
+}

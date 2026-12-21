@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.41",
+ "rule-digest": "12ef5d6d9ca6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_41",
+ "notes": "§2002:8.10 Table 1 row: RECURSIVE is reserved only in the PROGRAM-ID paragraph; elsewhere it is a user-defined word (8.10 lead-in). Case declares 01 RECURSIVE and DISPLAYs it: passes at 2002 with its .out; a compiler reserving RECURSIVE everywhere would refuse it. cobolWord admits the token as a user word and the table row has introduced=2002. Case also writes PROGRAM-ID. CTXREC IS RECURSIVE, so both halves are witnessed by the case."
+}
