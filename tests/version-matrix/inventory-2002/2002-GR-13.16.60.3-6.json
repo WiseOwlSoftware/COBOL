@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.60.3-6",
+ "rule-digest": "96c6ee7503db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-6; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2002:13.16.60.3 GR6: \"the data item is initialized by the execution of an implicit INITIALIZE statement without the VALUE or REPLACING phrases; otherwise, the data item remains unchanged\". Case 3-6 (MATCH at 2002): the status whose identifier-2 is the operand goes from Z to space, the one naming a non-operand stays Z, then goes to space when its own item is validated; 2002-GR-13_16_61_3-21 (MATCH) shows status items '--' initialized to spaces when no phrase takes effect. EmitStatuses emits the INITIALIZE when no clause is done and some identifier-2 is an element of the operand (referenced flag). The read's defect D1 (VALIDATE inert, VALIDATE-STATUS refused COBOL1708 at 2002) no longer reproduces on the pinned build: the case compiles and runs at --std 2002."
+}

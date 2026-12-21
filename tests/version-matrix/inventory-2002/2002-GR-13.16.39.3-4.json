@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.39.3-4",
+ "rule-digest": "bff9ea1e981e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
+ "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-4; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
+ "notes": "§2002:13.16.39.3 GR4: \"takes effect during the execution of a VALIDATE statement\". 2002-GR-13_16_39_3-4 (MATCH at 2002) shows the clause has no effect outside VALIDATE (DISPLAY and MOVE on an item whose condition is false work normally: ABC, XYZ, NXYZ); 2002-GR-13_16_39_3-5 (MATCH) shows it takes effect inside VALIDATE (D2 stays OLD on the first VALIDATE, D1 keeps ABC on the second). The binder builds the condition only as a ValidatePresent step of the VALIDATE expansion. The read's COBOL1708 defect no longer reproduces."
+}

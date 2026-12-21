@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.7.4-p1",
+ "rule-digest": "a49cc0e9f1ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_4-p1",
+ "notes": "§2002:13.7.4 p1, the zero-subordinate case: DET-0 / LC= 0 / LC= 1. The citing case's group has two lines. The grammar's reportGroupEntry admits the bare level-1 entry."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.34.3-1",
+ "rule-digest": "b2cb4ec62d13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#Scan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#Whens",
+ "test-ref": "conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-1; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_79; conformance:cases/14.9.37-SEARCH/ca36_search_range_dispatch; conformance:cases/_unassigned/l1_search_no_at_end_no_checking_2002",
+ "notes": "§2002:14.8.34.3 GR1: a) \"the index being varied by the search operation remains set at the occurrence number that caused a WHEN condition to be satisfied\"; b) 1-3 transfer \"to the end of the SEARCH statement\". In 2002-GR-14_8_34_3-1 (a nested table with an unsubscripted identifier-1), WHEN TCELL (RSUB, CX) selects row 2 and prints FOUND 2 with the index left at the hit; the second SEARCH takes AT END and prints END. In T14_79 and ca36 there is no AT END and EC-RANGE-SEARCH-NO-MATCH checking is on, so the declarative runs and control passes to the end of the SEARCH (b2). In l1_search_no_at_end_no_checking_2002 there is no AT END and no checking, so control falls to the end of the SEARCH and EXCEPTION-STATUS is blank (b3). All four MATCH at 2002. SearchEmitter.Scan sends every unsuccessful exit to one AT-END label, which carries the GR1b2 EC dispatch. Whens rebuilds the WHEN subscripts at each probe."
+}

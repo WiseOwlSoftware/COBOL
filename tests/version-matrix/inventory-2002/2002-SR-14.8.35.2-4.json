@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-4",
+ "rule-digest": "8b02fd6fc731",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#ScreenIndexAssignmentReceiver",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/pb5978-set-integer-item-cites-sr4-2002",
+ "notes": "§2002:14.8.35.2 SR4 (checked): a numeric identifier-1 requires index-name-2. pb5978 (sidecar refuse-at 2002): SET K TO 3 with K PIC 9(4) is refused COBOL2326 at --std 2002, citing §2002:14.8.35.2 SR4. ScreenIndexAssignmentReceiver screens the numeric-receiver x sender-kind pair under each edition's locator. The read's 'flag unanswered' (set-index-outside-table-stored) concerns GR2 index values, not this syntax rule."
+}

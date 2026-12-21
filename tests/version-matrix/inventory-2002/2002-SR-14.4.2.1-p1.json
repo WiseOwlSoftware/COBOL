@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.4.2.1-p1",
+ "rule-digest": "946fe773a4df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#TerminatorFor; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+ "test-ref": "conformance:cases/14.4.2@2002-Scope-of-statements/2002-SR-14_4_2_1-p1",
+ "notes": "§2002:14.4.2.1: \"A statement written with its explicit scope terminator is a subset of imperative statements and is termed a delimited scope statement.\" The case writes IF ... END-IF inside ON SIZE ERROR (an imperative-statement operand) followed by DISPLAY \"AFTER IF\" in the same phrase; output OVERFLOW / AFTER IF / X=9 needs END-IF to close the IF and the delimited IF to be admitted as imperative (audit confirm: CONFIRMED). TerminatorFor derives every END- terminator from the lexer vocabulary, 2002's Table 13 additions END-ACCEPT and END-DISPLAY included; a draft with DISPLAY ... END-DISPLAY inside ON SIZE ERROR also matches at --std 2002 (E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s04/endterm2002.cob: SIZE / AFTER-DELIMITED / END). Pinned runs: EXPECT MATCH."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.30.2-3",
+ "rule-digest": "e3d2e346dd5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#JustifiedViolation; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#Run",
+ "test-ref": "conformance:cases/13.16.30@2002-JUSTIFIED-CLAUSE/2002-SR-13_16_30_2-3; conformance:cases/13.16.30@2002-JUSTIFIED-CLAUSE/g2-justified-cd-record; conformance:cases/13.18.32-JUSTIFIED/boolean_data; conformance:cases/13.15-Report-group-description/pb1288-report-justified-numeric",
+ "notes": "§2002:13.16.30.2 SR3 'The JUSTIFIED clause may be specified only for a data item whose category is alphabetic, alphanumeric, boolean, or national.' At --std 2002: alphanumeric/alphabetic (2002-SR-13_16_30_2-3), national and boolean (g2-justified-cd-record, boolean_data) accepted and MATCH, right-aligned per §2002:13.16.30.3 GR2; refusal: pb1288-report-justified-numeric (refuse-at includes 2002, COBOL2405). A working-storage numeric draft (drafts/w3s03/just-numeric.cob) is refused at 2002 with COBOL2405 citing §2002:13.16.30.2 SR3. JustifiedViolation admits exactly the four categories."
+}

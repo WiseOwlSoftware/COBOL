@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4-p5",
+ "rule-digest": "c124e22ba41c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p5",
+ "notes": "§2002:14.4 (p5): \"Any statement with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement\"; §2002:14.4.2.2 GR3 ends such a statement only \"by a separator period\". The case's second ADD ... ON SIZE ERROR has no END-ADD, so DISPLAY \"IN PHRASE\" stays inside the SIZE ERROR phrase up to the period; no size error occurs, so neither SE2 nor IN PHRASE shows (AFTER1, N=3). A compiler that ended the unterminated ADD before the next statement would print IN PHRASE. The grammar's statementBlock (statement+) runs to the next phrase, terminator or period, and IsConditional reads the same classification. Pinned run: EXPECT MATCH."
+}

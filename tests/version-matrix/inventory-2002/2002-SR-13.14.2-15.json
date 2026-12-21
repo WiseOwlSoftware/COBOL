@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.14.2-15",
+ "rule-digest": "6e539e1dc62d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#Rules",
+ "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-15; conformance:cases/13.16-Data-description/based-level-05; conformance:cases/13.16-Data-description/pb516-based-in-file-section",
+ "notes": "§2002:13.14.2 SR15: BASED is allowed only in the linkage, working-storage and local-storage sections, at level 1 or 77. The citing case (01 and 77 BASED in working-storage) runs and matches. At --std 2002, based-level-05 (05 BASED) and pb516-based-in-file-section (BASED in the file section) are refused with COBOL2404 quoting the rule (refuse-at 2002). Draft drafts/w2s09/2002-SR-13.14.2-15-ls.cob (BASED in local-storage and linkage) runs and matches. The BASED row of ClausePlacementRules.Rules holds both the section set and ResidenceLevels [1, 77]."
+}

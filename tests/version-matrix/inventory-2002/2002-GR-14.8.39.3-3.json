@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.39.3-3",
+ "rule-digest": "dc866f213d06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-3",
+ "notes": "§2002:14.8.39.3 GR3: A[<AB-C*D>..] / C[AB-C*D|...] / B[AB-C|.....] / P[<AB-C>..]. The citing case covered b), c) and no space filling, but no zero-length leg. StringEmitter.EmitString uses each operand's current length, so a zero-length sender moves nothing and a zero-length delimiter never matches."
+}

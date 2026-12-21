@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.5-p1",
+ "rule-digest": "69d87e1886d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ReturningDelivery; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_5-p1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-3",
+ "notes": "§2002:14.5.5 p1: the result 'is the content of the data item referenced by that RETURNING phrase'. Program arm: in 2002-GR-14_5_5-p1 (MATCH at 2002), SUBP sets RV=42 and the caller shows 42 (it would show 000 if broken). Function arm: in 2002-GR-14_5_4-p1 (MATCH), the values NEXTV returns through RETURNING R select ELEM(1)(2:1)=B. Method arm: in 2002-GR-14_5_4-3 (MATCH), NEXTVAL's RETURNING R gives 0001 and 0002. ReturningDelivery delivers the content of the callee's RETURNING item."
+}

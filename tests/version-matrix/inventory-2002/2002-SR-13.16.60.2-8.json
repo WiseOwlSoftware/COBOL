@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.60.2-8",
+ "rule-digest": "d609568cf6ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateStatusClause",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-8",
+ "notes": "§2002:13.16.60.2 SR8 'The words VAL-STATUS and VALIDATE-STATUS are equivalent.' The grammar takes (VALIDATE_STATUS | VAL_STATUS) as one alternative with no semantic distinction. The case writes S1 with VAL-STATUS and S2 with VALIDATE-STATUS, same phrase; at --std 2002 both print E (S1=E S2=E, MATCH). Refusing or mistreating VAL-STATUS would change S1 or fail the compile."
+}

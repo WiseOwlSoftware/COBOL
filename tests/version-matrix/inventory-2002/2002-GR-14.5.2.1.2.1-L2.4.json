@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.2.1-L2.4",
+ "rule-digest": "39153d682b62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-L2_4",
+ "notes": "§2002:14.5.2.1.2.1 GRL2.4 'The address of each based item is set to null.' The case tests ADDRESS OF a BASED item = NULL before any SET and prints NULL, then HELLO after SET ADDRESS. A compiler that left the address non-null would print NOT NULL. MATCH at --std 2002. The based pointer starts null in a fresh instance, and StaticReset sets it to null again at CANCEL."
+}

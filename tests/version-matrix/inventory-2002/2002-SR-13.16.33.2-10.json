@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.33.2-10",
+ "rule-digest": "e9a555272e3e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#MultipleLineOperands",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-10-2",
+ "notes": "§2002:13.16.33.2 SR10. Refused at 2002 with COBOL2199 at line 15 citing §2002:13.16.33.2 SR10a; control runs (RAN). b) and c) are refused the same way (drafts sr10b/sr10c); d) is held by pb565-multiple-line-with-occurs. ReportEntryBinder.MultipleLineOperands enforces a)-d)."
+}

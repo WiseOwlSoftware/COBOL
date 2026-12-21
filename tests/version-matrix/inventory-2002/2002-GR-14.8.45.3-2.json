@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.45.3-2",
+ "rule-digest": "820a17a8823a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FlowUseError; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-2; conformance:cases/14.9.49-USE/pb368_flow_use_reentrancy",
+ "notes": "§2002:14.8.45.3 GR2 \"the EC-FLOW-USE exception condition is set to exist\". 2002-GR-14_8_45_3-2 (PASS at 2002): an ADD in the active EC-SIZE declarative overflows, and the EC-FLOW-USE declarative runs (FLOW-USE, STATUS OK; NOT REACHED is absent). pb368 (accept [2002]) PASSES at 2002. The read's defect is FIXED on the pinned build. In the refuter's gr2std.cob, ARITHMETIC IS STANDARD 10 ** 1000 inside the active EC-SIZE declarative used to raise nothing. Re-run at 2002, it prints 'IN D-SIZE N=1 EC-SIZE-ZERO-DIVIDE', then terminates abnormally with 'EC-FLOW-USE (fatal): USE declarative 0 is already active'. With checking on and no EC-FLOW-USE declarative, that is what GR2 and §2002:14.5.12.1.2 rule 4 require. DispatchEmitter's per-declarative re-entrancy guards raise it through FlowUseError."
+}

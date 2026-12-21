@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.46.2-5",
+ "rule-digest": "b5957b784c5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-any-length-operand",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.2 SR5 'Identifier-1 shall not be described with the ANY LENGTH clause.' The sidecar case (refuse-at 2002, expect COBOL4779) yields COBOL4779 at --std 2002; it also draws an unrelated COBOL9500 (CALL USING \"A\", a literal by reference), so a clean refusal draft with a conforming control was run too: E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w2/drafts/w2s05/2002-SR-14.8.46.2-5.cob refused with COBOL4779 only; control 2002-SR-14.8.46.2-5-control.cob (DISPLAY K in place of VALIDATE K) runs ABC. ANY LENGTH in a contained program's linkage is legal at 2002 (§2002:13.16.2 SR1). Placed citing case 2002-SR-14_8_46_2-5 does not reach the rule."
+}

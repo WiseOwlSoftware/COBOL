@@ -23,8 +23,12 @@ by the first record's rule (its id and clause folder), its header naming every r
 This script does the placement from the records, never by hand:
 
     python scripts/spec/place_witnesses.py --confirm DIR --state DIR --batch FILE [--summary FILE] [--cobol PATH]
-                                           [--edition 1985] [--jobs 8] [--replace]
+                                           [--edition 1985] [--jobs 8] [--replace | --beside]
     python scripts/spec/place_witnesses.py --self-test
+
+A run that places a case ends with `conformance-suite/harness/bring_current.py` (scratch beside `--batch`): a placed or
+replaced case is an input of the status readings and of GnuCOBOL's measured population, recorded again there, so the
+tree it leaves passes `generate.py --check`; `clear.py` then judges each placed test's portability (kb/Work PB7511).
 
 Each witness is first judged again on THIS build through the harness (`run_drafts.harness_run`, `run_drafts.judge`: the
 one judge of a draft); one that does not match is not placed. A placed witness is ONE test of the rule, in the folder
@@ -61,6 +65,9 @@ leaves it alone when the case it would write is the one there, byte for byte (it
 and no other); when it is not, the run is refused before it writes anything, naming the source the placed test was placed
 from and the records file that places it again. `--replace` replaces it instead: every file of the old case (its program
 in whatever clause folder, its `.out` files, its `wiseowl/diagnostics/` refusal) is removed before the new one is written.
+`--beside` keeps it and places the new witness beside it, at the first `<id>-<n>` (n = 2, 3, ...) that is free or holds
+this very case: the witness of another arm of the rule, or of the arm the old case does not reach, and the old case is
+still a test of what it shows (an accepted control beside a refusal, one leg of the rule beside another).
 
 The witness of a rule whose change record is its own (`next` not `chained`: CHANGED, REMOVED), or whose row holds a
 verdict of its own, is recorded as a WITNESS-ONLY record (`{"rule-id", "test-ref"}`) in the batch this writes, for
@@ -82,6 +89,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -360,6 +368,11 @@ def case_files(suite: pathlib.Path, tid: str) -> list[pathlib.Path]:
     return programs + outs + libraries + refusals
 
 
+def same_case(held: list[pathlib.Path], case: dict[pathlib.Path, str]) -> bool:
+    """Is the case the suite holds (`case_files`) the one `case` would write, byte for byte, with no other file?"""
+    return {f: f.read_bytes() for f in held} == {f: text.encode("utf-8") for f, text in case.items()}
+
+
 def declared_by_others(program: pathlib.Path) -> set[pathlib.Path]:
     """The files another test of `program`'s folder declares (a library text two tests share is neither one's to
     remove)."""
@@ -407,10 +420,11 @@ def _judge_unique(witnesses: list[Witness], adapter: pathlib.Path, variables: di
 
 def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict[str, str], ed: inventory_schema.Edition,
           judged: dict[str, tuple[str, str | None]], suite: pathlib.Path, replace: bool = False,
-          land_failing: bool = False, schema: inventory_schema.Schema | None = None) -> Placement:
+          land_failing: bool = False, schema: inventory_schema.Schema | None = None, beside: bool = False) -> Placement:
     """Write each witness that holds on this build into `suite`; the rest are skipped with their reason. A rule whose
     test the suite already holds is left alone when its case is the one this would write, byte for byte; otherwise the
-    whole run is refused before anything is written, unless `replace`, when the old case's files are removed first."""
+    whole run is refused before anything is written, unless `replace`, when the old case's files are removed first, or
+    `beside`, when the new one is placed beside it as `<id>-<n>`."""
     schema = schema or inventory_schema.load_schema()
     folders = clause_folders(suite)
     out = Placement({}, {}, [])
@@ -457,22 +471,35 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
             if verdict != run_drafts.MATCH:
                 out.failing.update(dict.fromkeys(members, verdict))
             where = suite / folder
-            case = {where / f"{tid}.cob": render(w, row, ed, code, [rows[x.rule_id] for x in also], tid,
-                                                 schema.editions)}
-            if refused:
-                case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
-                    {"refuse-at": [ed.spelling], "expect": code}) + "\n"
-            else:
-                case[where / f"{tid}.out"] = "\n".join(w.draft["expected"]["output"]) + "\n"
+
+            def case_of(tid: str) -> dict[pathlib.Path, str]:
+                case = {where / f"{tid}.cob": render(w, row, ed, code, [rows[x.rule_id] for x in also], tid,
+                                                     schema.editions)}
+                if refused:
+                    case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
+                        {"refuse-at": [ed.spelling], "expect": code}) + "\n"
+                else:
+                    case[where / f"{tid}.out"] = "\n".join(w.draft["expected"]["output"]) + "\n"
+                case.update({where / name: text for name, text in w.draft.get("files", {}).items()})
+                return case
+
+            case = case_of(tid)
+            if beside:
+                # the rule's id holds another witness: this one goes beside it, at the first `<id>-<n>` that is free or
+                # already holds this very case, and the one there stays
+                base, n = tid, 1
+                while (held_files := case_files(suite, tid)) and not same_case(held_files, case):
+                    n += 1
+                    tid = f"{base}-{n}"
+                    case = case_of(tid)
             libraries = {where / name: text for name, text in w.draft.get("files", {}).items()}
-            case.update(libraries)
             cases[w.rule_id] = case
             library_texts[w.rule_id] = libraries
             out.placed.update(dict.fromkeys(members, (folder, tid, code)))
     by_rule = {w.rule_id: w for w in witnesses}
     held = {rid: case_files(suite, out.placed[rid][1]) for rid in cases}
     for rid, case in cases.items():
-        if {f: f.read_bytes() for f in held[rid]} == {f: text.encode("utf-8") for f, text in case.items()}:
+        if same_case(held[rid], case):
             out.unchanged.append(rid)
     # A library text is one file of its folder, named by the program's COPY: two cases of this run, or a case and another
     # test the folder already holds, that need one name with different text cannot both be placed.
@@ -569,8 +596,8 @@ def summary_of(s: Sorted, placement: Placement, chained: list[str], unclassified
 
 def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter: pathlib.Path, variables: dict[str, str],
                   jobs: int, suite: pathlib.Path, rows: list[dict[str, Any]] | None = None,
-                  schema: inventory_schema.Schema | None = None, replace: bool = False, land_failing: bool = False
-                  ) -> tuple[dict[str, Any], dict[str, Any]]:
+                  schema: inventory_schema.Schema | None = None, replace: bool = False, land_failing: bool = False,
+                  beside: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     schema = schema or inventory_schema.load_schema()
     ed = schema.edition(year)
     rows = rows if rows is not None else inventory_view.inventory(year, schema)
@@ -580,7 +607,7 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
         raise SystemExit(f"{TOOL}: {len(bad)} record(s) adjudicate what cannot be recorded (nothing was written):\n  "
                          + "\n  ".join(bad))
     judged = judge_all(s.witnesses, adapter, variables, ed.spelling, jobs)
-    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace, land_failing, schema)
+    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace, land_failing, schema, beside)
     batch, chained, unclassified = batch_of(placement, by_id, schema.next, f"place-witnesses-{year}", s.witnesses)
     return batch, summary_of(s, placement, chained, unclassified)
 
@@ -854,6 +881,27 @@ def self_test() -> int:
            and f"rules: [{own_rid}, {owned}, {bare}]" in lead_case.read_text(encoding="utf-8"),
            "kb/Work PB5453: three records of one draft are ONE case led by the first rule, its header naming all three, "
            "never a copy of the program per rule")
+        beside_confirm = root / "confirm-beside"
+        beside_confirm.mkdir()
+        (beside_confirm / "b.json").write_text(json.dumps({"records": [
+            {"rule-id": own_rid, "decision": "DRAFTED", "pass": "another arm", "redraft_run": "MATCH",
+             "draft": {"program": "*> STUB run out B", "expected": {"outcome": "output", "output": ["B"]}}}]}),
+            encoding="utf-8", newline="\n")
+        lead_text = lead_case.read_text(encoding="utf-8")
+        beside_batch, _ = run_placement(beside_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, own_suite,
+                                        own_rows, schema, beside=True)
+        second = own_suite / "cases" / own_folder / f"{test_id(own_rid)}-2.cob"
+        again, again_summary = run_placement(beside_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2,
+                                             own_suite, own_rows, schema, beside=True)
+        ok(lead_case.read_text(encoding="utf-8") == lead_text and second.is_file()
+           and (second.with_suffix(".out")).read_text(encoding="utf-8") == "B\n"
+           and f"id: {test_id(own_rid)}-2\n" in second.read_text(encoding="utf-8")
+           and again_summary["unchanged"] == 1
+           and not (own_suite / "cases" / own_folder / f"{test_id(own_rid)}-3.cob").exists(),
+           "--beside places a rule's other witness at <id>-2 and keeps the case its id holds; run again, it finds the "
+           "case it would write there and writes nothing")
+        second.unlink()
+        second.with_suffix(".out").unlink()
         applied = [{**own_rows[0], "verdict": "CONFORMS", "code-location": site}, *own_rows[1:]]
         rerun, _ = run_placement(own_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, own_suite, applied,
                                  schema)
@@ -930,8 +978,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cobol", type=pathlib.Path, default=run_drafts.DEFAULT_COBOL)
     ap.add_argument("--edition", type=int, default=1985, help="the held edition whose rules the drafts witness")
     ap.add_argument("--jobs", type=int, default=8)
-    ap.add_argument("--replace", action="store_true",
-                    help="replace a rule's placed test that differs from the case this would write (its old files removed)")
+    how = ap.add_mutually_exclusive_group()
+    how.add_argument("--replace", action="store_true",
+                     help="replace a rule's placed test that differs from the case this would write (its old files removed)")
+    how.add_argument("--beside", action="store_true",
+                     help="place the case beside a rule's placed test that differs from it, as <id>-<n> (the old one kept)")
     ap.add_argument("--land-failing", action="store_true",
                     help="place every witness whatever this build does with it (an UNDECIDED record's draft with its "
                          "question), listing those it fails for measurements.py to record")
@@ -946,7 +997,7 @@ def main(argv: list[str] | None = None) -> int:
         if out is not None:
             out.parent.mkdir(parents=True, exist_ok=True)
     batch, summary = run_placement(a.confirm, a.state, a.edition, run_drafts.ADAPTER, {"cobol": str(a.cobol)}, a.jobs,
-                                   SUITE, replace=a.replace, land_failing=a.land_failing)
+                                   SUITE, replace=a.replace, land_failing=a.land_failing, beside=a.beside)
     write_atomic(a.batch, json.dumps(batch, indent=1, ensure_ascii=False))
     if a.summary:
         write_atomic(a.summary, json.dumps(summary, indent=1, ensure_ascii=False))
@@ -955,6 +1006,11 @@ def main(argv: list[str] | None = None) -> int:
           f"{summary['recorded']} recorded in {a.batch}, "
           f"{len(summary['chained'])} their chain's, skipped {len(summary['skipped'])}, undecided "
           f"{len(summary['undecided'])}, unplaced {len(summary['unplaced'])}", flush=True)
+    if summary["placed"]:
+        # A placed or replaced case is an input of the status readings and of GnuCOBOL's measured population: they are
+        # recorded again before anything else reads the tree (kb/Work PB7511), then each placed test waits for clear.py.
+        return subprocess.run([sys.executable, str(REPO / "conformance-suite" / "harness" / "bring_current.py"),
+                               "--scratch", str(a.batch.parent / "bring-current"), "--cobol", str(a.cobol)]).returncode
     return 0
 
 

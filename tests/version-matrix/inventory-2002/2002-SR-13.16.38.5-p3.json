@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.5-p3",
+ "rule-digest": "fc197e128b79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-sign-currency-forms-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p3",
+ "notes": "§2002:13.16.38.5 p3: the fixed currency symbol's leftmost column and uppermost row are 'its use as the first or second symbol', and its rightmost column and lowermost row are 'the last or penultimate symbol' (§2002:13.16.38.2 SR23 'or the rightmost symbol in character-string-1, optionally followed by one of the symbols '+', '-', 'CR', or 'DB''). From COBOL-2002 on, Precedence gives a fixed cs the role CurrencyLeading or CurrencyTrailing and accepts the string when some assignment satisfies the matrix. A cs in a middle position fails both rows. g2002u-pic-cd-sign-currency-forms-ws MATCHES at --std 2002, exercising cs as first ($999+), second (+$999, -$999), last (+999$) and penultimate (999$+, 999$CR). Each of these is refused if the two-role reading is lost. p3 (+$999.99 -> +$012.50) also MATCHES."
+}

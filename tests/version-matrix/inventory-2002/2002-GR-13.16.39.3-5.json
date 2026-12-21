@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.39.3-5",
+ "rule-digest": "966ecf90175d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
+ "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
+ "notes": "§2002:13.16.39.3 GR5: a true condition-2 processes the subject; a false one means the subject and its subordinates \"are not processed at this and all subsequent stages of the execution of the VALIDATE statement\". 2002-GR-13_16_39_3-5 MATCH at 2002: two entries selected by FLAG; only the present one's DESTINATION is stored (ABC/OLD, then ABC/JKL); if the rule were ignored D2 would become DEF on the first VALIDATE. Expand wraps the subject's steps and its subordinates' in one ValidatePresent. The evaluation timing (at the beginning of the format validation stage, before stage-two DESTINATION stores) is shown by draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s06/2002-GR-13.16.39.3-6-legal.cob (FLD2's condition reads WS-OUT1 before FLD1's DESTINATION stores it; MATCH OUT1=ABC OUT2=DEF at 2002), worth placing beside the case."
+}

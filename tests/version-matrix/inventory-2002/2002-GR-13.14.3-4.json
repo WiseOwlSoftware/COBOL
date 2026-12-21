@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.14.3-4",
+ "rule-digest": "10a84cb6d6f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-4; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2002:13.14.3 GR4: a named format 4 entry 'has the same meaning as in Format 3 and may be used in the same way', and its values decide validity during VALIDATE's content stage. Both cases run and match at --std 2002. The citing case (88 CODE-OK VALUES ... ARE VALID) shows the condition true for B, false for Z, and SET TO TRUE giving A. 2002-GR-13_16_61_3-21 (88 VALUES 10 THRU 20 ARE VALID) shows VALIDATE flagging 05 invalid on content, 15 valid and AB invalid on format. Draft drafts/w2s09/2002-GR-13.14.3-4.cob also matches. The read's defect (PB5577, COBOL1708 at 2002) no longer reproduces: fmt_dde_val.cob compiles and runs. The read's val-fmt4.cob is now refused only for 'VALUES 1 THRU 9 IS VALID', which §2002:13.16.61.2 SR29 forbids ('If the word VALUES is specified, the word ARE may be specified'), so that refusal is correct."
+}

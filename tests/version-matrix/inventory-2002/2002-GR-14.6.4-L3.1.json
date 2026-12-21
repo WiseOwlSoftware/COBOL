@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L3.1",
+ "rule-digest": "07a77007ecae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L3_1-2",
+ "notes": "§2002:14.6.4 GRL3.1. MATCH at --std 2002: RAISED EC-SIZE-EXPONENTIATION / R=    7, twice; NOT SIZE ERROR is never shown. The cited case has ON SIZE ERROR, and T14_100's .out cannot see the exception's name. CobolPower.ScreenRule6 throws the exponentiation size error; SizeErrorScope.EmitArith routes it to EC-SIZE-EXPONENTIATION when no phrase is given."
+}

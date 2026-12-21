@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.29.3-1",
+ "rule-digest": "d3cc615f57dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#RelationCheck",
+ "test-ref": "conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-1",
+ "notes": "§2002:13.16.29.3 GR1 'The INVALID clause is ignored during the execution of any statement other than a VALIDATE statement.' The case MOVEs 75 into 'WS-A PIC 99 INVALID WHEN WS-A > 50' (no effect: status still [N]), then VALIDATE sets the VALIDATE-STATUS item to E ([E]); with 25 the clause does not fire and the status item is initialized ([ ], §2002:13.16.60.3 GR6). MATCH at --std 2002. If the clause did not act in VALIDATE the second line would not be [E]. The read's defect no longer reproduces. ValidateEmitter.RelationCheck emits the relation stage only inside VALIDATE's code."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.36.3-19",
+ "rule-digest": "d90df50a1be3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#Int32Count",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-19",
+ "notes": "§2002:14.8.36.3 GR19 'The number of occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS clause.' The case's table is OCCURS 1 TO 5 DEPENDING ON WS-CNT, with 5 elements loaded and WS-CNT then set to 3. It passes at --std 2002 with 10 20 30. Sorting all 5 elements would give 01 05 10. SortBindTable takes the count from Places.CurrentOccurrenceCount, the current DEPENDING ON value, never the physical array."
+}

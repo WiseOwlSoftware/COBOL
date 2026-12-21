@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-20",
+ "rule-digest": "a5507ee70ed7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-20",
+ "notes": "§2002:13.16.61.3 GR20: 'Format 5 entries take effect during the content validation stage of the execution of a VALIDATE statement.' The read's D1 (VALIDATE declined at 2002) no longer reproduces: the case compiles and runs at --std 2002 with matching output Z:ERR / A:OK. 88 VALUE \"Z\" IS INVALID sets the content indicator, and WS-STAT shows 'E', only when WS-CODE holds Z. If the entry did not take effect, the output would be Z:OK. ContentChecksOf builds the entries and ValidateEmitter.ContentCheck runs them in stage three."
+}

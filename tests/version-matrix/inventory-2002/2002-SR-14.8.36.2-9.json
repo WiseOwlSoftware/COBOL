@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.36.2-9",
+ "rule-digest": "9858337bd079",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenIndexedGivingKey",
+ "test-ref": "conformance:cases/14.9.40-SORT/pb994-sort-giving-indexed-descending-first-key; conformance:cases/14.9.40-SORT/pb994-sort-giving-indexed-key-not-prime-bytes; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-9",
+ "notes": "§2002:14.8.36.2 SR9: when file-name-3 is indexed, 'the first specification of data-name-1 shall be associated with an ASCENDING phrase' and shall lie at the prime record key's byte location and size. Both refusal cases have sidecars that refuse at 2002. At --std 2002 they are refused with COBOL1757 citing §2002:14.8.36.2 SR9, one for the DESCENDING first key and one for a key at bytes 3..4 where the prime key is at 1..2. The legal case 2002-SR-14_8_36_2-9 (an ASCENDING key at the prime-key bytes, GIVING an indexed file) passes at 2002. The legal case alone does not witness the rule: it would pass even if the screen were missing. ScreenIndexedGivingKey checks both halves of the rule."
+}

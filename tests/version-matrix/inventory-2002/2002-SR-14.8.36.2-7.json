@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.36.2-7",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange",
+ "test-ref": "conformance:cases/14.9.40-SORT/l1c29_sort_through_thru_equivalent",
+ "notes": "§2002:14.8.36.2 SR7 'The words THROUGH and THRU are equivalent.' The case (accept 85, 2002) passes at --std 2002. Its two SORTs swap the THROUGH and THRU spellings over three-paragraph input and output ranges, each with a middle paragraph. A spelling that bound a different range would drop records or the MID line, so the output depends on the rule. SortRange binds both spellings to one PcRange."
+}

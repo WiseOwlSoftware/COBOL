@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.14.2-5",
+ "rule-digest": "f39dc0001def",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-5-2",
+ "notes": "§2002:13.16.14.2 SR5. Refused at 2002 with COBOL0001 at line 21 (COLUMNS IS); control (COLUMNS 10) compiles and runs. The grammar's reportColumnClause admits IS only with the singular COLUMN/COLUMN NUMBER spellings."
+}

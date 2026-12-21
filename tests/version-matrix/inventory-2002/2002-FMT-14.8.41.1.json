@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.41.1",
+ "rule-digest": "90d901192bcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#suppressStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress",
+ "test-ref": "conformance:cases/14.8.41@2002-SUPPRESS-STATEMENT/2002-FMT-14_8_41_1-legal; conformance:cases/14.8.41@2002-SUPPRESS-STATEMENT/2002-FMT-14_8_41_1",
+ "notes": "§2002:14.8.41.1 (format SUPPRESS PRINTING; SUPPRESS underlined, PRINTING an optional word). 2002-FMT-14_8_41_1 (sidecar refuse-at [2002], COBOL2269) is refused at --std 2002 on the pinned build: SUPPRESS LINES fits no format. 2002-FMT-14_8_41_1-legal (PASS at 2002) compiles and runs a bare SUPPRESS in a USE BEFORE REPORTING procedure (§2002:14.8.41.2 SR1, cite.py OK). The grammar rule is SUPPRESS PRINTING?, and BindSuppress places it in its USE BEFORE REPORTING procedure."
+}

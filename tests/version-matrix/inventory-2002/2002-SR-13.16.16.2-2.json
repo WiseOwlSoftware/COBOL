@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.16.2-2",
+ "rule-digest": "fd91f04989b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenImplicitMove",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb5577-default-move-invalid; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-SR-13_16_16_2-2",
+ "notes": "§2002:13.16.16.2 SR2: literal-1 or identifier-1 'shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand'. pb5577-default-move-invalid (PIC A(2) DEFAULT 5; sidecar refuse-at 2002) is refused at 2002 with COBOL0819, citing §2002:13.16.16.2 SR2 and §2002:14.8.24.2 SR8. 2002-SR-13_16_16_2-2 passes at 2002 with valid senders: literal 42 to 9(3), and identifier X(4) to X(4). ScreenEntry runs the MOVE statement's own screen as the clause's implicit move. The read's defect (COBOL1708 at 2002) no longer reproduces."
+}

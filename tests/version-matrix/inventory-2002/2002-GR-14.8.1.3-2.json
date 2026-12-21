@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.1.3-2",
+ "rule-digest": "5300e962b6f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#RecordSize; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06",
+ "notes": "§2002:14.8.1.3 GR2: 'The implementor shall define, for each hardware device, the size of a data transfer.' Defined in docs/conformance/10/2002-DOC-B.1-5.md (shared with DOC-A.1-5): one 80-character card-image record. g85_z06 (accept [85, 2002]) MATCHES at --std 2002: a 100-character line read into an 80-position receiver gives its first 80 characters (line 2), and a 160-position receiver fills from the two 80-character records of one line (line 4); a different transfer size changes both lines. AcceptSource.RecordSize = 80 is the one definition Device uses."
+}

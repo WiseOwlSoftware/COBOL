@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.46.2-1",
+ "rule-digest": "550d7eb23f9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-ref-modified-operand; conformance:cases/14.9.50-VALIDATE/pb4948-validate-qualified-ref-modified-operand; conformance:cases/14.9.50-VALIDATE/pb6395-validate-special-register-operand; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-SR-14_8_46_2-1",
+ "notes": "§2002:14.8.46.2 SR1 \"Identifier-1 shall reference a data item described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be reference modified.\" The refusal cases' sidecars include 2002 in refuse-at, and each ran at 2002. pb3568-validate-ref-modified-operand and pb4948 are refused with COBOL4777 (reference-modified). pb6395 is refused with COBOL4777 (LINAGE-COUNTER is described in no section). pb3568-validate-report-item-operand also draws COBOL4777 at 2002, but it carries an unrelated COBOL0900 (LINE SEQUENTIAL), so it is not named. The conforming control 2002-SR-14_8_46_2-1 PASSES at 2002 (VALIDATE of a working-storage group). The read's defect (statement declined, PB5577) is fixed: PB5577 has landed. ScreenValidateOperand checks the written reference-modifier and the item's Section."
+}

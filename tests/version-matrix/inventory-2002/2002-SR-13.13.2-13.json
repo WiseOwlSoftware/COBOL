@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.13.2-13",
+ "rule-digest": "a9debe95846a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb853-report-value-without-column; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-13",
+ "notes": "§2002:13.13.2 SR13 'A COLUMN clause shall be specified in each elementary entry that has a VALUE clause.' pb853-report-value-without-column (refuse-at 2002, expect COBOL2247) is refused at --std 2002 with COBOL2247 naming the entry that has VALUE and no COLUMN. The control 2002-SR-13_13_2-13 (VALUE with COLUMN) runs and matches. A draft that isolates the violation (drafts/w2s09/2002-SR-13.13.2-13.cob, line 20) is refused with COBOL2247 alone. ScreenReportEntryClausePresence requires COLUMN on a VALUE entry in every edition. Note: pb853 is also refused at 2002 by COBOL2199 (absolute LINE without PAGE, §2002:13.16.33.2 SR5), and COBOL2247 cites §2023:13.15.3 SR13 even at --std 2002 (only the message's citation is off)."
+}

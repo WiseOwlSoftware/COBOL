@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.16.3-3",
+ "rule-digest": "545085787d3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultFill; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryHoldDefault",
+ "test-ref": "conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-3-2",
+ "notes": "§2002:13.16.16.3 GR3. The case shows the implicit default (zero for numeric, spaces for alphanumeric) moved to the DESTINATION, and the subject left as it was. ValidateBinder.TryHoldDefault/DefaultFill hold the implicit INITIALIZE default."
+}

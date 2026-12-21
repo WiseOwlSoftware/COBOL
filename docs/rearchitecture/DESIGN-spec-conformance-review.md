@@ -2000,11 +2000,15 @@ the edition refuses first for an introduction gate (COBOL0900) or for the editio
 widened, its refusal there passing whatever the rule does. Only then is the proof
 written (`proof.json`) and each proven widening written into the tree, each recorded in `applied.json` once its files
 are written. A kill before the writes leaves the tree untouched; a kill during them leaves only proven widenings, and
-`--apply` with the same scratch reads the proof and finishes the writes, saying so (each write is idempotent). And a
+`--apply` with the same scratch reads the proof and finishes the writes, saying so (each write is idempotent). The
+writes change case headers, the inputs of the status readings and of GnuCOBOL's measured population, so `--apply` ends
+with `conformance-suite/harness/bring_current.py`, which records both again and leaves `generate.py --check` green
+(kb/Work PB7511). And a
 band is evidence only in the COMMITTED tree: a case file or refusal entry the working tree changes is no witness
 (`lineage_reads.uncommitted`, git's status), because every committed band ran green in CI before it landed and an
 uncommitted one ran nowhere. The widened cases land in their own branch, whose CI run is the
-proof; only then are the KEPT records written (for a stored row, by `witness-batch`, once the widened band is committed).
+proof; only then are the KEPT records written (for a stored row, by `witness-batch`, once the widened band is committed:
+the flow is widen, commit, witness-batch, and `witness-batch` counts the rows that wait on an uncommitted case and says so).
 
 **A KEPT row closes on its own witness, at every older edition (kb/Work PB5675).** The chain says the older rule states
 the newer one's requirement; it does not show the compiler meets it at the older `--std`. So a chained row's state

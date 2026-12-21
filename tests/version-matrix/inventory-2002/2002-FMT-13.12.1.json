@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.12.1",
+ "rule-digest": "264e630eab43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.12@2002-Report-description-entry/2002-FMT-13_12_1",
+ "notes": "§2002:13.12.1: the RD alternatives the citing case does not write; prints RD FORMS OK. ReportDescriptionBinder.BindReportDescriptionClauses binds each clause."
+}

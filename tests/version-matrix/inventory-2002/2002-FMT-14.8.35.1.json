@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.35.1",
+ "rule-digest": "6026063a7f94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#SetFormatSelection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#BindSet",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-FMT-14_8_35_1; conformance:cases/14.9.39-SET/pb450_set_outer_repetition; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-13-legal; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-14; conformance:cases/14.9.39-SET/pb450_set_format7_receiving_list; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-21; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-22; conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.8.35@2002-SET-STATEMENT/g2-set-last-exception-off",
+ "notes": "§2002:14.8.35.1 Formats 1-12 (Format 12 is \"SET LAST EXCEPTION TO OFF\"). Every listed case MATCHes at --std 2002: F1/F2/F4 (2002-FMT-14_8_35_1); F3/F4 outer repetition (pb450_set_outer_repetition); F5 with class-name and identifier senders (SR-13-legal, SR-14); the F7 receiving list (pb450_set_format7_receiving_list); F8 (SR-21); F9 UP BY (SR-22); F10/F11 SET LOCALE and SET id TO LOCALE (pb64t1_save_restore_locale); F12 (g2-set-last-exception-off). F6 (SET screen-name ATTRIBUTE) needs a screen section, which the read found processor-dependent in 2002. The compiler declines it (COBOL1707, the a42-set-attribute sidecar refuse-at 2002); I did not observe that refusal this run. SetFormatSelection's table rows carry each format's 2002 introduction edition."
+}

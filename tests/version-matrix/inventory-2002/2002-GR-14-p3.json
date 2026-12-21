@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14-p3",
+ "rule-digest": "0ffcb60d2734",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#PrototypeBody",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p3; conformance:cases/14@2002-Procedure-division/2002-GR-14-p3-legal",
+ "notes": "§2002:14 p3: \"The procedure division in an interface contains method prototypes.\" 2002-GR-14-p3 (DISPLAY directly in an interface procedure division; sidecar refuse-at [2002], COBOL5506) is refused at 2002 with COBOL5506, expected END, IDENTIFICATION or METHOD-ID. The control 2002-GR-14-p3-legal (interface I1 with prototype GETVAL, implemented by C1 and invoked) MATCH at 2002, 42. The interfaceDefinition rule admits only methodDefinition* after PROCEDURE DIVISION, and a prototype body is screened by COBOL2272 (DiagnosticCatalog.PrototypeBody)."
+}

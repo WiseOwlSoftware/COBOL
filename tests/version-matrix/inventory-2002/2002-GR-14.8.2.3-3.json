@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.2.3-3",
+ "rule-digest": "3b4921491194",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#Add",
+ "test-ref": "conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-GR-14_8_2_3-3",
+ "notes": "§2002:14.8.2.3 GR3, the standard-arithmetic sentence for ADD CORRESPONDING, which the native citing case 2002-GR-14_8_2_3-3 does not reach. ADD CORRESPONDING G1 TO G2 with X .5 and 10**30 prints X= 1000000000000000000000000000001 (exact 32-digit sum, §2002:8.8.1.3.2, rounded to 31 digits on the store, §2002:8.8.1.3.1.3). MATCH at --std 2002 on the pinned build."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-6",
+ "rule-digest": "a32394e03913",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#Require; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Current",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-6-2",
+ "notes": "§2002:14.5.6 GR6. MATCH at --std 2002: NAMED US / CURRENT US / DEEDIT 7. The refuter overturned pb64t6 as the witness (its unnamed item edits only under the pinned invariant locale); this case shows the current locale taken at the time of editing, across SET LOCALE. MonetaryFacts.Require resolves the named tag, or RunUnit.Current.Locale.Current(Monetary) (LocaleState.Current), at use."
+}

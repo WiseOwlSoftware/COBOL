@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.8-p1",
+ "rule-digest": "602d207a4009",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "§2002:B.3 item 1: \"the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor\"; §2002:3.1.5: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\". WiseOwl does not claim the 2002 screen facility (kb/Work PB5581, the same licence as the sibling row 2002-FMT-13.8.1, DOCUMENTED-NON-SUPPORT): a42-screen-section (sidecar refuse-at [2002, 2014, 2023]) and the citing case 2002-GR-13_8-p1 are refused at --std 2002 with COBOL1560 naming the SCREEN SECTION. The citing case carries requires: [A.4.2], so the suite does not run it while the facility is unclaimed. COBOL1560's text cites §2023:13.9 and Annex A.4.2 at --std 2002, not the 2002 licence (B.3 item 1 with 3.1.5). The verdict stands, but the message names the wrong edition's clause."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.33.1",
+ "rule-digest": "ee9b63d4eba1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-FMT-14_8_33_1; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_rewrite_file_2002; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/14.9.30-READ/pb5158_io_phrases_reversed",
+ "notes": "§2002:14.8.33.1, the general format, 'where retry-phrase is described in 14.6.8, RETRY phrase'. The read's defect (PB5579: REWRITE FILE refused with COBOL1706) no longer reproduces on the pinned build. 2002-FMT-14_8_33_1 (REWRITE FILE F1 FROM WS-NEW, then REWRITE R1 FROM literal) MATCHes at --std 2002 with R1:XXXX and R2:YYYY. pb5579_rewrite_file_2002 (FILE ... RECORD FROM literal and identifier, INVALID KEY) MATCHes. The other phrases MATCH at 2002 through l1c25_rewrite_record_lock_release (WITH LOCK, WITH NO LOCK), file_sharing_mutate (RETRY n TIMES, RETRY FOREVER) and pb5158_io_phrases_reversed (INVALID KEY, NOT INVALID KEY, END-REWRITE). Every alternative compiles and runs. The dispatcher may want to check that kb/Work PB5579 is closed and lists this row."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.4-p7",
+ "rule-digest": "5a0fb19fee46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrase; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-SR-14_4-p7",
+ "notes": "§2002:14.4 (p7): 'imperative-statement' \"refers to one or more imperative statements ended either by a separator period or by any phrase associated with that general format\". The case puts two DISPLAYs in each operand, ended by NOT ON SIZE ERROR, by END-ADD, and by a separator period. Output SIZE1 SIZE2 / NOT3 NOT4 / AFTER 3 shows both statements of each operand governed by its phrase (P1 and P2 both suppressed when no size error; a one-statement reading would print P2). statementBlock is statement+ inside conditionalPhrase, ended where the conditionalPhrases predicate takes the next phrase, by the END- token, or by the period. Pinned run: EXPECT MATCH."
+}

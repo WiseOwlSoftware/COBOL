@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-23",
+ "rule-digest": "69a970c20d6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecks.On; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-23",
+ "notes": "§2002:13.16.61.3 GR23: 'If several entries with the VALID phrase are associated with the same data item, the union of all their sets of values defines the allowable set of values.' The case passes at --std 2002: VALUES 1 THRU 3 VALID plus VALUE 7 VALID give 'CODE 02 N', 'CODE 07 N', 'CODE 05 E'. Using only one entry's set would flag 02 or 07. ContentChecks.On ORs the VALID entries' memberships, and ContentCheck flags invalid on content when the union fails."
+}

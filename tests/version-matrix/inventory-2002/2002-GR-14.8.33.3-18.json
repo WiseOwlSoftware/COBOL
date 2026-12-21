@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-18",
+ "rule-digest": "5e3b99cfc5a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-18",
+ "notes": "§2002:14.8.33.3 GR18 \"depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases\" (via 9.1.13). The case (relative file, random access) rewrites a missing key 2, giving INVALID 2, and an existing key 1, giving VALID 1 and STATUS 00. It MATCHes at 2002. A transfer to the wrong phrase, or to neither, would change the output. The leg with no phrase and no USE belongs to 9.1.13. The read's probe showed it correct (FS=23, control to the end of the statement)."
+}

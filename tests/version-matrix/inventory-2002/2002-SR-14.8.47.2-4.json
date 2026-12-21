@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.47.2-4",
+ "rule-digest": "2c256ad49bec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenFromFunctionClass; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckPhraseOperandIsNotRecordArea",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-4; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-4-legal; conformance:cases/14.9.32-RELEASE/pb348-write-from-integer-function; conformance:cases/14.9.51-WRITE/pb5077-write-from-own-record-area; conformance:cases/14.9.51-WRITE/pb5412-write-from-same-area-peer-record",
+ "notes": "§2002:14.8.47.2 SR4: function arm \"it shall reference an alphanumeric, or national function\"; same-area arm \"Record-name-1 and identifier-1 shall not reference the same storage area.\" Same-area: 2002-SR-14_8_47_2-4 (WRITE OUT-REC FROM OUT-REC) refused at 2002 with COBOL6827 quoting §2002 SR4 (pinned run EXIT 65); pb5077/pb5412 sidecars refuse-at [85, 2002]. Function arm: pb348-write-from-integer-function refuse-at includes 2002 (COBOL1914); -legal (alphanumeric function as FROM) MATCH at 2002. §2002:14.8.47.2 SR11 admits a boolean function when FILE is absent, but SR4 is unconditional, so both 'shall's hold only for alphanumeric/national: probe drafts/w2s06/probe/sr4b.cob (FROM FUNCTION BOOLEAN-OF-INTEGER(5, 8)) -> COBOL1914 citing §2002 SR4, the intersection the text requires."
+}

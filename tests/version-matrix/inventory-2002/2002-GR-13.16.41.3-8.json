@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.41.3-8",
+ "rule-digest": "f8efab00e778",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen",
+ "test-ref": "conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-8-legal; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-8",
+ "notes": "§2002:13.16.41.3 GR8: bytes in all elementary items excluding redefinitions, each table at its minimum (a) and maximum (b) occurrences. -legal (accept 2002) MATCH at --std 2002: a bare RECORD IS VARYING over CNT+HDR+HDR-R REDEFINES+T OCCURS 1 TO 4 writes 17 (max) and 8 (min) bytes with status 00; counting the redefinition (19/10) or swapping min/max would turn W1 or W2 into a 44 (GR14 via GR9/GR10). The refusal twin 2002-GR-13_16_41_3-8 (sidecar refuse-at [2002], COBOL2010) is refused at --std 2002: 5+20=25 exceeds TO 20 (§2002:13.16.41.2 SR3). MaxRecordSize is ByteWidth (skips redefinitions, ODO at its maximum); MinRecordSize sums each table at MinimumOccurrences; RecordClauseRules.Screen compares both against the integers."
+}

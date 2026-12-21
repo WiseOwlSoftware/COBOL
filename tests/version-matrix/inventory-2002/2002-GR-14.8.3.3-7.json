@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.3.3-7",
+ "rule-digest": "0b4b8192c45c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindAllocateInitialized",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-7",
+ "notes": "§2002:14.8.3.3 GR7: 'the allocated storage is initialized as if an INITIALIZE data-name-1 WITH FILLER ALL TO VALUE THEN TO DEFAULT statement were executed.' 2002-GR-14_8_3_3-7 MATCHES at --std 2002: ALLOCATE REC INITIALIZED gives G '[ABCZZ  ]' (A and the FILLER take their VALUEs: WITH FILLER, TO VALUE), B '[  ]' and M 0 (no VALUE: THEN TO DEFAULT, spaces / zero), N 42; ignoring INITIALIZED or the FILLER would change line 1. BindAllocate sequences the allocation with InitializeBinder.BindAllocateInitialized, the INITIALIZE expansion itself."
+}

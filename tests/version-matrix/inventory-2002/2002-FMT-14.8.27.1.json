@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.27.1",
+ "rule-digest": "de79be7702a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-FMT-14_8_27_1; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf20_inline_outofline_set",
+ "notes": "§2002:14.8.27.1 Formats 1 (out-of-line) and 2 (inline). 2002-FMT-14_8_27_1 writes Format 2 with varying-phrase and an AFTER level, and Format 1 with THRU and times-phrase; it MATCHes at --std 2002 (a refused form would fail translation). g2prf20_inline_outofline_set (accept 2002) MATCHes too. The grammar's performStatement/performTarget carry both formats with THRU|THROUGH; the 2023-only Format 3 and UNTIL EXIT are refused at 2002 per the read."
+}

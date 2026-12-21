@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.25.3-3",
+ "rule-digest": "0eda60488f88",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#SidiAtTransfer; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving",
+ "test-ref": "conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/2002-GR-14_8_25_3-3",
+ "notes": "§2002:14.8.25.3 GR3, the standard-arithmetic leg. The citing case 2002-GR-14_8_25_3-3 gives the same values under native arithmetic, so it does not reach it. Both MULTIPLY forms print 1500000000000000.000000000000002, MATCH at --std 2002 on the pinned build (PB5575 landed)."
+}

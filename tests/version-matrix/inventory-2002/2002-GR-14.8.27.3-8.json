@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.27.3-8",
+ "rule-digest": "41b872723468",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Loop; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#TestBefore; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#TestExit",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-8",
+ "notes": "§2002:14.8.27.3 GR8: when the condition is true on entry under TEST BEFORE, control never enters the statements; TEST AFTER tests after the body; \"Item identification associated with the operands specified in condition-1 is done each time the condition is tested\". The case prints BEFORE 0, AFTER 1, LOOP 3, and INDEX 3 for UNTIL E (I) = 7 with I advanced in the body. MATCH at --std 2002. Each line changes if the rule is broken: a subscript fixed at entry would never stop the loop. Loop renders TEST BEFORE as TestBefore's while(!cond) and TEST AFTER as a do/while, and the condition, subscript included, is rendered again for every test."
+}

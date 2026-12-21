@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L2.3",
+ "rule-digest": "4d14b076819a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L2_3",
+ "notes": "§2002:14.6.4 GRL2.3 (control to the SIZE ERROR imperative-statement, then to the end of the statement, NOT SIZE ERROR ignored). 2002-GR-14_6_4-L2_3 MATCH at 2002: both SIZE ERROR imperatives run, NOT SIZE ERROR is not displayed, execution continues at the next statement (AFTER ADD X). Running NOT SIZE ERROR too or skipping the second imperative would change the output. The explicit-transfer sentence (GO TO inside the phrase) is covered only by the reader's probe sz4-001 ('M2 BY GO TO IN SIZE ERROR A=50'), not by a suite case."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.45.3-3",
+ "rule-digest": "58f4ea86ca2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitDispatchSelector",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-3",
+ "notes": "§2002:14.8.45.3 GR3: TIER-C, D, E, B, F, G1 (never G2). The citing case shows only the format 1 items a) before b). UseTierEmitter.EmitScopeTiers orders the dispatch by the rule's tiers."
+}

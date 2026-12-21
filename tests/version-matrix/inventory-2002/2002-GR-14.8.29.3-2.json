@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-2",
+ "rule-digest": "027d965a7e07",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-2",
+ "notes": "§2002:14.8.29.3 GR2: READ \"causes the value of the I-O status in the file connector referenced by file-name-1 to be updated\" per 9.1.12. The case sets the status item to 99 before each READ, then prints 00 after the successful read and 10 at end of file. MATCH at --std 2002. A READ that left the status alone would print 99. ReadEmitter.EmitRead stores the connector status (EmitStoreFileStatus) on both the success arm and the failure arm."
+}

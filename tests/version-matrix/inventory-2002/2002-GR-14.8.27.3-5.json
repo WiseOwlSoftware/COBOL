@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.27.3-5",
+ "rule-digest": "6d2361e6cefc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#PerformedRange",
+ "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03",
+ "notes": "§2002:14.8.27.3 GR5 'control will pass through the last statement of the set to the next executable statement as if no PERFORM statement referenced the set.' g85_bf17_03 (accept [85, 2002]) reaches performed sets other than by PERFORM and expects them to fall into the next paragraph; MATCH at --std 2002. The return test exists only inside the PERFORM's own bounded dispatch (PerformedRange), so a set entered otherwise falls through."
+}

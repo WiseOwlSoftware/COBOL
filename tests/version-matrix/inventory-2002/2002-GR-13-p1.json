@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13-p1",
+ "rule-digest": "12a3febabc5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13-p1",
+ "notes": "§2002:13 p1 'The data division is optional.' The observable obligation is the second sentence (the first describes the division's purpose). The case has IDENTIFICATION and PROCEDURE divisions only and runs at --std 2002 (MATCH: NO DATA DIVISION / PROGRAM RAN); a compiler that required the data division would refuse it. The grammar's programUnit and nestedProgram take dataDivision? (optional), and the OO units in Core/CobolOO.g4 do the same."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.9.1",
+ "rule-digest": "34344fd6786f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntryBody",
+ "test-ref": "conformance:cases/13.9@2002-CONSTANT-ENTRY/2002-FMT-13_9_1",
+ "notes": "§2002:13.9.1: the level-number '1' alternative is in no other suite case; the draft prints 5 / 7 / 6 / XYZ. The other alternatives are held by existing 2002 cases. CobolData.g4 constantEntryBody takes every alternative."
+}

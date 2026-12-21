@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.17.3-2",
+ "rule-digest": "ca129c19dff1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-2",
+ "notes": "§2002:13.16.17.3 GR2 'the actual content of the item is moved to the data item referenced by identifier-1'. The valid contents ABC and 42 reach WS-OUT and WS-NUM (initially ZZZ and 0); MATCH at --std 2002. BindElement's fromActual moves the item's own place."
+}

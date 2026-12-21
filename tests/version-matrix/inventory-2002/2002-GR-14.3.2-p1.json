@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.3.2-p1",
+ "rule-digest": "ca4e590e3202",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddParagraph; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddAnonymousParagraph",
+ "test-ref": "conformance:cases/14.3@2002-Procedures/2002-GR-14_3_2-p1; conformance:cases/14.2-Procedure-division-structure/pb4305_declarative_sentence_before_first_paragraph_2002",
+ "notes": "§2002:14.3.2: a paragraph-name 'followed by a separator period and by zero, one, or more successive sentences or, if the paragraph-name is omitted, one or more successive sentences following the procedure division header or a section header'; it ends before the next paragraph-name. 2002-GR-14_3_2-p1 MATCH at --std 2002: unnamed sentences after the PD header run, PERFORM P1 (empty) shows nothing, PERFORM P1 THRU P2 shows P2 once. pb4305_declarative_sentence_before_first_paragraph_2002 (accept from 2002) MATCH: an unnamed paragraph after a declarative section header ends at END DECLARATIVES. ProcedureTableBuilder.AddAnonymousParagraph places the paragraph-name-omitted paragraph; AddParagraph takes zero sentences."
+}

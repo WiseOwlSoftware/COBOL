@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p5",
+ "rule-digest": "e0f53435a847",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p5",
+ "notes": "§2002:14.5.3 p5 'execution proceeds as if the paragraph contained only a single sentence consisting of a CONTINUE statement.' PERFORM of the empty paragraph returns at once (AFTER PERFORM), and GO TO it falls into NEXT-PARA (FELL THROUGH). MATCH at --std 2002."
+}

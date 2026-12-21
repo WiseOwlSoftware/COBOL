@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-2",
+ "rule-digest": "e33321d9b0bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-2",
+ "notes": "§2002:14.5.3 GR2 'When a SORT or MERGE statement is executed, an implicit transfer of control occurs to any associated input or output procedures.' A SORT with INPUT and OUTPUT PROCEDURE prints BEFORE SORT, IN INPUT PROCEDURE, IN OUTPUT PROCEDURE, KEY 1, KEY 3, AFTER SORT. Without the transfer, neither procedure's line would appear. MATCH at --std 2002."
+}

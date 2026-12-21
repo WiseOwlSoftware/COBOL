@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.60.2-3",
+ "rule-digest": "b7b30deb4ad0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusOperands",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-not-validated; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-3",
+ "notes": "§2002:13.16.60.2 SR3 'shall be the operand of a VALIDATE statement, or shall be subordinate to such an item'. ScreenStatusTarget records each identifier-2 and ScreenStatusOperands (called from BinderDriver once the whole compilation group is bound) refuses an item no VALIDATE references. pb5577-validate-status-not-validated (refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.60.2 SR3; control 2002-SR-13_16_60_2-3 (identifier-2 NUM subordinate to the VALIDATE operand REC) passes (E)."
+}

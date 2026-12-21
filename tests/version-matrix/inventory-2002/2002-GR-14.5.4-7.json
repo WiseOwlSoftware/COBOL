@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.4-7",
+ "rule-digest": "b4141660665f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-7; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1",
+ "notes": "§2002:14.5.4 GR7 'reference modification' is the last step. 2002-GR-14_5_4-7 (MATCH at 2002): X(N:2)=CD and X(5:)=EFGH, and MOVE to X(2:2) gives AZZDEFGH; all three need the start and length applied. 2002-GR-14_5_4-p1 (MATCH) shows the step comes after subscript evaluation (B, not F). Freeze evaluates a reference modifier after its identifier's subscripts."
+}

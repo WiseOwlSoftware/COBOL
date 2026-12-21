@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.37.3-3",
+ "rule-digest": "c4e0e586ed13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-GR-14_8_37_3-3",
+ "notes": "§2002:14.8.37.3 GR3 with §2002:12.3.4.8.3 GR4 and GR6: READ3=00 R001 / START4=00 / START3=00 / READ4-1=51 / READ4-2=00 R002. The citing case had no lock and no second connector. RelativeConnector.Start and IndexedConnector.Start touch no lock state."
+}

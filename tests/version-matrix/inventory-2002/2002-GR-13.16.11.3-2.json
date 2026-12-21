@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.11.3-2",
+ "rule-digest": "438d3656020b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
+ "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-2",
+ "notes": "§2002:13.16.11.3 GR2: for an elementary subject 'the CLASS clause takes effect only if the item's associated internal indicator is still set to its initial valid value'. Case (MATCH at --std 2002): F3 PIC A(3) CLASS IS LETAM with 'A1Z' is invalid on format (FORMAT ERROR) and the CLASS test is skipped (NO CONTENT ERROR, although '1' and 'Z' are outside LETAM); F1 PIC X(3) CLASS IS DIGS, valid on format, gets the content error for '12A'. Breaking GR2 would print 'F3 A1Z CONTENT ERROR'. ValidateEmitter.ContentCheck ANDs the element's FormatValid test before the content test."
+}

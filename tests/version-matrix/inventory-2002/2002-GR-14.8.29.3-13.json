@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-13",
+ "rule-digest": "f93027ebc3fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordLengthConflicts",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-13",
+ "notes": "§2002:14.8.29.3 GR13, the truncation half ('truncated on the right to the maximum size'), which no case covered; the citing case 2002-GR-14_8_29_3-13 has no length conflict. Prints OPEN 00 / NAE1 04 [ABCDEFGHIJKLMNOPQRST] / NAE2 04 [VWXYZ] / AE 10, MATCH at --std 2002. SequentialConnector.ReadRecord sets '04' through RecordArea.RecordLengthConflicts and fits the record to the area."
+}

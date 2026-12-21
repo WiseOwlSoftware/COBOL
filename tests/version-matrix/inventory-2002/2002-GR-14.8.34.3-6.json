@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.34.3-6",
+ "rule-digest": "d9d627147453",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#AllScan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#EmitSearch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
+ "test-ref": "conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-6",
+ "notes": "§2002:14.8.34.3 GR6 b). The refuter (r-s09-s10) overturned 2002-GR-14_8_34_3-6 as the witness: any SEARCH ALL, binary or not, prints NOT FOUND there, and the case never observes the exception. This case is the first SEARCH of the refuter's probe gr6b-ec.cob (unsorted keys, >>TURN EC-RANGE-SEARCH-NO-MATCH CHECKING ON, no AT END, declarative): NOMATCH-DECL / AFTER1, MATCH at --std 2002. AllScan probes every occurrence in order and, when none satisfies the WHEN, reaches the unsuccessful arm that raises EC-RANGE-SEARCH-NO-MATCH under SearchBinder's CheckSearchNoMatch gate. The probe's second SEARCH (value present) was dropped: GR6 a) leaves its index setting to the implementor's choice among the satisfying settings."
+}
