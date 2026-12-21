@@ -102,7 +102,7 @@ internal static class ExternalFileConnectorRules
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
                                 is2023 ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9",
-                                    y2002: "§2002:13.3.4.3 GR2c2", y2014: "§2014:13.4.4.3 GR2c2"));
+                                    y2002: "§2002:13.3.4.3 GR2c.2", y2014: "§2014:13.4.4.3 GR2c.2"));
             }
             // The agreement rules relate two describers; one has nothing to agree with (a lone program's external file
             // is checked against the other runtime elements at run time), except the rules an entry owes itself: its own

@@ -95,8 +95,11 @@ public sealed class ValueClauseScreenTests
     [Fact]
     public void Format2Value_UnderARedefiningEntry_IsRejected_BySr16()
     {
-        Rejects(Prog("VCS550E", "01 R.\n   05 A PIC X(6).\n   05 B REDEFINES A PIC X(2) OCCURS 3 VALUE \"ZZ\" FROM (1) TO (3)."),
-            "SR16", Post85);
+        // Each edition's own rule: 2023 applies SR12 to format 2 by SR16; 2002 and 2014 state it once for formats 1 and 2
+        // (§2002:13.16.61.2 SR10, §2014:13.18.63.2 SR11).
+        foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.61.2 SR10"), (2014, "§2014:13.18.63.2 SR11"), (2023, "§2023:13.18.63.3 SR12, applied to format 2 by SR16") })
+            Rejects(Prog("VCS550E", "01 R.\n   05 A PIC X(6).\n   05 B REDEFINES A PIC X(2) OCCURS 3 VALUE \"ZZ\" FROM (1) TO (3)."),
+                rule, edition);
         Rejects(Prog("VCS550F", "01 R.\n   05 A PIC X(6).\n   05 B REDEFINES A.\n      10 T PIC X(2) OCCURS 3 VALUE \"ZZ\" FROM (1) TO (3)."),
             "COBOL2406", Post85);
     }
