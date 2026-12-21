@@ -202,8 +202,24 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// defined" (the data-item twin of the report case).</summary>
     private void InheritContainerGlobalData()
     {
+        if (_containerGlobalDataInherited) return;
+        _containerGlobalDataInherited = true;
         foreach (var (root, depth) in State.Inherited.DataRoots)
             InheritGlobalSubtree(root, depth);
+    }
+
+    private bool _containerGlobalDataInherited;
+
+    /// <summary>Inherit the containers' GLOBAL data now, before this unit's own names are all declared, for a constant entry's
+    /// LENGTH OF or BYTE-LENGTH OF operand that no entry of this unit declares (§2023:8.4.6.2.1 p2; kb/Work PB7498). It is
+    /// safe because a reference picks the nearest declaring element by depth (<see cref="DataNames.NearestDeclaring{T}"/>),
+    /// never by table order. The caller still prefers an entry of this unit that binds later
+    /// (<c>ConstantLengthOperand.LengthOperandItem</c>). True when this call inherited something, so a retry can find it.</summary>
+    internal bool InheritContainerGlobalDataAhead()
+    {
+        if (_containerGlobalDataInherited || State.Inherited.DataRoots.Count == 0) return false;
+        InheritContainerGlobalData();
+        return true;
     }
 
     /// <summary>Make one container GLOBAL root's whole subtree visible here, <paramref name="depth"/> containment
