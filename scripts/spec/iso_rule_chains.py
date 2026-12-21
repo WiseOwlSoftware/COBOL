@@ -82,9 +82,10 @@ class Book:
 
 
 def _text(t: str) -> str:
-    """A rule's words without the number it is printed under (`7)`, which a book read by its printed labels keeps and a
-    catalog's text does not). A sub-item's letter is not stripped: normalized, `a)` is the article `a`."""
-    return re.sub(r"^\d+ ", "", t)
+    """A rule's words without what a book read by its printed labels keeps beside them and a catalog's text does not: the
+    number it is printed under (`7)`) and the heading of the format block that follows the last rule of one (`Format 3:`).
+    A sub-item's letter is not stripped: normalized, `a)` is the article `a`."""
+    return re.sub(r" format \d+$", "", re.sub(r"^\d+ ", "", t))
 
 
 def _kind(c: str) -> str:
