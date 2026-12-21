@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.1-p2",
+ "rule-digest": "1e1216728de0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_1-p2; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "notes": "§2002:8.5.1.5.1 p2: the group start is coincident with its first item when that item is national or boolean (object and pointer items cannot head an alphanumeric group: COBOL1724, §2002:13.16.58.2 SR13). 2002-GR-8_5_1_5_1-p2: ADDRESS OF G = ADDRESS OF N1 (national first) prints COINCIDENT, MATCH at 2002. Boolean: l1_byte_length_implicit_filler (accept [2002], MATCH) has bit-first groups whose BYTE-LENGTH would gain a leading filler byte otherwise; my own draft with a bit-first group (BYTE-LENGTH 4, no filler) also matches: E:/Temp/claude/s/863822338700/scratchpad/inv2002r4/waves/w2/drafts/w2s10/2002-GR-8_5_1_5_1-p2-bit.cob. Alignment relative to a first display item is implementor-defined (DOC-A.1-6: always coincident)."
+}

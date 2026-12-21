@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p6",
+ "rule-digest": "d04f9fda08e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p6",
+ "notes": "§2002:8.6.3 p6 static items persist until the end of the run unit or CANCEL of the program. Case: CNT 1, 2, then after CANCEL 1 (passes at 2002; ignoring CANCEL would print 3). Code: CancelNode resets the program's static data. Object-data life-cycle clause not witnessed here."
+}

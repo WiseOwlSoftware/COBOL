@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.11-p1",
+ "rule-digest": "285b877c2b70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ReadRecord; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector.FpiValid",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-p1",
+ "notes": "§2002:9.1.11 p1 'affected only by the CLOSE, OPEN, READ, and START statements'. Case passes at 2002: OPEN I-O, READ A, REWRITE X, READ gives B (a REWRITE leaves the indicator alone, §2002:14.8.33.3 GR12), then a re-OPEN INPUT reads X, B, C. If REWRITE moved the indicator the second READ would not give B."
+}

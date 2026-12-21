@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.2-p8",
+ "rule-digest": "4cfbedf6b309",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass.RouteStaticRoot; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p8",
+ "notes": "§2002:8.6.2 p8 internal storage 'associated only with the runtime module that describes it'. Case: MAINP and SUBP each have WS-X; SUBP shows INIT, sets SUBP, MAINP still shows MAIN (passes at 2002; a shared WS-X would show SUBP). Code gives each program its own static per-class fields."
+}

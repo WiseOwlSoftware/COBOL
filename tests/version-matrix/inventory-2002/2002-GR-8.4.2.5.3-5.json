@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.5.3-5",
+ "rule-digest": "d71488828755",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoApplyObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-5",
+ "notes": "§2002:8.4.2.5.3 GR5 (FACTORY and ONLY). pb1425_object_view MATCHES at 2002: OFU AS FACTORY OF PB1425VD ONLY over PB1425VD's factory passes; the same factory AS FACTORY OF PB1425VA ONLY is handled (HANDLED / AFTER-GR5), so the negative leg is observed. The FACTORY ... ONLY :: method form in SEND FROM is shown by drafts/w2s05/2002-GR-8.4.2.5.3-4-send-only.cob (MATCHES at 2002)."
+}

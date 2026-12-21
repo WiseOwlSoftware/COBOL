@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.1-p2",
+ "rule-digest": "1efedd4012b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-GR-8_4_1-p2",
+ "notes": "§2002:8.4.1 p2: the resource a reference identifies is the one described in the source element containing the reference. The case's contained program INNERPGM declares its own WS-NAME beside the container's GLOBAL WS-NAME and DISPLAYs INNER, then the container DISPLAYs OUTER; it matches its .out at --std 2002 and would fail if the reference resolved outside its own element. Adjudicated no-observable-obligation, overturned by the refuter on this witness."
+}

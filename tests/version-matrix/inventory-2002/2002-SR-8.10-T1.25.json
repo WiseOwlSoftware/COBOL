@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.25",
+ "rule-digest": "42401b8f3a95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_25; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-18",
+ "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 25 'LC_ALL | SET statement' (checked). Case 25 declares 01 LC_ALL (user-defined half); 2002-GR-14_8_35_3-18 uses SET LOCALE LC_ALL TO (keyword half); both pass at 2002. Draft with both in one program also passes (drafts/w4s02/2002-SR-8.10-T1.25.cob). Format 10 (§2002:14.8.35.1 Format 10) lists LC_ALL."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.9-T1",
+ "rule-digest": "a35899e18821",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#ReservedWords.Entries; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWordSet.RejectsAt",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_9-T1; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_9-T1-legal",
+ "notes": "§2002:8.9 lists the reserved words (cite.py OK on the clause). I extracted all 403 words of the transcribed Table 1 and compiled each alone as a data-name at --std 2002 (pinned build): every one is refused (COBOL0901 for most; ALIGNED COBOL1942, COMP COBOL0881 and other clause words by a clause error; BASED, JUST, JUSTIFIED, SYNC, SYNCHRONIZED, DISPLAY refused as paragraph names; FILLER is the keyword itself). Case 2002-SR-8_9-T1 (sidecar refuse-at 2002, COBOL0901) refuses ANYCASE at 2002 (run: exit 65, COBOL0901); the -legal control passes EXPECT: MATCH. The r2002 flag of ReservedWords.Entries equals the 8.9 table plus ALIGNED, which the table itself prints. The suite holds only the ANYCASE refusal, not one per word."
+}

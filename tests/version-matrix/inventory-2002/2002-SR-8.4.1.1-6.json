@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-6",
+ "rule-digest": "30fab31d05b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ReportUnidentified",
+ "test-ref": "conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-6-legal; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-6; conformance:cases/8.4.1.1@2002-Qualification/g2-qual-linage-counter-two-fds; conformance:cases/8.4.1.1@2002-Qualification/g2-qual-linage-counter-two-fds-unqualified",
+ "notes": "§2002:8.4.1.1 SR6: duplicate names are told apart by qualification, not every qualifier is needed, and LINAGE-COUNTER needs qualification when several files have LINAGE. 2002-SR-8_4_1_1-6-legal passes at 2002 (FLD OF REC-A, FLD IN GRP-Y, a full chain, each picking its item). 2002-SR-8_4_1_1-6 (refuse-at 2002) is refused with COBOL1639 for the unqualified FLD. g2-qual-linage-counter-two-fds passes and its -unqualified twin is refused (COBOL5997 citing §2002:8.4.1.1.2 SR6)."
+}

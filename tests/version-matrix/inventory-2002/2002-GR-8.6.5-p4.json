@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.5-p4",
+ "rule-digest": "1d342f8de522",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p4",
+ "notes": "§2002:8.6.5 p4: a RECURSIVE program may call itself. Case (MATCH at 2002): RECUR calls itself to depth 3 and unwinds printing 3,2,1; LOCAL-STORAGE L is per activation and WORKING-STORAGE N is shared. A compiler refusing the self-call or sharing LS would change the output. Code: ProgramTable.Activate refuses only when Active>0 and not Recursive, and gives a recursive program a fresh instance."
+}

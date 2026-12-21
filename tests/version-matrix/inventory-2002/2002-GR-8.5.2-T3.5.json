@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2-T3.5",
+ "rule-digest": "e92b31780df7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof01-argument-class-national",
+ "notes": "§2002:8.5.2 Table 3 row 5: class national holds categories national, national-edited and numeric-edited (usage national). §2002:15.21.2 AR1 'Argument-1 shall be of class national.' The case passes at 2002: DISPLAY-OF accepts a PIC N item, a PIC NBN national-edited item and a PIC ZZ9.9 USAGE NATIONAL numeric-edited item (and a national group), and the converted values equal the DISPLAY-OF of the matching national literals; a compiler that classed any of them otherwise refuses COBOL1546 (g2dof02 shows that refusal for the numeric PIC 999 USAGE NATIONAL, class numeric per 8.5.2.9). Code: ClassOfPic maps numeric-edited with usage national to NumericEditedNational, ClassOfCategory maps National. The cited case 2002-GR-8_5_2-T3_5 passes but would pass whatever the class (audit WEAK), so it is not named."
+}

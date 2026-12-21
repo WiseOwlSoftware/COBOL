@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.7.5.2-6",
+ "rule-digest": "7d981a7109b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#RelationalOperators.Of; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator",
+ "test-ref": "conformance:cases/8.7.5@2002-RELATIONAL-OPERATORS/2002-SR-8_7_5_2-6",
+ "notes": "§2002:8.7.5.2 SR6 '= is an abbreviation for EQUAL TO.' (cite.py OK). Case run at --std 2002 EXPECT: MATCH: = and EQUAL TO agree on 5/5 (TRUE) and 5/7 (FALSE), and NOT = is TRUE for 5/7. RelationalOperators.Of maps EQUALS and EQUAL to Equal."
+}

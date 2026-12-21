@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.1-2",
+ "rule-digest": "35ef2124318d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.ScreenSign; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.TrySignedDigits",
+ "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445-value-double-sign; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445-value-mixed-signs; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_leftmost_sign",
+ "notes": "§2002:8.3.1.2.2.1 SR2 (one sign only, leftmost; unsigned is nonnegative). Cases of the 2023 twin, run at --std 2002: pb1445-value-double-sign (VALUE --5) and pb1445-value-mixed-signs (VALUE +-5), both refuse-at 2002, are refused (exit 65, COBOL2155 'more than one sign character'); pb1445_signed_literal_leftmost_sign (accept 2002) passes: -5, +7, MOVE -3 and ADD +2 give -005, 007, -003, so a dropped or doubled sign changes a line. My own probes: MOVE +-5 and MOVE 5- TO X are also refused at 2002. Code: LiteralScreen.ScreenSign and the lexer's [+-] DEC_BODY shape; NumericLiteral.TrySignedDigits takes a sign only at index 0."
+}

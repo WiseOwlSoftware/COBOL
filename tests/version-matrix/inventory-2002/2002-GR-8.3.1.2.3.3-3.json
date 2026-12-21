@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2.3.3-3",
+ "rule-digest": "189d53a433c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-3",
+ "notes": "§2002:8.3.1.2.3.3 GR3. Case run at --std 2002, MATCH: B\"1010\" equals itself and not the reversed B\"0101\", MOVE B\"0011\" is not B\"1100\", INTEGER-OF-BOOLEAN gives 10 and 3, so the value is the character sequence in order. Decode returns the boolean characters between the delimiters unchanged."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.7.5.2-4",
+ "rule-digest": "5d41b526d04a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#RelationalOperators.Of; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator",
+ "test-ref": "conformance:cases/8.7.5@2002-RELATIONAL-OPERATORS/2002-SR-8_7_5_2-4",
+ "notes": "§2002:8.7.5.2 SR4 '> is an abbreviation for GREATER THAN.' (cite.py OK). Case run at --std 2002 EXPECT: MATCH: with A=B=5, > and GREATER THAN both FALSE (a > mapped to >= would print TRUE); 5>3 and 3>5 give TRUE/FALSE identically for symbol and word. RelationalOperators.Of maps GT and GREATER to Greater."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p5",
+ "rule-digest": "709cd45107dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p5",
+ "notes": "§2002:8.6.3 p5 items of an initial program 'are set to their initial state each time an initial program is activated'. Case: INITIAL SUBPROG with CTR VALUE 1 prints 1 then 1 after ADD 1 on the first call (a static CTR would print 2). Passes at 2002. Code: Activate builds a fresh instance when n.Initial. The undefined-copy sentence has no observable obligation."
+}

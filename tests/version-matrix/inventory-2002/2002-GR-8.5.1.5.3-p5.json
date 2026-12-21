@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.3-p5",
+ "rule-digest": "32ac53e57ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p5",
+ "notes": "§2002:8.5.1.5.3 p5: a group and its first bit item start at the same bit position. G2 PIC 1(7) REDEFINES the group G, so G2 reads from G's start; G2 = B\"1010000\" means B1 (101) begins exactly there with no leading filler (passes at --std 2002). Leading filler before B1 would shift the value. KeepsPosition makes a group begin where its first bit item does."
+}

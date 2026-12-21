@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.6.2-p6",
+ "rule-digest": "b618503ed223",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder.CallBindExternalAndGlobal",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-SR-8_6_2-p6",
+ "notes": "§2002:8.6.2 p6 external and internal items may be global or local. Case: GLOBAL internal G-ITEM and EXTERNAL GLOBAL E-ITEM reached from contained INNER (CHGED, EXT seen by OUTER), local L-ITEM of INNER distinct from OUTER's (LOCAL kept). Passes at 2002. Code: CallBindExternalAndGlobal binds the global roots."
+}

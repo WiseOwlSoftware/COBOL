@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-7",
+ "rule-digest": "36a8599f70f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-7; conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element",
+ "notes": "§2002:8.4.1.1 SR7 (with §2002:8.4.5 p1: a reference is to the item the referencing source element describes): 2002-SR-8_4_1_1-7 passes at 2002. WS-G is declared GLOBAL in the outer program and again in the innermost one; MIDP's reference reads the outer global (GLOBAL) and INNP's reads its own (INNER). If the repeated spelling were counted as a duplicate the program would be refused, and a wrong pick would change the output. pb1047_nearest_declaring_element (accept 2002) passes with a deeper nesting."
+}

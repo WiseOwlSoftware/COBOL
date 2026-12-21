@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2.3.3-1",
+ "rule-digest": "d2e59f859279",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-1",
+ "notes": "§2002:8.3.1.2.3.3 GR1. Case run at --std 2002, output MATCH: B1 VALUE B\"0110\" gives INTEGER-OF-BOOLEAN 6, MOVE B\"101\" gives 5, IF B2 = B\"101\" is EQUAL; delimiters in the value would break all three. CobolLiteral.Decode strips the delimiters (Body[1..^1]) and the value is the remaining characters."
+}

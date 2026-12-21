@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.4-1",
+ "rule-digest": "692513ceb590",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-1",
+ "notes": "§2002:8.5.2.4 GR1: PIC 1(4) is category boolean. Case passes at 2002: boolean compare with B literals and the MOVE B\"11\" giving 1100 (right zero-fill) happen only when the item is category boolean; PictureAnalyzer gives PicCategory.Boolean."
+}

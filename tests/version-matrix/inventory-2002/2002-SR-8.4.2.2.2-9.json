@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.2.2-9",
+ "rule-digest": "ad38d8b5a212",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandClassScreen.DescribeFunctionResult",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb40-numeric-function-in-integer-position; conformance:cases/8.4.3.2-Function-identifier/pb1421-goto-depending-numeric-function; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-9",
+ "notes": "§2002:8.4.2.2.2 SR9 (checked): a numeric function is barred from an integer-operand position even when this reference would yield an integer. pb40 (FUNCTION CHAR (FUNCTION ABS (W-F)), W-F scaled so ABS is numeric) is refused COBOL1627 at --std 2002 naming §2002:8.4.2.2.2 SR9 (sidecar refuse-at includes 2002); pb1421 (GO TO ... DEPENDING ON FUNCTION SQRT (4), value 2) is refused COBOL2324 at 2002 naming SR9 (refuse-at includes 2002). The positive case 2002-SR-8_4_2_2_2-9 passes (integer functions INTEGER, INTEGER-PART, MOD in integer positions accepted). Both refusals were re-run here."
+}

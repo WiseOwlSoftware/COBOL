@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.8-p1",
+ "rule-digest": "e0f91f8c69bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantEntryBinder.BindDeclaredConstant; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#ConstantOperandEvaluator",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_8-p1",
+ "notes": "§2002:8.4.5.8 p1 checked. 2002-SR-8_4_5_8-p1 (>>DEFINE MYSTR AS \"ABC\", then CONSTANT FROM MYSTR and >>IF MYSTR = \"ABC\") passes at 2002 (ABC, DIRECTIVE SEES ABC): both sites read the variable. My drafts (drafts/w2s09/2002-SR-8.4.5.8-p1.cob, >>DEFINE after the entry, is refused COBOL1547; its -control with DEFINE first prints ABC) show the scope starts at the definition."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2.3.3-5",
+ "rule-digest": "ed0204f8c9e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-5",
+ "notes": "§2002:8.3.1.2.3.3 GR5. Case run at --std 2002, MATCH: BX\"A5\" equals B\"10100101\" and not B\"01011010\"; BX\"3C0F\" equals B\"0011110000001111\". Decode's BX branch concatenates the digit equivalents, the value of the equivalent B literal."
+}

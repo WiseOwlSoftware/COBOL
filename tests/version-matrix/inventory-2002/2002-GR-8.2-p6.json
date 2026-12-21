@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p6",
+ "rule-digest": "95b749b46c96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs#SetNodes.SetLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromUserDefault",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p6-2",
+ "notes": "§2002:8.2 p6 (with 14.9.39 format 10): SET LOCALE USER-DEFAULT TO a locale-name sets the user default; SET LOCALE LC_ALL TO USER-DEFAULT makes it current. The case shows en-US collation (n z after n-tilde u, GT), sets the user default to es-ES, switches to en-US and back through USER-DEFAULT: the Spanish order (LT) returns. Observed through LC_COLLATE, the runtime own data (no host locale data)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.9.2-7",
+ "rule-digest": "dfc66c64dd59",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidatePropertyAccessorPairs",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/2002-SR-8_4_2_9_2-7; conformance:cases/8.4.3.9-Object-property/pb1450-property-accessor-descriptions-differ; conformance:cases/8.4.3.9-Object-property/pb1450-property-accessors-split-across-inheritance",
+ "notes": "§2002:8.4.2.9.2 SR7: the get RETURNING item and the set USING parameter shall have the same data description. 2002-SR-8_4_2_9_2-7 (matching 9(3) pair) passes at 2002; pb1450-property-accessor-descriptions-differ and pb1450-property-accessors-split-across-inheritance (sidecars refuse-at 2002) are refused at 2002 with COBOL2727 citing §2002:8.4.2.9.2 SR7 (9(5) versus X(3)). The reader's defect (ACTIVE-CLASS pair) does not reproduce on the pinned build: drafts 2002-SR-8.4.2.9.2-7-activeclass.cob (explicit GET/SET with ACTIVE-CLASS returning/using, set through SELF, round trip prints SAME) and 2002-GR-8.4.2.9.3-2-activeclass.cob (PROPERTY clause on an ACTIVE-CLASS item) compile and run at --std 2002; a GET returning ACTIVE-CLASS with a SET taking a class-name reference (ac6_mismatch.cob) is refused COBOL2727 citing §2002:9.3.7.1.2 rule 2 and SR7. Code: ValidatePropertyAccessorPairs compares each (GET,SET) pair through SignatureDifference, with no edition split."
+}

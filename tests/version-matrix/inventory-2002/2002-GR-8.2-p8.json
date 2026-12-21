@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p8",
+ "rule-digest": "83d9cec5be67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromLocale",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p8-2",
+ "notes": "§2002:8.2 p8: SET LOCALE category TO locale-name makes the locale of that name in the LOCALE clause current for the category, and a saved locale can later be made current again. The case sets es-ES (LT), saves it into a pointer, sets en-US (GT) and restores the saved locale (LT). Observed through LC_COLLATE (runtime own data)."
+}

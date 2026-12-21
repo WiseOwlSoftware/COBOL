@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.1-p2",
+ "rule-digest": "29ebd07dd9ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Rewrite",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_1-p2",
+ "notes": "§2002:9.1.7.1 p2 (checked). Passes at 2002. OPEN I-O, READ, REWRITE of record 1 with same-size XXXXX; the re-read file shows XXXXX then BBBBB, so the record was replaced in place and the successor untouched. The same-size obligation is REWRITE GR16 (status 44), implemented in Rewrite and its own row."
+}

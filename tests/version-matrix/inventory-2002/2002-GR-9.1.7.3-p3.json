@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.3-p3",
+ "rule-digest": "54eacf36f146",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p3",
+ "notes": "§2002:9.1.7.3 p3 (checked). Passes at 2002. ALTERNATE RECORD KEY WITH DUPLICATES: two records with alternate key B are written without failure (WRITES OK) and START/READ NEXT finds both (COUNT 2); without DUPLICATES the second WRITE would be refused (status 22, Write checks the Dups flag)."
+}

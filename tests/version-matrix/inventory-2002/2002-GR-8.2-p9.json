@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p9",
+ "rule-digest": "9a1f54f03cf8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p9-2",
+ "notes": "§2002:8.2 p9 sentence 2: a locale switch made by an activated COBOL runtime module is utilized on return by the activating module. The caller is in en-US (GT); the called program switches to es-ES; on return the caller order is the Spanish one (LT), so the switch is not unwound. LocaleState is one per run unit. Sentences 1 and 3 concern non-COBOL runtime modules and are not observable."
+}
