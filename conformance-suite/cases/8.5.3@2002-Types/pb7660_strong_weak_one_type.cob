@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.3-p6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7660 - two type declarations that differ only in the
       *> STRONG phrase are equivalent at COBOL-2002 and COBOL-2014.
