@@ -162,6 +162,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
                 if (!WrittenListReader.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
                 var head = new WrittenQualifiedName(t, []);
+                // A subscript naming no entry of this element may name a container's GLOBAL item (§2023:8.4.6.2.1 p2; kb/Work PB7498).
+                if (owner.Symbols.IdentifyDataName(head, report: false).Count == 0 && !owner.Demand.IsDescribedLater(t.Text))
+                    owner.InheritContainerGlobalDataAhead();
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
                     continue;
@@ -279,8 +282,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
+        // A container's GLOBAL item already visible (InheritContainerGlobalDataAhead) is hidden by this element's own declaration
+        // of the spelling, still to come (§2023:8.4.6.2.1 GR3), so it is asked as no item found.
         string[] words = [baseName, .. qualifiers];
-        string? laterWord = item is null ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
+        bool unresolvedHere() => item is null || owner.State.Forest.DeclaringDepth(item) > 0;
+        string? laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         if (laterWord is not null)
         {
             if (!demanded) { waits = true; return null; }
@@ -290,7 +296,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             foreach (var word in words.Where(owner.Demand.IsDescribedLater))
                 bound |= owner.Demand.BindLaterRecords(word) | owner.Demand.BindLaterEntriesOfOpenRecord(word);
             if (bound) item = FindComposed();
-            laterWord = item is null ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
+            laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         }
         // A group an earlier constant bound ahead ALONE is completed before it is measured.
         if (item is not null) owner.Demand.CompletePreboundGroup(item);
@@ -316,6 +322,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 + "refused, so the length of the operand is not computable (ISO §2023:13.10.4 GR5/GR6)");
             return null;
         }
+        // Named by no entry of this element, written or still to come: a container's GLOBAL item it may reference
+        // (§2023:8.4.6.2.1 p2), made visible ahead of the end of the declaration half (kb/Work PB7498).
+        if (item is null && owner.InheritContainerGlobalDataAhead()) item = FindComposed();
         if (item is null)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the data-name is not "

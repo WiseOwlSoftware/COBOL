@@ -199,11 +199,31 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <see cref="BindResolve"/>, so every clause of this unit's own data division that names a data item (FILE
     /// STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) finds the container's GLOBAL item.
     /// Inheriting after the whole <c>Bind</c> would tell a programmer that a name the container declares GLOBAL "is not
-    /// defined" (the data-item twin of the report case).</summary>
+    /// defined" (the data-item twin of the report case). ⛔ ONE EARLIER CALLER: a constant entry, which binds DURING the section
+    /// walk because a PICTURE or OCCURS clause reads its value, may measure a container's GLOBAL item (§2023:8.4.6.2.1 p2: "A global
+    /// name may be referenced ... in any source elements that are directly or indirectly contained within that source element";
+    /// §2023:13.10.4 GR6), and asks for the inheritance AHEAD (<see cref="InheritContainerGlobalDataAhead"/>) once its operand names
+    /// no entry this element declares, written or still to come (kb/Work PB7498). The containers' items are then in the table
+    /// before this unit's later entries; the §2023:8.4.6.2.1 GR3 hide is by declaring depth at reference time
+    /// (<see cref="DataNames.NearestDeclaring{T}"/>), so the order changes no reference's verdict. Inherited once.</summary>
     private void InheritContainerGlobalData()
     {
+        if (_containerGlobalDataInherited) return;
+        _containerGlobalDataInherited = true;
         foreach (var (root, depth) in State.Inherited.DataRoots)
             InheritGlobalSubtree(root, depth);
+    }
+
+    private bool _containerGlobalDataInherited;
+
+    /// <summary>The containers' GLOBAL data made visible now, ahead of the end of the declaration half
+    /// (<see cref="InheritContainerGlobalData"/>), for a constant entry's operand that names no entry of this element. True when
+    /// this call made new names visible, so the caller's lookup is worth asking again.</summary>
+    internal bool InheritContainerGlobalDataAhead()
+    {
+        if (_containerGlobalDataInherited || State.Inherited.DataRoots.Count == 0) return false;
+        InheritContainerGlobalData();
+        return true;
     }
 
     /// <summary>Make one container GLOBAL root's whole subtree visible here, <paramref name="depth"/> containment
