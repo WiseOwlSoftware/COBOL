@@ -561,7 +561,7 @@ WiseOwl.Cobol.Runtime.ICobolProgram.IsCobol85.get -> bool
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply, bool crossFoot) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
-WiseOwl.Cobol.Runtime.IO.CobolReport.GenerateSummary(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.GenerateSummary(string? detailName, System.Func<int, int>? beforeReporting = null) -> void
 WiseOwl.Cobol.Runtime.IO.FileConnector.ProgramStatus.get -> string!
 WiseOwl.Cobol.Runtime.IO.FileConnector.StartPositioned() -> string!
 WiseOwl.Cobol.Runtime.IO.FileConnector.Unsuccessful(string! status) -> string!
@@ -1953,3 +1953,7 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! s
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
 WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords.Words(this WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, bool>? beforeReporting = null) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, int>? beforeReporting = null) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, int>? beforeReporting = null) -> void

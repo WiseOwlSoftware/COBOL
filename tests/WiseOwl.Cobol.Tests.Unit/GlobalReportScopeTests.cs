@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -242,7 +243,7 @@ public sealed class GlobalReportScopeTests
         // because §2023:14.9.45.4 GR1 inhibits only the group the USE procedure names.
         Assert.Contains("__outer.__RPT_0.SuppressPrinting(0);", inner);
         Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?if \(!__globalOnly\)\s*\{\s*this\.__RunUse\(0, "), inner);
-        Assert.Contains("return false;", inner);   // no GLOBAL declarative outward — the walk ends here
+        Assert.Contains($"return {DispatchResult.NoHandler};", inner);   // no GLOBAL declarative outward — the walk ends here
     }
 
     /// <summary>⛔ There is no per-group hook to install: the engine's only BEFORE REPORTING input is the selector a
@@ -252,9 +253,9 @@ public sealed class GlobalReportScopeTests
     {
         Assert.Null(typeof(ReportGroup).GetProperty("BeforeReporting"));
         Assert.Contains(typeof(CobolReport).GetMethod(nameof(CobolReport.Generate))!.GetParameters(),
-            p => p.ParameterType == typeof(Func<int, bool>));
+            p => p.ParameterType == typeof(Func<int, int>));
         Assert.Contains(typeof(CobolReport).GetMethod(nameof(CobolReport.Terminate))!.GetParameters(),
-            p => p.ParameterType == typeof(Func<int, bool>));
+            p => p.ParameterType == typeof(Func<int, int>));
     }
 
     /// <summary>⛔ DRIFT: every procedure-division NAME resolution of a report reads <c>ReportScope.Visible</c>
