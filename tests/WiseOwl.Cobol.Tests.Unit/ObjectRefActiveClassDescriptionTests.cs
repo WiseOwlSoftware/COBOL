@@ -4,6 +4,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using Xunit;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -20,7 +21,7 @@ public sealed class ObjectRefActiveClassDescriptionTests
     /// (<see cref="OoConformance.SignatureDifference"/> over the descriptions <c>ActivationDescriptions.Of</c> builds;
     /// there is no descriptor-level copy of this question).</summary>
     private static bool Same(ObjectRefDescriptor a, ObjectRefDescriptor b) =>
-        OoConformance.SignatureDifference(Item(a), Item(b), "item", "corresponding item") is null;
+        OoConformance.SignatureDifference(Item(a), Item(b), "item", "corresponding item", EditionInfo.Latest) is null;
 
     private static DataItem Item(ObjectRefDescriptor d) => new()
     {

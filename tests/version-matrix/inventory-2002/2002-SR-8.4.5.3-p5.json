@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.3-p5",
+ "rule-digest": "8380a38378fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p5; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3-legal",
+ "notes": "§2002:8.4.5.3 p5: a REPOSITORY class-name or interface-name is usable in that source element and nested ones. Class arm: case p5 (FOO declared in OUTER's REPOSITORY, used in contained INNER) ran at --std 2002 and matched; interface arm: p3-legal (IFACE1 declared in MAINPG, used in contained INNERPG) ran and matched. Resolve consults the containing source elements' REPOSITORY declarations."
+}

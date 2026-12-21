@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.2.4-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.2.4 GR3 (Class and category of data items and
       *> literals). An output test: the program must translate and run

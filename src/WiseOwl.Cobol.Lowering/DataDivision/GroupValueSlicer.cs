@@ -208,7 +208,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         string pad = bits ? "0" : " ";
         var op = FigurativeConstants.Classify(raw);
         if (op.Kind is { } kind)
-            return GroupArea.Of("", FigurativeConstants.FillChar(kind, ctx.Data.Configuration.Collating,
+            return GroupArea.Of("", FigurativeConstants.FillChar(kind, ctx.Data.Configuration.CollatingSequence,
                 IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(group)), ctx.Data.Configuration.NationalCollating).ToString(), width, bits);
         if (op.AllLiteral is { } all && CobolLiteral.Decode(all) is { Length: > 0 } unit)
             return GroupArea.Of("", unit, width, bits);

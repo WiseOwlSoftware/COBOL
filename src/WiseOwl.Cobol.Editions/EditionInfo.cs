@@ -106,6 +106,16 @@ public readonly record struct EditionInfo
     /// write it. COBOL-85's SUM clause has no ROUNDED phrase.</summary>
     public bool SumRoundedRequiresColumn => Year >= 2014;
 
+    /// <summary>⛔ WHETHER TWO EQUIVALENT TYPE DECLARATIONS NEED THE SAME STRONG PHRASE AND EXTERNAL CLAUSE: COBOL-2023 makes it a
+    /// conjunct of the equivalence ("Two type declarations are considered equivalent when they have the same type-name, both have the
+    /// same presence or absence of the EXTERNAL clause and the STRONG phrase, and for each elementary item", §2023:8.5.3.1), so a STRONG
+    /// declaration and a weak one of one type-name and layout are two types there. COBOL-2002 and COBOL-2014 state the equivalence
+    /// without it ("Two type declarations are considered equivalent when they have the same type-name, and for each elementary item",
+    /// §2002:8.5.3 and §2014:8.5.3): the two declarations are one type, so a weakly-typed item of it is "of the same type" as a
+    /// strongly-typed one. COBOL-85 has no type declarations. Read by <c>StrongTypeModel</c>'s one equivalence relation and the type
+    /// identity key built from it, never per site.</summary>
+    public bool TypeEquivalenceComparesStrongAndExternal => Year >= 2023;
+
     /// <summary>⛔ THE ONE HOME OF THE EXCESS ARM OF THE DIGIT CAPACITY: the descriptor a count of
     /// <paramref name="digits"/> digit positions earns when it passes <see cref="MaxDigits"/> — more than 31 is
     /// <see cref="Diagnostics.DiagnosticCatalog.DigitCapacityOver31"/> at every edition, 19–31 at COBOL-85 is

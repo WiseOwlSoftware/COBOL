@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.4-p2",
+ "rule-digest": "e69326629b1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.AddMethods",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p2-legal",
+ "notes": "§2002:8.4.5.4 p2 checked. Refusal case (sidecar refuse-at 2002, COBOL0822) is refused at --std 2002 on the pin: 'class C1: a second method named M1'; the legal case (subclass DOG reuses GREET with OVERRIDE, names unique inside each class) passes at 2002 with its .out. AddMethods refuses a second method of one name in a class roster (instance and factory rosters are separate; §2002:9.3 'Each class has two interfaces'). Code agrees. Refuter overturned on reading uniqueness across the factory and instance halves; the lead's decision (kb/Work PB7659) reads §2002:8.4.5.4 per method roster, the factory and instance definitions being separate interfaces (§2002:11.6.2 SR9), so the pair is legal and the row conforms."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-p2",
+ "rule-digest": "49264a4757ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#ExceptionNameRule; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-p2-2",
+ "notes": "§2002:8.10 p2 with §2002:14.8.28 GR1 (RAISE) and §2002:14.8.17 GR1 (GOBACK RAISING). Each exception-name context is exercised with the word also declared as a data-name in the same program: >>TURN, USE AFTER EXCEPTION CONDITION, RAISE EXCEPTION, PROCEDURE DIVISION RAISING and GOBACK RAISING EXCEPTION. Output HELLO 3 / CAUGHT / AFTER-RAISE / SUB / CAUGHT / AFTER-CALL; a compiler that reserved the names as keywords everywhere would refuse the declarations, one that recognised no name after those words would refuse the statements. Passes at --std 2002. Code: ExceptionNameRule decides when a word is an exception-name; the USE and RAISING binders and ParseTurn apply it."
+}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.34@2002-INTEGER-function", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.34@2002-INTEGER-function", "cause": "gnucobol-nonconformance", "citation": "§2002:15.34.3 RV1"}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.10-1",
+ "rule-digest": "5db985f5a07a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeCharacterString",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_10-1",
+ "notes": "§2002:8.5.2.10 GR1: an item whose PICTURE is numeric-edited is of category numeric-edited. The case passes at 2002: MOVE of a ZZZ9.99 item to alphanumeric shows the edited text and MOVE WS-ED TO PIC 9(4) de-edits 7.00 to 7 (a numeric-edited sender), so a mis-categorised item would change the printed lines. PictureAnalyzer assigns PicCategory.NumericEdited from the edit symbols."
+}

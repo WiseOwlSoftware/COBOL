@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.2-3",
+ "rule-digest": "967951301cb5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.NormalizeNumericLiteral",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-3-legal; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-3",
+ "notes": "§2002:8.3.1.2.2.2 item 3: exponent may be signed, at most three digits, no decimal point; range implementor-defined. 2002-SR-8_3_1_2_2_2-3-legal passes at 2002 (1.5E+002 -> 150, 2.5E-1 -> 0.25, -1.2E001 -> -12); refusal case 2002-SR-8_3_1_2_2_2-3 (refuse-at 2002) refuses 1.5E0002 (exit 65, COBOL1661, 'maximum of three digits'). A decimal point in the exponent (1.5E2.5) is refused in my probe (COBOL2269). The range is the implementor's; no obligation to test."
+}

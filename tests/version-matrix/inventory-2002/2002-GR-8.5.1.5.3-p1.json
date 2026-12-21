@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.3-p1",
+ "rule-digest": "d867c2d89ab5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p1-2",
+ "notes": "§2002:8.5.1.5.3 p1: bit groups and bit items of the same level pack into one byte across all three adjacencies (bit group after bit group, elementary after group, group after elementary); the case prints BYTE-LENGTH 1 for each 8-bit record where per-item byte alignment would give 2. SharesByteWith requires same level and both bit items, which agrees. The placed bullet-1 case covers elementary-after-elementary only."
+}

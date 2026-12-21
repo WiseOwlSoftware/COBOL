@@ -80,9 +80,15 @@ internal sealed partial class IntrinsicRenderer
         ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic) is var cap && cap != ArithmeticModes.DefaultDigitCap
             ? [new Named("digitCap", Int(cap))] : [];
 
+    /// <summary>NUMVAL's embedded-space rule (<see cref="DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored"/>): named only at 85 and
+    /// 2002, whose figure alone admits spaces; omitted at the runtime's default (the 2014 rule).</summary>
+    private IEnumerable<Named> NumvalSpacesFlag =>
+        DialectBehaviors.IsActive(DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored, ctx.Data.DialectLevel)
+            ? [] : [new Named("spacesBeforeFirstDigitIgnored", Flg(false))];
+
     private IEnumerable<Named> ExponentRulesFlags =>
         DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, ctx.Data.DialectLevel)
-            ? [] : [new Named("exponentDigits", Int(3)), new Named("exponentSpacesIgnored", Flg(false))];
+            ? [] : [new Named("exponentDigits", Int(3)), new Named("embeddedSpacesIgnored", Flg(false))];
 
     private IEnumerable<Named> CapacityExponentFlag =>
         ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap ? [new Named("capacityExponent", Int(cap))] : [];

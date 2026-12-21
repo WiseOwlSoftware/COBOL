@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.4.2-4",
+ "rule-digest": "82982ec04a01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.RepertoireViolation; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/w73a-hex-national-literal-non-hex-digit; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/2002-SR-8_3_1_2_4_2-4",
+ "notes": "§2002:8.3.1.2.4.2 SR4. The refusal case (sidecar refuse-at 2002, expect COBOL2630) run at --std 2002: refused COBOL2630 on NX\"00G1\" ('G' is not a hex digit; the same line also draws COBOL1627 for the zero-length argument). Control: the cited case with valid NX hex digits runs and MATCHes. My probe NX\"00GZ00AB\" is refused COBOL2630 citing §2002:8.3.1.2.4.2 SR4."
+}

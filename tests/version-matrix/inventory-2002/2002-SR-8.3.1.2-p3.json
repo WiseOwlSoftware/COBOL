@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2-p3",
+ "rule-digest": "0ec2f2d019c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.RepertoireViolation; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.FirstOutsideRepertoire; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.Screen",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_2-p3-legal; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_2-p3; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_hex_forms",
+ "notes": "§2002:8.3.1.2 p3: hexadecimal digits are '0'-'9' and 'A'-'F'. 2002-SR-8_3_1_2-p3-legal passes at 2002 (BX\"A5\", BX\"BCDF\", BX\"E9\" give 10100101, 1011110011011111, 11101001, so A-F carry values 10-15); the refusal case 2002-SR-8_3_1_2-p3 (sidecar refuse-at 2002, COBOL2630) is refused at 2002 (run: exit 65, COBOL2630 for X\"4G\"); g2002_national_literal_hex_forms passes for NX. RepertoireViolation admits exactly ASCII hex digits for the X, NX and BX prefixes."
+}

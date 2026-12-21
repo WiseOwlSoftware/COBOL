@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.2-T2.3",
+ "rule-digest": "a65a7ad3d205",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-T2_3",
+ "notes": "§2002:8.1.2 Table 2 row 3: the basic special characters include ampersand, colon and underscore. The case uses & as the literal concatenation operator, : in a reference modification and _ inside a user-defined word (WS_TEXT), plus the other listed characters inside a literal; it passes at 2002. Quotation mark, apostrophe and parentheses appear only as literal content or ordinary 1985 delimiters."
+}

@@ -1186,7 +1186,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   branches that record different tests merge with plain git; two that record one test differently conflict on its file,
   which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
-  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and refuses a failure with no bucket
+  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
   or cause, a cause outside the three and a citation off its own edition's text. An edition's records may join runs over
   an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
   to the population; a changed test's record is stale until `record` is run again. A run of some

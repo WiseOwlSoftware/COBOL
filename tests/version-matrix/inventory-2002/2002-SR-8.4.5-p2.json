@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5-p2",
+ "rule-digest": "5444d9c7b672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p2-2",
+ "notes": "§2002:8.4.5 p2. The cited case 2002-SR-8_4_5-p2 gives each program its own WS-X and would pass if a container could reference a contained element's names. The refusal is COBOL1639."
+}

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
@@ -348,7 +349,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             foreach (var (sSite, rSite) in VariableLengthCompatibility.CorrespondingTables(send.Item, targets[t].Item))
             {
                 if (sSite.Table.IsGroup || rSite.Table.IsGroup) continue;                         // GR4: the image IS the move
-                if (OoConformance.SignatureDifference(sSite.Table, rSite.Table, "sending element", "receiving element")
+                if (OoConformance.SignatureDifference(sSite.Table, rSite.Table, "sending element", "receiving element", ctx.Edition.Edition)
                     is null) continue;                                                              // identity conversion
                 (moves ??= []).Add(ElementMove(t, send, sSite, targets[t], rSite));
             }
@@ -737,7 +738,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         }
     }
 
-    /// <summary>ISO §2023:14.9.25.3 SR2, SR6–SR10 for one MOVE, per receiver — asked of <see cref="MoveTable16.Validity(BoundOperand, Place, MoveCitations)"/>
+    /// <summary>ISO §2023:14.9.25.3 SR2, SR6–SR10 for one MOVE, per receiver — asked of <see cref="MoveTable16.Validity(BoundOperand, Place, EditionInfo)"/>
     /// and framed here under each rule's own diagnostic (COBOL1533 · COBOL1931 · COBOL0819). Version-
     /// invariant: SR5's edition rows are <c>VersionConformancePass</c>'s.</summary>
     private void MoveCategoryLegality(BoundOperand source, IReadOnlyList<Place> targets,
@@ -754,7 +755,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             // group rules; the one rule a skipped group receiver would hide is SR8, whose letter — "identifier-2 shall
             // reference a numeric or numeric-edited item" — a group item does not satisfy. MOVE CORRESPONDING's
             // pairing filter reads it that way, and the written MOVE agrees with it.
-            if (MoveTable16.Validity(source, t, MoveTable16.CitationsOf(ctx.Edition.Edition)) is not { } refusal) continue;
+            if (MoveTable16.Validity(source, t, ctx.Edition.Edition) is not { } refusal) continue;
             FrameMoveRefusal(refusal, source, Table16Operand.Of(t), t is RefModPlace, t.DescribedItem,
                              t.Item.CobolName, implicitOf);
         }
@@ -766,7 +767,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// description entry. The first cut asked only §2023:14.9.25.3 SR1's class half of that MOVE, so a boolean operand
     /// that the header-RETURNING arm refuses (SR10, Table 16: boolean to numeric is "No") compiled clean and
     /// aborted at run time. The sender-class screen (SR1) and the whole
-    /// <see cref="MoveTable16.Validity(BoundOperand, Table16Operand, DataItem?, MoveCitations)"/> chain (SR2, SR6–SR10) are asked
+    /// <see cref="MoveTable16.Validity(BoundOperand, Table16Operand, DataItem?, EditionInfo)"/> chain (SR2, SR6–SR10) are asked
     /// here, in the order <see cref="BindMoveOf"/> asks them of a place, and a refusal is reported under the
     /// rule's own diagnostic.</summary>
     /// <param name="source">The sending operand.</param>
@@ -777,7 +778,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                                                ImplicitMovePhrase implicitOf)
     {
         MoveOperandClassChecks(source, [], implicitOf);
-        if (MoveTable16.Validity(source, receiver, receiverItem: null, MoveTable16.CitationsOf(ctx.Edition.Edition)) is { } refusal)
+        if (MoveTable16.Validity(source, receiver, receiverItem: null, ctx.Edition.Edition) is { } refusal)
             FrameMoveRefusal(refusal, source, receiver, receiverIsView: false, receiverItem: null, receiverName, implicitOf);
     }
 

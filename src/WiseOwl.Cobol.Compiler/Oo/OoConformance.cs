@@ -136,7 +136,7 @@ public static class OoConformance
                     || roster.Find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
                     continue;   // a missing accessor is §2023:8.4.3.9.3 SR3/SR4's, decided where the polarity is known
                 if (SignatureDifference(returning, setFormal.Item, "RETURNING item of the get property method",
-                        "USING parameter of the set property method") is not { } why) continue;
+                        "USING parameter of the set property method", edition.Edition) is not { } why) continue;
                 // The diagnostic stands at the METHOD-ID THIS class wrote, the later of the pair when it wrote both; a PROPERTY clause's
                 // generated accessor has no METHOD-ID, so a class that wrote neither as source is positioned at its own name.
                 using var at = edition.At(set.Owner == cls && set.Origin is OoSymbolOrigin.Source ? sources.Of(set)
@@ -280,7 +280,7 @@ public static class OoConformance
                     + $"{counterpart} ({ConformanceRule(edition, "1")} — consistent BY REFERENCE and BY VALUE specifications)";
             // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as a long.
             if (InterfaceConformanceDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
-                    $"corresponding parameter of {counterpart}") is { } err)
+                    $"corresponding parameter of {counterpart}", edition) is { } err)
                 yield return $"formal #{i + 1}: {err}";
             if (OptionalMismatch(m1.Binding!.Formals[i], m2.Binding!.Formals[i]) is { } oerr)
                 yield return $"formal #{i + 1}: {oerr} vs {counterpart} ({ConformanceRule(edition, "8")})";
@@ -297,7 +297,7 @@ public static class OoConformance
                     yield return $"RETURNING: {werr} (ISO §2023:9.3.8.2.3 "
                         + $"{(prp.ObjectRef is { Kind: ObjectRefKind.ActiveClass } ? "rule 5 d)" : "rules 5a/5c2")})";
             }
-            else if (InterfaceConformanceDifference(r, pr, "returning item", $"returning item of {counterpart}") is { } rerr)
+            else if (InterfaceConformanceDifference(r, pr, "returning item", $"returning item of {counterpart}", edition) is { } rerr)
                 yield return $"RETURNING: {rerr}";
         }
     }
@@ -476,11 +476,11 @@ public static class OoConformance
     /// A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker.
     /// Null when the two are the same description, else the difference with the two sides named
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
-    public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole)
+    public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.Of(first, classes: null) is not { } a)
+        if (ActivationDescriptions.Of(first, classes: null, edition) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.Of(second, classes: null) is not { } b)
+        if (ActivationDescriptions.Of(second, classes: null, edition) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
     }
@@ -492,11 +492,12 @@ public static class OoConformance
     /// equivalent to an elementary alphanumeric data item of the same length". Asked by
     /// <see cref="MethodConformanceMismatches"/> alone; every other pair-mode asker states "the same description" and reads
     /// <see cref="SignatureDifference"/>.</summary>
-    internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole)
+    internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole,
+        EditionInfo edition)
     {
-        if (ActivationDescriptions.OfInterfaceConformance(first) is not { } a)
+        if (ActivationDescriptions.OfInterfaceConformance(first, edition) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.OfInterfaceConformance(second) is not { } b)
+        if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
     }

@@ -2522,14 +2522,18 @@ internal sealed class StatementValidation(DataBinder data)
         }
         // §2023:8.8.4.2.3 SR1 (data-model D17): if either operand is a strongly-typed group, both shall be of the same
         // type (§2023:8.5.3.3). This is the ONE relation checkpoint, so it also covers EVALUATE pairings/ranges,
-        // PERFORM UNTIL, and SEARCH WHEN.
+        // PERFORM UNTIL, and SEARCH WHEN. ⛔ The other operand shall be a strongly-typed group TOO: comparisons are
+        // defined for "Two strongly-typed operands of the same type" (§2023:8.8.4.2.1 GR12; §2002:8.8.4.1.1 SR11), and
+        // below COBOL-2023 a weakly-typed group can be of a strong group's type (§2002:8.5.3 p6 has no STRONG conjunct)
+        // while it is an alphanumeric group, whose comparison with a strongly-typed one no entry of that list defines.
         DataItem? sl = left is BoundFieldOperand fl ? fl.Place.Item : null;
         DataItem? sr = right is BoundFieldOperand fr ? fr.Place.Item : null;
         if ((sl is { } && StrongTypeModel.IsStrongGroup(sl)) || (sr is { } && StrongTypeModel.IsStrongGroup(sr)))
         {
-            if (sl is null || sr is null || !StrongTypeModel.SameType(sl, sr))
-                data.Edition.Error(DiagnosticCatalog.StrongCompareMismatch, "a strongly-typed group may be compared only with a group of the "
-                    + "same type (ISO §2023:8.8.4.2.3 SR1 / §2023:8.5.3.3)");
+            if (sl is null || sr is null || !StrongTypeModel.IsStrongGroup(sl) || !StrongTypeModel.IsStrongGroup(sr)
+                || !StrongTypeModel.SameType(sl, sr, data.Edition.Edition))
+                data.Edition.Error(DiagnosticCatalog.StrongCompareMismatch, "a strongly-typed group may be compared only with a "
+                    + "strongly-typed group of the same type (ISO §2023:8.8.4.2.3 SR1 / §2023:8.5.3.3)");
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
@@ -2543,7 +2547,7 @@ internal sealed class StatementValidation(DataBinder data)
         // operand is a compatible group" — asked of the ONE pair classifier the relation's construction also asks,
         // and of the ONE §2023:8.5.1.12.1 reader the MOVE asks (VariableLengthCompatibility.PairRefusal). A strongly-typed
         // pair is not asked: §2023:8.8.4.2.12 compares it element by element (SR1 above already required one type).
-        else if (RelationPair.Classify(left, right) is RelationPairShape.VariableLengthGroup)
+        else if (RelationPair.Classify(left, right, data.Edition.Edition) is RelationPairShape.VariableLengthGroup)
         {
             if (VariableLengthCompatibility.PairRefusal(MoveTable16.OperandItem(left), MoveTable16.OperandItem(right), "first", "second",
                     "may be compared only with a compatible GROUP") is { } why)

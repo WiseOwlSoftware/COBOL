@@ -624,6 +624,12 @@ public sealed record BoundIntrinsicCall(
     /// Never true together with <see cref="Collate"/> — each call reads exactly one class's sequence.</summary>
     public bool CollateNat { get; init; }
 
+    /// <summary>CHAR bound under an identity alphanumeric program collating sequence over fewer characters than the native set
+    /// (STANDARD-1 / STANDARD-2 or the ASCII code-name: <see cref="AlphabetDef.BoundedIdentityPositions"/>): the number of
+    /// positions in that sequence, which bounds argument-1 (§2002:15.13.2 AR2, §2023:15.15.3 AR2). Null for every other
+    /// call, CHAR under the native order or a carrier (<see cref="Collate"/>, whose own count bounds it) included.</summary>
+    public int? CharPositions { get; init; }
+
     /// <summary>MAX, MIN, ORD-MAX or ORD-MIN whose arguments are compared as STRINGS: every argument is alphanumeric,
     /// national or class-neutral and at least one is not neutral, so the class all arguments share (§2023:15.59.3 AR2: "All arguments
     /// shall be of the same class") is a string class, and the comparisons "are made according to the rules for simple conditions"

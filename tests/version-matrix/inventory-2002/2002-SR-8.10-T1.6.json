@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.6",
+ "rule-digest": "789c228084bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_6",
+ "notes": "§2002:8.10 (\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word\"). The case runs at --std 2002 and matches: BELL is declared and DISPLAYed as a data-name; a compiler reserving BELL everywhere would refuse it. The keyword contexts of BELL belong to the screen facility, which is processor-dependent at 2002 (§2002:B.3 item 1 with §2002:3.1.5) and which WiseOwl declines, so the keyword half carries no 2002 obligation. Adjudicated defect, overturned by the refuter to CONFORMS on this footing."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1-L3.2",
+ "rule-digest": "47718974268e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#ExternalizedName.AsLiteralOf",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_2",
+ "notes": "§2002:8.3.1.1.1 SRL3.2: the AS phrase of an EXTERNAL clause names the externalized item. WS-A and WS-B (different words) both EXTERNAL AS \"SHAREDX\" share storage: output HELLO then WORLD at 2002; with AS ignored WS-B would not hold HELLO."
+}

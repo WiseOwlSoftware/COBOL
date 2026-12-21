@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.4.3-2",
+ "rule-digest": "c31972258b46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.OoBindInlineInvocation; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState",
+ "test-ref": "conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/2002-GR-8_4_2_4_3-2",
+ "notes": "§2002:8.4.2.4.3 GR2 'If an exception occurs during the execution of a statement containing this format, the resumption point is the next executable statement.' Case MATCHES at 2002: MOVE WORKER :: 'BOOM' TO N raises MYEXC via EXIT METHOD RAISING; output START / CAUGHT (declarative) / AFTER, so execution resumes at the DISPLAY after the MOVE. The pinned build accepts the ACTIVE-CLASS inline form the refuter feared refused (see GR1 row, drafts/w2s05/ac-self.cob). Note: the case's header comment says CAUGHT is not displayed, which contradicts its own .out; the .out is what passes."
+}

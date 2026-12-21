@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-p7",
+ "rule-digest": "5d17e8749792",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameAnalyzedProfile",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p7-2",
+ "notes": "§2002:8.5.3 p7: the locale size of a picture is part of the declaration's equivalence. SIZE 12 against 14 gives COBOL1688 at the CALL; SIZE 12 throughout prints ABCD and WXYZ. The locale-name half is not drafted. SameAnalyzedProfile compares the size, which agrees."
+}

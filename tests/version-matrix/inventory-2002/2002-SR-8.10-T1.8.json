@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.8",
+ "rule-digest": "0eed6d4ee6a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantEntryBinder; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_8",
+ "notes": "§2002:8.10 Table 1 row 8 (BYTE-LENGTH | constant entry). The case declares 01 BYTE-LENGTH as a data-name and 01 BL-CONST CONSTANT AS BYTE-LENGTH OF SRC-ITEM (keyword in the constant entry, value 7). Run at --std 2002: EXPECT MATCH (HELLO, 7); breaking either leg changes the output or refuses."
+}

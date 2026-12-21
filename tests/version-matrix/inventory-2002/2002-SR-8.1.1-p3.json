@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.1.1-p3",
+ "rule-digest": "d7cff7d37878",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.InlineCommentAt; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-SR-8_1_1-p3-2",
+ "notes": "§2002:8.1.1 p3: comments may contain any characters of the coded character set used for writing source code. The case has comment lines, a slash comment line and inline comments holding non-ASCII characters (e-acute, sharp s, CJK), quote and apostrophe characters; DISPLAY runs after each. The compiler decodes source before lexing and comment text is never parsed."
+}

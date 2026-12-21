@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1-L3.4",
+ "rule-digest": "a20aae4558ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Cancel",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_4-2",
+ "notes": "§2002:8.3.1.1.1 SRL3.4: CANCEL names the externalized name of an outermost program. The case has an outermost SUBP AS \"SUBX\": CALL \"SUBX\" twice (CNT=1, CNT=2), CANCEL \"SUBX\" returns it to its initial state, and the next CALL gives CNT=1. ProgramTable.Cancel resolves by externalized name."
+}

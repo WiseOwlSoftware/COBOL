@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L2.2",
+ "rule-digest": "0586446ca54c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L2_2",
+ "notes": "§2002:8.3.1.1.1 GRL2.2: data-names of EXTERNAL items are externalized. SHARED-ITEM EXTERNAL in two programs: the callee displays HELLO set by the caller, matching .out at 2002; a compiler that did not externalize the name would give each program its own item (spaces). The code keys the item by the externalized name through ExternalStore.Cell."
+}

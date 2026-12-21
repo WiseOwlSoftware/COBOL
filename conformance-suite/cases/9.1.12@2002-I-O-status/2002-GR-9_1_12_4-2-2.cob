@@ -1,0 +1,57 @@
+      *>--- conformance-case
+      *> id: 2002-GR-9_1_12_4-2-2
+      *> rules: [2002-GR-9.1.12.4-2]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:9.1.12.4 GR2 (I-O status). An output test: the program
+      *> must translate and run at 2002 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by inventory-2002 w4 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:9.1.12.4 GR2 b) duplicate prime key, c) duplicate alternate key
+      *> without DUPLICATES (WRITE and REWRITE), control: with DUPLICATES.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. D4B.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IXF ASSIGN TO "gr91242.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IX-KEY
+               ALTERNATE RECORD KEY IS IX-ALT
+               ALTERNATE RECORD KEY IS IX-DUP WITH DUPLICATES
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IXF.
+       01  IX-REC.
+           05 IX-KEY  PIC X(4).
+           05 IX-ALT  PIC X(4).
+           05 IX-DUP  PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IXF
+           MOVE "K001A001D001" TO IX-REC
+           WRITE IX-REC
+           DISPLAY "W1=" WS-STAT
+           MOVE "K001A002D002" TO IX-REC
+           WRITE IX-REC INVALID KEY DISPLAY "INV-PRIME" END-WRITE
+           DISPLAY "W2=" WS-STAT
+           MOVE "K002A001D002" TO IX-REC
+           WRITE IX-REC INVALID KEY DISPLAY "INV-ALT" END-WRITE
+           DISPLAY "W3=" WS-STAT
+           MOVE "K002A002D001" TO IX-REC
+           WRITE IX-REC
+           DISPLAY "W4=" WS-STAT
+           CLOSE IXF
+           OPEN I-O IXF
+           MOVE "K002A001D001" TO IX-REC
+           REWRITE IX-REC INVALID KEY DISPLAY "INV-RW" END-REWRITE
+           DISPLAY "R1=" WS-STAT
+           CLOSE IXF
+           STOP RUN.

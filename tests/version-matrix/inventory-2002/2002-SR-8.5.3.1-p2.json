@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.5.3.1-p2",
+ "rule-digest": "53ce4d4a75ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#IsStrongGroup",
+ "test-ref": "conformance:cases/8.5.3@2002-Types/2002-SR-8_5_3_1-p2",
+ "notes": "§2002:8.5.3.1 p2: weakly-typed items are used as untyped items. The case passes at 2002: MOVE 42 TO A (typed 9(3)) then MOVE A TO PIC X(3), ADD 1 TO A, MOVE \"AB12\" TO group R and ADD 1 TO Y OF R print 042, 043, AB, 13. A weak type treated as strong would refuse the alphanumeric MOVE to group R (draft GR-8.5.3-p3-refuse-subgroup against its weak control GR-8.5.3-p3-control-weak.cob/.out shows the contrast)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.12.2-3",
+ "rule-digest": "4840adbcb7ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.BindProgramAddress",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-SR-8_4_2_12_2-3; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-prototype-not-in-repository",
+ "notes": "§2002:8.4.2.12.2 SR3: program-prototype-name-1 shall be a prototype specified in the REPOSITORY paragraph. 2002-SR-8_4_2_12_2-3 passes at 2002 (REPOSITORY PROGRAM SUBP-PROTO AS 'SUBP'; ADDRESS OF PROGRAM SUBP-PROTO; the call prints IN SUBP). l1c23-program-address-prototype-not-in-repository (sidecar refuse-at 2002) is refused at 2002 with COBOL2157 (and COBOL1639) for a name not declared in REPOSITORY. BindProgramAddress resolves arm 3 through ctx.Symbols.Identify(NameClasses.ProgramPrototype) and otherwise falls to the identifier arm, which refuses an undeclared word."
+}

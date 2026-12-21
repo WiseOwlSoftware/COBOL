@@ -512,12 +512,14 @@ strong-typing logic, not core shape.
 has two alternatives over typed ITEMS resting on one relation over type DECLARATIONS, so the model has two entry
 points and nothing else:
 
-- `EquivalentTypeDeclarations(a, b)` — *"Two type declarations are considered equivalent when they have the same
+- `EquivalentTypeDeclarations(a, b, edition)` — *"Two type declarations are considered equivalent when they have the same
   type-name, both have the same presence or absence of the EXTERNAL clause and the STRONG phrase, and for each
   elementary item in one type declaration there is a corresponding elementary item in the other type declaration,
   starting at the same relative byte or bit position and having the same length in bytes or bits"*, each
   corresponding pair carrying the same ALIGNED / BLANK WHEN ZERO / DYNAMIC LENGTH / JUSTIFIED / PICTURE / SIGN /
-  SYNCHRONIZED / USAGE clauses. It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
+  SYNCHRONIZED / USAGE clauses. The STRONG / EXTERNAL conjunct is COBOL-2023's: §2002:8.5.3 p6 and §2014:8.5.3 state the
+  equivalence without it, so the relation takes the edition and asks `IdentityPhrases`, the conjunct's one home, which
+  `TypeIdentityKey` (the run-time identity of an activation description) asks too (kb/Work PB7660). It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
   (whose subtree `ExpandType` cloned through the ONE `CopyEntryDescription`, so it IS the declaration) or a
   `TypeDecls` TEMPLATE (also fully expanded — `ExpandTypes` completes every declaration first). Geometry comes from
   `BitLayout.StartBitWithin`, the ONE §2023:8.5.1.6.3 cursor walk; the clause list is §2023:8.5.3.1's own, one conjunct each;

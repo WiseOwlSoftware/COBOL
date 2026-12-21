@@ -602,14 +602,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // `{ intrinsic-function-name-1 } …`) — the §2023:8.4.3.2.3 SR2 keyword-omission enabler
             // (M2-UDF-4). `FUNCTION ALL INTRINSIC` carries no functionName.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is not null)
-            {
-                // An intrinsic-function-name-1 is one of the names §2023:12.3.8.3 SR1 compares.
-                foreach (var inf in re.functionName())
-                    using (Edition.At(re))
-                        RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
-                            inf.GetText());
-                Words.AddRepositoryIntrinsics(re);
-            }
+                BindIntrinsicSpecifier(re);
         }
         // ⛔ A specifier that names THIS unit is IGNORED (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a
         // program-specifier — "references … are to the named … definition and this … specifier is ignored"), so it
@@ -2382,7 +2375,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = FigurativeConstants.FillChar(kind, State.Configuration.CollatingSequence,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }

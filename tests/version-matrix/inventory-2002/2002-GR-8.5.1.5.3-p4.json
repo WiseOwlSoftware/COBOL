@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.3-p4",
+ "rule-digest": "26c385c056e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.FillersOf",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p4-2",
+ "notes": "§2002:8.5.1.5.3 p4: a bit item followed by a non-bit item is padded with filler bits to a byte boundary; two such pairs give BYTE-LENGTH 4, where no filler would give 3. FillersOf generates the filler between the bit item and the character item, which agrees."
+}

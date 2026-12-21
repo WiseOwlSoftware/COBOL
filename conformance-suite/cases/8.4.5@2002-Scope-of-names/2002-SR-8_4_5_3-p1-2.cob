@@ -1,0 +1,23 @@
+      *>--- conformance-case
+      *> id: 2002-SR-8_4_5_3-p1-2
+      *> rules: [2002-SR-8.4.5.3-p1]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:8.4.5.3 p1 (Scope of names). A refusal: the rule forbids
+      *> line 8 of the program below, and WiseOwl refuses it at 2002
+      *> with COBOL0813 there; a compiler that accepts it fails. Placed
+      *> from written and run by inventory-2002 w2 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       CLASS-ID. FOO.
+       END CLASS FOO.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X USAGE OBJECT REFERENCE FOO.
+       PROCEDURE DIVISION.
+           DISPLAY "OK".
+           STOP RUN.
+       END PROGRAM MAIN.

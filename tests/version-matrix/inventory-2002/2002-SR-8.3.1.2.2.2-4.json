@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.2-4",
+ "rule-digest": "b931cb225740",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-4-2",
+ "notes": "§2002:8.3.1.2.2.2 SR4. The existing case 2002-SR-8_3_1_2_2_2-4 shows only legal forms (0.0E0, 2.5 + 0.0E+00). CheckFloatingPointForm returns the zero form when the significand is zero and the exponent is nonzero or either sign is minus, and the diagnostic COBOL1661 cites item 4. COMPUTE X = -0.0E0 is accepted because it reads as unary minus on 0.0E0, not as a signed literal."
+}

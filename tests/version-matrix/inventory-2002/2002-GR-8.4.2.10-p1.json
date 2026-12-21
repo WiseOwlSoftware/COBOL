@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.10-p1",
+ "rule-digest": "8030fad82a1c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NullAdmittingOperand",
+ "test-ref": "conformance:cases/8.4.2@2002-Identifiers/2002-GR-8_4_2_10-p1; conformance:cases/8.4.2.10@2002-Predefined-address/2002-SR-8_4_2_10_2-1",
+ "notes": "§2002:8.4.2.10 p1: NULL is a predefined address of class pointer. 2002-GR-8_4_2_10-p1 passes at 2002 (SET PTR TO NULL; IF PTR = NULL prints IS NULL). 2002-SR-8_4_2_10_2-1 passes too and shows NULL is a value unequal to a real address (after SET P TO ADDRESS OF X, P = NULL is false: NOTNULL1; after SET P TO NULL both P = NULL and NULL = P are true: NULL2, NULL3). If NULL were not a pointer-class operand the SET and the relations would be refused. Code: NullAdmittingOperand yields BoundPredefinedNull, the one producer of NULL as an operand; the SET and relation callers check it against the pointer operand."
+}

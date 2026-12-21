@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1.1-p2",
+ "rule-digest": "316e4ac835ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.IsGlobalName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
+ "test-ref": "conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_1-p2",
+ "notes": "§2002:8.4.5.1.1 p2 (non-global is local) with §2002:8.4.5.1 p1 (a local name is referenced only in its own source element). Case ran at --std 2002 and matched: MIDP's non-GLOBAL WS-X is local, so contained INNERP sees OUTERP's GLOBAL WS-X (prints OUTER); a compiler that leaked MIDP's local WS-X into INNERP would print MID. DataItem.IsGlobalName is true only for a GLOBAL root and InheritStep passes only global names to contained programs."
+}

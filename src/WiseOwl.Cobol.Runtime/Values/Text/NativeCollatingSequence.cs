@@ -18,4 +18,9 @@ public static class NativeCollatingSequence
 
     /// <summary>LOW-VALUE of the native alphanumeric AND national sequences — U+0000, the lowest code unit.</summary>
     public const char LowValue = '\0';
+
+    /// <summary>The number of positions in the native alphanumeric AND national sequences — the 65,536 code units, one
+    /// position each (D-N1/D-N3): the CHAR / CHAR-NATIONAL domain bound under an identity program collating sequence
+    /// of the whole set (§2002:15.13.2 AR2, §2023:15.15.3 AR2).</summary>
+    public const int Positions = 0x10000;
 }

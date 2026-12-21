@@ -104,7 +104,7 @@ public static class ArgumentConformance
                 ? $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — two type "
                   + $"declarations of one type-name are the same type only when equivalent (ISO {c.GroupItems}; {c.TypeEquivalence})"
                 : $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — a "
-                  + $"strongly-typed group item conforms only to a strongly-typed group item of its type (ISO {c.GroupItems})";
+                  + $"strongly-typed group item conforms only to a group item of its type (ISO {c.GroupItems}; {c.TypeEquivalence})";
 
     /// <summary>⛔ ISO §2023:14.8.2 FOR ONE ARGUMENT OF A CALL whose activated program is located by name at run time:
     /// a dynamic Format-1 CALL, or a program-prototype whose details §2023:12.3.8.4 GR10c takes from the external

@@ -635,11 +635,11 @@ internal static partial class IntrinsicArgumentRules
     /// typed group "the same class" as any alphanumeric item and as a strongly-typed group of another type. A
     /// strongly-typed group is of the class of another operand only when that operand is a strongly-typed group of
     /// the same type (§2023:8.5.3.3; the type identity the relation checkpoint asks too).</summary>
-    internal static bool SameClass(BoundOperand a, CobolClass ca, BoundOperand b, CobolClass cb) =>
+    internal static bool SameClass(BoundOperand a, CobolClass ca, BoundOperand b, CobolClass cb, EditionInfo edition) =>
         (StrongGroupOf(a), StrongGroupOf(b)) switch
         {
             (null, null) => ca == cb,
-            ({ } ga, { } gb) => StrongTypeModel.SameType(ga, gb),
+            ({ } ga, { } gb) => StrongTypeModel.SameType(ga, gb, edition),
             _ => false,
         };
 
@@ -1471,10 +1471,11 @@ internal static partial class IntrinsicArgumentRules
     /// </remarks>
     public static string? IntegerViolation(BoundOperand op, ArithmeticMode arithmetic, EditionInfo edition) => op switch
     {
-        // §2023:8.4.3.2.3 SR11 — a NUMERIC function, whatever this reference would evaluate to.
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic }
-            when ic.ResultType is IntrinsicType.Numeric =>
-            $"is FUNCTION {ic.Sig.Name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
+        // §2023:8.4.3.2.3 SR11 (§2002:8.4.2.2.2 SR9) — a NUMERIC function, whatever this reference would evaluate to, in every
+        // tree a function-identifier reaches this position in (NumericFunctionResult): a value the binder FOLDED (HIGHEST-ALGEBRAIC
+        // of a PIC Z9 item is the literal 99, kb/Work PB7653) is judged by its function's type, never by the folded text.
+        _ when NumericFunctionResult(op) is (var name, IntrinsicType.Numeric) =>
+            $"is FUNCTION {name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
             + "operand position even though a particular reference might yield an integer value",
         // §2023:15.3 type 6 — "an integer data item". The item shapes that are NOT one live in the ONE primitive
         // (§2023:5.5 2)b)2.'s two conditions: FIXED-POINT, and no digit positions right of the radix point).
@@ -1589,6 +1590,8 @@ internal static partial class IntrinsicArgumentRules
     {
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => (ic.Sig.Name, ic.ResultType),
         BoundNumericLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } name } => (name, type),
+        // A parenthesized function-identifier is the computed operand over its call, folded or not (EnclosedOperand).
+        BoundComputedOperand { Expr: BoundNumLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } name } } => (name, type),
         BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => ("LENGTH or BYTE-LENGTH of a variable-length group", IntrinsicType.Integer),
         _ => null,
     };
@@ -1762,6 +1765,11 @@ internal static partial class IntrinsicArgumentRules
     {
         switch (e)
         {
+            // ⛔ A FOLDED NUMERIC FUNCTION IS NO LITERAL (kb/Work PB7653): HIGHEST-ALGEBRAIC of a PIC Z9 item folds to 99, and a numeric
+            // function's value is read as no integer whatever this reference yields (§2023:8.4.3.2.3 SR11; §2002:8.4.2.2.2 SR9), so the
+            // classifier takes it as the real atom it takes the unfolded call for (Build) and the verdict cannot depend on the fold.
+            case BoundNumLiteral { FunctionType: IntrinsicType.Numeric }:
+                return null;
             case BoundNumLiteral lit:
                 return TryLiteralValue(lit.Text, out var sig, out int exp10) ? ExactRational.FromScaled(sig, exp10) : null;
             case BoundNegate n:

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.4-3",
+ "rule-digest": "c3ad7e9c7625",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Start; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.StartFirstLastRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.RandomReadAbsentOptionalGuard",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-3-2",
+ "notes": "§2002:9.1.12.4 GR3 limbs b), c), d) (the existing case witnesses limb a, a missing relative record). Passes at --std 2002. Code: IndexedConnector.Start rejects an invalid key length, RandomReadAbsentOptionalGuard covers the absent optional file, StartFirstLastRecord the empty sequential file."
+}

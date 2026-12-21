@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-p10",
+ "rule-digest": "86d1f3ec3908",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p10",
+ "notes": "§2002:8.3.1.1.1 p10 second sentence: two source elements naming the same externalized (EXTERNAL) name refer to the same instance. Caller sets HELLO, callee shows it and sets WORLD, caller shows WORLD; matches .out at 2002. The first sentence (one kind per name) is a program obligation; the reader reported COBOL2213 refusals of a program-name/EXTERNAL-data clash at 2002 from 2023 twins, but no 2002 suite case witnesses that arm."
+}
