@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -106,7 +107,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
                 + "are object references, not data pointers "
-                + "(ISO §2023:14.9.39.2 Format 7 — the sender of a data-pointer SET is NULL or another pointer; "
+                + $"({ctx.Edition.Edition.CiteRule("§2023:14.9.39.2 Format 7", "§2023:14.9.39.2 Format 7", y2002: "§2002:14.8.35.1 Format 7", y2014: "§2014:14.9.35.1 Format 7")} — "
+                + "the sender of a data-pointer SET is NULL or another pointer; "
                 + "SELF and SUPER belong to Format 5, the object-reference assignment)");
         }
         var targets = new List<Place>(targetRefs.Count);
@@ -152,7 +154,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     $"SET {SetFormatSelection.Written(targetRefs)} TO "
                     + $"'{sender.Text}': a data-pointer sender shall be the predefined address NULL, "
                     + "another USAGE POINTER item, a function-identifier or inline method invocation of category "
-                    + "data-pointer, or ADDRESS OF an identifier (ISO §2023:14.9.39 Format 7)");
+                    + $"data-pointer, or ADDRESS OF an identifier ({ctx.Edition.Edition.CiteRule("§2023:14.9.39 Format 7", "§2023:14.9.39 Format 7", y2002: "§2002:14.8.35.1 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
             }
             source = sp;
             // ⛔ THE THIRD ARM. §2023:14.9.39.3 SR19 — "If identifier-5 references a restricted
@@ -260,11 +262,11 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
                 + $"are object references, not {format.Plural} "
-                + $"(ISO §2023:14.9.39.2 {format.Format} — the sender of a {format.Kind} SET is NULL, another "
+                + $"({format.General(ctx.Edition.Edition)} — the sender of a {format.Kind} SET is NULL, another "
                 + $"{format.Kind}, or {format.AddressSender}; SELF and SUPER belong to Format 5, "
                 + "the object-reference assignment)");
         }
-        string rules = $"ISO §2023:14.9.39 {format.Format}, §2023:14.9.39.3 {format.Rule}";
+        string rules = format.Rules(ctx.Edition.Edition);
         var targets = new List<Place>(targetRefs.Count);
         foreach (var t in targetRefs)
         {
@@ -273,7 +275,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of a {format.Kind} SET shall be USAGE "
-                    + $"{UsageFamilies.UsageWord(format.Usage)} (ISO §2023:14.9.39.3 {format.ReceiverRule})");
+                    + $"{UsageFamilies.UsageWord(format.Usage)} ({format.ReceiverRules(ctx.Edition.Edition)})");
             }
             targets.Add(tp);
         }
@@ -287,7 +289,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     + $"{format.SenderIdentifier} shall be of category {format.Kind} — a {format.Kind} sender is NULL, "
                     + $"another USAGE {UsageFamilies.UsageWord(format.Usage)} item, a function-identifier or inline method invocation of "
                     + $"category {format.Kind}, or {format.AddressSender}, "
-                    + $"never a literal or an arithmetic expression (ISO §2023:14.9.39.2 {format.Format}, §2023:14.9.39.3 {format.Rule})");
+                    + $"never a literal or an arithmetic expression ({format.General(ctx.Edition.Edition)}, {format.Rule(ctx.Edition.Edition)})");
             }
             var sp = CarrierSenderPlace(sender, format.Kind, rules, out var senderRefusal);
             if (senderRefusal is not null) return senderRefusal;
@@ -300,7 +302,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     + $"'{sender.Text}': a {format.Kind} sender shall be NULL, another "
                     + $"USAGE {UsageFamilies.UsageWord(format.Usage)} item, a function-identifier or inline method invocation of category "
                     + $"{format.Kind}, or {format.AddressSender} "
-                    + $"(ISO §2023:14.9.39.3 {format.ReceiverRule} / {format.AddressIdentifierClause})");
+                    + $"({format.ReceiverRules(ctx.Edition.Edition)} / {format.AddressIdentifierClause(ctx.Edition.Edition)})");
             }
             source = sp;
             // SR20's last sentence and SR22, over every receiver: the associated prototypes shall have the same signature.
@@ -314,23 +316,64 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         return format.Bind(targets, source, toNull);
     }
 
+    /// <summary>How each edition numbers one of the two formats: its format number, its syntax rule, and the clause of the address-identifier
+    /// that sends it (the 2014 edition introduced function-pointers, so COBOL-2002 has no format of its own for that carrier and
+    /// prints the introducing edition's, P2.3a (a)). SET's general format is §2023:14.9.39.2, §2002:14.8.35.1, §2014:14.9.35.1; its syntax
+    /// rules are §2023:14.9.39.3, §2002:14.8.35.2, §2014:14.9.35.2.</summary>
+    private sealed record EditionRules(
+        string Format2023, string Rule2023, string AddressClause2023,
+        string Format2002, string Rule2002, string AddressClause2002,
+        string Format2014, string Rule2014, string AddressClause2014);
+
     /// <summary>What SET Format 9 and Format 8 (<see cref="BindSetPrototypedPointer"/>) spell differently: the carrier's
     /// category, its word and its usage, the format and its rule, the sender identifier's name, the address-identifier sender
     /// (§2023:8.4.3.13 program-address-identifier, §2023:8.4.3.12 function-address-identifier) and the bound statement.</summary>
     private sealed record PrototypedPointerFormat(
-        PicCategory Carrier, string Kind, Usage Usage, string Format, string Rule, string ReceiverRule,
-        string SenderIdentifier, string AddressSender, string AddressIdentifierClause,
+        PicCategory Carrier, string Kind, Usage Usage, EditionRules Numbering, string SenderIdentifier, string AddressSender,
         Func<IReadOnlyList<Place>, Place?, bool, BoundStatement> Bind)
     {
         public static readonly PrototypedPointerFormat ProgramPointer = new(PicCategory.ProgramPointer,
-            "program-pointer", Usage.ProgramPointer, "Format 9", "SR21", "SR21, Format 9", "identifier-8",
-            "an ENTRY program-address-identifier", "§2023:8.4.3.13",
+            "program-pointer", Usage.ProgramPointer,
+            new("Format 9", "SR21", "§2023:8.4.3.13", "Format 8", "SR20", "§2002:8.4.2.12", "Format 9", "SR21", "§2014:8.4.2.13"),
+            "identifier-8", "an ENTRY program-address-identifier",
             static (targets, source, toNull) => new BoundSetProgramPointer(targets, source, toNull));
 
         public static readonly PrototypedPointerFormat FunctionPointer = new(PicCategory.FunctionPointer,
-            "function-pointer", Usage.FunctionPointer, "Format 8", "SR20", "SR20", "identifier-13",
-            "an ADDRESS OF FUNCTION function-address-identifier", "§2023:8.4.3.12",
+            "function-pointer", Usage.FunctionPointer,
+            new("Format 8", "SR20", "§2023:8.4.3.12", "Format 8", "SR20", "§2014:8.4.2.12", "Format 8", "SR20", "§2014:8.4.2.12"),
+            "identifier-13", "an ADDRESS OF FUNCTION function-address-identifier",
             static (targets, source, toNull) => new BoundSetFunctionPointer(targets, source, toNull));
+
+        /// <summary>SET's general format of this carrier, as the edition in force prints it (<c>ISO §2023:14.9.39.2 Format 9</c>).</summary>
+        public string General(EditionInfo e) => e.Choose(
+            $"ISO §2023:14.9.39.2 {Numbering.Format2023}", $"ISO §2023:14.9.39.2 {Numbering.Format2023}",
+            y2002: $"ISO §2002:14.8.35.1 {Numbering.Format2002}", y2014: $"ISO §2014:14.9.35.1 {Numbering.Format2014}");
+
+        /// <summary>The syntax rule of this carrier's SET format (<c>§2023:14.9.39.3 SR21</c>).</summary>
+        public string Rule(EditionInfo e) => e.Choose(
+            $"§2023:14.9.39.3 {Numbering.Rule2023}", $"§2023:14.9.39.3 {Numbering.Rule2023}",
+            y2002: $"§2002:14.8.35.2 {Numbering.Rule2002}", y2014: $"§2014:14.9.35.2 {Numbering.Rule2014}");
+
+        /// <summary>The general format and the syntax rule, as one citation list (<c>ISO §2023:14.9.39 Format 9, §2023:14.9.39.3 SR21</c>).</summary>
+        public string Rules(EditionInfo e) => e.Choose(
+            $"ISO §2023:14.9.39 {Numbering.Format2023}, §2023:14.9.39.3 {Numbering.Rule2023}",
+            $"ISO §2023:14.9.39 {Numbering.Format2023}, §2023:14.9.39.3 {Numbering.Rule2023}",
+            y2002: $"ISO §2002:14.8.35.1 {Numbering.Format2002}, §2002:14.8.35.2 {Numbering.Rule2002}",
+            y2014: $"ISO §2014:14.9.35.1 {Numbering.Format2014}, §2014:14.9.35.2 {Numbering.Rule2014}");
+
+        /// <summary>The receiving operand's rule with the format beside it where the format's own rule is the one cited
+        /// (<c>ISO §2023:14.9.39.3 SR21, Format 9</c>; the function-pointer carrier cites its rule alone).</summary>
+        public string ReceiverRules(EditionInfo e) => Carrier == PicCategory.ProgramPointer
+            ? e.Choose(
+                $"ISO §2023:14.9.39.3 {Numbering.Rule2023}, {Numbering.Format2023}", $"ISO §2023:14.9.39.3 {Numbering.Rule2023}, {Numbering.Format2023}",
+                y2002: $"ISO §2002:14.8.35.2 {Numbering.Rule2002}, {Numbering.Format2002}", y2014: $"ISO §2014:14.9.35.2 {Numbering.Rule2014}, {Numbering.Format2014}")
+            : e.Choose(
+                $"ISO §2023:14.9.39.3 {Numbering.Rule2023}", $"ISO §2023:14.9.39.3 {Numbering.Rule2023}",
+                y2002: $"ISO §2002:14.8.35.2 {Numbering.Rule2002}", y2014: $"ISO §2014:14.9.35.2 {Numbering.Rule2014}");
+
+        /// <summary>The clause of the address-identifier that may send this carrier (<c>§2023:8.4.3.13</c>).</summary>
+        public string AddressIdentifierClause(EditionInfo e) => e.Choose(
+            Numbering.AddressClause2023, Numbering.AddressClause2023, y2002: Numbering.AddressClause2002, y2014: Numbering.AddressClause2014);
 
         /// <summary>The carrier named in prose as a plural noun ("program pointers").</summary>
         public string Plural => Kind.Replace('-', ' ') + "s";

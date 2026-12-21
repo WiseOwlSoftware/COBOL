@@ -49,7 +49,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
                 $"{(addressSender ? $"ADDRESS OF '{senderText}'" : $"'{senderText}'")} is a RESTRICTED "
                 + $"data-pointer of type '{sourceRestriction}' "
                 + (addressSender
-                   ? "(ISO §2023:8.4.3.11.4 GR2 — the operand is a strongly-typed group item or a restricted pointer), "
+                   ? $"({ctx.Edition.Edition.CiteRuleByChain("§2023:8.4.3.11.4 GR2", y2002: "§2002:8.4.2.11.3 GR2", y2014: "§2014:8.4.2.11.3 GR2")} — the operand is a strongly-typed group item or a restricted pointer), "
                    : "(ISO §2023:13.18.60.4 GR23 — its USAGE POINTER clause specifies a type-name-1), ")
                 + "so the receiver shall be a data-pointer restricted to the same type "
                 + "(ISO §2023:14.9.39.3 SR19, third sentence)");
@@ -62,8 +62,9 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// report every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23) — these are
     /// operand rules of the same statements, so they belong to the same band rather than to new codes.</summary>
     internal void RejectRestriction(string lead, string what) =>
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape, $"{lead}: {what}. Annex D.9.2.2: a restricted data-pointer "
-            + "\"shall contain only the predefined address NULL or the address of a data item of the specified "
+        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape, $"{lead}: {what}. "
+            + ctx.Edition.Edition.Cite("Annex D.9.2.2", "Annex D.9.2.2", y2002: "§2002:13.16.58.3 GR15", y2014: "§2014:13.18.60.3 GR22")
+            + ": a restricted data-pointer \"shall contain only the predefined address NULL or the address of a data item of the specified "
             + "type\"");
 
     /// <summary>⛔ THE ONE §2023:14.9.39.3 VERDICT FOR A PROGRAM- OR FUNCTION-POINTER IDENTIFIER STORED INTO A POINTER
@@ -133,7 +134,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     {
         string recvName = receiver.Item.DisplayName;
         string sendName = sender.Item.DisplayName;
-        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' (ISO §2023:14.9.20.4 GR4)";
+        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
             return ScreenPointerReceiverRestriction(receiver, recvName,
                 StrongTypeModel.PointerRestriction(sender.Item), sendName, addressSender: false, implicitSet);
