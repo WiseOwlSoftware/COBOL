@@ -273,6 +273,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         subscripts.Count == 0 ? ResolveItem(item)
             : ResolveItemAt(item, [.. subscripts.Select(n => (Position)new PositionConstant(n))]);
 
+    /// <summary>The <see cref="Place"/> of the occurrence a clause operand's subscripts name (<see cref="ClauseOccurrence"/>): the
+    /// item's own place for none, else <see cref="ResolveItemAt"/> at its positions — a subscript that is not a literal is then read,
+    /// and range-tested, wherever the place is read or stored into.</summary>
+    internal Place? ResolveOccurrence(DataItem item, ClauseOccurrence occurrence) =>
+        occurrence.Positions.Count == 0 ? ResolveItem(item) : ResolveItemAt(item, occurrence.Positions);
+
     /// <summary>⛔ THE ONE PLACE OF AN OCCURS DEPENDING ON TABLE'S data-name-1: the admitted object
     /// (<see cref="OccursSpec.Depending"/>) at the occurrence its COBOL-2002 subscripts select
     /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2), its own place when none is written.
@@ -341,11 +347,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                     if (ResolveItem(record) is { } place) yield return place;
                 break;
             case FileConnectorStore.Status:
-                if (file.FileStatusItem is { } status && ResolveOccurrence(status, file.FileStatusSubscripts) is { } sp) yield return sp;
+                if (file.FileStatusItem is { } status && ResolveOccurrence(status, file.FileStatusOccurrence) is { } sp) yield return sp;
                 break;
             case FileConnectorStore.RelativeKey:
                 if (file.Organization == FileOrganization.Relative && file.RelativeKeyItem is { } key
-                    && ResolveOccurrence(key, file.RelativeKeySubscripts) is { } kp)
+                    && ResolveOccurrence(key, file.RelativeKeyOccurrence) is { } kp)
                     yield return kp;
                 break;
             case FileConnectorStore.Depending:

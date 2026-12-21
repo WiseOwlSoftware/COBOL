@@ -794,7 +794,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7351](cobol7351/) | error | `WRITE FILE file-name-1` and `REWRITE FILE file-name-1` name no record, so what is released is the operand of the FROM… |
 | [COBOL7352](cobol7352/) | error | With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 "shall be an alphanumeric… |
 | [COBOL7353](cobol7353/) | error | A bit data item that is the FROM operand of a WRITE or REWRITE statement with the FILE phrase shall be aligned on a… |
-| [COBOL7354](cobol7354/) | error | A subscript written on a clause's data-name-n operand is not an integer literal. |
+| [COBOL7354](cobol7354/) | error | A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. |
 | [COBOL7355](cobol7355/) | error | An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table. |
 | [COBOL7363](cobol7363/) | error | A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or… |
 | [COBOL7369](cobol7369/) | error | At COBOL-2002 a table SORT whose data-name-2 is subject to more than one level of OCCURS clauses writes subscripts for… |

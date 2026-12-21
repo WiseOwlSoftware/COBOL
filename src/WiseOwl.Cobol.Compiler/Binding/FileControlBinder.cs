@@ -58,6 +58,14 @@ public sealed partial class FileControlBinder
     /// <see cref="FileControlBinder.ReadSuppressWhen"/> once the data division's constant-names are declared).</summary>
     private Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> SuppressWhenOperands { get; } = [];
 
+    /// <summary>The FILE STATUS and RELATIVE KEY operands as written (captured in <see cref="BindFileControl"/>): their subscripts,
+    /// which any subscript form may write (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by
+    /// <see cref="DataBinder.ResolveClauseOccurrence"/> once the operand resolves.</summary>
+    private Dictionary<FileModel, Core.DataReferenceContext> FileStatusWritten { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <inheritdoc cref="FileStatusWritten"/>
+    private Dictionary<FileModel, Core.DataReferenceContext> RelativeKeyWritten { get; } = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Bind the FILE-CONTROL paragraph's SELECT clauses into <see cref="FileModel"/>s (assign target,
     /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="BindFileSection"/>.
     /// A unit carries at most ONE environment division: an OO definition's synthetic unit (<c>OoDriver.OoReparent</c>)
@@ -132,7 +140,8 @@ public sealed partial class FileControlBinder
                 // would resolve the first same-named declaration in order.
                 else if (clauses.fileStatusClause()?.dataReference() is { } fs)
                 {
-                    (file.FileStatusOperand, file.FileStatusSubscripts) = _host.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)"));
+                    FileStatusWritten[file] = fs;
+                    file.FileStatusOperand = _host.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")).Name;
                     using var __ = Edition.At(fs);
                     file.FileStatusAt = Edition.Cursor;   // where its post-build resolution reports
                 }
@@ -181,7 +190,8 @@ public sealed partial class FileControlBinder
                 }
                 else if (clauses.relativeKeyClause()?.dataReference() is { } rlk)
                 {
-                    (file.RelativeKeyOperand, file.RelativeKeySubscripts) = _host.ClauseDataNameSubscripted(rlk, "RELATIVE KEY", SubscriptedClauseOperand.RelativeKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.12.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.13.3 SR1)"));   // ISO §2023:12.4.5.13.3 SR3 — outside the record
+                    RelativeKeyWritten[file] = rlk;
+                    file.RelativeKeyOperand = _host.ClauseDataNameSubscripted(rlk, "RELATIVE KEY", SubscriptedClauseOperand.RelativeKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.12.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.13.3 SR1)")).Name;   // ISO §2023:12.4.5.13.3 SR3 — outside the record
                     using var __ = Edition.At(rlk);
                     file.RelativeKeyAt = Edition.Cursor;   // §2023:12.4.5.13.3 reports here, from ResolveFiles
                 }

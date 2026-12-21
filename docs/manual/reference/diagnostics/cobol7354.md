@@ -1,6 +1,6 @@
 ---
 title: "COBOL7354"
-description: "A subscript written on a clause's data-name-n operand is not an integer literal."
+description: "A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one."
 sidebar:
   order: 785
 ---
@@ -15,88 +15,105 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `clause-operand-subscript-not-literal`
-- **Rule:** ISO [§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3); ISO [§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3); ISO [§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)
+- **Rule:** ISO [§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3); ISO [§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3); ISO [§2002:12.3.4.5.3 GR3](../../../standard/2002/clause-12/#12-3-4-5-3-gr3)
 - **At `--std 85`:** COBOL-85 admits no subscript on a clause's data-name-n at all ([§1985:III.2](../../../standard/1985/section-iii/#iii-2), Data-Name: "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.
 
-A subscript written on a clause's data-name-n operand is not an integer literal. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"), and the clause then identifies one data item whose location is fixed when the program is compiled — a record key's location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), a control's prior control has the same data description as its data item ([§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)). Write each subscript as an integer literal. This is an implementor choice.
+A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits a subscripted data-name-n ([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3) "including qualification and subscription if needed"). A record key names one place in the record: its location shall be the same as when the file was created ([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), so each of its subscripts is an integer literal. FILE STATUS and RELATIVE KEY take any subscript, evaluated at each input-output statement; the other clauses' run-time subscripts are not yet built by WiseOwl COBOL. Write each subscript as an integer literal.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-The data-name operand of a clause, such as FILE STATUS, RECORD KEY, RELATIVE KEY or CONTROL, is subscripted with
-something other than an integer literal: a data-name, an index-name or an arithmetic expression. At COBOL-2002 an operand
-written as a user-defined word may be subscripted
-([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3): "including qualification and subscription if needed"), so these
-clauses can name one element of a table. Such a clause names one data item whose location is fixed when the program is
-compiled. A record key's place in the record must be the one used when the file was created
-([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), and the prior value of a control has the same
-data description as its data item ([§2002:13.16.15.3 GR3](../../../standard/2002/clause-13-16-15/#13-16-15-3-gr3)). The
-standard does not say whether the subscript may change at run time. WiseOwl COBOL requires each subscript to be an integer
-literal, and records the choice in its conformance notes (D-CLAUSE-SUBSCRIPT).
+The data-name operand of a clause that names one place fixed when the program is compiled is subscripted with something
+other than an integer literal: a data-name, an index-name or an arithmetic expression. At COBOL-2002 an operand written as
+a user-defined word may be subscripted
+([§2002:5.1.3](../../../standard/2002/clause-5/#5-1-3): "including qualification and subscription if needed"), so a
+clause can name one element of a table. A record key names one place in the record: its "relative location within a
+record shall be the same as that used when the file was created"
+([§2002:12.3.4.12.3 GR3](../../../standard/2002/clause-12/#12-3-4-12-3-gr3)), and the key clauses compare the keys' byte
+positions when the program is compiled
+([§2002:12.3.4.5.2 SR4](../../../standard/2002/clause-12/#12-3-4-5-2-sr4)). So the RECORD KEY, ALTERNATE RECORD KEY and
+key-level COLLATING SEQUENCE operands, and a READ or START KEY phrase that names a record key, take integer-literal
+subscripts.
 
-To fix it, write each subscript as an integer literal: `FILE STATUS IS STATUS-ENTRY (2)`. If the program must pick the
-element at run time, name a separate data item in the clause and move its value into the table after each statement that
-sets it. A literal that selects no occurrence is [COBOL7355](../cobol7355/). COBOL-2014 and COBOL-2023 refuse a subscript
-on most of these clauses altogether, and COBOL-85 on all of them.
+FILE STATUS and RELATIVE KEY are different: each input-output statement stores into, or reads, the element the subscript
+names when the statement runs, so they take any subscript and never draw this error. WiseOwl COBOL does not yet evaluate a
+run-time subscript on the CONTROL, LINAGE, OCCURS DEPENDING ON, RECORD DEPENDING ON, ASSIGN USING, PADDING CHARACTER and
+SAME AS operands, and reports this error for them too (D-CLAUSE-SUBSCRIPT in the conformance notes).
+
+To fix it, write each subscript as an integer literal: `RECORD KEY IS KEY-ENTRY (2)`. A literal that selects no occurrence
+is [COBOL7355](../cobol7355/). COBOL-2014 and COBOL-2023 refuse a subscript on most of these clauses altogether, and
+COBOL-85 on all of them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program subscripts the FILE STATUS item with a data-name, and is compiled at `--std 2002`:
+This program subscripts the RECORD KEY with a data-name, and is compiled at `--std 2002`:
 
 ```cobol edition=2002 format=fixed expect=COBOL7354
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STATSUB.
+       PROGRAM-ID. KEYSUB.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT LOG-FILE ASSIGN TO "STATSUB.DAT"
-               FILE STATUS IS STATUS-ENTRY (FILE-INDEX).
+           SELECT KEY-FILE ASSIGN TO "KEYSUB.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS KEY-ENTRY (KEY-INDEX).
        DATA DIVISION.
        FILE SECTION.
-       FD  LOG-FILE.
-       01  LOG-RECORD      PIC X(10).
+       FD  KEY-FILE.
+       01  KEY-RECORD.
+           05  KEY-PART OCCURS 2 TIMES.
+               10  KEY-ENTRY PIC X(3).
+               10  KEY-DATA  PIC X(2).
        WORKING-STORAGE SECTION.
-       01  STATUS-TABLE.
-           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
-       01  FILE-INDEX      PIC 9 VALUE 2.
+       01  KEY-INDEX       PIC 9 VALUE 2.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           OPEN OUTPUT LOG-FILE
-           CLOSE LOG-FILE
+           OPEN OUTPUT KEY-FILE
+           CLOSE KEY-FILE
            STOP RUN.
 ```
 
-The corrected program subscripts it with the literal 2. The OPEN and CLOSE statements set the status in the second
-element and leave the first as the program set it:
+The corrected program subscripts it with the literal 2, so the key is the second three characters' group of every
+record. The program writes two records and reads one back by its key:
 
 ```cobol edition=2002 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STATSUB.
+       PROGRAM-ID. KEYSUB.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT LOG-FILE ASSIGN TO "STATSUB.DAT"
-               FILE STATUS IS STATUS-ENTRY (2).
+           SELECT KEY-FILE ASSIGN TO "KEYSUB.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS KEY-ENTRY (2).
        DATA DIVISION.
        FILE SECTION.
-       FD  LOG-FILE.
-       01  LOG-RECORD      PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  STATUS-TABLE.
-           05  STATUS-ENTRY PIC XX OCCURS 2 TIMES.
+       FD  KEY-FILE.
+       01  KEY-RECORD.
+           05  KEY-PART OCCURS 2 TIMES.
+               10  KEY-ENTRY PIC X(3).
+               10  KEY-DATA  PIC X(2).
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           MOVE "--" TO STATUS-ENTRY (1)
-           OPEN OUTPUT LOG-FILE
-           CLOSE LOG-FILE
-           DISPLAY STATUS-ENTRY (1) " " STATUS-ENTRY (2)
+           OPEN OUTPUT KEY-FILE
+           MOVE "AAA11BBB22" TO KEY-RECORD
+           WRITE KEY-RECORD
+           MOVE "CCC33DDD44" TO KEY-RECORD
+           WRITE KEY-RECORD
+           CLOSE KEY-FILE
+           OPEN INPUT KEY-FILE
+           MOVE "BBB" TO KEY-ENTRY (2)
+           READ KEY-FILE
+           DISPLAY KEY-RECORD
+           CLOSE KEY-FILE
            STOP RUN.
 ```
 
 ```text title="Output"
--- 00
+AAA11BBB22
 ```
 <!-- /hand:example -->
