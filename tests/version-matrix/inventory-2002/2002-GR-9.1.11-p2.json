@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.11-p2",
+ "rule-digest": "0acfb894f83f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadSequential",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-p2",
+ "notes": "§2002:9.1.11 p2: the indicator holds the relative record number of the current record for a relative file (§2002:14.8.29.3 GR26: a random READ sets it to the RELATIVE KEY value). The redraft case (the audit's RF reserved-word objection no longer applies) passes at 2002: random READ of key 2 then READ NEXT delivers CCCC with key 3. The conditions list is carried by the GR1 and GR3 rows and the sequential record number by the p1 case. Code: ReadRandom sets _fpi to the key, ReadSequential reads from it."
+}

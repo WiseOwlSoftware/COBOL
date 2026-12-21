@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.18",
+ "rule-digest": "dc01354af439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_18; conformance:cases/14.6.8@2002-RETRY-phrase/2002-GR-14_6_8_2-3",
+ "notes": "§2002:8.10 Table 1 row 18 lists FOREVER: context 'RETRY phrase'. §2002:8.10 p1: 'If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word' (checked with cite.py); §2002:8.3.1.1 SR3 agrees. Cited case declares FOREVER as a WORKING-STORAGE data-name and DISPLAYs it; run at --std 2002 with its .out: MATCH. A compiler that reserved FOREVER outside its context would refuse the program, so the case reaches the rule's user-defined half. Code: the word is a cobolWord alternative (or a plain IDENTIFIER, never a lexer token), so it is accepted as a name. Keyword half: 2002-GR-14_6_8_2-3 (accept 2002, run MATCH) writes READ/WRITE ... RETRY FOREVER, which would not parse if FOREVER were not recognized in the phrase."
+}

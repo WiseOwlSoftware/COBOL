@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.36",
+ "rule-digest": "4a529664f2e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_36",
+ "notes": "§2002:8.10 Table 1 row: NORMAL is reserved only in the STOP statement; elsewhere it is a user-defined word (8.10 lead-in). Case declares 01 NORMAL and DISPLAYs it: passes at 2002 with its .out; a compiler reserving NORMAL everywhere would refuse it. cobolWord admits the token as a user word and the table row has introduced=2002. Case also runs STOP RUN WITH NORMAL STATUS, so both halves are witnessed by the case."
+}

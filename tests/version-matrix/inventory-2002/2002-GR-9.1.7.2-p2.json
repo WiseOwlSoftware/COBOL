@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.2-p2",
+ "rule-digest": "d8fb53fe650f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadNext",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_2-p2",
+ "notes": "§2002:9.1.7.2 p2 (checked). Passes at 2002. Only records 10 and 3 are written; READ 10 gives TENTH, READ 5 is INVALID KEY, and sequential READ NEXT from key 1 visits 3 then 10: the tenth record is in area 10 whatever areas 1-9 hold."
+}

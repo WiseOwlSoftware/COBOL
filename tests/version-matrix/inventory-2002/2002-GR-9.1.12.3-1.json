@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.3-1",
+ "rule-digest": "490fead5c8fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.ReadSequential; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ReadRecord",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_3-1; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2002:9.1.12.3 GR1: 10 when a) NEXT reaches the end, b) PREVIOUS reaches the beginning, c) the first read of an absent optional file. 2002-GR-9_1_12_3-1 shows a (SECOND 10); g2_read_selection_fpi (accept 2002) shows c (OPT 10 Y) and b (PRVEND 10); both ran at --std 2002, MATCH. My own draft (b and c, 2002-GR-9.1.12.3-1.cob) also matches."
+}

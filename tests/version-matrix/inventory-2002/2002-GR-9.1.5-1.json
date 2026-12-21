@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.5-1",
+ "rule-digest": "357a35a9cedc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ExternalFileConnectorRules.Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ExternalFileConnectorRules.ShareAdvancing",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_5-1; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared",
+ "notes": "§2002:9.1.5 GR1 (checked). Both pass at --std 2002 with .out. 2002-GR-9_1_5-1: main program and CALLed subprogram each describe EXTERNAL FD EXT-FILE; the sub's WRITE lands in the file main opened (MAINREC1, SUBREC02); two connectors would give no SUBREC02. oo_external_file_shared (accept 2002): a program OPENs, an OBJECT method of a class writes through its own description of the same EXTERNAL file without opening it (R2=OBJWROTE12), the runtime-element widening 2002 makes over 1985. Code: Check binds all descriptions of one external name to one connector."
+}

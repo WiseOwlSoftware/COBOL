@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.5",
+ "rule-digest": "2e96ba15136a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_5",
+ "notes": "§2002:8.10 (\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word\"). Case runs at --std 2002 and matches (BLUE, GRAY): BACKGROUND-COLOR is a data-name. Screen words: the keyword half is the OPTIONAL screen module, which the compiler declines by name (COBOL1560); the observable half is that the word is a user-defined word elsewhere."
+}
