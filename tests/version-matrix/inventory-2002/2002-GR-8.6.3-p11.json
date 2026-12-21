@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p11",
+ "rule-digest": "b2cdcc95e9bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ActivatedFormalEmitter.AutomaticData",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p11-2",
+ "notes": "§2002:8.6.3 p11: both halves. LX (index of the LOCAL-STORAGE table) holds each activation's own value, and WX (the WORKING-STORAGE table's index) is one shared value, set last by the innermost activation to 1. AutomaticData emits the automatic half, which agrees. Shares the draft with 8.6.3 p4."
+}

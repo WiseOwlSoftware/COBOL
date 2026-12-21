@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.3-p3",
+ "rule-digest": "68d07d0f5a06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p3-2",
+ "notes": "§2002:8.5.1.5.3 p3: level 1 bit items and level 1 bit groups begin at the first bit of a byte. Overlaying them on the byte X\"41\" with SET ADDRESS OF shows the item at bit 1 (leading nibble 0100) and the bit group's two nibbles 0100 and 0001, not shifted. KeepsPosition ends a level-1 item's bit position at the byte start, which agrees. This replaces the REDEFINES case, whose redefiner coincides with the item wherever it begins."
+}

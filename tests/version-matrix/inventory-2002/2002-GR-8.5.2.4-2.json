@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.4-2",
+ "rule-digest": "c21fa0eb0d33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#DataBinder.Sr9ImpliedFor",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-2-2",
+ "notes": "§2002:8.5.2.4 GR2: B-ITEM VALUE B\"1011\" has the implied picture 1(4), category boolean. MOVE B\"11\" TO B-ITEM leaves B\"1100\" (zero fill on the right), distinguishing it from a 4-character alphanumeric item, which the FUNCTION LENGTH draft could not. Sr9ImpliedFor gives 1(n) for a boolean literal VALUE, which agrees."
+}

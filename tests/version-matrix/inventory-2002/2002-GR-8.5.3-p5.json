@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-p5",
+ "rule-digest": "bd087ad2e95b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameType",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p5-2",
+ "notes": "§2002:8.5.3 p5, second alternative: equivalent subordinate groups at the same relative position. MOVE G1 OF A TO G2 OF B (position differs) is refused, COBOL1533; MOVE G1 OF A TO G1 OF B runs and prints XY. SameType compares the geometry, which agrees."
+}
