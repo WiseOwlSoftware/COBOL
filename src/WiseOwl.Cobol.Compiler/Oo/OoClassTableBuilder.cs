@@ -246,7 +246,7 @@ internal static class OoClassTableBuilder
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                 $"interface '{isym.DisplayName}': the INHERITS graph is cyclic; interface-name-2 shall not "
-                + "inherit directly or indirectly from interface-name-1 (ISO §2023:11.6.3 SR3)");
+                + $"inherit directly or indirectly from interface-name-1 ({edition.Edition.CiteRule("§2023:11.6.3 SR3", "§2023:11.6.3 SR3", y2002: "§2002:11.5.2 SR3", y2014: "§2014:11.6.2 SR3")})");
         }
 
         // §2023:11.7.3 SR4b: "if this method definition is contained in an interface definition, no inherited method
@@ -378,7 +378,7 @@ internal static class OoClassTableBuilder
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
                         $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
-                        + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
+                        + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }
 
@@ -408,7 +408,7 @@ internal static class OoClassTableBuilder
             using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(1));   // the INHERITS clause (a linked class has one)
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
                 ? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
-                  + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)"
+                  + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
                 : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
                   + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
                   + "directly or indirectly (ISO §2023:11.3.3 SR4)");
@@ -553,7 +553,7 @@ internal static class OoClassTableBuilder
                 {
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
                         $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
-                        + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)");
+                        + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})");
                     continue;
                 }
                 var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
@@ -566,7 +566,7 @@ internal static class OoClassTableBuilder
                 if (resolvedBase is { IsFinal: true })
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
                         $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
-                        + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
+                        + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }
 
@@ -634,7 +634,7 @@ internal static class OoClassTableBuilder
             using var _ = edition.At(inherits[k]);
             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                 $"class '{name}': INHERITS FROM names '{inherits[k].GetText()}' more than once; a given class name shall not appear more "
-                + "than once in an INHERITS clause (ISO §2023:11.3.3 SR7)");
+                + $"than once in an INHERITS clause ({edition.Edition.CiteRule("§2023:11.3.3 SR7", "§2023:11.3.3 SR7", y2002: "§2002:11.2.2 SR8", y2014: "§2014:11.3.2 SR7")})");
         }
     }
     /// <summary>⛔ THE CLASS A CLASS OF SEVERAL SUPERCLASSES DERIVES ITS EMITTED HALVES FROM (docs/OO_DESIGN.md,

@@ -163,7 +163,7 @@ internal sealed class BinderDriver
             edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                 $"REPOSITORY PROPERTY {word}{(externalized is null ? "" : $" AS \"{externalized}\"")} names no property: no class or interface "
                 + $"declared in the same REPOSITORY paragraph has an accessor of the property \"{externalized ?? word}\", in the compilation group "
-                + "or in the external repository — ISO §2023:12.3.8.3 SR16");
+                + $"or in the external repository — {edition.Edition.CiteRule("§2023:12.3.8.3 SR16", "§2023:12.3.8.3 SR16", y2002: "§2002:12.2.7.2 SR16", y2014: "§2014:12.3.7.2 SR16")}");
         });
         // The group's REPOSITORY resolution tables (§2023:12.3.8.4 GR10 / GR11), built once every DATA division is
         // bound and BEFORE the first body: a CLASS definition's REPOSITORY reaches its methods (§2023:12.3.4 GR1 — "apply
