@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.97",
+ "rule-digest": "dc3c990f4bd4",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-1; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
+ "test-ref": "conformance:wiseowl/cases/14.5.12.1@2002-Exception-conditions/pb7652-2002-T14_97-ec-screen-starting-column",
+ "notes": "Table 14 row 97 names EC-SCREEN-STARTING-COLUMN, a condition only the screen facility raises. WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 5, A.4.2), and the exception-name is refused at compile time by name: COBOL1707 for USE AFTER EXCEPTION CONDITION EC-SCREEN-STARTING-COLUMN at 2002, its text citing §2002:B.3 item 1 and §2002:3.1.5 (kb/Work PB7652 corrected the earlier text, which called the facility required)."
+}

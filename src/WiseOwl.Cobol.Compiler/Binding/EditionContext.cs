@@ -641,7 +641,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public void Declined(DiagnosticDescriptor descriptor, string? seen = null)
     {
         // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950), at 2002 and
-        // 2014 that edition's posture where it differs from 2023's (a facility 2002 requires and 2023 makes optional).
+        // 2014 that edition's posture where it differs from 2023's (a facility 2002 lists as processor-dependent and 2023 makes optional).
         string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title,
             y2002: descriptor.Title2002 ?? descriptor.Title, y2014: descriptor.Title2014 ?? descriptor.Title);
         // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
