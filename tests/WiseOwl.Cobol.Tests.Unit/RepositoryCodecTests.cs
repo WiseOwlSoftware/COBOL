@@ -358,8 +358,8 @@ public sealed class RepositoryCodecTests
         var decoded = DecodeInOwnScope(comp, record);
         var bound = unit.Data.Linkage.Formals[0].Item;
         var twin = decoded.Formals[0].Item;
-        Assert.Null(OoConformance.SignatureDifference(bound, twin, "original", "decoded"));
-        Assert.Null(OoConformance.SignatureDifference(twin, bound, "decoded", "original"));
+        Assert.Null(OoConformance.SignatureDifference(bound, twin, "original", "decoded", EditionInfo.Latest));
+        Assert.Null(OoConformance.SignatureDifference(twin, bound, "decoded", "original", EditionInfo.Latest));
         Assert.Equal(bound.ByteWidth, twin.ByteWidth);
         Assert.Null(twin.Children[1].OccursSpec!.Depending);
         Assert.True(PrototypeSignatures.Same(new CalleeSignature(unit.Data.Linkage.Formals, unit.Data.Linkage.Returning), decoded.Signature));
