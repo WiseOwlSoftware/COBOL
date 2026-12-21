@@ -308,7 +308,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             foreach (var t in raising)
                 if (t.Kind is RaisingTargetKind.Interface && mine is not null
                     && table?.Names.InterfaceOf(t) is { } listed
-                    && OoConformance.InterfaceConformsTo(table!, mine, listed))
+                    && OoConformance.InterfaceConformsTo(table!, edition, mine, listed))
                     return null;
             return ("b", $"its interface '{od.Written}' shall conform to an interface specified in the RAISING phrase "
                 + "of the procedure division header of the containing source element — interface conformance per "

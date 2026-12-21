@@ -187,12 +187,16 @@ public sealed class MethodOmittedArgumentTests
             END METHOD M1.
             END OBJECT.
             END CLASS CMOA4.
-            """), "rule 8");
+            """), "§2002:9.3.7.1.2 GR8");
 
-    /// <summary>§2023:11.7.3 SR9 holds an overriding method's parameter declarations to §2023:9.3.8.2.3 — rule 8 included
-    /// (0829).</summary>
-    [Fact]
-    public void Override_OptionalPresenceDiffers_0829()
+    /// <summary>§2023:11.7.3 SR9 holds an overriding method's parameter declarations to §2023:9.3.8.2.3 — GR8 included
+    /// (0829), cited as each edition numbers it: "The presence or absence of the OPTIONAL phrase is the same for corresponding
+    /// parameters" is §2002:9.3.7.1.2 GR8, §2014:9.3.8.1.2 item 8 and §2023:9.3.8.2.3 GR8.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:9.3.7.1.2 GR8")]
+    [InlineData(2014, "§2014:9.3.8.1.2 item 8")]
+    [InlineData(2023, "§2023:9.3.8.2.3 GR8")]
+    public void Override_OptionalPresenceDiffers_0829(int edition, string citation)
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
             IDENTIFICATION DIVISION.
             CLASS-ID. BMOA5.
@@ -226,7 +230,7 @@ public sealed class MethodOmittedArgumentTests
             END METHOD OV.
             END OBJECT.
             END CLASS CMOA5.
-            """), "§2023:9.3.8.2.3 rule 8");
+            """, edition), citation);
 
     /// <summary>§2023:9.3.6 match rule 3 b) through a universal receiver: a spelled OMITTED needs an OPTIONAL formal, so a
     /// method whose formal is not OPTIONAL does not MATCH the invocation and is never bound; with no matching method

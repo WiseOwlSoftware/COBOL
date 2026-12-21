@@ -39,7 +39,7 @@ public static class OoConformance
                 if (m.OverrideOf is not { } baseM || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                 using var atMethod = edition.At(sources.Of(m));
                 string where = $"class '{cls.DisplayName}', method '{m.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}'";
-                foreach (var err in MethodConformanceMismatches(table, m, baseM,
+                foreach (var err in MethodConformanceMismatches(table, edition.Edition, m, baseM,
                              $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                     edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; {edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9")}");
             }
@@ -86,7 +86,7 @@ public static class OoConformance
                     if (own is null)
                     {
                         if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
-                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
+                                || !MethodConformanceMismatches(table, edition.Edition, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
@@ -95,7 +95,7 @@ public static class OoConformance
                         continue;
                     }
                     foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
-                        foreach (var err in MethodConformanceMismatches(table, own, baseM,
+                        foreach (var err in MethodConformanceMismatches(table, edition.Edition, own, baseM,
                                      $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                             edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
                                 $"class '{cls.DisplayName}', method '{own.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}': {err}; {edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9")}");
@@ -197,7 +197,7 @@ public static class OoConformance
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, impl, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name))
+                        foreach (var err in MethodConformanceMismatches(table, edition.Edition, impl, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name))
                         {
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
@@ -252,17 +252,24 @@ public static class OoConformance
     /// </summary>
     /// <param name="interface1">The name of the class or interface whose interface is interface-1 (the conforming side).</param>
     /// <param name="interface2">The name of the class or interface whose interface is interface-2.</param>
-    internal static IEnumerable<string> MethodConformanceMismatches(OoClassTable table, OoMethodSymbol m1,
+    /// <summary>A rule of the conformance between interfaces as the edition in force numbers it: §2023:9.3.8.2.3 GRn, §2002:9.3.7.1.2
+    /// GRn, §2014:9.3.8.1.2 item n (the 2014 transcription prints the list without a rule catalog), <paramref name="rule"/> being
+    /// the number and any sub-item letter (<c>9a</c>). Every edition from COBOL-2002 numbers the same nine conditions alike;
+    /// COBOL-85 has no object orientation, so its arm is the 2023 rule.</summary>
+    private static string ConformanceRule(EditionInfo edition, string rule) => edition.CiteRule(
+        $"§2023:9.3.8.2.3 GR{rule}", $"§2023:9.3.8.2.3 GR{rule}", y2002: $"§2002:9.3.7.1.2 GR{rule}", y2014: $"§2014:9.3.8.1.2 item {rule}");
+
+    internal static IEnumerable<string> MethodConformanceMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1,
         OoMethodSymbol m2, string counterpart, string interface1, string interface2)
     {
         if (ReturningCircularity(table, m1, interface1, m2, interface2) is { } cerr)
             yield return $"RETURNING: {cerr} vs {counterpart}";
-        foreach (var rerr in RaisingMismatches(table, m1, m2, counterpart))
+        foreach (var rerr in RaisingMismatches(table, edition, m1, m2, counterpart))
             yield return rerr;
         if (m1.Binding!.Formals.Count != m2.Binding!.Formals.Count)
         {
             yield return $"{m1.Binding!.Formals.Count} formal(s) vs {counterpart}'s "
-                + $"{m2.Binding!.Formals.Count} (ISO §2023:9.3.8.2.3 rule 1)";
+                + $"{m2.Binding!.Formals.Count} ({ConformanceRule(edition, "1")})";
             yield break;
         }
         for (int i = 0; i < m1.Binding!.Formals.Count; i++)
@@ -270,16 +277,16 @@ public static class OoConformance
             if (m1.Binding!.Formals[i].ByValue != m2.Binding!.Formals[i].ByValue)
                 yield return $"formal #{i + 1}: {(m1.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} here but "
                     + $"{(m2.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} on the corresponding parameter of "
-                    + $"{counterpart} (ISO §2023:9.3.8.2.3 rule 1 — consistent BY REFERENCE and BY VALUE specifications)";
+                    + $"{counterpart} ({ConformanceRule(edition, "1")} — consistent BY REFERENCE and BY VALUE specifications)";
             // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as a long.
             if (InterfaceConformanceDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
                     $"corresponding parameter of {counterpart}") is { } err)
                 yield return $"formal #{i + 1}: {err}";
             if (OptionalMismatch(m1.Binding!.Formals[i], m2.Binding!.Formals[i]) is { } oerr)
-                yield return $"formal #{i + 1}: {oerr} vs {counterpart} (ISO §2023:9.3.8.2.3 rule 8)";
+                yield return $"formal #{i + 1}: {oerr} vs {counterpart} ({ConformanceRule(edition, "8")})";
         }
         if ((m1.Binding!.Returning is null) != (m2.Binding!.Returning is null))
-            yield return $"RETURNING presence differs from {counterpart} (ISO §2023:9.3.8.2.3 rule 4)";
+            yield return $"RETURNING presence differs from {counterpart} ({ConformanceRule(edition, "4")})";
         else if (m1.Binding!.Returning is { } r && m2.Binding!.Returning is { } pr)
         {
             if (r.Pic is { Category: PicCategory.ObjectReference } rp
@@ -313,7 +320,7 @@ public static class OoConformance
     /// raise LESS). Every name here was scope-checked where it was written (<c>RaisingPhrase.Partition</c>, the
     /// §2023:8.4.6.4 funnel), so the table lookups below are symbol lookups on validated names.
     /// </summary>
-    internal static IEnumerable<string> RaisingMismatches(OoClassTable table, OoMethodSymbol m1, OoMethodSymbol m2,
+    internal static IEnumerable<string> RaisingMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1, OoMethodSymbol m2,
         string counterpart)
     {
         foreach (var t in m1.Raising)
@@ -336,10 +343,10 @@ public static class OoConformance
             };
             yield return m2.Raising.Count == 0
                 ? $"RAISING {t.Spelled}: {counterpart} specifies no RAISING phrase, and it shall specify {need} "
-                    + $"(ISO §2023:9.3.8.2.3 rule 9 {arm}))"
+                    + $"({ConformanceRule(edition, "9" + arm)}))"
                 : $"RAISING {t.Spelled}: the RAISING phrase of {counterpart} "
                     + $"({string.Join(", ", m2.Raising.Select(u => u.Spelled))}) does not specify {need} "
-                    + $"(ISO §2023:9.3.8.2.3 rule 9 {arm}))";
+                    + $"({ConformanceRule(edition, "9" + arm)}))";
         }
     }
 
@@ -410,13 +417,13 @@ public static class OoConformance
     /// GOBACK §2023:14.9.18.3 SR4b / EXIT §2023:14.9.14.3 SR5b; runs after every interface's prototype
     /// formals have bound (<c>BinderDriver</c> binds interface data before any procedure body).
     /// </summary>
-    public static bool InterfaceConformsTo(OoClassTable table, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
+    public static bool InterfaceConformsTo(OoClassTable table, EditionInfo edition, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
         if (ReferenceEquals(interface1, interface2)) return true;
         var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
         foreach (var m2 in table.Names.AllPrototypes(interface2))
             if (mine.Find(m2.RosterKey) is not { } m1
-                || MethodConformanceMismatches(table, m1, m2, $"the '{interface2.DisplayName}' prototype",
+                || MethodConformanceMismatches(table, edition, m1, m2, $"the '{interface2.DisplayName}' prototype",
                        interface1.Name, interface2.Name).Any())
                 return false;
         return true;
@@ -436,22 +443,22 @@ public static class OoConformance
         foreach (var (isym, protos) in table.InheritedPrototypeConflicts)
         {
             var first = protos[0];
-            var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, isym, first, o).Any());
+            var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, edition.Edition, isym, first, o).Any());
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
                 $"interface '{isym.DisplayName}': method '{first.Proto.DisplayName}' is inherited from interfaces "
                 + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'"))} whose prototypes do not all conform "
                 + $"to one another, so '{isym.DisplayName}' cannot conform to all inherited interfaces — "
-                + $"{string.Join("; ", InheritedPrototypeMismatches(table, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
+                + $"{string.Join("; ", InheritedPrototypeMismatches(table, edition.Edition, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
         }
     }
 
     /// <summary>The §2023:11.6.3 SR5 comparison of two prototypes <paramref name="inheriting"/> inherits under one method-name: how
     /// <paramref name="one"/> fails to conform to <paramref name="other"/> by the §2023:9.3.8.2.3 rule set every asker shares
     /// (<see cref="MethodConformanceMismatches"/>); empty when it conforms. The resolver's choice and the report's message ask it.</summary>
-    internal static IEnumerable<string> InheritedPrototypeMismatches(OoClassTable table, OoInterfaceSymbol inheriting,
+    internal static IEnumerable<string> InheritedPrototypeMismatches(OoClassTable table, EditionInfo edition, OoInterfaceSymbol inheriting,
         (OoInterfaceSymbol Iface, OoMethodSymbol Proto) one, (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
-        MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.DisplayName}' prototype", inheriting.Name, other.Iface.Name);
+        MethodConformanceMismatches(table, edition, one.Proto, other.Proto, $"the '{other.Iface.DisplayName}' prototype", inheriting.Name, other.Iface.Name);
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'
