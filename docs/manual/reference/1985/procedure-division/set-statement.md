@@ -52,7 +52,7 @@ in place of a MOVE of the condition-name's value.
 <u>Format 4</u> (high level):
 
 <pre>
-║ <u>SET</u> { condition-name-1 } … <u>TO</u> <u>TRUE</u> ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>SET</u> { condition-name-1 } … <u>TO</u> <u>TRUE</u> <span class="l2b">║</span></span>
 </pre>
 
 Format 4 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL

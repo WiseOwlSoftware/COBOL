@@ -23,12 +23,11 @@ It makes the flow of control depend on statements a reader cannot see at the GO 
 
 <!-- hand:syntax -->
 <pre>
-<u>ALTER</u> { procedure-name-1 <u>TO</u> [ <u>PROCEED</u> <u>TO</u> ] procedure-name-2 } ║ … ║
+<u>ALTER</u> { procedure-name-1 <u>TO</u> [ <u>PROCEED</u> <u>TO</u> ] procedure-name-2 } <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>
 </pre>
 
-The boxed part (║) is the standard's high level ([notation](../../concepts/notation/)): here, the ellipsis that lets
-one ALTER statement change several GO TO statements. WiseOwl COBOL implements the high level, so the boxed part is
-available.
+The highlighted part is the standard's high level ([notation](../../concepts/notation/)): here, the ellipsis that lets
+one ALTER statement change several GO TO statements. WiseOwl COBOL implements the high level, so the highlighted part is available.
 <!-- /hand:syntax -->
 
 ## Rules

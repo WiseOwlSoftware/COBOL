@@ -42,7 +42,7 @@ identification-division
   [ environment-division ]
   [ data-division ]
   [ procedure-division ]
-║ [ end-program-header ] ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ end-program-header ] <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

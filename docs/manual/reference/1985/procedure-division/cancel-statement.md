@@ -23,11 +23,11 @@ A program uses CANCEL to start a called program afresh, or to close the files a 
 <!-- hand:syntax -->
 <pre>
 ╔        ╭ identifier-1 ╮   ╗
-║ <u>CANCEL</u> ┤              ├ … ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>CANCEL</u> ┤              ├ … <span class="l2b">║</span></span>
 ╚        ╰ literal-1    ╯   ╝
 </pre>
 
-The whole statement is drawn in a double-line box (║): it belongs to the high level of the Inter-Program Communication module ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so CANCEL is available.
+The whole statement is highlighted (the standard draws it in a double-line box): it belongs to the high level of the Inter-Program Communication module ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so CANCEL is available.
 <!-- /hand:syntax -->
 
 ## Rules

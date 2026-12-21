@@ -23,11 +23,11 @@ A program uses DISPLAY for messages, short reports and tracing. Files are for la
 <!-- hand:syntax -->
 <pre>
         ╭ identifier-1 ╮
-<u>DISPLAY</u> ┤              ├ … ║ [ <u>UPON</u> mnemonic-name-1 ] [ WITH <u>NO</u> <u>ADVANCING</u> ] ║
+<u>DISPLAY</u> ┤              ├ … <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>UPON</u> mnemonic-name-1 ] [ WITH <u>NO</u> <u>ADVANCING</u> ] <span class="l2b">║</span></span>
         ╰ literal-1    ╯
 </pre>
 
-The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules

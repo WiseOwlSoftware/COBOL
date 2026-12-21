@@ -640,9 +640,10 @@ def rules_seed(page: Page, root: Path) -> str:
 
 def syntax_text(text: str) -> str:
     """General-format text from the transcription as the reference prints it: each general format opens with a bare
-    `<pre>` (`ref_standard.published`), and a line of running text the standard boxes whole (`_BOXED_LINE`) says that it
+    `<pre>` (`ref_standard.published`), a line of running text the standard boxes whole (`_BOXED_LINE`) says that it
     is the high level, the notation's meaning of the box (§1985:IV.1 p1): a format's label as `<u>Format 3</u> (high
-    level):`, any other line led by `High level:`."""
+    level):`, any other line led by `High level:`; every other box is a level 2 mark (`ref_standard.boxed`): the words a
+    highlight, the rows of a general format highlighted with their bars kept as invisible characters."""
     out: list[str] = []
     in_pre = False
     for line in text.split("\n"):
@@ -656,7 +657,7 @@ def syntax_text(text: str) -> str:
         if "</pre>" in line:
             in_pre = False
         out.append(line)
-    return "\n".join(out)
+    return "\n".join(ref_standard.boxed(out))
 
 
 def syntax_seed(page: Page, root: Path) -> str:
@@ -935,8 +936,9 @@ def self_test() -> list[str]:
         syntax_text("║NOTE: Not part of it.║"), "High level: NOTE: Not part of it.")
     arm("a general format opens with a bare <pre> and keeps its box",
         syntax_text('<pre style="line-height:1">\n║ <u>REPLACE</u> <u>OFF</u> ║\n</pre>'),
-        "<pre>\n║ <u>REPLACE</u> <u>OFF</u> ║\n</pre>")
-    arm("a box inside a sentence is kept", syntax_text("FOR ║[INITIAL]║ INPUT"), "FOR ║[INITIAL]║ INPUT")
+        f"<pre>\n{ref_standard.L2_OPEN}{ref_standard.L2_BAR} <u>REPLACE</u> <u>OFF</u> {ref_standard.L2_BAR}</span>\n</pre>")
+    arm("a box inside a sentence is a level 2 mark", syntax_text("FOR ║[INITIAL]║ INPUT"),
+        f"FOR {ref_standard.L2_OPEN}[INITIAL]</span> INPUT")
     m = model()
     descriptions = {k: p.description for k, p in m.pages.items()}
     arm("no description is an errata note", [k for k, d in descriptions.items() if d.startswith((">", "&gt;"))], [])

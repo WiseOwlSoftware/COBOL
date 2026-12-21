@@ -22,7 +22,7 @@ share and then what each organization adds.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (VII-52, VIII-37 and IX-41). The parts between double bars are the boxed
+Checked against the printed pages (VII-52, VIII-37 and IX-41). The highlighted parts are the boxed
 specifications that the high level of the standard alone provides ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.7.2](../../../../standard/1985/section-vii/#vii-4-7-2))
@@ -35,16 +35,16 @@ specifications that the high level of the standard alone provides ([§1985:IV.1 
 │ ╭ <u>BEFORE</u> ╮           │ ╰   integer-1    ╯ └ LINES ┘ │ │
 │ ┤        ├ ADVANCING ┤                              ├ │
 │ ╰ <u>AFTER</u>  ╯           │                              │ │
-│                      │ ╭ ║ mnemonic-name-1 ║ ╮      │ │
+│                      │ ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> mnemonic-name-1 <span class="l2b">║</span></span> ╮      │ │
 │                      │ ┤                     ├      │ │
 └                      ╰ ╰   <u>PAGE</u>              ╯      ╯ ┘
 
 ╔ ┌    ╭ <u>END-OF-PAGE</u> ╮                        ┐     ╗
-║ │ AT ┤             ├ imperative-statement-1 │     ║
-║ └    ╰ <u>EOP</u>         ╯                        ┘     ║
-║                                                   ║
-║ ┌        ╭ <u>END-OF-PAGE</u> ╮                        ┐ ║
-║ │ <u>NOT</u> AT ┤             ├ imperative-statement-2 │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ AT ┤             ├ imperative-statement-1 │     <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> └    ╰ <u>EOP</u>         ╯                        ┘     <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌        ╭ <u>END-OF-PAGE</u> ╮                        ┐ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>NOT</u> AT ┤             ├ imperative-statement-2 │ <span class="l2b">║</span></span>
 ╚ └        ╰ <u>EOP</u>         ╯                        ┘ ╝
 
 [ <u>END-WRITE</u> ]

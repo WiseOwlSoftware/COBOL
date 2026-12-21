@@ -24,9 +24,9 @@ result does not fit its receiving item.
 <!-- hand:syntax -->
 <pre>
 ╔ <u>COMPUTE</u> { identifier-1 [ <u>ROUNDED</u> ] } … = arithmetic-expression-1 ╗
-║                                                                 ║
-║ [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                        ║
-║ [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                    ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                 <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ ON <u>SIZE</u> <u>ERROR</u> imperative-statement-1 ]                        <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>NOT</u> ON <u>SIZE</u> <u>ERROR</u> imperative-statement-2 ]                    <span class="l2b">║</span></span>
 ╚ [ <u>END-COMPUTE</u> ]                                                 ╝
 </pre>
 

@@ -24,47 +24,47 @@ their own pages.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (VII-50, VIII-35, IX-39, X-34 and XIII-76). The parts between double bars are boxed in
+Checked against the printed pages (VII-50, VIII-35, IX-39, X-34 and XIII-76). The highlighted parts are boxed in
 the standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The whole Inter-Program Communication
 format, with its GLOBAL phrase, is high level.
 
 ### Sequential I-O module ([§1985:VII.4.6.2](../../../../standard/1985/section-vii/#vii-4-6-2))
 
 <pre>
-                                              ╭ { file-name-1 } ║ … ║  ╮
+                                              ╭ { file-name-1 } <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
                    ╰ <u>ERROR</u>     ╯              │ <u>I-O</u>                    │
-                                              ╰ ║ <u>EXTEND</u> ║             ╯
+                                              ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>EXTEND</u> <span class="l2b">║</span></span>             ╯
 </pre>
 
 ### Relative I-O module ([§1985:VIII.4.8.2](../../../../standard/1985/section-viii/#viii-4-8-2))
 
 <pre>
-                                              ╭ { file-name-1 } ║ … ║  ╮
+                                              ╭ { file-name-1 } <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
                    ╰ <u>ERROR</u>     ╯              │ <u>I-O</u>                    │
-                                              ╰ ║ <u>EXTEND</u> ║             ╯
+                                              ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>EXTEND</u> <span class="l2b">║</span></span>             ╯
 </pre>
 
 ### Indexed I-O module ([§1985:IX.4.8.2](../../../../standard/1985/section-ix/#ix-4-8-2))
 
 <pre>
-                                              ╭ { file-name-1 } ║ … ║  ╮
+                                              ╭ { file-name-1 } <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> … <span class="l2b">║</span></span>  ╮
                    ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>                  │
 <u>USE</u> <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>                 ├
                    ╰ <u>ERROR</u>     ╯              │ <u>I-O</u>                    │
-                                              ╰ ║ <u>EXTEND</u> ║             ╯
+                                              ╰ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>EXTEND</u> <span class="l2b">║</span></span>             ╯
 </pre>
 
 ### Inter-Program Communication module ([§1985:X.5.5.2](../../../../standard/1985/section-x/#x-5-5-2))
 
 <pre>
 ╔                                                         ╭ { file-name-1 } … ╮ ╗
-║                              ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>             │ ║
-║<u>USE</u> [ <u>GLOBAL</u> ] <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>            ├ ║
-║                              ╰ <u>ERROR</u>     ╯              │ <u>I-O</u>               │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                              ╭ <u>EXCEPTION</u> ╮              │ <u>INPUT</u>             │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>USE</u> [ <u>GLOBAL</u> ] <u>AFTER</u> STANDARD ┤           ├ <u>PROCEDURE</u> ON ┤ <u>OUTPUT</u>            ├ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                              ╰ <u>ERROR</u>     ╯              │ <u>I-O</u>               │ <span class="l2b">║</span></span>
 ╚                                                         ╰ <u>EXTEND</u>            ╯ ╝
 </pre>
 

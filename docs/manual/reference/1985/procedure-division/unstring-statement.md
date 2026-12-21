@@ -25,21 +25,21 @@ resume there.
 <!-- hand:syntax -->
 <pre>
 ╔<u>UNSTRING</u> identifier-1                                                              ╗
-║                                                                                   ║
-║ ┌                      ╭ identifier-2 ╮ ┌            ╭ identifier-3 ╮ ┐   ┐       ║
-║ │ <u>DELIMITED</u> BY [ <u>ALL</u> ] ┤              ├ │ <u>OR</u> [ <u>ALL</u> ] ┤              ├ │ … │       ║
-║ └                      ╰ literal-1    ╯ └            ╰ literal-2    ╯ ┘   ┘       ║
-║                                                                                   ║
-║   <u>INTO</u> { identifier-4 [ <u>DELIMITER</u> IN identifier-5 ] [ <u>COUNT</u> IN identifier-6 ] } … ║
-║                                                                                   ║
-║   [ WITH <u>POINTER</u> identifier-7 ]                                                   ║
-║                                                                                   ║
-║   [ <u>TALLYING</u> IN identifier-8 ]                                                    ║
-║                                                                                   ║
-║   [ ON <u>OVERFLOW</u> imperative-statement-1 ]                                          ║
-║                                                                                   ║
-║   [ <u>NOT</u> ON <u>OVERFLOW</u> imperative-statement-2 ]                                      ║
-║                                                                                   ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> ┌                      ╭ identifier-2 ╮ ┌            ╭ identifier-3 ╮ ┐   ┐       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>DELIMITED</u> BY [ <u>ALL</u> ] ┤              ├ │ <u>OR</u> [ <u>ALL</u> ] ┤              ├ │ … │       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> └                      ╰ literal-1    ╯ └            ╰ literal-2    ╯ ┘   ┘       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   <u>INTO</u> { identifier-4 [ <u>DELIMITER</u> IN identifier-5 ] [ <u>COUNT</u> IN identifier-6 ] } … <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [ WITH <u>POINTER</u> identifier-7 ]                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [ <u>TALLYING</u> IN identifier-8 ]                                                    <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [ ON <u>OVERFLOW</u> imperative-statement-1 ]                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   [ <u>NOT</u> ON <u>OVERFLOW</u> imperative-statement-2 ]                                      <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                                                   <span class="l2b">║</span></span>
 ╚   [ <u>END-UNSTRING</u> ]                                                                ╝
 </pre>
 

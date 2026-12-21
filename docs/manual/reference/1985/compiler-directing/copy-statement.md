@@ -23,16 +23,16 @@ different names.
 <!-- hand:syntax -->
 <pre>
                  ╔ ┌ ╭ <u>OF</u> ╮                ┐ ╗
-<u>COPY</u> text-name-1 ║ │ ┤    ├ library-name-1 │ ║
+<u>COPY</u> text-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ ┤    ├ library-name-1 │ <span class="l2b">║</span></span>
                  ╚ └ ╰ <u>IN</u> ╯                ┘ ╝
 
     ╔ ┌           ╭ ╭ ==pseudo-text-1== ╮    ╭ ==pseudo-text-2== ╮ ╮   ┐ ╗
-    ║ │ <u>REPLACING</u> ┤ ┤ identifier-1      ├ <u>BY</u> ┤ identifier-2      ├ ├ … │ ║
-    ║ │           │ │ literal-1         │    │ literal-2         │ │   │ ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ <u>REPLACING</u> ┤ ┤ identifier-1      ├ <u>BY</u> ┤ identifier-2      ├ ├ … │ <span class="l2b">║</span></span>
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │           │ │ literal-1         │    │ literal-2         │ │   │ <span class="l2b">║</span></span>
     ╚ └           ╰ ╰ word-1            ╯    ╰ word-2            ╯ ╯   ┘ ╝
 </pre>
 
-The parts in double-lined boxes, the library-name phrase and the REPLACING phrase, belong to level 2 of the Source
+The highlighted parts (the standard draws them in double-lined boxes), the library-name phrase and the REPLACING phrase, belong to level 2 of the Source
 Text Manipulation module.
 <!-- /hand:syntax -->
 
