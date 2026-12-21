@@ -510,7 +510,7 @@ internal sealed class BinderDriver
         {
             using var _ = edition.At(asPhrase);
             string kind = isFunction ? "FUNCTION-ID" : "PROGRAM-ID";
-            string rule = isFunction ? "ISO §2023:11.5.3 SR1" : "ISO §2023:11.10.3 SR1";
+            string rule = isFunction ? edition.Edition.CiteRule("§2023:11.5.3 SR1", "§2023:11.5.3 SR1", y2002: "§2002:11.4.2 SR1", y2014: "§2014:11.5.2 SR1") : edition.Edition.CiteRule("§2023:11.10.3 SR1", "§2023:11.10.3 SR1", y2002: "§2002:11.9.2 SR1", y2014: "§2014:11.10.2 SR1");
             // §2023:11.10.3 SR2 — FORMAT 1 only: "Literal-1 shall not be specified in a program that is contained
             // within another program." §2023:8.3.2.2 2) externalizes "program-names of OUTERMOST programs", so a
             // containee has no externalized name for the phrase to give. §2023:11.5.3 states no such rule (a

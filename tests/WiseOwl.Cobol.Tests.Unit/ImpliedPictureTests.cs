@@ -167,7 +167,9 @@ public sealed class ImpliedPictureTests : WiseOwlCobolTestBase
             dialectLevel: 2002);
         Assert.False(refused.ok);
         Assert.Contains("COBOL0881", refused.detail, StringComparison.Ordinal);
-        Assert.Contains("SR5", refused.detail, StringComparison.Ordinal);
+        // The rule of the edition in force: §2002:13.16.58.2 SR4 (cite.py --check, quotation "shall be specified only with a
+        // picture character string that describes a boolean data item"); §2023 numbers it SR5.
+        Assert.Contains("§2002:13.16.58.2 SR4", refused.detail, StringComparison.Ordinal);
     }
 
     // ── The composed entry: a group member, a TYPEDEF template and its clone ─────────────────────────────────
