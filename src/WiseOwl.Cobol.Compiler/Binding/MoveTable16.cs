@@ -366,9 +366,9 @@ public static class MoveTable16
     /// three edition rows live in <c>FigurativeAssociation.GateSr5</c>, and a figurative constant is not a data
     /// item, so no operand this entry can be given could reach it.</para>
     /// </summary>
-    public static string? DataItemRefusal(DataItem sender, DataItem receiver, MoveCitations cites) =>
-        Chain(sender, ShapeRefusal(sender, Table16Operand.Of(receiver), cites), Table16Operand.Of(sender),
-              Table16Operand.Of(receiver), receiver, cites)?.Reason;
+    public static string? DataItemRefusal(DataItem sender, DataItem receiver, EditionInfo edition) =>
+        Chain(sender, ShapeRefusal(sender, Table16Operand.Of(receiver), CitationsOf(edition)), Table16Operand.Of(sender),
+              Table16Operand.Of(receiver), receiver, edition)?.Reason;
 
     /// <summary>
     /// ⭐ <b>THE WHOLE OF ISO §2023:14.9.25.3's OPERAND-PAIR VALIDITY QUESTION FOR ONE RECEIVING PLACE</b> — SR2, SR6/SR7/SR8,
@@ -382,15 +382,15 @@ public static class MoveTable16
     /// <c>--permissive</c> re-reading) while every other asker only needs "valid or not, and why". The RULES are
     /// written once, here; only the framing is the caller's.</para>
     /// </summary>
-    public static MoveRefusal? Validity(BoundOperand sender, Place receiver, MoveCitations cites) =>
-        Validity(sender, Table16Operand.Of(receiver), receiver.DescribedItem, cites);
+    public static MoveRefusal? Validity(BoundOperand sender, Place receiver, EditionInfo edition) =>
+        Validity(sender, Table16Operand.Of(receiver), receiver.DescribedItem, edition);
 
     /// <summary>The same question against a receiving POSITION rather than a place — the form §2023:14.9.20.3 SR4 asks,
     /// whose receiving operand is "an item of the specified category": a hypothetical elementary item that has a
     /// Table-16 position and no data item (<paramref name="receiverItem"/> null, which SR9's reader reads as
     /// "not a group" — exactly what such an item is).</summary>
-    public static MoveRefusal? Validity(BoundOperand sender, Table16Operand receiver, DataItem? receiverItem, MoveCitations cites) =>
-        Chain(OperandItem(sender), ShapeRefusal(sender, receiver, cites), SenderPosition(sender), receiver, receiverItem, cites);
+    public static MoveRefusal? Validity(BoundOperand sender, Table16Operand receiver, DataItem? receiverItem, EditionInfo edition) =>
+        Chain(OperandItem(sender), ShapeRefusal(sender, receiver, CitationsOf(edition)), SenderPosition(sender), receiver, receiverItem, edition);
 
     /// <summary>ISO §2023:13.18.54.3 SR2 — "The category of the subject of the entry shall be valid as the category of a
     /// receiving operand in a MOVE statement for a sending operand of the category numeric" — as the REASON the
@@ -400,19 +400,19 @@ public static class MoveTable16
     /// "of the category numeric", which says nothing of a decimal point, cannot refuse more than (the NONINTEGER
     /// row adds only "No" cells, among them the alphanumeric receivers an integer sum may legally fill).
     /// ⛔ It rides <see cref="Chain"/> like every other asker, so a rule added to the chain reaches it.</summary>
-    public static string? NumericSenderRefusal(Table16Operand receiver, MoveCitations cites) =>
-        Chain(null, null, new Table16Operand(PicCategory.Numeric), receiver, null, cites)?.Reason;
+    public static string? NumericSenderRefusal(Table16Operand receiver, EditionInfo edition) =>
+        Chain(null, null, new Table16Operand(PicCategory.Numeric), receiver, null, edition)?.Reason;
 
     /// <summary>The ONE chain every composite entry runs, in SR order. SR2 first (it is a whole-group identity
     /// rule and pre-empts every per-category reading); SR8 (with SR6/SR7 for a bound operand) and SR9 next,
     /// because §2023:14.9.25.3 SR10 — Table 16 — applies only "for all other cases not described in Syntax rules 8
     /// and 9"; the table last.</summary>
     private static MoveRefusal? Chain(DataItem? senderItem, string? shape, Table16Operand senderPos,
-                                      Table16Operand receiverPos, DataItem? receiverItem, MoveCitations cites) =>
-        StrongGroupRefusal(senderItem, receiverItem) is { } sr2 ? new MoveRefusal(MoveRule.StrongGroup, sr2)
+                                      Table16Operand receiverPos, DataItem? receiverItem, EditionInfo edition) =>
+        StrongGroupRefusal(senderItem, receiverItem, edition) is { } sr2 ? new MoveRefusal(MoveRule.StrongGroup, sr2)
         : shape is { } sr8 ? new MoveRefusal(MoveRule.SourceShape, sr8)
         : VariableLengthRefusal(senderItem, receiverItem) is { } sr9 ? new MoveRefusal(MoveRule.VariableLength, sr9)
-        : MoveValidity.Table16Refusal(senderPos.Heading, receiverPos.Heading, cites) is { } sr10
+        : MoveValidity.Table16Refusal(senderPos.Heading, receiverPos.Heading, CitationsOf(edition)) is { } sr10
             ? new MoveRefusal(MoveRule.Table16, sr10)
         : null;
 
@@ -423,9 +423,9 @@ public static class MoveTable16
     /// is admitted by Table 16), and it is now asked by every asker of the chain: a CORRESPONDING
     /// pair whose receiver is a strongly-typed group (§2023:14.7.6 GR2 needs only ONE side elementary) was admitted
     /// because the pairing filter never asked SR2.</summary>
-    private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver) =>
+    private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver, EditionInfo edition) =>
         receiver is not null && StrongTypeModel.IsStrongGroup(receiver)
-        && (sender is null || !StrongTypeModel.SameType(sender, receiver))
+        && (sender is null || !StrongTypeModel.SameType(sender, receiver, edition))
             ? "the sending operand shall be a group item of the same type (ISO §2023:14.9.25.3 SR2 / §2023:8.5.3.3)"
             : null;
 

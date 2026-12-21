@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -188,7 +189,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 // Rule 2: at least one elementary (guaranteed — not both groups) AND the move valid per the MOVE
                 // rules; an invalid combination means the pair simply does NOT correspond (silent skip, never an
                 // error). The question goes to the ONE Table 16 — see CorrRule2MoveValid, which is a delegation.
-                if (!CorrRule2MoveValid(s, d)) continue;
+                if (!CorrRule2MoveValid(s, d, ctx.Edition.Edition)) continue;
             }
             // Rule 3: BOTH shall be numeric data items — a group never is (its §2023:8.5.2.1 class is alphanumeric,
             // boolean, national or its type-name) and numeric-edited is
@@ -404,8 +405,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// through the ONE composite entry <see cref="MoveTable16.DataItemRefusal"/> — a single call, so the next
     /// MOVE syntax rule lands here without an edit.</para>
     /// </summary>
-    private static bool CorrRule2MoveValid(DataItem src, DataItem dst) =>
-        MoveTable16.DataItemRefusal(src, dst, MoveCitations.Iso2023) is null;   // only the verdict is read: no reason is shown
+    private static bool CorrRule2MoveValid(DataItem src, DataItem dst, EditionInfo edition) =>
+        MoveTable16.DataItemRefusal(src, dst, edition) is null;   // only the verdict is read: no reason is shown
 
     /// <summary>
     /// One resolved group operand of a CORRESPONDING statement and how its pair items are reached. What is CORRESPONDING's
