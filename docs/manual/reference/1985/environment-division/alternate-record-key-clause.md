@@ -20,11 +20,10 @@ value.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed page (page IX-11). The whole clause is boxed in the printed standard (shown between double
-bars): it belongs to the high level of the Indexed I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
+Checked against the printed page (page IX-11). The whole clause is boxed in the printed standard (shown highlighted): it belongs to the high level of the Indexed I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 <pre>
-║ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-1 [ WITH <u>DUPLICATES</u> ] ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-1 [ WITH <u>DUPLICATES</u> ] <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

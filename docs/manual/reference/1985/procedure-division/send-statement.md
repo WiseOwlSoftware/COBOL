@@ -22,27 +22,27 @@ message or a group of messages ends, and may say how the text is to be positione
 <u>Format 1</u> (high level):
 
 <pre>
-║ <u>SEND</u> cd-name-1 <u>FROM</u> identifier-1 ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>SEND</u> cd-name-1 <u>FROM</u> identifier-1 <span class="l2b">║</span></span>
 </pre>
 
 <u>Format 2</u>:
 
 <pre>
-                                     ╭ ║ WITH identifier-2 ║ ╮
-<u>SEND</u> cd-name-1 [ <u>FROM</u> identifier-1 ] ┤ ║ WITH <u>ESI</u>          ║ ├
+                                     ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> WITH identifier-2 <span class="l2b">║</span></span> ╮
+<u>SEND</u> cd-name-1 [ <u>FROM</u> identifier-1 ] ┤ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> WITH <u>ESI</u>          <span class="l2b">║</span></span> ├
                                      │   WITH <u>EMI</u>            │
                                      ╰   WITH <u>EGI</u>            ╯
     ┌                      ╭ ╭ identifier-3 ╮ ┌ LINE  ┐ ╮ ┐
     │                      │ ┤              ├ │       │ │ │
     │ ╭ <u>BEFORE</u> ╮           │ ╰ integer-1    ╯ └ LINES ┘ │ │
     │ ┤        ├ ADVANCING ┤                            ├ │
-    │ ╰ <u>AFTER</u>  ╯           │ ╭ ║ mnemonic-name-1 ║ ╮    │ │
+    │ ╰ <u>AFTER</u>  ╯           │ ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> mnemonic-name-1 <span class="l2b">║</span></span> ╮    │ │
     │                      │ ┤                     ├    │ │
     └                      ╰ ╰ <u>PAGE</u>                ╯    ╯ ┘
-    ║ [ <u>REPLACING</u> LINE ] ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>REPLACING</u> LINE ] <span class="l2b">║</span></span>
 </pre>
 
-Checked against the printed page XIV-26. The parts marked ║ are level 2 elements, which the standard prints in boxes.
+Checked against the printed page XIV-26. The highlighted parts are level 2 elements, which the standard prints in boxes.
 <!-- /hand:syntax -->
 
 ## Rules

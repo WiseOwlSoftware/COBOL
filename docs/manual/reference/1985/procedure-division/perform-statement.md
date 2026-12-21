@@ -53,7 +53,7 @@ how a COBOL program writes subroutines and loops.
          └                  └ ╰ <u>THRU</u>    ╯                  ┘ ┘
 
    ╔ ┌           ╭ <u>BEFORE</u> ╮ ┐ ╗
-   ║ │ WITH <u>TEST</u> ┤        ├ │ ║ <u>UNTIL</u> condition-1
+   <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> │ WITH <u>TEST</u> ┤        ├ │ <span class="l2b">║</span></span> <u>UNTIL</u> condition-1
    ╚ └           ╰ <u>AFTER</u>  ╯ ┘ ╝
 
    [ imperative-statement-1 <u>END-PERFORM</u> ]
@@ -61,37 +61,37 @@ how a COBOL program writes subroutines and loops.
 
 <pre>
 ╔<u>Format 4</u>:                                                 ╗
-║                                                          ║
-║<u>PERFORM</u> ┌procedure-name-1 ┌╭<u>THROUGH</u>╮ procedure-name-2 ┐ ┐ ║
-║        │                 │┤       ├                  │ │ ║
-║        └                 └╰<u>THRU</u>   ╯                  ┘ ┘ ║
-║                                                          ║
-║   ┌WITH <u>TEST</u> ╭<u>BEFORE</u>╮┐                                   ║
-║   │          ┤      ├│                                   ║
-║   └          ╰<u>AFTER</u> ╯┘                                   ║
-║                                                          ║
-║                                ╭identifier-3 ╮           ║
-║    <u>VARYING</u> ╭identifier-2╮ <u>FROM</u> ┤index-name-2 ├           ║
-║            ┤            ├      │             │           ║
-║            ╰index-name-1╯      ╰literal-1    ╯           ║
-║                                                          ║
-║            <u>BY</u> ╭identifier-4╮ <u>UNTIL</u> condition-1           ║
-║               ┤            ├                             ║
-║               ╰literal-2   ╯                             ║
-║                                                          ║
-║                                ╭identifier-6 ╮           ║
-║     ┌<u>AFTER</u> ╭identifier-5╮ <u>FROM</u> ┤index-name-4 ├           ║
-║     │      ┤            ├      │             │           ║
-║     │      ╰index-name-3╯      ╰literal-3    ╯           ║
-║     │                                                    ║
-║     │      <u>BY</u> ╭identifier-7╮ <u>UNTIL</u> condition-2 ┐ …       ║
-║     │         ┤            ├                   │         ║
-║     └         ╰literal-4   ╯                   ┘         ║
-║                                                          ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span><u>PERFORM</u> ┌procedure-name-1 ┌╭<u>THROUGH</u>╮ procedure-name-2 ┐ ┐ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        │                 │┤       ├                  │ │ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>        └                 └╰<u>THRU</u>   ╯                  ┘ ┘ <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   ┌WITH <u>TEST</u> ╭<u>BEFORE</u>╮┐                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   │          ┤      ├│                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>   └          ╰<u>AFTER</u> ╯┘                                   <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                ╭identifier-3 ╮           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    <u>VARYING</u> ╭identifier-2╮ <u>FROM</u> ┤index-name-2 ├           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            ┤            ├      │             │           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            ╰index-name-1╯      ╰literal-1    ╯           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>            <u>BY</u> ╭identifier-4╮ <u>UNTIL</u> condition-1           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>               ┤            ├                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>               ╰literal-2   ╯                             <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                ╭identifier-6 ╮           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     ┌<u>AFTER</u> ╭identifier-5╮ <u>FROM</u> ┤index-name-4 ├           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │      ┤            ├      │             │           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │      ╰index-name-3╯      ╰literal-3    ╯           <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │                                                    <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │      <u>BY</u> ╭identifier-7╮ <u>UNTIL</u> condition-2 ┐ …       <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     │         ┤            ├                   │         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>     └         ╰literal-4   ╯                   ┘         <span class="l2b">║</span></span>
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                                          <span class="l2b">║</span></span>
 ╚   [imperative-statement-1 <u>END-PERFORM</u>]                   ╝
 </pre>
 
-The boxed parts (║) are the standard's high level ([notation](../../concepts/notation/)): the WITH TEST phrase of
+The highlighted parts are the standard's high level ([notation](../../concepts/notation/)): the WITH TEST phrase of
 format 3 and all of format 4. WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 

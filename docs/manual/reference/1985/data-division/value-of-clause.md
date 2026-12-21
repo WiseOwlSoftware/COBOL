@@ -22,13 +22,13 @@ of COBOL-85: the standard marks it to be deleted from the next revision ([§1985
 Checked against the printed page (page VII-33).
 
 <pre>
-         ╭                       ╭ ║ data-name-1 ║ ╮ ╮
+         ╭                       ╭ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> data-name-1 <span class="l2b">║</span></span> ╮ ╮
 <u>VALUE</u> <u>OF</u> ┤ implementor-name-1 IS ┤                 ├ ├ …
          │                       │                 │ │
          ╰                       ╰   literal-1     ╯ ╯
 </pre>
 
-The parts between double bars are specifications of the high level of the module; the standard prints them in boxes
+The highlighted parts are specifications of the high level of the module; the standard prints them in boxes
 ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 

@@ -30,18 +30,18 @@ the statement.
                           ┌                                              ┐
                           │[[SYMBOLIC <u>QUEUE</u> IS data-name-1]              │
                           │    ╔[SYMBOLIC <u>SUB-QUEUE-1</u> IS data-name-2]╗   │
-                          │    ║[SYMBOLIC <u>SUB-QUEUE-2</u> IS data-name-3]║   │
+                          │    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[SYMBOLIC <u>SUB-QUEUE-2</u> IS data-name-3]<span class="l2b">║</span></span>   │
                           │    ╚[SYMBOLIC <u>SUB-QUEUE-3</u> IS data-name-4]╝   │
                           │    [<u>MESSAGE</u> <u>DATE</u> IS data-name-5]             │
                           │    [<u>MESSAGE</u> <u>TIME</u> IS data-name-6]             │
                           │    [SYMBOLIC <u>SOURCE</u> IS data-name-7]          │
-    FOR ║[<u>INITIAL</u>]║ <u>INPUT</u> │    [<u>TEXT</u> <u>LENGTH</u> IS data-name-8]              │ .
+    FOR <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[<u>INITIAL</u>]<span class="l2b">║</span></span> <u>INPUT</u> │    [<u>TEXT</u> <u>LENGTH</u> IS data-name-8]              │ .
                           │    [<u>END</u> <u>KEY</u> IS data-name-9]                  │
                           │    [<u>STATUS</u> <u>KEY</u> IS data-name-10]              │
                           │    [MESSAGE <u>COUNT</u> IS data-name-11]]          │
                           │╔[data-name-1 data-name-2 data-name-3        ╗│
-                          │║    data-name-4 data-name-5 data-name-6     ║│
-                          │║    data-name-7 data-name-8 data-name-9     ║│
+                          │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    data-name-4 data-name-5 data-name-6     <span class="l2b">║</span></span>│
+                          │<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>    data-name-7 data-name-8 data-name-9     <span class="l2b">║</span></span>│
                           │╚    data-name-10 data-name-11]              ╝│
                           └                                              ┘
 </pre>
@@ -58,7 +58,7 @@ the statement.
      [<u>STATUS</u> <u>KEY</u> IS data-name-3]
 
      ╔[<u>DESTINATION</u> <u>TABLE</u> <u>OCCURS</u> integer-1 TIMES    ╗
-     ║                                             ║
+     <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                             <span class="l2b">║</span></span>
      ╚    [<u>INDEXED</u> BY {index-name-1} … ]]          ╝
 
      [<u>ERROR</u> <u>KEY</u> IS data-name-4]
@@ -75,7 +75,7 @@ the statement.
                            │[[<u>MESSAGE</u> <u>DATE</u> IS data-name-1]                │
                            │    [<u>MESSAGE</u> <u>TIME</u> IS data-name-2]             │
                            │    [SYMBOLIC <u>TERMINAL</u> IS data-name-3]        │
-     FOR ║[<u>INITIAL</u>]║ <u>I-O</u>   │    [<u>TEXT</u> <u>LENGTH</u> IS data-name-4]              │ .
+     FOR <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>[<u>INITIAL</u>]<span class="l2b">║</span></span> <u>I-O</u>   │    [<u>TEXT</u> <u>LENGTH</u> IS data-name-4]              │ .
                            │    [<u>END</u> <u>KEY</u> IS data-name-5]                  │
                            │    [<u>STATUS</u> <u>KEY</u> IS data-name-6]]              │
                            │╔[data-name-1 data-name-2 data-name-3        ╗│
@@ -85,7 +85,7 @@ the statement.
 
 Checked against the printed pages XIV-3 and XIV-4. The commas the printed page shows between the data-names of the
 second option in Formats 1 and 3 are not part of the format: Amendment 1 (ANSI X3.23a-1989) deletes them as a
-typographical error. The parts marked ║ are level 2 elements, which the standard prints in boxes.
+typographical error. The highlighted parts are level 2 elements, which the standard prints in boxes.
 <!-- /hand:syntax -->
 
 ## Rules

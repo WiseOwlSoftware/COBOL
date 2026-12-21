@@ -20,31 +20,31 @@ closed one reel or unit at a time, and any file can be locked against being open
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed pages (VII-35, VIII-17, IX-19 and XIII-63). The parts between double bars are boxed in
+Checked against the printed pages (VII-35, VIII-17, IX-19 and XIII-63). The highlighted parts are boxed in
 the standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.2.2](../../../../standard/1985/section-vii/#vii-4-2-2))
 
 <pre>
       ╭             ┌ ╭ <u>REEL</u> ╮                           ┐ ╮
-      │             │ ┤      ├ ║ [ FOR <u>REMOVAL</u> ] ║       │ │
+      │             │ ┤      ├ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ FOR <u>REMOVAL</u> ] <span class="l2b">║</span></span>       │ │
       │             │ ╰ <u>UNIT</u> ╯                           │ │
 <u>CLOSE</u> ┤ file-name-1 │                                    │ ├ …
       │             │ ╔      ╭ <u>NO</u> <u>REWIND</u> ╮             ╗ │ │
-      │             │ ║ WITH ┤           ├             ║ │ │
+      │             │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> WITH ┤           ├             <span class="l2b">║</span></span> │ │
       ╰             └ ╚      ╰ <u>LOCK</u>      ╯             ╝ ┘ ╯
 </pre>
 
 ### Relative I-O module ([§1985:VIII.4.2.2](../../../../standard/1985/section-viii/#viii-4-2-2))
 
 <pre>
-<u>CLOSE</u> { file-name-1 ║ [ WITH <u>LOCK</u> ] ║ } …
+<u>CLOSE</u> { file-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ WITH <u>LOCK</u> ] <span class="l2b">║</span></span> } …
 </pre>
 
 ### Indexed I-O module ([§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2))
 
 <pre>
-<u>CLOSE</u> { file-name-1 ║ [ WITH <u>LOCK</u> ] ║ } …
+<u>CLOSE</u> { file-name-1 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ WITH <u>LOCK</u> ] <span class="l2b">║</span></span> } …
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2))
@@ -180,7 +180,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [§1985:VIII.4.2.2](../../../../standard/1985/section-viii/#viii-4-2-2): 1985 relative CLOSE is 'CLOSE {file-name-1 [WITH LOCK]} ...'. [§2023:14.9.6.2](../../../../standard/2023/clause-14-9-6/#14-9-6-2) keeps CLOSE file-name-1 ... (REEL/UNIT/NO REWIND barred for non-sequential files by [§2023:14.9.6.3 SR1](../../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1)) but has no WITH LOCK phrase; [§2023:E.2](../../../../standard/2023/annex-e/#e-2) lists 'The WITH LOCK phrase of the CLOSE statement and the related File Status of 38' as removed. CLOSE f WITH LOCK is now refused at compile time. CHANGED (stricter). Now [§2023:14.9.6.2](../../../../standard/2023/clause-14-9-6/#14-9-6-2), [§2023:14.9.6.3 SR1](../../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1).
 - [§1985:VIII.4.2.4 GR2](../../../../standard/1985/section-viii/#viii-4-2-4-gr2): 1985: "CLOSE WITH LOCK \| A,B ... B. File Lock The file is locked and cannot be opened again during this execution of this run unit."; 2023: "\| CLOSE \| c \| c,f \| a,c,f \| c \| ... c) Close file Closing operations specified by the implementor are executed.". 2023 keeps the non-sequential category and plain CLOSE (implementor closing operations) but has no CLOSE WITH LOCK row (file lock B) and no label-record processing. Now [§2023:14.9.6.4 GR2](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr2), [§2023:14.9.6.4 GR3](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr3).
 - [§1985:VIII.4.2.4 GR5](../../../../standard/1985/section-viii/#viii-4-2-4-gr5): 1985: "Following the successful execution of a CLOSE statement, the record area associated with file-name-1 is no longer available."; 2023: "the record area is available to the runtime element if any of the file connectors referenced by the other file-names in that SAME RECORD AREA clause are open". 2023 keeps the rule (unavailable after success, undefined after failure) but adds a case: the area stays available while another file in the same SAME RECORD AREA clause is open. Now [§2023:14.9.6.4 GR7](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr7).
-- [§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2): 1985: "CLOSE {file-name-1 ║[WITH LOCK]║} …"; 2023: "CLOSE {file-name-1 [{REEL\|UNIT} [FOR REMOVAL] \| WITH NO REWIND]} … — no WITH LOCK phrase". The 2023 CLOSE format still accepts CLOSE file-name-1 … for indexed files but drops the WITH LOCK phrase. REEL, UNIT and NO REWIND are for sequential files only. Now [§2023:14.9.6.2](../../../../standard/2023/clause-14-9-6/#14-9-6-2), [§2023:14.9.6.3 SR1](../../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1).
+- [§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2): 1985: "CLOSE {file-name-1 <span class="l2" title="Level 2 (high level)">[WITH LOCK]</span>} …"; 2023: "CLOSE {file-name-1 [{REEL\|UNIT} [FOR REMOVAL] \| WITH NO REWIND]} … — no WITH LOCK phrase". The 2023 CLOSE format still accepts CLOSE file-name-1 … for indexed files but drops the WITH LOCK phrase. REEL, UNIT and NO REWIND are for sequential files only. Now [§2023:14.9.6.2](../../../../standard/2023/clause-14-9-6/#14-9-6-2), [§2023:14.9.6.3 SR1](../../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1).
 - [§1985:IX.4.2.4 GR2](../../../../standard/1985/section-ix/#ix-4-2-4-gr2): 1985: "CLOSE WITH LOCK \| A,B ... B. File Lock The file is locked and cannot be opened again during this execution of this run unit."; 2023: "Table 14 has no WITH LOCK row; non-sequential: CLOSE \| c ... c) Close file Closing operations specified by the implementor are executed.". 2023 keeps the non-sequential category and CLOSE as an implementor close. It drops CLOSE WITH LOCK (file lock B) and the label-record processing and its undefined cases. Now [§2023:14.9.6.4 GR2](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr2), [§2023:14.9.6.4 GR3](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr3).
 - [§1985:IX.4.2.4 GR5](../../../../standard/1985/section-ix/#ix-4-2-4-gr5): 1985: "Following the successful execution of a CLOSE statement, the record area associated with file-name-1 is no longer available."; 2023: "the record area is available to the runtime element if any of the file connectors referenced by the other file-names in that SAME RECORD AREA clause are open". 2023 keeps unavailable-on-success and undefined-on-failure, but adds an exception: under SAME RECORD AREA the area stays available while another file in that clause is open. Now [§2023:14.9.6.4 GR7](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr7).
 - [§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2): 1985: "WITH ╭ NO REWIND╮ ┤ ├ ╰ LOCK ╯"; 2023: "WITH NO REWIND (no LOCK alternative in the 2023 CLOSE format)". The CLOSE format is carried with {REEL\|UNIT} [FOR REMOVAL] and WITH NO REWIND, but the WITH LOCK alternative is gone, so CLOSE file WITH LOCK is no longer accepted. Now [§2023:14.9.6.2](../../../../standard/2023/clause-14-9-6/#14-9-6-2).
