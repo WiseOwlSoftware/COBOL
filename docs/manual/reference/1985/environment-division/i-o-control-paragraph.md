@@ -21,7 +21,7 @@ paragraph is optional. The RERUN and MULTIPLE FILE TAPE clauses are obsolete ele
 
 <!-- hand:syntax -->
 Checked against the printed pages (pages VII-15, VIII-13, IX-15, XI-3 and XIII-5). The boxed parts of the Sequential
-I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
+I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here highlighted.
 
 ### Sequential I-O module ([§1985:VII.2.10.2](../../../../standard/1985/section-vii/#vii-2-10-2))
 
@@ -35,9 +35,9 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 │ │                                           │ integer-2 <u>CLOCK-UNITS</u>                  │ │
 └ └                                           ╰ condition-name-1                       ╯ ┘
 
-  [ <u>SAME</u> ║ [ <u>RECORD</u> ] ║ AREA FOR file-name-3 { file-name-4 } … ] …
+  [ <u>SAME</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>RECORD</u> ] <span class="l2b">║</span></span> AREA FOR file-name-3 { file-name-4 } … ] …
 
-  ║ [ <u>MULTIPLE</u> <u>FILE</u> TAPE CONTAINS { file-name-5 [ <u>POSITION</u> integer-3 ] } … ] … ║ . ]
+  <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>MULTIPLE</u> <u>FILE</u> TAPE CONTAINS { file-name-5 [ <u>POSITION</u> integer-3 ] } … ] … <span class="l2b">║</span></span> . ]
 </pre>
 
 ### Relative I-O module ([§1985:VIII.2.6.2](../../../../standard/1985/section-viii/#viii-2-6-2))
@@ -49,7 +49,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 │ │ <u>RERUN</u> <u>ON</u> ┤                    ├ EVERY ┤ integer-2 <u>CLOCK-UNITS</u>            ├ │ …
 └ └          ╰ implementor-name-1 ╯       ╰ condition-name-1                 ╯ ┘
 
-  [ <u>SAME</u> ║ [ <u>RECORD</u> ] ║ AREA FOR file-name-3 { file-name-4 } … ] … . ]
+  [ <u>SAME</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>RECORD</u> ] <span class="l2b">║</span></span> AREA FOR file-name-3 { file-name-4 } … ] … . ]
 </pre>
 
 ### Indexed I-O module ([§1985:IX.2.8.2](../../../../standard/1985/section-ix/#ix-2-8-2))
@@ -61,7 +61,7 @@ I-O format are high-level specifications ([§1985:IV.1 p1](../../../../standard/
 │ │ <u>RERUN</u> <u>ON</u> ┤                    ├ EVERY ┤ integer-2 <u>CLOCK-UNITS</u>            ├ │ …
 └ └          ╰ implementor-name-1 ╯       ╰ condition-name-1                 ╯ ┘
 
-  [ <u>SAME</u> ║ [ <u>RECORD</u> ] ║ AREA FOR file-name-3 { file-name-4 } … ] … . ]
+  [ <u>SAME</u> <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>RECORD</u> ] <span class="l2b">║</span></span> AREA FOR file-name-3 { file-name-4 } … ] … . ]
 </pre>
 
 ### Sort-Merge module ([§1985:XI.2.4.2](../../../../standard/1985/section-xi/#xi-2-4-2))

@@ -19,14 +19,13 @@ reads or writes, only how the transfer is buffered.
 ## Syntax
 
 <!-- hand:syntax -->
-Checked against the printed page (page VII-14). The whole clause is boxed in the printed standard (shown between double
-bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The relative and indexed file
+Checked against the printed page (page VII-14). The whole clause is boxed in the printed standard (shown highlighted): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The relative and indexed file
 control entries use the same clause ([§1985:VIII.2.3.4 GR5](../../../../standard/1985/section-viii/#viii-2-3-4-gr5),
 [§1985:IX.2.3.4 GR6](../../../../standard/1985/section-ix/#ix-2-3-4-gr6)).
 
 <pre>
 ╔                   ┌ AREA  ┐ ╗
-║ <u>RESERVE</u> integer-1 │       │ ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>RESERVE</u> integer-1 │       │ <span class="l2b">║</span></span>
 ╚                   └ AREAS ┘ ╝
 </pre>
 <!-- /hand:syntax -->

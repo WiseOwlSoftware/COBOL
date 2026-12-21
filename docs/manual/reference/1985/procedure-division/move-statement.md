@@ -34,7 +34,7 @@ written one MOVE statement for each pair.
 
 <pre>
 ╔      ╭ <u>CORRESPONDING</u> ╮                              ╗
-║ <u>MOVE</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>MOVE</u> ┤               ├ identifier-1 <u>TO</u> identifier-2 <span class="l2b">║</span></span>
 ╚      ╰ <u>CORR</u>          ╯                              ╝
 </pre>
 

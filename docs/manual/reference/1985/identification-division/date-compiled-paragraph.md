@@ -27,7 +27,7 @@ deletion from the next revision of Standard COBOL
 The printed standard boxes the whole paragraph: it belongs to level 2 of the Nucleus module.
 
 <pre>
-║ <u>DATE-COMPILED</u>. [ comment-entry ] … ║
+<span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>DATE-COMPILED</u>. [ comment-entry ] … <span class="l2b">║</span></span>
 </pre>
 <!-- /hand:syntax -->
 

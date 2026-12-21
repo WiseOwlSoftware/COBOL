@@ -27,9 +27,9 @@ Debug module, an obsolete element of COBOL-85.
 <!-- hand:syntax -->
 <pre>
                      ╭ ╔ cd-name-1                          ╗ ╮
-                     │ ║                                    ║ │
-                     │ ║ [ <u>ALL</u> REFERENCES OF ] identifier-1 ║ │
-                     │ ║                                    ║ │
+                     │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                    <span class="l2b">║</span></span> │
+                     │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ <u>ALL</u> REFERENCES OF ] identifier-1 <span class="l2b">║</span></span> │
+                     │ <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span>                                    <span class="l2b">║</span></span> │
 <u>USE</u> FOR <u>DEBUGGING</u> ON ┤ ╚ file-name-1                        ╝ ├ …
                      │                                        │
                      │   procedure-name-1                     │

@@ -21,14 +21,14 @@ gets two special registers from its RD entry: PAGE-COUNTER and LINE-COUNTER.
 
 <!-- hand:syntax -->
 Checked against the printed pages. The Inter-Program Communication module adds the GLOBAL clause, which belongs to
-level 2 of that module (the double bars mark it).
+level 2 of that module (it is highlighted).
 
 ### Inter-Program Communication module ([§1985:X.4.4.2](../../../../standard/1985/section-x/#x-4-4-2))
 
 <pre>
 <u>RD</u> report-name-1
 
-    ║ [ IS <u>GLOBAL</u> ] ║
+    <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> [ IS <u>GLOBAL</u> ] <span class="l2b">║</span></span>
 
     [ <u>CODE</u> literal-1 ]
 
