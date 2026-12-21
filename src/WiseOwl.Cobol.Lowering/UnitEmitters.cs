@@ -71,6 +71,9 @@ internal sealed class UnitEmitters
     public DebugRunnerEmitter DebugRunner { get; }
     public DispatchEmitter Dispatch { get; }
 
+    /// <summary>The members that evaluate the clause operands' subscripts the unit's code reads (<see cref="ClauseSubscriptMembers"/>).</summary>
+    public ClauseSubscriptMembers ClauseSubscripts { get; }
+
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
@@ -122,6 +125,8 @@ internal sealed class UnitEmitters
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements);   // a clause operand's evaluated subscript, a member of the class
+        if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;
         ClassRefs = new ProgramClassRefs(dispatchState);
         DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);

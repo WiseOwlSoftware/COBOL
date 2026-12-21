@@ -72,7 +72,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 // (OperandStepsOf below; the BoundActivationSite they then take is StatementBinder's).
                 using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(0);
                 BindReportClauses(r, Bind);
-                r.EvaluatesOperandSteps = ctx.Data.Procedure.OperandEvaluations.Current > 0;
+                // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (StatementBinder.BindClauseOccurrences)
+                r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current > 0;
             }
             BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry
             // ⛔ NOTHING MAY BE LEFT FOR THE FIRST STATEMENT TO HOIST: a clause operand bound outside a window would leave

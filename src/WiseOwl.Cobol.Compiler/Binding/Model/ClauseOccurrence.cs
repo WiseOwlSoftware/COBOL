@@ -14,19 +14,54 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// lets the clause's own rules ask its arity; but a position reads its data item through the item's access path, and a later data-phase
 /// pass may still move the item's record into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record:
 /// <c>PtrBindBasedAndAddressablesPass</c>), so the procedure phase reads the subscripts again over the settled storage
-/// (<see cref="Rebind"/>, <c>DataBinder.RebindClauseOccurrences</c>) before any place is built from them.</para>
+/// (<see cref="Rebind"/>, <c>StatementBinder.BindClauseOccurrences</c>) before any place is built from them; a form the data phase cannot read at all
+/// waits for that read (<see cref="Pending"/>).</para>
 /// </summary>
-public sealed class ClauseOccurrence(IReadOnlyList<Position> positions)
+public sealed class ClauseOccurrence
 {
-    /// <summary>The positions, one per OCCURS level, outermost first.</summary>
-    public IReadOnlyList<Position> Positions { get; private set; } = positions;
+    private IReadOnlyList<Position>? _positions;
 
-    /// <summary>The positions read again over the settled storage (the type's remarks): the same subscripts, so the same count.</summary>
+    /// <summary>The occurrence <paramref name="positions"/> name, one per OCCURS level, outermost first.</summary>
+    public ClauseOccurrence(IReadOnlyList<Position> positions) => (_positions, Arity) = (positions, positions.Count);
+
+    private ClauseOccurrence(int arity) => Arity = arity;
+
+    /// <summary>⛔ AN OCCURRENCE THE DATA PHASE CANNOT READ: a subscript the direct walk cannot read (a function, a division, a power:
+    /// the §2023:15.4 temporary) or one that reads an item of a record held in a storage cell needs the statement machinery the
+    /// procedure phase holds. Its <paramref name="arity"/> (the subscripts written) and <paramref name="writtenSubscripts"/> are known, so the clause's own rules ask it; its
+    /// positions are bound when the procedure phase begins (<see cref="Rebind"/>), and reading them before throws.</summary>
+    public static ClauseOccurrence Pending(int arity, string writtenSubscripts) => new(arity) { WrittenSubscripts = writtenSubscripts, ReadByProcedurePhase = true };
+
+    /// <summary>The number of subscripts written, one per OCCURS level.</summary>
+    public int Arity { get; }
+
+    /// <summary>The subscripts as written, as an identity (<c>SubscriptBinder.WrittenIdentity</c>), for an occurrence read at run time; null
+    /// for a fixed one. Two run-time evaluations of one expression are not one position, so a rule that asks whether a reference names
+    /// the clause's element compares the words (§2002:14.8.37.2 SR5).</summary>
+    public string? WrittenSubscripts { get; init; }
+
+    /// <summary>True while the positions wait for the procedure phase (<see cref="Pending"/>).</summary>
+    public bool IsPending => _positions is null;
+
+    /// <summary>True when the data phase could not read the occurrence (<see cref="Pending"/>), whether or not the procedure phase has
+    /// read it since: a fact of the operand as written, so a question asked of it answers the same in any binding order.</summary>
+    public bool ReadByProcedurePhase { get; private init; }
+
+    /// <summary>True when a position runs steps each time it is read (<see cref="PositionEvaluated"/>): a statement that reads the
+    /// occurrence evaluates operands it did not write, and takes the activation site a RESUME needs (§2023:14.9.33.4 GR2 a)).</summary>
+    public bool Evaluates => _positions?.Any(p => p is PositionEvaluated) == true;
+
+    /// <summary>The positions, one per OCCURS level, outermost first.</summary>
+    public IReadOnlyList<Position> Positions => _positions
+        ?? throw new InvalidOperationException("a clause operand's occurrence was read before the procedure phase bound its subscripts");
+
+    /// <summary>The positions read again over the settled storage, or read for the first time by the procedure phase (the type's
+    /// remarks): the same subscripts, so the same count.</summary>
     internal void Rebind(IReadOnlyList<Position> positions)
     {
-        if (positions.Count != Positions.Count)
-            throw new InvalidOperationException($"a clause operand's subscripts read again as {positions.Count} positions, not {Positions.Count}");
-        Positions = positions;
+        if (positions.Count != Arity)
+            throw new InvalidOperationException($"a clause operand's subscripts read again as {positions.Count} positions, not {Arity}");
+        _positions = positions;
     }
 
     /// <summary>No subscript: the item's own place.</summary>
@@ -39,12 +74,13 @@ public sealed class ClauseOccurrence(IReadOnlyList<Position> positions)
     /// <summary>The occurrence numbers when every subscript is an integer constant (the occurrence is then fixed when the program is
     /// compiled, and two references are one item exactly when these are equal); null when a subscript is read at run time.</summary>
     public IReadOnlyList<int>? Constants =>
-        Positions.All(p => p.Int32Literal is not null) ? [.. Positions.Select(p => p.Int32Literal!.Value)] : null;
+        _positions is { } positions && positions.All(p => p.Int32Literal is not null) ? [.. positions.Select(p => p.Int32Literal!.Value)] : null;
 
     /// <summary>The data items the subscripts read when the occurrence is identified: a contained program's input-output statement on a GLOBAL
     /// file identifies the occurrence too (§2002:12.3.4.7.3 GR1's NOTE), so these join the items its place table holds
-    /// (<c>FileModel.ClauseOperandItems</c>).</summary>
-    public IEnumerable<DataItem> ItemsRead => Positions.SelectMany(ItemsReadBy);
+    /// (<c>FileModel.ClauseOperandItems</c>). A pending occurrence and an evaluated position name none: a contained program's reference
+    /// to a file whose clause holds one is refused (COBOL0899, <c>StatementBinder.ScreenContainedClauseOccurrences</c>).</summary>
+    public IEnumerable<DataItem> ItemsRead => _positions?.SelectMany(ItemsReadBy) ?? [];
 
     private static IEnumerable<DataItem> ItemsReadBy(Position position) => position switch
     {
