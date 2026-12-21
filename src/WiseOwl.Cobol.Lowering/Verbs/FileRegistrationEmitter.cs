@@ -150,8 +150,10 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// §2002:13.16.32.2 SR1) is identified there and nowhere else (§2002:13.16.32.3 GR6b; kb/Work PB7522). Passed by every OPEN
     /// and every sequential WRITE entry, which is what makes the OO path (a class's FD) carry LINAGE for free: the statement
     /// supplies it, so there is no per-registration install for a second emit path to forget. The lambda captures the executing
-    /// element (its fields, or an OO method's locals), so it is built at the statement, never held by the connector
-    /// (<c>LinagePage</c>'s rule).</summary>
+    /// element (its fields, or an OO method's locals), so it belongs to that element and is never held by the connector
+    /// (<c>LinagePage</c>'s rule). A lambda that reads a data item is cached per element, built once and reused by every statement
+    /// (<c>__linageReader_n ??= () => ...</c>): a field of the program class, or a local of an OO method's activation
+    /// (<see cref="EnterMethodLinageReaders"/>), so a WRITE allocates nothing. An all-literal clause is a static lambda.</summary>
     internal EmitExpr LinageArg(EmitBuilder b, FileModel file)
     {
         var reader = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.LinagePage]);
@@ -162,7 +164,53 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         EmitExpr footing = lin.Footing is null ? b.Default(nullableInt) : b.New(RuntimeRefs.Nullable_1.New.On(Int), LinageOperand(b, lin.Footing));
         var linage = b.New(RuntimeRefs.LinagePage.New, LinageOperand(b, lin.Body), footing, LinageOperand(b, lin.Top), LinageOperand(b, lin.Bottom));
         bool reads = lin.Operands.Any(o => o.Item is not null);
-        return b.Lambda(null, [], b.Block(b.Return(linage)), reader, isStatic: !reads);
+        var lambda = b.Lambda(null, [], b.Block(b.Return(linage)), reader, isStatic: !reads);
+        if (!reads) return lambda;
+        EmitPlace Slot()
+        {
+            if (_methodLinageReaders is { } locals)
+            {
+                if (!locals.TryGetValue(file, out var local)) locals[file] = local = b.NewLocal($"__linageReader_{locals.Count}", reader);
+                return b.LocalAt(local);
+            }
+            if (!_linageReaders.TryGetValue(file, out var name)) _linageReaders[file] = name = $"__linageReader_{_linageReaders.Count}";
+            var self = ctx.RequiredTree("FileRegistrationEmitter: a LINAGE file's cached operand reader").Self;
+            return b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, name, reader, false));
+        }
+        return b.Coalesce(b.Load(Slot()), b.Store(Slot(), lambda));
+    }
+
+    /// <summary>The program class's cached LINAGE readers (<see cref="LinageArg"/>), by file, named as the statements named them.</summary>
+    private readonly Dictionary<FileModel, string> _linageReaders = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The OO method's cached LINAGE readers while its statements are emitted (<see cref="EnterMethodLinageReaders"/>); null otherwise.</summary>
+    private Dictionary<FileModel, Local>? _methodLinageReaders;
+
+    /// <summary>The fields of the cached LINAGE readers the program class's statements named (<see cref="LinageArg"/>), taken once
+    /// the statements are emitted.</summary>
+    internal ImmutableArray<EmitMember> TakeLinageReaderFields(EmitBuilder b)
+    {
+        var reader = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.LinagePage]);
+        var fields = _linageReaders.Values.Select(name => (EmitMember)(b.Stamp(new FieldDecl(name, reader, Nullability.Nullable, false, false, Visibility.Private, [])) with
+        {
+            Comments = [b.Stamp(new Comment("a LINAGE file's cached operand reader (ISO §2002:13.16.32.3 GR6b)", CommentPlacement.EndOfLine))],
+        })).ToImmutableArray();
+        _linageReaders.Clear();
+        return fields;
+    }
+
+    /// <summary>Begin an OO method's statements: its cached LINAGE readers are locals of the activation.</summary>
+    internal void EnterMethodLinageReaders() => _methodLinageReaders = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>End an OO method's statements: the declarations of the cached LINAGE readers they named, for the method body to place
+    /// before the local functions that capture them.</summary>
+    internal ImmutableArray<EmitStmt> TakeMethodLinageReaders(EmitBuilder b)
+    {
+        var locals = _methodLinageReaders ?? throw new InvalidOperationException("internal: an OO method's LINAGE readers are taken outside its statements");
+        _methodLinageReaders = null;
+        var reader = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.LinagePage]);
+        return [.. locals.Values.Select(local => (EmitStmt)b.Commented(b.LocalDecl(local, b.Constant(reader, null)),
+            "a LINAGE file's cached operand reader (ISO §2002:13.16.32.3 GR6b)"))];
     }
 
     /// <summary>The <c>int</c> value of one LINAGE clause operand (ISO §2023:13.18.34.4 GR6): the fixed literal (GR6 a), or the data item's current value (GR6 b — scale 0

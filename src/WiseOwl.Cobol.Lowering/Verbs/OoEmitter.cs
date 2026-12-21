@@ -1210,6 +1210,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
                 using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
+                // the method's cached LINAGE readers are its locals, declared before the local functions that capture them (CS0841)
+                int linageReadersAt = activation.Count;
+                U.SeqIo.Registration.EnterMethodLinageReaders();
                 // the selection machinery's local functions and __MDispatch, in order
                 activation.AddRange(U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls));
                 if (methodSelects)
@@ -1227,6 +1230,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     ? U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
                         m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
                     : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
+                activation.InsertRange(linageReadersAt, U.SeqIo.Registration.TakeMethodLinageReaders(b));
                 // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves a call that states no direct return (__RunUse's)
                 activation.Add(b.LocalFunctionDecl(mdispatch,
                     [
