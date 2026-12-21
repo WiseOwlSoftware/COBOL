@@ -1064,6 +1064,25 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2014:14.9.22.3 GR3")} — "
                 + $"correspondence is positional){why}");
         }
+        // ⛔ §2023:9.3.6 MATCH RULES 1, 6 AND 7 ARE ASKED WHATEVER THE SUBOPTION SAYS (kb/Work PB7520): the suboption suppresses the
+        // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
+        // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (OoBindInvocationArg).
+        bool matches = WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
+            WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
+        string? invocationNoMatch = null;
+        void Unmatched(string why)
+        {
+            if (!matches || invocationNoMatch is not null) return;
+            invocationNoMatch = why;
+            ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
+                $"{site.Verb} \"{m.DisplayName}\": the invocation does not match the method"
+                + (host.Params.ChecksConformance ? "" : " (its conformance is not checked: --conformance-checking off, ISO §2023:4.2.2)")
+                + $", so no method is located and the statement raises EC-OO-METHOD each time it runs (ISO §2023:14.9.23.4 GR7b; "
+                + $"§2023:9.3.6 6)): {why}");
+        }
+        if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
+            Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
+                + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)");
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
         {
@@ -1114,7 +1133,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return Identified(new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.ProfileOwnerClrName, m));
+                m.ProfileOwnerClrName, m) { InvocationNoMatch = invocationNoMatch });
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -1122,11 +1141,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 $"{site.Verb} \"{m.DisplayName}\" RETURNING: the method declares no RETURNING item ({InvokeReturningRule} / "
                 + $"{ConformanceChapter.Of(ctx.Edition.Edition).Returning} — nothing to deliver)");
         }
-        if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
+        if (retRef is null && m.Binding!.Returning is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
-                + $"the INVOKE must specify RETURNING to receive it ({InvokeReturningRule})");
+            if (host.Params.ChecksConformance)
+                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
+                    $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
+                    + $"the INVOKE must specify RETURNING to receive it ({InvokeReturningRule})");
+            Unmatched($"the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') and the invocation specifies none "
+                + "(ISO §2023:9.3.6 match rule 1)");
         }
         if (retRef is not null)
         {
@@ -1142,9 +1164,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
                     + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
+            // §2023:9.3.6 match rules 6 / 7: the method's returning item "may be a sending item in a SET / MOVE statement" with the
+            // invocation's as the receiver — asked of the same descriptions the universal switch compares at run time.
+            if (matches && ActivationDescriptions.OfPlace(rp, host.OoClasses) is { } receiving
+                && ActivationDescriptions.Of(m.Binding!.Returning!, host.OoClasses) is { } sending
+                && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(receiving, sending))
+                Unmatched($"the method's returning item ({sending}) may not be the sending item of the SET or MOVE statement with "
+                    + $"the invocation's returning item ({receiving}) as the receiving item (ISO §2023:9.3.6 match rules 6 and 7)");
             retPlace = rp;
         }
-        return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m));
+        return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
+            { InvocationNoMatch = invocationNoMatch });
     }
 
     /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
@@ -1221,6 +1251,21 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         var formal = oof.Item;
         void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
+        // ⛔ AN ARGUMENT THAT DOES NOT MATCH IS NEVER BOUND TO THE METHOD (kb/Work PB7491, PB7520): the statement compiles, the method is
+        // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
+        BoundInvokeArg Located(BoundInvokeArg bound, string? noMatch, string shown)
+        {
+            if (noMatch is null) return bound;
+            ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
+                $"{verb} \"{methodName}\": USING argument '{shown}' "
+                + (host.Params.ChecksConformance
+                    ? $"conforms to formal parameter '{formal.DisplayName}' but does not match it"
+                    : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
+                      + "--conformance-checking off, ISO §2023:4.2.2)")
+                + ", so no method is located and the statement raises EC-OO-METHOD each time it runs "
+                + $"(ISO §2023:14.9.23.4 GR7b; §2023:9.3.6 6)): {noMatch}");
+            return bound with { NoMatch = noMatch };
+        }
 
         if (arg.Omitted)
         {
@@ -1557,26 +1602,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                             : ""));
                     return null;
                 }
-                // ⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL SOURCE (kb/Work PB7491): the statement compiles, the
-                // method is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs.
-                // A nonconforming one compiled with the checking off is never located either (PB7520).
-                if (verdict.NoMatch is { } noMatch)
-                    ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
-                        $"{verb} \"{methodName}\": USING argument '{argText}' "
-                        + (verdict.Refusal is null
-                            ? $"conforms to formal parameter '{formal.DisplayName}' BY REFERENCE but does not match it"
-                            : $"does not match formal parameter '{formal.DisplayName}' BY REFERENCE (its conformance is not "
-                              + "checked: --conformance-checking off, ISO §2023:4.2.2)")
-                        + $", so no method is located and the statement raises EC-OO-METHOD "
-                        + $"each time it runs (ISO §2023:14.9.23.4 GR7b; §2023:9.3.6 6)): {noMatch}");
-                return new BoundInvokeArg(formal, place, null, null, WriteBack: true) { NoMatch = verdict.NoMatch };
+                return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true), verdict.NoMatch, argText);
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
             // over the run-time relation — a reference-modified operand included, described as the unique
             // data item §2023:8.4.3.3.4 GR5 creates.
-            if (host.Params.ContentConformanceReason(formal, new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null),
-                    invokedWith) is { } cerr)
+            var contentVerdict = ContentArgumentVerdict(oof,
+                new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null), invokedWith);
+            if (contentVerdict.Refusal is { } cerr)
             {
                 Err($"BY CONTENT argument '{argText}' does not conform to formal "
                     + $"'{formal.DisplayName}': {cerr} (ISO §2023:14.8.2 via §2023:14.9.23.3 SR5c)");
@@ -1585,7 +1619,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
             // in either direction: the INVOKE marshalling carries the fixed-point⇄float and float⇄float CONTENT
             // conversions (OoEmitter's float landing through FloatResultant).
-            return new BoundInvokeArg(formal, place, null, null, WriteBack: false, ByContent: true);
+            return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: false, ByContent: true), contentVerdict.NoMatch,
+                argText);
         }
 
         // ── BY CONTENT arithmetic-expression-1 (ISO §2023:14.9.23.2) ─────────────────────────────
@@ -1604,14 +1639,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (boolCtx is { } bx && (explicitContent || impliedContent))
         {
             var bound = host.Cond.Boolean.BindBoolExpr(bx);
-            if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = bound }) is { } bErr)
+            var boolVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = bound });
+            if (boolVerdict.Refusal is { } bErr)
             {
                 Err($"BY CONTENT boolean-expression argument '{WrittenSource.Of(bx)}' for formal "
                     + $"'{formal.DisplayName}': {bErr}");
                 return null;
             }
-            return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                { ContentBool = bound };
+            return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                { ContentBool = bound }, boolVerdict.NoMatch, WrittenSource.Of(bx));
         }
 
         // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression the boolean
@@ -1623,14 +1659,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
             bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
-            if (host.Params.ContentConformanceReason(formal, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue })) is { } aErr)
+            var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue }));
+            if (exprVerdict.Refusal is { } aErr)
             {
                 Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(ax))}' for formal "
                     + $"'{formal.DisplayName}': {aErr}");
                 return null;
             }
-            return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                { ContentExpr = expr, ContentFunctionValue = functionValue };
+            return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                { ContentExpr = expr, ContentFunctionValue = functionValue }, exprVerdict.NoMatch, WrittenSource.Of(ax));
         }
 
         // ── literal-2 (ISO §2023:14.9.23.2) — BY CONTENT, because a literal never meets SR9 (§2023:14.9.23.4 GR6a.2) ──
@@ -1665,29 +1702,32 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // storage, so it rides the boolean channel — Table 16's BOOLEAN row (§2023:14.8.2.3.3 rule 2d), the same
                 // receivers the boolean-expression arm takes, from the SAME rule. A LITERAL contributes no item width
                 // to §2023:8.8.2 GR10, so the value crosses at the formal's width (BooleanRenderer.RenderAtItemWidth).
-                if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) })
-                    is { } blErr)
+                var boolLitVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) });
+                if (boolLitVerdict.Refusal is { } blErr)
                 {
                     Err($"boolean literal argument {literalText} for formal '{formal.DisplayName}': {blErr}");
                     return null;
                 }
-                return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { ContentBool = new BoundBoolLiteral(boolLit.Value) };
+                return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                    { ContentBool = new BoundBoolLiteral(boolLit.Value) }, boolLitVerdict.NoMatch, literalText);
             case BoundStringLiteral textLit:
                 // An ALPHANUMERIC literal — plain or hexadecimal (§2023:8.3.3.2 makes X"…" a FORMAT of the alphanumeric
                 // literal) — or a NATIONAL one (§2023:8.3.3.5): the §2023:14.8.2.3.3 verdict the CALL and function activations
                 // get for the same literal (rule 2a's COMPUTE into a numeric formal, else rule 2d's MOVE asked of the
                 // literal's own category — a national literal does not move to an alphanumeric formal, Table 16).
-                if (host.Params.ContentConformanceReason(formal, LiteralArg(textLit)) is { } tErr)
+                var textVerdict = ContentArgumentVerdict(oof, LiteralArg(textLit));
+                if (textVerdict.Refusal is { } tErr)
                 {
                     Err($"nonnumeric literal argument {literalText} for formal '{formal.DisplayName}': {tErr}");
                     return null;
                 }
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
                 // emitter's group arm reads through the one sending codec.
-                return new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true);
+                return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true), textVerdict.NoMatch,
+                    literalText);
             case BoundNumericLiteral numLit:
-                if (host.Params.ContentConformanceReason(formal, LiteralArg(numLit)) is { } nErr)
+                var numVerdict = ContentArgumentVerdict(oof, LiteralArg(numLit));
+                if (numVerdict.Refusal is { } nErr)
                 {
                     Err($"numeric literal argument {numLit.Text} for formal '{formal.DisplayName}' — {nErr}");
                     return null;
@@ -1698,7 +1738,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // unsigned integer into PIC X — `-5` keeps no sign there, §2023:14.9.25.4 GR6, and `12.5` edits into a
                 // numeric-edited mask). A GROUP formal is §2023:14.9.25.4 GR4's group move, which the emitter sends through the one
                 // sending codec as the digits of the literal (docs/CONFORMANCE.md D-B4).
-                return new BoundInvokeArg(formal, null, numLit.Text, null, WriteBack: false, ByContent: true);
+                return Located(new BoundInvokeArg(formal, null, numLit.Text, null, WriteBack: false, ByContent: true), numVerdict.NoMatch,
+                    numLit.Text);
             case BoundPredefinedNull:
                 // ⛔ NULL IS AN IDENTIFIER, identifier-5: §2023:8.4.3.1.3 SR7 lists the
                 // predefined-object references among the identifier formats, §2023:8.4.3.7.3 SR2 describes the NULL object
@@ -1707,7 +1748,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // passes the formal's null BY CONTENT (it is in no DATA DIVISION section, so GR6 a) 2. assumes
                 // CONTENT). Its conformance is the ONE §2023:14.8.2.3.3 verdict the CALL and function lanes ask: a formal of
                 // class pointer or object reference takes it by the SET rules, and every other formal refuses it.
-                if (host.Params.ContentConformanceReason(formal, LiteralArg(literal2)) is { } nullErr)
+                var nullVerdict = ContentArgumentVerdict(oof, LiteralArg(literal2));
+                if (nullVerdict.Refusal is { } nullErr)
                 {
                     Err($"argument NULL for formal '{formal.DisplayName}': {nullErr}");
                     return null;
@@ -1723,8 +1765,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         + "ACTIVE-CLASS reference, or with an object-class-name or a reference described with one and ONLY");
                     return null;
                 }
-                return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { PredefinedNull = true };
+                return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                    { PredefinedNull = true }, nullVerdict.NoMatch, "NULL");
             case BoundFigurative or BoundAllLiteral:
                 // ⛔ A FIGURATIVE CONSTANT IS literal-2 TOO: §2023:8.3.3.6.3 SR1 — "A figurative constant
                 // may be used whenever 'literal' appears in a format" — and this switch refused every one but NULL as
@@ -1732,7 +1774,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // numeric formal — ZERO arrived above as the numeric literal 0; rule 2d / §2023:14.8.2.2 SR2 ask the
                 // MOVE) and crosses on its own fill channel, which §2023:14.2.3 GR9 sizes at the method's formal
                 // (CallArgumentNodes.FigurativeArgument).
-                if (host.Params.ContentConformanceReason(formal, LiteralArg(literal2)) is { } fErr)
+                var fillVerdict = ContentArgumentVerdict(oof, LiteralArg(literal2));
+                if (fillVerdict.Refusal is { } fErr)
                 {
                     Err($"figurative-constant argument {literalText} for formal '{formal.DisplayName}': {fErr}");
                     return null;
@@ -1740,8 +1783,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // §2023:14.8.2.3.3 rule 2 d)'s MOVE also carries §2023:14.9.25.3 SR5's edition rows — the CALL and function
                 // lanes ask them through the same method.
                 host.Params.GateFigurativeEdition(formal, literal2, $"{verb} \"{methodName}\" argument");
-                return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { ContentFill = literal2 };
+                return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                    { ContentFill = literal2 }, fillVerdict.NoMatch, literalText);
             case BoundOperandError { IsUnbuilt: false }:
                 return null;   // refused, and the rule it breaks reported where the operand was bound
         }
@@ -2244,12 +2287,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// SAME descriptions (decision PB3098; OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are
     /// all static. Two answers, under two different rules:
     /// <list type="bullet">
-    /// <item><b>Legality</b> (<see cref="ByReferenceVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
+    /// <item><b>Legality</b> (<see cref="ArgumentVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
     /// CONFORMANCE of a typed receiver's argument at compile time, and that syntax rule alone decides whether the source is legal.
     /// When the pair MATCHES, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="ArgumentConformance.ParameterViolation"/>,
     /// without GR7 c)'s universal-only ANY LENGTH ban); when it does not, <see cref="ArgumentConformance.NonMatchingParameterViolation"/>:
     /// an elementary pair's rules are the match's identities, a pair with a group on either side takes §2023:14.8.2.2.</item>
-    /// <item><b>Resolution</b> (<see cref="ByReferenceVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
+    /// <item><b>Resolution</b> (<see cref="ArgumentVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
     /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A CONFORMING argument that does not match — an
     /// alphanumeric group opposite an elementary alphanumeric formal, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s
     /// clause identity does not (kb/Work PB7491) — is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)): every
@@ -2260,18 +2303,18 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <paramref name="invokedWith"/> (<see cref="OoConformance.ActiveClassFormalMismatch"/>), where the universal switch asks it of
     /// the run-time object. An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused
     /// with the Tier-C reason, as the universal lane refuses it.</summary>
-    internal static ByReferenceVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
+    internal static ArgumentVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
         ObjectRefDescriptor invokedWith, string setRules, int dialectLevel, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
-            return ByReferenceVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
+            return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
-            return ByReferenceVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
+            return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
         // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, dialectLevel))
-            return ByReferenceVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
+            return ArgumentVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
                 ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
                     argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
                 : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f));
@@ -2281,27 +2324,48 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // non-match is the refusal; a pair with a group on either side takes §2023:14.8.2.2, which may admit it.
             // The match is asked whatever the legality: a refused pair compiles under --conformance-checking off, and the method
             // it names is still not located (§2023:14.9.23.4 GR7b).
-            return new ByReferenceVerdict(
+            return new ArgumentVerdict(
                 WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses), noMatch);
         }
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
-            return ByReferenceVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
+            return ArgumentVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
                 setRules));
-        return ByReferenceVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
+        return ArgumentVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
     }
 
-    /// <summary>The typed lane's two answers for one BY REFERENCE argument (<see cref="ByReferenceArgumentVerdict"/>), one per
-    /// rule and each asked at its own time: <paramref name="Refusal"/>, the reason the source violates §2023:14.9.23.3 SR5c's
-    /// conformance (null when it conforms), a compile-time rule that §2023:4.2.2's suboption may suppress; and
-    /// <paramref name="NoMatch"/>, the reason the argument does not match its formal under §2023:9.3.6 match rule 3, so no
-    /// method is located and the statement raises EC-OO-METHOD when it runs (null when it matches; null at COBOL-2002, which
-    /// binds by name). Method resolution is a general rule of the run time, which no compile option turns off (kb/Work
-    /// PB7520); an elementary pair that does not match also fails its conformance, so both are set.</summary>
-    internal readonly record struct ByReferenceVerdict(string? Refusal, string? NoMatch)
+    /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE ARGUMENT PASSED BY CONTENT OR BY VALUE — the two rules
+    /// <see cref="ByReferenceArgumentVerdict"/> separates, for §2023:9.3.6 match rules 4 and 5. <b>Legality</b>: §2023:14.8.2.3.3 through
+    /// the one activation entry the CALL and function lanes ask (<see cref="ParameterConformance.ContentConformanceReason"/>, which
+    /// §2023:4.2.2's suboption governs). <b>Resolution</b>: rules 4 / 5 c) and d), the SET or MOVE validity
+    /// (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation"/>), asked whatever the suboption says. The two differ:
+    /// §2023:14.8.2.3.3 rule 2 a) reads a numeric formal as a COMPUTE receiver, rule 4 d) as a MOVE receiver, so a pair can conform and
+    /// not match. COBOL-2002 binds by name (§2002:9.3.5) and asks no match.</summary>
+    private ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null)
+    {
+        if (host.Params.ContentConformanceReason(formal.Item, argument, invokedWith) is { } refusal)
+            return ArgumentVerdict.Refused(refusal);
+        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
+                ctx.Edition.DialectLevel))
+            return default;
+        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
+               && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
+            ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f))
+            : default;
+    }
+
+    /// <summary>The typed lane's two answers for one argument (<see cref="ByReferenceArgumentVerdict"/>,
+    /// <see cref="ContentArgumentVerdict"/>), one per rule and each asked at its own time: <paramref name="Refusal"/>, the reason
+    /// the source violates §2023:14.9.23.3 SR5c's conformance (null when it conforms), a compile-time rule that §2023:4.2.2's
+    /// suboption may suppress; and <paramref name="NoMatch"/>, the reason the argument does not match its formal under §2023:9.3.6
+    /// match rule 3, 4 or 5, so no method is located and the statement raises EC-OO-METHOD when it runs (null when it matches;
+    /// null at COBOL-2002, which binds by name). Method resolution is a general rule of the run time, which no compile option
+    /// turns off (kb/Work PB7520); an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
+    /// set.</summary>
+    internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
-        public static ByReferenceVerdict Refused(string? refusal) => new(refusal, null);
+        public static ArgumentVerdict Refused(string? refusal) => new(refusal, null);
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

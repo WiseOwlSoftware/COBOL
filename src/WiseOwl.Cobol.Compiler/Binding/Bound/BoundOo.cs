@@ -82,10 +82,15 @@ public sealed record BoundInvoke(
     /// otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
     public OoInterfaceSymbol? ReceiverInterface { get; init; }
 
+    /// <summary>Why the invocation as a whole does not match the method the binder selected under §2023:9.3.6 match rules 1, 6 or 7 — the argument
+    /// count, the presence of a RETURNING item, the returning items' SET / MOVE validity — or null when it does. Reachable for rule 1 only under
+    /// <c>--conformance-checking off</c>, whose conformance check would otherwise refuse the source (kb/Work PB7520).</summary>
+    public string? InvocationNoMatch { get; init; }
+
     /// <summary>Why no method is located for this invocation when it runs (§2023:14.9.23.4 GR7b; §2023:9.3.6 6)), or null when the method the binder selected
-    /// matches it: the first argument's <see cref="BoundInvokeArg.NoMatch"/>. The statement is legal (its arguments conform, §2023:14.9.23.3 SR5c), so it compiles and
-    /// raises EC-OO-METHOD in place of the activation (kb/Work PB7491).</summary>
-    public string? NoMatch => Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
+    /// matches it: <see cref="InvocationNoMatch"/>, else the first argument's <see cref="BoundInvokeArg.NoMatch"/>. The statement compiles and raises
+    /// EC-OO-METHOD in place of the activation (kb/Work PB7491, PB7520).</summary>
+    public string? NoMatch => InvocationNoMatch ?? Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
