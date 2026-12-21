@@ -73,8 +73,8 @@ public sealed class CobolNameFoldDriftTests
         Assert.False(CobolNames.StartsWith("AB", "abc"));
     }
 
-    /// <summary>Below 2023 the lexer writes E.2 item 14's two letters in their edition's fold, so the one comparer
-    /// gives that edition's answer; at 2023 and for a basic word the spelling is the word itself.</summary>
+    /// <summary>Below 2023 the lexer respells final sigma, the applied one of E.2 item 14's two pairs, as its edition's fold
+    /// (the dotless i is left as written), so the one comparer gives that edition's answer; at 2023 and for a basic word the spelling is the word itself.</summary>
     [Fact]
     public void EditionSpelling_AppliesTheDeletedMappingsBelow2023()
     {
