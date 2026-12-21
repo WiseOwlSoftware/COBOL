@@ -1953,3 +1953,5 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! s
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
 WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKindWords.Words(this WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind) -> string!
+static WiseOwl.Cobol.Runtime.CobolLocale.HeldCollate(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!
+static WiseOwl.Cobol.Runtime.CobolLocale.HeldTime(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!

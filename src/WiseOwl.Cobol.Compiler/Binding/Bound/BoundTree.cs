@@ -682,10 +682,16 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>The LOCALE functions (§2023:15.51–§2023:15.54): the optional <c>locale-name-1</c> resolved at
     /// bind to the ONE <see cref="LocaleRef"/> — <see cref="LocaleRef.Current"/> when no name was written (§2023:14.6.6 GR7/r8:
-    /// the locale current for LC_COLLATE / LC_TIME at use), the named symbol otherwise (its L1-normalized tag travels
+    /// the locale current for LC_COLLATE / LC_TIME at use, or the one <see cref="HeldLocale"/> holds), the named symbol otherwise (its L1-normalized tag travels
     /// to the runtime; availability is decided at use — EC-LOCALE-MISSING). <see cref="LocaleRef.Current"/> for every
     /// other function.</summary>
     public LocaleRef Locale { get; init; } = LocaleRef.Current;
+
+    /// <summary>A LOCALE function written without locale-name-1 whose arguments activate a function: the data-pointer temporary into which the
+    /// statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead of their activations),
+    /// so the function uses the locale identified for it, not one an argument switched to. Locale identification is the first step of the
+    /// identifier's item identification, function evaluation the second (§2002:14.5.4; §2023:14.6.4). Null for every other call.</summary>
+    public Place? HeldLocale { get; init; }
 
     /// <summary>NUMVAL-C / TEST-NUMVAL-C: the LOCALE KEYWORD was written (§2023:15.68.2 — <c>argument-1 LOCALE
     /// [locale-name-1]</c>, the §2023:15.68.3 AR5 arm). ⛔ Needed because <see cref="Locale"/> DEFAULTS to
