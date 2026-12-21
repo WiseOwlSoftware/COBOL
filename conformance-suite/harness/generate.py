@@ -1856,6 +1856,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
+    for rel, message in measurements.unbaselined_verdicts(measured, recorded, held_suites):
+        reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
             print(f"  REFUSED {r}")
@@ -2333,6 +2335,31 @@ def self_test() -> int:
               [str(r) for r in base_reader.refusals + base_reader.stale][:4])
         check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
               (root / "suites" / "85" / "manifest.json").is_file())
+        # A cleared test whose recorded verdict the baseline does not carry is an out-of-date baseline
+        # (measurements.unbaselined_verdicts): `measurements.py record` writes every cleared test's verdict into it, so a test
+        # cleared after the last record, or a baseline file a merge dropped, would otherwise leave the regression net without it.
+        (root / "baselines" / "stub" / "85" / "nobody.json").unlink()
+        shutil.rmtree(root / "suites")
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": []}),
+                      "measurements/stub/85/accepted.json": json.dumps({"verdict": "PASS"})})
+        rc_unb, unb_reader = generate(root, inputs, [], None, echo=False)
+        check("arm: a cleared test measured with no baseline entry is an out-of-date record against the baseline file it lacks, "
+              "and an uncleared measured test is not",
+              rc_unb == 1 and not unb_reader.refusals
+              and [r.path for r in unb_reader.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"],
+              [str(r) for r in unb_reader.refusals + unb_reader.stale][:4])
+        _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "FAIL"})})
+        _, unb_differs = generate(root, inputs, [], None, echo=False)
+        check("arm: ... and so is a baseline entry that says another verdict",
+              [r.path for r in unb_differs.stale if r.path.startswith("baselines/")] == ["baselines/stub/85/accepted.json"]
+              and any("says FAIL" in r.message for r in unb_differs.stale), [str(r) for r in unb_differs.stale][:4])
+        _plant(root, {"baselines/stub/85/accepted.json": json.dumps({"verdict": "PASS"})})
+        _, carried_reader = generate(root, inputs, [], None, echo=False)
+        check("arm: ... and a baseline that carries the verdict reports nothing against it (the fixture's catalog has no "
+              "row for the test, so its measurement is a stale record of its own)",
+              not [r for r in carried_reader.stale if r.path.startswith("baselines/")], [str(r) for r in carried_reader.stale][:4])
+        shutil.rmtree(root / "measurements")
+        (root / "suites").mkdir()
         for stub in ("profiles", "adapters"):
             (root / stub / "stub.json").unlink()
         shutil.rmtree(root / "baselines")

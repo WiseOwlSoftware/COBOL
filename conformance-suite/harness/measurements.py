@@ -367,6 +367,28 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
     return out
 
 
+def unbaselined_verdicts(measured: Measured, recorded: config.Baselines, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every test an edition's SUITE holds whose recorded verdict its compiler's baseline does not carry (no entry, or another
+    verdict), as `(the baseline file it lacks, message)`: `record` writes every cleared test's verdict into the baseline, so
+    a test cleared after the last `record` (or a baseline file lost in a merge) leaves the regression net without it. Like a
+    stale record it leaves the tree RED and the suites written; `measurements.py record` brings the baseline up to date."""
+    out: list[tuple[str, str]] = []
+    for compiler, (raw, _) in measured.items():
+        if compiler in FAILURES_ONLY:
+            continue
+        baseline = (recorded.get(compiler) or (None, []))[0] or {}
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if edition not in suites:
+                continue
+            have = baseline.get(edition, {})
+            out += [(f"{config.BASELINES}/{compiler}/{edition}/{config.sidecar_name(t)}",
+                     f"{edition} {t}: the suite holds it and {compiler}'s recorded verdict is {body['verdicts'][t]}, but its "
+                     f"baseline {'has none' if t not in have else 'says ' + have[t]}: `measurements.py record` writes a "
+                     f"cleared test's verdict into the baseline")
+                    for t in sorted(suites[edition] & set(body.get("verdicts") or {})) if have.get(t) != body["verdicts"][t]]
+    return out
+
+
 def stale_records(measured: Measured, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every measured test no population of its edition holds any more, as `(relative path, message)`: an out-of-date
     record, which `record` drops at the next measurement, reported without stopping the generator from writing the suites a
