@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-T1.1",
+ "rule-digest": "22249dbf941c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_1-2",
+ "notes": "§2002:9.1.12 p5 table row 1 (EC-I-O-AT-END, first digit 1). The existing case prints only the status digit, which any mapping gives; this case observes the exception name through FUNCTION EXCEPTION-STATUS. Passes at --std 2002. Code: ExceptionCatalog.IoEcOfStatus maps first digit 1 to EC-I-O-AT-END."
+}

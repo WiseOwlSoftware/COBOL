@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.4-p2",
+ "rule-digest": "16b3d0d83771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseAll",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_4-p2-2",
+ "notes": "§2002:9.1.4 p2, the GOBACK-from-initial-program and CANCEL bullets (the existing case witnesses the explicit CLOSE only). Passes at --std 2002. Run-unit termination and object deletion are not witnessed. Code: ProgramTable.CancelNode closes the cancelled program's files and an initial program closes its files on return; FileRegistry.CloseAll closes the rest at run-unit end."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.9",
+ "rule-digest": "c65118bd8237",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_9-2",
+ "notes": "§2002:8.10 (table row CENTER: COLUMN clause) and §2002:13.16.14.3 GR6d.1. Both halves in one program: CENTER as a data-name (SOURCE CENTER, DISPLAY CENTER) and as the keyword in COLUMN CENTER 10. The report file is read back one byte at a time (a record of one character, so no line-terminator convention matters) and shows ABCDE in columns 8-12 as the rule requires; a compiler that dropped the keyword would refuse the clause, one that reserved the word would refuse the data-name. Passes at --std 2002. Code: cobolWord admits the user word; the context-sensitive table row and the COLUMN CENTER report grammar take the keyword."
+}

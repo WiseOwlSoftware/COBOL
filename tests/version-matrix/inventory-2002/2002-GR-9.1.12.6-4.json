@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-4",
+ "rule-digest": "227a7ffef937",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.RewriteFramedRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.AdmitWrite",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-4-2",
+ "notes": "§2002:9.1.12.6 GR4 b) (the existing case witnesses limb a). Passes at --std 2002. Code: RewriteFramedRecord compares the new length with the replaced record's and answers 44."
+}
