@@ -3,7 +3,7 @@
  "rule-digest": "b9cbab162778",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate",
- "test-ref": "conformance-test:ParameterizedClassTests.ActualNotDeclaredInSameParagraph_2240; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "test-ref": "conformance-test:ParameterizedClassTests.ActualNotDeclaredInSameParagraph_2240; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-4",
  "editions": "2002,2014,2023",
  "notes": "kb/Work/PB759.md landed w46i3. object-class-name-2 and every actual must be declared by a class-/interface-specifier (with or without EXPANDS) of the SAME repositoryParagraph -> else COBOL2240. The golden's PB759HOLD-LOUD uses an actual (PB759LOUD-BOX) that is itself an EXPANDS specifier of the same paragraph.",
  "restricts": "yes",
