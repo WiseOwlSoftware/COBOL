@@ -796,7 +796,10 @@ each presentation and a FUNCTION in PRESENT WHEN is legal.
 `SUM (A * B)` is the clause with a parenthesised addend, and the keyword-omitted SUM intrinsic where
 the entry still owes an operand (`SOURCE WA + SUM(WB WC)`, `SUM OF SUM(WB WC)`): legal at COBOL 2002
 when the REPOSITORY declares it (§2002:12.2.7.3 GR13), refused from 2014 by §2023:13.18.54.3 SR9 (COBOL7933,
-`IntrinsicBinder.ReportSumClauseWord`). The lexer draws the line (DESIGN-frontend-grammar §1.9, `IsReportSumClauseKeyword`).
+`IntrinsicBinder.ReportSumClauseWord`). The lexer draws the line (DESIGN-frontend-grammar §1.9, `IsReportSumClauseKeyword`),
+and the parse moves it where the clause reading cannot parse: after a complete addend, `SUM WA SUM (WB WC)` is the
+function at COBOL 2002 (`ReportSumReading`; COBOL7933 from 2014), and where both readings parse the clause reading stands
+(D-REPORT-SUM-KEYWORD).
 
 **A report group item's USAGE is DISPLAY or NATIONAL, and a group entry's clause is inherited**.
 §2023:13.18.60.3 SR7 — "Only the DISPLAY or NATIONAL phrase may be specified in any USAGE

@@ -77,7 +77,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 // Below 2014 there is no such rule and the REPOSITORY check below decides (§2002:12.2.7.3 GR13), so this
                 // fires at 2014 and 2023 alone and the y1985 text is never chosen.
                 ctx.Edition.Error(DiagnosticCatalog.ReportSumWithoutFunctionKeyword,
-                    $"'{fn}' is written without the word FUNCTION where this report description entry owes an operand, and within a "
+                    $"'{fn}' is written as a function call without the word FUNCTION, and within a "
                     + "report description entry a SUM not preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the "
                     + $"intrinsic ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9")}) "
                     + $"— write 'FUNCTION {fn}'.");
@@ -135,8 +135,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>ISO §2023:13.18.54.3 SR9 (from COBOL 2014, §2014:13.18.54.2 SR9): "Within a report description entry, if the keyword
     /// SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function. Otherwise, SUM refers to the report
-    /// writer SUM clause". True for a keyword-omitted SUM call inside a report description entry at an edition that has the rule:
-    /// the lexer gives `SUM (` the call's argument list only where the entry owes an operand (CobolLexer.IsReportSumClauseKeyword), so this tree is the SUM clause written where no clause can stand. The token's type is its effective keyword
+    /// writer SUM clause". True for a keyword-omitted SUM call inside a report description entry at an edition that has the rule.
+    /// The parse gives `SUM (` the call's argument list only where the clause reading cannot stand: where the entry owes an operand
+    /// (CobolLexer.IsReportSumClauseKeyword), or where the paren holds what no parenthesized addend can (ReportSumReading,
+    /// `SUM WA SUM (WB WC)`), so this tree is the SUM clause written as a function call. The token's type is its effective keyword
     /// (the lexer retyped a >>COBOL-WORDS synonym of SUM to SUM).</summary>
     private bool ReportSumClauseWord(Core.FunctionCallContext call)
     {
@@ -165,7 +167,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
             return function.Signature is { } fn && fn.Formals.Count > 0;
-        return IntrinsicCatalog.TryGet(name, out var sig) && sig.MaxArgs > 0;
+        return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
 
     /// <summary>The SR6/SR8 verdict for a `(start:length)` group written directly after the NAME of a function
@@ -1072,9 +1074,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// two spaces when it was never opened/attempted/accessed (r2a). Introduction-gated at 2023 (COBOL0900).</summary>
     private BoundExpr BindExceptionFileArg(IntrinsicSig sig, Core.FunctionArgumentContext argCtx)
     {
-        ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink,
-            sig.Name == "EXCEPTION-FILE" ? Constructs.ExceptionFileArgument2023 : Constructs.ExceptionFileNArgument2023,
-            $"FUNCTION {sig.Name}(file-connector-name)");
+        ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, sig.ArgumentsIntroducedBy!, $"FUNCTION {sig.Name}(file-connector-name)");
         // The argument is a FILE-NAME, so it is written alone: a qualified, subscripted or
         // reference-modified reference is refused by the ONE file-name shape rule, never looked up by its glued
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.

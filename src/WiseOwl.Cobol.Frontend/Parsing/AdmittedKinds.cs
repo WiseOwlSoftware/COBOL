@@ -95,7 +95,7 @@ internal static class AdmittedKinds
     {
         anOperandIsDue = false;
         // The rule that the elements of a general format are written in its sequence, in the edition in force (kb/Work PB4950).
-        string sequence = edition.Cite("§1985:IV.2.1", "§2023:5.2.1");
+        string sequence = edition.FormatSequenceRule;
         if (token.Type == TokenConstants.EOF || admitted.Contains(token.Type) || admitted.Count == 0 && words.Count == 0)
             return null;
         // ⛔ A TOKEN THE CONSTRUCT JUST BEFORE IT COULD HAVE TAKEN IS A FAULT FURTHER ON, NOT A KIND REFUSED HERE.
@@ -198,7 +198,7 @@ internal static class AdmittedKinds
                 return $"{written} ends the {statementOpenAtAPeriod} statement where an operand is still due: expected "
                        + $"{Join([.. takesAWord && aUserWordIsPrinted ? (string[])["a user-defined word"] : [], .. operand.Words, .. operand.Literals,
                            .. aGroupingParenIsDue ? (string[])["'('"] : [], .. aRelationalOperatorIsDue ? (string[])["a relational operator"] : []])} "
-                       + $"({edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2")}).";
+                       + $"({EditionInfo.Designated(edition.BracketRule)}).";
             return $"{written} is not expected here: expected "
                    + $"{Join([.. takesAWord && aUserWordIsPrinted ? (string[])["a user-defined word"] : [], .. operand.Words, .. operand.Literals])} "
                    + $"({EditionInfo.Designated(sequence)}).";
