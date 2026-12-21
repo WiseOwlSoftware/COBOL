@@ -3,7 +3,6 @@
       *> rules: [GR-13.5.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.5.4 GR1 (Working-storage section). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,9 +22,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "STATIC " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "STATIC " CNT-E
            GOBACK.
        END PROGRAM SUBS.
        IDENTIFICATION DIVISION.
@@ -33,9 +34,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "INITIAL " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "INITIAL " CNT-E
            GOBACK.
        END PROGRAM SUBI.
        END PROGRAM MAINP.

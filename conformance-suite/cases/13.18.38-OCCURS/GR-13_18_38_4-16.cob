@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR16 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,10 +21,14 @@
                        TO 10.
        01  OUT-A       PIC 99.
        01  OUT-B       PIC 99.
+       01  OUT-A-E PIC Z9.
+       01  OUT-B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE CAP-A TO OUT-A
            MOVE CAP-B TO OUT-B
-           DISPLAY "CAP-A=" OUT-A
-           DISPLAY "CAP-B=" OUT-B
+           MOVE OUT-A TO OUT-A-E
+           DISPLAY "CAP-A=" OUT-A-E
+           MOVE OUT-B TO OUT-B-E
+           DISPLAY "CAP-B=" OUT-B-E
            STOP RUN.

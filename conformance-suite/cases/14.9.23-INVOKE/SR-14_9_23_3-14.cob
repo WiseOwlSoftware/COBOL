@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.3 SR14 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,9 +18,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9(3) VALUE 5.
+       01  X-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE INCR "BUMP" USING X
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
        END PROGRAM INVTEST.
        IDENTIFICATION DIVISION.

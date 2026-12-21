@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.4 GR6 (VALUE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,8 +17,10 @@
        01 GRP.
           05 ELEM OCCURS 1 TO 5 TIMES DEPENDING ON CNT
                   PIC X(3) VALUE "ABC".
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            DISPLAY GRP
            MOVE 5 TO CNT
            DISPLAY ELEM (5)

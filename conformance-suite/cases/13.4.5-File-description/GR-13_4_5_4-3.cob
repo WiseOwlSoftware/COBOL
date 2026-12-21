@@ -3,7 +3,6 @@
       *> rules: [GR-13.4.5.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.4.5.4 GR3 (File description entry). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -34,10 +33,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        INNER-PARA.
            MOVE LINAGE-COUNTER OF PRT-FILE TO WS-N
-           DISPLAY "LC=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LC=" WS-N-E
            EXIT PROGRAM.
        END PROGRAM INNERP.
        END PROGRAM OUTERP.

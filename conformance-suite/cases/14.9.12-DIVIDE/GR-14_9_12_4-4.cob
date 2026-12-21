@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.12.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.12.4 GR4 (DIVIDE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,13 +19,23 @@
        01 D PIC 9 VALUE 2.
        01 TB.
           05 T PIC 99 OCCURS 4 TIMES.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  I-E PIC X.
+       01  T-E1 PIC Z9.
+       01  T-E2 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 10 TO T(1)
            MOVE 40 TO T(2)
            MOVE 30 TO T(3)
            MOVE 80 TO T(4)
            DIVIDE A INTO A B
-           DISPLAY "A=" A " B=" B
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "A=" A-E " B=" B-E
            DIVIDE D INTO I T(I)
-           DISPLAY "I=" I " T2=" T(2) " T4=" T(4)
+           MOVE I TO I-E
+           MOVE T (2) TO T-E1
+           MOVE T (4) TO T-E2
+           DISPLAY "I=" I-E " T2=" T-E1 " T4=" T-E2
            STOP RUN.

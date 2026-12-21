@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-29]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.39.4 GR29 (SET statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -20,6 +19,7 @@
           05 ELEM PIC X OCCURS DYNAMIC CAPACITY IN ELEM-CAP
                 FROM 1 TO 10.
        01 SHOW-CAP PIC 99.
+       01  SHOW-CAP-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        BND SECTION.
@@ -33,5 +33,6 @@
            SET ELEM-CAP TO 4
            SET ELEM-CAP TO 7 / 2
            MOVE ELEM-CAP TO SHOW-CAP
-           DISPLAY SHOW-CAP
+           MOVE SHOW-CAP TO SHOW-CAP-E
+           DISPLAY SHOW-CAP-E
            STOP RUN.

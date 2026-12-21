@@ -3,7 +3,6 @@
       *> rules: [SR-13.4.5.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.4.5.3 SR6 (File description entry). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -28,6 +27,7 @@
            05 V-NUM  PIC 9(5).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  V-NUM-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT VFILE
@@ -45,7 +45,8 @@
                        MOVE "Y" TO WS-EOF
                    NOT AT END
                        ADD 1 TO V-NUM
-                       DISPLAY V-TEXT "|" V-NUM
+                       MOVE V-NUM TO V-NUM-E
+                       DISPLAY V-TEXT "|" V-NUM-E
                END-READ
            END-PERFORM
            CLOSE VFILE

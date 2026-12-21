@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.4 GR4 (Execution). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -17,9 +16,17 @@
        01 I PIC 9 VALUE 1.
        01 T.
           05 B PIC 9 OCCURS 3 TIMES.
+       01  B-E1 PIC X.
+       01  B-E2 PIC X.
+       01  B-E3 PIC X.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
            MOVE ZERO TO B(1) B(2) B(3)
            MOVE 2 TO I B(I)
-           DISPLAY B(1) B(2) B(3)
-           DISPLAY I
+           MOVE B (1) TO B-E1
+           MOVE B (2) TO B-E2
+           MOVE B (3) TO B-E3
+           DISPLAY B-E1 B-E2 B-E3
+           MOVE I TO I-E
+           DISPLAY I-E
            STOP RUN.

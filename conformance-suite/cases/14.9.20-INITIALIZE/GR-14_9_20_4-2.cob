@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.20.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.20.4 GR2 (INITIALIZE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,12 +17,14 @@
           05 A PIC X(3) VALUE "ABC".
           05 N PIC 9(3) VALUE 123.
           05 E PIC 9(3).99 VALUE 45.6.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO A
            MOVE 999 TO N
            MOVE 1 TO E
            INITIALIZE GRP ALL TO VALUE
            DISPLAY A
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY E
            STOP RUN.

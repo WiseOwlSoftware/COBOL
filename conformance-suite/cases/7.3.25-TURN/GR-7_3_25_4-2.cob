@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.25.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.25.4 GR2 (TURN directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            ADD 5 TO N
                ON SIZE ERROR DISPLAY "SIZE ERROR"
@@ -26,5 +26,6 @@
            ELSE
                DISPLAY "EC-SIZE NOT CHECKED"
            END-IF
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.2.3-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.3 SR14 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -37,14 +36,18 @@
        01 BT.
           05 BE PIC 1(8) USAGE BIT OCCURS 2 TIMES.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE B"00000000" TO BE (1)
            MOVE B"10000000" TO BE (2)
            COMPUTE N = FUNCTION FIRSTBIT(BE (2))
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION FIRSTBIT(BE (1))
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION FIRSTBIT(BV)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.
        END PROGRAM MAINPROG.

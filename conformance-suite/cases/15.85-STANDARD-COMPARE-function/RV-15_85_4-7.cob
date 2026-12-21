@@ -3,7 +3,6 @@
       *> rules: [RV-15.85.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.85.4 RV7 (STANDARD-COMPARE function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -17,9 +16,11 @@
        01 WS-LEN PIC 9.
        01 WS-A   PIC X(3) VALUE "ABC".
        01 WS-B   PIC X(3) VALUE "ABC".
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE(WS-A WS-B))
              TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY "[" FUNCTION STANDARD-COMPARE(WS-A WS-B) "]"
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.2.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.2.3 SR3 (ANY LENGTH clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -24,11 +23,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        LINKAGE SECTION.
        01 LK-TEXT PIC X ANY LENGTH.
        PROCEDURE DIVISION USING BY REFERENCE LK-TEXT.
            MOVE FUNCTION LENGTH(LK-TEXT) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY LK-TEXT
            MOVE "WORLD" TO LK-TEXT
            GOBACK.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR1 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -25,6 +24,9 @@
        01 C1       PIC 9.
        01 C2       PIC 9.
        01 C3       PIC 9.
+       01  C1-E PIC X.
+       01  C2-E PIC X.
+       01  C3-E PIC X.
        PROCEDURE DIVISION.
            MOVE "*" TO D1 D2 D3
            UNSTRING WS-SRC DELIMITED BY "," OR WS-SEMI
@@ -32,7 +34,10 @@
                     RB DELIMITER IN D2 COUNT IN C2
                     RC DELIMITER IN D3 COUNT IN C3
            END-UNSTRING
-           DISPLAY "[" RA "][" D1 "][" C1 "]"
-           DISPLAY "[" RB "][" D2 "][" C2 "]"
-           DISPLAY "[" RC "][" D3 "][" C3 "]"
+           MOVE C1 TO C1-E
+           DISPLAY "[" RA "][" D1 "][" C1-E "]"
+           MOVE C2 TO C2-E
+           DISPLAY "[" RB "][" D2 "][" C2-E "]"
+           MOVE C3 TO C3-E
+           DISPLAY "[" RC "][" D3 "][" C3-E "]"
            STOP RUN.

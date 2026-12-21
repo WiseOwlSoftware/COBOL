@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-18]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR18 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,10 +17,14 @@
            05  ENT OCCURS DYNAMIC FROM 1 TO 10 INITIALIZED.
                10  ENT-A    PIC X(3).
                10  ENT-N    PIC 9(3).
+       01  ENT-N-E1 PIC ZZ9.
+       01  ENT-N-E2 PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO ENT-A (3)
            DISPLAY "[" ENT-A (3) "]"
-           DISPLAY "[" ENT-N (3) "]"
+           MOVE ENT-N (3) TO ENT-N-E1
+           DISPLAY "[" ENT-N-E1 "]"
            DISPLAY "[" ENT-A (2) "]"
-           DISPLAY "[" ENT-N (2) "]"
+           MOVE ENT-N (2) TO ENT-N-E2
+           DISPLAY "[" ENT-N-E2 "]"
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.2-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.2 SR3 (Expressions). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -16,11 +15,15 @@
        WORKING-STORAGE SECTION.
        01 X PIC 99 VALUE 0.
        01 Y PIC 99 VALUE 0.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE X = ((2 + 3) * (4 - 1)) / 5
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE Y = (10 - (2 * (3 + 1))) * 3
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            IF (X = 3) AND ((Y > 1) OR (X < 0))
                DISPLAY "OK"
            ELSE

@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.9.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.4 GR2 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -49,13 +48,16 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Acct.
        01 W-OUT PIC 9(5).
+       01  W-OUT-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            INVOKE Acct "NEW" RETURNING OBJ
            MOVE 12345 TO Amt OF OBJ
            INVOKE OBJ "GetVal" RETURNING W-OUT
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            MOVE 999 TO Amt OF OBJ
            INVOKE OBJ "GetVal" RETURNING W-OUT
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            STOP RUN.
        END PROGRAM PROPMAIN.

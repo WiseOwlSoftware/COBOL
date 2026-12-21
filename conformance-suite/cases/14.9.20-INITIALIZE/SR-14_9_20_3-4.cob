@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.20.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.20.3 SR4 (INITIALIZE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,11 +17,13 @@
            05  A    PIC X(3).
            05  N    PIC 9(2).
            05  B    PIC X(2).
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ZZZ" TO A
            MOVE 99 TO N
            MOVE "QQ" TO B
            INITIALIZE G REPLACING ALPHANUMERIC DATA BY "AB"
                                   NUMERIC DATA BY 7
-           DISPLAY "[" A "|" N "|" B "]"
+           MOVE N TO N-E
+           DISPLAY "[" A "|" N-E "|" B "]"
            STOP RUN.

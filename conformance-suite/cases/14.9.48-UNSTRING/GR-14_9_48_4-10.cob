@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.48.4 GR10 (UNSTRING statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -21,6 +20,7 @@
        01 D1 PIC X(2).
        01 D2 PIC X(2).
        01 CNT PIC 9(2) VALUE 0.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING SRC DELIMITED BY "**" OR "*"
                INTO R1 DELIMITER IN D1
@@ -30,5 +30,6 @@
            END-UNSTRING
            DISPLAY "[" R1 "][" R2 "][" R3 "]"
            DISPLAY "[" D1 "][" D2 "]"
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

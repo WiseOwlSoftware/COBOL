@@ -3,7 +3,6 @@
       *> rules: [RV-15.57.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.57.4 RV5 (LOWER-CASE function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,9 +15,11 @@
        WORKING-STORAGE SECTION.
        01 WS-IN  PIC X(8) VALUE "ABC def1".
        01 WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY "[" FUNCTION LOWER-CASE(WS-IN) "]"
            MOVE FUNCTION LENGTH(FUNCTION LOWER-CASE(WS-IN))
              TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

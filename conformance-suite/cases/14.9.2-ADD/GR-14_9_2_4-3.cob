@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.2.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.2.4 GR3 (ADD statement). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -23,11 +22,21 @@
           05 ITM-A PIC 9(3) VALUE 100.
           05 ITM-B PIC 9(3) VALUE 20.
           05 ITM-D PIC 9(3) VALUE 3.
+       01  ITM-A-E1 PIC ZZ9.
+       01  ITM-B-E1 PIC ZZ9.
+       01  ITM-D-E1 PIC ZZ9.
+       01  ITM-A-E2 PIC ZZ9.
+       01  ITM-C-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            ADD CORRESPONDING SRC TO DST
-           DISPLAY ITM-A OF DST
-           DISPLAY ITM-B OF DST
-           DISPLAY ITM-D OF DST
-           DISPLAY ITM-A OF SRC
-           DISPLAY ITM-C OF SRC
+           MOVE ITM-A OF DST TO ITM-A-E1
+           DISPLAY ITM-A-E1
+           MOVE ITM-B OF DST TO ITM-B-E1
+           DISPLAY ITM-B-E1
+           MOVE ITM-D OF DST TO ITM-D-E1
+           DISPLAY ITM-D-E1
+           MOVE ITM-A OF SRC TO ITM-A-E2
+           DISPLAY ITM-A-E2
+           MOVE ITM-C OF SRC TO ITM-C-E1
+           DISPLAY ITM-C-E1
            STOP RUN.

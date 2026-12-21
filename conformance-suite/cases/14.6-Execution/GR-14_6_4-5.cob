@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.4 GR5 (Execution). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -36,15 +35,18 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Counter.
        01 W PIC 9(3).
+       01  W-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING OBJ
            MOVE CNT OF OBJ TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE 41 TO CNT OF OBJ
            MOVE CNT OF OBJ TO W
            ADD 1 TO W
            MOVE W TO CNT OF OBJ
            MOVE CNT OF OBJ TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.19.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.19.3 SR2 (DYNAMIC LENGTH clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -20,9 +19,11 @@
        WORKING-STORAGE SECTION.
        01 DYN-ITEM PIC X DYNAMIC LENGTH DLS1 LIMIT IS 50.
        01 LEN-OUT  PIC 99.
+       01  LEN-OUT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "HELLO" TO DYN-ITEM
            DISPLAY DYN-ITEM
            MOVE FUNCTION LENGTH (DYN-ITEM) TO LEN-OUT
-           DISPLAY LEN-OUT
+           MOVE LEN-OUT TO LEN-OUT-E
+           DISPLAY LEN-OUT-E
            STOP RUN.

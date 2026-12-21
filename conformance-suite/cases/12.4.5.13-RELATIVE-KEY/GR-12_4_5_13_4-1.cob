@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.13.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.13.4 GR1 (RELATIVE KEY clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -26,18 +25,22 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
        01  WS-EOF PIC X VALUE "N".
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
            MOVE "ALPHA" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "W " WS-KEY-E
            MOVE "BRAVO" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "W " WS-KEY-E
            MOVE "CHARL" TO REL-REC
            WRITE REL-REC
-           DISPLAY "W " WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "W " WS-KEY-E
            CLOSE REL-FILE
            OPEN INPUT REL-FILE
            PERFORM UNTIL WS-EOF = "Y"
@@ -45,7 +48,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY "R " WS-KEY " " REL-REC
+                       MOVE WS-KEY TO WS-KEY-E
+                       DISPLAY "R " WS-KEY-E " " REL-REC
                END-READ
            END-PERFORM
            CLOSE REL-FILE

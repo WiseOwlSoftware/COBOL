@@ -21,6 +21,7 @@
            05  X TYPE T-NUM.
            05  Y TYPE T-NUM.
        01  L PIC 99.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO A
            MOVE 7 TO B
@@ -30,5 +31,6 @@
            MOVE 34 TO Y
            DISPLAY G
            COMPUTE L = FUNCTION LENGTH(G)
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            STOP RUN.

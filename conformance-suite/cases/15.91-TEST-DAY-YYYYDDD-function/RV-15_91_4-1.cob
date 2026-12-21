@@ -3,7 +3,6 @@
       *> rules: [RV-15.91.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.91.4 RV1 (TEST-DAY-YYYYDDD function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -15,15 +14,21 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION TEST-DAY-YYYYDDD (1600365) TO R
-           DISPLAY "A " R
+           MOVE R TO R-E
+           DISPLAY "A " R-E
            MOVE FUNCTION TEST-DAY-YYYYDDD (2023366) TO R
-           DISPLAY "B " R
+           MOVE R TO R-E
+           DISPLAY "B " R-E
            MOVE FUNCTION TEST-DAY-YYYYDDD (2023000) TO R
-           DISPLAY "C " R
+           MOVE R TO R-E
+           DISPLAY "C " R-E
            MOVE FUNCTION TEST-DAY-YYYYDDD (2024366) TO R
-           DISPLAY "D " R
+           MOVE R TO R-E
+           DISPLAY "D " R-E
            MOVE FUNCTION TEST-DAY-YYYYDDD (2023365) TO R
-           DISPLAY "E " R
+           MOVE R TO R-E
+           DISPLAY "E " R-E
            STOP RUN.

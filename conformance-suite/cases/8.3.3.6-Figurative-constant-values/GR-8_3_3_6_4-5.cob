@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.3.6.4 GR5 (Figurative constant values). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -16,6 +15,7 @@
        WORKING-STORAGE SECTION.
        01 W PIC X(5) VALUE "ABCDE".
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE SPACES TO W
            DISPLAY "[" W "]"
@@ -25,5 +25,6 @@
                DISPLAY "NOT SPACE"
            END-IF
            INSPECT W TALLYING N FOR ALL SPACE
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

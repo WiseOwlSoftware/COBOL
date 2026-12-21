@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR11 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -23,6 +22,7 @@
        01  WS-AMT  PIC 999.
        01  WS-FLAG PIC X.
        01  WS-OUT  PIC 9999.
+       01  WS-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL
            PAGE LIMIT IS 60 LINES.
@@ -40,7 +40,8 @@
            USE BEFORE REPORTING FIN-FOOT.
        FOOT-PARA.
            MOVE TOT TO WS-OUT
-           DISPLAY "TOTAL " WS-OUT.
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY "TOTAL " WS-OUT-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

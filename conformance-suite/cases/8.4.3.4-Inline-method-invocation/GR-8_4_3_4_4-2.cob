@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.4.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.4.4 GR2 (Inline method invocation). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -22,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CLS.
        01 X PIC 99 VALUE 7.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        NULL-ERR SECTION.
@@ -35,7 +35,8 @@
            SET OBJ TO NULL
            MOVE OBJ :: "GETX" TO X
            DISPLAY "NEXT"
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
        END PROGRAM INLEXC.
        IDENTIFICATION DIVISION.

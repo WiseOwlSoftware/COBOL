@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.9.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.3 SR5 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -43,11 +42,13 @@
        01 OBJ USAGE OBJECT REFERENCE Counter.
        01 WX PIC X(5).
        01 WN PIC 9(3).
+       01  WN-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING OBJ
            MOVE VAL OF OBJ TO WX
            DISPLAY "[" WX "]"
            COMPUTE WN = VAL OF OBJ + 1
-           DISPLAY WN
+           MOVE WN TO WN-E
+           DISPLAY WN-E
            STOP RUN.
        END PROGRAM MAINPROG.

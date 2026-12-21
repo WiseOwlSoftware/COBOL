@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.21.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.21.4 GR1 (INITIATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01  AMT  PIC 9(3) VALUE 5.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL
            PAGE LIMIT IS 60 LINES.
@@ -34,11 +34,14 @@
            OPEN OUTPUT RFILE
            INITIATE RPT
            MOVE PAGE-COUNTER OF RPT TO WS-N
-           DISPLAY "PAGE " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "PAGE " WS-N-E
            MOVE LINE-COUNTER OF RPT TO WS-N
-           DISPLAY "LINE " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LINE " WS-N-E
            MOVE TOT TO WS-N
-           DISPLAY "SUM " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "SUM " WS-N-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

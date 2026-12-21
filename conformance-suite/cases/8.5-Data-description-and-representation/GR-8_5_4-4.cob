@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.4-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.4 GR4 (Data description and representation). An
       *> output test: the program must translate and run at 2023 and

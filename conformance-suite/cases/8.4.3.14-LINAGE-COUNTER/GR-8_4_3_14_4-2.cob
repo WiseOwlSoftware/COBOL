@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.14.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.14.4 GR2 (LINAGE-COUNTER). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -24,18 +23,22 @@
        01  PRT-REC            PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N               PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
            MOVE LINAGE-COUNTER TO WS-N
-           DISPLAY "OPEN " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "OPEN " WS-N-E
            MOVE "LINE ONE" TO PRT-REC
            WRITE PRT-REC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO WS-N
-           DISPLAY "W1 " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "W1 " WS-N-E
            MOVE "LINE TWO" TO PRT-REC
            WRITE PRT-REC AFTER ADVANCING 2 LINES
            MOVE LINAGE-COUNTER TO WS-N
-           DISPLAY "W2 " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "W2 " WS-N-E
            CLOSE PRT-FILE
            STOP RUN.

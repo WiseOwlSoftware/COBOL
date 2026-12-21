@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.35.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.35.4 GR9 (LINE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,8 @@
        WORKING-STORAGE SECTION.
        01  WS-L PIC 99.
        01  WS-P PIC 99.
+       01  WS-L-E PIC Z9.
+       01  WS-P-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -40,11 +41,15 @@
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-L
            MOVE PAGE-COUNTER OF RPT TO WS-P
-           DISPLAY "L=" WS-L " P=" WS-P
+           MOVE WS-L TO WS-L-E
+           MOVE WS-P TO WS-P-E
+           DISPLAY "L=" WS-L-E " P=" WS-P-E
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-L
            MOVE PAGE-COUNTER OF RPT TO WS-P
-           DISPLAY "L=" WS-L " P=" WS-P
+           MOVE WS-L TO WS-L-E
+           MOVE WS-P TO WS-P-E
+           DISPLAY "L=" WS-L-E " P=" WS-P-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

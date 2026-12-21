@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.4 GR2 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,20 +17,26 @@
           05 ELT PIC X OCCURS 5 TIMES INDEXED BY IX.
        01 N PIC 99.
        01 CNT PIC 99 VALUE 0.
+       01  N-E PIC Z9.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            SET IX TO 5
            SET IX UP BY 5
            SET N TO IX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            SET IX TO 1
            SET IX DOWN BY 5
            SET IX UP BY 7
            SET N TO IX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 5
               ADD 1 TO CNT
            END-PERFORM
            SET N TO IX
-           DISPLAY N
-           DISPLAY CNT
+           MOVE N TO N-E
+           DISPLAY N-E
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

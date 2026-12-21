@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.15.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.15.3 GR1 (SHARING clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

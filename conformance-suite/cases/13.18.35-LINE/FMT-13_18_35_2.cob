@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.35.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.35.2 (LINE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-PC PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -42,15 +43,21 @@
            INITIATE RPT
            MOVE LINE-COUNTER TO WS-LC
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY WS-LC " " WS-PC
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY WS-LC-E " " WS-PC-E
            GENERATE DL
            MOVE LINE-COUNTER TO WS-LC
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY WS-LC " " WS-PC
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY WS-LC-E " " WS-PC-E
            GENERATE DL
            MOVE LINE-COUNTER TO WS-LC
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY WS-LC " " WS-PC
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY WS-LC-E " " WS-PC-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

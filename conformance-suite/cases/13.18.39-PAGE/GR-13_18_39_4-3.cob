@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.39.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.39.4 GR3 (PAGE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,8 @@
        01  WS-L    PIC 9.
        01  WS-P    PIC 9.
        01  WS-I    PIC 9.
+       01  WS-L-E PIC X.
+       01  WS-P-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 5 LINES
@@ -38,7 +39,9 @@
                GENERATE DET
                MOVE LINE-COUNTER TO WS-L
                MOVE PAGE-COUNTER TO WS-P
-               DISPLAY "L" WS-L " P" WS-P
+               MOVE WS-L TO WS-L-E
+               MOVE WS-P TO WS-P-E
+               DISPLAY "L" WS-L-E " P" WS-P-E
            END-PERFORM
            TERMINATE RPT
            CLOSE RPT-FILE

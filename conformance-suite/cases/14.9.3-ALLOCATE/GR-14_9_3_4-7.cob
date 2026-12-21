@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.3.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.3.4 GR7 (ALLOCATE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -19,8 +18,10 @@
           05 FILLER PIC X(2) VALUE "**".
           05 B PIC X(2).
           05 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE REC INITIALIZED
            DISPLAY "[" REC "]"
-           DISPLAY "[" A "][" B "][" N "]"
+           MOVE N TO N-E
+           DISPLAY "[" A "][" B "][" N-E "]"
            STOP RUN.

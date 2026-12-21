@@ -3,7 +3,6 @@
       *> rules: [FMT-11.5.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.5.2 (FUNCTION-ID paragraph). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -31,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLE-IT(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

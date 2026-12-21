@@ -20,11 +20,17 @@
        01  WS-A PIC 99.
        01  WS-B PIC 99.
        01  WS-C PIC 99.
+       01  WS-A-E PIC Z9.
+       01  WS-B-E PIC Z9.
+       01  WS-C-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE C-ONE TO WS-A
            MOVE C-TWO TO WS-B
            MOVE C-THREE TO WS-C
-           DISPLAY WS-A
-           DISPLAY WS-B
-           DISPLAY WS-C
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
            STOP RUN.

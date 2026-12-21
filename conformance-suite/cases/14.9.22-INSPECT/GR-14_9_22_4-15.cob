@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-15]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.22.4 GR15 (INSPECT statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,10 +16,12 @@
        01 WS-STR PIC X(6) VALUE "ABCDEF".
        01 WS-R   PIC X    VALUE "*".
        01 WS-CNT PIC 9(2) VALUE 0.
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-STR REPLACING CHARACTERS BY WS-R
                AFTER INITIAL "B" BEFORE INITIAL "E".
            DISPLAY WS-STR.
            INSPECT WS-STR TALLYING WS-CNT FOR ALL "*".
-           DISPLAY WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E.
            STOP RUN.

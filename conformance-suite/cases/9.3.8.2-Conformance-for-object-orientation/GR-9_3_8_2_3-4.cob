@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.8.2.3 GR4 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2023 and
@@ -61,9 +60,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE CLSA.
        01 V PIC 9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
            INVOKE CLSB "NEW" RETURNING OBJ
            INVOKE OBJ "GETVAL" RETURNING V
-           DISPLAY "V=" V
+           MOVE V TO V-E
+           DISPLAY "V=" V-E
            STOP RUN.
        END PROGRAM MAINP.

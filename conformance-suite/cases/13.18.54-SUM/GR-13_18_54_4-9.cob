@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR9 (SUM clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -24,6 +23,7 @@
        01  W-A PIC 9(3).
        01  W-B PIC 9(3).
        01  W-OUT PIC 9(3).
+       01  W-OUT-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
        01  DET TYPE IS DETAIL LINE PLUS 1.
@@ -39,11 +39,14 @@
            USE BEFORE REPORTING FOOT.
        FOOT-PARA.
            MOVE TOT-AB TO W-OUT
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            MOVE TOT-A TO W-OUT
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            MOVE TOT-B TO W-OUT
-           DISPLAY W-OUT.
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

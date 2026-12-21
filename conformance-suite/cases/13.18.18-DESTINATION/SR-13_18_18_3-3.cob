@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.18.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.18.3 SR3 (DESTINATION clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -26,10 +25,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 LEN PIC 9.
+       01  LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(TBL) TO LEN
            DISPLAY TBL
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            DISPLAY ELT(2)
            GOBACK.
        END PROGRAM INNERP.

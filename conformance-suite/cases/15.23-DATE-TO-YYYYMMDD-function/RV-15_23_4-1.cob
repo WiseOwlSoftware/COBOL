@@ -3,7 +3,6 @@
       *> rules: [RV-15.23.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.23.4 RV1 (DATE-TO-YYYYMMDD function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -15,12 +14,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(8).
+       01  WS-R-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION DATE-TO-YYYYMMDD (851003, 10, 2002)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R =
                FUNCTION DATE-TO-YYYYMMDD (981002, (-10), 1994)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION DATE-TO-YYYYMMDD (051003, 50, 2000)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.60.4-15]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR15 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,10 +16,12 @@
        01  F64     USAGE FLOAT-BINARY-64.
        01  D16     PIC 9(16).
        01  DFRAC   PIC 9.999.
+       01  D16-E PIC ZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE 9007199254740991 TO F64
            MOVE F64 TO D16
-           DISPLAY D16
+           MOVE D16 TO D16-E
+           DISPLAY D16-E
            MOVE 0.375 TO F64
            MOVE F64 TO DFRAC
            DISPLAY DFRAC

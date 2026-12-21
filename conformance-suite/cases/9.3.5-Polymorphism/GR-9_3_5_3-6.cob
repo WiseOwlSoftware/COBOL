@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.5.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.5.3 GR6 (Polymorphism). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -44,6 +43,7 @@
        01 WS-SIDE PIC 9(3) VALUE 5.
        01 WS-TEXT PIC X(3) VALUE "005".
        01 WS-RES PIC 9(6).
+       01  WS-RES-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        NO-MATCH SECTION.
@@ -57,7 +57,8 @@
        >>TURN EC-OO-METHOD CHECKING ON
            INVOKE Shape "New" RETURNING U
            INVOKE U "CALC" USING WS-SIDE RETURNING WS-RES
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            INVOKE U "CALC" USING WS-TEXT RETURNING WS-RES
            DISPLAY "MATCHED"
            STOP RUN.

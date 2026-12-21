@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.39.4 GR27"}

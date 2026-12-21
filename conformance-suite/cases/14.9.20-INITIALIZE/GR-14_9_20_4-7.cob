@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.20.4-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.20.4 GR7 (INITIALIZE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,13 +15,16 @@
        WORKING-STORAGE SECTION.
        01  WS-D  PIC X DYNAMIC LENGTH.
        01  WS-N  PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "HELLO" TO WS-D
            MOVE FUNCTION LENGTH(WS-D) TO WS-N
            DISPLAY "[" WS-D "]"
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            INITIALIZE WS-D
            MOVE FUNCTION LENGTH(WS-D) TO WS-N
            DISPLAY "[" WS-D "]"
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

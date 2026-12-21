@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.85-STANDARD-COMPARE-function", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.85-STANDARD-COMPARE-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.85.4 RV1"}

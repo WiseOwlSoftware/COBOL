@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.23.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.4 GR8 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -41,9 +40,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 21.
        01 B PIC 9(4) VALUE 0.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            INVOKE Calc "Twice" USING A RETURNING B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.
        END PROGRAM Main.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.40.4-17]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.40.4 GR17 (PICTURE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,13 +16,17 @@
        01 A-ITEM PIC X(5).
        01 N-ITEM PIC 9(3).
        01 L-ITEM PIC 9(2).
+       01  N-ITEM-E PIC ZZ9.
+       01  L-ITEM-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABCDEFGH" TO A-ITEM
            DISPLAY "[" A-ITEM "]"
            MOVE "AB" TO A-ITEM
            DISPLAY "[" A-ITEM "]"
            MOVE 12345 TO N-ITEM
-           DISPLAY "[" N-ITEM "]"
+           MOVE N-ITEM TO N-ITEM-E
+           DISPLAY "[" N-ITEM-E "]"
            MOVE FUNCTION LENGTH(A-ITEM) TO L-ITEM
-           DISPLAY L-ITEM
+           MOVE L-ITEM TO L-ITEM-E
+           DISPLAY L-ITEM-E
            STOP RUN.

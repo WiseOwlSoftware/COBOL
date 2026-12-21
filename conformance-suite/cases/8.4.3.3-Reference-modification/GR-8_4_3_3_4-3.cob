@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.3.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.3.4 GR3 (Reference-modification). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -16,6 +15,7 @@
        WORKING-STORAGE SECTION.
        01 N-NUM PIC 9(5) USAGE NATIONAL VALUE 12345.
        01 N-LEN PIC 9(3) VALUE 0.
+       01  N-LEN-E PIC ZZ9.
        PROCEDURE DIVISION.
            IF N-NUM (2:3) = N"234"
                DISPLAY "MID EQUAL"
@@ -28,5 +28,6 @@
                DISPLAY "LAST NOT EQUAL"
            END-IF
            MOVE FUNCTION LENGTH (N-NUM (2:3)) TO N-LEN
-           DISPLAY "LEN " N-LEN
+           MOVE N-LEN TO N-LEN-E
+           DISPLAY "LEN " N-LEN-E
            STOP RUN.

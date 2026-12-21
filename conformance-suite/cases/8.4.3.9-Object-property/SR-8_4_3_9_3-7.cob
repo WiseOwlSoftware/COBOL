@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.9.3-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.9.3 SR7 (Object property). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -55,11 +54,13 @@
        01 OBJ USAGE OBJECT REFERENCE Counter.
        01 N PIC 9(4).
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING OBJ
            MOVE 1234 TO N
            MOVE N TO Amount OF OBJ
            MOVE Amount OF OBJ TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.46.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.46.2 (REPORT clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -22,6 +21,7 @@
            REPORTS ARE RPT-A RPT-B.
        WORKING-STORAGE SECTION.
        01  WS-CNT PIC 9.
+       01  WS-CNT-E PIC X.
        REPORT SECTION.
        RD  RPT-A.
        01  A-LINE TYPE DETAIL.
@@ -39,9 +39,11 @@
            GENERATE A-LINE
            GENERATE B-LINE
            MOVE LINE-COUNTER OF RPT-A TO WS-CNT
-           DISPLAY "A " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "A " WS-CNT-E
            MOVE LINE-COUNTER OF RPT-B TO WS-CNT
-           DISPLAY "B " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "B " WS-CNT-E
            TERMINATE RPT-A RPT-B
            CLOSE RPT-FILE
            STOP RUN.

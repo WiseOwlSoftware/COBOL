@@ -3,7 +3,6 @@
       *> rules: [AR-15.68.3-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.68.3 AR7 (NUMVAL-C function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,10 +17,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-R    PIC 9.
+       01  WS-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-R =
                FUNCTION NUMVAL-C("$1000000000000000000000000000000001")
              - FUNCTION NUMVAL-C("$1000000000000000000000000000000000")
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

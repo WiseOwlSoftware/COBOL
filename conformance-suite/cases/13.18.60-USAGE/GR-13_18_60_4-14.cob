@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.60.4-14]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR14 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,11 +16,14 @@
        WORKING-STORAGE SECTION.
        01  F32          USAGE FLOAT-BINARY-32.
        01  N8           PIC 9(8).
+       01  N8-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE 16777215 TO F32
            MOVE F32 TO N8
-           DISPLAY N8
+           MOVE N8 TO N8-E
+           DISPLAY N8-E
            MOVE 16777217 TO F32
            MOVE F32 TO N8
-           DISPLAY N8
+           MOVE N8 TO N8-E
+           DISPLAY N8-E
            STOP RUN.

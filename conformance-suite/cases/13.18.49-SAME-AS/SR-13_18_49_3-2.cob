@@ -20,11 +20,13 @@
        01 GRP.
           05 G1 SAME AS TMPL.
           05 G2 PIC X(2).
+       01  FB-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO FA OF G1
            MOVE 42 TO FB OF G1
            MOVE "XY" TO G2
            DISPLAY GRP
            DISPLAY FA OF G1
-           DISPLAY FB OF G1
+           MOVE FB OF G1 TO FB-E1
+           DISPLAY FB-E1
            STOP RUN.

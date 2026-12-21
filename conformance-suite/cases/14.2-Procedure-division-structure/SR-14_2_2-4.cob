@@ -3,7 +3,6 @@
       *> rules: [SR-14.2.2-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.2.2 SR4 (Procedure division structure). An output
       *> test: the program must translate and run at 2023 and DISPLAY
@@ -15,9 +14,11 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01 WS-RESULT PIC 9(4) VALUE ZERO.
+       01  WS-RESULT-E PIC ZZZ9.
 000600 PROCEDURE DIVISION.
 000700     CALL "SUBPROG" RETURNING WS-RESULT
-000800     DISPLAY "RESULT=" WS-RESULT
+           MOVE WS-RESULT TO WS-RESULT-E
+000800     DISPLAY "RESULT=" WS-RESULT-E
 000900     STOP RUN.
 001000 IDENTIFICATION DIVISION.
 001100 PROGRAM-ID. SUBPROG.

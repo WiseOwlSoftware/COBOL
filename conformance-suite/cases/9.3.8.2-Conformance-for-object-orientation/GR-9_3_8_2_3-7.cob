@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-7]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.8.2.3 GR7 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2023 and
@@ -68,11 +67,13 @@
        01 OBJ USAGE OBJECT REFERENCE IFACE.
        01 A TYPE T-PAIR.
        01 B PIC 9(3).
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 40 TO T-A OF A
            MOVE 2 TO T-B OF A
            INVOKE CIMPL "NEW" RETURNING OBJ
            INVOKE OBJ "GETX" USING A RETURNING B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.14.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.14.4 GR1 (Report description entry). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -37,14 +36,20 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE PAGE-COUNTER OF RPT TO WS-PC
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "BEFORE " WS-PC " " WS-LC
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE " WS-PC-E " " WS-LC-E
            GENERATE DET-LINE
            MOVE PAGE-COUNTER OF RPT TO WS-PC
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "AFTER " WS-PC " " WS-LC
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER " WS-PC-E " " WS-LC-E
            GOBACK.
        END PROGRAM INNERP.
        END PROGRAM OUTERP.

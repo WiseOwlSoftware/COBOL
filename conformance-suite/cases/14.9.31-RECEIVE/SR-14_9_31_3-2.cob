@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.31.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.31.3 SR2 (RECEIVE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -23,6 +22,7 @@
           05 WS-CNT PIC 9.
           05 WS-ITEM PIC X OCCURS 1 TO 5 TIMES
                 DEPENDING ON WS-CNT.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE 3 TO WS-CNT
            MOVE 'A' TO WS-ITEM (1)
@@ -32,6 +32,7 @@
               RECEIVE FROM MSG-TAG GIVING WS-MSG WS-RLEN
            END-IF
            MOVE FUNCTION LENGTH (WS-MSG) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY WS-MSG
            STOP RUN.

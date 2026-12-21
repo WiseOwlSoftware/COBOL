@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.6-L2.3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.3.6 GRL2.3 (Objects). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -23,10 +22,13 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  P-E PIC ZZ9.
        LINKAGE SECTION.
        01 P PIC 9(3).
        PROCEDURE DIVISION USING BY VALUE P.
-           DISPLAY "PARENT " P.
+           MOVE P TO P-E
+           DISPLAY "PARENT " P-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PARENTC.
@@ -42,10 +44,13 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW OVERRIDE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  P-E PIC ZZ9.
        LINKAGE SECTION.
        01 P PIC 9(3).
        PROCEDURE DIVISION USING BY VALUE P.
-           DISPLAY "CHILD " P.
+           MOVE P TO P-E
+           DISPLAY "CHILD " P-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS CHILDC.

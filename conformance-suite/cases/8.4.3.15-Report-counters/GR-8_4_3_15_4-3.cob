@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.15.4-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.15.4 GR3 (Report counters). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 60 LINES
@@ -35,7 +35,8 @@
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
            MOVE LINE-COUNTER OF RPT TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            GENERATE DL
            IF LINE-COUNTER OF RPT > 0
                DISPLAY "NONZERO"
@@ -45,7 +46,8 @@
            TERMINATE RPT
            INITIATE RPT
            MOVE LINE-COUNTER OF RPT TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

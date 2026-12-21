@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.7.4 GR9 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -14,7 +13,7 @@
        PROGRAM-ID. LOWVAL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS MY-ALPHA.
        SPECIAL-NAMES.
            ALPHABET MY-ALPHA IS "Q" ALSO "R" "S".

@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.2.2-L5.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.2.2 GRL5.2 (COBOL words). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -16,11 +15,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-VAL PIC 9(2) VALUE 0.
+       01  WS-VAL-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "subprg" USING WS-VAL
-           DISPLAY "VAL=" WS-VAL
+           MOVE WS-VAL TO WS-VAL-E
+           DISPLAY "VAL=" WS-VAL-E
            CALL "SUBPRG" USING WS-VAL
-           DISPLAY "VAL=" WS-VAL
+           MOVE WS-VAL TO WS-VAL-E
+           DISPLAY "VAL=" WS-VAL-E
            STOP RUN.
        END PROGRAM MAINPRG.
        IDENTIFICATION DIVISION.

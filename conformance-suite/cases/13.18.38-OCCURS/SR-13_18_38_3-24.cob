@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-24]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.38.3 SR24 (OCCURS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -18,11 +17,13 @@
        01 GRP.
           05 EL PIC X OCCURS 1 TO 5 TIMES DEPENDING ON N.
        01 L PIC 9.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
            MOVE "ABCDE" TO GRP
            DISPLAY GRP
            MOVE FUNCTION LENGTH(GRP) TO L
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            MOVE 5 TO N
            MOVE "VWXYZ" TO GRP
            DISPLAY GRP

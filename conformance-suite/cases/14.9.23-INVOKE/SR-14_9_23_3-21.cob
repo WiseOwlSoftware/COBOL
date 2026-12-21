@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-21]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.23.3 SR21 (INVOKE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -21,10 +20,14 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4) VALUE 0.
+       01  Y-E PIC ZZZ9.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE Calc "Twice" USING BY VALUE X RETURNING Y
-           DISPLAY Y
-           DISPLAY X
+           MOVE Y TO Y-E
+           DISPLAY Y-E
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

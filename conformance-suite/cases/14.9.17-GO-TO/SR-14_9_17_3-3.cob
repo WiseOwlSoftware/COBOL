@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.17.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.17.3 SR3 (GO TO statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
