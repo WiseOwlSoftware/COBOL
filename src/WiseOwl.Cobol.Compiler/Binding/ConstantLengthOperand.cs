@@ -261,6 +261,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// (<see cref="DescriptionDemand.BindLaterRecords"/>; the records keep their source order in the forest), then measured; or, when
     /// its record is the one being described, its own entry and subordinates are
     /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>; the walk attaches them at their position).</item>
+    /// <item>declared by no entry of this source element, but a GLOBAL name of a containing program → that item: "A global
+    /// name may be referenced in the source element in which it is declared or in any source elements that are directly or
+    /// indirectly contained within that source element" (§2023:8.4.6.2.1 p2). The containers' global data is inherited ahead of the end of the
+    /// declaration half for it (<see cref="DataBinder.InheritContainerGlobalDataAhead"/>); an entry of this element
+    /// of the same name, bound or described later, is still the referenced item (§2023:8.4.6.2.1 GR3a).</item>
     /// <item>being described by the entry whose own description demanded the constant → the SR4 cycle.</item>
     /// </list></summary>
     private DataItem? LengthOperandItem(
@@ -274,13 +279,16 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         DataItem? FindComposed() => reference is not { } named ? null
             : resolver.Names.DataItemNamed(named) ?? (owner.Demand.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
         DataItem? item = FindComposed();
+        // A container's GLOBAL item found while an entry of this element of the same name is still to bind is not the
+        // referenced item (§2023:8.4.6.2.1 GR3a): this element's entry is.
+        bool inherited = item is not null && owner.State.Forest.DeclaringDepth(item) > 0;
         if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
                 is { } reportEntries)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
         string[] words = [baseName, .. qualifiers];
-        string? laterWord = item is null ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
+        string? laterWord = item is null || inherited ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         if (laterWord is not null)
         {
             if (!demanded) { waits = true; return null; }
@@ -294,7 +302,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         }
         // A group an earlier constant bound ahead ALONE is completed before it is measured.
         if (item is not null) owner.Demand.CompletePreboundGroup(item);
-        if ((item is not null && owner.Demand.IsDescriptionOpen(item)) || (item is null && owner.Demand.IsBeingDescribed(baseName)))
+        if ((item is not null && owner.Demand.IsDescriptionOpen(item))
+            || ((item is null || owner.State.Forest.DeclaringDepth(item) > 0) && owner.Demand.IsBeingDescribed(baseName)))
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the description of "
                 + $"'{baseName}' is not complete where it references '{constantName}', so the length of the operand "
@@ -316,6 +325,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 + "refused, so the length of the operand is not computable (ISO §2023:13.10.4 GR5/GR6)");
             return null;
         }
+        // Declared by no entry of this element: a containing program's GLOBAL name (§2023:8.4.6.2.1 p2).
+        if (item is null && owner.InheritContainerGlobalDataAhead()) item = FindComposed();
         if (item is null)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the data-name is not "
