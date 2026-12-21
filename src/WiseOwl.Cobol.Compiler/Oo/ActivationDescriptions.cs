@@ -143,6 +143,34 @@ public static class ActivationDescriptions
         };
     }
 
+    /// <summary>The description of <paramref name="item"/> as the conformance between two interfaces compares it (ISO
+    /// §2023:9.3.8.2.3, §2002:9.3.7.1.2): "An alphanumeric group item that is not strongly typed is, for the purpose of
+    /// conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length" — so a
+    /// fixed-length alphanumeric group is described as the elementary <c>PIC X(n) USAGE DISPLAY</c> item of its length,
+    /// with none of the other clauses rules 3 / 6 list, and every other item as <see cref="Of"/> describes it. A
+    /// strongly-typed group (rule 7) and a variable-length group (the clause's last sentence, §2023:8.5.1.12) keep their own
+    /// descriptions. Only the §2023:9.3.8.2.3 askers read it (<c>OoConformance.MethodConformanceMismatches</c>: an override,
+    /// IMPLEMENTS, interface to interface): the §2023:9.3.6 match keeps the group distinct from every elementary item (3 e)),
+    /// and the "same description" askers (§2023:13.7.3 SR2, §2023:8.4.3.9.3 SR7) state no such equivalence.</summary>
+    public static ActivationDescription? OfInterfaceConformance(DataItem item)
+    {
+        var described = Of(item, classes: null);
+        if (described is not { Shape: ActivationShape.AlphanumericGroup }) return described;
+        int length = described.Positions;
+        var asIf = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false);
+        var picture = PictureClauseIdentity.Of(new string('X', length), '$', "$", decimalPointIsComma: false);
+        return new ActivationDescription
+        {
+            Shape = ActivationShape.AsIfElementaryGroup,
+            Category = ActivationCategory.Alphanumeric,
+            Usage = nameof(Usage.Display),
+            Clauses = ClausesOf(item, asIf, picture.Key, Invariant(length)),
+            ClausePhrases = PhrasesOf(item, asIf, picture.Phrases()),
+            AnyLengthClauses = ClausesAtAnyLength(item, asIf, "X"),
+            Positions = length,
+        };
+    }
+
     /// <summary>The description of a REFERENCE-MODIFIED argument — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which
     /// GR6 makes "an elementary data item without the JUSTIFIED clause" of identifier-1's class, category and usage
     /// (alphanumeric- and national-edited, numeric and numeric-edited read as alphanumeric or national; alphabetic and

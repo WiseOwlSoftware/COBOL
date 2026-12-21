@@ -232,11 +232,12 @@ public static class OoConformance
     /// Yields one rule-cited message per violation; empty ⇔ the pair conforms. Rules carried: 1) the parameter
     /// count AND the passing mode of each pair of formals ("consistent BY REFERENCE and BY VALUE specifications" —
     /// <see cref="OoFormal.ByValue"/>); 2)/3) identical formal descriptions
-    /// (<see cref="SignatureDifference"/>, the run-time relation's pair-mode identity); 4) RETURNING presence; 5) the
+    /// (<see cref="InterfaceConformanceDifference"/>, the run-time relation's pair-mode identity with the clause's
+    /// alphanumeric-group equivalence); 4) RETURNING presence; 5) the
     /// object-reference RETURNING
     /// (covariant — <see cref="ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, bool)"/>
     /// with rule 5's closed ACTIVE-CLASS list); 6) identical non-object RETURNING descriptions; 7) strongly-typed
-    /// groups of the same type (inside <see cref="SignatureDifference"/>, for every formal and a non-object RETURNING);
+    /// groups of the same type (inside <see cref="InterfaceConformanceDifference"/>, for every formal and a non-object RETURNING);
     /// 8) the OPTIONAL phrase (<see cref="OptionalMismatch"/>); 9) the RAISING
     /// phrase (<see cref="RaisingMismatches"/>); and the clause's closing sentence, the mutual-reference ban between
     /// the two RETURNING descriptions (<see cref="ReturningCircularity"/> — which is why the askers name
@@ -271,7 +272,7 @@ public static class OoConformance
                     + $"{(m2.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} on the corresponding parameter of "
                     + $"{counterpart} (ISO §2023:9.3.8.2.3 rule 1 — consistent BY REFERENCE and BY VALUE specifications)";
             // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as a long.
-            if (SignatureDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
+            if (InterfaceConformanceDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
                     $"corresponding parameter of {counterpart}") is { } err)
                 yield return $"formal #{i + 1}: {err}";
             if (OptionalMismatch(m1.Binding!.Formals[i], m2.Binding!.Formals[i]) is { } oerr)
@@ -289,7 +290,7 @@ public static class OoConformance
                     yield return $"RETURNING: {werr} (ISO §2023:9.3.8.2.3 "
                         + $"{(prp.ObjectRef is { Kind: ObjectRefKind.ActiveClass } ? "rule 5 d)" : "rules 5a/5c2")})";
             }
-            else if (SignatureDifference(r, pr, "returning item", $"returning item of {counterpart}") is { } rerr)
+            else if (InterfaceConformanceDifference(r, pr, "returning item", $"returning item of {counterpart}") is { } rerr)
                 yield return $"RETURNING: {rerr}";
         }
     }
@@ -458,8 +459,9 @@ public static class OoConformance
     /// the ONE relation over the descriptions (<see cref="ActivationSignature.SignatureDifference"/>), the description
     /// identity the §2023:9.3.6 match and the activation conformance read too, so a pair-mode rule cannot mean one thing here
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
-    /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every pair-mode asker:
-    /// <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface),
+    /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every "same description"
+    /// asker — <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface) asks it through
+    /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence —
     /// <see cref="ValidatePropertyAccessorPairs"/> (§2023:8.4.3.9.3 SR7), the prototype signature comparison
     /// (<see cref="PrototypeSignatures.Same"/>: §2023:13.7.3 SR2, §2023:10.6.2 SR2 / SR3, the SET pointer pairs and the signature
     /// classes of restricted prototype pointers) and the identity conversion of a variable-length MOVE's corresponding
@@ -472,6 +474,22 @@ public static class OoConformance
         if (ActivationDescriptions.Of(first, classes: null) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null) is not { } b)
+            return ActivationDescriptions.NoDescriptionReason(second, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
+    }
+
+    /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,
+    /// 6 and 7, §2002:9.3.7.1.2): <see cref="ActivationSignature.SignatureDifference"/> over the descriptions
+    /// <see cref="ActivationDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
+    /// alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be
+    /// equivalent to an elementary alphanumeric data item of the same length". Asked by
+    /// <see cref="MethodConformanceMismatches"/> alone; every other pair-mode asker states "the same description" and reads
+    /// <see cref="SignatureDifference"/>.</summary>
+    internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole)
+    {
+        if (ActivationDescriptions.OfInterfaceConformance(first) is not { } a)
+            return ActivationDescriptions.NoDescriptionReason(first, firstRole);
+        if (ActivationDescriptions.OfInterfaceConformance(second) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
     }

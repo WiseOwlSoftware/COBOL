@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "error COBOL4211: EXIT PROGRAM RAISING EC-USER-SUBERR: 'EC-USER-SUBERR' is an exception-name, which the keyword EXCEPTION introduces"}
