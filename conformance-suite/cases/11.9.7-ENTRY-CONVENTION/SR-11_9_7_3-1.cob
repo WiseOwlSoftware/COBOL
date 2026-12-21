@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-11_9_7_3-1
       *> rules: [SR-11.9.7.3-1]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:11.9.7.3 SR1 (ENTRY-CONVENTION clause). An output test:

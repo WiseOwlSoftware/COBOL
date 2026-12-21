@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_66_3-2
       *> rules: [AR-15.66.3-2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:15.66.3 AR2 (NATIONAL-OF function). An output test: the

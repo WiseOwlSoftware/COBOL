@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_2_3-6
       *> rules: [SR-8.4.3.2.3-6]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.2.3 SR6 (Function-identifier). An output test: the

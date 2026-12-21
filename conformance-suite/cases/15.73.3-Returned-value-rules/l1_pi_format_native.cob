@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_pi_format_native
       *> rules: [RV-15.73.3-1, FMT-15.73.2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.73.2 general format and §2023:15.73.3 RV1 — FUNCTION PI

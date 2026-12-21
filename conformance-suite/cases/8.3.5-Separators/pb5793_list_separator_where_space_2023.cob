@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5793_list_separator_where_space_2023
       *> rules: [SR-8.3.5-2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB5793 - 8.3.5 SR2: the comma and semicolon followed

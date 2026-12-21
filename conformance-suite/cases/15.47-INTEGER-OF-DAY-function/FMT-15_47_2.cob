@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_47_2
       *> rules: [FMT-15.47.2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:15.47.2 (INTEGER-OF-DAY function). An output test: the

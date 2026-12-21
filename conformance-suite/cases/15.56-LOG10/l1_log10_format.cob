@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_log10_format
       *> rules: [FMT-15.56.2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.56.2 general format — FUNCTION LOG10 ( argument-1 )

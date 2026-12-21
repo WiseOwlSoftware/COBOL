@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_64_2
       *> rules: [FMT-15.64.2]
-      *> accept: {from: 2023}
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2023:15.64.2 (MOD function). An output test: the program must
