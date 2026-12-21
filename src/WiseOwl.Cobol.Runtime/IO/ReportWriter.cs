@@ -588,7 +588,7 @@ public sealed class CobolReport
     /// executed inside a USE BEFORE REPORTING range raises EC-FLOW-REPORT, is unsuccessful, and leaves the state
     /// of the report unchanged.</summary>
     [GeneratedCodeCallable]
-    public void Generate(string? detailName, Func<int, bool>? beforeReporting = null) =>
+    public void Generate(string? detailName, Func<int, int>? beforeReporting = null) =>
         GenerateWith(detailName, printDetail: true, beforeReporting);
 
     /// <summary>GENERATE report-name — SUMMARY reporting (§2023:14.9.16.4 GR2: "the same processing as for a GENERATE
@@ -598,10 +598,10 @@ public sealed class CobolReport
     /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11b) — but its
     /// presentation is not. Null for a report with no single named detail.</summary>
     [GeneratedCodeCallable]
-    public void GenerateSummary(string? detailName, Func<int, bool>? beforeReporting = null) =>
+    public void GenerateSummary(string? detailName, Func<int, int>? beforeReporting = null) =>
         GenerateWith(detailName, printDetail: false, beforeReporting);
 
-    private void GenerateWith(string? detailName, bool printDetail, Func<int, bool>? beforeReporting)
+    private void GenerateWith(string? detailName, bool printDetail, Func<int, int>? beforeReporting)
     {
         var saved = _presentation.BeginStatement(beforeReporting);
         try { GenerateCore(detailName, printDetail); }
@@ -643,8 +643,20 @@ public sealed class CobolReport
             // print CFs minor→break, then restore the new current values and print CHs break→minor.
             _presentation.ArmGroupIndicate();   // §2023:13.18.28.4 GR1c — a control break re-arms every detail group
             var current = _controls.SaveCurrentRestorePriors();
-            _controls.InFootingPhase(current, () => ProcessControlFootings(breakLevel));
-            _controls.AdoptCurrent(current);   // GR4a tail — new current values become the priors
+            bool adopted = false;
+            try
+            {
+                _controls.InFootingPhase(current, () => ProcessControlFootings(breakLevel));
+                _controls.AdoptCurrent(current);   // GR4a tail — new current values become the priors
+                adopted = true;
+            }
+            finally
+            {
+                // A RESUME in a declarative a footing performed ended the GENERATE (ReportGroupPresentation.RunBeforeReporting),
+                // or a fatal condition left it: the program's control items get their own values back and keep the old priors
+                // (docs/conformance/3/D-RESUME-BEFORE-REPORTING.md).
+                if (!adopted) _controls.RestoreCurrent(current);
+            }
             _presentation.PresentControlHeadings(breakLevel);
         }
 
@@ -714,7 +726,7 @@ public sealed class CobolReport
     /// page prints (§2023:13.18.57.4 GR6 — every page's last group; "immediately followed by the report footing"),
     /// the report footing prints (GR3c), and the control items are restored (GR3d). GR6: the file is NOT closed.</summary>
     [GeneratedCodeCallable]
-    public void Terminate(Func<int, bool>? beforeReporting = null)
+    public void Terminate(Func<int, int>? beforeReporting = null)
     {
         var saved = _presentation.BeginStatement(beforeReporting);   // see GenerateWith
         try { TerminateCore(); }
@@ -759,20 +771,29 @@ public sealed class CobolReport
             // control-footing loop: an RF / last PF that SOURCEs a control item would print the value the program
             // had moved in after its last GENERATE.
             string[]? current = null;
-            if (_controls.HasPriors)
+            try
             {
-                current = _controls.SaveCurrentRestorePriors();   // GR3a
-                // GR3b — minor → major, "as though a control break has been sensed in the most major control data item", so the
-                // most major footing is the one §2023:13.18.37.4 GR1 lets apply its NEXT GROUP clause.
-                _controls.InFootingPhase(current, () => ProcessControlFootings(0));
+                if (_controls.HasPriors)
+                {
+                    current = _controls.SaveCurrentRestorePriors();   // GR3a
+                    // GR3b — minor → major, "as though a control break has been sensed in the most major control data item", so the
+                    // most major footing is the one §2023:13.18.37.4 GR1 lets apply its NEXT GROUP clause.
+                    _controls.InFootingPhase(current, () => ProcessControlFootings(0));
+                }
+                // §2023:13.18.57.4 GR6f: the page footing prints as the last report group on EACH page — including the
+                // final page (exception GR6f 2: a last page occupied only by an RF on a page by itself — the RF's LINE
+                // NEXT PAGE form, whose own page feed PresentHeadingFooting takes after this PF). When an RF not on a
+                // page by itself follows, the PF is "immediately followed by" it. At --std 85 it is NOT a control footing
+                // or the report footing, so its references see the CURRENT control values (§1985:XIII.3.20.4 GR13 b/c).
+                _presentation.PresentClosingFootings(current);   // the last page footing, then the report footing (GR3c)
             }
-            // §2023:13.18.57.4 GR6f: the page footing prints as the last report group on EACH page — including the
-            // final page (exception GR6f 2: a last page occupied only by an RF on a page by itself — the RF's LINE
-            // NEXT PAGE form, whose own page feed PresentHeadingFooting takes after this PF). When an RF not on a
-            // page by itself follows, the PF is "immediately followed by" it. At --std 85 it is NOT a control footing
-            // or the report footing, so its references see the CURRENT control values (§1985:XIII.3.20.4 GR13 b/c).
-            _presentation.PresentClosingFootings(current);   // the last page footing, then the report footing (GR3c)
-            if (current is not null) _controls.RestoreCurrent(current);   // GR3d — LAST
+            finally
+            {
+                // GR3d — LAST, and on every way out: a RESUME in a declarative a closing group performed ends the TERMINATE
+                // (ReportGroupPresentation.RunBeforeReporting) with the report still active
+                // (docs/conformance/3/D-RESUME-BEFORE-REPORTING.md), and the control items still get their values back.
+                if (current is not null) _controls.RestoreCurrent(current);
+            }
             _page.FlushPendingLine();   // the report's last line: nothing of this report can overprint it now
         }
         _active = false;   // GR6: the associated file stays open
