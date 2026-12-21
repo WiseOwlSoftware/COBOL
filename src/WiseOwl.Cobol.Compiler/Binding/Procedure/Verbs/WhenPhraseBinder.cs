@@ -320,7 +320,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // alphanumeric for it (§2023:15.3 AR2, a function ARGUMENT), so the pair asks the one same-class identity.
         if (!excluded && loClass is { } lc && hiClass is { } hc)
         {
-            if (!IntrinsicArgumentRules.SameClass(lo, lc, hi, hc))
+            if (!IntrinsicArgumentRules.SameClass(lo, lc, hi, hc, ctx.Edition.Edition))
             {
                 ok = false;
                 ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
@@ -609,8 +609,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // leaves would answer OUT for -10 <= -5 <= 3 if EC-RANGE-INVALID checking routed it here), and a
             // variable-length group has no image at all (§2023:8.8.4.2.17). Those take the inclusive relation pair, which
             // is §2023:14.9.13.4 GR4a 5.'s own lowering and passes through the ONE relation checkpoint.
-            bool flatRange = RelationPair.Classify(left, lo) is RelationPairShape.Flat
-                && RelationPair.Classify(left, hi) is RelationPairShape.Flat;
+            bool flatRange = RelationPair.Classify(left, lo, ctx.Edition.Edition) is RelationPairShape.Flat
+                && RelationPair.Classify(left, hi, ctx.Edition.Edition) is RelationPairShape.Flat;
             if (flatRange && (collation is not null || ecApplies))
                 return host.Window.AttachPerEvaluation(
                     host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),

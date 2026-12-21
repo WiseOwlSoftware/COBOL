@@ -35,7 +35,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
         string senderText, bool addressSender, string? implicitSet = null)
     {
         var receiverRestriction = StrongTypeModel.PointerRestriction(receiver.Item);
-        var fault = StrongTypeModel.DataPointerStore(receiverRestriction, sourceRestriction);
+        var fault = StrongTypeModel.DataPointerStore(receiverRestriction, sourceRestriction, ctx.Edition.Edition);
         if (fault is StrongTypeModel.DataPointerStoreFault.ReceiverRestricted)
         {
             RejectRestriction(implicitSet ?? $"'{senderText}'",

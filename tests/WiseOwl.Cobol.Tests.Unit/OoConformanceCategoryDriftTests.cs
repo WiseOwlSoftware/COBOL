@@ -4,6 +4,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using Xunit;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -68,7 +69,7 @@ public sealed class OoConformanceCategoryDriftTests
     [MemberData(nameof(ElementaryCategories))]
     public void IdenticalDescriptions_Conform_InEveryCategory(PicCategory category)
     {
-        string? why = OoConformance.SignatureDifference(Item(category), Item(category), "formal", "argument");
+        string? why = OoConformance.SignatureDifference(Item(category), Item(category), "formal", "argument", EditionInfo.Latest);
         Assert.True(why is null,
             $"category {category} does not conform to ITSELF under §2023:14.8.2.3.2 rule 2: {why}");
     }
@@ -95,7 +96,7 @@ public sealed class OoConformanceCategoryDriftTests
                 Digits = formal.Pic.Digits == 0 ? 0 : formal.Pic.Digits + 2,
             },
         };
-        Assert.NotNull(OoConformance.SignatureDifference(formal, wider, "formal", "argument"));
+        Assert.NotNull(OoConformance.SignatureDifference(formal, wider, "formal", "argument", EditionInfo.Latest));
     }
 
     /// <summary>USAGE is a rule-2 clause in its own right, and for a BOOLEAN item it is genuinely free: PIC 1
@@ -110,7 +111,7 @@ public sealed class OoConformanceCategoryDriftTests
             Level = 1, CobolName = "Q", ClrName = "Q",
             Pic = bit.Pic! with { Usage = Usage.Display },
         };
-        Assert.NotNull(OoConformance.SignatureDifference(bit, display, "formal", "argument"));
+        Assert.NotNull(OoConformance.SignatureDifference(bit, display, "formal", "argument", EditionInfo.Latest));
     }
 
     /// <summary>An EDITED picture's identity is its editing character-string: two numeric-edited items of the
@@ -124,6 +125,6 @@ public sealed class OoConformanceCategoryDriftTests
             Level = 1, CobolName = "Q", ClrName = "Q",
             Pic = zz9.Pic! with { EditMask = "**9", Clause = PictureClauseIdentity.Of("**9", '$', "$", decimalPointIsComma: false) },
         };
-        Assert.NotNull(OoConformance.SignatureDifference(zz9, starred, "formal", "argument"));
+        Assert.NotNull(OoConformance.SignatureDifference(zz9, starred, "formal", "argument", EditionInfo.Latest));
     }
 }

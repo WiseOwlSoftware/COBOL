@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -440,7 +441,7 @@ public sealed class RepositoryCodecTests
             Formals = new([.. record.Formals.Select(f => f == f3 ? f with { Description = f.Description with { TypeName = "T2" } } : f)]),
         };
         var decodedRetyped = RepositoryCodec.Decode(retyped);
-        Assert.False(StrongTypeModel.SameType(unit.Data.Linkage.Formals[2].Item, decodedRetyped.Formals[2].Item));
+        Assert.False(StrongTypeModel.SameType(unit.Data.Linkage.Formals[2].Item, decodedRetyped.Formals[2].Item, EditionInfo.Latest));
         Assert.False(PrototypeSignatures.Same(new CalleeSignature(unit.Data.Linkage.Formals, unit.Data.Linkage.Returning), decodedRetyped.Signature));
     }
 
@@ -581,12 +582,12 @@ public sealed class RepositoryCodecTests
     private static void Same(string unit, DataItem x, DataItem y)
     {
         string at = $"{unit} {x.CobolName}";
-        Assert.True(OoConformance.SignatureDifference(x, y, "original", "decoded") is null,
-            $"{at}: {OoConformance.SignatureDifference(x, y, "original", "decoded")}");
-        Assert.True(OoConformance.SignatureDifference(y, x, "decoded", "original") is null,
-            $"{at}: {OoConformance.SignatureDifference(y, x, "decoded", "original")}");
-        Assert.True(StrongTypeModel.SameElementaryLayout(x, y), $"{at}: SameElementaryLayout");
-        Assert.True(StrongTypeModel.SameType(x, x) == StrongTypeModel.SameType(x, y), $"{at}: SameType");
+        Assert.True(OoConformance.SignatureDifference(x, y, "original", "decoded", EditionInfo.Latest) is null,
+            $"{at}: {OoConformance.SignatureDifference(x, y, "original", "decoded", EditionInfo.Latest)}");
+        Assert.True(OoConformance.SignatureDifference(y, x, "decoded", "original", EditionInfo.Latest) is null,
+            $"{at}: {OoConformance.SignatureDifference(y, x, "decoded", "original", EditionInfo.Latest)}");
+        Assert.True(StrongTypeModel.SameElementaryLayout(x, y, EditionInfo.Latest), $"{at}: SameElementaryLayout");
+        Assert.True(StrongTypeModel.SameType(x, x, EditionInfo.Latest) == StrongTypeModel.SameType(x, y, EditionInfo.Latest), $"{at}: SameType");
         Assert.True(x.ImageWidth == y.ImageWidth, $"{at}: ImageWidth {x.ImageWidth} vs {y.ImageWidth}");
         Assert.True(x.ByteWidth == y.ByteWidth, $"{at}: ByteWidth {x.ByteWidth} vs {y.ByteWidth}");
         Assert.True(BitLayout.ExtentBits(x) == BitLayout.ExtentBits(y), $"{at}: ExtentBits");
@@ -626,7 +627,7 @@ public sealed class RepositoryCodecTests
         Assert.True(p.EditingRules is null ? q.EditingRules is null : q.EditingRules is { } qr && p.EditingRules.SequenceEqual(qr), $"{at}: EditingRules");
         Assert.True(p.RestrictedTypeName == q.RestrictedTypeName && p.RestrictedPrototypeName == q.RestrictedPrototypeName, $"{at}: restriction names");
         if (p.RestrictedTypeName is not null)
-            Assert.True(StrongTypeModel.SameRestriction(StrongTypeModel.PointerRestriction(x), StrongTypeModel.PointerRestriction(y)), $"{at}: SameRestriction");
+            Assert.True(StrongTypeModel.SameRestriction(StrongTypeModel.PointerRestriction(x), StrongTypeModel.PointerRestriction(y), EditionInfo.Latest), $"{at}: SameRestriction");
         if (p.RestrictedPrototypeName is not null)
         {
             // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare.

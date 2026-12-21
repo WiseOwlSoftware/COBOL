@@ -635,11 +635,11 @@ internal static partial class IntrinsicArgumentRules
     /// typed group "the same class" as any alphanumeric item and as a strongly-typed group of another type. A
     /// strongly-typed group is of the class of another operand only when that operand is a strongly-typed group of
     /// the same type (§2023:8.5.3.3; the type identity the relation checkpoint asks too).</summary>
-    internal static bool SameClass(BoundOperand a, CobolClass ca, BoundOperand b, CobolClass cb) =>
+    internal static bool SameClass(BoundOperand a, CobolClass ca, BoundOperand b, CobolClass cb, EditionInfo edition) =>
         (StrongGroupOf(a), StrongGroupOf(b)) switch
         {
             (null, null) => ca == cb,
-            ({ } ga, { } gb) => StrongTypeModel.SameType(ga, gb),
+            ({ } ga, { } gb) => StrongTypeModel.SameType(ga, gb, edition),
             _ => false,
         };
 

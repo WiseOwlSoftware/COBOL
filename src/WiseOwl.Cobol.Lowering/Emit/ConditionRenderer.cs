@@ -345,7 +345,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // its elementary relations before this node was built), and §2023:8.8.4.2.17's compatible pair compares
         // component by component. The screen refused every other operand opposite such a group (§2023:8.5.1.12.1), so
         // both operands here are groups.
-        if (RelationPair.Classify(r.Left, r.Right) is RelationPairShape.VariableLengthGroup)
+        if (RelationPair.Classify(r.Left, r.Right, Editions.EditionInfo.Of(ctx.Data.DialectLevel)) is RelationPairShape.VariableLengthGroup)
             return VariableLengthGroupRelational(r);
         // A figurative operand (a single-character constant OR an ALL "literal") is materialized against the OTHER
         // operand's width (ISO §2023:8.3.3.6.4 GR2), so it routes through the width-aware figurative path.

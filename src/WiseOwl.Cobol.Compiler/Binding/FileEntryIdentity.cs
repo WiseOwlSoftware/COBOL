@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -18,23 +19,23 @@ internal static class FileEntryIdentity
     // connector registers the key window at).
     // At COBOL-2002 the key may be written subscripted (§2002:5.1.3): K(1) and K(2) are two keys, so the written
     // subscripts are part of the name and the occurrence's offset is the location.
-    private static string KeyEntry(string name, DataItem? item, IReadOnlyList<int> subscripts) => item is null ? CobolNames.UpperFold(name)
+    private static string KeyEntry(string name, DataItem? item, IReadOnlyList<int> subscripts, EditionInfo edition) => item is null ? CobolNames.UpperFold(name)
         : $"{CobolNames.UpperFold(name)}{(subscripts.Count == 0 ? "" : $"({string.Join(",", subscripts)})")}"
           + $"@{RecordLayout.OffsetOf(item, subscripts)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"}"
           + $":{(item.IsGroup ? "G" : "E")}{item.ByteWidth}:"
-          + (ActivationDescriptions.Of(item, classes: null) is { } d ? $"{d.Category}/{d.Clauses}/{d.Positions}" : "-");
+          + (ActivationDescriptions.Of(item, classes: null, edition) is { } d ? $"{d.Category}/{d.Clauses}/{d.Positions}" : "-");
     // j)/k) "each data-name-6" / "each data-name-3": a SOURCE-form key is its record-key-name and every operand's
     // entry in the order specified, since that order IS the key (§2023:12.4.5.12.4 GR2).
-    private static string ClauseKey(string name, RecordKeySource? source, DataItem? item, IReadOnlyList<int> subscripts) => source is null
-        ? KeyEntry(name, item, subscripts)
-        : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Operand.Name, o.Item, o.Subscripts)))}]";
+    private static string ClauseKey(string name, RecordKeySource? source, DataItem? item, IReadOnlyList<int> subscripts, EditionInfo edition) => source is null
+        ? KeyEntry(name, item, subscripts, edition)
+        : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Operand.Name, o.Item, o.Subscripts, edition)))}]";
     // k) "the same SUPPRESS WHEN phrase" — the operand as the literal position read it (form, class, characters,
     // figurative kind), so `SUPPRESS WHEN "XX"` and `SUPPRESS WHEN SPACE` differ and an absent phrase is empty.
     private static string Suppress(SuppressWhenOperand? s) => s is null ? ""
         : $"{s.Form}/{s.Class}/{s.FigurativeKind}/{s.Characters.Length}:{s.Characters}";
 
-    private static string AlternateEntry(AlternateKeyClause a) =>
-        $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts)}:{a.Duplicates}:{Suppress(a.SuppressWhen)}";
+    private static string AlternateEntry(AlternateKeyClause a, EditionInfo edition) =>
+        $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts, edition)}:{a.Duplicates}:{Suppress(a.SuppressWhen)}";
 
     /// <summary>⛔ THE ONE §2023:12.4.5.3 GR1 IDENTITY of an external file connector's file control entry — the string two
     /// describers' <c>ExternalStore.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
@@ -50,7 +51,7 @@ internal static class FileEntryIdentity
     /// <para>⛔ The SAME segments decide the rule at compile time for the describers of one compilation group
     /// (<see cref="ExternalFileConnectorRules"/>, COBOL6847), so the compile-time and the run-time checks
     /// cannot disagree on what "the same specification" is, and a segment added here is checked by both.</para></summary>
-    public static IReadOnlyList<FileEntrySegment> Segments(FileModel f)
+    public static IReadOnlyList<FileEntrySegment> Segments(FileModel f, EditionInfo edition)
     {
         // g) "The same specification of COLLATING SEQUENCE clauses": the file-level clause's alphabet-names, and each
         // key-level clause's alphabet-name-3 against the KEY POSITION it names (P = the prime key, A:<name> = the
@@ -71,7 +72,7 @@ internal static class FileEntryIdentity
         // THREE operands, so the USING data-name is part of the identity, not just the TO target. Consistency rule
         // (the implementor's, GR1 b's second sentence; docs/CONFORMANCE.md §7 DOC-A.1-72): the same data-name
         // spelling, qualifiers included.
-        string? primeKey = f.RecordKeyOperand is { } rk ? ClauseKey(rk.Name, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts) : null;
+        string? primeKey = f.RecordKeyOperand is { } rk ? ClauseKey(rk.Name, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts, edition) : null;
         return
         [
             new("OPT", "the OPTIONAL phrase", $"{f.Optional}"),
@@ -99,8 +100,8 @@ internal static class FileEntryIdentity
             new("ALT", "the ALTERNATE RECORD KEY clauses",
                 // §2023:12.4.5.3 GR1k and §1985:IX.2.3.4 GR1 name the alternate keys' number, descriptions and DUPLICATES
                 // phrases, not their order, and §1985:IX.2.3.3 SR1 lets the clauses appear in any order: sorted like COLL.
-                string.Join(",", f.AlternateKeyNames.Select(AlternateEntry).Order(StringComparer.Ordinal)),
-                Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(a))]),
+                string.Join(",", f.AlternateKeyNames.Select(a => AlternateEntry(a, edition)).Order(StringComparer.Ordinal)),
+                Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(a, edition))]),
             new("SHARE", "the sharing mode", $"{f.Sharing}"),
             new("LOCK", "the lock mode", f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
             // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause": literal-1's character, or data-name-1's corresponding external data item (its identity, the
@@ -122,8 +123,8 @@ internal static class FileEntryIdentity
     /// <summary>The identity as one string (<see cref="FileModel.SelectFingerprint"/>): the segments whose agreement is an equality,
     /// joined in order. The <see cref="FileEntrySegment.OmittedAgrees"/> segment is not in it: the descriptor carries it as its
     /// own field (<c>ExternalFileDescriptor.RecordDelimiter</c>, the value <see cref="FileModel.RecordDelimiter"/>), compared pairwise.</summary>
-    public static string Of(FileModel f) =>
-        string.Join("|", Segments(f).Where(s => !s.OmittedAgrees).Select(s => $"{s.Key}={s.Value}"));
+    public static string Of(FileModel f, EditionInfo edition) =>
+        string.Join("|", Segments(f, edition).Where(s => !s.OmittedAgrees).Select(s => $"{s.Key}={s.Value}"));
 }
 
 /// <summary>One §2023:12.4.5.3 GR1 item of an external file control entry's identity: its key in the fingerprint, the

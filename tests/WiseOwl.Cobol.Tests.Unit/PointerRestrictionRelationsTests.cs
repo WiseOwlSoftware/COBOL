@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -101,8 +102,8 @@ public sealed class PointerRestrictionRelationsTests
         (ActivationDescription Pointer, ActivationDescription Group) Describe(string source)
         {
             var roots = RepositoryCodecTests.Bind(source, 2002).Units.Single(u => u.Name == "H4107X").Data.Forest.WorkingStorageRoots;
-            return (ActivationDescriptions.Of(roots.Single(r => r.CobolName == "PB"), classes: null)!,
-                ActivationDescriptions.Of(roots.Single(r => r.CobolName == "GB"), classes: null)!);
+            return (ActivationDescriptions.Of(roots.Single(r => r.CobolName == "PB"), classes: null, EditionInfo.Latest)!,
+                ActivationDescriptions.Of(roots.Single(r => r.CobolName == "GB"), classes: null, EditionInfo.Latest)!);
         }
 
         var resolved = Describe(ResolvingGroup + Holder);

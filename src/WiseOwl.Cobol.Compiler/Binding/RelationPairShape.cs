@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -42,11 +43,11 @@ internal static class RelationPair
     /// LENGTH leaf, §2023:13.18.58.3 places no restriction on what a strong type holds), and §2023:8.8.4.2.12 is the rule
     /// written for exactly that pair — its elementary items compare one by one, a dynamic-length leaf at its
     /// current length (§2023:8.5.1.10.4), so the element order carries it without a §2023:8.8.4.2.17 walk.</para></summary>
-    public static RelationPairShape Classify(BoundOperand left, BoundOperand right)
+    public static RelationPairShape Classify(BoundOperand left, BoundOperand right, EditionInfo edition)
     {
         DataItem? l = GroupItemOf(left), r = GroupItemOf(right);
         if (l is not null && r is not null && StrongTypeModel.IsStrongGroup(l) && StrongTypeModel.IsStrongGroup(r)
-            && StrongTypeModel.SameType(l, r))
+            && StrongTypeModel.SameType(l, r, edition))
             return RelationPairShape.StrongElementOrder;
         if ((l is not null && VariableLengthCompatibility.IsVariableLength(l))
             || (r is not null && VariableLengthCompatibility.IsVariableLength(r)))

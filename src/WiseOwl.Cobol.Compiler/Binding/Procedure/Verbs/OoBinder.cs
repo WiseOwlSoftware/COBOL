@@ -1203,8 +1203,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ? $"the method's returning item may not be the sending item of a SET statement with the invocation's returning item as "
                   + $"the receiving item: {why} {Rule}"
                 : null;
-        return ActivationDescriptions.OfPlace(receiving, host.OoClasses) is { } r
-               && ActivationDescriptions.Of(sending, host.OoClasses) is { } d
+        return ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) is { } r
+               && ActivationDescriptions.Of(sending, host.OoClasses, ctx.Edition.Edition) is { } d
                && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(r, d)
             ? $"the method's returning item ({d}) may not be the sending item of the SET or MOVE statement with the invocation's "
               + $"returning item ({r}) as the receiving item {Rule}"
@@ -1623,7 +1623,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // "checking for violations of the set of conformance rules specified in 14.8.2" at compile time, while the
                 // match locates the method at run time (§2023:14.9.23.4 GR7b, §2023:9.3.6), as the universal lane's does.
                 var verdict = ByReferenceArgumentVerdict(place, oof, host.OoClasses, invokedWith,
-                    OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
+                    OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.Edition,
                     ConformanceChapter.Of(ctx.Edition.Edition));
                 if (host.Params.ChecksConformance && verdict.Refusal is { } why)
                 {
@@ -1874,7 +1874,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.AddressId.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
                     return BoundRejected.Reported(ctx.Edition);
                 args.Add(new BoundUniversalArg(null,
-                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program)))
+                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program), ctx.Edition.Edition))
                 { Address = ao });
                 continue;
             }
@@ -1914,7 +1914,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // A REFERENCE-MODIFIED argument is the unique data item §2023:8.4.3.3.4 GR5/GR6 create, never the description of
             // the item it windows (it never crosses under identifier-1's whole description).
-            if (ActivationDescriptions.OfPlace(p, host.OoClasses) is not { } d)
+            if (ActivationDescriptions.OfPlace(p, host.OoClasses, ctx.Edition.Edition) is not { } d)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE: the argument '{p.Item.DisplayName}' has no crossing form — "
@@ -1928,7 +1928,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (site.ReturningRef is { } retRef)
         {
             if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
-            retDesc = ActivationDescriptions.Of(rp.Item, host.OoClasses);
+            retDesc = ActivationDescriptions.Of(rp.Item, host.OoClasses, ctx.Edition.Edition);
             if (retDesc is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
@@ -2338,16 +2338,16 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// the run-time object. An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused
     /// with the Tier-C reason, as the universal lane refuses it.</summary>
     internal static ArgumentVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
-        ObjectRefDescriptor invokedWith, string setRules, int dialectLevel, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
+        ObjectRefDescriptor invokedWith, string setRules, EditionInfo edition, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
-        if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
+        if (ActivationDescriptions.OfPlace(argument, classes, edition) is not { } a)
             return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
-        if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
+        if (ActivationDescriptions.OfFormal(formal, classes, edition) is not { } f)
             return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
         // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
-        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, dialectLevel))
+        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, edition.Year))
             return ArgumentVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
                 ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
                     argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
@@ -2382,8 +2382,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
             return default;
-        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
-               && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
+        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is { } a
+               && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
             ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f))
             : default;
     }

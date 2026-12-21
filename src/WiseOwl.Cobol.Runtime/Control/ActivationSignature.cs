@@ -69,8 +69,11 @@ public static class ActivationSignature
                 : $"{Both()} are not described with the same object-reference phrases — the same kind, the same "
                   + "class-name or interface-name, and the same FACTORY and ONLY phrases (ISO §2023:9.3.8.2.3 rule 2)";
         }
+        // Both strongly typed: a weakly-typed group's description carries its type identity too, and below COBOL-2023 it can
+        // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same DESCRIPTION.
         if (first.Shape is ActivationShape.StrongGroup || second.Shape is ActivationShape.StrongGroup)
-            return first.StrongType is not null && string.Equals(first.StrongType, second.StrongType, StringComparison.Ordinal)
+            return first.Shape == second.Shape && first.StrongType is not null
+                   && string.Equals(first.StrongType, second.StrongType, StringComparison.Ordinal)
                 ? null
                 : $"{Both()} are not of the same type — a strongly-typed group item is the same description only as a "
                   + "strongly-typed group item of an equivalent type declaration (ISO §2023:9.3.8.2.3 GR7; §2023:8.5.3.1)";
