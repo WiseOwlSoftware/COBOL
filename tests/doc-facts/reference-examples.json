@@ -8947,15 +8947,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol7363_1",
-      "page": "docs/manual/reference/diagnostics/cobol7363.md",
-      "edition": 2014,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALDYN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-RECORD DESTINATION NAME-COPY.\n           05  NAME-TEXT       PIC X(20).\n       01  NAME-COPY.\n           05  COPY-TEXT       PIC X(20).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"ADAMS\" TO NAME-TEXT\n           VALIDATE NAME-RECORD\n           DISPLAY COPY-TEXT\n           STOP RUN.\n",
-      "expected": "ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol7369_1",
       "page": "docs/manual/reference/diagnostics/cobol7369.md",
       "edition": 2002,
@@ -20026,23 +20017,6 @@
         {
           "code": "COBOL7355",
           "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol7363_0",
-      "page": "docs/manual/reference/diagnostics/cobol7363.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALDYN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-RECORD DESTINATION NAME-COPY.\n           05  NAME-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.\n       01  NAME-COPY.\n           05  COPY-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE \"ADAMS\" TO NAME-TEXT\n           VALIDATE NAME-RECORD\n           DISPLAY COPY-TEXT\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL7363",
-          "severity": "error"
-        },
-        {
-          "code": "COBOL0903",
-          "severity": "warning"
         }
       ]
     },

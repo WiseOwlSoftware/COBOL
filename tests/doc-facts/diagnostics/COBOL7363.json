@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "validate-operand-unbuilt",
       "severity": "error",
-      "title": "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility is built in stages: validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.",
+      "title": "A VALIDATE operand holds an element this implementation does not yet validate (an element whose storage, occurrences or default value cannot be reached, counted or held): validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.",
       "rule": "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
       "no1985Rule": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
