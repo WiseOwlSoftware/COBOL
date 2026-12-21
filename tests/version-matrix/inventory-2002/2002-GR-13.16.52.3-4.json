@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.52.3-4",
+ "rule-digest": "98c2c5decf02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Presentable; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#FieldSumSource",
+ "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-GR-13_16_52_3-4; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum02_sum_counter_digits_sign; conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time",
+ "notes": "§2002:13.16.52.3 GR4 (checked): with a COLUMN clause the counter acts as the source and is MOVEd; when the size error indicator is set, \"an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item is filled with spaces\". 2002-GR-13_16_52_3-4 (MATCH) shows the MOVE leg: ZZ9 prints [ 42]. g2sum02 (accept 2002, MATCH) shows the space-fill: KE PIC 9 at 5+5 and KH PIC 9,9 at 50+50 print spaces, while sibling counters print their values. pb5643_sum_size_error_raise_time (accept from 2002) matches its .2002.out at --std 2002 (GEN1 DONE, GEN2 DONE, RAISED 1). The 2002 timing holds: the exception is raised when the entry is presented at TERMINATE, not at the addition. SumCounters.Presentable raises it at presentation."
+}

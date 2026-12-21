@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.40.3-3",
+ "rule-digest": "59f5fa2483b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#ResolveOverrides",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1274-property-final-accessor-override",
+ "notes": "§2002:13.16.40.3 GR3: with FINAL the implicit methods \"shall include the FINAL phrase in their METHOD-ID paragraphs\", so a subclass may not override them. pb1274-property-final-accessor-override (01 N ... PROPERTY IS FINAL; subclass METHOD-ID. GET PROPERTY N OVERRIDE) is refused at --std 2002 with COBOL0839 (sidecar refuse-at includes 2002). BindPropertyClauses sets the synthesized accessors' IsFinal from the clause and ResolveOverrides refuses the override. The citing case 2002-GR-13_16_40_3-3 (MATCH) does not reach FINAL (it would pass if FINAL were ignored). The refuter's ACTIVE-CLASS defect is fixed on the pinned build (SR6 gated to 2014+; draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s06/2002-FMT-13.16.40.1-active-class.cob with PROPERTY IS FINAL on an ACTIVE-CLASS item compiles and runs at 2002)."
+}

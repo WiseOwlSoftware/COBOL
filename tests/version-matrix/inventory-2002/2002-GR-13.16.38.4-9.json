@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.38.4-9",
+ "rule-digest": "316f98110c6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#CurrencySymbol; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryPlacement.cs#Render",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-locale-symbols-and-locale-ws",
+ "notes": "§2002:13.16.38.4 GR9: 'The position, length, and character(s) used for the currency symbol are determined from that locale category' (LC_MONETARY). The case passes at --std 2002 (EXPECT: MATCH): the same written '$' renders '$' under the named en-US locale and the current (invariant) locale's '¤' (ORD 165) in LC1, so a compiler that copied the written symbol would print 'CURRENT LOCALE WRONG'. The code takes the string from MonetaryFacts.CurrencySymbol (POSIX currency_symbol) and its placement from MonetaryPlacement.Render at each edit. The citing case 2002-GR-13_16_38_4-9 passes but does not reach the rule (it only checks the item is non-blank). A stronger draft, waves/w3/drafts/w3s05/2002-GR-13.16.38.4-9.cob/.out (one PIC $9.99 under en-US, en-GB and de-DE: [ $1.50] [ £1.50] [1,50 €], so character and position both come from the locale), MATCHES at --std 2002."
+}

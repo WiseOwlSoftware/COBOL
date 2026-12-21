@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.61.3-24",
+ "rule-digest": "11cd557623da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecks.On; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-24",
+ "notes": "§2002:13.16.61.3 GR24: 'If several entries with the INVALID phrase are associated with the same data item, the union of all their sets of values defines the forbidden set of values.' The case passes at --std 2002: VALUES 1 THRU 2 INVALID plus VALUE 7 INVALID give N1 [E], N5 [ ], N7 [E], N2 [E]. Using one set alone would leave 7, or 1 and 2, unflagged. ContentChecks.On negates the OR of the INVALID entries' memberships."
+}

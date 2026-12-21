@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p7",
+ "rule-digest": "35a7161b99c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p7",
+ "notes": "§2002:14.5.3 p7 'There is no next executable statement when the execution of an EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM, GOBACK, or STOP statement transfers control outside the COBOL source element.' STOP RUN ends MAIN-PARA, and NEXT-PARA's AFTER is never printed. MATCH at --std 2002. The case shows only the STOP leg. The reader's runs showed EXIT PROGRAM, GOBACK, EXIT FUNCTION and EXIT METHOD at --std 2002."
+}

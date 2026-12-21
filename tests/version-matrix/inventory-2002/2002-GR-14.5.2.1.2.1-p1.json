@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.2.1-p1",
+ "rule-digest": "a36ce077ddf1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-p1",
+ "notes": "§2002:14.5.2.1.2.1 p1 'Automatic data and initial data is placed in the initial state every time the function, method, or program in which it is described is activated.' The case increments LOCAL-STORAGE CNT VALUE 1 and calls the program twice: 1, 1 (without reinitialization it would print 1, 2). MATCH at --std 2002. The initial-data half: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s06/2002-GR-14.5.2.1.2.1-p1.cob calls an IS INITIAL program twice and prints INIT 1 twice, MATCH at --std 2002. Code: AutomaticData seeds LOCAL-STORAGE on each activation, and Activate creates a fresh instance for an INITIAL program."
+}

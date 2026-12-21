@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.17.3-1",
+ "rule-digest": "06135b3c7ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-1",
+ "notes": "§2002:13.16.17.3 GR1 'The DESTINATION clause is ignored during the execution of any statement other than a VALIDATE statement.' The case shows that MOVEs to the subject leave WS-OUT unchanged and only VALIDATE changes it (000, 123, 123, 456); MATCH at --std 2002. The implicit moves are bound only inside VALIDATE's element binding (BindElement)."
+}

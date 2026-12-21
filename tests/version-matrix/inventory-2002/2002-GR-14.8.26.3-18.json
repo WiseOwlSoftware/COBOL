@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.26.3-18",
+ "rule-digest": "8d4522991cd8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SetStatus",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-18",
+ "notes": "§2002:14.8.26.3 GR18 'The execution of the OPEN statement causes the value of the I-O status associated with file-name-1 to be updated to one of the values in 9.1.12, I-O status.' The case's status item starts 'XX' and reads '00' after OPEN OUTPUT: MATCH at --std 2002; without the update it would still print XX. The 2002-only value '38' (§2002:14.8.26.3 GR24, OPEN after CLOSE WITH LOCK) is also shown by draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s06/2002-GR-14.8.26.3-18-lock38.cob: OPEN-OUT=00 CLOSE-LOCK=00 REOPEN=38, MATCH."
+}

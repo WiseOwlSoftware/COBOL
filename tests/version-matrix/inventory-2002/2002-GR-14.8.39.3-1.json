@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.39.3-1",
+ "rule-digest": "3403664954b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+ "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-1",
+ "notes": "§2002:14.8.39.3 GR1 (cite.py OK): \"If the SIZE phrase is used, the content of the complete data item defined by identifier-1 or literal-1 is moved\". The case (PASS at --std 2002 on the pinned build) uses all three delimiting forms in one STRING: SRC1 DELIMITED BY identifier-2 DLM=\",\" moves AB, \"XY\" and SRC1 DELIMITED BY SIZE move whole (XY, AB,CDE), SRC2 DELIMITED BY literal-2 \"-\" moves 12: [ABXYAB,CDE12  ]. A compiler that ignored identifier-2 or literal-2 as delimiters, or truncated a SIZE sender, prints a different line. The binder binds each sender's delimiter (identifier, literal or SIZE) and EmitString moves to the delimiter or the whole sender."
+}

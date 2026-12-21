@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.4.2-8",
+ "rule-digest": "1365cc75ae8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#ScreenCallOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ScreenBitAlignment",
+ "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-8",
+ "notes": "§2002:14.8.4.2 SR8. The citing 2002-SR-14_8_4_2-8 shows only an admitted literal subscript expression. CALL \"SR8S\" RETURNING B1(1:N) at line 13 is refused at --std 2002 with COBOL1683 citing §2002:14.8.4.2 SR8; the control (B1(1:8)) prints 1010010100000000. Separately, pb132-call-returning-bit-unaligned is refused at 2002 but its refuse-at lacks 2002; that widening is the lead's."
+}

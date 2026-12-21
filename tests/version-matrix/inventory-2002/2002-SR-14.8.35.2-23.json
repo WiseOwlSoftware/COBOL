@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-23",
+ "rule-digest": "7bea74bc481b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindSetUpDown; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#IsRestrictedToStrongType",
+ "test-ref": "conformance:cases/14.9.39-SET/pb816-set-up-by-strong-restricted-pointer; conformance:cases/8.4.3.11-Data-address-identifier/pb665_restricted_pointer_conforming",
+ "notes": "§2002:14.8.35.2 SR23 (checked): identifier-9 shall not be a data-pointer restricted to a STRONG type. pb816 (refuse-at 2002) is refused COBOL0869 at --std 2002 on each SET P1 UP/DOWN BY with P1 restricted to a STRONG typedef, while the unrestricted P2 and WEAK-restricted PW in the same program draw no error; the conforming control pb665 MATCHes at 2002. BindSetUpDown asks IsRestrictedToStrongType of every receiver. The refuter's overturn (CD-record pointer refused COBOL0899) no longer holds: kb/Work PB5604 landed, and the draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/cd-ptr9.cob (output-CD USAGE POINTER record as identifier-9, SET UP BY 2 / DOWN BY 1) compiles and MATCHes at 2002. Side observation: at --std 2002 the COBOL0869 text cites §2023:14.9.39.3 SR24, not §2002:14.8.35.2 SR23 (hard-coded string in BindSetUpDown); the refusal is right, the locator is the other edition's."
+}

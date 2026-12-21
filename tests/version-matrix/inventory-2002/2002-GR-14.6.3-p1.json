@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.3-p1",
+ "rule-digest": "41e90e62be79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Rescale; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#RoundingRule.StepOf; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#RoundingRule.BumpsOnDigit",
+ "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1",
+ "notes": "§2002:14.6.3 p1: excess fraction digits truncate; ROUNDED increases 'the absolute value of the resultant identifier ... by one in the low-order position whenever the most significant digit of the excess is greater than or equal to five'. The case (accept [85, 2002]) passes at --std 2002: T1 1.2389 -> 1.23/-1.23 (truncation), R1 ROUNDED 1.235 -> 1.24/-1.24 (absolute value up for the negative), R2 ROUNDED 1.2349 -> 1.23 (most significant excess digit 4). Rounding by the wrong digit, rounding without ROUNDED, or rounding the negative toward +infinity changes T1/R1/R2. Rescale narrows with the mode; ROUNDED with no mode (2002 has none) is NearestAwayFromZero, whose step NearestTieUp bumps when the first dropped digit is >= 5 (BumpsOnDigit); no ROUNDED is Truncation (MagnitudeStep.Down)."
+}

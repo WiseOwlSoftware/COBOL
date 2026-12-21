@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.24.3-6",
+ "rule-digest": "32d0c32a5ee9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-GR-14_8_24_3-6",
+ "notes": "§2002:14.8.24.3 GR6: CORRESPONDING pairs per 14.6.5, and 'the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement'. 2002-GR-14_8_24_3-6 MATCHes at 2002 (3Z2B3C): S overlays T(1)'s K, moving K changes S to 3, yet V still goes to T(1). Re-evaluating the subscript per pair would give 3A2B3Z. CorrespondingBinder pairs the items; CorrespondingEmitter hoists the subscripts once before the pairs (EmitHoists)."
+}

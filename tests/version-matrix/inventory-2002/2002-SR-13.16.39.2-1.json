@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.39.2-1",
+ "rule-digest": "4066f20f767a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry",
+ "test-ref": "conformance:cases/13.18.41-PRESENT-WHEN/pb5577-present-when-strong-group; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-SR-13_16_39_2-1",
+ "notes": "§2002:13.16.39.2 SR1: \"shall not be specified for a strongly-typed group item or any item subordinate to a strongly-typed group item\". pb5577-present-when-strong-group (diagnostics refuse-at includes 2002) is refused at --std 2002 with COBOL9097 on S-F (subordinate to TYPEDEF STRONG S-REC, the SR1 message) with no VALIDATE present; its second line S-G is also refused (SR1 and level-01 SR18). The citing case shows the permitted half (a non-strongly-typed group's subordinates accept the clause), MATCH at 2002. ScreenEntry walks the parents for StrongTypeModel.DeclaredStrong and refuses, citing the §2002 rule. The read's COBOL1708 defect is gone on the pinned build."
+}

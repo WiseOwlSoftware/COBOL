@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.27.2-4",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performTarget",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_thru_through_equivalent",
+ "notes": "§2002:14.8.27.2 SR4 'The words THROUGH and THRU are equivalent.' l1_perform_thru_through_equivalent (accept from 85) writes the same ranges with THRU and THROUGH and compares the results: SR10-FULL/PART/LOOP=OK MATCH at --std 2002; a difference in the two spellings would print a mismatch. The grammar accepts (THRU | THROUGH) in the one alternative, so both bind identically."
+}

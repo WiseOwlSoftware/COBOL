@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.42.3-3",
+ "rule-digest": "ab5f4c11b7b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
+ "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-GR-13_16_42_3-3",
+ "notes": "§2002:13.16.42.3 GR3: 'each definition is used by the VALIDATE statement independently of the others'. The read's defect (COBOL1580 no-op VALIDATE, COBOL1708 on PRESENT WHEN) is fixed on the pinned build: its val.cob compiles and runs at --std 2002. The citing case (accept 2002) MATCHes: F-A and F-N REDEFINES F-A each carry a DESTINATION and both D-A and D-N receive 123; were the redefinition skipped, D-N would stay 0. The second sentence (PRESENT WHEN selects among redefinitions, §2002:13.16.39.3 GR5) is shown by draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s07/2002-GR-13.16.42.3-3-present-when.cob (MATCH at 2002: only the present redefinition's DESTINATION receives). Expand treats a REDEFINES entry as an element like any other and wraps a PRESENT WHEN entry in a ValidatePresent."
+}

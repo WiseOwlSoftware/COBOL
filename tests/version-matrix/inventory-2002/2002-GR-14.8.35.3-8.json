@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.35.3-8",
+ "rule-digest": "3aa1eadfa86a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#BindSetTo",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-8",
+ "notes": "§2002:14.8.35.3 GR8 (checked). 2002-GR-14_8_35_3-8 MATCHes at 2002: two distinct objects O1, O2; SET R1 R2 TO O1 makes both refer to O1 (BOTH O1), SET R1 R2 TO O2 re-points both (BOTH O2, NOT O1). A SET that skipped a receiver or did not copy the reference would print WRONG n. OoBindSetObjectRef binds every identifier-3 receiver to the identifier-4 reference."
+}

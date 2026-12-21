@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-3",
+ "rule-digest": "030909116250",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-9",
+ "notes": "§2002:14.8.33.3 GR3 \"releases a logical record to the operating environment\". The case writes OLDDATA000, REWRITEs NEWDATA123 and reads the file back as NEWDATA123 (MATCH at 2002). A REWRITE that released nothing would read back OLDDATA000. On success, each connector's Rewrite replaces the stored record."
+}

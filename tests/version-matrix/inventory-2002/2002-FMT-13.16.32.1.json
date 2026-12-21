@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.32.1",
+ "rule-digest": "d9efafbc5646",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin",
+ "test-ref": "conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-FMT-13_16_32_1-legal; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-FMT-13_16_32_1; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted",
+ "notes": "§2002:13.16.32.1 prints LINAGE IS {data-name-1|integer-1} LINES [WITH FOOTING AT ...] [LINES AT TOP ...] [LINES AT BOTTOM ...] in that order. The -legal case (data-name and integer operands, all four phrases in order) runs at --std 2002, MATCH; 2002-FMT-13_16_32_1 (BOTTOM before TOP, sidecar refuse-at [2002]) is refused at 2002 with COBOL1970. The read's subscripted-operand form is pb5658_linage_subscripted (same folder). linageClause fixes the phrase order."
+}

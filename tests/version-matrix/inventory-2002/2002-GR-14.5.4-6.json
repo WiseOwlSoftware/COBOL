@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.4-6",
+ "rule-digest": "12d855e36427",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OdoDependence.cs#ExtentObjects; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-6",
+ "notes": "§2002:14.5.4 GR6 'length evaluation for a variable-length data item'. The case (MATCH at 2002): with N=3 the MOVE fills 6 positions and LENGTH(G) is 6; with N=5, G shows ABCDEF---- and LENGTH is 10. A length frozen at declaration, or taken from another value of N, changes these lines. OdoDependence evaluates the ODO extent as identification step 6, before reference modification."
+}

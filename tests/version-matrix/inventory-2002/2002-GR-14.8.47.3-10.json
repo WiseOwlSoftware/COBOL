@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-10",
+ "rule-digest": "7d275ee8be17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-10; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_open_mode_48; conformance:cases/14.9.51-WRITE/pb5125_relative_write_key_range_file_status_2002",
+ "notes": "§2002:14.8.47.3 GR10 \"causes the value of the I-O status of the write file connector to be updated to a value given in 9.1.12, I-O status\". 2002-GR-14_8_47_3-10 sets the status item to ZZ before a successful WRITE and DISPLAYs 00 (a compiler that skipped the update shows ZZ); MATCH at 2002. g2_write_open_mode_48 (48) and pb5125_relative_write_key_range_file_status_2002 (2002's 24 for an out-of-range relative key, where 2023 gives 34) MATCH at 2002, covering the 9.1.12 values the read said differ by edition."
+}

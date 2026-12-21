@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.60.1",
+ "rule-digest": "ddb4befb5854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateStatusClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-FMT-13_16_60_1",
+ "notes": "§2002:13.16.60.1 general format: VALIDATE-STATUS/VAL-STATUS IS identifier-1|literal-1 [WHEN] {ERROR|NO ERROR} [ON {FORMAT|CONTENT|RELATION}...] FOR identifier-2... The grammar rule takes exactly this shape (IS, WHEN optional; ON stages one or more, a repeated stage refused in ScreenStatus). The PB5577 defect the read recorded (COBOL1708 at 2002) is fixed on the pinned build: the case (ERROR ON FORMAT and NO ERROR ON FORMAT) compiles and runs at --std 2002, S1=E S2=N, MATCH. A refusal of the clause would fail the case."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.8-3",
+ "rule-digest": "d488ec057c65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Render; src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs#TryBuild",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-3; conformance:cases/13.18.40-PICTURE/pb64t6_picture_locale_smoke",
+ "notes": "§2002:14.5.8 GR3 'aligned by decimal point with zero fill or truncation at either end as required ... except where editing requirements cause replacement of the leading zeros'. 2002-GR-14_5_8-3 (accept [2002]) MATCH at --std 2002: 1234.56 into 99.9 gives 34.5 (truncated at both ends), 5.5 into 999.99 gives 005.50 (zero fill at both ends), and into ZZ9.99 gives '  5.50' (leading zeros replaced). Misalignment or wrong fill would change each line. The case was redrafted after the audit's WRONG (the PROGRAM-ID is now EDALIGN). For the second sentence (LOCALE phrase, alignment per 13.16.38.4), pb64t6_picture_locale_smoke (accept [2002]) MATCH: -1234.50 into +$ZZZZZZ9.99 LOCALE IS US SIZE 20. Code: CobolEdit.Format/Render place the value at the mask's decimal point."
+}

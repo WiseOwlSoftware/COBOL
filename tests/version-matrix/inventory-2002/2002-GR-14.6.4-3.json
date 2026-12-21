@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-3",
+ "rule-digest": "07d9ddf998be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#GuardedStore; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-3",
+ "notes": "§2002:14.6.4 GR3 (after radix point alignment and any ROUNDED rounding, |result| exceeding the resultant's largest value). 2002-GR-14_6_4-3 MATCH at 2002: COMPUTE X = 9.9 into PIC 9 is no size error (truncated 9), X ROUNDED = 9.4 no size error, X ROUNDED = 9.5 rounds to 10 -> C SIZE with X 9, ADD 5 TO X (5) -> D SIZE with X 5. Ignoring rounding-before-check would flip C. On the refuter's BINARY doubt: the compiler bounds a USAGE BINARY PIC 99 resultant by its PICTURE at 2002 (reader's probe sz4-001, 'SE BINARY BN=50'); §2002:13.16.58.3 GR4 leaves BINARY representation to the implementor and requires storage for the PICTURE's range, so the PICTURE limit meets the 2002 text either way; no contradiction to record."
+}

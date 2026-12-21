@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.36.2-11",
+ "rule-digest": "a4df7793342e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
+ "test-ref": "conformance:cases/14.9.40-SORT/pb995-sort-record-size-using-giving; conformance:cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges",
+ "notes": "§2002:14.8.36.2 SR11 (checked). pb995-sort-record-size-using-giving (refuse-at 85, 2002): at --std 2002 SORT GIVING OUV12 (variable 1-2 bytes) and GIVING OUF3 (fixed 3 bytes) from SD SDF (fixed 5 bytes) are each refused COBOL1757 citing §2002:14.8.36.2 SR11, with the variable-length and fixed-length halves worded as the rule. The conforming control pb995_sort_merge_record_size_ranges (accept 85, 2002) MATCHes at 2002. ScreenTransferRecordSizes applies the GIVING arm with the file-name-1/file-name-3 roles and the edition's locator."
+}

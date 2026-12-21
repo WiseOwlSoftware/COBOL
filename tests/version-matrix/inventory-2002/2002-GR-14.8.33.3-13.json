@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-13",
+ "rule-digest": "4ebffa638e3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-13; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-16; conformance:cases/A.1-Implementor-defined-language-element-list/pb669_lock_visibility_plain_connector",
+ "notes": "§2002:14.8.33.3 GR13 'causes the I-O status value in the rewrite file connector to be updated as indicated in 9.1.12, I-O status'. 2002-GR-14_8_33_3-13 presets the status to 99, and a successful REWRITE leaves 00 (MATCH at 2002). Without the update, 99 would stay. 2002-GR-14_8_33_3-16 shows 44 and pb669 shows 51 at 2002. The lowering stores the runtime's status string into the FILE STATUS item after every REWRITE."
+}

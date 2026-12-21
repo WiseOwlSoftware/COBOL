@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.37.3-15",
+ "rule-digest": "d5349cb6bf04",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-GR-14_8_37_3-15; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "§2002:14.8.37.3 GR15: no KEY phrase behaves \"as if KEY IS EQUAL TO data-name-1 or record-key-name-1 had been specified\" on the prime key. 2002-GR-14_8_37_3-15 MATCHes: A002 absent gives INVALID (a >= default would find A003), A003 is found and read. The record-key-name-1 (SOURCE prime key) arm: pb1099_record_key_source (accept [2002]) MATCHes; its bare START with IX-B IX-A = MM01 finds REC3 through the SOURCE-built prime key. BindStart defaults the operator to EQUAL and the operand to the prime key when the KEY phrase is absent."
+}

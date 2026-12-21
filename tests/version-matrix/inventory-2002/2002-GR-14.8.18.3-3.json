@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.18.3-3",
+ "rule-digest": "a7dde7f91c6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitIf",
+ "test-ref": "conformance:cases/14.8.18@2002-IF-STATEMENT/g2_if_statement_operands_and_nesting; conformance:cases/14.8.18@2002-IF-STATEMENT/2002-GR-14_8_18_3-3",
+ "notes": "§2002:14.8.18.3 GR3 (Format 2, historic): condition true and statement-1 specified runs statement-1, ELSE ignored. The rule's own case 2002-GR-14_8_18_3-3 ends its IF with END-IF, so it is Format 1 (passes, MATCH, but does not reach Format 2). g2_if_statement_operands_and_nesting sentence S1 is a period-terminated Format 2 IF whose true condition runs statement-1 (a nested IF): S1-INNER-ELSE is printed only if the outer statement-1 runs (MATCH at --std 2002). EmitIf serves both formats."
+}

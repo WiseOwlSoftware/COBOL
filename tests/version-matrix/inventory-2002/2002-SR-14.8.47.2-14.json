@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.47.2-14",
+ "rule-digest": "7c5afb0c06f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ScreenAdvancingCount",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-14; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-14-legal",
+ "notes": "§2002:14.8.47.2 SR14 \"Identifier-2 shall reference an integer data item.\" 2002-SR-14_8_47_2-14 (ADVANCING N-DEC PIC 9V9) refused at 2002 with COBOL2365 (sidecar refuse-at [2002]; pinned run EXIT 65); -legal (N-INT PIC 9) MATCH. FILE arm: probe drafts/w2s06/probe/f14.cob (WRITE FILE OUTF FROM WS AFTER ADVANCING N-DEC LINES) -> COBOL2365 at 2002. Cosmetic only: the COBOL2365 message cites §2023:14.9.51.3 SR14 at --std 2002 (same words as the 2002 rule)."
+}

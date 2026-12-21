@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.11.3-1",
+ "rule-digest": "29d614b6ce57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivide; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#FinalQuotient",
+ "test-ref": "conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-1",
+ "notes": "§2002:14.8.11.3 GR1, the standard-arithmetic leg. The citing case 2002-GR-14_8_11_3-1 is native, and the 14.9.12 standard cases use STANDARD-DECIMAL/BINARY, which 2002 lacks. DIVIDE 3 INTO 2 GIVING Q and DIVIDE D2 BY D3 GIVING Q, Q PIC V9(31), each give .6666666666666666666666666666667. EmitDivide forms the quotient through FinalQuotient on the standard-intermediate carrier. MATCH at --std 2002 on the pinned build (PB5575 fixed)."
+}

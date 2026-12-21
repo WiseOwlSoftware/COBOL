@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.60.2-2",
+ "rule-digest": "f7d9625519c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-depending; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-2",
+ "notes": "§2002:13.16.60.2 SR2 'shall not contain or be subordinate to an OCCURS clause with the DEPENDING phrase'. ScreenStatus walks the entry and its parents for OccursSpec.DependingOperand and refuses (COBOL9097). pb5577-validate-status-depending (refuse-at includes 2002) refused at --std 2002, rc 65, COBOL9097 citing §2002:13.16.60.2 SR2; the conforming control 2002-SR-13_16_60_2-2 (no ODO) passes at 2002 (STAT=Y). The read's defect (every clause COBOL1708) no longer reproduces."
+}

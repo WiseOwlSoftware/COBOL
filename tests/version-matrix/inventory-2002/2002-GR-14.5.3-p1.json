@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p1",
+ "rule-digest": "a28a73dc1de9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p1",
+ "notes": "§2002:14.5.3 p1: the flow of control mechanism 'transfers control from statement to statement in the sequence in which they were written unless an explicit transfer of control overrides this sequence'. The case falls from PARA-1 into PARA-2 (STEP 1 to STEP 3), then GO TO skips PARA-3 (no SKIPPED) and reaches STEP 4. MATCH at --std 2002."
+}

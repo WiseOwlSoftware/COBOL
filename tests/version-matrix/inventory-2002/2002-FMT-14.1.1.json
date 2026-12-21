@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.1.1",
+ "rule-digest": "003d5ce425b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision",
+ "test-ref": "conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/2002-FMT-14_1_1; conformance:cases/14.2-Procedure-division-structure/pb1146_procedure_division_formats; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-before-section",
+ "notes": "§2002:14.1.1 Format 2 'procedure-division-header [ sentence ] … [ { paragraph-name-1. [ sentence ] … } … ]' admits sentences before the first paragraph-name (1985 did not). 2002-FMT-14_1_1 opens with unnamed sentences then PERFORMs PARA-1: MATCH at --std 2002 (START/PARA-1/END); a compiler holding the 1985 shape would refuse it (COBOL0900). pb1146_procedure_division_formats (accept 85, 2002) MATCH; pb1146-paragraph-before-section is refused at 2002 (COBOL2797, sidecar refuse-at names 2002), the Format 1/2 split. The grammar's procedureDivision rule takes leading sentence* and the two body shapes; ProcedureFormatPass.OnProcedureDivision refuses a mix of the formats citing §2002:14.1.1. Header phrases (USING/RETURNING/RAISING) and Format 3 are decided by their own 14.1.2 rows."
+}

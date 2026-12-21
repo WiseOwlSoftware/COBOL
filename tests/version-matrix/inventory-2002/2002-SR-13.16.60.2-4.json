@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.60.2-4",
+ "rule-digest": "eaac3672c9e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-ref-modified; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-4",
+ "notes": "§2002:13.16.60.2 SR4 'Identifier-2 shall not be reference modified.' ScreenStatusTarget refuses a reference-modified identifier-2. pb5577-validate-status-ref-modified (refuse-at includes 2002) refused at --std 2002: COBOL9097 on 'A (1:2)' citing §2002:13.16.60.2 SR4; control 2002-SR-13_16_60_2-4 (qualified AMT OF IN-REC, not ref-modified) passes (AMT Y). The read's D1 (VALIDATE inert, clause COBOL1708) no longer reproduces."
+}

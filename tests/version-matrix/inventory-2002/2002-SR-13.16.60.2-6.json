@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.60.2-6",
+ "rule-digest": "a495f21f45e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-6; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-table-entry; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-unsubscripted; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-variable-subscript; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-subscripted-in-table; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-occurrence-counts",
+ "notes": "§2002:13.16.60.2 SR6 (a non-table identifier-2 refused from a table entry; a) literal subscripts, count = nesting; b) unsubscripted, equal OCCURS counts). Legal leg 2002-SR-13_16_60_2-6 (F (1), F (2) from non-table entries; T OCCURS 2 FOR F unsubscripted) passes at --std 2002 (Y, E, B). Every prohibited leg (refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.60.2 SR6: table-entry (non-table target, table subject), unsubscripted and variable-subscript (rule a), subscripted-in-table and occurrence-counts (rule b). The DEPENDING max-integer sentence cannot arise for the subject's own entry (SR2 refuses ODO there) and is not separately witnessed for identifier-2."
+}

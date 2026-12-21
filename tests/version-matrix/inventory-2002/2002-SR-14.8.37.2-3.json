@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.37.2-3",
+ "rule-digest": "ac2f66489b10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3-legal",
+ "notes": "§2002:14.8.37.2 SR3 excludes \"the relational operators 'IS NOT EQUAL TO' or 'IS NOT='\". 2002-SR-14_8_37_2-3 (sidecar refuse-at [2002], COBOL0862) is refused at --std 2002 on START RFILE KEY IS NOT EQUAL TO WS-KEY, citing §2002:14.8.37.2 SR3; the control 2002-SR-14_8_37_2-3-legal MATCHes with >=, GREATER THAN, EQUAL TO, NOT LESS THAN, >. Draft drafts/w2s02/2002-SR-14.8.37.2-3-ne.cob (the IS NOT = spelling) is refused the same way. BindStart maps every NOT EQUAL spelling to RelationalOperator.NotEqual and reports it."
+}

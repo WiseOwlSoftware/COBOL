@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.4.2-16",
+ "rule-digest": "bb62870c362a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb133-arg-mode-content",
+ "notes": "§2002:14.8.4.2 SR16: the argument's mode shall match the formal parameter's. pb133-arg-mode-content (BY CONTENT argument against a BY VALUE formal) is refused at --std 2002 with COBOL1687 citing §2002:14.8.4.2 SR16; its refuse-at now names 2002 (proven at 2002 before the widening). CallBinder.BindCall compares the resolved argument mode with the formal's. The cited 2002-SR-14_8_4_2-16 is a format-1 CALL, outside the rule (adjudicator and refuter, inventory-2002 w1)."
+}

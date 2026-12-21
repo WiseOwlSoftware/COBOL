@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.46.3-5",
+ "rule-digest": "ce6bbca68c95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Flag; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-5; conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.3 GR5 'the execution of the VALIDATE statement does not terminate and the content of the invalid data item does not change'; per-item internal indicators; an item invalid on format takes no content check. At --std 2002: the citing case gives F for A-NUM (invalid on format) and V for B-NUM with the record unchanged (1X3123); format-stage shows content unchanged after two invalid operands and per-occurrence indicators; relation-after-content-function shows the later check skipped for an item already invalid. Indicators are int locals per element/occurrence set only from the valid state (Flag)."
+}

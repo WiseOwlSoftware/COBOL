@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.23.2-5",
+ "rule-digest": "ce36947e08d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-collating-alnum-is-national; conformance:cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-5",
+ "notes": "§2002:14.8.23.2 SR5: 'Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence.' l1c18-merge-collating-alnum-is-national (refuse-at 2002) uses ALPHABET NN FOR NATIONAL as alphabet-name-1 and is refused COBOL5989 at 2002. Control 2002-SR-14_8_23_2-5 (FOR ALPHANUMERIC alphabet C B A) MATCHes at 2002 (C/B/A), so the alphanumeric alphabet is both accepted and applied. SortBindCollating checks the alphabet kind per position."
+}

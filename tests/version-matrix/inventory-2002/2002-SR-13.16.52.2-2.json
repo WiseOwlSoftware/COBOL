@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.52.2-2",
+ "rule-digest": "93274565c78b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryPicture; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#NumericSenderRefusal",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb1295-sum-entry-alphabetic; conformance:cases/13.18.54-SUM/pb1295-sum-entry-boolean; conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-SR-13_16_52_2-2",
+ "notes": "§2002:13.16.52.2 SR2 (checked): the SUM entry's category \"shall be valid as the category of a receiving operand in a MOVE statement\" for a numeric sender. Both refusal cases have refuse-at 2002 and both are refused at --std 2002 with COBOL2750. The PIC A(4) case cites §2002:14.8.24.2 SR8 Table 17 and §2002:13.16.52.2 SR2, and so does the PIC 1(4) case. The conforming control 2002-SR-13_16_52_2-2 (ZZ9 receiver, MATCH: TOTAL  12) is accepted. ScreenReportEntryPicture asks the single MOVE validity chain (MoveTable16.NumericSenderRefusal) for each summed entry."
+}

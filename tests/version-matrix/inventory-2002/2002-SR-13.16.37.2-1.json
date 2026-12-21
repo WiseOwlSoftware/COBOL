@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.37.2-1",
+ "rule-digest": "552d8921c908",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageSubclause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#PagePhraseOf",
+ "test-ref": "conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-SR-13_16_37_2-1",
+ "notes": "§2002:13.16.37.2 SR1: FIRST DE, LAST CH, LAST DE are synonyms. The case writes FIRST DE 5 / LAST CH 10 / LAST DE 15 with a CH at absolute line 10 and a detail at absolute line 15; it is accepted and prints LC=15 PC=1 (MATCH at 2002). A mis-mapped abbreviation (e.g. LAST CH read as LAST DETAIL 10) would put the detail below its lower limit and refuse it; refusing an abbreviation would refuse the program. PagePhraseOf maps CH/CONTROL and DE/DETAIL by token."
+}

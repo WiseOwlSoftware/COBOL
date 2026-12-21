@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L3.3",
+ "rule-digest": "d3198d4ed2ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Truncation; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_103; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name",
+ "notes": "§2002:14.6.4 GRL3.3 (no phrase, |result| exceeds the resultant: EC-SIZE-TRUNCATION set to exist). 2002-GR-14_5_12_1_5-T14_103 MATCH at 2002: ADD 1 TO A overflowing with no phrase selects the declarative for EC-SIZE-TRUNCATION specifically (TRUNCATED; CONTINUED never shown). pb4092 steps 2 and 11 print 'RAISED EC-SIZE-TRUNCATION'. The cited case 2002-GR-14_6_4-L3_3 has ON SIZE ERROR and does not reach this no-phrase rule; it witnesses GR3."
+}

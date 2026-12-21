@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-6",
+ "rule-digest": "94f19d3034a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#GovernedRead; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_read_lock_mode_governs",
+ "notes": "§2002:14.8.29.3 GR6: the READ obeys the lock mode of the file connector. l1_read_lock_mode_governs (accept widened to 2002 after it MATCHed at --std 2002) runs two connectors whose legs differ only in the LOCK MODE clause, and their READs get opposite outcomes (R1-R3 00, R4 51), so the output depends on the rule; the cited 2002-GR-14_8_29_3-6 has one connector and no LOCK MODE and would pass if the rule were ignored. FileRegistry.GovernedRead applies the connector's lock mode on every READ (inventory-2002 w1)."
+}

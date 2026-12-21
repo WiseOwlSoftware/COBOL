@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.1.3-1",
+ "rule-digest": "a117e37a34bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept; src/WiseOwl.Cobol.Lowering/Verbs/AcceptNodes.cs#BuildDevice; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z05; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_pb5856",
+ "notes": "§2002:14.8.1.3 GR1: 'This data replaces the content of the data item referenced by identifier-1'; the conversion is the implementor's (documented 2002-DOC-B.1-1 = DOC-A.1-1). g85_z05 (accept [85, 2002]) MATCHES at --std 2002: A10 VALUE ZZZZZZZZZZ becomes 'HELLO     ' and N3 VALUE 999 becomes 7 from stdin, so a compiler that did not replace the content would print the VALUEs; g85_pb5856 MATCHES and shows the numeric conversion (COMP, COMP-3, SIGN SEPARATE, scaled). The row's own citing case 2002-GR-14_8_1_3-1 passes but only shows SENTINEL untouched (it would pass with no transfer at all), so it is not named as the witness. Code: BindAccept binds format 1; AcceptNodes.BuildDevice stores AcceptSource.Device / DeviceNumeric into the receiver."
+}

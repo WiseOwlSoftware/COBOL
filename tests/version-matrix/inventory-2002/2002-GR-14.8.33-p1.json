@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33-p1",
+ "rule-digest": "217b993203c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_33-p1",
+ "notes": "§2002:14.8.33 'The REWRITE statement logically replaces a record existing in a mass storage file.' The case writes AAAAA/BBBBB/CCCCC, READs twice, then REWRITEs XXXXX. Re-reading at --std 2002 gives AAAAA, XXXXX, CCCCC (MATCH). Only the second record is replaced, in place. Without the replacement BBBBB would show, and an append would add a fourth line. SequentialConnector.Rewrite overwrites the record the last READ returned."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.19.3-4",
+ "rule-digest": "d7e147b2a5d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/2002-GR-14_8_19_3-4; conformance:cases/_unassigned/pb880_initialize_replacing_figurative_numeric",
+ "notes": "§2002:14.8.19.3 GR4: implicit SET for a data-pointer/object-reference/program-pointer receiver, MOVE otherwise. 2002-GR-14_8_19_3-4 INITIALIZEs a pointer and a group: PTR NULL, [   ], [   0] (MATCH at --std 2002); the pointer takes SET NULL, the alphanumeric and numeric items their MOVE defaults. The reader's open case (an alphanumeric figurative constant MOVEd to a numeric receiver, legal in 2002): pb880 (accept 2002) shows INITIALIZE ... NUMERIC DATA BY ALL \"X\" stores exactly what the explicit MOVE ALL \"X\" stores (N2=[XXX], N3=[XXX], MATCH), and draft 2002-SR-14.8.19.2-3.cob shows BY HIGH-VALUE leaves the item equal to an explicit MOVE HIGH-VALUE (HV SAME AS MOVE). ElementaryAction builds each per-receiver store as a bound MOVE or SET; InitializeEmitter emits them."
+}

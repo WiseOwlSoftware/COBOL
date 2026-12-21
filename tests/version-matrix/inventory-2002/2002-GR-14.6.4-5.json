@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-5",
+ "rule-digest": "674c820e37b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-5",
+ "notes": "§2002:14.6.4 GR5 (a size error exists where a statement's or expression's rules explicitly set EC-SIZE). §2002:8.8.1.1 GR6a explicitly sets EC-SIZE-EXPONENTIATION for a zero base with exponent not > 0, so 0 ** 0 is such a rule. 2002-GR-14_6_4-5 (redraft, ZZZZ9 edited display, so the WRONG audit's '+00007' objection no longer applies) MATCH at 2002: SIZE ERROR, R stays 7; without the rule 0 ** 0 would store 1 and print NO SIZE ERROR. The same raise path is GR1's (case 5 and case 1 overlap for this expression)."
+}

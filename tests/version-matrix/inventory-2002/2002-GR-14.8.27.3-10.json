@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.27.3-10",
+ "rule-digest": "82d63fdb42ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#PerformedRange",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-10",
+ "notes": "§2002:14.8.27.3 GR10, the 2002-specific EXIT FUNCTION / EXIT METHOD clause. The citing case 2002-GR-14_8_27_3-10 passes on GR3's return mechanism whatever GR10 says, so it does not reach the rule. This fixed-format form of the read's probe runs a function and a method that EXIT inside a PERFORM range, then re-enter by GO TO and fall through: F1=P1EXIT / F2=P2 / M1=P1EXIT / M2=P2 / END, MATCH at --std 2002."
+}

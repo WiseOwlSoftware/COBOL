@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.27.3-7",
+ "rule-digest": "304bebf8f693",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Loop; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Count",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-7",
+ "notes": "§2002:14.8.27.3 GR7: the count is the value of identifier-1 at the start of the PERFORM, and a zero or negative value passes control to the end. The case adds 5 to N inside PERFORM N TIMES (N=3) and prints 3, then N=-2 runs the body zero times (0). MATCH at --std 2002. A compiler that re-read N each iteration would print more than 3, and one that ran a negative count would not print 0. Loop's PerformTimes arm evaluates Count once into a local before the for loop (counter < count), so a negative count runs nothing."
+}

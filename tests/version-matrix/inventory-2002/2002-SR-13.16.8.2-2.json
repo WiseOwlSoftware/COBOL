@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.8.2-2",
+ "rule-digest": "29e38e8869e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#Run",
+ "test-ref": "conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb507-blank-when-zero-binary; conformance:cases/13.16.8@2002-BLANK-WHEN-ZERO-CLAUSE/2002-SR-13_16_8_2-2",
+ "notes": "§2002:13.16.8.2 SR2 'The subject of the entry shall be implicitly or explicitly described as usage display or usage national.' pb507-blank-when-zero-binary (refuse-at 2002) is refused at --std 2002 with COBOL2405 citing §2002:13.16.8.2 SR2 ('this item's usage is COMPUTATIONAL'). The citing case (explicit and implicit DISPLAY) runs and matches. Draft drafts/w2s09/2002-SR-13.16.8.2-2-national.cob (BLANK WHEN ZERO on USAGE NATIONAL) is accepted and blanks the zero. BlankWhenZeroViolation applies UsageFamilies.IsDisplayOrNational to the inherited usage."
+}

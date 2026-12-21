@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.62.3-6",
+ "rule-digest": "e8523478d459",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#SetCounter; src/WiseOwl.Cobol.Runtime/VaryingCounters.cs#Integer",
+ "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-6; conformance:cases/13.18.64-VARYING/pb5577-validate-varying-default-noninteger",
+ "notes": "§2002:13.16.62.3 GR6: a non-integer arithmetic-expression value outside a report description sets \"the EC-VALIDATE-VARYING exception condition\" and makes the VALIDATE unsuccessful. 2002-GR-13_16_62_3-6 (FROM 3 / 2, checking on, USE declarative RESUME AT AFTER-VAL) MATCH at 2002: EXCEPTION / DONE, and NO EXCEPTION is not shown. pb5577-validate-varying-default-noninteger (BY 0.5) MATCH at 2002, with the exception raised when checking is on and none when it is off. VaryingCounters.Integer reports integrality; SetCounter raises the exception and jumps to the statement's unsuccessful end. The read's defect (VALIDATE declined at 2002) no longer reproduces."
+}

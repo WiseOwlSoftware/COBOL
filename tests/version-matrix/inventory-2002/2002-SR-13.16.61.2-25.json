@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-25",
+ "rule-digest": "442a35379210",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb556-value-through-at-non-88; conformance:cases/13.18.63-VALUE/pb5577-value-is-invalid-at-non-88; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-25; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2002:13.16.61.2 SR25: \"Formats 3 and 5 may be specified only when the level-number of the subject of the entry is 88.\" Refused at 2002 (sidecars refuse-at include 2002, COBOL2167): pb556-value-through-at-non-88 (format 3 THRU at level 01) and pb5577-value-is-invalid-at-non-88 (format 5 at level 05). Level-88 controls run MATCH: 2002-SR-13_16_61_2-25 (format 3) and 2002-GR-13_16_61_3-21 (format 5). BindEntry raises ValueFormatRequiresLevel88 for THROUGH, VALID/INVALID and WHEN SET TO FALSE on a non-88 entry. The read's format-5 defect (a legal level-88 format-5 entry refused COBOL1708) no longer reproduces."
+}

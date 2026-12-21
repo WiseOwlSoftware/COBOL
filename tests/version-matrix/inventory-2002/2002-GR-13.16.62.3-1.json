@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.62.3-1",
+ "rule-digest": "8e59b5c36ad0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#DeclareCounters; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryingCounters",
+ "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-1; conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
+ "notes": "§2002:13.16.62.3 GR1: \"establishes an independent temporary integer data item that shall be large enough to contain the maximum expected value\". 2002-GR-13_16_62_3-1 (OCCURS 12 VARYING K, SOURCE K into PIC 99) MATCH, 01 through 12. A one-digit counter would wrap at 10. pb5577-validate-varying MATCH at 2002 shows each entry keeps its own counter (K and P counted independently, up to 40). The VALIDATE counter is an Int128 local per stage walk (ValidateEmitter.DeclareCounters); the report counters are temporary locals (ReportSectionEmitter.VaryingCounters), not data items. The read's 2002 VALIDATE-leg defect no longer reproduces."
+}

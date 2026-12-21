@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.36.2-20",
+ "rule-digest": "1a8ab7414a38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20-odo-followed-by-sibling; conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area",
+ "notes": "§2002:13.16.36.2 SR20 (FORMAT 2): 'The subject of the entry may be followed within that record description only by data description entries that are subordinate to it.' l1c20-odo-followed-by-sibling (refuse-at includes 2002) refused at --std 2002 with COBOL0856 citing §2002:13.16.36.2 SR20; pb1261_depending_attributes_and_area (accept 85, 2002) is the conforming ODO control. The communication-reach flag does not change the outcome: the rule is a record-description rule and the check runs on every record."
+}

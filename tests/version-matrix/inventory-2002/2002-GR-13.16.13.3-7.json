@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.13.3-7",
+ "rule-digest": "d8f36ae44617",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#CodeSetRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterCodeSet",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2002:13.16.13.3 GR7 'If the CODE-SET clause is not specified, the native character set is assumed for data on the external media.' pb793_code_set_ebcdic (accept [2002, 2023], MATCH at --std 2002) writes 'AB012' through CODE-SET IS EBCDIC and reads the same physical file through FR, a description with no CODE-SET: the bytes arrive unconverted (ORD 194,195,241,242,243). A compiler that converted on a file without the clause would print the native ordinals instead. CodeSetRegistration registers a conversion only for a file whose CODE-SET names a non-identity set; a file without the clause registers none."
+}

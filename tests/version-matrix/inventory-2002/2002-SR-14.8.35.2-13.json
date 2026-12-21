@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-13",
+ "rule-digest": "f2a12d460685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-13; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-13-legal; conformance:cases/14.9.39-SET/pb451-classname-sender-superclass-name",
+ "notes": "§2002:14.8.35.2 SR13: \"the data item shall be described with the FACTORY phrase\", and class-name-1 shall be the same class or a subclass. 2002-SR-14_8_35_2-13 (sidecar refuse-at [2002], COBOL0867) is refused at 2002: SET Ref TO Cls where Ref lacks FACTORY, and the diagnostic names ISO §2002:14.8.35.2 SR13. pb451-classname-sender-superclass-name (refuse-at 2002) is refused for a superclass name sent to a subclass FACTORY receiver. The -legal control prints ANIMAL / DOG (MATCH). The refusal of an ONLY receiver given a subclass name (pb451-classname-sender-only-receiver-subclass) has no basis in 2002 SR13. §2002:13.16.58.3 GR14 d) 2. a. supports it (an ONLY FACTORY reference holds the factory of the specified class). Its message cites the 2023 rule: a wording point, not a behavior defect."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.27.2-3",
+ "rule-digest": "86829678e1d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#BindVaryingOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-3; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-3-legal",
+ "notes": "§2002:14.8.27.2 SR3 'Each literal shall be numeric.' 2002-SR-14_8_27_2-3 (sidecar refuse-at [2002], COBOL0844) is refused at --std 2002 with COBOL0844 at the BY \"1\" literal, the message citing §2002:14.8.27.2 SR3; the -legal control (numeric FROM/BY literals) MATCHes (9/16/3). PerformVaryingBinder.BindVaryingOperand refuses a non-numeric literal with the 2002 citation."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p9",
+ "rule-digest": "1b70ccb625b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p9",
+ "notes": "§2002:14.5.3 p9: after the last statement of a source element not executed under another statement's control, 'an implicit GOBACK statement without any optional phrases is executed'. The case (MATCH at 2002) runs P2 once under PERFORM (it returns, so B is shown) and once by fall-through. The output A C B C ends there only if the fall-off executes the implicit GOBACK, ending the main program, rather than continuing or failing. EmitDispatchMethod executes the implicit GOBACK past the element's last paragraph (toPc). A draft shows the other arms (a called program's fall-off, and a program and a method with no procedure division statements) and also MATCHes at 2002: E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s07/2002-GR-14.5.3-p9.cob (+ .out), offered for placement."
+}

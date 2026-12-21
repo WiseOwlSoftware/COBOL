@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-10",
+ "rule-digest": "7a297263f194",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#RewriteShared",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10",
+ "notes": "§2002:14.8.33.3 GR10 a), b) and c) in one case; the refuter (r-s07-s08) overturned the earlier witnesses (file_sharing_mutate, pb669) because they did not show a). This is the refuter's probe pe_rewrite_conflict_fpi.cob, trimmed of its unrelated record-4 REWRITE and given a read-back of record 2: REWB=51, N3=00 CHARL 0003, R2=00 BRAVO. MATCH at --std 2002."
+}

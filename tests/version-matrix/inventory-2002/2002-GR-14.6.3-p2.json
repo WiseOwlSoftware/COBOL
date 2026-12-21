@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.3-p2",
+ "rule-digest": "424cf6383cac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Rescale; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#RoundingRule.StepOf",
+ "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1",
+ "notes": "§2002:14.6.3 p2: with P in the resultant's picture, 'rounding or truncation occurs relative to the rightmost integer position for which storage is allocated'. The same case (accept [85, 2002], passes at --std 2002) stores into PIC 999PP: 12399 -> 12300 (truncated at the hundreds), ROUNDED 12350 -> 12400, ROUNDED 12349 -> 12300, ADD 450 GIVING ROUNDED -> 500; rounding at any other position gives other values. The P positions are a negative scale, so Rescale's narrowing divides to the hundreds digit and rounds there with the same RoundingRule."
+}
