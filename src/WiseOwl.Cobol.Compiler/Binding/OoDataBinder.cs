@@ -296,9 +296,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // (§2023:12.3.8.4 GR2), and every downstream reader of the descriptor looks the class up by
         // this name in the group's table. It also carries the class's IDENTITY — its externalized name — and, for a
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
-        var cls = resolved.Class!;
-        return ObjectRefDescriptor.ObjectClass(cls.Name, factory, only)
-            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried, Standard = cls.Origin is OoSymbolOrigin.Standard, DisplayName = cls.DisplayName };
+        return resolved.Class!.Described(factory, only);
     }
 
     /// <summary>
