@@ -72,15 +72,18 @@ public sealed class ListingOutcomeTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_dir, "outcome.dll")));
     }
 
-    /// <summary>The host refuses the assembly's write (the last return of the compilation): the outcome is OutputNotWritable and
-    /// the listing, whose own path is writable, is still written (DESIGN-listing.md section 4.6).</summary>
+    /// <summary>The host refuses a write of the compilation's output (the last return of the compilation): the outcome is
+    /// OutputNotWritable and the listing, whose own path is writable, is still written (DESIGN-listing.md section 4.6).</summary>
     [Fact]
-    public void ARefusedAssemblyWrite_StillWritesTheListing()
+    public void ARefusedOutputWrite_StillWritesTheListing()
     {
         string source = Source();
-        // A directory where the assembly would be written: the host refuses the write.
+        // A directory where the assembly's PDB is renamed into place: every back end writes the PDB beside the assembly through
+        // OutputFileProtocol, so the host refuses the rename on every back end and operating system. (A directory at the
+        // assembly's own path is refused before the source is read, Options.OutputPathFault; the generated C# is written by
+        // the C# back end alone, so it is no trigger for the IL back ends.)
         string dll = Path.Combine(_dir, "outcome.dll");
-        Directory.CreateDirectory(dll);
+        Directory.CreateDirectory(Path.ChangeExtension(dll, ".pdb"));
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), dll, Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
         Assert.Contains(result.Errors, e => e.StartsWith("cannot write the output of ", StringComparison.Ordinal));

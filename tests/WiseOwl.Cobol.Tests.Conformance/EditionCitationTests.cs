@@ -511,6 +511,46 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(". .'", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB7482: the SPECIAL-NAMES clauses are written in the sequence the edition's OWN general format
+    /// prints, since no syntax rule of the paragraph frees it — §1985:IV.2.1 "Clauses must be written in the sequence given
+    /// in the general formats"; §2002:5.1, §2014:5.2 and §2023:5.2.1 "shall be written in the compilation group in the
+    /// sequence given in the general format, unless otherwise specified by the rules of that format". The 1985
+    /// (§1985:VI.4.5.2) and 2002 (§2002:12.2.6.1) figures print the switch-name entry FIRST; the 2014 (§2014:12.3.6.1)
+    /// and 2023 (§2023:12.3.7.2) figures print it after DECIMAL-POINT. So a switch entry written before DECIMAL-POINT is
+    /// legal at 85 and 2002 alone and one written after it at 2014 and 2023 alone, and each refusal is ONE COBOL2987, at
+    /// the clause written too late, citing that edition's figure and sequence rule.</summary>
+    [Theory]
+    [InlineData(85, "§1985:VI.4.5.2's general format", "(§1985:IV.2.1)")]
+    [InlineData(2002, "ISO §2002:12.2.6.1's general format", "(§2002:5.1)")]
+    [InlineData(2014, "ISO §2014:12.3.6.1's general format", "(§2014:5.2)")]
+    [InlineData(2023, "ISO §2023:12.3.7.2's general format", "(§2023:5.2.1)")]
+    public void SpecialNamesSwitchEntry_TakesItsOwnEditionsPlace(int edition, string figure, string sequenceRule)
+    {
+        string switchFirst = Program("""
+                   CONFIGURATION SECTION.
+                   SPECIAL-NAMES.
+                       SWITCH-1 IS PB-SW
+                       DECIMAL-POINT IS COMMA.
+            """, "", "");
+        string switchLast = Program("""
+                   CONFIGURATION SECTION.
+                   SPECIAL-NAMES.
+                       DECIMAL-POINT IS COMMA
+                       SWITCH-1 IS PB-SW.
+            """, "", "");
+        bool firstIsLegal = edition < 2014;
+        var (legalOk, legalErrors) = EditionHarness.Compile(firstIsLegal ? switchFirst : switchLast, edition);
+        Assert.True(legalOk, string.Join("\n", legalErrors));
+        var (ok, errors) = EditionHarness.Compile(firstIsLegal ? switchLast : switchFirst, edition);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2987", StringComparison.Ordinal));
+        string late = firstIsLegal ? "'SWITCH-1 IS PB-SW' is written after 'DECIMAL-POINT IS COMMA'"
+                                   : "'DECIMAL-POINT IS COMMA' is written after 'SWITCH-1 IS PB-SW'";
+        Assert.Contains(late, error, StringComparison.Ordinal);
+        Assert.Contains(figure, error, StringComparison.Ordinal);
+        Assert.Contains(sequenceRule, error, StringComparison.Ordinal);
+    }
+
     /// <summary>A reserved word written where computer-name-1 stands is the name written as something that
     /// is none (COBOL7654), at every edition, citing the computer-name rule and the reserved-word rule of the edition in force:
     /// §1985:VI.4.4.3 SR1 / §1985:VI.4.3.3 SR1 "Computer-name is a system-name" and §1985:III.2 (a reserved word "must not appear

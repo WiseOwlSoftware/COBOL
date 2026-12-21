@@ -52,6 +52,8 @@ internal static class IlEmitter
                 throw new IlModelException($"the external repository's assemblies {catalogs[catalog.AssemblyName].Path} and {path} have one simple name, {catalog.AssemblyName}");
         }
         var imports = new ReferenceImporter(module, catalogs.ToDictionary(c => c.Key, c => c.Value.Path, StringComparer.OrdinalIgnoreCase));
+        // what the classes and interfaces the module's types extend and implement state, so Finish refuses a type the runtime would not load (kb/Work PB7483)
+        module.ReferencedTypes = new ReferencedTypeShapes(imports.AssemblyPaths);
         var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName, tree.OoTypes,
             catalogs.ToDictionary(c => c.Key, c => c.Value.Catalog, StringComparer.OrdinalIgnoreCase));
         // every sequence point names its file; the name is resolved once per file, not once per point (kb/Work PB7254)

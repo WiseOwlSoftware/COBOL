@@ -52,34 +52,6 @@ public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartBy
     }
 }
 
-/// <summary>A RENAMES THROUGH area over bit storage (<see cref="RenamesInfo.BitArea"/>): <paramref name="Group"/>, the smallest
-/// group holding data-name-2 and data-name-3 that begins on a byte of the record; <paramref name="StartBit"/>, data-name-2's first
-/// bit in that group (<see cref="BitLayout.StartBitOf"/>, the record's one bit layout); and <paramref name="Bits"/>, the area's
-/// length, a multiple of eight (§2002:13.16.43.2 SR9, §2023:13.18.45.3 SR10: "an integral number of bytes" — a count of bytes,
-/// not a byte boundary, so <paramref name="StartBit"/> may lie inside a byte).</summary>
-public sealed record RenamesBitArea(DataItem Group, int StartBit, int Bits)
-{
-    /// <summary>The area of <paramref name="from"/> THROUGH <paramref name="thru"/> in <paramref name="owner"/>, or null when a
-    /// position is not measurable (an overlay chain <see cref="BitLayout.StartBitOf"/> cannot follow). The holding group is the
-    /// smallest common ancestor — data-name-3 is not subordinate to data-name-2 (§2002:13.16.43.2 SR10), so a proper ancestor of
-    /// each — that is not a GROUP-USAGE BIT group placed inside another group, the one kind of item that can begin mid-byte
-    /// (§2002:8.5.1.5.3): the window's bits are then counted from a byte of the record, which is where the group's storage image
-    /// begins. The image read and rewritten is no wider than the range needs.</summary>
-    public static RenamesBitArea? Of(DataItem owner, DataItem from, DataItem thru)
-    {
-        int fromBit = BitLayout.StartBitOf(owner, from), thruBit = BitLayout.StartBitOf(owner, thru);
-        if (fromBit < 0 || thruBit < 0) return null;
-        int bits = thruBit + BitLayout.RunBits(thru) - fromBit;
-        var group = from.Parent;
-        while (group is not null && !ReferenceEquals(group, owner)
-               && (!OdoModel.IsWithin(thru, group) || (group.GroupUsage is GroupUsage.Bit && group.Parent is not null)))
-            group = group.Parent;
-        if (group is null) return null;
-        int startBit = BitLayout.StartBitOf(group, from);
-        return startBit < 0 ? null : new RenamesBitArea(group, startBit, bits);
-    }
-}
-
 /// <summary>
 /// A level-66 RENAMES descriptor (ISO/IEC 1989:2023 §2023:13.18.45): a re-grouping alias over a contiguous run of sibling
 /// items, <c>RENAMES data-name-2 [THRU data-name-3]</c>. RENAMES adds no storage — it is a COMPOSED view over the
@@ -109,16 +81,6 @@ public sealed class RenamesInfo
     /// boundary that falls inside a leaf — a FROM / THRU that is a partial redefinition of it — makes a partial
     /// part). The tiling advances by what each part covers, so no byte is covered twice.</summary>
     public List<RenamesSpanPart> Span { get; } = [];
-
-    /// <summary>The THROUGH alias's storage measured in BITS when its range includes a USAGE BIT item, else null — set by
-    /// <c>ResolveRedefinesPass</c> beside §2002:13.16.43.2 SR9's whole-bytes screen, which measures the same area.
-    /// <para>⛔ A RANGE OF BIT ITEMS HAS NO CHARACTER TILING. §2002:8.5.1.5.3 (§2023:8.5.1.6.3) packs a bit item that follows a
-    /// bit item of the same level "at the next bit position in storage", so <c>B1 PIC 1(4) BIT</c> and <c>B2 PIC 1(4) BIT</c> share
-    /// one byte and neither has a byte offset of its own: <see cref="Span"/>'s byte tiling counted a byte for each and made
-    /// <c>RENAMES B1 THRU B2</c> two characters, and an alias composed of the bit items' carriers moved the characters "1" and "0".
-    /// The alias is "an alphanumeric group item" (§2002:13.16.43.3 GR2, §2023:13.18.45.4 GR2) whose storage is this area, so its
-    /// length is <see cref="RenamesBitArea.Bits"/> / 8 and it reads and writes that window of its group's storage.</para></summary>
-    public RenamesBitArea? BitArea { get; set; }
 
     /// <summary>The leaves the rename spans (the parts' leaves) — the strong-type check's view.</summary>
     public IEnumerable<DataItem> SpanLeaves => Span.Select(p => p.Leaf);
