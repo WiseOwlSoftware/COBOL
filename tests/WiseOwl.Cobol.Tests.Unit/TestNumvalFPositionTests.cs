@@ -95,7 +95,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E-0002", 7)]
     [InlineData(" 2E + 1000 ", 10)]
     public void ThreeExponentDigits_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, exponentSpacesIgnored: false));
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
 
     [Theory]
     // 2002 has no AR5: §2002:15.56.2 AR1's figure admits spaces around n and not inside it, so a space ends n and the
@@ -105,7 +105,30 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E+12 ", 0)]
     [InlineData("1E+ 12", 0)]
     public void ExponentSpace_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, exponentSpacesIgnored: false));
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
+
+    [Theory]
+    // A space after a decimal point no digit precedes (kb/Work PB7654). At 2002 the figure's ". digit" alternative puts the
+    // digit straight after the point (§2002:15.56.2 AR1), so the space is the first character in error (§2002:15.77.3 RV1b);
+    // text that ends at the point is RV1c's incomplete leg, LENGTH+1.
+    [InlineData(" . 5", 3)]
+    [InlineData(" +.        ", 4)]
+    [InlineData("+ .", 4)]
+    [InlineData(" +.", 4)]
+    [InlineData(". E+1", 2)]
+    [InlineData(" .5 ", 0)]
+    public void LonePointSpace_2002(string text, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
+
+    [Theory]
+    // From 2014 AR5 ignores the same space, an embedded space before the first digit (§2014:15.64.2 AR5): " . 5" conforms,
+    // and " +." followed by spaces is incomplete, LENGTH+1; a space after the first digit is still in error.
+    [InlineData(" . 5", 0)]
+    [InlineData(" +.        ", 12)]
+    [InlineData("+ . 5E+1", 0)]
+    [InlineData("1. 5", 4)]
+    public void LonePointSpace_From2014(string text, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text));
 
     [Fact]
     public void Native_HasNoCapacityLeg() =>
